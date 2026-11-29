@@ -1,12 +1,13 @@
 import { PLATE_PARTS, type PartMacros, type PlatePart, type PlateParts } from './classify.ts';
 
-// One pot, several plates. Each eater says how many servings they eat
-// (1 by default). When the recipe's parts are known (classify.ts plateParts),
-// each part of their plate is then scaled on its own (planPlate): the protein
-// up to their protein target, the starch base to their calories (and under
-// their carbs), the vegetables never below a full serving and up to their
-// fibre; the rest follows their servings. Without parts, or without targets,
-// a plate is the recipe's per-serving macros times their servings.
+// One pot, several plates. An eater with a calorie goal starts from one
+// serving; one without says how many servings they eat (1 by default) and
+// aims for that many standard dinners (DEFAULT_DINNER). When the recipe's
+// parts are known (classify.ts plateParts), each part of their plate is then
+// scaled on its own (planPlate): the protein up to their protein target, the
+// starch base to their calories (and under their carbs), the vegetables never
+// below a full serving and up to their fibre; the rest follows their servings.
+// Without parts, a plate is the recipe's per-serving macros times their servings.
 // A recipe "fits" an eater when their plate lands near their calorie target,
 // carries enough protein and fibre (more is fine) and stays under their carbs
 // and fat (less is fine). Each target is optional: switched off (null), it
@@ -22,6 +23,18 @@ export const FIBRE_SHORTFALL = 0.15;
 /** Plate carbs and fat may go this far over target. */
 export const CEILING_OVERSHOOT = 0.2;
 export const DEFAULT_SERVINGS = 1;
+/**
+ * A standard dinner: what a plate aims for when its eater has no calorie (or
+ * protein) goal, times their servings. The goals screen starts from the same
+ * numbers. Only shapes the plate: "fits" reads the goals actually set.
+ */
+export const DEFAULT_DINNER = { kcal: 750, proteinG: 45 } as const;
+
+/** Servings a plate starts from: a calorie goal sizes the plate by itself, so it starts from one. */
+export function plateServings(e: Pick<EaterTargets, 'dinnerKcal' | 'servings'>): number {
+  if (e.dinnerKcal && e.dinnerKcal > 0) return 1;
+  return e.servings && e.servings > 0 ? e.servings : DEFAULT_SERVINGS;
+}
 /** How far each part may move, as a multiple of the eater's servings. */
 export const PART_LIMITS: Record<PlatePart, [number, number]> = {
   protein: [1, 1.5],
@@ -44,7 +57,7 @@ export interface EaterTargets {
   dinnerFatG?: number | null;
   /** At least this much, per dinner; null or absent = no target. */
   dinnerFibreG?: number | null;
-  /** Servings this eater has on their plate. Null means 1. */
+  /** Servings this eater has on their plate. Null means 1; ignored with a calorie goal (plateServings). */
   servings?: number | null;
 }
 
@@ -136,7 +149,11 @@ function plateValue(perServing: number, parts: PlateParts | null | undefined, f:
 
 /** How much of each part goes on this eater's plate (see the top of the file). */
 export function planPlate(recipe: RecipeMacros, e: EaterTargets): PartFactors {
-  const s = e.servings && e.servings > 0 ? e.servings : DEFAULT_SERVINGS;
+  const s = plateServings(e);
+  // No goal: a standard dinner for their servings.
+  const kcalTarget = e.dinnerKcal && e.dinnerKcal > 0 ? e.dinnerKcal : DEFAULT_DINNER.kcal * s;
+  // No protein goal: a standard dinner's share of protein for those calories.
+  const proteinTarget = e.dinnerProteinG && e.dinnerProteinG > 0 ? e.dinnerProteinG : (DEFAULT_DINNER.proteinG * kcalTarget) / DEFAULT_DINNER.kcal;
   const parts = recipe.parts;
   if (!parts) return uniform(s);
   const f = uniform(s);
@@ -146,12 +163,10 @@ export function planPlate(recipe: RecipeMacros, e: EaterTargets): PartFactors {
   const without = (p: PlatePart, key: keyof PartMacros) =>
     PLATE_PARTS.reduce((sum, q) => (q === p ? sum : sum + parts[q][key] * f[q]), 0);
   const solve = (p: PlatePart, key: keyof PartMacros, target: number) => (target - without(p, key)) / parts[p][key];
-  if (e.dinnerProteinG && parts.protein.protein_g > 0) {
-    f.protein = clamp(solve('protein', 'protein_g', e.dinnerProteinG), ...lim('protein'));
-  }
+  if (parts.protein.protein_g > 0) f.protein = clamp(solve('protein', 'protein_g', proteinTarget), ...lim('protein'));
   if (e.dinnerFibreG && parts.veg.fiber_g > 0) f.veg = clamp(solve('veg', 'fiber_g', e.dinnerFibreG), ...lim('veg'));
   if (parts.starch.kcal > 0) {
-    if (e.dinnerKcal) f.starch = clamp(solve('starch', 'kcal', e.dinnerKcal), ...lim('starch'));
+    f.starch = clamp(solve('starch', 'kcal', kcalTarget), ...lim('starch'));
     if (e.dinnerCarbsG && parts.starch.carbs_g > 0 && without('starch', 'carbs_g') + parts.starch.carbs_g * f.starch > e.dinnerCarbsG) {
       f.starch = clamp(Math.min(f.starch, solve('starch', 'carbs_g', e.dinnerCarbsG)), ...lim('starch'));
     }
@@ -165,7 +180,7 @@ export function splitPot(recipe: RecipeMacros, eaters: EaterTargets[]): PotSplit
   if (kcalPerServing <= 0 || eaters.length === 0) return null;
 
   const plates = eaters.map((e): Plate => {
-    const servings = e.servings && e.servings > 0 ? e.servings : DEFAULT_SERVINGS;
+    const servings = plateServings(e);
     const factors = planPlate(recipe, e);
     const value = (perServing: number, key: keyof PartMacros) => plateValue(perServing, recipe.parts, factors, servings, key);
     const kcal = value(kcalPerServing, 'kcal');
