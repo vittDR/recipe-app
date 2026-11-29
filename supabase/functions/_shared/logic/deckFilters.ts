@@ -39,8 +39,11 @@ export function filtersForDiet(filters: DeckFilters, diet: Diet): DeckFilters {
 export type FilterCuisine = (typeof FILTER_CUISINES)[number];
 export type FilterBase = (typeof FILTER_BASES)[number];
 export type FilterSpice = (typeof FILTER_SPICES)[number];
-/** How much work tonight: the minimum = easy dishes only, some = nothing hard. No effort = anything. */
-export const FILTER_EFFORTS = ['minimum', 'some'] as const;
+/**
+ * How much work tonight: the minimum = easy dishes only, some = nothing hard,
+ * involved = no easy dishes. No effort = anything.
+ */
+export const FILTER_EFFORTS = ['minimum', 'some', 'involved'] as const;
 export type FilterEffort = (typeof FILTER_EFFORTS)[number];
 
 /** Stored on the deck (decks.filters); an empty or missing row means no filter on it. */
@@ -136,6 +139,7 @@ export function matchesDeckFilters(f: DeckFacets, filters: DeckFilters | null | 
   if (filters.minProteinG && !(f.proteinG != null && f.proteinG >= filters.minProteinG)) return false;
   if (filters.effort === 'minimum' && f.difficulty && f.difficulty !== 'easy') return false;
   if (filters.effort === 'some' && f.difficulty === 'hard') return false;
+  if (filters.effort === 'involved' && f.difficulty === 'easy') return false;
   return true;
 }
 
@@ -166,7 +170,7 @@ export function normaliseFilters(raw: unknown): DeckFilters {
   const minProteinG = amount(r.minProteinG, MIN_PROTEIN_LIMIT);
   if (maxKcal) out.maxKcal = maxKcal;
   if (minProteinG) out.minProteinG = minProteinG;
-  if (r.effort === 'minimum' || r.effort === 'some') out.effort = r.effort;
+  if ((FILTER_EFFORTS as readonly unknown[]).includes(r.effort)) out.effort = r.effort as FilterEffort;
   return out;
 }
 

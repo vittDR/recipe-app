@@ -224,7 +224,7 @@ export const en = {
     noPartner: 'Invite your partner to decide together.',
     off: 'Out',
     effortLabel: 'Effort',
-    efforts: { minimum: 'The minimum', some: 'A little', any: 'Going all out' },
+    efforts: { minimum: 'The minimum', some: 'A little', involved: 'Going all out', any: 'Any' },
     everyone: 'Everyone',
     people_one: '{count} person',
     people_other: '{count} people',

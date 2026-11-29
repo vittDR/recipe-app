@@ -222,7 +222,7 @@ export const fr: Dictionary = {
     noPartner: 'Invitez votre partenaire pour décider à deux.',
     off: 'Dehors',
     effortLabel: 'Effort',
-    efforts: { minimum: 'Le minimum', some: 'Un peu', any: 'On s’applique' },
+    efforts: { minimum: 'Le minimum', some: 'Un peu', involved: 'On s’applique', any: 'Peu importe' },
     everyone: 'Tout le monde',
     people_one: '{count} personne',
     people_other: '{count} personnes',
