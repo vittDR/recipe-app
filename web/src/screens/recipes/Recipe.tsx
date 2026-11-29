@@ -11,7 +11,7 @@ import { visibleTags } from '../../lib/classes.ts';
 import { dietClassOf } from '@logic/ingredients.ts';
 import { todayIn, useCatalog, useLive, useSave } from '../../lib/hooks.ts';
 import { INGREDIENT_SELECT } from '../../lib/products.ts';
-import { fetchPortion, myPlateLines, scaleLines, type Portion } from '../../lib/portion.ts';
+import { fetchPortion, scaleLines, type Portion } from '../../lib/portion.ts';
 import { useSession } from '../../lib/session.tsx';
 import { must, supabase } from '../../lib/supabase.ts';
 import type { HouseholdRecipe, Recipe, RecipeIngredient } from '../../lib/types.ts';
@@ -66,10 +66,9 @@ export function RecipeScreen() {
 
   if (!data) return <Screen back><Spinner /></Screen>;
   const { recipe, ingredients, portion } = data;
-  // What goes in the pot, and your share of the parts scaled to you.
+  // What goes in the pot: everyone at the table, each plate scaled part by part.
   const pot = portion && { factors: portion.pot_factors, servings: portion.pot_servings };
   const potLines = scaleLines(ingredients, recipe.servings, pot, catalog);
-  const myPlate = myPlateLines(ingredients, recipe.servings, portion, catalog);
 
   const own = recipe.household_id === household!.id;
   const favorite = !!data.mark?.favorite;
@@ -102,7 +101,7 @@ export function RecipeScreen() {
         </span>
       </div>
       <div className="recipe-sheet">
-        <RecipeBody recipe={recipe} ingredients={potLines} myPlate={myPlate} atHome={data.atHome}
+        <RecipeBody recipe={recipe} ingredients={potLines} portions={portion?.pot_servings ?? recipe.servings} atHome={data.atHome}
           plate={portion && { kcal: portion.kcal, protein_g: portion.protein_g }}
           overline={overline || undefined}
           ingredientsAction={(
@@ -115,11 +114,7 @@ export function RecipeScreen() {
                 {(recipe.collection === 'original' || recipe.collection === 'web') && <Tag>{t(`collection.${recipe.collection}One`)}</Tag>}
               </div>
             )}
-            <span className="t-callout muted">
-              {tn('recipe.servings', portion?.pot_servings ?? recipe.servings)}
-              {portion && portion.servings !== 1 && ` · ${t('recipe.yourMacros')} ${tn('recipe.servings', portion.servings)}`}
-              {recipe.macros_estimated && ` · ${t('recipe.estimated')}`}
-            </span>
+            {recipe.macros_estimated && <span className="t-callout muted">{t('recipe.estimated')}</span>}
             {recipe.source_url && (
               <span className="t-callout muted">
                 {t('recipe.source')} : <a href={recipe.source_url} target="_blank" rel="noreferrer">{recipe.source_name ?? new URL(recipe.source_url).hostname}</a>

@@ -64,18 +64,3 @@ export function scaleLines(
 ): RecipeIngredient[] {
   return ingredients.map((i) => ({ ...i, quantity: potQuantity(i, recipeServings, pot, catalog) }));
 }
-
-/**
- * Your share of the lines that are scaled to you, when it isn't simply your
- * servings of everything: the protein, the starch base and the vegetables.
- * Empty when you eat alone (the pot is your plate) or your plate is even.
- */
-export function myPlateLines(ingredients: RecipeIngredient[], recipeServings: number, portion: Portion | null, catalog: Catalog | null): RecipeIngredient[] {
-  const f = portion?.factors;
-  if (!f || !portion || !catalog || portion.pot_servings <= portion.servings) return [];
-  const even = (['protein', 'starch', 'veg'] as const).every((p) => Math.abs(f[p] - portion.servings) < 0.01);
-  if (even) return [];
-  return ingredients
-    .filter((i) => !i.optional && i.quantity !== null && partOf(i, catalog) !== 'rest')
-    .map((i) => ({ ...i, quantity: potQuantity(i, recipeServings, { factors: f }, catalog) }));
-}
