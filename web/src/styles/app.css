@@ -1847,7 +1847,8 @@ button.grocery-row__amount {
   margin: var(--space-2) var(--space-1) var(--space-3);
 }
 
-.tonight > section > .section-label:first-child {
+.tonight > section > .section-label:first-child,
+.tonight__day > section > .section-label:first-child {
   margin-top: 0;
 }
 
@@ -5244,4 +5245,25 @@ body:has(.moment) .tabbar {
 .deal-card .deal-hero__btn:focus-visible {
   outline: 2px solid var(--on-accent);
   outline-offset: 3px;
+}
+
+/* Ce soir: switching evenings only fades the day's content in (no screen transition). */
+.tonight__day {
+  display: contents;
+}
+
+.tonight__day > * {
+  animation: day-in 0.18s ease both;
+}
+
+@keyframes day-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tonight__day > * {
+    animation: none;
+  }
 }

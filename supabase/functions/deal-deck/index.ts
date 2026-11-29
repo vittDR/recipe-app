@@ -79,7 +79,7 @@ Deno.serve(async (req) => {
     // Quiz answers and pairs, pass reasons and ratings (logic/profile.ts).
     admin.from('taste_signals').select('user_id, recipe_id, other_recipe_id, kind, value, deck_id, meal_id, created_at')
       .in('user_id', eaters).order('created_at', { ascending: false }).limit(2000),
-    admin.from('member_allergies').select('user_id, allergen, ingredient').in('user_id', eaters),
+    admin.from('member_allergies').select('user_id, allergen, ingredient, group_key').in('user_id', eaters),
     admin.from('allergen_ingredients').select('allergen, ingredient'),
     // Rules on a group ("Pork (all)") stand for the shared products of its ingredients.
     admin.from('ingredient_groups').select('key, name_fr, name_en, aliases, position'),
@@ -214,10 +214,12 @@ Deno.serve(async (req) => {
       never: productIdsOf(mine.filter((x) => x.kind === 'never')),
       loves: productIdsOf(mine.filter((x) => x.kind === 'love')),
       diet,
-      // An allergen stands for every ingredient and preparation linked to it.
+      // An allergen stands for every ingredient and preparation linked to it; a group for its ingredients.
       allergies: (allergies.data ?? []).filter((a) => a.user_id === uid).flatMap((a) => (a.ingredient
         ? [a.ingredient as string]
-        : linkedTo(a.allergen as string))),
+        : a.group_key
+          ? groups.find((x) => x.key === a.group_key)?.ingredients ?? []
+          : linkedTo(a.allergen as string))),
       weights,
       profile,
       // How often they want each dish (logic/style.ts): what the deck scores on.

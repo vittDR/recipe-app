@@ -1,11 +1,12 @@
 // Allergies on Nous: everyone's, as tags by person, and a sheet to edit your
-// own: the EU's 14 allergens or any catalogue item. Each allergen stands for
+// own: the EU's 14 allergens, an ingredient group ("Cheese (all)") or any
+// catalogue item. Each allergen stands for
 // its linked ingredients and preparations; the screens never explain that.
 import { useState } from 'react';
-import { productName } from '@logic/products.ts';
+import { productName, searchGroups, type IngredientGroup } from '@logic/products.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { useLive, useSave } from '../lib/hooks.ts';
-import { searchProducts, useGroceryCatalog } from '../lib/products.ts';
+import { groupName, searchProducts, useGroceryCatalog, useIngredientGroups } from '../lib/products.ts';
 import { useSession } from '../lib/session.tsx';
 import { must, supabase } from '../lib/supabase.ts';
 import { Icon } from './Icon.tsx';
@@ -22,6 +23,7 @@ interface MemberAllergy {
   user_id: string;
   allergen: string | null;
   ingredient: string | null;
+  group_key: string | null;
 }
 
 export function useAllergies() {
@@ -29,7 +31,7 @@ export function useAllergies() {
   return useLive<{ allergens: Allergen[]; mine: MemberAllergy[] }>(`allergies:${household!.id}`, async () => {
     const [a, m] = await Promise.all([
       supabase.from('allergens').select('key, name_fr, name_en').order('position'),
-      supabase.from('member_allergies').select('id, user_id, allergen, ingredient').order('created_at'),
+      supabase.from('member_allergies').select('id, user_id, allergen, ingredient, group_key').order('created_at'),
     ]);
     return { allergens: must(a) as Allergen[], mine: must(m) as MemberAllergy[] };
   }, [{ table: 'member_allergies' }]);
@@ -40,12 +42,17 @@ export function AllergiesCard() {
   const { userId, members, household, memberName, memberColor } = useSession();
   const { data: catalog } = useGroceryCatalog(household!.id);
   const { data, reload } = useAllergies();
+  const { data: groups } = useIngredientGroups();
   const [open, setOpen] = useState(false);
 
   const label = (a: MemberAllergy) => {
     if (a.allergen) {
       const x = data?.allergens.find((e) => e.key === a.allergen);
       return x ? (locale === 'fr' ? x.name_fr : x.name_en) : a.allergen;
+    }
+    if (a.group_key) {
+      const g = groups?.find((x) => x.key === a.group_key);
+      return g ? groupName(g, locale) : a.group_key;
     }
     const p = a.ingredient ? catalog?.index.ofIngredient(a.ingredient) : undefined;
     return p ? productName(p, locale) : a.ingredient ?? '';
@@ -82,13 +89,14 @@ function AllergiesSheet({ open, onClose, label }: { open: boolean; onClose: () =
   const { userId, household } = useSession();
   const { data: catalog } = useGroceryCatalog(household!.id);
   const { data, set } = useAllergies();
+  const { data: groups } = useIngredientGroups();
   const save = useSave();
   const [query, setQuery] = useState('');
   const mine = (data?.mine ?? []).filter((a) => a.user_id === userId);
-  const custom = mine.filter((a) => a.ingredient);
+  const custom = mine.filter((a) => a.ingredient || a.group_key);
 
-  const add = async (fields: { allergen?: string; ingredient?: string }) => {
-    const { data: row, error } = await supabase.from('member_allergies').insert(fields).select('id, user_id, allergen, ingredient').single();
+  const add = async (fields: { allergen?: string; ingredient?: string; group_key?: string }) => {
+    const { data: row, error } = await supabase.from('member_allergies').insert(fields).select('id, user_id, allergen, ingredient, group_key').single();
     if (error || !row) toast(t('app.error'));
     else set((d) => d && { ...d, mine: [...d.mine, row as MemberAllergy] });
   };
@@ -100,6 +108,10 @@ function AllergiesSheet({ open, onClose, label }: { open: boolean; onClose: () =
   // Catalogue items that stand for an ingredient, not already chosen.
   const taken = new Set(custom.map((a) => a.ingredient));
   const results = searchProducts(catalog, query, { limit: 6 }).results.filter((p) => p.ingredient && !taken.has(p.ingredient));
+  // Groups first ("Cheese (all)"), as in the never search.
+  const takenGroups = new Set(custom.map((a) => a.group_key));
+  const groupResults = searchGroups(groups ?? [], query).filter((g) => !takenGroups.has(g.key));
+  const addGroup = (g: IngredientGroup) => { void add({ group_key: g.key }); setQuery(''); };
 
   return (
     <Sheet open={open} onClose={onClose} label={t('allergies.yours')} className="sheet--fixed">
@@ -126,9 +138,14 @@ function AllergiesSheet({ open, onClose, label }: { open: boolean; onClose: () =
             </div>
           )}
           <SearchField value={query} onChange={setQuery} placeholder={t('allergies.search')} label={t('allergies.search')}
-            onEnter={() => results[0] && void add({ ingredient: results[0].ingredient! }).then(() => setQuery(''))} />
-          {query.trim() && results.length > 0 && (
+            onEnter={() => (groupResults[0] ? addGroup(groupResults[0])
+              : results[0] && void add({ ingredient: results[0].ingredient! }).then(() => setQuery('')))} />
+          {query.trim() && results.length + groupResults.length > 0 && (
             <div className="list" role="listbox" aria-label={t('allergies.search')}>
+              {groupResults.map((g) => (
+                <ListRow key={g.key} role="option" title={groupName(g, locale)} meta={t('tastes.groupMeta', { n: g.ingredients.length })}
+                  trailing={<Icon name="plus" size={20} />} onClick={() => addGroup(g)} />
+              ))}
               {results.map((p) => (
                 <ListRow key={p.id} role="option" title={productName(p, locale)} trailing={<Icon name="plus" size={20} />}
                   onClick={() => { void add({ ingredient: p.ingredient! }); setQuery(''); }} />

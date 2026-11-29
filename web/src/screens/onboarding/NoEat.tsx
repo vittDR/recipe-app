@@ -45,7 +45,7 @@ export function NoEatScreen() {
       return;
     }
     const { data: row, error } = await supabase.from('member_allergies').insert({ allergen: key })
-      .select('id, user_id, allergen, ingredient').single();
+      .select('id, user_id, allergen, ingredient, group_key').single();
     if (error || !row) toast(t('app.error'));
     else setAllergies((d) => d && { ...d, mine: [...d.mine, row] });
   };

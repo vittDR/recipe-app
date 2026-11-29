@@ -28,14 +28,15 @@ select create_household('Allergy home', 'Europe/Paris') as hid \gset
 select code from create_invite() \gset
 insert into member_allergies (allergen) values ('milk');
 insert into member_allergies (ingredient) values ('celery');
+insert into member_allergies (group_key) values ('cheese');
 
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000c2');
 select redeem_invite(:'code');
 insert into member_allergies (allergen) values ('nuts');
-select pg_temp.check((select count(*) = 3 from member_allergies), 'the household sees everyone''s allergies');
+select pg_temp.check((select count(*) = 4 from member_allergies), 'the household sees everyone''s allergies');
 select pg_temp.check((select count(*) = 1 from member_allergies where user_id = auth.uid()), 'own allergy saved');
 delete from member_allergies where allergen = 'milk';
-select pg_temp.check((select count(*) = 3 from member_allergies), 'cannot remove someone else''s');
+select pg_temp.check((select count(*) = 4 from member_allergies), 'cannot remove someone else''s');
 do $$ begin
   insert into member_allergies (user_id, allergen) values ('00000000-0000-0000-0000-0000000000c1', 'eggs');
   raise exception 'should have failed';
@@ -44,6 +45,11 @@ exception when insufficient_privilege then null;
 end $$;
 do $$ begin
   insert into member_allergies (allergen, ingredient) values ('eggs', 'eggs');
+  raise exception 'should have failed';
+exception when check_violation then null;
+end $$;
+do $$ begin
+  insert into member_allergies (ingredient, group_key) values ('eggs', 'eggs');
   raise exception 'should have failed';
 exception when check_violation then null;
 end $$;

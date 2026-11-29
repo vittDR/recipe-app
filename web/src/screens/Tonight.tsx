@@ -17,7 +17,7 @@ import { useDiet } from '../lib/diet.ts';
 import { useEaters } from '../lib/eaters.ts';
 import { householdDefaults, loadLastSettings, saveLastSettings, type LastSettings } from '../lib/deckSettings.ts';
 import { recipeTitle } from '../lib/recipeText.ts';
-import { daysBetween, isDate, weekOf } from '../lib/dates.ts';
+import { addDays, daysBetween, isDate, weekOf } from '../lib/dates.ts';
 import { isoWeekday, todayIn, useLive, useSave } from '../lib/hooks.ts';
 import { comingDays, cooksOn, eveningPath, useEveningName } from '../lib/plan.ts';
 import { INGREDIENT_SELECT } from '../lib/products.ts';
@@ -105,13 +105,16 @@ export function TonightScreen() {
     setPicked(null);
     setError(null);
     setNudged(false);
-    setParams(date === today ? {} : { day: date }, { replace: true });
+    // No screen transition: only the day and its card change (a short fade, .tonight__day).
+    setParams(date === today ? {} : { day: date }, { replace: true, viewTransition: false });
   };
+  // Swiping the strip: the same evening a week before or after.
+  const moveWeek = (step: -1 | 1) => selectDay(addDays(selected, 7 * step));
   const backToTonight = () => {
     setPicked(null);
     setError(null);
     setNudged(false);
-    setParams({}, { replace: true });
+    setParams({}, { replace: true, viewTransition: false });
   };
 
   // The art, the protein choices and the deck follow this person's diet.
@@ -351,7 +354,7 @@ export function TonightScreen() {
     together: cooksOn(date, data?.plan, data?.dates),
     chosen: !!data?.meals.some((m) => m.for_date === date && m.status !== 'skipped'),
   }));
-  const strip = <WeekStrip today={today} selected={selected} onSelect={selectDay} days={stripDays} />;
+  const strip = <WeekStrip today={today} selected={selected} onSelect={selectDay} onWeek={moveWeek} days={stripDays} />;
 
   const markOf = (recipeId: string) => data?.marks.find((x) => x.recipe_id === recipeId) ?? null;
 
@@ -611,7 +614,7 @@ export function TonightScreen() {
       <div className={`tonight${isToday ? '' : ' tonight--away'}`}>
         {header}
         {strip}
-        {main}
+        <div key={selected} className="tonight__day">{main}</div>
       </div>
       <DeckSettingsSheet open={settingsOpen} onClose={() => setSettingsOpen(false)} startOn={settingsView}
         title={isToday ? t('tonight.settingsTitle')
