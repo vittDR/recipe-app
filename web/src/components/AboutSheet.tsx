@@ -1,11 +1,14 @@
-// The recipe's full macros: what's on your plate (scaled part by part, like
-// the ingredients) against your dinner targets, then one serving of the pot.
-// Calories and protein are the recipe's stored numbers, as on the facts row;
-// carbs, fat and fibre come from its ingredients (logic/classify.ts plateParts).
+// About this dish, from the "i" on the recipe photo (or the kcal and protein
+// chips): the full macros, what's on your plate (scaled part by part, like the
+// ingredients) against your dinner targets, then one serving; then its tags
+// and where it comes from. Calories and protein are the recipe's stored
+// numbers, as on the facts row; carbs, fat and fibre come from its
+// ingredients (logic/classify.ts plateParts).
+import type { ReactNode } from 'react';
 import { useI18n } from '../i18n/index.tsx';
 import type { Macros } from '../lib/portion.ts';
 import type { MemberGoals } from '../lib/types.ts';
-import { Sheet, SheetHeader } from './ui.tsx';
+import { Sheet, SheetHeader, Tag } from './ui.tsx';
 
 const ROWS = [
   { key: 'kcal', label: 'goals.kcal', unit: 'goals.kcalUnit', goal: 'dinner_kcal' },
@@ -42,20 +45,26 @@ function MacroList({ macros, goals }: { macros: Macros; goals?: MemberGoals | nu
   );
 }
 
-export function MacrosSheet({ open, onClose, plate, serving, goals, estimated }: {
+export function AboutSheet({ open, onClose, title, plate, serving, goals, estimated, tags, source }: {
   open: boolean;
   onClose: () => void;
+  /** The recipe's title, under the sheet's. */
+  title: string;
   /** What's on your plate. */
   plate: Macros;
   /** One serving of the recipe as written. */
   serving: Macros;
   goals?: MemberGoals | null;
   estimated?: boolean;
+  /** What it was classified as (Healthy, Mediterranean…), and its collection. */
+  tags: string[];
+  /** Where it comes from: a link. */
+  source?: ReactNode;
 }) {
   const { t } = useI18n();
   return (
-    <Sheet open={open} onClose={onClose} label={t('macros.title')}>
-      <SheetHeader title={t('macros.title')} subtitle={estimated ? t('recipe.estimated') : undefined} />
+    <Sheet open={open} onClose={onClose} label={t('recipe.about')}>
+      <SheetHeader title={t('recipe.about')} subtitle={title} />
       <div className="macros-sheet">
         <section>
           <h3 className="t-label muted macros-sheet__heading">{t('macros.yourPlate')}</h3>
@@ -64,7 +73,15 @@ export function MacrosSheet({ open, onClose, plate, serving, goals, estimated }:
         <section>
           <h3 className="t-label muted macros-sheet__heading">{t('macros.perServing')}</h3>
           <MacroList macros={serving} />
+          {estimated && <p className="t-callout muted m-0 macros-sheet__note">{t('recipe.estimated')}</p>}
         </section>
+        {tags.length > 0 && (
+          <section>
+            <h3 className="t-label muted macros-sheet__heading">{t('macros.tags')}</h3>
+            <div className="chips">{tags.map((label) => <Tag key={label}>{label}</Tag>)}</div>
+          </section>
+        )}
+        {source && <p className="t-callout muted m-0 about-sheet__source">{t('recipe.source')} : {source}</p>}
       </div>
     </Sheet>
   );

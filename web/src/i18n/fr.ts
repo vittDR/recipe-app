@@ -305,10 +305,11 @@ export const fr: Dictionary = {
     learned: '{items} : désormais dans Toujours à la maison',
   },
   macros: {
-    title: 'Macros',
     show: 'Voir toutes les macros',
     yourPlate: 'Votre assiette',
     perServing: 'Par portion',
+    tags: 'Tags',
+    open: 'À propos du plat',
   },
   recipe: {
     probablyHome: 'sûrement à la maison',

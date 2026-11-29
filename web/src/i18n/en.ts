@@ -307,10 +307,11 @@ export const en = {
     learned: '{items}: now in Always at home',
   },
   macros: {
-    title: 'Macros',
     show: 'Show all macros',
     yourPlate: 'Your plate',
     perServing: 'Per serving',
+    tags: 'Tags',
+    open: 'About this dish',
   },
   recipe: {
     probablyHome: 'probably at home',

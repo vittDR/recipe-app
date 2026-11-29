@@ -5309,29 +5309,17 @@ body:has(.moment) .tabbar {
   }
 }
 
-/* ---------- Macros: the kcal and protein chips open the full macros ---------- */
+/* ---------- About this dish: macros, tags, source (the "i" on the photo, or kcal and protein) ---------- */
 
 .facts__macros {
-  gap: var(--space-3);
-  padding-right: var(--space-3);
+  display: flex;
+  gap: var(--space-2);
   flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
   cursor: pointer;
-}
-
-.facts__macros .row {
-  gap: var(--space-1);
-}
-
-.facts__sep {
-  width: 1px;
-  align-self: stretch;
-  margin: var(--space-2) 0;
-  background: var(--line-strong);
-}
-
-.facts__macros .facts__chevron {
-  margin-left: calc(-1 * var(--space-1));
-  color: var(--muted);
 }
 
 .macros-sheet {
@@ -5363,4 +5351,12 @@ body:has(.moment) .tabbar {
 
 .macros__bar {
   grid-column: 1 / -1;
+}
+
+.macros-sheet__note {
+  margin-top: var(--space-3);
+}
+
+.about-sheet__source a {
+  color: inherit;
 }
