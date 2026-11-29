@@ -190,7 +190,8 @@ export function UsScreen({ view = 'main' }: { view?: 'main' | 'preferences' | 'a
             meta={goals ? [
               goals.dinner_kcal != null && `${goals.dinner_kcal} ${t('goals.kcalUnit')}`,
               goals.dinner_protein_g != null && `${goals.dinner_protein_g} ${t('goals.gramsUnit')} ${t('goals.proteinShort')}`,
-              tn('recipe.servings', goals.servings),
+              // A calorie goal sizes the plate by itself: servings only count without one (plateServings).
+              goals.dinner_kcal == null && tn('recipe.servings', goals.servings),
             ].filter(Boolean).join(' · ') : t('goals.none')} />
           <ListRow to="/us/equipment" tile="plain" icon={<Icon name="pot" size={18} />} title={t('us.equipment')}
             meta={household?.equipment
