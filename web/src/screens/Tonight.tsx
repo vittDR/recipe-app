@@ -301,7 +301,6 @@ export function TonightScreen() {
     return cap(dayFormat.format(new Date(`${date}T12:00:00Z`)));
   }
 
-  const people = [userId!, ...partners.map((p) => p.user_id)].map((id) => ({ id, name: memberName(id), color: memberColor(id) }));
   const header = (
     <TabHeader overline={cap(longFormat.format(new Date(`${selected}T12:00:00Z`)))} title={titleOf(selected)}
       right={(
@@ -320,8 +319,6 @@ export function TonightScreen() {
               </span>
             </span>
           </span>
-          {/* Away from tonight the header keeps to the date and the way back. */}
-          {members.length > 0 && isToday && <AvatarPair people={people} />}
         </span>
       )} />
   );
