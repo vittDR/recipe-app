@@ -64,3 +64,20 @@ export function scaleLines(
 ): RecipeIngredient[] {
   return ingredients.map((i) => ({ ...i, quantity: potQuantity(i, recipeServings, pot, catalog) }));
 }
+
+/** The kcal and protein on one person's plate. */
+export interface Plate {
+  kcal: number;
+  protein_g: number;
+}
+
+/**
+ * My plate of a recipe from its stored macros alone: its serving times my
+ * servings. Where there's no my_portion() call (lists, the decided card) it
+ * stands in for it; my_portion() also scales each part to my goals.
+ */
+export function myPlate(recipe: Pick<Recipe, 'kcal_per_serving' | 'protein_g_per_serving'>, servings: number | null | undefined): Plate | null {
+  if (!recipe.kcal_per_serving || recipe.kcal_per_serving <= 0) return null;
+  const n = servings ?? 1;
+  return { kcal: recipe.kcal_per_serving * n, protein_g: (recipe.protein_g_per_serving ?? 0) * n };
+}
