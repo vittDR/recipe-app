@@ -209,7 +209,7 @@ The app has three edge functions (Deno, in `supabase/functions/`):
 
 | Function | What it does | Called by |
 | --- | --- | --- |
-| `deal-deck` | Scores the recipe library and deals tonight's 12 cards | The app |
+| `deal-deck` | Scores the recipe library and deals tonight's 20 cards | The app |
 | `import-recipe` | Reads schema.org recipe data from a link, and saves recipes (works out ingredients and macros) | The app |
 | `push-dispatch` | Sends queued notifications as Web Push | `pg_cron`, every minute |
 
@@ -481,7 +481,7 @@ each time a deck is dealt.
 | Table | What it holds |
 | --- | --- |
 | `decks` | One deal: `for_date`, `started_by`, `who_eating[]`, `max_minutes`, `mood`, `status`, `matched_recipe_id`. Written by `deal-deck`. |
-| `deck_cards` | The 12 cards in order, with `score`, `fit_score` (0..1), `fits_all` and an optional `reason`. |
+| `deck_cards` | The 20 cards in order, with `score`, `fit_score` (0..1), `fits_all` and an optional `reason`. |
 | `member_portions` | Each person's plate for each card: `kcal`, `protein_g`, `servings`, `fits`. Only that person can read their row. |
 | `deck_members` | Progress the household can see: `swiped_count`, `finished_at`, `nudged_at`. Counts only, no verdicts. |
 | `swipes` | `verdict` per person per card. Hidden from the partner until you've finished the deck too. A trigger (`on_swipe`) resolves the deck when everyone's done. |

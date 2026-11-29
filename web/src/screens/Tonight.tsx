@@ -158,7 +158,7 @@ export function TonightScreen() {
         forDate: selected,
         deck,
         progress: must(progress) as DeckMemberProgress[],
-        total: cards.count ?? 12,
+        total: cards.count ?? 20,
         yeses: must(yeses) as unknown as TonightData['yeses'],
         meals: must(meals) as unknown as PlannedMeal[],
         plan: must(plan) as PlanDay[],
@@ -329,7 +329,7 @@ export function TonightScreen() {
   const myProgress = deck ? data?.progress.find((p) => p.user_id === userId) : undefined;
   const iAmEating = !!deck && deck.who_eating.includes(userId!);
   const iSwipe = open && iAmEating && !myProgress?.finished_at;
-  const total = data?.total || 12;
+  const total = data?.total || 20;
   const deckSummary = deck && labels.summary({
     members: deck.who_eating, eaters: deck.extra_eaters ?? [], maxMinutes: deck.max_minutes, mood: deck.mood, filters: deck.filters ?? {},
   }, table);
