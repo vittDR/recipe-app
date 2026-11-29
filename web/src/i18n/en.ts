@@ -306,6 +306,12 @@ export const en = {
     added: 'Added to the list',
     learned: '{items}: now in Always at home',
   },
+  macros: {
+    title: 'Macros',
+    show: 'Show all macros',
+    yourPlate: 'Your plate',
+    perServing: 'Per serving',
+  },
   recipe: {
     probablyHome: 'probably at home',
     cookedTimes_one: 'Cooked once',

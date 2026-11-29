@@ -18,20 +18,39 @@ export type { Plate };
 type FactsRecipe = Pick<Recipe, 'total_min' | 'difficulty' | 'kcal_per_serving' | 'protein_g_per_serving'>;
 
 /** Time, difficulty, kcal, protein: at most four, the plate's numbers when known. */
-export function RecipeFacts({ recipe, plate, max = 4 }: { recipe: FactsRecipe; plate?: Plate | null; max?: number }) {
+export function RecipeFacts({ recipe, plate, max = 4, onMacros }: {
+  recipe: FactsRecipe; plate?: Plate | null; max?: number;
+  /** When set, kcal and protein become one button that opens the full macros. */
+  onMacros?: () => void;
+}) {
   const { t } = useI18n();
   const kcal = plate?.kcal ?? recipe.kcal_per_serving;
   const protein = plate?.protein_g ?? recipe.protein_g_per_serving;
+  const kcalText = kcal != null && max > 3 ? t('recipe.kcal', { n: Math.round(kcal) }) : null;
+  const proteinText = protein != null ? t('recipe.protein', { n: Math.round(protein) }) : null;
+  const nutrition = [
+    kcalText && <Chip key="k" variant="fact"><Icon name="flame" size={15} /> {kcalText}</Chip>,
+    proteinText && <Chip key="p" variant="fact"><Icon name="bolt" size={15} /> {proteinText}</Chip>,
+  ].filter(Boolean);
   const facts = [
     recipe.total_min != null && <Chip key="t" variant="fact"><Icon name="clock" size={15} /> {t('swipe.minutes', { n: recipe.total_min })}</Chip>,
     recipe.difficulty && <Chip key="d" variant="fact">{t(`recipe.${recipe.difficulty}`)}</Chip>,
-    kcal != null && max > 3 && <Chip key="k" variant="fact"><Icon name="flame" size={15} /> {t('recipe.kcal', { n: Math.round(kcal) })}</Chip>,
-    protein != null && <Chip key="p" variant="fact"><Icon name="bolt" size={15} /> {t('recipe.protein', { n: Math.round(protein) })}</Chip>,
+    // Tappable: kcal and protein in one pill with a chevron, no wider than the two chips.
+    ...(onMacros && nutrition.length > 0
+      ? [(
+        <button key="m" type="button" className="chip chip--fact facts__macros" aria-label={t('macros.show')} onClick={onMacros}>
+          {kcalText && <span className="row"><Icon name="flame" size={15} /> {kcalText}</span>}
+          {kcalText && proteinText && <span className="facts__sep" aria-hidden />}
+          {proteinText && <span className="row"><Icon name="bolt" size={15} /> {proteinText}</span>}
+          <span className="facts__chevron row"><Icon name="chevron" size={14} /></span>
+        </button>
+      )]
+      : nutrition),
   ].filter(Boolean);
   return facts.length ? <div className="facts">{facts}</div> : null;
 }
 
-export function RecipeBody({ recipe, ingredients, portions, atHome, plate, overline, ingredientsAction, children }: {
+export function RecipeBody({ recipe, ingredients, portions, atHome, plate, overline, ingredientsAction, onMacros, children }: {
   recipe: Recipe;
   /** Quantities for everyone at the table. */
   ingredients: RecipeIngredient[];
@@ -43,6 +62,8 @@ export function RecipeBody({ recipe, ingredients, portions, atHome, plate, overl
   overline?: ReactNode;
   /** On the Ingredients heading, e.g. add to the list. */
   ingredientsAction?: ReactNode;
+  /** Opens the full macros from the kcal and protein chips. */
+  onMacros?: () => void;
   /** After the steps: tags, source, secondary actions. */
   children?: ReactNode;
 }) {
@@ -81,7 +102,7 @@ export function RecipeBody({ recipe, ingredients, portions, atHome, plate, overl
     <div className="recipe-body">
       {overline && <span className="t-label muted">{overline}</span>}
       <h1 className="t-title-m m-0">{recipeTitle(recipe, locale)}</h1>
-      <RecipeFacts recipe={recipe} plate={plate} />
+      <RecipeFacts recipe={recipe} plate={plate} onMacros={onMacros} />
       {(portions != null || cookware.length > 0 || split) && (
         <div className="recipe-body__meta">
           {portions != null && <span className="row"><Icon name="people" size={18} /> {tn('recipe.servings', portions)}</span>}

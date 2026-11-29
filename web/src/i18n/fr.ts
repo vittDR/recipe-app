@@ -304,6 +304,12 @@ export const fr: Dictionary = {
     added: 'Ajouté à la liste',
     learned: '{items} : désormais dans Toujours à la maison',
   },
+  macros: {
+    title: 'Macros',
+    show: 'Voir toutes les macros',
+    yourPlate: 'Votre assiette',
+    perServing: 'Par portion',
+  },
   recipe: {
     probablyHome: 'sûrement à la maison',
     cookedTimes_one: 'Cuisinée {count} fois',
