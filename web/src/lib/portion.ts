@@ -166,21 +166,28 @@ export function coreLines(ingredients: RecipeIngredient[], recipeServings: numbe
 
 /**
  * Weight once cooked per gram as bought, roughly: dry starches and pulses take
- * up water, meat and fish lose some; everything else is taken as it is.
+ * up water, meat and fish, mushrooms and leaves lose some, liquids (stock, milk, coconut milk) reduce;
+ * everything else is taken as it is.
  */
 export const COOKED_YIELD: Record<string, number> = {
   rice: 2.6, pasta: 2.2, couscous: 2.3, bulgur: 2.5, quinoa: 2.7, barley: 2.8, farro: 2.5, polenta: 4,
   'green lentils': 2.4, 'red lentils': 2.2, 'moong dal': 2.5, 'dried chickpeas': 2.3,
   noodles: 2, 'soba noodles': 2.2, 'glass noodles': 2.5,
+  // Leaves wilt and mushrooms give up their water.
+  spinach: 0.3, kale: 0.5, mushrooms: 0.6,
 };
 const SHRINKS = new Set(['beef', 'veal', 'pork', 'lamb', 'game', 'offal', 'poultry', 'fish', 'shellfish']);
 /** Meat and fish weigh about this much once cooked. */
 export const MEAT_YIELD = 0.75;
+/** What's left of a liquid once it has simmered. */
+export const LIQUID_YIELD = 0.6;
 
 function cookedYield(entry: CatalogEntry | undefined): number {
   if (!entry) return 1;
   if (COOKED_YIELD[entry.name]) return COOKED_YIELD[entry.name];
-  return traitsOf(entry).some((t) => t.kind === 'protein' && SHRINKS.has(t.value)) ? MEAT_YIELD : 1;
+  const traits = traitsOf(entry);
+  if (traits.some((t) => t.kind === 'protein' && SHRINKS.has(t.value))) return MEAT_YIELD;
+  return traits.some((t) => t.kind === 'liquid') ? LIQUID_YIELD : 1;
 }
 
 /** One person's share of one part of the dish. */
