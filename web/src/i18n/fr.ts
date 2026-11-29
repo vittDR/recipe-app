@@ -263,6 +263,10 @@ export const fr: Dictionary = {
     yourYes: 'Vos oui',
     nudge: 'Relancer {name}',
     nudged: 'Relancé',
+    reset: 'Réinitialiser le deck',
+    resetQuestion: 'Réinitialiser ce deck ?',
+    resetDetail: 'Les choix de chacun sur ce deck sont effacés ; vous pourrez en lancer un nouveau.',
+    resetConfirm: 'Réinitialiser',
   },
   match: {
     decided: 'C’est décidé !',

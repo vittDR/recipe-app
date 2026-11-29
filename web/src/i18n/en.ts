@@ -265,6 +265,10 @@ export const en = {
     yourYes: 'Your yeses',
     nudge: 'Nudge {name}',
     nudged: 'Nudged',
+    reset: 'Reset the deck',
+    resetQuestion: 'Reset this deck?',
+    resetDetail: 'Everyone’s picks on this deck are cleared; you can deal a new one.',
+    resetConfirm: 'Reset',
   },
   match: {
     decided: 'It’s decided!',

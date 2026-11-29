@@ -9,7 +9,7 @@ import { PickRecipeSheet } from '../components/PickRecipeSheet.tsx';
 import { HOUSEHOLD_RECIPE, RateSheet, Stars } from '../components/Rating.tsx';
 import { WeekSheet, WeekStrip, type StripDay } from '../components/WeekStrip.tsx';
 import {
-  Avatar, AvatarPair, Button, ListRow, ProgressBar, RecipeThumb, Screen, Section, Spinner, Tag, TabHeader, imageStyle, recipeEmoji,
+  Avatar, AvatarPair, Button, confirmSheet, ListRow, ProgressBar, RecipeThumb, Screen, Section, Spinner, Tag, TabHeader, imageStyle, recipeEmoji,
 } from '../components/ui.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import { pickDeckArt } from '../lib/deckArt.ts';
@@ -116,7 +116,7 @@ export function TonightScreen() {
 
   // The art, the protein choices and the deck follow this person's diet.
   const diet = useDiet();
-  const { data, loading, set } = useLive<TonightData>(
+  const { data, loading, set, reload } = useLive<TonightData>(
     `tonight:${household!.id}:${today}:${selected}`,
     async () => {
       // The strip's week, and the coming one This week switches.
@@ -278,6 +278,15 @@ export function TonightScreen() {
   const nudge = async (deckId: string) => {
     const res = await supabase.rpc('nudge', { p_deck: deckId });
     if (await save(Promise.resolve(res))) setNudged(res.data !== false);
+  };
+
+  // Starts the evening over: the deck is closed (everyone's swipes on it with it) and a new one can be dealt.
+  const resetDeck = async (deckId: string) => {
+    if (!(await confirmSheet(t('waiting.resetQuestion'), { confirmLabel: t('waiting.resetConfirm'), detail: t('waiting.resetDetail') }))) return;
+    if (await save(supabase.rpc('close_deck', { p_deck: deckId }))) {
+      setNudged(false);
+      await reload();
+    }
   };
 
   const cook = async (meal: PlannedMeal) => {
@@ -557,6 +566,9 @@ export function TonightScreen() {
             </div>
           </Section>
         )}
+        <Button block variant="text" onClick={() => void resetDeck(deck.id)}>
+          <Icon name="reset" size={18} /> {t('waiting.reset')}
+        </Button>
       </>
     );
   } else {
