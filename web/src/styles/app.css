@@ -5308,3 +5308,55 @@ body:has(.moment) .tabbar {
     animation: none;
   }
 }
+
+/* ---------- About this dish: macros, tags, source (the "i" on the photo, or kcal and protein) ---------- */
+
+.facts__macros {
+  display: flex;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.macros-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.macros-sheet__heading {
+  display: block;
+  margin: 0 0 var(--space-3);
+}
+
+.macros__row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-4) var(--space-6);
+}
+
+.macros__row + .macros__row {
+  border-top: 1px solid var(--line);
+}
+
+.macros__label {
+  font-weight: 600;
+}
+
+.macros__bar {
+  grid-column: 1 / -1;
+}
+
+.macros-sheet__note {
+  margin-top: var(--space-3);
+}
+
+.about-sheet__source a {
+  color: inherit;
+}

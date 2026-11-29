@@ -1,17 +1,19 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { classifyRow } from '@logic/classify.ts';
+import { classifyRow, plateParts } from '@logic/classify.ts';
 import { AddToListSheet, loadProposals } from '../../components/AddToListSheet.tsx';
 import { Icon } from '../../components/Icon.tsx';
+import { AboutSheet } from '../../components/AboutSheet.tsx';
 import { HeartButton, HOUSEHOLD_RECIPE, saveFavorite } from '../../components/Rating.tsx';
 import { RecipeBody } from '../../components/RecipeBody.tsx';
-import { Button, confirmSheet, Screen, Spinner, Tag, imageStyle, recipeEmoji } from '../../components/ui.tsx';
+import { Button, confirmSheet, Screen, Spinner, imageStyle, recipeEmoji } from '../../components/ui.tsx';
 import { useI18n } from '../../i18n/index.tsx';
+import { recipeTitle } from '../../lib/recipeText.ts';
 import { visibleTags } from '../../lib/classes.ts';
 import { dietClassOf } from '@logic/ingredients.ts';
 import { todayIn, useCatalog, useLive, useSave } from '../../lib/hooks.ts';
 import { INGREDIENT_SELECT } from '../../lib/products.ts';
-import { fetchPortion, scaleLines, type Portion } from '../../lib/portion.ts';
+import { fetchPortion, macrosOf, myPlate, scaleLines, type Portion } from '../../lib/portion.ts';
 import { useSession } from '../../lib/session.tsx';
 import { must, supabase } from '../../lib/supabase.ts';
 import type { HouseholdRecipe, Recipe, RecipeIngredient } from '../../lib/types.ts';
@@ -27,15 +29,16 @@ interface RecipeData {
   mark: HouseholdRecipe | null;
 }
 
-/** One vertical scroll: photo, facts, cookware, ingredients, steps; cooking at the bottom. */
+/** One vertical scroll: photo, facts, cookware, ingredients, steps; cooking at the bottom. Macros, tags and source in the "i" sheet. */
 export function RecipeScreen() {
   const { id } = useParams();
-  const { t, tn } = useI18n();
+  const { t, tn, locale } = useI18n();
   const catalog = useCatalog();
-  const { household } = useSession();
+  const { household, goals } = useSession();
   const navigate = useNavigate();
   const save = useSave();
   const [sheet, setSheet] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const today = todayIn(household!.timezone);
   const { data, reload, set } = useLive<RecipeData>(`recipe:${id}`, async () => {
     const [r, ings, cooked, mark] = await Promise.all([
@@ -70,6 +73,15 @@ export function RecipeScreen() {
   const pot = portion && { factors: portion.pot_factors, servings: portion.pot_servings };
   const potLines = scaleLines(ingredients, recipe.servings, pot, catalog);
 
+  // Carbs, fat and fibre per serving, part by part, from the ingredients.
+  const parts = catalog
+    ? plateParts(ingredients.map((i) => ({ quantity: i.quantity, unit: i.unit, catalog: catalog.find(i.name) })), recipe.servings)
+    : null;
+  const fallback = portion ? null : myPlate(recipe, goals);
+  const plateServings = portion?.servings ?? (fallback && recipe.kcal_per_serving ? fallback.kcal / recipe.kcal_per_serving : 1);
+  const plateMacros = macrosOf(recipe, parts, portion?.factors ?? null, plateServings, portion ?? fallback);
+  const servingMacros = macrosOf(recipe, parts, null, 1);
+
   const own = recipe.household_id === household!.id;
   const favorite = !!data.mark?.favorite;
   const toggleFavorite = async (on: boolean) => {
@@ -97,6 +109,9 @@ export function RecipeScreen() {
           <Icon name="back" />
         </button>
         <span className="recipe-photo__right">
+          <button type="button" className="icon-btn icon-btn--glass" aria-label={t('macros.open')} onClick={() => setAboutOpen(true)}>
+            <Icon name="info" />
+          </button>
           <HeartButton glass on={favorite} onChange={(on) => void toggleFavorite(on)} />
         </span>
       </div>
@@ -104,24 +119,15 @@ export function RecipeScreen() {
         <RecipeBody recipe={recipe} ingredients={potLines} portions={portion?.pot_servings ?? recipe.servings} atHome={data.atHome}
           plate={portion && { kcal: portion.kcal, protein_g: portion.protein_g }}
           overline={overline || undefined}
+          onMacros={() => setAboutOpen(true)}
           ingredientsAction={(
             <Button small variant="text" onClick={() => setSheet(true)}><Icon name="basket" size={18} /> {t('tonight.groceries')}</Button>
           )}>
-          <div className="recipe-page__more">
-            {about.length > 0 && (
-              <div className="chips">
-                {about.map((label) => <Tag key={label}>{label}</Tag>)}
-                {(recipe.collection === 'original' || recipe.collection === 'web') && <Tag>{t(`collection.${recipe.collection}One`)}</Tag>}
-              </div>
-            )}
-            {recipe.macros_estimated && <span className="t-callout muted">{t('recipe.estimated')}</span>}
-            {recipe.source_url && (
-              <span className="t-callout muted">
-                {t('recipe.source')} : <a href={recipe.source_url} target="_blank" rel="noreferrer">{recipe.source_name ?? new URL(recipe.source_url).hostname}</a>
-              </span>
-            )}
-            {own && <Button variant="danger" onClick={() => void remove()}>{t('recipe.remove')}</Button>}
-          </div>
+          {own && (
+            <div className="recipe-page__more">
+              <Button variant="danger" onClick={() => void remove()}>{t('recipe.remove')}</Button>
+            </div>
+          )}
         </RecipeBody>
       </div>
 
@@ -129,6 +135,15 @@ export function RecipeScreen() {
         <Button block onClick={() => navigate(`/recipes/${recipe.id}/cook`)}><Icon name="pot" /> {t('tonight.startCooking')}</Button>
       </div>
 
+      <AboutSheet open={aboutOpen} onClose={() => setAboutOpen(false)} title={recipeTitle(recipe, locale)}
+        plate={plateMacros} serving={servingMacros} goals={goals} estimated={recipe.macros_estimated}
+        tags={[
+          ...about,
+          ...(recipe.collection === 'original' || recipe.collection === 'web' ? [t(`collection.${recipe.collection}One`)] : []),
+        ]}
+        source={recipe.source_url && (
+          <a href={recipe.source_url} target="_blank" rel="noreferrer">{recipe.source_name ?? new URL(recipe.source_url).hostname}</a>
+        )} />
       <AddToListSheet open={sheet} onClose={() => { setSheet(false); void reload(); }} meals={listMeals} />
     </main>
   );
