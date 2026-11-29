@@ -478,7 +478,7 @@ export function TonightScreen() {
           </Link>
           <div className="decided__body">
             <h2 className="t-title-s m-0">{recipeTitle(r, locale)}</h2>
-            <RecipeFacts recipe={r} plate={myPlate(r, goals?.servings)} max={3} />
+            <RecipeFacts recipe={r} plate={myPlate(r, goals)} max={3} />
             {cooked || !isToday
               ? <Button block variant="secondary" onClick={() => navigate(`/recipes/${r.id}`)}>{t('match.viewRecipe')}</Button>
               : <Button block onClick={() => void cook(dayMeal)}><Icon name="pot" /> {t('tonight.startCooking')}</Button>}

@@ -4,10 +4,10 @@
 import { plateParts, platePartOf, type PlatePart } from '@logic/classify.ts';
 import { scaleQuantity } from '@logic/groceries.ts';
 import type { Catalog } from '@logic/ingredients.ts';
-import type { PartFactors } from '@logic/portions.ts';
+import { plateServings, type PartFactors } from '@logic/portions.ts';
 import { loadCatalog } from './hooks.ts';
 import { supabase } from './supabase.ts';
-import type { Recipe, RecipeIngredient } from './types.ts';
+import type { MemberGoals, Recipe, RecipeIngredient } from './types.ts';
 
 export interface Portion {
   kcal: number;
@@ -72,12 +72,16 @@ export interface Plate {
 }
 
 /**
- * My plate of a recipe from its stored macros alone: its serving times my
- * servings. Where there's no my_portion() call (lists, the decided card) it
- * stands in for it; my_portion() also scales each part to my goals.
+ * My plate of a recipe from its stored macros alone: its serving times the
+ * servings my plate starts from (one with a calorie goal, plateServings).
+ * Where there's no my_portion() call (lists, the decided card) it stands in
+ * for it; my_portion() also scales each part to my goals.
  */
-export function myPlate(recipe: Pick<Recipe, 'kcal_per_serving' | 'protein_g_per_serving'>, servings: number | null | undefined): Plate | null {
+export function myPlate(
+  recipe: Pick<Recipe, 'kcal_per_serving' | 'protein_g_per_serving'>,
+  goals: Pick<MemberGoals, 'dinner_kcal' | 'servings'> | null | undefined,
+): Plate | null {
   if (!recipe.kcal_per_serving || recipe.kcal_per_serving <= 0) return null;
-  const n = servings ?? 1;
+  const n = plateServings({ dinnerKcal: goals?.dinner_kcal ?? null, servings: goals?.servings ?? null });
   return { kcal: recipe.kcal_per_serving * n, protein_g: (recipe.protein_g_per_serving ?? 0) * n };
 }

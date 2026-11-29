@@ -1,4 +1,5 @@
--- Each part of a plate scaled on its own (migrations/20261214000001_plate_parts.sql).
+-- Each part of a plate scaled on its own (migrations/20261214000001_plate_parts.sql,
+-- 20261215000001_default_dinner.sql).
 -- The numbers match logic/tests/portions.test.ts: planPlate and plate_factors agree.
 \set ON_ERROR_STOP on
 
@@ -54,6 +55,15 @@ select pg_temp.check((select pot_factors = '{"protein": 1.5, "starch": 1.1, "veg
 -- Parts passed by the app win over the stored ones; no parts, the plate is scaled as a whole.
 select pg_temp.check((select factors = '{"protein": 1, "starch": 1, "veg": 1, "rest": 1}'::jsonb
                       from my_portion(:'rid', null, null, '"none"'::jsonb)), 'no parts: one serving of everything');
-update member_goals set dinner_carbs_g = null, dinner_fibre_g = null, servings = 0.75 where user_id = auth.uid();
-select pg_temp.check((select (factors ->> 'veg')::real = 1 and (factors ->> 'starch')::real < 0.75 * 1.5 + 0.01
+-- A calorie goal sizes the plate: servings don't count while it's on.
+update member_goals set dinner_kcal = 900, dinner_protein_g = null, dinner_carbs_g = null, dinner_fibre_g = null, servings = 1.5
+where user_id = auth.uid();
+select pg_temp.check((select servings = 1 and factors = '{"protein": 1.45, "starch": 1.35, "veg": 1, "rest": 1}'::jsonb
+                      from my_portion(:'rid')), 'with a calorie goal, servings are ignored');
+-- No goals: that many standard dinners (750 kcal, 45 g protein each).
+update member_goals set dinner_kcal = null where user_id = auth.uid();
+select pg_temp.check((select servings = 1.5 and factors = '{"protein": 1.75, "starch": 1.6, "veg": 1.5, "rest": 1.5}'::jsonb
+                             and abs(kcal - 1130) < 0.5 from my_portion(:'rid')), 'no goals: servings of a standard dinner');
+update member_goals set servings = 0.75 where user_id = auth.uid();
+select pg_temp.check((select factors = '{"protein": 0.85, "starch": 0.75, "veg": 1, "rest": 0.75}'::jsonb
                       from my_portion(:'rid')), 'a small eater still gets a full serving of vegetables');

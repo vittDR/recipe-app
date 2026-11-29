@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { macrosOf, splitPot, targetsOf } from '../portions.ts';
+import { macrosOf, plateServings, splitPot, targetsOf } from '../portions.ts';
 
-test('plates are servings times the per-serving macros', () => {
+test('without parts, plates are servings times the per-serving macros', () => {
   const s = splitPot({ kcalPerServing: 500, proteinGPerServing: 40 }, [
-    { userId: 'a', dinnerKcal: 800, dinnerProteinG: 55, servings: 1.5 },
+    { userId: 'a', dinnerKcal: null, dinnerProteinG: 55, servings: 1.5 },
     { userId: 'b', dinnerKcal: 500, dinnerProteinG: 30 },
   ])!;
   assert.equal(s.potServings, 2.5);
@@ -13,6 +13,14 @@ test('plates are servings times the per-serving macros', () => {
   assert.deepEqual([s.plates[1].kcal, s.plates[1].proteinG, s.plates[1].servings], [500, 40, 1]);
   assert.ok(s.fitsAll);
   assert.equal(s.fitScore, 1);
+});
+
+test('a calorie goal sizes the plate: servings only count without one', () => {
+  assert.equal(plateServings({ dinnerKcal: 900, servings: 1.5 }), 1);
+  assert.equal(plateServings({ dinnerKcal: null, servings: 1.5 }), 1.5);
+  assert.equal(plateServings({ dinnerKcal: null, servings: null }), 1);
+  const s = splitPot({ kcalPerServing: 500, proteinGPerServing: 40 }, [{ userId: 'a', dinnerKcal: 500, dinnerProteinG: null, servings: 2 }])!;
+  assert.equal(s.plates[0].kcal, 500);
 });
 
 test('fits: calories within 20%, protein at least 85% of target', () => {
@@ -77,13 +85,16 @@ const parts = {
 };
 const byParts = { parts, kcalPerServing: 700, proteinGPerServing: 40, carbsGPerServing: 70, fatGPerServing: 25, fibreGPerServing: 7 };
 
-test('parts: no targets -> every part is one serving', () => {
+test('parts: no goals -> a standard dinner', () => {
   const s = splitPot(byParts, [{ userId: 'a', dinnerKcal: null, dinnerProteinG: null }])!;
-  assert.deepEqual(s.plates[0].factors, { protein: 1, starch: 1, veg: 1, rest: 1 });
-  assert.equal(s.plates[0].kcal, 700);
+  // 750 kcal and 45 g protein (DEFAULT_DINNER): a little more chicken, then a little more pasta.
+  assert.deepEqual(s.plates[0].factors, { protein: 1.15, starch: 1.05, veg: 1, rest: 1 });
+  assert.equal(s.plates[0].kcal, 745);
+  assert.ok(s.plates[0].fits, 'no goals: always fits');
 });
 
 test('parts: a lower calorie target takes it out of the starch, not the vegetables', () => {
+  // No protein goal: a standard dinner's share for 550 kcal (33 g), which the chicken already has.
   const s = splitPot(byParts, [{ userId: 'a', dinnerKcal: 550, dinnerProteinG: null }])!;
   const f = s.plates[0].factors;
   assert.equal(f.starch, 0.5);
@@ -117,13 +128,20 @@ test('parts: a carbs ceiling trims the starch, fibre adds vegetables', () => {
   assert.equal(v.factors.veg, 1.5);
 });
 
-test('parts: servings scale every part; vegetables never go under one serving', () => {
+test('parts: without a calorie goal, servings are that many standard dinners; vegetables never under one serving', () => {
   const s = splitPot(byParts, [
     { userId: 'a', dinnerKcal: null, dinnerProteinG: null, servings: 1.5 },
     { userId: 'b', dinnerKcal: null, dinnerProteinG: null, servings: 0.75 },
   ])!;
-  assert.deepEqual(s.plates[0].factors, { protein: 1.5, starch: 1.5, veg: 1.5, rest: 1.5 });
-  assert.equal(s.plates[1].factors.veg, 1);
+  assert.deepEqual(s.plates[0].factors, { protein: 1.75, starch: 1.6, veg: 1.5, rest: 1.5 });
+  assert.equal(s.plates[0].kcal, 1130);
+  assert.deepEqual(s.plates[1].factors, { protein: 0.85, starch: 0.75, veg: 1, rest: 0.75 });
   assert.equal(s.potServings, 2.25);
-  assert.deepEqual(s.potFactors, { protein: 2.25, starch: 2.25, veg: 2.5, rest: 2.25 });
+  assert.deepEqual(s.potFactors, { protein: 2.6, starch: 2.35, veg: 2.5, rest: 2.25 });
+});
+
+test('parts: with a calorie goal, servings are ignored', () => {
+  const f = splitPot(byParts, [{ userId: 'a', dinnerKcal: 900, dinnerProteinG: null, servings: 1.5 }])!.plates[0];
+  assert.equal(f.servings, 1);
+  assert.deepEqual(f.factors, { protein: 1.45, starch: 1.35, veg: 1, rest: 1 });
 });

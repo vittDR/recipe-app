@@ -2,11 +2,13 @@
 // fat and fibre off, their slider shows once switched on. Off = no target
 // (null); a target of 0 would read as off too, so no slider goes down to 0.
 // Carbs and fat are ceilings, fibre a floor (logic/portions.ts).
-// Also Us > Goals (`editing`), with servings.
+// Also Us > Goals (`editing`), with servings while the calorie goal is off
+// (a calorie goal sizes the plate by itself: logic/portions.ts plateServings).
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Icon, type IconName } from '../../components/Icon.tsx';
 import { Stepper, Switch } from '../../components/ui.tsx';
+import { DEFAULT_DINNER } from '@logic/portions.ts';
 import { useI18n, type MessageKey } from '../../i18n/index.tsx';
 import { useSetup } from '../../lib/onboarding.ts';
 import { useSession } from '../../lib/session.tsx';
@@ -23,8 +25,8 @@ const COLUMN = {
 const ICONS: Record<Macro, IconName> = { kcal: 'flame', protein: 'dumbbell', carbs: 'wheat', fat: 'drop', fibre: 'leaf' };
 
 const MACROS: { key: Macro; label: MessageKey; unit: MessageKey; min: number; max: number; step: number; value: number; on: boolean }[] = [
-  { key: 'kcal', label: 'goals.kcal', unit: 'goals.kcalUnit', min: 300, max: 2000, step: 25, value: 750, on: true },
-  { key: 'protein', label: 'goals.protein', unit: 'goals.gramsUnit', min: 10, max: 150, step: 5, value: 45, on: true },
+  { key: 'kcal', label: 'goals.kcal', unit: 'goals.kcalUnit', min: 300, max: 2000, step: 25, value: DEFAULT_DINNER.kcal, on: true },
+  { key: 'protein', label: 'goals.protein', unit: 'goals.gramsUnit', min: 10, max: 150, step: 5, value: DEFAULT_DINNER.proteinG, on: true },
   { key: 'carbs', label: 'goals.carbs', unit: 'goals.gramsUnit', min: 5, max: 250, step: 5, value: 80, on: false },
   { key: 'fat', label: 'goals.fat', unit: 'goals.gramsUnit', min: 5, max: 120, step: 5, value: 30, on: false },
   { key: 'fibre', label: 'goals.fibre', unit: 'goals.gramsUnit', min: 1, max: 50, step: 1, value: 10, on: false },
@@ -142,7 +144,7 @@ export function GoalsScreen({ editing }: { editing?: boolean }) {
             onToggle={(on) => setState({ ...state, [m.key]: { ...state[m.key], on } })}
             onValue={(value) => setState({ ...state, [m.key]: { ...state[m.key], value } })} />
         ))}
-        {editing && (
+        {editing && !state.kcal.on && (
           <div className="card macro">
             <Stepper label={t('goals.servings')} unit={t('goals.servingsUnit')} value={servings} onChange={setServings} step={0.25} min={0.25} max={4} />
           </div>

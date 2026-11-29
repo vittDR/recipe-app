@@ -57,7 +57,7 @@ export function RecipesScreen() {
   const catalog = useCatalog();
   const [adding, setAdding] = useState(false);
   // My plate, as on the recipe page: the recipe's serving times my servings.
-  const plateProtein = (r: Row) => myPlate(r, goals?.servings)?.protein_g;
+  const plateProtein = (r: Row) => myPlate(r, goals)?.protein_g;
 
   const { data, loading } = useLive<Row[]>(`recipes:${household!.id}`, async () =>
     must(await supabase.from('library_recipes').select('*, recipe_ingredients(name, quantity, unit, optional, is_staple, guessed)').order('created_at', { ascending: false })) as Row[],
