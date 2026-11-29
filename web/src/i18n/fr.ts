@@ -158,7 +158,6 @@ export const fr: Dictionary = {
     groceriesOn: 'Le plat de {day} · {n} à acheter',
     groceriesListed: 'Tout est sur la liste',
     groceriesAdd: 'Ajouter',
-    protein: '{n} g prot.',
     title: 'Ce soir',
     tomorrow: 'Demain',
     askTomorrow: 'On mange quoi demain soir ?',

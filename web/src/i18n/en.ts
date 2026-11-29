@@ -160,7 +160,6 @@ export const en = {
     groceriesOn: '{day}’s dish · {n} items to buy',
     groceriesListed: 'Everything’s on the list',
     groceriesAdd: 'Add',
-    protein: '{n} g protein',
     title: 'Tonight',
     tomorrow: 'Tomorrow',
     askTomorrow: 'What’s for dinner tomorrow?',
