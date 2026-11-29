@@ -31,12 +31,14 @@ export function RecipeFacts({ recipe, plate, max = 4 }: { recipe: FactsRecipe; p
   return facts.length ? <div className="facts">{facts}</div> : null;
 }
 
-export function RecipeBody({ recipe, ingredients, portions, atHome, plate, overline, ingredientsAction, children }: {
+export function RecipeBody({ recipe, ingredients, portions, onPortions, atHome, plate, overline, ingredientsAction, children }: {
   recipe: Recipe;
   /** Quantities for everyone at the table. */
   ingredients: RecipeIngredient[];
   /** Portions the ingredients make (everyone at the table), shown with the cookware. */
   portions?: number | null;
+  /** Opens who eats what; without it the portions are plain text. */
+  onPortions?: () => void;
   /** Ingredient ids probably at home: a small sage house on the row. */
   atHome?: Set<string>;
   plate?: Plate | null;
@@ -84,7 +86,12 @@ export function RecipeBody({ recipe, ingredients, portions, atHome, plate, overl
       <RecipeFacts recipe={recipe} plate={plate} />
       {(portions != null || cookware.length > 0 || split) && (
         <div className="recipe-body__meta">
-          {portions != null && <span className="row"><Icon name="people" size={18} /> {tn('recipe.servings', portions)}</span>}
+          {portions != null && (
+            <span className="row">
+              <Icon name="people" size={18} /> {tn('recipe.servings', portions)}
+              {onPortions && <button type="button" className="link-btn" onClick={onPortions}>{t('recipe.splitOpen')}</button>}
+            </span>
+          )}
           {cookware.length > 0 && <span className="row"><Icon name="pot" size={18} /> {cookware.join(' · ')}</span>}
           {split && <span className="row"><Icon name="clock" size={18} /> {split}</span>}
         </div>

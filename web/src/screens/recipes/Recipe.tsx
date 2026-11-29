@@ -4,6 +4,7 @@ import { classifyRow } from '@logic/classify.ts';
 import { AddToListSheet, loadProposals } from '../../components/AddToListSheet.tsx';
 import { Icon } from '../../components/Icon.tsx';
 import { HeartButton, HOUSEHOLD_RECIPE, saveFavorite } from '../../components/Rating.tsx';
+import { PortionSplit } from '../../components/PortionSplit.tsx';
 import { RecipeBody } from '../../components/RecipeBody.tsx';
 import { Button, confirmSheet, Screen, Spinner, Tag, imageStyle, recipeEmoji } from '../../components/ui.tsx';
 import { useI18n } from '../../i18n/index.tsx';
@@ -11,7 +12,7 @@ import { visibleTags } from '../../lib/classes.ts';
 import { dietClassOf } from '@logic/ingredients.ts';
 import { todayIn, useCatalog, useLive, useSave } from '../../lib/hooks.ts';
 import { INGREDIENT_SELECT } from '../../lib/products.ts';
-import { fetchPortion, scaleLines, type Portion } from '../../lib/portion.ts';
+import { fetchPortion, fetchTablePlates, scaleLines, type Portion, type TablePlate } from '../../lib/portion.ts';
 import { useSession } from '../../lib/session.tsx';
 import { must, supabase } from '../../lib/supabase.ts';
 import type { HouseholdRecipe, Recipe, RecipeIngredient } from '../../lib/types.ts';
@@ -20,6 +21,8 @@ interface RecipeData {
   recipe: Recipe;
   ingredients: RecipeIngredient[];
   portion: Portion | null;
+  /** Everyone's plate at the table, you first. */
+  plates: TablePlate[] | null;
   /** Ingredient ids probably at home. */
   atHome: Set<string>;
   cooked: number;
@@ -32,10 +35,11 @@ export function RecipeScreen() {
   const { id } = useParams();
   const { t, tn } = useI18n();
   const catalog = useCatalog();
-  const { household } = useSession();
+  const { household, members, userId } = useSession();
   const navigate = useNavigate();
   const save = useSave();
   const [sheet, setSheet] = useState(false);
+  const [splitOpen, setSplitOpen] = useState(false);
   const today = todayIn(household!.timezone);
   const { data, reload, set } = useLive<RecipeData>(`recipe:${id}`, async () => {
     const [r, ings, cooked, mark] = await Promise.all([
@@ -50,11 +54,16 @@ export function RecipeScreen() {
     const recipe = must(r) as Recipe;
     const ingredients = must(ings) as RecipeIngredient[];
     // Everyone in the household at the table, each plate scaled part by part.
-    const [proposals, portion] = await Promise.all([loadProposals(household!.id, ingredients), fetchPortion(recipe, ingredients)]);
+    const [proposals, portion, plates] = await Promise.all([
+      loadProposals(household!.id, ingredients),
+      fetchPortion(recipe, ingredients),
+      fetchTablePlates(recipe, ingredients, members, userId!, household!.id).catch(() => null),
+    ]);
     return {
       recipe,
       ingredients,
       portion,
+      plates,
       atHome: new Set(proposals.filter((x) => !x.add).map((x) => x.ingredient.id)),
       cooked: cooked.count ?? 0,
       mark: (mark.data as HouseholdRecipe | null) ?? null,
@@ -101,7 +110,8 @@ export function RecipeScreen() {
         </span>
       </div>
       <div className="recipe-sheet">
-        <RecipeBody recipe={recipe} ingredients={potLines} portions={portion?.pot_servings ?? recipe.servings} atHome={data.atHome}
+        <RecipeBody recipe={recipe} ingredients={potLines} portions={portion?.pot_servings ?? recipe.servings}
+          onPortions={data.plates && data.plates.length > 1 ? () => setSplitOpen(true) : undefined} atHome={data.atHome}
           plate={portion && { kcal: portion.kcal, protein_g: portion.protein_g }}
           overline={overline || undefined}
           ingredientsAction={(
@@ -129,6 +139,10 @@ export function RecipeScreen() {
         <Button block onClick={() => navigate(`/recipes/${recipe.id}/cook`)}><Icon name="pot" /> {t('tonight.startCooking')}</Button>
       </div>
 
+      {data.plates && (
+        <PortionSplit open={splitOpen} onClose={() => setSplitOpen(false)} plates={data.plates}
+          ingredients={ingredients} recipeServings={recipe.servings} />
+      )}
       <AddToListSheet open={sheet} onClose={() => { setSheet(false); void reload(); }} meals={listMeals} />
     </main>
   );

@@ -39,7 +39,7 @@ Key rules from the handover, and where they live:
 
 | Rule | Where |
 | --- | --- |
-| Each person's goals and portions stay private; the partner sees only "fits" | RLS + `member_fits()` / `my_portion()` |
+| Goals and plates are shared within the household; each person edits only their own | RLS (`goals_household_select`, `portions_household_select`) |
 | Swipes hidden until you finish the deck | `swipes_select` policy |
 | First mutual yes in deck order wins; others offered | `resolve_deck()`, `deck_matches()` |
 | No veto, no tie-break: when nobody agreed the deck ends as no match and Ce soir offers a new one, which leaves out those cards and leans towards what anyone liked in them | `resolve_deck()`, `deal-deck` (`exclude`, `lean` in `logic/deck.ts`) |

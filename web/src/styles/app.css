@@ -5308,3 +5308,20 @@ body:has(.moment) .tabbar {
     animation: none;
   }
 }
+
+/* Who eats what (PortionSplit). */
+.portion-split {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.portion-split__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.portion-split__who {
+  min-width: 0;
+}

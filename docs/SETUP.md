@@ -379,7 +379,7 @@ functions, so they run in one place.
 ### The shape of it
 
 ```
-auth.users ──1:1── profiles ──1:1── member_goals            (private)
+auth.users ──1:1── profiles ──1:1── member_goals            (household reads)
                       │      ──1:n── taste_rules            (private)
                       │      ──1:n── learned_patterns       (private)
                       │      ──1:n── push_subscriptions     (private)
@@ -390,7 +390,7 @@ auth.users ──1:1── profiles ──1:1── member_goals            (pri
                       │      ──1:n── recipes ──1:n── recipe_ingredients
                       │      ──1:n── decks ──1:n── deck_cards
                       │      │              ──1:n── deck_members
-                      │      │              ──1:n── member_portions (private)
+                      │      │              ──1:n── member_portions (household reads)
                       │      │              ──1:n── swipes
                       │      │              ──1:n── tiebreak_picks
                       │      ──1:n── meals
@@ -447,13 +447,15 @@ households. Each person belongs to one household.
 | `app_admins` | `user_id` | Who edits the shared catalogue (Us > Edit the catalog, shown only to them). No policies: add someone in the SQL editor with `insert into public.app_admins (user_id) values ('<profile id>');`. |
 | `invites` | `code` | 6-character codes (no `I`, `O`, `0`, `1`), valid 48 hours, single use. Expired ones are purged nightly. |
 
-### Private per-person data
+### Per-person data
 
-Only the person themselves can read or write these rows.
+Only the person themselves can write these rows. Goals are read by the whole
+household (the recipe page splits the pot between everyone's plates); the rest
+only by the person.
 
 | Table | What it holds |
 | --- | --- |
-| `member_goals` | `goal`, `dinner_kcal` (200–3000), `dinner_protein_g` (0–300), `servings` per plate (0.25–4, default 1) |
+| `member_goals` | `goal`, `dinner_kcal` (200–3000), `dinner_protein_g` (0–300), `servings` per plate (0.25–4, default 1). Household members can read them. |
 | `taste_rules` | `kind` + `value`: `never`/`love` a tag or ingredient, or one `diet` rule (`everything`, `pescatarian`, `vegetarian`) |
 | `learned_patterns` | Suggested habits as JSON, e.g. `{"kind":"avoid","target":"tag","value":"mushroom"}`, with `evidence_count`, `status` and a scoring `weight` |
 | `push_subscriptions` | One row per installed device (Web Push endpoint and keys) |

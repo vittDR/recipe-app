@@ -8,7 +8,7 @@ export interface DeckData {
   portions: Map<string, MemberPortion>;
   progress: DeckMemberProgress[];
   mySwipes: Swipe[];
-  /** recipe_id -> user_id -> fits (booleans only; partners' numbers stay private). */
+  /** recipe_id -> user_id -> fits (partners' fits, from member_fits()). */
   fits: Map<string, Map<string, boolean>>;
   /** recipe_id -> partners who made it a must-have (only must-haves are shared mid-deck). */
   partnerMusts: Map<string, string[]>;
@@ -20,7 +20,7 @@ export async function loadDeck(id: string, userId: string): Promise<DeckData> {
   const [deck, cards, portions, progress, swipes, fits, musts, diet] = await Promise.all([
     supabase.from('decks').select('*').eq('id', id).single(),
     supabase.from('deck_cards').select('*, recipe:recipes(*)').eq('deck_id', id).order('position'),
-    supabase.from('member_portions').select('recipe_id, kcal, protein_g, servings, fits').eq('deck_id', id),
+    supabase.from('member_portions').select('recipe_id, kcal, protein_g, servings, fits').eq('deck_id', id).eq('user_id', userId),
     supabase.from('deck_members').select('*').eq('deck_id', id),
     supabase.from('swipes').select('*').eq('deck_id', id).eq('user_id', userId),
     supabase.rpc('member_fits', { p_deck: id }),

@@ -3,11 +3,11 @@
 // lines, so a stale stored classification never decides a plate.
 import { plateParts, platePartOf, type PlatePart } from '@logic/classify.ts';
 import { scaleQuantity } from '@logic/groceries.ts';
-import type { Catalog } from '@logic/ingredients.ts';
-import { plateServings, type PartFactors } from '@logic/portions.ts';
+import { gramsOf, type Catalog } from '@logic/ingredients.ts';
+import { macrosOf, plateServings, splitPot, targetsOf, type PartFactors } from '@logic/portions.ts';
 import { loadCatalog } from './hooks.ts';
 import { supabase } from './supabase.ts';
-import type { MemberGoals, Recipe, RecipeIngredient } from './types.ts';
+import type { Member, MemberGoals, Recipe, RecipeIngredient } from './types.ts';
 
 export interface Portion {
   kcal: number;
@@ -84,4 +84,79 @@ export function myPlate(
   if (!recipe.kcal_per_serving || recipe.kcal_per_serving <= 0) return null;
   const n = plateServings({ dinnerKcal: goals?.dinner_kcal ?? null, servings: goals?.servings ?? null });
   return { kcal: recipe.kcal_per_serving * n, protein_g: (recipe.protein_g_per_serving ?? 0) * n };
+}
+
+/** One person's plate at the table: how much of each part, and its kcal and protein. */
+export interface TablePlate {
+  id: string;
+  name: string;
+  color: string | null;
+  /** A household member (with goals) or an extra eater (a fixed portion). */
+  member: boolean;
+  servings: number;
+  kcal: number;
+  protein_g: number;
+  factors: PartFactors;
+}
+
+/**
+ * Everyone's plate at the table, the caller first: members scaled part by
+ * part to their goals (logic/portions.ts, as my_portion() does), extra eaters
+ * at their portion of every part. Their sum is the pot. Null when the recipe
+ * has no calories to work from.
+ */
+export async function fetchTablePlates(
+  recipe: Pick<Recipe, 'servings' | 'kcal_per_serving' | 'protein_g_per_serving'>,
+  ingredients: RecipeIngredient[],
+  members: Member[],
+  userId: string,
+  householdId: string,
+): Promise<TablePlate[] | null> {
+  const kcal = recipe.kcal_per_serving ?? 0;
+  if (kcal <= 0) return null;
+  const ids = members.map((m) => m.user_id);
+  const [catalog, goals, extra] = await Promise.all([
+    loadCatalog().catch(() => null),
+    supabase.from('member_goals').select('*').in('user_id', ids),
+    supabase.from('household_eaters').select('id, name, portion').eq('household_id', householdId).order('created_at'),
+  ]);
+  const parts = catalog
+    ? plateParts(ingredients.map((i) => ({ quantity: i.quantity, unit: i.unit, catalog: catalog.find(i.name) })), recipe.servings)
+    : null;
+  const byUser = new Map(((goals.data ?? []) as MemberGoals[]).map((g) => [g.user_id, g]));
+  const ordered = [...members].sort((a, b) => Number(b.user_id === userId) - Number(a.user_id === userId));
+  const split = splitPot(macrosOf(recipe, null, parts), ordered.map((m) => targetsOf(m.user_id, byUser.get(m.user_id))));
+  if (!split) return null;
+  const plates: TablePlate[] = split.plates.map((p, k) => ({
+    id: p.userId, name: ordered[k].profile?.first_name ?? '', color: ordered[k].profile?.color ?? null, member: true,
+    servings: p.servings, kcal: p.kcal, protein_g: p.proteinG, factors: p.factors,
+  }));
+  for (const e of (extra.data ?? []) as { id: string; name: string; portion: number }[]) {
+    plates.push({
+      id: e.id, name: e.name, color: null, member: false, servings: e.portion,
+      kcal: kcal * e.portion, protein_g: (recipe.protein_g_per_serving ?? 0) * e.portion,
+      factors: { protein: e.portion, starch: e.portion, veg: e.portion, rest: e.portion },
+    });
+  }
+  return plates;
+}
+
+/** Below this many grams per serving, a line flavours the dish (a shallot, chives) rather than fills the plate. */
+export const CORE_MIN_G_PER_SERVING = 25;
+
+/**
+ * The lines worth splitting between plates: the protein, the starch and the
+ * vegetables. Sauces, fats, seasonings, staples, aromatics and herbs (too
+ * little to count, CORE_MIN_G_PER_SERVING) and optional lines stay in the pot.
+ */
+export function coreLines(ingredients: RecipeIngredient[], recipeServings: number, catalog: Catalog | null): RecipeIngredient[] {
+  const servings = recipeServings > 0 ? recipeServings : 1;
+  return ingredients.filter((i) => {
+    if (i.optional || i.is_staple || i.quantity === null) return false;
+    const entry = catalog?.find(i.name);
+    if (entry?.is_staple || entry?.seasoning) return false;
+    if (partOf(i, catalog) === 'rest') return false;
+    const grams = gramsOf(i, entry);
+    return grams === null || grams / servings >= CORE_MIN_G_PER_SERVING;
+  });
 }

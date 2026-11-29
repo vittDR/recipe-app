@@ -45,13 +45,16 @@ select pg_temp.check(redeem_invite(:'code') = :'hid'::uuid, 'B joins with the co
 insert into member_goals (user_id, goal, dinner_kcal, dinner_protein_g)
 values (auth.uid(), 'lean', 500, 30);
 
--- Privacy: B cannot see A's goals, but sees A's name.
-select pg_temp.check((select count(*) = 1 from member_goals), 'B sees only own goals');
+-- Goals are shared within the household.
+select pg_temp.check((select count(*) = 2 from member_goals), 'B sees both members'' goals');
+select pg_temp.check((select dinner_kcal from member_goals where user_id = '00000000-0000-0000-0000-00000000000a') is not null,
+                     'B reads A''s goals');
 select pg_temp.check((select count(*) = 2 from profiles), 'B sees both profiles');
 
 -- C: outsider sees nothing, cannot reuse the code.
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000c');
 select pg_temp.check((select count(*) = 0 from households), 'outsider sees no household');
+select pg_temp.check((select count(*) = 0 from member_goals), 'outsider sees no goals');
 select pg_temp.check((select count(*) = 0 from preview_invite(:'code')), 'used invite no longer previews');
 select set_config('my.code', :'code', false);
 do $$ begin
@@ -221,12 +224,12 @@ insert into swipes (deck_id, recipe_id, user_id, verdict) values
 select pg_temp.check((select status = 'matched' and matched_recipe_id = :'r2' from decks
                       where id = '10000000-0000-0000-0000-000000000003'), 'solo deck: first yes wins');
 
--- Partner sees fit booleans but not numbers.
+-- Partner sees A's numbers and fit booleans.
 reset role;
 insert into member_portions (deck_id, recipe_id, user_id, kcal, protein_g, fits) values
   ('10000000-0000-0000-0000-000000000001', :'r1', '00000000-0000-0000-0000-00000000000a', 800, 50, true);
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000b');
-select pg_temp.check((select count(*) = 0 from member_portions), 'partner cannot read numbers');
+select pg_temp.check((select count(*) = 1 from member_portions), 'partner reads numbers');
 select pg_temp.check((select fits from member_fits('10000000-0000-0000-0000-000000000001')
                       where user_id = '00000000-0000-0000-0000-00000000000a'), 'partner sees fit boolean');
 
