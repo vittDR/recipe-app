@@ -9,18 +9,11 @@ import { todayIn, useLive, useSave } from '../../lib/hooks.ts';
 import { eveningPath } from '../../lib/plan.ts';
 import { recipeTitle } from '../../lib/recipeText.ts';
 import { useSession } from '../../lib/session.tsx';
+import { fetchPortion, type Portion } from '../../lib/portion.ts';
 import { INGREDIENT_SELECT } from '../../lib/products.ts';
 import { must, supabase } from '../../lib/supabase.ts';
 import type { Recipe, RecipeIngredient } from '../../lib/types.ts';
 import type { DeckData } from './data.ts';
-
-interface Portion {
-  kcal: number;
-  protein_g: number;
-  servings: number;
-  pot_servings: number;
-  fits: boolean;
-}
 
 /** Confetti around the title: positions and colours are decoration only. */
 const CONFETTI = [
@@ -50,20 +43,23 @@ export function MatchView({ data }: { data: DeckData }) {
   const { data: match } = useLive<{
     recipe: Recipe; ingredients: RecipeIngredient[]; portion: Portion | null; matches: string[]; missing: number; mutual: boolean; mealId: string | null;
   }>(`match:${data.deck.id}:${recipeId}`, async () => {
-    const [r, ings, p, m, meal] = await Promise.all([
+    const [r, ings, m, meal] = await Promise.all([
       card ? Promise.resolve({ data: card.recipe, error: null }) : supabase.from('recipes').select('*').eq('id', recipeId).single(),
       supabase.from('recipe_ingredients').select(INGREDIENT_SELECT).eq('recipe_id', recipeId).order('position'),
-      supabase.rpc('my_portion', { p_recipe: recipeId, p_eaters: data.deck.who_eating, p_extra: data.deck.extra_eaters ?? [] }),
       supabase.rpc('deck_matches', { p_deck: data.deck.id }),
       supabase.from('meals').select('id').eq('deck_id', data.deck.id).maybeSingle(),
     ]);
+    const recipe = must(r) as Recipe;
     const ingredients = must(ings) as RecipeIngredient[];
-    const proposals = await loadProposals(household!.id, ingredients);
+    const [proposals, portion] = await Promise.all([
+      loadProposals(household!.id, ingredients),
+      fetchPortion(recipe, ingredients, { eaters: data.deck.who_eating, extra: data.deck.extra_eaters ?? [] }),
+    ]);
     const matches = ((m.data ?? []) as { recipe_id: string }[]).map((x) => x.recipe_id);
     return {
-      recipe: must(r) as Recipe,
+      recipe,
       ingredients,
-      portion: ((p.data ?? []) as Portion[])[0] ?? null,
+      portion,
       matches,
       missing: proposals.filter((x) => x.add).length,
       mealId: (meal.data as { id: string } | null)?.id ?? null,
@@ -73,7 +69,7 @@ export function MatchView({ data }: { data: DeckData }) {
   });
   const recipe = match?.recipe ?? card?.recipe ?? null;
   const portion = match?.portion ?? null;
-  const listMeals = useMemo(() => (match ? [{ recipe: match.recipe, ingredients: match.ingredients, potServings: match.portion?.pot_servings, mealId: match.mealId ?? undefined }] : []), [match]);
+  const listMeals = useMemo(() => (match ? [{ recipe: match.recipe, ingredients: match.ingredients, potServings: match.portion?.pot_servings, potFactors: match.portion?.pot_factors, mealId: match.mealId ?? undefined }] : []), [match]);
 
   const eaters = [userId!, ...data.deck.who_eating.filter((u) => u !== userId)];
   const otherMatch = match?.matches.find((id) => id !== recipeId);

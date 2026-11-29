@@ -31,9 +31,12 @@ export function RecipeFacts({ recipe, plate, max = 4 }: { recipe: Recipe; plate?
   return facts.length ? <div className="facts">{facts}</div> : null;
 }
 
-export function RecipeBody({ recipe, ingredients, atHome, plate, overline, ingredientsAction, children }: {
+export function RecipeBody({ recipe, ingredients, myPlate, atHome, plate, overline, ingredientsAction, children }: {
   recipe: Recipe;
+  /** Quantities for everyone at the table. */
   ingredients: RecipeIngredient[];
+  /** Your share of the lines scaled to you (protein, starch, vegetables), when it isn't an even share. */
+  myPlate?: RecipeIngredient[];
   /** Ingredient ids probably at home: a small sage house on the row. */
   atHome?: Set<string>;
   plate?: Plate | null;
@@ -51,6 +54,26 @@ export function RecipeBody({ recipe, ingredients, atHome, plate, overline, ingre
   // Only the gear the recipe uses; nothing it doesn't ("no oven").
   const cookware = equipmentLabels(recipe.equipment, i18n).map((e) => e.label);
   const lines = groupIngredients(ingredients);
+  const plateLines = groupIngredients(myPlate ?? []);
+  // One row per item: quantity in its column, name, notes; the house when it's probably at home.
+  const ingredientRow = (group: RecipeIngredient[], full: boolean) => {
+    const i = group[0];
+    const notes = full ? [
+      i.optional && t('recipe.optional'),
+      group.some((l) => l.guessed) && t('recipe.guessed'),
+      exotic.has(i.name) && t('recipe.exotic'),
+    ].filter(Boolean) : [];
+    return (
+      <div key={i.id} className="ingredient-row">
+        <span className="ingredient-row__qty">{linesAmount(group, catalog?.find(i.name))}</span>
+        <span className="ingredient-row__name">
+          {ingredientName(i, locale)}
+          {notes.length > 0 && <span className="list-row__meta">{notes.join(' · ')}</span>}
+        </span>
+        {full && group.some((l) => atHome?.has(l.id)) && <span className="text-sage"><Icon name="home" size={16} label={t('recipe.probablyHome')} /></span>}
+      </div>
+    );
+  };
   const steps = recipeSteps(recipe, locale);
   const anyHome = lines.some((g) => g.some((l) => atHome?.has(l.id)));
   const split = recipe.prep_min != null && recipe.cook_min ? t('recipe.split', { prep: recipe.prep_min, cook: recipe.cook_min }) : null;
@@ -71,26 +94,18 @@ export function RecipeBody({ recipe, ingredients, atHome, plate, overline, ingre
         <>
           <SectionHeading count={lines.length} action={ingredientsAction}>{t('recipe.ingredients')}</SectionHeading>
           <div className="list ingredient-list">
-            {lines.map((group) => {
-              const i = group[0];
-              const notes = [
-                i.optional && t('recipe.optional'),
-                group.some((l) => l.guessed) && t('recipe.guessed'),
-                exotic.has(i.name) && t('recipe.exotic'),
-              ].filter(Boolean);
-              return (
-                <div key={i.id} className="ingredient-row">
-                  <span className="ingredient-row__qty">{linesAmount(group, catalog?.find(i.name))}</span>
-                  <span className="ingredient-row__name">
-                    {ingredientName(i, locale)}
-                    {notes.length > 0 && <span className="list-row__meta">{notes.join(' · ')}</span>}
-                  </span>
-                  {group.some((l) => atHome?.has(l.id)) && <span className="text-sage"><Icon name="home" size={16} label={t('recipe.probablyHome')} /></span>}
-                </div>
-              );
-            })}
+            {lines.map((group) => ingredientRow(group, true))}
           </div>
           {anyHome && <p className="legend text-sage"><Icon name="home" size={14} /> {t('recipe.probablyHome')}</p>}
+        </>
+      )}
+
+      {plateLines.length > 0 && (
+        <>
+          <SectionHeading>{t('recipe.yourMacros')}</SectionHeading>
+          <div className="list ingredient-list">
+            {plateLines.map((group) => ingredientRow(group, false))}
+          </div>
         </>
       )}
 

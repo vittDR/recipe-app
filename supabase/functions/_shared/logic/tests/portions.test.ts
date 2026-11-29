@@ -64,6 +64,66 @@ test('targetsOf and macrosOf read stored rows', () => {
     userId: 'u', dinnerKcal: null, dinnerProteinG: 40, dinnerCarbsG: null, dinnerFatG: null, dinnerFibreG: 8, servings: 1,
   });
   assert.deepEqual(macrosOf({ kcal_per_serving: 600, protein_g_per_serving: 30 }, { carbs_g: 70, fat_g: 20, fiber_g: 9 }), {
-    kcalPerServing: 600, proteinGPerServing: 30, carbsGPerServing: 70, fatGPerServing: 20, fibreGPerServing: 9,
+    parts: null, kcalPerServing: 600, proteinGPerServing: 30, carbsGPerServing: 70, fatGPerServing: 20, fibreGPerServing: 9,
   });
+});
+
+// A plate of 700 kcal and 40 g protein per serving: 200 kcal of chicken, 300 of pasta, 50 of vegetables, 150 of sauce.
+const parts = {
+  protein: { kcal: 200, protein_g: 30, carbs_g: 0, fat_g: 8, fiber_g: 0 },
+  starch: { kcal: 300, protein_g: 8, carbs_g: 60, fat_g: 1, fiber_g: 3 },
+  veg: { kcal: 50, protein_g: 2, carbs_g: 8, fat_g: 0, fiber_g: 4 },
+  rest: { kcal: 150, protein_g: 0, carbs_g: 2, fat_g: 16, fiber_g: 0 },
+};
+const byParts = { parts, kcalPerServing: 700, proteinGPerServing: 40, carbsGPerServing: 70, fatGPerServing: 25, fibreGPerServing: 7 };
+
+test('parts: no targets -> every part is one serving', () => {
+  const s = splitPot(byParts, [{ userId: 'a', dinnerKcal: null, dinnerProteinG: null }])!;
+  assert.deepEqual(s.plates[0].factors, { protein: 1, starch: 1, veg: 1, rest: 1 });
+  assert.equal(s.plates[0].kcal, 700);
+});
+
+test('parts: a lower calorie target takes it out of the starch, not the vegetables', () => {
+  const s = splitPot(byParts, [{ userId: 'a', dinnerKcal: 550, dinnerProteinG: null }])!;
+  const f = s.plates[0].factors;
+  assert.equal(f.starch, 0.5);
+  assert.deepEqual([f.protein, f.veg, f.rest], [1, 1, 1]);
+  assert.equal(s.plates[0].kcal, 550);
+  assert.ok(s.plates[0].fits);
+});
+
+test('parts: more protein comes from the protein, then the starch makes up the calories', () => {
+  const s = splitPot(byParts, [{ userId: 'a', dinnerKcal: 900, dinnerProteinG: 50 }])!;
+  const f = s.plates[0].factors;
+  // 30 g of the 40 come from the chicken: 50 g needs 40/30 of it.
+  assert.equal(f.protein, 1.35);
+  assert.ok(f.starch > 1 && f.starch <= 1.5);
+  assert.ok(Math.abs(s.plates[0].kcal - 900) < 20);
+  assert.ok(s.plates[0].proteinG >= 50);
+});
+
+test('parts: each part stays within its limits, so a plate can still miss', () => {
+  const f = splitPot(byParts, [{ userId: 'a', dinnerKcal: 300, dinnerProteinG: null }])!.plates[0];
+  assert.equal(f.factors.starch, 0.5);
+  assert.ok(!f.fits);
+  const g = splitPot(byParts, [{ userId: 'a', dinnerKcal: null, dinnerProteinG: 200 }])!.plates[0];
+  assert.equal(g.factors.protein, 1.5);
+});
+
+test('parts: a carbs ceiling trims the starch, fibre adds vegetables', () => {
+  const c = splitPot(byParts, [{ userId: 'a', dinnerKcal: null, dinnerProteinG: null, dinnerCarbsG: 50 }])!.plates[0];
+  assert.ok(c.factors.starch < 1);
+  const v = splitPot(byParts, [{ userId: 'a', dinnerKcal: null, dinnerProteinG: null, dinnerFibreG: 9 }])!.plates[0];
+  assert.equal(v.factors.veg, 1.5);
+});
+
+test('parts: servings scale every part; vegetables never go under one serving', () => {
+  const s = splitPot(byParts, [
+    { userId: 'a', dinnerKcal: null, dinnerProteinG: null, servings: 1.5 },
+    { userId: 'b', dinnerKcal: null, dinnerProteinG: null, servings: 0.75 },
+  ])!;
+  assert.deepEqual(s.plates[0].factors, { protein: 1.5, starch: 1.5, veg: 1.5, rest: 1.5 });
+  assert.equal(s.plates[1].factors.veg, 1);
+  assert.equal(s.potServings, 2.25);
+  assert.deepEqual(s.potFactors, { protein: 2.25, starch: 2.25, veg: 2.5, rest: 2.25 });
 });

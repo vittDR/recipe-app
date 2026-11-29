@@ -16,7 +16,7 @@ import { type Difficulty, type Equipment } from './facets.ts';
 import { type CatalogEntry, type Catalog, estimateMacros, gramsOf, type NormalisedIngredient } from './ingredients.ts';
 import { type Flavour, flavoursOf, type IngredientFamily } from './flavours.ts';
 
-export const CLASSIFICATION_VERSION = 9;
+export const CLASSIFICATION_VERSION = 10;
 
 export const PROTEIN_GROUPS = [
   'poultry', 'beef', 'pork', 'lamb', 'veal', 'game', 'offal', 'fish', 'shellfish', 'eggs', 'legumes', 'soy', 'dairy',
@@ -107,6 +107,37 @@ type HealthyFields = 'nutrition' | 'veg_g' | 'protein_groups' | 'starch_bases' |
   | 'dish_families' | 'cooking_methods';
 
 /** A balanced plate (above); false when the ingredients couldn't be read. */
+/** Which part of the plate a catalogue ingredient is: a protein, a starch base, a vegetable, or the rest. */
+export function platePartOf(e: CatalogEntry | null | undefined): PlatePart {
+  const traits = traitsOf(e ?? undefined);
+  if (traits.some((t) => t.kind === 'protein')) return 'protein';
+  if (traits.some((t) => t.kind === 'starch')) return 'starch';
+  return isVegetable(e) ? 'veg' : 'rest';
+}
+
+/** Macros per serving by part of the plate; lines that can't be weighed or have no nutrition count nowhere. */
+export function plateParts(lines: { quantity: number | null; unit: string | null; catalog?: CatalogEntry | null }[], servings: number): PlateParts {
+  const s = servings > 0 ? servings : 1;
+  const zero = (): PartMacros => ({ kcal: 0, protein_g: 0, carbs_g: 0, fat_g: 0, fiber_g: 0 });
+  const parts = Object.fromEntries(PLATE_PARTS.map((p) => [p, zero()])) as PlateParts;
+  for (const i of lines) {
+    const e = i.catalog;
+    const g = e ? gramsOf(i, e) : null;
+    if (!e || g === null || e.kcal_100g == null) continue;
+    const part = parts[platePartOf(e)];
+    const per = g / s / 100;
+    part.kcal += e.kcal_100g * per;
+    part.protein_g += (e.protein_100g ?? 0) * per;
+    part.carbs_g += (e.carbs_100g ?? 0) * per;
+    part.fat_g += (e.fat_100g ?? 0) * per;
+    part.fiber_g += (e.fiber_100g ?? 0) * per;
+  }
+  for (const p of PLATE_PARTS) {
+    for (const k of Object.keys(parts[p]) as (keyof PartMacros)[]) parts[p][k] = Math.round(parts[p][k] * 10) / 10;
+  }
+  return parts;
+}
+
 export function isHealthy(tags: string[], c: Pick<RecipeClassification, HealthyFields> | null | undefined): boolean {
   if (!c || c.veg_g === null || !c.protein_groups || !c.starch_bases) return false;
   // Not the indulgent intent: part of it is plate size, which portions take care of.
@@ -182,6 +213,24 @@ export interface Nutrition {
   estimated: boolean;
 }
 
+/**
+ * The parts of a plate, scaled separately for each eater (portions.ts): the
+ * protein to their protein target, the starch base to their calories, the
+ * vegetables never below a full serving; the rest (sauce, fat, aromatics)
+ * follows their servings.
+ */
+export const PLATE_PARTS = ['protein', 'starch', 'veg', 'rest'] as const;
+export type PlatePart = (typeof PLATE_PARTS)[number];
+/** One part's macros per serving. */
+export interface PartMacros {
+  kcal: number;
+  protein_g: number;
+  carbs_g: number;
+  fat_g: number;
+  fiber_g: number;
+}
+export type PlateParts = Record<PlatePart, PartMacros>;
+
 export interface RecipeClassification {
   version: number;
   cuisines: string[];
@@ -208,6 +257,8 @@ export interface RecipeClassification {
   nutrition: Nutrition;
   /** Grams of vegetables per serving (isVegetable), optional lines left out; null when no ingredient could be read. */
   veg_g: number | null;
+  /** Macros per serving by part of the plate (plateParts), every line like nutrition; null when no ingredient could be read. */
+  parts: PlateParts | null;
   nutrition_goals: NutritionGoal[];
   meal_intents: MealIntent[];
   /** What it tastes like beyond its plate (flavours.ts); null when no ingredient could be read. */
@@ -543,6 +594,7 @@ export function classifyRecipe(input: ClassifyInput): RecipeClassification {
       : readable ? recipeSeasons(required, perServing) : null,
     nutrition,
     veg_g: readable ? Math.round(required.filter((i) => isVegetable(i.catalog)).reduce((sum, i) => sum + (perServing(i) ?? 0), 0)) : null,
+    parts: readable ? plateParts(input.ingredients, servings) : null,
     nutrition_goals: ordered(NUTRITION_GOALS, goals),
     meal_intents: ordered(MEAL_INTENTS, intents),
     flavours: readable ? flavours : null,

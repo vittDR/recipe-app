@@ -65,6 +65,7 @@ for the deck and learning.
 | `seasons` | spring, summer, autumn, winter (all four = all year) | season tags (sourced), else `ingredient_catalog.seasons` of the main ingredients (below) |
 | `nutrition` | kcal, protein, fat, carbs, fibre per serving | `estimateMacros()`; a nutrient is null when ingredients without it carry over a tenth of the calories |
 | `veg_g` | grams of vegetables per serving | `isVegetable()`: produce that isn't a starch, citrus or above 120 kcal/100 g (garlic, avocado), plus tinned tomatoes and vegetables; optional lines left out |
+| `parts` | kcal, protein, carbs, fat and fibre per serving for each part of the plate: protein, starch, veg, rest | `platePartOf()`: a protein trait, then a starch trait, then `isVegetable()`, else the rest; every line, like `nutrition`. `my_portion()` and `planPlate()` scale each part per eater |
 | `nutrition_goals` | high_protein, lean, low_kcal, high_fibre | numbers only (below) |
 | `meal_intents` | comfort, indulgent, light, fuel, everyday, special_occasion | mood tags (sourced), then rules (below) |
 | `flavours` | fresh_herbs, woody_herbs, citrus, umami, smoky, warm_spice, sweet, tangy, nutty, garlicky | required lines, by catalogue name (`logic/flavours.ts`, below) |

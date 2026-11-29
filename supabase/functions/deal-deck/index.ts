@@ -160,7 +160,7 @@ Deno.serve(async (req) => {
       dietClass: classes.includes('meat') ? 'meat' : classes.includes('fish') ? 'fish' : 'veg',
       totalMin: r.total_min,
       equipment: normaliseEquipment(r.equipment),
-      ...macrosOf(r, classification.nutrition),
+      ...macrosOf(r, classification.nutrition, classification.parts),
       features,
       healthy: isHealthy(r.tags ?? [], classification),
       facets: {

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  canonicalFeature, classificationFeatures, classifyRecipe, classifyRow, isHealthy, isVegetable, parseTrait, type ClassifyInput,
+  canonicalFeature, classificationFeatures, classifyRecipe, classifyRow, isHealthy, isVegetable, parseTrait, plateParts, platePartOf, type ClassifyInput,
 } from '../classify.ts';
 import { Catalog, type CatalogEntry } from '../ingredients.ts';
 
@@ -288,4 +288,22 @@ test('flavour, ingredient families and effort, as features', () => {
   for (const x of ['italian', 'cuisine:italian', 'cuisine:mediterranean', 'cut:chicken breast', 'flavour:umami', 'family:cheese', 'effort:quick']) {
     assert.ok(f.includes(x), x);
   }
+});
+
+test('plate parts: protein, starch, vegetables and the rest, per serving', () => {
+  const entry = (name: string, kcal: number, protein: number, traits: string[], aisle = 'other') =>
+    ({ name, kcal_100g: kcal, protein_100g: protein, carbs_100g: 0, fat_100g: 0, fiber_100g: 0, traits, default_aisle: aisle }) as unknown as CatalogEntry;
+  const lines = [
+    { quantity: 300, unit: 'g', catalog: entry('chicken breast', 110, 23, ['protein:poultry']) },
+    { quantity: 160, unit: 'g', catalog: entry('pasta', 350, 12, ['starch:pasta']) },
+    { quantity: 200, unit: 'g', catalog: entry('broccoli', 35, 3, [], 'produce') },
+    { quantity: 30, unit: 'ml', catalog: entry('olive oil', 900, 0, []) },
+    { quantity: null, unit: null, catalog: entry('salt', 0, 0, []) },
+  ];
+  const p = plateParts(lines, 2);
+  assert.equal(p.protein.kcal, 165);
+  assert.equal(p.starch.kcal, 280);
+  assert.equal(p.veg.kcal, 35);
+  assert.equal(p.rest.kcal, 135);
+  assert.equal(platePartOf(lines[2].catalog), 'veg');
 });
