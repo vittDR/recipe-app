@@ -9,7 +9,7 @@ import { PickRecipeSheet } from '../components/PickRecipeSheet.tsx';
 import { HOUSEHOLD_RECIPE, RateSheet, Stars } from '../components/Rating.tsx';
 import { WeekSheet, WeekStrip, type StripDay } from '../components/WeekStrip.tsx';
 import {
-  Avatar, Button, confirmSheet, ListRow, ProgressBar, RecipeThumb, Screen, Section, Spinner, Tag, TabHeader, imageStyle, recipeEmoji,
+  Avatar, AvatarPair, Button, confirmSheet, ListRow, ProgressBar, RecipeThumb, Screen, Section, Spinner, Tag, TabHeader, imageStyle, recipeEmoji,
 } from '../components/ui.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import { pickDeckArt } from '../lib/deckArt.ts';
@@ -400,7 +400,7 @@ export function TonightScreen() {
   if (dayLoading) {
     main = <Spinner />;
   } else if (dayMeal && !open && (isPast || dayMeal.status === 'cooked')) {
-    // Eaten (a past evening, or tonight once cooked): what we ate, for how many, and the household's
+    // Eaten (a past evening, or tonight once cooked): what we ate, who ate, and the household's
     // rating, with Rate right in the card. The picture opens the recipe.
     const r = dayMeal.recipe!;
     const mark = markOf(r.id);
@@ -408,6 +408,7 @@ export function TonightScreen() {
     const portions = ate.length + (dayMeal.deck?.extra_eaters?.length ?? 0);
     const facts = [r.total_min && t('swipe.minutes', { n: r.total_min }), portions > 0 && tn('calendar.portions', portions)]
       .filter(Boolean).join(' · ');
+    const eaters = ate.map((id) => ({ id, name: memberName(id), color: memberColor(id) }));
     const openRate = () => setRateOpen({ meal: { id: dayMeal.id, recipe_id: r.id, for_date: dayMeal.for_date, recipe: r } });
     main = (
       <>
@@ -419,6 +420,7 @@ export function TonightScreen() {
         <div className="past-day__body">
           <h2 className="t-title-s m-0">{recipeTitle(r, locale)}</h2>
           <span className="past-day__facts muted">
+            {eaters.length > 0 && <AvatarPair people={eaters} />}
             {facts}
           </span>
           {mark?.stars ? (
