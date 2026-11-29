@@ -6,6 +6,7 @@ import { AddToListSheet, loadProposalsMany, type MealForList } from '../componen
 import { DeckSettingsBar, DeckSettingsSheet, everyone, MOODS, type Table, useDeckLabels, type DeckSettings } from '../components/DeckSettings.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { PickRecipeSheet } from '../components/PickRecipeSheet.tsx';
+import { RecipeFacts } from '../components/RecipeBody.tsx';
 import { HOUSEHOLD_RECIPE, RateSheet, Stars } from '../components/Rating.tsx';
 import { WeekSheet, WeekStrip, type StripDay } from '../components/WeekStrip.tsx';
 import {
@@ -16,6 +17,7 @@ import { pickDeckArt } from '../lib/deckArt.ts';
 import { useDiet } from '../lib/diet.ts';
 import { useEaters } from '../lib/eaters.ts';
 import { householdDefaults, loadLastSettings, saveLastSettings, type LastSettings } from '../lib/deckSettings.ts';
+import { myPlate } from '../lib/portion.ts';
 import { recipeTitle } from '../lib/recipeText.ts';
 import { addDays, daysBetween, isDate, weekOf } from '../lib/dates.ts';
 import { isoWeekday, todayIn, useLive, useSave } from '../lib/hooks.ts';
@@ -28,7 +30,7 @@ import type {
 } from '../lib/types.ts';
 
 type MealRecipe = Pick<Recipe, 'id' | 'title' | 'language' | 'translations' | 'image_path' | 'tags' | 'total_min' | 'difficulty'
-  | 'protein_g_per_serving' | 'servings'>;
+  | 'kcal_per_serving' | 'protein_g_per_serving' | 'servings'>;
 type PlannedMeal = Meal & { listed_at: string | null; recipe: MealRecipe | null; deck: { who_eating: string[]; extra_eaters: string[] } | null };
 type RateMeal = { id: string; recipe_id: string; for_date: string; recipe: MealRecipe | null };
 
@@ -54,11 +56,11 @@ interface TonightData {
   lastWho: { members: string[]; eaters: string[] } | null;
 }
 
-const MEAL_RECIPE = 'id, title, language, translations, image_path, tags, total_min, difficulty, protein_g_per_serving, servings';
+const MEAL_RECIPE = 'id, title, language, translations, image_path, tags, total_min, difficulty, kcal_per_serving, protein_g_per_serving, servings';
 
 export function TonightScreen() {
   const { t, list, locale } = useI18n();
-  const { userId, profile, household, partners, members, memberName, memberColor } = useSession();
+  const { userId, profile, household, partners, members, memberName, memberColor, goals } = useSession();
   const navigate = useNavigate();
   const save = useSave();
   const labels = useDeckLabels();
@@ -459,11 +461,6 @@ export function TonightScreen() {
     // Decided: this evening first, then what's coming, then one groceries card for all.
     const r = dayMeal.recipe!;
     const cooked = dayMeal.status === 'cooked';
-    const facts = [
-      r.total_min && t('swipe.minutes', { n: r.total_min }),
-      r.difficulty && t(`recipe.${r.difficulty}`),
-      r.protein_g_per_serving && t('tonight.protein', { n: Math.round(r.protein_g_per_serving) }),
-    ].filter(Boolean).join(' · ');
     main = (
       <>
         <article className="card card--flush decided">
@@ -475,7 +472,7 @@ export function TonightScreen() {
           </Link>
           <div className="decided__body">
             <h2 className="t-title-s m-0">{recipeTitle(r, locale)}</h2>
-            {facts && <p className="muted m-0">{facts}</p>}
+            <RecipeFacts recipe={r} plate={myPlate(r, goals?.servings)} max={3} />
             {cooked || !isToday
               ? <Button block variant="secondary" onClick={() => navigate(`/recipes/${r.id}`)}>{t('match.viewRecipe')}</Button>
               : <Button block onClick={() => void cook(dayMeal)}><Icon name="pot" /> {t('tonight.startCooking')}</Button>}

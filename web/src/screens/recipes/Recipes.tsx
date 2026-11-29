@@ -4,6 +4,7 @@ import { Icon } from '../../components/Icon.tsx';
 import { Button, Chip, ListRow, RecipeThumb, Screen, SearchField, Sheet, SheetHeader, Spinner, TabHeader, Tag } from '../../components/ui.tsx';
 import { useI18n } from '../../i18n/index.tsx';
 import { recipeTitle, allTitles } from '../../lib/recipeText.ts';
+import { myPlate } from '../../lib/portion.ts';
 import type { ClassifiableRow } from '@logic/classify.ts';
 import { fitsDiet } from '@logic/deck.ts';
 import { RECIPE_FILTERS, type RecipeFilter, matchesFilters } from '@logic/facets.ts';
@@ -47,7 +48,7 @@ function dailyOrder<T extends Pick<Recipe, 'id' | 'household_id' | 'created_at'>
 export function RecipesScreen() {
   const i18n = useI18n();
   const { t, tn } = i18n;
-  const { household } = useSession();
+  const { household, goals } = useSession();
   const { tags } = useTags(household!.id);
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
@@ -55,6 +56,8 @@ export function RecipesScreen() {
   const [facets, setFacets] = useState<Set<RecipeFilter>>(new Set());
   const catalog = useCatalog();
   const [adding, setAdding] = useState(false);
+  // My plate, as on the recipe page: the recipe's serving times my servings.
+  const plateProtein = (r: Row) => myPlate(r, goals?.servings)?.protein_g;
 
   const { data, loading } = useLive<Row[]>(`recipes:${household!.id}`, async () =>
     must(await supabase.from('library_recipes').select('*, recipe_ingredients(name, quantity, unit, optional, is_staple, guessed)').order('created_at', { ascending: false })) as Row[],
@@ -130,7 +133,7 @@ export function RecipesScreen() {
                       <span className="tile__title">{recipeTitle(r, i18n.locale)}</span>
                       <span className="t-callout muted">
                         {[r.total_min && `${r.total_min} min`,
-                          r.protein_g_per_serving && t('recipe.protein', { n: Math.round(r.protein_g_per_serving) })].filter(Boolean).join(' · ')}
+                          plateProtein(r) && t('recipe.protein', { n: Math.round(plateProtein(r)!) })].filter(Boolean).join(' · ')}
                       </span>
                       {effortLabels(r.equipment, i18n).length > 0 && (
                         <span className="t-caption muted">{effortLabels(r.equipment, i18n).join(' · ')}</span>

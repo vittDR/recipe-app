@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { useI18n } from '../i18n/index.tsx';
 import { equipmentLabels, exoticIngredients } from '../lib/facets.ts';
 import { useCatalog } from '../lib/hooks.ts';
+import type { Plate } from '../lib/portion.ts';
 import { groupIngredients, ingredientName } from '../lib/products.ts';
 import { recipeSteps, recipeTitle } from '../lib/recipeText.ts';
 import type { Recipe, RecipeIngredient } from '../lib/types.ts';
@@ -12,13 +13,12 @@ import { useAmount } from '../lib/units.ts';
 import { Icon } from './Icon.tsx';
 import { Chip, SectionHeading } from './ui.tsx';
 
-export interface Plate {
-  kcal: number;
-  protein_g: number;
-}
+export type { Plate };
+
+type FactsRecipe = Pick<Recipe, 'total_min' | 'difficulty' | 'kcal_per_serving' | 'protein_g_per_serving'>;
 
 /** Time, difficulty, kcal, protein: at most four, the plate's numbers when known. */
-export function RecipeFacts({ recipe, plate, max = 4 }: { recipe: Recipe; plate?: Plate | null; max?: number }) {
+export function RecipeFacts({ recipe, plate, max = 4 }: { recipe: FactsRecipe; plate?: Plate | null; max?: number }) {
   const { t } = useI18n();
   const kcal = plate?.kcal ?? recipe.kcal_per_serving;
   const protein = plate?.protein_g ?? recipe.protein_g_per_serving;
