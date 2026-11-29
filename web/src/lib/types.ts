@@ -78,6 +78,8 @@ export interface Recipe {
   language: string;
   /** Title and steps in the other languages (seed recipes); use recipeTitle()/recipeSteps(). */
   translations: Partial<Record<string, { title: string; steps: string[] }>>;
+  /** The parts of the dish as served (the turkey in its sauce, the purée), main first; null when not known. */
+  components?: Partial<Record<string, string>>[] | null;
   source_url: string | null;
   source_name: string | null;
   image_path: string | null;
@@ -113,6 +115,8 @@ export interface RecipeIngredient {
   guessed: boolean;
   /** The dish works without it (a garnish, cheese on top). */
   optional: boolean;
+  /** The part of the dish it ends up in: an index into Recipe.components; null for salt, pepper, water. */
+  component?: number | null;
   raw_text: string | null;
   product_id: string | null;
   /** Embedded with `select('*, product:products(name_fr, name_en)')`. */

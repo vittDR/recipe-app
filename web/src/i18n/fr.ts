@@ -314,6 +314,8 @@ export const fr: Dictionary = {
     splitOpen: 'Répartition',
     splitTitle: 'Qui mange quoi',
     splitSubtitle: 'La viande, les féculents et les légumes de chaque assiette. Sauces et assaisonnements à partager.',
+    splitPartsSubtitle: 'La part de chaque plat, une fois cuisiné. Les poids sont estimés.',
+    aboutGrams: '≈ {n} g',
     ingredients: 'Ingrédients',
     steps: 'Étapes',
     servings_one: '{count} portion',

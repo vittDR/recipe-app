@@ -316,6 +316,8 @@ export const en = {
     splitOpen: 'Breakdown',
     splitTitle: 'Who eats what',
     splitSubtitle: 'The protein, starch and vegetables on each plate. Sauces and seasonings to share.',
+    splitPartsSubtitle: 'Each person’s share of every part of the dish, once cooked. Weights are estimates.',
+    aboutGrams: '≈ {n} g',
     ingredients: 'Ingredients',
     steps: 'Steps',
     servings_one: '{count} serving',

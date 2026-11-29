@@ -1,30 +1,40 @@
-// Who eats what: the pot's core lines (protein, starch, vegetables) split
-// between the plates at the table, each with its kcal and protein.
+// Who eats what: each plate's share of every part of the dish as served
+// (the turkey in its sauce, the purée, the broccoli), with about how much it
+// weighs; for a recipe without parts, its core lines (protein, starch,
+// vegetables). Each plate has its kcal and protein.
 import { useI18n } from '../i18n/index.tsx';
 import { EATER_COLOR, portionText } from '../lib/eaters.ts';
 import { useCatalog } from '../lib/hooks.ts';
-import { coreLines, potQuantity, type TablePlate } from '../lib/portion.ts';
+import { componentShares, coreLines, potQuantity, shareFraction, type TablePlate } from '../lib/portion.ts';
 import { groupIngredients, ingredientName } from '../lib/products.ts';
-import type { RecipeIngredient } from '../lib/types.ts';
+import type { Recipe, RecipeIngredient } from '../lib/types.ts';
 import { useAmount } from '../lib/units.ts';
 import { Avatar, Sheet, SheetHeader } from './ui.tsx';
 
-export function PortionSplit({ open, onClose, plates, ingredients, recipeServings }: {
+export function PortionSplit({ open, onClose, plates, recipe, ingredients }: {
   open: boolean;
   onClose: () => void;
   plates: TablePlate[];
-  /** The recipe's lines as written, for recipeServings servings. */
+  recipe: Pick<Recipe, 'servings' | 'components'>;
+  /** The recipe's lines as written, for recipe.servings servings. */
   ingredients: RecipeIngredient[];
-  recipeServings: number;
 }) {
   const { t, tn, locale } = useI18n();
-  const { linesAmount } = useAmount();
+  const { linesAmount, number } = useAmount();
   const catalog = useCatalog();
-  const groups = groupIngredients(coreLines(ingredients, recipeServings, catalog));
+  const recipeServings = recipe.servings;
+  const shares = componentShares(recipe, ingredients, plates, catalog);
+  const groups = shares ? [] : groupIngredients(coreLines(ingredients, recipeServings, catalog));
+  const partName = (k: number) => {
+    const names = recipe.components?.[k] ?? {};
+    return names[locale] ?? names.en ?? Object.values(names)[0] ?? '';
+  };
+  // Grams once cooked, rounded to 5 g: an estimate, not a weighing.
+  const grams = (g: number) => t('recipe.aboutGrams', { n: number(Math.max(5, Math.round(g / 5) * 5)) });
 
   return (
     <Sheet open={open} onClose={onClose} label={t('recipe.splitTitle')}>
-      <SheetHeader title={t('recipe.splitTitle')} subtitle={t('recipe.splitSubtitle')} />
+      <SheetHeader title={t('recipe.splitTitle')} subtitle={t(shares ? 'recipe.splitPartsSubtitle' : 'recipe.splitSubtitle')} />
       <div className="stack stack--blocks">
         {plates.map((p) => (
           <section key={p.id} className="portion-split">
@@ -42,6 +52,17 @@ export function PortionSplit({ open, onClose, plates, ingredients, recipeServing
                 </span>
               </span>
             </header>
+            {shares && (
+              <div className="list ingredient-list">
+                {shares.get(p.id)!.map((part) => (
+                  <div key={part.index} className="ingredient-row">
+                    <span className="ingredient-row__name">{partName(part.index)}</span>
+                    <span className="portion-split__share">{shareFraction(part.share)}</span>
+                    <span className="portion-split__grams muted">{part.grams ? grams(part.grams) : ''}</span>
+                  </div>
+                ))}
+              </div>
+            )}
             {groups.length > 0 && (
               <div className="list ingredient-list">
                 {groups.map((g) => {

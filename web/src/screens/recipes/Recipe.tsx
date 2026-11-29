@@ -141,7 +141,7 @@ export function RecipeScreen() {
 
       {data.plates && (
         <PortionSplit open={splitOpen} onClose={() => setSplitOpen(false)} plates={data.plates}
-          ingredients={ingredients} recipeServings={recipe.servings} />
+          recipe={recipe} ingredients={ingredients} />
       )}
       <AddToListSheet open={sheet} onClose={() => { setSheet(false); void reload(); }} meals={listMeals} />
     </main>
