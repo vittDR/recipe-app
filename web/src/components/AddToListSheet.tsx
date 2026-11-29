@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AT_HOME_DAYS, combineProposals, mergeTarget, proposeListItems, scaleQuantity, type ListProposal } from '@logic/groceries.ts';
+import { AT_HOME_DAYS, combineProposals, mergeTarget, proposeListItems, type ListProposal } from '@logic/groceries.ts';
+import type { PartFactors } from '@logic/portions.ts';
 import { productName, sectionOf } from '@logic/products.ts';
 import { useI18n } from '../i18n/index.tsx';
+import { useCatalog } from '../lib/hooks.ts';
 import { listQueue, withQueue } from '../lib/listQueue.ts';
+import { potQuantity } from '../lib/portion.ts';
 import { ingredientName, useGroceryCatalog } from '../lib/products.ts';
 import { useSession } from '../lib/session.tsx';
 import { useAmount } from '../lib/units.ts';
@@ -41,6 +44,8 @@ export interface MealForList {
   ingredients: RecipeIngredient[];
   /** Servings in the pot, when the deck worked it out; else the recipe's. */
   potServings?: number | null;
+  /** Each part of the plate in the pot (my_portion pot_factors); scales its lines instead of potServings. */
+  potFactors?: PartFactors | null;
   /** The planned meal, marked as listed once its ingredients went to the list. */
   mealId?: string;
   /** Its evening, short, to say which meals need a line ("Wed, Thu"). */
@@ -65,13 +70,14 @@ export function AddToListSheet({ open, onClose, onAdded, meals }: {
   const { userId, household } = useSession();
   const hid = household!.id;
   const { data: catalog } = useGroceryCatalog(hid);
+  const ingredientCatalog = useCatalog();
   const [proposals, setProposals] = useState<ListProposal<RecipeIngredient>[][] | null>(null);
   /** Lines (product + unit) ticked to go on the list. */
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
 
   const linesOf = (all: ListProposal<RecipeIngredient>[][]) => combineProposals(all,
-    (k, i) => scaleQuantity(i.quantity, meals[k].recipe.servings, meals[k].potServings ?? meals[k].recipe.servings));
+    (k, i) => potQuantity(i, meals[k].recipe.servings, { factors: meals[k].potFactors, servings: meals[k].potServings }, ingredientCatalog));
 
   useEffect(() => {
     if (!open) return;
@@ -83,7 +89,7 @@ export function AddToListSheet({ open, onClose, onAdded, meals }: {
   }, [open, hid, meals]);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const lines = useMemo(() => (proposals ? linesOf(proposals) : []), [proposals, meals]);
+  const lines = useMemo(() => (proposals ? linesOf(proposals) : []), [proposals, meals, ingredientCatalog]);
   const toAdd = useMemo(() => lines.filter((l) => picked.has(l.key)), [lines, picked]);
 
   // Through the list's queue, like every other list change: shown at once,

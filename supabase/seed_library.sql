@@ -16547,7 +16547,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'bfa142e0-6a9e-458a-b320-536bf8aa8e76'::uuid, null, 'Chicken teriyaki donburi', 'seed', null, 'Claude', '/recipe-photos/chicken-teriyaki-donburi.webp', '/recipe-photos/chicken-teriyaki-donburi.webp',
     2, null, 25, 10, 15, '["Cook the rice. Mix soy sauce, mirin, sake and sugar.","Steam or boil the broccoli for 3-4 min.","Cook the chicken skin-side down in a little oil over medium heat for 7 min until crisp, then turn and cook 4 min more.","Wipe out excess fat, pour in the sauce and simmer 1-2 min, turning the chicken until glossy.","Slice the chicken and serve over rice with broccoli, extra sauce, spring onion and sesame."]'::jsonb,
-    array['bowl', 'quick', 'asian', 'japanese']::text[], 'japanese', 781, 47,
+    array['bowl', 'quick', 'asian', 'japanese']::text[], 'japanese', 745, 46.3,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Donburi de poulet teriyaki","steps":["Cuire le riz. Mélanger la sauce soja, le mirin, le saké et le sucre.","Cuire le brocoli à la vapeur ou à l''eau 3 à 4 min.","Cuire le poulet côté peau dans un peu d''huile à feu moyen 7 min jusqu''à ce qu''il soit croustillant, puis le retourner et poursuivre la cuisson 4 min.","Retirer l''excédent de graisse, verser la sauce et laisser mijoter 1 à 2 min en retournant le poulet jusqu''à ce qu''il soit bien laqué.","Trancher le poulet et le servir sur le riz avec le brocoli, un peu plus de sauce, l''oignon nouveau et le sésame."]},"it":{"title":"Donburi di pollo teriyaki","steps":["Cuocere il riso. Mescolare salsa di soia, mirin, sake e zucchero.","Cuocere i broccoli al vapore o lessarli per 3-4 min.","Cuocere il pollo dal lato della pelle in un filo d''olio a fuoco medio per 7 min finché è croccante, poi girarlo e cuocere altri 4 min.","Eliminare il grasso in eccesso, versare la salsa e cuocere a fuoco lento 1-2 min, girando il pollo finché è lucido.","Affettare il pollo e servirlo sul riso con i broccoli, altra salsa, il cipollotto e il sesamo."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'bfa142e0-6a9e-458a-b320-536bf8aa8e76')
@@ -16561,7 +16561,7 @@ from r, (values
   ('34e34f9a-e3bb-4073-98d3-11983f600f1f'::uuid, 2, 'mirin', 2::real, 'tbsp', 'pantry'::public.aisle, false, false, '2 tbsp mirin', null, false),
   ('608c9a0d-0daa-49b5-96e7-4ae792e79997'::uuid, 3, 'rice wine', 1::real, 'tbsp', 'pantry'::public.aisle, false, false, '1 tbsp sake (or extra mirin)', null, false),
   ('707e52e3-2bf4-4571-9723-15a75a6caac9'::uuid, 4, 'sugar', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp sugar', null, false),
-  ('4f24032e-d9ce-4ddd-9dcd-e78483aa5922'::uuid, 5, 'rice', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g short-grain rice', null, false),
+  ('4f24032e-d9ce-4ddd-9dcd-e78483aa5922'::uuid, 5, 'rice', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g short-grain rice', null, false),
   ('90ce6499-78c3-434c-bde6-dd5e7db08174'::uuid, 6, 'broccoli', 200::real, 'g', 'produce'::public.aisle, false, false, '200 g broccoli, in florets', null, false),
   ('656a41c0-ea5c-4309-b693-73cf5dfe8635'::uuid, 7, 'spring onion', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 spring onions, sliced', null, true),
   ('057b45bd-edee-4a50-b1c1-51e33a0cf522'::uuid, 8, 'sesame seeds', 1::real, 'tsp', 'pantry'::public.aisle, false, false, '1 tsp sesame seeds', null, true),
@@ -16637,7 +16637,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '438ce1d6-39d6-46b8-b1b4-8358a3a7e801'::uuid, null, 'Normandy pork medallions with apples and mash', 'seed', null, 'Claude', '/recipe-photos/normandy-pork-medallions-with-apples-and-mash.webp', '/recipe-photos/normandy-pork-medallions-with-apples-and-mash.webp',
     2, null, 45, 15, 30, '["Cut the potatoes into chunks, cover with cold salted water, bring to the boil and simmer 20 min, until a knife slides in easily.","Meanwhile, season the pork. Heat the oil and 10 g butter in a large frying pan over medium-high heat and sear the medallions 3 min per side until golden; set aside on a plate.","Core the apples and cut each into 8 wedges. Cook them in the same pan with 10 g butter for 4–5 min, turning, until golden at the edges; add them to the pork.","Soften the shallot in the pan for 2 min, then pour in the cider and scrape up the browned bits. Boil 3 min, until reduced by half.","Stir in the crème fraîche, mustard and thyme leaves and simmer 1 min. Return the pork, apples and their juices and simmer gently 3–4 min, turning, until the pork is just cooked (faintly pink in the centre).","Drain the potatoes and mash them with the remaining butter and the hot milk; season with salt and pepper.","Serve the medallions and apples on the mash with the cider sauce spooned over."]'::jsonb,
-    array['french', 'comfort', 'autumn']::text[], 'french', 860, 45.5,
+    array['french', 'comfort', 'autumn']::text[], 'french', 821, 44.5,
     false, 'en', 'medium', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Médaillons de porc à la normande, purée","steps":["Couper les pommes de terre en morceaux, les couvrir d''eau froide salée, porter à ébullition et cuire 20 min, jusqu''à ce que la pointe d''un couteau s''y enfonce facilement.","Pendant ce temps, saler et poivrer le porc. Chauffer l''huile et 10 g de beurre dans une grande poêle à feu moyen-vif et saisir les médaillons 3 min de chaque côté jusqu''à ce qu''ils soient dorés ; réserver sur une assiette.","Évider les pommes et couper chacune en 8 quartiers. Les cuire dans la même poêle avec 10 g de beurre 4 à 5 min en les retournant, jusqu''à ce que les bords dorent ; les ajouter au porc.","Faire fondre l''échalote 2 min dans la poêle, puis verser le cidre et décoller les sucs. Faire bouillir 3 min, jusqu''à réduction de moitié.","Incorporer la crème fraîche, la moutarde et les feuilles de thym et laisser frémir 1 min. Remettre le porc, les pommes et leur jus et mijoter doucement 3 à 4 min en retournant, jusqu''à ce que le porc soit juste cuit (à peine rosé à cœur).","Égoutter les pommes de terre et les écraser avec le reste du beurre et le lait chaud ; saler et poivrer.","Servir les médaillons et les pommes sur la purée, nappés de sauce au cidre."]},"it":{"title":"Medaglioni di maiale alla normanna con purè","steps":["Tagliare le patate a pezzi, coprirle con acqua fredda salata, portare a bollore e cuocere 20 min, finché la punta di un coltello entra facilmente.","Nel frattempo salare e pepare il maiale. Scaldare l''olio e 10 g di burro in una padella larga a fuoco medio-alto e rosolare i medaglioni 3 min per lato finché sono dorati; tenerli da parte su un piatto.","Togliere il torsolo alle mele e tagliare ciascuna in 8 spicchi. Cuocerli nella stessa padella con 10 g di burro per 4-5 min, girandoli, finché i bordi sono dorati; unirli al maiale.","Far appassire lo scalogno nella padella per 2 min, poi versare il sidro e staccare il fondo di cottura. Far bollire 3 min, finché si riduce della metà.","Incorporare la crème fraîche, la senape e le foglie di timo e sobbollire 1 min. Rimettere il maiale, le mele e il loro sugo e cuocere dolcemente 3-4 min, girando, finché il maiale è appena cotto (leggermente rosato al centro).","Scolare le patate e schiacciarle con il burro rimasto e il latte caldo; salare e pepare.","Servire i medaglioni e le mele sul purè, irrorati con la salsa al sidro."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '438ce1d6-39d6-46b8-b1b4-8358a3a7e801')
@@ -16654,7 +16654,7 @@ from r, (values
   ('05957053-5b69-450d-9b69-2e30b3cb3f96'::uuid, 5, 'mustard', 1::real, 'tbsp', 'pantry'::public.aisle, false, false, '1 tbsp mustard, wholegrain', null, false),
   ('c5a81d23-dfa8-43cb-b07e-cf2f84496ed9'::uuid, 6, 'thyme', null::real, null, 'produce'::public.aisle, false, false, 'thyme, a few sprigs', null, false),
   ('e706c6f4-c3f1-483e-9d09-2f5f07f658bb'::uuid, 7, 'butter', 35::real, 'g', 'dairy_eggs'::public.aisle, false, false, '35 g butter, divided', null, false),
-  ('370f7862-fc97-4472-aca7-826e5488eff7'::uuid, 8, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, floury, peeled', null, false),
+  ('370f7862-fc97-4472-aca7-826e5488eff7'::uuid, 8, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, floury, peeled', null, false),
   ('0153a29d-8e4b-4659-a059-a54de4250003'::uuid, 9, 'milk', 100::real, 'ml', 'dairy_eggs'::public.aisle, false, false, '100 ml milk', null, false),
   ('b3364230-f01d-4ba6-a8f9-e860e8abe77b'::uuid, 10, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil', null, false),
   ('9f1bf47a-fefc-46a7-bf1e-63782ed44dd1'::uuid, 11, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
@@ -17022,7 +17022,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '5486ba0e-eda7-4b34-9db4-c6ded42efe68'::uuid, null, 'Sea bass with crushed potatoes, tomatoes and olives', 'seed', null, 'Claude', '/recipe-photos/sea-bass-with-crushed-potatoes-tomatoes-and-olives.webp', '/recipe-photos/sea-bass-with-crushed-potatoes-tomatoes-and-olives.webp',
     2, null, 35, 10, 25, '["Boil the potatoes in salted water for 15–20 min, until tender. Drain and let them steam dry for 2 min.","Crush them roughly with a fork in the pot with 2 tbsp oil, the lemon zest, salt and pepper; keep them chunky, not a purée. Cover to keep warm.","Heat 1 tbsp oil in a frying pan, add the garlic for 30 s, then the tomatoes for 3–4 min until they start to burst. Add the olives, capers and a splash of water, season and tip into a bowl. Wipe the pan.","Pat the fish dry, score the skin and season. Heat the remaining oil over medium-high heat and lay the fillets skin side down, pressing for 10 s. Cook 3–4 min, until the skin is crisp, then turn and cook 1 min.","Serve the fish on the crushed potatoes with the tomatoes and olives, torn basil and a squeeze of lemon."]'::jsonb,
-    array['french', 'mediterranean', 'healthy', 'summer']::text[], 'french', 659, 34.5,
+    array['french', 'mediterranean', 'healthy', 'summer']::text[], 'french', 640, 34,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Bar poêlé, écrasé de pommes de terre, tomates et olives","steps":["Cuire les pommes de terre 15 à 20 min dans de l''eau bouillante salée, jusqu''à ce qu''elles soient tendres. Égoutter et laisser sécher 2 min à la vapeur.","Les écraser grossièrement à la fourchette dans la casserole avec 2 c. à soupe d''huile, le zeste du citron, du sel et du poivre ; garder des morceaux, sans faire de purée. Couvrir pour garder au chaud.","Chauffer 1 c. à soupe d''huile dans une poêle, ajouter l''ail 30 s, puis les tomates 3 à 4 min jusqu''à ce qu''elles commencent à éclater. Ajouter les olives, les câpres et un trait d''eau, assaisonner et verser dans un bol. Essuyer la poêle.","Sécher le poisson, inciser la peau et assaisonner. Chauffer le reste d''huile à feu moyen-vif et poser les filets côté peau en les pressant 10 s. Cuire 3 à 4 min, jusqu''à ce que la peau soit croustillante, puis retourner et cuire 1 min.","Servir le poisson sur l''écrasé avec les tomates et les olives, du basilic déchiré et un filet de jus de citron."]},"it":{"title":"Branzino con patate schiacciate, pomodorini e olive","steps":["Lessare le patate in acqua salata per 15-20 min, finché sono tenere. Scolarle e lasciarle asciugare al vapore per 2 min.","Schiacciarle grossolanamente con una forchetta nella pentola con 2 cucchiai di olio, la scorza del limone, sale e pepe; lasciarle a pezzetti, non a purè. Coprire per tenerle in caldo.","Scaldare 1 cucchiaio di olio in una padella, aggiungere l''aglio per 30 s, poi i pomodorini per 3-4 min finché iniziano ad aprirsi. Aggiungere le olive, i capperi e un goccio d''acqua, regolare di sale e pepe e versare in una ciotola. Pulire la padella.","Asciugare il pesce, incidere la pelle e condirlo. Scaldare l''olio rimasto a fuoco medio-alto e adagiare i filetti dal lato della pelle, premendoli per 10 s. Cuocere 3-4 min, finché la pelle è croccante, poi girarli e cuocere 1 min.","Servire il pesce sulle patate schiacciate con i pomodorini e le olive, basilico spezzettato e una spruzzata di limone."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '5486ba0e-eda7-4b34-9db4-c6ded42efe68')
@@ -17031,7 +17031,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('3b47c1a0-2069-4252-b6db-fe5ba3ab0d89'::uuid, 0, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, waxy', null, false),
+  ('3b47c1a0-2069-4252-b6db-fe5ba3ab0d89'::uuid, 0, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, waxy', null, false),
   ('06ae8bcb-ec2b-4713-90d3-12d42662c3a7'::uuid, 1, 'olive oil', 4::real, 'tbsp', 'pantry'::public.aisle, true, false, '4 tbsp olive oil, divided', null, false),
   ('dd006a4c-e714-4bf2-b1bb-3227cc71e603'::uuid, 2, 'lemon', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 lemon', null, false),
   ('1fbe2b5e-68b1-40e3-ad52-ac08a90d0982'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 clove garlic, sliced', null, false),
@@ -17147,7 +17147,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '72030c48-cb4d-4400-8a24-e49c0be5316c'::uuid, null, 'Hachis parmentier', 'seed', null, 'Claude', '/recipe-photos/hachis-parmentier.webp', '/recipe-photos/hachis-parmentier.webp',
     2, null, 70, 20, 50, '["Cover the potatoes with cold salted water, bring to the boil and simmer 20 min, until very tender.","Meanwhile, soften the onion and carrot in the oil in a frying pan for 6–7 min, then add the garlic for 1 min.","Raise the heat, add the beef and brown it for 5–6 min, breaking it up. Stir in the tomato paste, thyme leaves and stock and simmer 10 min, until the liquid is mostly absorbed but the meat is still moist. Stir in the parsley and season.","Heat the oven to 200 °C. Drain the potatoes and mash them with the butter, hot milk, nutmeg and salt until smooth and soft.","Spread the meat in a buttered gratin dish (about 20 × 15 cm), cover with the mash, smooth it and mark ridges with a fork. Scatter with the emmental.","Bake 20–25 min, until the top is golden and the edges bubble. Rest 5 min before serving."]'::jsonb,
-    array['french', 'comfort', 'gratin', 'oven', 'freezer-friendly', 'winter']::text[], 'french', 898, 54.2,
+    array['french', 'comfort', 'gratin', 'oven', 'freezer-friendly', 'winter']::text[], 'french', 821, 52.2,
     false, 'en', 'easy', '{"pots":3,"oven":true,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Hachis parmentier","steps":["Couvrir les pommes de terre d''eau froide salée, porter à ébullition et cuire 20 min, jusqu''à ce qu''elles soient très tendres.","Pendant ce temps, faire revenir l''oignon et la carotte dans l''huile dans une poêle 6 à 7 min, puis ajouter l''ail 1 min.","Monter le feu, ajouter le bœuf et le faire dorer 5 à 6 min en l''émiettant. Incorporer le concentré de tomate, les feuilles de thym et le bouillon et laisser mijoter 10 min, jusqu''à ce que le liquide soit presque absorbé mais la viande encore moelleuse. Ajouter le persil et assaisonner.","Préchauffer le four à 200 °C. Égoutter les pommes de terre et les écraser avec le beurre, le lait chaud, la muscade et du sel jusqu''à obtenir une purée lisse et souple.","Étaler la viande dans un plat à gratin beurré (environ 20 × 15 cm), recouvrir de purée, lisser et tracer des stries à la fourchette. Parsemer d''emmental.","Enfourner 20 à 25 min, jusqu''à ce que le dessus soit doré et que les bords bouillonnent. Laisser reposer 5 min avant de servir."]},"it":{"title":"Hachis parmentier (pasticcio di carne e purè)","steps":["Coprire le patate con acqua fredda salata, portare a bollore e cuocere 20 min, finché sono molto tenere.","Nel frattempo far soffriggere la cipolla e la carota nell''olio in una padella per 6-7 min, poi aggiungere l''aglio per 1 min.","Alzare il fuoco, aggiungere il manzo e rosolarlo 5-6 min sbriciolandolo. Incorporare il concentrato di pomodoro, le foglie di timo e il brodo e cuocere a fuoco lento 10 min, finché il liquido è quasi assorbito ma la carne è ancora morbida. Aggiungere il prezzemolo e regolare di sale e pepe.","Scaldare il forno a 200 °C. Scolare le patate e schiacciarle con il burro, il latte caldo, la noce moscata e il sale fino a ottenere un purè liscio e morbido.","Stendere la carne in una pirofila imburrata (circa 20 × 15 cm), ricoprire con il purè, livellare e tracciare delle righe con una forchetta. Cospargere di emmental.","Cuocere in forno 20-25 min, finché la superficie è dorata e i bordi sobbollono. Lasciare riposare 5 min prima di servire."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '72030c48-cb4d-4400-8a24-e49c0be5316c')
@@ -17156,7 +17156,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('b6e447b8-d6f1-427b-9baa-ce6d3cc8aa91'::uuid, 0, 'potato', 600::real, 'g', 'produce'::public.aisle, false, false, '600 g potato, floury, peeled, in chunks', null, false),
+  ('b6e447b8-d6f1-427b-9baa-ce6d3cc8aa91'::uuid, 0, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, floury, peeled, in chunks', null, false),
   ('ef17377e-d53b-4631-a0b4-7c1ce90b1123'::uuid, 1, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil', null, false),
   ('33c1545c-6a90-4c53-8e17-f1a75e7b58c4'::uuid, 2, 'onion', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 onion, finely chopped', null, false),
   ('6bd12578-564b-41a0-ad5b-4609642e9885'::uuid, 3, 'carrot', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 carrot, finely diced', null, false),
@@ -17276,7 +17276,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'cf3604f7-00c4-4439-ae7c-a23dd60cdc25'::uuid, null, 'Lemon, pea and ricotta pasta', 'seed', null, 'Claude', '/recipe-photos/lemon-pea-and-ricotta-pasta.webp', '/recipe-photos/lemon-pea-and-ricotta-pasta.webp',
     2, null, 22, 10, 12, '["Bring a large pot of salted water to the boil and cook the pasta 1 min short of the packet time.","Meanwhile mash the ricotta in a large bowl with the lemon zest, half the lemon juice, the garlic, the olive oil, half the parmesan, salt and plenty of pepper.","Add the peas to the pasta for the last 3 min of cooking.","Scoop out a mug of the cooking water, then drain the pasta and peas.","Tip them into the bowl and toss with the ricotta, adding cooking water a splash at a time until the sauce is creamy and coats the pasta.","Taste, add the rest of the lemon juice if you like, and serve topped with the remaining parmesan, the parsley and a pinch of chili flakes."]'::jsonb,
-    array['italian', 'vegetarian', 'quick', 'mediterranean', 'spring']::text[], 'italian', 721, 29.4,
+    array['italian', 'vegetarian', 'quick', 'mediterranean', 'spring']::text[], 'italian', 684, 28.1,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pâtes au citron, petits pois et ricotta","steps":["Porter à ébullition une grande casserole d''eau salée et y cuire les pâtes 1 min de moins que le temps indiqué.","Pendant ce temps, écraser la ricotta dans un grand saladier avec le zeste de citron, la moitié du jus, l''ail, l''huile d''olive, la moitié du parmesan, du sel et beaucoup de poivre.","Ajouter les petits pois aux pâtes pendant les 3 dernières minutes de cuisson.","Prélever un bol d''eau de cuisson, puis égoutter les pâtes et les petits pois.","Les verser dans le saladier et mélanger avec la ricotta en ajoutant l''eau de cuisson petit à petit jusqu''à obtenir une sauce crémeuse qui enrobe les pâtes.","Goûter, ajouter le reste du jus de citron si on le souhaite et servir avec le reste du parmesan, le persil et une pincée de piment."]},"it":{"title":"Pasta al limone con piselli e ricotta","steps":["Portare a bollore una pentola di acqua salata e cuocere la pasta 1 min in meno del tempo indicato.","Nel frattempo schiacciare la ricotta in una ciotola capiente con la scorza di limone, metà del succo, l''aglio, l''olio, metà del parmigiano, sale e abbondante pepe.","Aggiungere i piselli alla pasta negli ultimi 3 min di cottura.","Tenere da parte una tazza di acqua di cottura, poi scolare pasta e piselli.","Versarli nella ciotola e mescolare con la ricotta, aggiungendo acqua di cottura poco alla volta finché la crema è morbida e avvolge la pasta.","Assaggiare, unire il resto del succo di limone a piacere e servire con il parmigiano rimasto, il prezzemolo e un pizzico di peperoncino."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'cf3604f7-00c4-4439-ae7c-a23dd60cdc25')
@@ -17285,7 +17285,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('339210b7-2347-49a1-b3d1-36b927394c33'::uuid, 0, 'pasta', 180::real, 'g', 'pantry'::public.aisle, false, false, '180 g pasta, short shape such as penne or fusilli', null, false),
+  ('339210b7-2347-49a1-b3d1-36b927394c33'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, short shape such as penne or fusilli', null, false),
   ('bb921b05-ab25-42f3-8c08-6251f6d22015'::uuid, 1, 'frozen peas', 150::real, 'g', 'frozen'::public.aisle, false, false, '150 g frozen peas', null, false),
   ('e2282292-40cd-4a64-beb6-ab1f5d53fdc4'::uuid, 2, 'ricotta', 125::real, 'g', 'dairy_eggs'::public.aisle, false, false, '125 g ricotta', null, false),
   ('851e4c18-35aa-4005-aef0-283cde1a97a7'::uuid, 3, 'parmesan', 30::real, 'g', 'dairy_eggs'::public.aisle, false, false, '30 g parmesan, grated', null, false),
@@ -17440,7 +17440,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '8ffa559e-9ee1-4db0-b46c-a4956b1290be'::uuid, null, 'Roasted pepper and mozzarella gnocchi', 'seed', null, 'Claude', '/recipe-photos/roasted-pepper-and-mozzarella-gnocchi.webp', '/recipe-photos/roasted-pepper-and-mozzarella-gnocchi.webp',
     2, null, 40, 10, 30, '["Heat the oven to 220°C.","Toss the peppers, onion, cherry tomatoes, garlic and thyme with 2 tbsp oil, salt and pepper in a large roasting dish.","Roast for 15 min, until the peppers are soft and blistered and the tomatoes have burst.","Squash the garlic and tomatoes with a fork to make a rough sauce and discard the thyme stalks.","Add the gnocchi straight from the pack with the remaining oil and a splash of water, toss well and roast for 10 min, until the gnocchi are tender.","Scatter over the mozzarella and parmesan and bake for 5 min more, until the cheese is melted and golden in places.","Serve topped with basil."]'::jsonb,
-    array['italian', 'vegetarian', 'oven', 'comfort']::text[], 'italian', 886, 34.4,
+    array['italian', 'vegetarian', 'oven', 'comfort']::text[], 'italian', 807, 32.4,
     false, 'en', 'easy', '{"pots":1,"oven":true,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Gnocchis aux poivrons rôtis et mozzarella","steps":["Préchauffer le four à 220 °C.","Mélanger les poivrons, l''oignon, les tomates cerises, l''ail et le thym avec 2 c. à soupe d''huile, du sel et du poivre dans un grand plat à rôtir.","Rôtir 15 min, jusqu''à ce que les poivrons soient fondants et cloqués et les tomates éclatées.","Écraser l''ail et les tomates à la fourchette pour obtenir une sauce rustique et retirer les tiges de thym.","Ajouter les gnocchis directement du paquet avec le reste d''huile et un peu d''eau, bien mélanger et rôtir 10 min, jusqu''à ce que les gnocchis soient tendres.","Parsemer de mozzarella et de parmesan et enfourner encore 5 min, jusqu''à ce que le fromage soit fondu et doré par endroits.","Servir parsemé de basilic."]},"it":{"title":"Gnocchi al forno con peperoni arrosto e mozzarella","steps":["Scaldare il forno a 220 °C.","Condire peperoni, cipolla, pomodorini, aglio e timo con 2 cucchiai d''olio, sale e pepe in una teglia grande.","Arrostire per 15 min, finché i peperoni sono morbidi e abbrustoliti e i pomodorini scoppiati.","Schiacciare l''aglio e i pomodorini con una forchetta per ottenere un sugo rustico ed eliminare i rametti di timo.","Aggiungere gli gnocchi direttamente dalla confezione con l''olio rimasto e un goccio d''acqua, mescolare bene e arrostire 10 min, finché gli gnocchi sono morbidi.","Distribuire la mozzarella e il parmigiano e infornare ancora 5 min, finché il formaggio è fuso e dorato qua e là.","Servire con il basilico."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '8ffa559e-9ee1-4db0-b46c-a4956b1290be')
@@ -17449,7 +17449,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('40c60f67-d381-4a14-9379-8292143c8229'::uuid, 0, 'gnocchi', 450::real, 'g', 'pantry'::public.aisle, false, false, '450 g gnocchi', null, false),
+  ('40c60f67-d381-4a14-9379-8292143c8229'::uuid, 0, 'gnocchi', 350::real, 'g', 'pantry'::public.aisle, false, false, '350 g gnocchi', null, false),
   ('7cd30188-ff98-4a1a-b702-533ed35b54b2'::uuid, 1, 'bell pepper', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 bell pepper, red, in thin strips', null, false),
   ('52831e46-9d8f-415e-ba33-9b4c992305cc'::uuid, 2, 'onion', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 onion, red, in wedges', null, false),
   ('0c219637-ac75-4169-a8b5-c4852b65b3b8'::uuid, 3, 'cherry tomatoes', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g cherry tomatoes', null, false),
@@ -17470,7 +17470,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '44542c57-7489-4eeb-ba0c-2a8923c197a8'::uuid, null, 'Orzotto ai funghi', 'seed', null, 'Claude', '/recipe-photos/orzotto-ai-funghi.webp', '/recipe-photos/orzotto-ai-funghi.webp',
     2, null, 50, 10, 40, '["Bring the stock to a gentle simmer in a saucepan and keep it hot.","In a wide pan, fry the mushrooms in the oil with the garlic and rosemary over high heat for 6–8 min, until golden; season, then set a third aside for the top and discard the garlic and rosemary.","Add half the butter and the shallot to the pan and soften over medium heat for 3 min.","Add the barley and toast it for 2 min, stirring, then pour in the wine and let it evaporate.","Add the hot stock a ladle at a time, stirring often and waiting until each is mostly absorbed, for 30–35 min, until the barley is tender but still has a little bite.","Off the heat, stir in the rest of the butter and the parmesan and rest for 1 min; it should be creamy and loose.","Serve topped with the reserved mushrooms, parsley and black pepper."]'::jsonb,
-    array['italian', 'vegetarian', 'risotto', 'comfort', 'autumn']::text[], 'italian', 576, 19.7,
+    array['italian', 'vegetarian', 'risotto', 'comfort', 'autumn']::text[], 'italian', 523, 18.2,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Orzotto aux champignons","steps":["Porter le bouillon à frémissement dans une casserole et le garder chaud.","Dans une grande sauteuse, faire sauter les champignons dans l''huile avec l''ail et le romarin à feu vif 6 à 8 min, jusqu''à ce qu''ils soient dorés ; assaisonner, réserver un tiers pour le dessus et retirer l''ail et le romarin.","Ajouter la moitié du beurre et l''échalote dans la sauteuse et faire fondre à feu moyen 3 min.","Ajouter l''orge et la nacrer 2 min en remuant, puis verser le vin et le laisser s''évaporer.","Ajouter le bouillon chaud louche par louche en remuant souvent et en attendant qu''il soit presque absorbé, pendant 30 à 35 min, jusqu''à ce que l''orge soit tendre mais encore légèrement ferme.","Hors du feu, incorporer le reste du beurre et le parmesan et laisser reposer 1 min ; l''orzotto doit être crémeux et souple.","Servir garni des champignons réservés, de persil et de poivre."]},"it":{"title":"Orzotto ai funghi","steps":["Portare il brodo a bollore leggero in un pentolino e tenerlo caldo.","In una padella larga saltare i funghi nell''olio con l''aglio e il rosmarino a fuoco vivo per 6-8 min, finché sono dorati; salare, tenerne da parte un terzo per guarnire ed eliminare aglio e rosmarino.","Aggiungere metà del burro e lo scalogno nella padella e appassire a fuoco medio per 3 min.","Unire l''orzo e tostarlo 2 min mescolando, poi sfumare con il vino e lasciarlo evaporare.","Aggiungere il brodo caldo un mestolo alla volta, mescolando spesso e aspettando che sia quasi assorbito, per 30-35 min, finché l''orzo è tenero ma ancora leggermente al dente.","Fuori dal fuoco mantecare con il burro rimasto e il parmigiano e lasciare riposare 1 min; deve risultare cremoso e morbido.","Servire con i funghi tenuti da parte, il prezzemolo e pepe nero."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '44542c57-7489-4eeb-ba0c-2a8923c197a8')
@@ -17479,7 +17479,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('037bf95d-1dc1-4db1-8f02-f1f36bde5707'::uuid, 0, 'barley', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g barley, pearl', null, false),
+  ('037bf95d-1dc1-4db1-8f02-f1f36bde5707'::uuid, 0, 'barley', 130::real, 'g', 'pantry'::public.aisle, false, false, '130 g barley, pearl', null, false),
   ('a32d48e9-5e9a-4797-8f65-e6ef3ed7dcb2'::uuid, 1, 'mushrooms', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g mushrooms, mixed, sliced', null, false),
   ('84085a94-e67d-4d5c-a7a4-1116b84596e9'::uuid, 2, 'shallot', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 shallot, finely chopped', null, false),
   ('244916b4-0e94-4c6e-986a-9ab44e00d635'::uuid, 3, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
@@ -17501,7 +17501,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '4ac67db3-15f0-4505-a682-a9989c256c89'::uuid, null, 'Prawn, courgette and lemon linguine', 'seed', null, 'Claude', '/recipe-photos/prawn-courgette-and-lemon-linguine.webp', '/recipe-photos/prawn-courgette-and-lemon-linguine.webp',
     2, null, 22, 10, 12, '["Cook the linguine in a large pot of salted boiling water until al dente, keeping a mug of the cooking water.","Meanwhile heat 2 tbsp oil in a large frying pan over high heat and fry the courgette for 4–5 min, until golden at the edges; season and set aside.","Add the remaining oil, the garlic and a pinch of chili flakes to the pan for 30 s, then add the prawns and cook for 2–3 min, turning once, until pink all over.","Return the courgette and add the lemon zest and half the juice.","Tip in the drained linguine with a splash of cooking water and toss over the heat for 1 min, until glossy.","Add the parsley, more lemon juice to taste, salt and pepper, and serve straight away."]'::jsonb,
-    array['italian', 'quick', 'mediterranean', 'summer']::text[], 'italian', 697, 43.9,
+    array['italian', 'quick', 'mediterranean', 'summer']::text[], 'italian', 660, 42.6,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Linguine aux crevettes, courgette et citron","steps":["Cuire les linguine al dente dans une grande casserole d''eau bouillante salée en gardant un bol d''eau de cuisson.","Pendant ce temps, chauffer 2 c. à soupe d''huile dans une grande poêle à feu vif et faire dorer la courgette 4 à 5 min ; assaisonner et réserver.","Ajouter le reste d''huile, l''ail et une pincée de piment dans la poêle 30 s, puis ajouter les crevettes et cuire 2 à 3 min en les retournant une fois, jusqu''à ce qu''elles soient roses.","Remettre la courgette et ajouter le zeste et la moitié du jus de citron.","Ajouter les linguine égouttées avec un peu d''eau de cuisson et mélanger sur le feu 1 min, jusqu''à ce qu''elles soient brillantes.","Ajouter le persil, du jus de citron selon le goût, du sel et du poivre, et servir aussitôt."]},"it":{"title":"Linguine con gamberi, zucchine e limone","steps":["Cuocere le linguine al dente in abbondante acqua bollente salata, tenendo da parte una tazza di acqua di cottura.","Nel frattempo scaldare 2 cucchiai d''olio in una padella grande a fuoco vivo e dorare la zucchina per 4-5 min; salare e mettere da parte.","Aggiungere nella padella l''olio rimasto, l''aglio e un pizzico di peperoncino per 30 s, poi i gamberi e cuocerli 2-3 min girandoli una volta, finché sono rosa.","Rimettere la zucchina e aggiungere la scorza e metà del succo di limone.","Unire le linguine scolate con un po'' di acqua di cottura e saltare sul fuoco 1 min, finché sono lucide.","Aggiungere il prezzemolo, altro succo di limone a piacere, sale e pepe, e servire subito."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '4ac67db3-15f0-4505-a682-a9989c256c89')
@@ -17510,7 +17510,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('a1549a4d-abc7-454f-afdc-f4eb718608da'::uuid, 0, 'pasta', 180::real, 'g', 'pantry'::public.aisle, false, false, '180 g pasta, linguine', null, false),
+  ('a1549a4d-abc7-454f-afdc-f4eb718608da'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, linguine', null, false),
   ('bfe714aa-85e5-4d97-951d-daa3abc67014'::uuid, 1, 'prawns', 250::real, 'g', 'meat_fish'::public.aisle, false, false, '250 g prawns, raw, peeled', null, false),
   ('1f559f4c-bd05-4588-ae77-1346e01a62d9'::uuid, 2, 'zucchini', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 zucchini, large, halved and sliced', null, false),
   ('bb91e977-cdca-487c-9bf7-53c9df560a7a'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, thinly sliced', null, false),
@@ -17590,7 +17590,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '05fd4eac-be99-4274-a403-ad8b8821f794'::uuid, null, 'Pumpkin, sausage and sage risotto', 'seed', null, 'Claude', '/recipe-photos/pumpkin-sausage-and-sage-risotto.webp', '/recipe-photos/pumpkin-sausage-and-sage-risotto.webp',
     2, null, 55, 15, 40, '["Heat the oven to 200°C. Toss the pumpkin with the oil, half the sage, salt and pepper on a baking tray and roast for 25 min, until soft and caramelised at the edges.","Meanwhile bring the stock to a simmer in a saucepan and keep it hot.","In a wide pan, crumble the sausage and fry over medium heat for 5 min, until browned; lift it out, leaving the fat.","Add half the butter, the onion and the rest of the sage to the pan and soften for 5 min.","Add the rice and toast for 2 min, then pour in the wine and let it evaporate.","Add the hot stock a ladle at a time, stirring and letting each be absorbed, for 16–18 min, until the rice is creamy and al dente; stir in the sausage and half the pumpkin, crushed, halfway through.","Off the heat, stir in the remaining butter and the parmesan, cover and rest for 2 min.","Serve topped with the rest of the roasted pumpkin and the crisp sage leaves."]'::jsonb,
-    array['italian', 'risotto', 'comfort']::text[], 'italian', 931, 29.5,
+    array['italian', 'risotto', 'comfort']::text[], 'italian', 895, 28.8,
     false, 'en', 'medium', '{"pots":3,"oven":true,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Risotto au potiron, saucisse et sauge","steps":["Préchauffer le four à 200 °C. Mélanger le potiron avec l''huile, la moitié de la sauge, du sel et du poivre sur une plaque et rôtir 25 min, jusqu''à ce qu''il soit fondant et caramélisé sur les bords.","Pendant ce temps, porter le bouillon à frémissement dans une casserole et le garder chaud.","Dans une grande sauteuse, émietter la chair à saucisse et la faire dorer à feu moyen 5 min ; la retirer en laissant la graisse.","Ajouter la moitié du beurre, l''oignon et le reste de la sauge et faire fondre 5 min.","Ajouter le riz et le nacrer 2 min, puis verser le vin et le laisser s''évaporer.","Ajouter le bouillon chaud louche par louche en remuant et en le laissant absorber, pendant 16 à 18 min, jusqu''à ce que le riz soit crémeux et al dente ; incorporer la saucisse et la moitié du potiron écrasé à mi-cuisson.","Hors du feu, incorporer le reste du beurre et le parmesan, couvrir et laisser reposer 2 min.","Servir garni du reste du potiron rôti et des feuilles de sauge croustillantes."]},"it":{"title":"Risotto con zucca, salsiccia e salvia","steps":["Scaldare il forno a 200 °C. Condire la zucca con l''olio, metà della salvia, sale e pepe su una teglia e arrostire 25 min, finché è morbida e caramellata ai bordi.","Nel frattempo portare il brodo a bollore leggero in un pentolino e tenerlo caldo.","In una padella larga sbriciolare la salsiccia e rosolarla a fuoco medio per 5 min; toglierla lasciando il grasso.","Aggiungere metà del burro, la cipolla e il resto della salvia e appassire per 5 min.","Unire il riso e tostarlo 2 min, poi sfumare con il vino e lasciarlo evaporare.","Aggiungere il brodo caldo un mestolo alla volta, mescolando e lasciandolo assorbire, per 16-18 min, finché il riso è cremoso e al dente; a metà cottura unire la salsiccia e metà della zucca schiacciata.","Fuori dal fuoco mantecare con il burro rimasto e il parmigiano, coprire e lasciare riposare 2 min.","Servire con il resto della zucca arrosto e le foglie di salvia croccanti."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '05fd4eac-be99-4274-a403-ad8b8821f794')
@@ -17599,7 +17599,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('21326e01-f407-4b35-99fa-4c21edd0e233'::uuid, 0, 'rice', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g rice, carnaroli or arborio', null, false),
+  ('21326e01-f407-4b35-99fa-4c21edd0e233'::uuid, 0, 'rice', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g rice, carnaroli or arborio', null, false),
   ('4655c131-963e-4bf8-aff3-dfeda4451f07'::uuid, 1, 'pumpkin', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g pumpkin, peeled, in 2 cm cubes', null, false),
   ('b59522c9-2b49-4070-9e1f-6ed6cede44f0'::uuid, 2, 'sausage', 180::real, 'g', 'meat_fish'::public.aisle, false, false, '180 g sausage, Italian-style, skin removed', null, false),
   ('ba9cf690-968f-40a5-964d-7818b30a30e8'::uuid, 3, 'onion', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 onion, small, finely chopped', null, false),
@@ -17679,7 +17679,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '55823f6d-25c8-4972-b71a-6303a4330168'::uuid, null, 'Sardine, lemon and breadcrumb spaghetti', 'seed', null, 'Claude', '/recipe-photos/sardine-lemon-and-breadcrumb-spaghetti.webp', '/recipe-photos/sardine-lemon-and-breadcrumb-spaghetti.webp',
     2, null, 22, 10, 12, '["Cook the spaghetti in a large pot of salted boiling water until al dente, keeping a mug of the cooking water.","Meanwhile toast the breadcrumbs in 1 tbsp oil in a large frying pan over medium heat for 3–4 min, stirring, until golden and crisp; mix in the lemon zest and a pinch of salt and tip into a bowl.","Wipe the pan, add the remaining oil, the garlic, capers and a pinch of chili flakes and cook gently for 1–2 min, without browning the garlic.","Add the sardines and break them into chunks with a spoon; warm through for 1 min.","Add the drained spaghetti with a splash of cooking water, the lemon juice and most of the parsley and toss until glossy.","Serve topped with the crisp breadcrumbs, the rest of the parsley and black pepper."]'::jsonb,
-    array['italian', 'quick', 'budget', 'mediterranean', 'high protein']::text[], 'italian', 763, 30.3,
+    array['italian', 'quick', 'budget', 'mediterranean', 'high protein']::text[], 'italian', 726, 29,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Spaghetti aux sardines, citron et chapelure","steps":["Cuire les spaghetti al dente dans une grande casserole d''eau bouillante salée en gardant un bol d''eau de cuisson.","Pendant ce temps, faire griller la chapelure dans 1 c. à soupe d''huile dans une grande poêle à feu moyen 3 à 4 min en remuant, jusqu''à ce qu''elle soit dorée et croustillante ; y mélanger le zeste de citron et une pincée de sel, puis la verser dans un bol.","Essuyer la poêle, ajouter le reste d''huile, l''ail, les câpres et une pincée de piment et cuire doucement 1 à 2 min sans colorer l''ail.","Ajouter les sardines et les briser en morceaux à la cuillère ; réchauffer 1 min.","Ajouter les spaghetti égouttés avec un peu d''eau de cuisson, le jus de citron et la majeure partie du persil, et mélanger jusqu''à ce qu''ils soient brillants.","Servir parsemé de chapelure croustillante, du reste de persil et de poivre."]},"it":{"title":"Spaghetti con sarde, limone e pangrattato","steps":["Cuocere gli spaghetti al dente in abbondante acqua bollente salata, tenendo da parte una tazza di acqua di cottura.","Nel frattempo tostare il pangrattato in 1 cucchiaio d''olio in una padella grande a fuoco medio per 3-4 min, mescolando, finché è dorato e croccante; unire la scorza di limone e un pizzico di sale e versarlo in una ciotola.","Pulire la padella, aggiungere l''olio rimasto, l''aglio, i capperi e un pizzico di peperoncino e cuocere dolcemente 1-2 min senza far colorire l''aglio.","Aggiungere le sarde e spezzettarle con un cucchiaio; scaldarle 1 min.","Unire gli spaghetti scolati con un po'' di acqua di cottura, il succo di limone e quasi tutto il prezzemolo e saltare finché sono lucidi.","Servire con il pangrattato croccante, il prezzemolo rimasto e pepe nero."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '55823f6d-25c8-4972-b71a-6303a4330168')
@@ -17688,7 +17688,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('ce7b7225-2dbd-4a13-83d4-cb816ba090e9'::uuid, 0, 'pasta', 180::real, 'g', 'pantry'::public.aisle, false, false, '180 g pasta, spaghetti', null, false),
+  ('ce7b7225-2dbd-4a13-83d4-cb816ba090e9'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti', null, false),
   ('7fe7431e-21cf-4985-bfb0-f7d778627172'::uuid, 1, 'sardines', 120::real, 'g', 'pantry'::public.aisle, false, false, '120 g sardines, canned in olive oil, drained', null, false),
   ('847e62a3-df8d-401b-bf9e-2e33cb748a60'::uuid, 2, 'breadcrumbs', 40::real, 'g', 'pantry'::public.aisle, false, false, '40 g breadcrumbs', null, false),
   ('74a87a89-4679-4ed3-af74-18e4dee57a46'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, thinly sliced', null, false),
@@ -17742,7 +17742,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'b52abd15-1267-4830-a431-c33e87f52e3d'::uuid, null, 'Lemon prawn and pea risotto', 'seed', null, 'Claude', '/recipe-photos/lemon-prawn-and-pea-risotto.webp', '/recipe-photos/lemon-prawn-and-pea-risotto.webp',
     2, null, 40, 10, 30, '["Bring the stock to a simmer in a saucepan and keep it hot.","In a wide pan, soften the shallot and garlic in the butter and 1 tbsp oil over medium heat for 4 min.","Add the rice and stir for 2 min, until the grains look translucent at the edges, then pour in the wine and let it evaporate.","Add the hot stock a ladle at a time, stirring and letting each be absorbed before the next, for about 12 min.","Stir in the peas and prawns and keep adding stock for 5–6 min more, until the prawns are pink and the rice is creamy and al dente.","Off the heat, stir in the lemon juice, the remaining oil, most of the parsley and a pinch of chili flakes; season, cover and rest for 1 min.","Serve topped with the lemon zest and the rest of the parsley."]'::jsonb,
-    array['italian', 'risotto', 'high protein', 'spring']::text[], 'italian', 787, 53.9,
+    array['italian', 'risotto', 'high protein', 'spring']::text[], 'italian', 751, 53.2,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Risotto aux crevettes, petits pois et citron","steps":["Porter le fumet à frémissement dans une casserole et le garder chaud.","Dans une grande sauteuse, faire fondre l''échalote et l''ail dans le beurre et 1 c. à soupe d''huile à feu moyen 4 min.","Ajouter le riz et remuer 2 min, jusqu''à ce que les grains deviennent translucides sur les bords, puis verser le vin et le laisser s''évaporer.","Ajouter le fumet chaud louche par louche en remuant et en le laissant absorber avant la suivante, pendant environ 12 min.","Incorporer les petits pois et les crevettes et continuer à ajouter du fumet 5 à 6 min, jusqu''à ce que les crevettes soient roses et le riz crémeux et al dente.","Hors du feu, incorporer le jus de citron, le reste d''huile, la majeure partie du persil et une pincée de piment ; assaisonner, couvrir et laisser reposer 1 min.","Servir parsemé du zeste de citron et du reste de persil."]},"it":{"title":"Risotto con gamberi, piselli e limone","steps":["Portare il fumetto a bollore leggero in un pentolino e tenerlo caldo.","In una padella larga appassire lo scalogno e l''aglio nel burro e in 1 cucchiaio d''olio a fuoco medio per 4 min.","Unire il riso e tostarlo 2 min, finché i chicchi diventano traslucidi ai bordi, poi sfumare con il vino e lasciarlo evaporare.","Aggiungere il fumetto caldo un mestolo alla volta, mescolando e lasciandolo assorbire prima del successivo, per circa 12 min.","Unire i piselli e i gamberi e continuare ad aggiungere fumetto per altri 5-6 min, finché i gamberi sono rosa e il riso è cremoso e al dente.","Fuori dal fuoco mantecare con il succo di limone, l''olio rimasto, quasi tutto il prezzemolo e un pizzico di peperoncino; regolare di sale, coprire e lasciare riposare 1 min.","Servire con la scorza di limone e il prezzemolo rimasto."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'b52abd15-1267-4830-a431-c33e87f52e3d')
@@ -17751,7 +17751,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('650bdba5-f27c-490b-9125-61d9ad108144'::uuid, 0, 'rice', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g rice, carnaroli or arborio', null, false),
+  ('650bdba5-f27c-490b-9125-61d9ad108144'::uuid, 0, 'rice', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g rice, carnaroli or arborio', null, false),
   ('0b120e5d-248a-4a01-9ed6-e7fa85a9f9aa'::uuid, 1, 'prawns', 300::real, 'g', 'meat_fish'::public.aisle, false, false, '300 g prawns, raw, peeled', null, false),
   ('4a53e252-84b7-4445-85e9-66f9aba60f79'::uuid, 2, 'frozen peas', 150::real, 'g', 'frozen'::public.aisle, false, false, '150 g frozen peas', null, false),
   ('f74fdd4a-cd93-4110-983d-9674056210bd'::uuid, 3, 'shallot', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 shallot, finely chopped', null, false),
@@ -17774,7 +17774,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '4c97e702-12b8-4dc5-a739-715df1150d37'::uuid, null, 'Pea and asparagus lemon risotto', 'seed', null, 'Claude', '/recipe-photos/pea-and-asparagus-lemon-risotto.webp', '/recipe-photos/pea-and-asparagus-lemon-risotto.webp',
     2, null, 40, 10, 30, '["Cut the asparagus tips off and keep them; slice the stems into 2 cm pieces.","Bring the stock to a simmer in a saucepan and keep it hot.","In a wide pan, soften the shallot in half the butter and the oil over medium heat for 4 min.","Add the rice and toast for 2 min, then pour in the wine with half the lemon juice and let it evaporate.","Add the hot stock a ladle at a time, stirring and letting each be absorbed, for about 10 min; then add the asparagus stems.","After 4 min more, add the tips and the peas and keep adding stock for 4–5 min, until the rice is creamy and al dente and the asparagus is just tender.","Off the heat, stir in the remaining butter, the parmesan, the egg yolk, the lemon zest and the rest of the juice; season, cover and rest for 1 min.","Serve with the mint scattered over."]'::jsonb,
-    array['italian', 'risotto', 'vegetarian']::text[], 'italian', 663, 21.9,
+    array['italian', 'risotto', 'vegetarian']::text[], 'italian', 627, 21.2,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Risotto au citron, petits pois et asperges","steps":["Couper les pointes d''asperges et les réserver ; tailler les tiges en tronçons de 2 cm.","Porter le bouillon à frémissement dans une casserole et le garder chaud.","Dans une grande sauteuse, faire fondre l''échalote dans la moitié du beurre et l''huile à feu moyen 4 min.","Ajouter le riz et le nacrer 2 min, puis verser le vin avec la moitié du jus de citron et laisser s''évaporer.","Ajouter le bouillon chaud louche par louche en remuant et en le laissant absorber, pendant environ 10 min ; ajouter alors les tiges d''asperges.","Après 4 min, ajouter les pointes et les petits pois et continuer à mouiller 4 à 5 min, jusqu''à ce que le riz soit crémeux et al dente et les asperges juste tendres.","Hors du feu, incorporer le reste du beurre, le parmesan, le jaune d''œuf, le zeste et le reste du jus de citron ; assaisonner, couvrir et laisser reposer 1 min.","Servir parsemé de menthe."]},"it":{"title":"Risotto al limone con piselli e asparagi","steps":["Tagliare le punte degli asparagi e tenerle da parte; tagliare i gambi a tocchetti di 2 cm.","Portare il brodo a bollore leggero in un pentolino e tenerlo caldo.","In una padella larga appassire lo scalogno in metà del burro e nell''olio a fuoco medio per 4 min.","Unire il riso e tostarlo 2 min, poi sfumare con il vino e metà del succo di limone e lasciare evaporare.","Aggiungere il brodo caldo un mestolo alla volta, mescolando e lasciandolo assorbire, per circa 10 min; poi unire i gambi degli asparagi.","Dopo altri 4 min aggiungere le punte e i piselli e continuare a bagnare per 4-5 min, finché il riso è cremoso e al dente e gli asparagi appena teneri.","Fuori dal fuoco mantecare con il burro rimasto, il parmigiano, il tuorlo, la scorza e il resto del succo di limone; regolare di sale, coprire e lasciare riposare 1 min.","Servire con la menta."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '4c97e702-12b8-4dc5-a739-715df1150d37')
@@ -17783,7 +17783,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('ccb77b23-a42d-4054-a0dc-3430be5bf4f4'::uuid, 0, 'rice', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g rice, carnaroli or arborio', null, false),
+  ('ccb77b23-a42d-4054-a0dc-3430be5bf4f4'::uuid, 0, 'rice', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g rice, carnaroli or arborio', null, false),
   ('61db8879-2e33-42f9-92bb-dabeec4f4271'::uuid, 1, 'asparagus', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g asparagus, woody ends snapped off', null, false),
   ('e86ed788-c090-4c96-b966-1fbcf6874ce9'::uuid, 2, 'frozen peas', 120::real, 'g', 'frozen'::public.aisle, false, false, '120 g frozen peas', null, false),
   ('45121640-7cb7-45b0-aa3a-c36ab0892d75'::uuid, 3, 'shallot', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 shallot, finely chopped', null, false),
@@ -17835,7 +17835,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '7f8f28eb-fb9c-48ec-9d27-6298066de40a'::uuid, null, 'Baked gnocchi with pumpkin and blue cheese', 'seed', null, 'Claude', '/recipe-photos/baked-gnocchi-with-pumpkin-and-blue-cheese.webp', '/recipe-photos/baked-gnocchi-with-pumpkin-and-blue-cheese.webp',
     2, null, 45, 15, 30, '["Heat the oven to 220°C and bring a pot of salted water to the boil.","Cook the pumpkin with the oil and sage in a large ovenproof frying pan over medium heat for 12–15 min, covered for the first 5 min, until tender; season and crush about half of it with a fork.","Push the pumpkin to one side, melt the butter in the pan, stir in the flour for 1 min, then whisk in the milk and simmer for 3 min until lightly thickened.","Add the gorgonzola and stir over low heat until melted and mixed with the pumpkin; season with pepper and a little nutmeg.","Cook the gnocchi in the boiling water until they rise to the surface, 2–3 min, then drain and fold them into the pan.","Scatter with the parmesan and walnuts and bake for 10 min, until bubbling with a golden crust; rest for 3 min before serving."]'::jsonb,
-    array['italian', 'vegetarian', 'oven', 'comfort', 'gratin']::text[], 'italian', 866, 29.5,
+    array['italian', 'vegetarian', 'oven', 'comfort', 'gratin']::text[], 'italian', 827, 28.5,
     false, 'en', 'medium', '{"pots":2,"oven":true,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Gnocchis gratinés au potiron et gorgonzola","steps":["Préchauffer le four à 220 °C et porter à ébullition une casserole d''eau salée.","Cuire le potiron avec l''huile et la sauge dans une grande poêle allant au four à feu moyen 12 à 15 min, à couvert les 5 premières minutes, jusqu''à ce qu''il soit tendre ; assaisonner et en écraser environ la moitié à la fourchette.","Pousser le potiron sur le côté, faire fondre le beurre dans la poêle, ajouter la farine et remuer 1 min, puis verser le lait en fouettant et laisser épaissir légèrement 3 min.","Ajouter le gorgonzola et remuer à feu doux jusqu''à ce qu''il soit fondu et mêlé au potiron ; poivrer et muscader légèrement.","Cuire les gnocchis dans l''eau bouillante jusqu''à ce qu''ils remontent à la surface, 2 à 3 min, puis les égoutter et les incorporer dans la poêle.","Parsemer de parmesan et de noix et enfourner 10 min, jusqu''à ce que le gratin bouillonne et soit doré ; laisser reposer 3 min avant de servir."]},"it":{"title":"Gnocchi gratinati con zucca e gorgonzola","steps":["Scaldare il forno a 220 °C e portare a bollore una pentola di acqua salata.","Cuocere la zucca con l''olio e la salvia in una padella grande adatta al forno a fuoco medio per 12-15 min, coperta per i primi 5 min, finché è tenera; salare, pepare e schiacciarne circa metà con una forchetta.","Spostare la zucca da un lato, sciogliere il burro nella padella, unire la farina e mescolare 1 min, poi aggiungere il latte con la frusta e cuocere 3 min finché si addensa leggermente.","Aggiungere il gorgonzola e mescolare a fuoco basso finché è fuso e amalgamato alla zucca; pepare e profumare con poca noce moscata.","Lessare gli gnocchi nell''acqua bollente finché salgono a galla, 2-3 min, poi scolarli e unirli nella padella.","Cospargere con il parmigiano e le noci e infornare per 10 min, finché bolle e si forma una crosticina dorata; lasciare riposare 3 min prima di servire."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '7f8f28eb-fb9c-48ec-9d27-6298066de40a')
@@ -17844,7 +17844,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('f98c5bc3-fca1-4f4c-b019-8d2826c59680'::uuid, 0, 'gnocchi', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g gnocchi', null, false),
+  ('f98c5bc3-fca1-4f4c-b019-8d2826c59680'::uuid, 0, 'gnocchi', 350::real, 'g', 'pantry'::public.aisle, false, false, '350 g gnocchi', null, false),
   ('b2d33593-ee96-4b91-be98-1fc65c4c73e6'::uuid, 1, 'pumpkin', 350::real, 'g', 'produce'::public.aisle, false, false, '350 g pumpkin, peeled, in 2 cm cubes', null, false),
   ('43240901-a7ee-4d74-bd47-3e8b7bad8350'::uuid, 2, 'blue cheese', 100::real, 'g', 'dairy_eggs'::public.aisle, false, false, '100 g blue cheese, gorgonzola dolce, in pieces', null, false),
   ('60468185-2836-4847-a3ac-9a640627735d'::uuid, 3, 'milk', 200::real, 'ml', 'dairy_eggs'::public.aisle, false, false, '200 ml milk', null, false),
@@ -17866,7 +17866,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '2fd32898-57b1-45e1-83f9-89850157adf0'::uuid, null, 'Smoked salmon and pea spaghetti', 'seed', null, 'Claude', '/recipe-photos/smoked-salmon-and-pea-spaghetti.webp', '/recipe-photos/smoked-salmon-and-pea-spaghetti.webp',
     2, null, 22, 10, 12, '["Cook the spaghetti in a large pot of salted boiling water, adding the peas for the last 3 min.","Meanwhile whisk the yogurt, cream, egg yolk, parmesan, lemon zest, salt and plenty of pepper in a bowl.","Keep a mug of the cooking water, then drain the pasta and peas and return them to the pot off the heat with 3 tbsp of the water.","Pour in the sauce and toss over very low heat for 1–2 min, until creamy and coating the pasta; don''t let it boil or the egg will scramble.","Fold in the smoked salmon and most of the chives, add a squeeze of lemon and loosen with more cooking water if needed.","Serve straight away with the rest of the chives and black pepper."]'::jsonb,
-    array['italian', 'quick', 'high protein']::text[], 'italian', 693, 37.8,
+    array['italian', 'quick', 'high protein']::text[], 'italian', 656, 36.5,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Spaghetti au saumon fumé et petits pois","steps":["Cuire les spaghetti dans une grande casserole d''eau bouillante salée en ajoutant les petits pois pendant les 3 dernières minutes.","Pendant ce temps, fouetter le yaourt, la crème, le jaune d''œuf, le parmesan, le zeste de citron, du sel et beaucoup de poivre dans un bol.","Garder un bol d''eau de cuisson, puis égoutter les pâtes et les petits pois et les remettre dans la casserole hors du feu avec 3 c. à soupe d''eau.","Verser la sauce et mélanger sur feu très doux 1 à 2 min, jusqu''à ce qu''elle soit crémeuse et enrobe les pâtes ; ne pas laisser bouillir pour que l''œuf ne coagule pas.","Incorporer le saumon fumé et la majeure partie de la ciboulette, ajouter un filet de citron et détendre avec un peu d''eau de cuisson si besoin.","Servir aussitôt avec le reste de la ciboulette et du poivre."]},"it":{"title":"Spaghetti con salmone affumicato e piselli","steps":["Cuocere gli spaghetti in abbondante acqua bollente salata, aggiungendo i piselli negli ultimi 3 min.","Nel frattempo sbattere in una ciotola lo yogurt, la panna, il tuorlo, il parmigiano, la scorza di limone, sale e abbondante pepe.","Tenere da parte una tazza di acqua di cottura, poi scolare pasta e piselli e rimetterli nella pentola fuori dal fuoco con 3 cucchiai d''acqua.","Versare la salsa e mescolare a fuoco bassissimo per 1-2 min, finché è cremosa e avvolge la pasta; non farla bollire o l''uovo si rapprende.","Unire il salmone affumicato e quasi tutta l''erba cipollina, aggiungere una spruzzata di limone e allungare con altra acqua di cottura se serve.","Servire subito con l''erba cipollina rimasta e pepe nero."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '2fd32898-57b1-45e1-83f9-89850157adf0')
@@ -17875,7 +17875,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('ba29d18f-288e-480f-8c2b-6bb356850627'::uuid, 0, 'pasta', 180::real, 'g', 'pantry'::public.aisle, false, false, '180 g pasta, spaghetti', null, false),
+  ('ba29d18f-288e-480f-8c2b-6bb356850627'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti', null, false),
   ('1c4c2976-871a-44d1-8aab-81940ed214d0'::uuid, 1, 'frozen peas', 150::real, 'g', 'frozen'::public.aisle, false, false, '150 g frozen peas', null, false),
   ('fd07bda6-814f-4df6-8909-ebe22b5171cc'::uuid, 2, 'smoked salmon', 100::real, 'g', 'meat_fish'::public.aisle, false, false, '100 g smoked salmon, cut into ribbons', null, false),
   ('645b2bb6-fcc7-4c90-bd9f-5c4dc116c27b'::uuid, 3, 'greek yogurt', 100::real, 'g', 'dairy_eggs'::public.aisle, false, false, '100 g greek yogurt', null, false),
@@ -17983,7 +17983,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '3ee4b676-aad6-4e46-8795-8605729489d0'::uuid, null, 'Orecchiette with broccoli and sausage', 'seed', null, 'Claude', '/recipe-photos/orecchiette-with-broccoli-and-sausage.webp', '/recipe-photos/orecchiette-with-broccoli-and-sausage.webp',
     2, null, 35, 10, 25, '["Bring a large pot of salted water to the boil and cook the broccoli florets, covered, for 6-7 min until tender. Lift them out with a slotted spoon and keep the water.","Meanwhile, warm the oil in a large frying pan with the garlic, then add the crumbled sausage, rosemary, thyme and chilli and cook over medium-high heat for 6-7 min until browned.","Pour in the wine and let it bubble for 1 min until almost gone.","Add the broccoli and cook 3-4 min, crushing some of the florets with the spoon. Remove the garlic and season with pepper.","Bring the broccoli water back to the boil and cook the orecchiette until just al dente.","Transfer the pasta into the pan with a slotted spoon, add a ladle of cooking water and toss over the heat for 2 min until creamy. Serve with parmesan."]'::jsonb,
-    array['italian', 'comfort', 'high protein']::text[], 'italian', 887, 34.1,
+    array['italian', 'comfort', 'high protein']::text[], 'italian', 850, 32.8,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Orecchiette au brocoli et à la saucisse","steps":["Porter à ébullition une grande casserole d''eau salée et y cuire les fleurettes de brocoli à couvert 6 à 7 min, jusqu''à ce qu''elles soient tendres. Les retirer à l''écumoire et garder l''eau.","Pendant ce temps, chauffer l''huile dans une grande poêle avec l''ail, puis ajouter la chair à saucisse émiettée, le romarin, le thym et le piment et cuire à feu moyen-vif 6 à 7 min jusqu''à ce qu''elle soit dorée.","Verser le vin et laisser bouillonner 1 min jusqu''à ce qu''il ait presque disparu.","Ajouter le brocoli et cuire 3 à 4 min en écrasant une partie des fleurettes à la cuillère. Retirer l''ail et poivrer.","Remettre l''eau du brocoli à ébullition et y cuire les orecchiette juste al dente.","Transférer les pâtes dans la poêle à l''écumoire, ajouter une louche d''eau de cuisson et mélanger sur le feu 2 min jusqu''à ce que ce soit crémeux. Servir avec le parmesan."]},"it":{"title":"Orecchiette con broccoli e salsiccia","steps":["Portare a bollore una pentola grande di acqua salata e cuocere le cimette di broccoli, coperte, per 6-7 min finché sono tenere. Scolarle con una schiumarola e tenere l''acqua.","Nel frattempo, scaldare l''olio in una padella grande con l''aglio, poi aggiungere la salsiccia sbriciolata, il rosmarino, il timo e il peperoncino e rosolare a fuoco medio-alto 6-7 min finché è dorata.","Sfumare con il vino e lasciarlo evaporare per 1 min.","Aggiungere i broccoli e cuocere 3-4 min, schiacciando parte delle cimette con il cucchiaio. Togliere l''aglio e pepare.","Riportare a bollore l''acqua dei broccoli e cuocere le orecchiette al dente.","Trasferire la pasta nella padella con una schiumarola, aggiungere un mestolo di acqua di cottura e saltare sul fuoco per 2 min finché è cremosa. Servire con il parmigiano."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '3ee4b676-aad6-4e46-8795-8605729489d0')
@@ -17992,7 +17992,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('625b9151-a429-46ff-8efb-cba6d644df02'::uuid, 0, 'pasta', 180::real, 'g', 'pantry'::public.aisle, false, false, '180 g pasta, orecchiette', null, false),
+  ('625b9151-a429-46ff-8efb-cba6d644df02'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, orecchiette', null, false),
   ('1510b516-44cd-4982-b63e-93fe18abffbc'::uuid, 1, 'broccoli', 300::real, 'g', 'produce'::public.aisle, false, false, '300 g broccoli, in small florets', null, false),
   ('f5f690ff-2a70-4784-a11f-bf62a1d46d27'::uuid, 2, 'sausage', 200::real, 'g', 'meat_fish'::public.aisle, false, false, '200 g sausage, Italian-style, skin removed', null, false),
   ('b5679be3-4984-433b-b5c7-81c986ae0f73'::uuid, 3, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, lightly crushed', null, false),
@@ -18223,7 +18223,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '4c174849-6e53-4371-be0e-fa0e67e4d60f'::uuid, null, 'Arroz con gambas', 'seed', null, 'Claude', '/recipe-photos/arroz-con-gambas.webp', '/recipe-photos/arroz-con-gambas.webp',
     2, null, 50, 15, 30, '["Heat the stock with the saffron in a small pan and keep it hot.","Heat the oil in a wide frying pan or paella pan over high heat, sear the prawns for 1 min and set them aside.","Lower the heat to medium and cook the onion, garlic, pepper and bay leaf together for 7 min until soft.","Add the grated tomato and cook 4 min over medium-high heat until it darkens and the pan is almost dry.","Stir in the paprika for a few seconds, then the rice for 1 min to coat it in the sofrito.","Pour in the hot stock, season with salt, spread the rice evenly and simmer over medium heat for 10 min without stirring.","Lower the heat and cook 7-8 min more; lay the prawns on top for the last 3 min, until the rice is tender and the stock absorbed.","Take off the heat, cover with a clean tea towel and rest 5 min. Serve with parsley and lemon."]'::jsonb,
-    array['spanish', 'comfort', 'high protein', 'mediterranean']::text[], 'spanish', 695, 42.2,
+    array['spanish', 'comfort', 'high protein', 'mediterranean']::text[], 'spanish', 659, 41.5,
     false, 'en', 'medium', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Riz aux crevettes à l''espagnole","steps":["Chauffer le fumet avec le safran dans une petite casserole et le garder chaud.","Chauffer l''huile dans une grande poêle ou une poêle à paella à feu vif, saisir les crevettes 1 min et les réserver.","Baisser à feu moyen et cuire ensemble l''oignon, l''ail, le poivron et le laurier 7 min jusqu''à ce qu''ils soient tendres.","Ajouter la tomate râpée et cuire 4 min à feu moyen-vif jusqu''à ce qu''elle fonce et que la poêle soit presque sèche.","Incorporer le paprika quelques secondes, puis le riz 1 min pour bien l''enrober du sofrito.","Verser le fumet chaud, saler, répartir le riz uniformément et laisser frémir à feu moyen 10 min sans remuer.","Baisser le feu et cuire encore 7 à 8 min ; déposer les crevettes dessus les 3 dernières minutes, jusqu''à ce que le riz soit tendre et le fumet absorbé.","Retirer du feu, couvrir d''un torchon propre et laisser reposer 5 min. Servir avec le persil et le citron."]},"it":{"title":"Riso con gamberi alla spagnola","steps":["Scaldare il fumetto con lo zafferano in un pentolino e tenerlo caldo.","Scaldare l''olio in una padella larga o una paellera a fuoco vivo, scottare i gamberi 1 min e tenerli da parte.","Abbassare a fuoco medio e cuocere insieme la cipolla, l''aglio, il peperone e l''alloro per 7 min finché sono morbidi.","Aggiungere il pomodoro grattugiato e cuocere 4 min a fuoco medio-alto finché scurisce e la padella è quasi asciutta.","Unire la paprika per pochi secondi, poi il riso per 1 min per insaporirlo nel soffritto.","Versare il fumetto caldo, salare, distribuire il riso in modo uniforme e cuocere a fuoco medio 10 min senza mescolare.","Abbassare la fiamma e cuocere altri 7-8 min; adagiare i gamberi sopra negli ultimi 3 min, finché il riso è tenero e il fumetto assorbito.","Togliere dal fuoco, coprire con un canovaccio pulito e lasciare riposare 5 min. Servire con prezzemolo e limone."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '4c174849-6e53-4371-be0e-fa0e67e4d60f')
@@ -18232,7 +18232,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('ef9ace56-012e-4145-8010-3f4bb0678c41'::uuid, 0, 'rice', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g rice, bomba or round', null, false),
+  ('ef9ace56-012e-4145-8010-3f4bb0678c41'::uuid, 0, 'rice', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g rice, bomba or round', null, false),
   ('775547b9-4e72-4996-a715-de2fc152e8dd'::uuid, 1, 'prawns', 250::real, 'g', 'meat_fish'::public.aisle, false, false, '250 g prawns, raw, peeled', null, false),
   ('30759439-35b6-4741-9e27-4967c0feda05'::uuid, 2, 'fish stock', 550::real, 'ml', 'pantry'::public.aisle, false, false, '550 ml fish stock', null, false),
   ('a77a0deb-b9d5-4e27-bd5b-dc7ee3c60c3b'::uuid, 3, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, finely chopped', null, false),
@@ -18255,7 +18255,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'a5894a47-22ee-42d7-9927-2b4caead1eef'::uuid, null, 'Arroz con pollo y chorizo', 'seed', null, 'Claude', '/recipe-photos/arroz-con-pollo-y-chorizo.webp', '/recipe-photos/arroz-con-pollo-y-chorizo.webp',
     2, null, 50, 15, 30, '["Season the chicken and brown it in the oil in a wide, deep pan over medium-high heat for 5 min. Set aside.","Add the chorizo, onion and pepper and cook over medium heat for 6 min, until the chorizo releases its red oil and the vegetables soften.","Stir in the garlic, paprika and grated tomato and cook 2 min.","Add the rice and stir for 1 min to coat it.","Pour in the stock, crumble in the saffron, add the bay leaf and the chicken, season and bring to the boil.","Cover and simmer on low heat for 16 min; scatter the peas over for the last 5 min, until the rice is tender and still a little moist.","Rest 5 min off the heat, then serve with parsley."]'::jsonb,
-    array['spanish', 'one-pot', 'comfort', 'generous', 'high protein']::text[], 'spanish', 887, 47.2,
+    array['spanish', 'one-pot', 'comfort', 'generous', 'high protein']::text[], 'spanish', 851, 46.5,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Riz au poulet et chorizo","steps":["Assaisonner le poulet et le faire dorer dans l''huile dans une sauteuse profonde à feu moyen-vif 5 min. Réserver.","Ajouter le chorizo, l''oignon et le poivron et cuire à feu moyen 6 min, jusqu''à ce que le chorizo rende son huile rouge et que les légumes soient tendres.","Incorporer l''ail, le paprika et la tomate râpée et cuire 2 min.","Ajouter le riz et remuer 1 min pour bien l''enrober.","Verser le bouillon, émietter le safran, ajouter le laurier et le poulet, assaisonner et porter à ébullition.","Couvrir et laisser mijoter à feu doux 16 min ; parsemer les petits pois les 5 dernières minutes, jusqu''à ce que le riz soit tendre et encore un peu moelleux.","Laisser reposer 5 min hors du feu, puis servir avec le persil."]},"it":{"title":"Riso con pollo e chorizo","steps":["Condire il pollo e rosolarlo nell''olio in una padella larga e profonda a fuoco medio-alto per 5 min. Tenerlo da parte.","Aggiungere il chorizo, la cipolla e il peperone e cuocere a fuoco medio 6 min, finché il chorizo rilascia il suo olio rosso e le verdure si ammorbidiscono.","Unire l''aglio, la paprika e il pomodoro grattugiato e cuocere 2 min.","Aggiungere il riso e mescolare 1 min per insaporirlo.","Versare il brodo, sbriciolare lo zafferano, aggiungere l''alloro e il pollo, regolare di sale e pepe e portare a bollore.","Coprire e cuocere a fuoco basso 16 min; aggiungere i piselli negli ultimi 5 min, finché il riso è tenero e ancora un po'' umido.","Lasciare riposare 5 min fuori dal fuoco, poi servire con il prezzemolo."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'a5894a47-22ee-42d7-9927-2b4caead1eef')
@@ -18266,7 +18266,7 @@ select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple,
 from r, (values
   ('37cda28c-84ab-4792-a919-e24355b8526d'::uuid, 0, 'chicken thigh', 300::real, 'g', 'meat_fish'::public.aisle, false, false, '300 g chicken thigh, boneless, in chunks', null, false),
   ('3b912507-20e5-4464-8716-38ffa5ccac15'::uuid, 1, 'chorizo', 60::real, 'g', 'meat_fish'::public.aisle, false, false, '60 g chorizo, sliced', null, false),
-  ('1714e393-ccc5-4c1f-b732-72c0f575bf5e'::uuid, 2, 'rice', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g rice, round or bomba', null, false),
+  ('1714e393-ccc5-4c1f-b732-72c0f575bf5e'::uuid, 2, 'rice', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g rice, round or bomba', null, false),
   ('a6109fb0-03b9-42f6-9c2c-00d7974ae1a1'::uuid, 3, 'chicken stock', 450::real, 'ml', 'pantry'::public.aisle, false, false, '450 ml chicken stock', null, false),
   ('b8575928-f08a-4252-b2fc-1cabfd62c233'::uuid, 4, 'onion', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 onion, chopped', null, false),
   ('fc462309-6db3-46b3-bfbd-2f34f3efc729'::uuid, 5, 'bell pepper', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 bell pepper, red, diced', null, false),
@@ -18893,7 +18893,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'a8b8e77d-d4d8-4caa-9ef0-913a096603a2'::uuid, null, 'Lamb kleftiko', 'seed', null, 'Claude', '/recipe-photos/lamb-kleftiko.webp', '/recipe-photos/lamb-kleftiko.webp',
     2, null, 340, 20, 170, '["Mix the juice of the lemon, the wine, 3 tbsp oil, 1 chopped garlic clove, the oregano, 1 tsp salt and pepper. Rub it over the lamb, cover and chill 2 h (or overnight). Take it out 30 min before cooking.","Heat the oven to 160°C. Lay two long sheets of baking paper crosswise in a roasting dish.","Pile the potatoes, onion, pepper and tomatoes in the middle, season, then put the lamb on top with its marinade and the remaining garlic cloves, halved, and the rosemary.","Bring the paper up over everything and fold or tie it tightly into a sealed parcel; cover the dish with foil as well.","Bake 2 h 30 min, until the lamb pulls apart with a fork. If it resists, seal and bake 20 min more.","Lift the lamb onto a plate and cover. Raise the oven to 200°C, open the parcel, scatter the feta over the vegetables and roast 20 min, until the potatoes brown at the edges.","Serve the lamb with the potatoes and spoon the juices over."]'::jsonb,
-    array['greek', 'oven', 'one-pot', 'comfort', 'fancy', 'mediterranean']::text[], 'greek', 840, 48.4,
+    array['greek', 'oven', 'one-pot', 'comfort', 'fancy', 'mediterranean']::text[], 'greek', 801, 47.4,
     false, 'en', 'medium', '{"pots":1,"oven":true,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Kleftiko d''agneau","steps":["Mélanger le jus du citron, le vin, 3 c. à soupe d''huile, 1 gousse d''ail hachée, l''origan, 1 c. à café de sel et du poivre. En frotter l''agneau, couvrir et réfrigérer 2 h (ou une nuit). Le sortir 30 min avant la cuisson.","Préchauffer le four à 160 °C. Poser deux longues feuilles de papier cuisson en croix dans un plat à rôtir.","Entasser au centre les pommes de terre, l''oignon, le poivron et les tomates, assaisonner, puis poser l''agneau dessus avec sa marinade, les gousses d''ail restantes coupées en deux et le romarin.","Rabattre le papier sur le tout et le plier ou le ficeler pour former une papillote bien fermée ; couvrir aussi le plat de papier aluminium.","Cuire 2 h 30, jusqu''à ce que l''agneau s''effiloche à la fourchette. S''il résiste, refermer et cuire encore 20 min.","Réserver l''agneau sur une assiette, couvert. Monter le four à 200 °C, ouvrir la papillote, parsemer les légumes de feta et rôtir 20 min, jusqu''à ce que les pommes de terre dorent sur les bords.","Servir l''agneau avec les pommes de terre, nappé du jus de cuisson."]},"it":{"title":"Kleftiko di agnello","steps":["Mescolare il succo del limone, il vino, 3 cucchiai d''olio, 1 spicchio d''aglio tritato, l''origano, 1 cucchiaino di sale e pepe. Massaggiare l''agnello con il composto, coprire e lasciare in frigo 2 h (o una notte). Toglierlo dal frigo 30 min prima della cottura.","Scaldare il forno a 160 °C. Stendere due lunghi fogli di carta forno incrociati in una teglia.","Ammucchiare al centro patate, cipolla, peperone e pomodorini, condire, poi adagiare sopra l''agnello con la marinata, gli spicchi d''aglio rimasti tagliati a metà e il rosmarino.","Ripiegare la carta su tutto e chiuderla o legarla bene a cartoccio; coprire anche la teglia con alluminio.","Cuocere 2 h 30 min, finché l''agnello si sfilaccia con una forchetta. Se resiste, richiudere e cuocere altri 20 min.","Spostare l''agnello su un piatto e coprirlo. Alzare il forno a 200 °C, aprire il cartoccio, cospargere le verdure di feta e arrostire 20 min, finché le patate si dorano ai bordi.","Servire l''agnello con le patate, irrorato con il fondo di cottura."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'a8b8e77d-d4d8-4caa-9ef0-913a096603a2')
@@ -18908,7 +18908,7 @@ from r, (values
   ('c1f864ca-9295-493d-af3b-c19bbe12d71b'::uuid, 3, 'garlic', 4::real, 'clove', 'produce'::public.aisle, false, false, '4 cloves garlic', null, false),
   ('6d5c364d-de05-4c12-b89c-0967b4864a49'::uuid, 4, 'dried oregano', 1.5::real, 'tsp', 'spices'::public.aisle, false, false, '1.5 tsp dried oregano', null, false),
   ('26b865a0-e87d-4f01-8547-5ceee082f06a'::uuid, 5, 'rosemary', null::real, null, 'produce'::public.aisle, false, false, 'rosemary, 1 sprig', null, false),
-  ('43610e07-c6b0-45a4-bc31-d37bbdd724e2'::uuid, 6, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, waxy, in large chunks', null, false),
+  ('43610e07-c6b0-45a4-bc31-d37bbdd724e2'::uuid, 6, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, waxy, in large chunks', null, false),
   ('4f8d1a6e-7ad7-402c-8c8f-60c382d1bcff'::uuid, 7, 'onion', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 onion, red, in 8 wedges', null, false),
   ('5675c7c1-6bbd-4b0f-9cb7-3762a8471bc3'::uuid, 8, 'bell pepper', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 bell pepper, in strips', null, false),
   ('58bf98b9-aee3-4c6d-9075-25deefb6f84e'::uuid, 9, 'cherry tomatoes', 6::real, 'piece', 'produce'::public.aisle, false, false, '6 cherry tomatoes', null, false),
@@ -18925,7 +18925,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '2f2c73a4-dbc5-4175-9822-235754fff440'::uuid, null, 'Beef stifado', 'seed', null, 'Claude', '/recipe-photos/beef-stifado.webp', '/recipe-photos/beef-stifado.webp',
     2, null, 175, 25, 150, '["Heat the oven to 170°C. Season the beef and brown it in batches in 2 tbsp oil in an ovenproof casserole over medium-high heat, 2-3 min per side. Set aside.","Lower the heat to medium and brown the pearl onions in the same pot, 5 min, shaking the pan, then add the garlic and tomato paste for 1 min.","Pour in the wine and vinegar and bubble 2 min, scraping up the browned bits.","Add the tomatoes, stock, cinnamon, cloves, allspice and bay leaf, return the beef and its juices and bring to a simmer.","Cover and bake 2 h, until the beef is fork-tender and the onions are soft but whole.","About 25 min before the end, boil the potatoes in salted water 20 min until tender, drain and crush roughly with 2 tbsp oil, salt and pepper.","If the sauce is thin, simmer the stew uncovered on the hob 10 min. Remove the cinnamon, cloves and bay, check the seasoning and serve over the potatoes with parsley."]'::jsonb,
-    array['greek', 'stew', 'comfort', 'freezer-friendly', 'mediterranean', 'winter']::text[], 'greek', 786, 53,
+    array['greek', 'stew', 'comfort', 'freezer-friendly', 'mediterranean', 'winter']::text[], 'greek', 747, 52,
     false, 'en', 'medium', '{"pots":2,"oven":true,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Stifado de bœuf","steps":["Préchauffer le four à 170 °C. Assaisonner le bœuf et le dorer en plusieurs fois dans 2 c. à soupe d''huile dans une cocotte allant au four, à feu moyen-vif, 2 à 3 min par face. Réserver.","Baisser à feu moyen et dorer les oignons grelots dans la même cocotte 5 min en secouant, puis ajouter l''ail et le concentré de tomate 1 min.","Verser le vin et le vinaigre et laisser bouillonner 2 min en grattant les sucs.","Ajouter les tomates, le bouillon, la cannelle, les clous de girofle, le piment de la Jamaïque et le laurier, remettre le bœuf avec son jus et porter à frémissement.","Couvrir et cuire au four 2 h, jusqu''à ce que le bœuf soit fondant et les oignons grelots tendres mais entiers.","Environ 25 min avant la fin, cuire les pommes de terre 20 min à l''eau salée, les égoutter et les écraser grossièrement avec 2 c. à soupe d''huile, du sel et du poivre.","Si la sauce est trop liquide, laisser mijoter le ragoût à découvert sur le feu 10 min. Retirer la cannelle, les clous et le laurier, rectifier l''assaisonnement et servir sur les pommes de terre avec du persil."]},"it":{"title":"Stifado di manzo","steps":["Scaldare il forno a 170 °C. Salare e pepare il manzo e rosolarlo a più riprese in 2 cucchiai d''olio in una casseruola adatta al forno, a fuoco medio-alto, 2-3 min per lato. Mettere da parte.","Abbassare a fuoco medio e rosolare le cipolline nella stessa pentola 5 min scuotendola, poi aggiungere l''aglio e il concentrato per 1 min.","Versare il vino e l''aceto e far bollire 2 min, staccando il fondo.","Unire i pomodori, il brodo, la cannella, i chiodi di garofano, il pimento e l''alloro, rimettere il manzo con il suo sugo e portare a sobbollire.","Coprire e cuocere in forno 2 h, finché il manzo è tenerissimo e le cipolline morbide ma intere.","Circa 25 min prima della fine, lessare le patate in acqua salata 20 min finché sono tenere, scolarle e schiacciarle grossolanamente con 2 cucchiai d''olio, sale e pepe.","Se il sugo è liquido, far sobbollire lo stufato scoperto sul fuoco 10 min. Togliere cannella, chiodi di garofano e alloro, regolare di sale e servire sulle patate con il prezzemolo."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '2f2c73a4-dbc5-4175-9822-235754fff440')
@@ -18946,7 +18946,7 @@ from r, (values
   ('c9c55b8c-428f-47fc-96c4-42a60db68b42'::uuid, 9, 'cloves', 3::real, 'piece', 'spices'::public.aisle, false, false, '3 cloves', null, false),
   ('79c95b6f-bf52-4f8e-94ec-c88d81b5ccb0'::uuid, 10, 'allspice', 0.5::real, 'tsp', 'spices'::public.aisle, false, false, '0.5 tsp allspice', null, false),
   ('d386f5a9-7867-4a0e-9517-50507205c5ca'::uuid, 11, 'bay leaf', 1::real, 'piece', 'spices'::public.aisle, false, false, '1 bay leaf', null, false),
-  ('0d48cab4-c410-4077-a97b-ee6d3c95f3b3'::uuid, 12, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, floury', null, false),
+  ('0d48cab4-c410-4077-a97b-ee6d3c95f3b3'::uuid, 12, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, floury', null, false),
   ('befcac40-5c2d-460f-95cb-8c96f8a91f1b'::uuid, 13, 'parsley', 5::real, 'g', 'produce'::public.aisle, false, false, '5 g parsley, chopped', null, true),
   ('97a6dc96-ae67-46ed-82f1-7c924c7e9dae'::uuid, 14, 'olive oil', null::real, null, 'pantry'::public.aisle, true, false, 'olive oil', null, false),
   ('ffa1319c-76d4-4c05-830c-9428cf93ea84'::uuid, 15, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
@@ -19980,7 +19980,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'aff85e70-95e3-4537-a252-0b668f27c213'::uuid, null, 'Chicken biryani', 'seed', null, 'Claude', '/recipe-photos/chicken-biryani.webp', '/recipe-photos/chicken-biryani.webp',
     2, null, 105, 25, 60, '["Rinse the rice until the water runs clear, cover with water and soak 30 min; drain.","Meanwhile, fry the onions in the oil in a heavy pot over medium heat, 12-15 min, until deep golden. Lift out a third for the top.","Add the bay leaf, cinnamon, cardamom and cloves for 30 s, then the garlic and ginger for 1 min.","Add the chicken and cook 3 min until pale, then season with salt, garam masala, chili powder and turmeric and fry 3 min more.","Stir in the yogurt, cover and cook 15-20 min on medium-low heat until the chicken is tender and the sauce is thick, not watery.","Meanwhile, bring 2 l salted water to the boil with the caraway seeds, add the rice and boil 5-6 min until about 90% cooked, still firm in the centre; drain. Soak the saffron in the warm milk.","Scatter the mint and coriander over the chicken, spread the rice on top, then add the reserved onions, the saffron milk and the melted butter.","Seal the pot with foil and the lid and cook on the lowest heat 15 min. Rest 10 min off the heat before opening, then fold gently and serve."]'::jsonb,
-    array['indian', 'asian', 'comfort', 'fancy', 'high protein']::text[], 'indian', 1100, 49.5,
+    array['indian', 'asian', 'comfort', 'fancy', 'high protein']::text[], 'indian', 1028, 48.1,
     false, 'en', 'medium', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Biryani au poulet","steps":["Rincer le riz jusqu''à ce que l''eau soit claire, le couvrir d''eau et le laisser tremper 30 min ; égoutter.","Pendant ce temps, faire frire les oignons dans l''huile dans une cocotte à fond épais à feu moyen, 12 à 15 min, jusqu''à ce qu''ils soient bien dorés. En réserver un tiers pour le dessus.","Ajouter le laurier, la cannelle, la cardamome et les clous de girofle 30 s, puis l''ail et le gingembre 1 min.","Ajouter le poulet et le cuire 3 min jusqu''à ce qu''il blanchisse, puis assaisonner de sel, garam masala, piment en poudre et curcuma et faire revenir encore 3 min.","Incorporer le yaourt, couvrir et cuire 15 à 20 min à feu moyen-doux jusqu''à ce que le poulet soit tendre et la sauce épaisse, pas liquide.","Pendant ce temps, porter à ébullition 2 l d''eau salée avec le carvi, ajouter le riz et le cuire 5 à 6 min jusqu''à ce qu''il soit cuit à 90 %, encore ferme au centre ; égoutter. Faire infuser le safran dans le lait tiède.","Parsemer le poulet de menthe et de coriandre, étaler le riz par-dessus, puis ajouter les oignons réservés, le lait au safran et le beurre fondu.","Fermer hermétiquement la cocotte avec du papier aluminium et le couvercle et cuire 15 min sur le feu le plus doux. Laisser reposer 10 min hors du feu avant d''ouvrir, puis mélanger délicatement et servir."]},"it":{"title":"Biryani di pollo","steps":["Sciacquare il riso finché l''acqua è limpida, coprirlo d''acqua e lasciarlo in ammollo 30 min; scolare.","Nel frattempo, friggere le cipolle nell''olio in una pentola dal fondo spesso a fuoco medio, 12-15 min, finché sono ben dorate. Tenerne da parte un terzo per la copertura.","Aggiungere alloro, cannella, cardamomo e chiodi di garofano per 30 s, poi aglio e zenzero per 1 min.","Aggiungere il pollo e cuocerlo 3 min finché diventa chiaro, poi condire con sale, garam masala, peperoncino in polvere e curcuma e rosolare altri 3 min.","Unire lo yogurt, coprire e cuocere 15-20 min a fuoco medio-basso finché il pollo è tenero e il sugo denso, non acquoso.","Nel frattempo, portare a ebollizione 2 l di acqua salata con il cumino dei prati, aggiungere il riso e bollirlo 5-6 min finché è cotto al 90%, ancora sodo al centro; scolare. Mettere in infusione lo zafferano nel latte tiepido.","Cospargere il pollo di menta e coriandolo, stendere sopra il riso, poi aggiungere le cipolle tenute da parte, il latte allo zafferano e il burro fuso.","Sigillare la pentola con carta stagnola e coperchio e cuocere 15 min sul fuoco più basso. Lasciare riposare 10 min fuori dal fuoco prima di aprire, poi mescolare delicatamente e servire."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'aff85e70-95e3-4537-a252-0b668f27c213')
@@ -19989,7 +19989,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('f95de221-b989-4063-abf1-03ec41fdbb16'::uuid, 0, 'rice', 180::real, 'g', 'pantry'::public.aisle, false, false, '180 g basmati rice', null, false),
+  ('f95de221-b989-4063-abf1-03ec41fdbb16'::uuid, 0, 'rice', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g basmati rice', null, false),
   ('8f208e6e-e07b-40c9-8d7a-64442df5f921'::uuid, 1, 'chicken thigh', 400::real, 'g', 'meat_fish'::public.aisle, false, false, '400 g chicken thigh, boneless, in large chunks', null, false),
   ('7657b431-c21a-47c6-bbf4-ab6f87cc4509'::uuid, 2, 'onion', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 onion, thinly sliced', null, false),
   ('873f49e9-22b1-4ea0-8328-771283c744cc'::uuid, 3, 'vegetable oil', 3::real, 'tbsp', 'pantry'::public.aisle, true, false, '3 tbsp vegetable oil', null, false),
@@ -20611,7 +20611,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '62893e4f-bac6-47e6-9a16-28e32690738a'::uuid, null, 'Miso mushroom udon soup with tofu and egg', 'seed', null, 'Claude', '/recipe-photos/miso-mushroom-udon-soup-with-tofu-and-egg.webp', '/recipe-photos/miso-mushroom-udon-soup-with-tofu-and-egg.webp',
     2, null, 30, 10, 20, '["Lower the eggs into boiling water and cook 6.5 min for jammy yolks; cool them in cold water and peel. Empty the pot.","In the same pot, bring the stock to a simmer with the ginger and garlic.","Add the mushrooms and soy sauce and simmer 5 min until the mushrooms are tender.","Add the udon, tofu and bok choy and simmer 2-3 min, until the noodles loosen and the bok choy wilts.","Take the pot off the heat. Whisk the miso with a ladle of broth until smooth and stir it back in; do not let it boil again.","Ladle into bowls, top with the halved eggs and spring onion, and finish with sesame oil, sesame seeds and chilli."]'::jsonb,
-    array['japanese', 'asian', 'soup', 'comfort', 'one-pot', 'vegetarian']::text[], 'japanese', 670, 44,
+    array['japanese', 'asian', 'soup', 'comfort', 'one-pot', 'vegetarian']::text[], 'japanese', 637, 43.1,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Soupe udon au miso, champignons, tofu et œuf","steps":["Plonger les œufs dans l''eau bouillante et les cuire 6 min 30 pour un jaune fondant ; les refroidir à l''eau froide et les écaler. Vider la casserole.","Dans la même casserole, porter le bouillon de légumes à frémissement avec le gingembre et l''ail.","Ajouter les champignons et la sauce soja et laisser frémir 5 min jusqu''à ce que les champignons soient tendres.","Ajouter les udon, le tofu et le pak-choï et laisser frémir 2 à 3 min, jusqu''à ce que les nouilles se détachent et que le pak-choï soit tombé.","Retirer du feu. Délayer le miso dans une louche de bouillon et le remettre dans la casserole ; ne plus faire bouillir.","Répartir dans des bols, garnir des œufs coupés en deux et d''oignon nouveau, puis finir avec l''huile de sésame, le sésame et le piment."]},"it":{"title":"Zuppa di udon al miso con funghi, tofu e uovo","steps":["Immergere le uova in acqua bollente e cuocerle 6 min e mezzo per un tuorlo cremoso; raffreddarle in acqua fredda e sgusciarle. Svuotare la pentola.","Nella stessa pentola portare a sobbollire il brodo vegetale con lo zenzero e l''aglio.","Aggiungere i funghi e la salsa di soia e cuocere a fuoco lento 5 min finché i funghi sono teneri.","Aggiungere gli udon, il tofu e il pak choi e cuocere 2-3 min, finché i noodles si separano e il pak choi appassisce.","Togliere dal fuoco. Sciogliere il miso in un mestolo di brodo e rimetterlo nella pentola; non farlo più bollire.","Distribuire nelle ciotole, completare con le uova tagliate a metà e il cipollotto, poi finire con olio di sesamo, sesamo e peperoncino."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '62893e4f-bac6-47e6-9a16-28e32690738a')
@@ -20626,7 +20626,7 @@ from r, (values
   ('22fa4c20-8979-4226-9679-bfa2c8ca429c'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, sliced', null, false),
   ('22c22369-b70b-4767-805a-78e8a94e8b2d'::uuid, 4, 'mushrooms', 200::real, 'g', 'produce'::public.aisle, false, false, '200 g mushrooms, shiitake or chestnut, sliced', null, false),
   ('c7db9bf9-5774-48e0-b48d-d4079787e667'::uuid, 5, 'soy sauce', 1::real, 'tbsp', 'pantry'::public.aisle, false, false, '1 tbsp soy sauce', null, false),
-  ('51eab6d3-497a-4290-b363-7820aa414172'::uuid, 6, 'udon noodles', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g udon noodles, precooked', null, false),
+  ('51eab6d3-497a-4290-b363-7820aa414172'::uuid, 6, 'udon noodles', 350::real, 'g', 'pantry'::public.aisle, false, false, '350 g udon noodles, precooked', null, false),
   ('c4d662ee-6c62-474a-8f02-975791c52403'::uuid, 7, 'tofu', 250::real, 'g', 'dairy_eggs'::public.aisle, false, false, '250 g tofu, firm, in cubes', null, false),
   ('7213e17e-8c8c-4f94-ac7b-f04fb9db9f86'::uuid, 8, 'bok choy', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 bok choy, quartered', null, false),
   ('623b7774-ba31-44d4-a1ef-83b2b438dbb0'::uuid, 9, 'miso paste', 3::real, 'tbsp', 'pantry'::public.aisle, false, false, '3 tbsp miso paste, white', null, false),
@@ -20900,7 +20900,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '090b603f-91ab-4c37-8c40-93b84e835d51'::uuid, null, 'Cold soba with tofu and edamame', 'seed', null, 'Claude', '/recipe-photos/cold-soba-with-tofu-and-edamame.webp', '/recipe-photos/cold-soba-with-tofu-and-edamame.webp',
     2, null, 30, 15, 15, '["Bring 240 ml water, the dashi, soy sauce, sake and sugar to the boil in a pot and boil 1 min. Pour into a bowl and chill it (a few ice cubes speed this up).","Pat the tofu dry and fry it in the oil in a frying pan over medium-high heat, 3 min per side, until golden. Cut into strips.","Bring a large pot of water to a rolling boil, add the edamame and soba, stir, and cook for the time on the soba packet (usually 4-5 min).","Drain and rinse under cold running water, rubbing the noodles to wash off the starch, then plunge briefly into iced water and drain well.","Pile the soba and edamame on plates with the tofu and cucumber.","Serve the cold dipping sauce in small bowls with spring onion and grated daikon to stir in, and sesame seeds to sprinkle."]'::jsonb,
-    array['japanese', 'asian', 'light', 'vegetarian', 'high protein', 'summer']::text[], 'japanese', 690, 42.6,
+    array['japanese', 'asian', 'light', 'vegetarian', 'high protein', 'summer']::text[], 'japanese', 623, 39.7,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Soba froides au tofu et edamame","steps":["Porter 240 ml d''eau, le dashi, la sauce soja, le saké et le sucre à ébullition dans une casserole et laisser bouillir 1 min. Verser dans un bol et le mettre au frais (quelques glaçons accélèrent le refroidissement).","Sécher le tofu et le faire dorer dans l''huile dans une poêle à feu moyen-vif, 3 min par face. Le couper en lanières.","Porter une grande casserole d''eau à gros bouillons, ajouter les edamame et les soba, remuer et cuire le temps indiqué sur le paquet de soba (souvent 4 à 5 min).","Égoutter et rincer sous l''eau froide en frottant les nouilles pour enlever l''amidon, puis les plonger un instant dans de l''eau glacée et bien égoutter.","Dresser les soba et les edamame sur des assiettes avec le tofu et le concombre.","Servir la sauce froide dans de petits bols avec l''oignon nouveau et le daikon râpé à y ajouter, et le sésame à parsemer."]},"it":{"title":"Soba freddi con tofu ed edamame","steps":["Portare a bollore 240 ml d''acqua, dashi, salsa di soia, sake e zucchero in una pentola e bollire 1 min. Versare in una ciotola e farla raffreddare (qualche cubetto di ghiaccio aiuta).","Asciugare il tofu e rosolarlo nell''olio in una padella a fuoco medio-alto, 3 min per lato, finché è dorato. Tagliarlo a strisce.","Portare a bollore una pentola grande d''acqua, aggiungere edamame e soba, mescolare e cuocere per il tempo indicato sulla confezione dei soba (di solito 4-5 min).","Scolare e sciacquare sotto l''acqua fredda strofinando i noodles per eliminare l''amido, poi immergerli un attimo in acqua ghiacciata e scolarli bene.","Disporre soba ed edamame nei piatti con il tofu e il cetriolo.","Servire la salsa fredda in ciotoline con il cipollotto e il daikon grattugiato da aggiungere, e il sesamo da cospargere."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '090b603f-91ab-4c37-8c40-93b84e835d51')
@@ -20913,7 +20913,7 @@ from r, (values
   ('654ca50f-c33e-4515-8882-bdb86a0d39ef'::uuid, 1, 'soy sauce', 3::real, 'tbsp', 'pantry'::public.aisle, false, false, '3 tbsp soy sauce', null, false),
   ('61d62fee-1dac-47be-b1f4-584caf260ec8'::uuid, 2, 'rice wine', 1::real, 'tbsp', 'pantry'::public.aisle, false, false, '1 tbsp rice wine, sake', null, false),
   ('12d031dd-5726-433c-95c8-0063815adfbe'::uuid, 3, 'sugar', 1.5::real, 'tsp', 'pantry'::public.aisle, true, false, '1.5 tsp sugar', null, false),
-  ('d02db7b5-d670-43be-95f9-b3a8c56f22ed'::uuid, 4, 'soba noodles', 180::real, 'g', 'pantry'::public.aisle, false, false, '180 g soba noodles', null, false),
+  ('d02db7b5-d670-43be-95f9-b3a8c56f22ed'::uuid, 4, 'soba noodles', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g soba noodles', null, false),
   ('125af089-54db-4324-8dbf-bd3f141ddbcc'::uuid, 5, 'edamame', 150::real, 'g', 'frozen'::public.aisle, false, false, '150 g edamame, frozen', null, false),
   ('89bc4030-bf98-4744-a415-26628370a102'::uuid, 6, 'tofu', 220::real, 'g', 'dairy_eggs'::public.aisle, false, false, '220 g tofu, firm, in thick slices', null, false),
   ('00ab7eb6-d1d5-401f-815a-ec9037df591e'::uuid, 7, 'vegetable oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp vegetable oil', null, false),
@@ -21936,7 +21936,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '674abcb4-f1db-4f7d-b760-966a0e335502'::uuid, null, 'Steak with chimichurri and potatoes', 'seed', null, 'Claude', '/recipe-photos/steak-with-chimichurri-and-potatoes.webp', '/recipe-photos/steak-with-chimichurri-and-potatoes.webp',
     2, null, 60, 20, 25, '["Make the chimichurri: mix the hand-chopped parsley, garlic, oregano, chilli flakes, 1.5 tbsp vinegar and 3 tbsp oil with salt and pepper. Leave at least 20 min.","Take the steak out of the fridge 30 min before cooking, pat it dry and salt it well.","Boil the potatoes in salted water for 15 min until tender. Drain and leave to steam dry.","Crisp the potatoes in a frying pan with 1 tbsp oil over medium-high heat, 8 min, turning. Keep warm.","Wipe the pan and heat it until smoking. Sear the steak 3-4 min per side for medium-rare (52-55 °C inside). Rest 5-10 min.","Slice the tomatoes and onion and season them with salt, the rest of the vinegar and a little oil.","Slice the steak across the grain, spoon over the chimichurri and serve with the potatoes and tomato salad."]'::jsonb,
-    array['argentinian', 'grill', 'high protein', 'generous', 'summer']::text[], 'argentinian', 808, 45.1,
+    array['argentinian', 'grill', 'high protein', 'generous', 'summer']::text[], 'argentinian', 769, 44.1,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Steak au chimichurri et pommes de terre","steps":["Préparer le chimichurri : mélanger le persil haché au couteau, l''ail, l''origan, le piment, 1,5 c. à soupe de vinaigre et 3 c. à soupe d''huile avec sel et poivre. Laisser reposer au moins 20 min.","Sortir le steak du réfrigérateur 30 min avant la cuisson, l''éponger et bien le saler.","Cuire les pommes de terre 15 min dans de l''eau salée, jusqu''à ce qu''elles soient tendres. Égoutter et laisser sécher à la vapeur.","Faire dorer les pommes de terre dans une poêle avec 1 c. à soupe d''huile à feu moyen-vif, 8 min, en les retournant. Garder au chaud.","Essuyer la poêle et la chauffer jusqu''à ce qu''elle fume. Saisir le steak 3 à 4 min de chaque côté pour une cuisson saignante (52-55 °C à cœur). Laisser reposer 5 à 10 min.","Trancher les tomates et l''oignon, assaisonner avec du sel, le reste du vinaigre et un filet d''huile.","Trancher le steak contre le fil, napper de chimichurri et servir avec les pommes de terre et la salade de tomates."]},"it":{"title":"Bistecca al chimichurri con patate","steps":["Preparare il chimichurri: mescolare il prezzemolo tritato a coltello, l''aglio, l''origano, il peperoncino, 1,5 cucchiai di aceto e 3 cucchiai d''olio con sale e pepe. Lasciare riposare almeno 20 min.","Togliere la bistecca dal frigo 30 min prima della cottura, asciugarla e salarla bene.","Lessare le patate in acqua salata per 15 min, finché sono tenere. Scolarle e lasciarle asciugare.","Rosolare le patate in padella con 1 cucchiaio d''olio a fuoco medio-alto per 8 min, girandole. Tenerle in caldo.","Pulire la padella e scaldarla finché fuma. Scottare la bistecca 3-4 min per lato per una cottura al sangue (52-55 °C al cuore). Lasciarla riposare 5-10 min.","Affettare i pomodori e la cipolla e condirli con sale, il resto dell''aceto e un filo d''olio.","Tagliare la bistecca contro fibra, condirla con il chimichurri e servirla con le patate e l''insalata di pomodori."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '674abcb4-f1db-4f7d-b760-966a0e335502')
@@ -21946,7 +21946,7 @@ insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, 
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
   ('b930a37d-98d7-46cd-98a1-eef2999b9121'::uuid, 0, 'beef steak', 350::real, 'g', 'meat_fish'::public.aisle, false, false, '350 g beef steak, bavette or rump, about 2.5 cm thick', null, false),
-  ('52c3a421-ae0f-4071-8515-1420fd71d559'::uuid, 1, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, small new potatoes, halved', null, false),
+  ('52c3a421-ae0f-4071-8515-1420fd71d559'::uuid, 1, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, small new potatoes, halved', null, false),
   ('d20b7c08-c28a-4700-a4b7-38391ff9f5e6'::uuid, 2, 'parsley', 20::real, 'g', 'produce'::public.aisle, false, false, '20 g parsley, flat-leaf, finely chopped', null, false),
   ('18582b0f-769d-478c-9fdc-fcae7cb5ed89'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, minced', null, false),
   ('83a2bdcc-df16-42ee-8858-f7669136a3c9'::uuid, 4, 'dried oregano', 1::real, 'tsp', 'spices'::public.aisle, false, false, '1 tsp dried oregano', null, false),
@@ -22090,7 +22090,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '080fcab4-3b09-4071-8cc8-d2871c61b0c3'::uuid, null, 'Cod and potato fish pie', 'seed', null, 'Claude', '/recipe-photos/cod-and-potato-fish-pie.webp', '/recipe-photos/cod-and-potato-fish-pie.webp',
     2, null, 70, 20, 50, '["Heat the oven to 200 °C (180 °C fan). Boil the potatoes in salted water for 15 min until tender.","Meanwhile put the cod and haddock in a pan with 350 ml milk and the bay leaf. Bring just to a simmer and poach 4 min. Lift out the fish and pour the milk into a jug.","Melt 20 g butter in the same pan, stir in the flour for 1 min, then whisk in the poaching milk a little at a time. Simmer 3-4 min until thick; add the mustard, parsley and pepper.","Flake the fish into large chunks in a baking dish, scatter over the prawns and pour the sauce over.","Drain the potatoes and mash them with the remaining butter and milk. Season.","Spread the mash over the filling, rough it up with a fork and scatter over the cheddar.","Bake 25-30 min until golden and bubbling at the edges."]'::jsonb,
-    array['british', 'oven', 'comfort', 'high protein']::text[], 'british', 759, 59.6,
+    array['british', 'oven', 'comfort', 'high protein']::text[], 'british', 682, 57.6,
     false, 'en', 'medium', '{"pots":3,"oven":true,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Fish pie au cabillaud et pommes de terre","steps":["Préchauffer le four à 200 °C (180 °C chaleur tournante). Cuire les pommes de terre 15 min dans de l''eau salée, jusqu''à ce qu''elles soient tendres.","Pendant ce temps, mettre le cabillaud et le haddock dans une casserole avec 350 ml de lait et le laurier. Porter juste à frémissement et pocher 4 min. Retirer le poisson et verser le lait dans un pichet.","Faire fondre 20 g de beurre dans la même casserole, ajouter la farine 1 min, puis incorporer peu à peu le lait de pochage au fouet. Laisser épaissir 3 à 4 min à feu doux ; ajouter la moutarde, le persil et du poivre.","Effeuiller le poisson en gros morceaux dans un plat à four, répartir les crevettes et napper de sauce.","Égoutter les pommes de terre et les écraser en purée avec le reste du beurre et du lait. Assaisonner.","Étaler la purée sur la garniture, la strier à la fourchette et parsemer de cheddar.","Enfourner 25 à 30 min, jusqu''à ce que ce soit doré et que ça bouillonne sur les bords."]},"it":{"title":"Fish pie di merluzzo e patate","steps":["Preriscaldare il forno a 200 °C (180 °C ventilato). Lessare le patate in acqua salata per 15 min finché sono tenere.","Nel frattempo mettere il merluzzo e l''eglefino in una pentola con 350 ml di latte e l''alloro. Portare appena a bollore e cuocere 4 min. Togliere il pesce e versare il latte in una caraffa.","Sciogliere 20 g di burro nella stessa pentola, unire la farina per 1 min, poi aggiungere il latte poco alla volta mescolando con la frusta. Cuocere 3-4 min finché si addensa; aggiungere la senape, il prezzemolo e il pepe.","Sfaldare il pesce a grossi pezzi in una pirofila, distribuire i gamberi e versare sopra la salsa.","Scolare le patate e schiacciarle con il burro e il latte rimasti. Regolare di sale.","Stendere il purè sul ripieno, rigarlo con una forchetta e cospargere di cheddar.","Infornare 25-30 min, finché è dorato e bolle ai bordi."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '080fcab4-3b09-4071-8cc8-d2871c61b0c3')
@@ -22102,7 +22102,7 @@ from r, (values
   ('04928a0a-dcf2-4edc-9732-1907d1a8533d'::uuid, 0, 'cod fillet', 200::real, 'g', 'meat_fish'::public.aisle, false, false, '200 g cod fillet, skinless', null, false),
   ('9ae4f220-25dd-4288-9cfd-b8a99be8a5ce'::uuid, 1, 'smoked haddock', 120::real, 'g', 'meat_fish'::public.aisle, false, false, '120 g smoked haddock, undyed, skinless', null, false),
   ('aa7fe874-c32e-44e6-b57c-60191239cfde'::uuid, 2, 'prawns', 80::real, 'g', 'meat_fish'::public.aisle, false, false, '80 g prawns, raw, peeled', null, false),
-  ('91cf024e-b450-4794-a5e2-a5ec79644f0d'::uuid, 3, 'potato', 600::real, 'g', 'produce'::public.aisle, false, false, '600 g potato, floury, in chunks', null, false),
+  ('91cf024e-b450-4794-a5e2-a5ec79644f0d'::uuid, 3, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, floury, in chunks', null, false),
   ('b77a75e8-8bb9-4f27-8b85-b03b85a0c0c9'::uuid, 4, 'butter', 40::real, 'g', 'dairy_eggs'::public.aisle, false, false, '40 g butter', null, false),
   ('0b48d2ca-14de-486e-ac1a-f8798aa0781b'::uuid, 5, 'flour', 20::real, 'g', 'pantry'::public.aisle, true, false, '20 g flour', null, false),
   ('8bb603ff-e973-48e4-8987-79213e98b056'::uuid, 6, 'milk', 400::real, 'ml', 'dairy_eggs'::public.aisle, false, false, '400 ml milk', null, false),
@@ -22212,7 +22212,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '052505d0-dfea-4d39-abe9-1eb80426e276'::uuid, null, 'Tuna and sweetcorn jacket potatoes', 'seed', null, 'Claude', '/recipe-photos/tuna-and-sweetcorn-jacket-potatoes.webp', '/recipe-photos/tuna-and-sweetcorn-jacket-potatoes.webp',
     2, null, 25, 7, 18, '["Prick the potatoes all over, rub with a little oil and salt and microwave on high for 6 min. Turn and microwave 5-7 min more until soft to a knife.","Meanwhile heat the oven grill to high and mix the tuna, sweetcorn, yogurt, mayonnaise, spring onions, lemon juice and pepper.","Put the potatoes under the grill for 5 min to crisp the skins.","Split them, fluff the insides with a fork and pile in the tuna mix.","Top with cheddar and grill 2 min until melted. Serve with salad leaves."]'::jsonb,
-    array['british', 'quick', 'comfort', 'budget', 'high protein']::text[], 'british', 588, 43.8,
+    array['british', 'quick', 'comfort', 'budget', 'high protein']::text[], 'british', 511, 41.8,
     false, 'en', 'easy', '{"pots":1,"oven":true,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pommes de terre en robe des champs au thon et maïs","steps":["Piquer les pommes de terre de partout, les frotter d''un peu d''huile et de sel et les cuire au micro-ondes à puissance maximale 6 min. Les retourner et cuire encore 5 à 7 min, jusqu''à ce qu''un couteau s''enfonce facilement.","Pendant ce temps, allumer le gril du four à puissance maximale et mélanger le thon, le maïs, le yaourt, la mayonnaise, les oignons nouveaux, le jus de citron et du poivre.","Passer les pommes de terre 5 min sous le gril pour rendre la peau croustillante.","Les fendre, aérer la chair à la fourchette et garnir du mélange au thon.","Parsemer de cheddar et passer 2 min sous le gril pour le faire fondre. Servir avec de la salade."]},"it":{"title":"Patate al cartoccio con tonno e mais","steps":["Bucherellare le patate, strofinarle con un filo d''olio e sale e cuocerle al microonde alla massima potenza per 6 min. Girarle e cuocere altri 5-7 min, finché un coltello entra facilmente.","Nel frattempo accendere il grill del forno al massimo e mescolare il tonno, il mais, lo yogurt, la maionese, i cipollotti, il succo di limone e il pepe.","Mettere le patate sotto il grill per 5 min per rendere la buccia croccante.","Aprirle, smuovere la polpa con una forchetta e farcirle con il composto di tonno.","Cospargere di cheddar e passare 2 min sotto il grill finché fonde. Servire con insalata."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '052505d0-dfea-4d39-abe9-1eb80426e276')
@@ -22221,7 +22221,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('c95f5166-43d4-4901-bb56-84fe083a716a'::uuid, 0, 'potato', 600::real, 'g', 'produce'::public.aisle, false, false, '600 g potato, 2 large baking potatoes', null, false),
+  ('c95f5166-43d4-4901-bb56-84fe083a716a'::uuid, 0, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, 2 large baking potatoes', null, false),
   ('1b6e3994-9588-4ff9-bd6c-59533bfaf592'::uuid, 1, 'tuna', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g tuna, canned, drained', null, false),
   ('aba21d6e-123f-4aef-96ad-ca4dc41c47ee'::uuid, 2, 'corn', 150::real, 'g', 'pantry'::public.aisle, false, false, '150 g corn, drained', null, false),
   ('ea974f49-62cf-42c1-ba80-acf4c28e33ab'::uuid, 3, 'greek yogurt', 100::real, 'g', 'dairy_eggs'::public.aisle, false, false, '100 g greek yogurt', null, false),
@@ -22363,7 +22363,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '579eee8b-5bb0-4a2d-a485-40c468fcf68e'::uuid, null, 'Lamb and lentil shepherd''s pie', 'seed', null, 'Claude', '/recipe-photos/lamb-and-lentil-shepherd-s-pie.webp', '/recipe-photos/lamb-and-lentil-shepherd-s-pie.webp',
     2, null, 85, 20, 65, '["Simmer the lentils in water for 15 min, until half cooked. Drain.","Brown the lamb in a dry pan over high heat for 6 min, then spoon off most of the fat. Add the onion and carrot and cook 6 min.","Stir in the garlic, flour and tomato paste for 1 min. Add the stock, worcestershire sauce, thyme, rosemary and lentils, cover and simmer 25 min until the lentils are tender and the sauce is thick. Season.","Meanwhile boil the potatoes in salted water for 15 min until tender. Drain and mash with the butter and warm milk; season.","Heat the oven to 200 °C (180 °C fan). Spoon the filling into a baking dish, cover with the mash and rough the top with a fork.","Bake 25 min until golden on top and bubbling at the edges."]'::jsonb,
-    array['british', 'comfort', 'oven', 'freezer-friendly', 'high protein', 'autumn', 'winter']::text[], 'british', 863, 45.3,
+    array['british', 'comfort', 'oven', 'freezer-friendly', 'high protein', 'autumn', 'winter']::text[], 'british', 786, 43.3,
     false, 'en', 'medium', '{"pots":3,"oven":true,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Hachis parmentier d''agneau aux lentilles","steps":["Cuire les lentilles 15 min dans de l''eau frémissante, à mi-cuisson. Égoutter.","Faire dorer l''agneau dans une sauteuse sans matière grasse à feu vif 6 min, puis retirer l''essentiel du gras. Ajouter l''oignon et la carotte et cuire 6 min.","Ajouter l''ail, la farine et le concentré de tomate 1 min. Verser le bouillon, la sauce Worcestershire, le thym, le romarin et les lentilles, couvrir et laisser mijoter 25 min, jusqu''à ce que les lentilles soient tendres et la sauce épaisse. Assaisonner.","Pendant ce temps, cuire les pommes de terre 15 min dans de l''eau salée. Égoutter et les écraser en purée avec le beurre et le lait chaud ; assaisonner.","Préchauffer le four à 200 °C (180 °C chaleur tournante). Verser la garniture dans un plat à four, couvrir de purée et strier le dessus à la fourchette.","Enfourner 25 min, jusqu''à ce que le dessus soit doré et que ça bouillonne sur les bords."]},"it":{"title":"Shepherd''s pie di agnello e lenticchie","steps":["Cuocere le lenticchie in acqua sobbollente per 15 min, a metà cottura. Scolarle.","Rosolare l''agnello in una padella senza grassi a fuoco alto per 6 min, poi eliminare gran parte del grasso. Aggiungere la cipolla e la carota e cuocere 6 min.","Unire l''aglio, la farina e il concentrato di pomodoro per 1 min. Aggiungere il brodo, la salsa Worcestershire, il timo, il rosmarino e le lenticchie, coprire e cuocere a fuoco lento 25 min, finché le lenticchie sono tenere e il sugo denso. Regolare di sale e pepe.","Nel frattempo lessare le patate in acqua salata per 15 min. Scolarle e schiacciarle con il burro e il latte caldo; regolare di sale.","Preriscaldare il forno a 200 °C (180 °C ventilato). Versare il ripieno in una pirofila, coprire con il purè e rigare la superficie con una forchetta.","Infornare 25 min, finché la superficie è dorata e bolle ai bordi."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '579eee8b-5bb0-4a2d-a485-40c468fcf68e')
@@ -22383,7 +22383,7 @@ from r, (values
   ('fc85fc92-1fdd-4748-b9a1-ffd79416e953'::uuid, 8, 'worcestershire sauce', 1::real, 'tsp', 'pantry'::public.aisle, false, false, '1 tsp worcestershire sauce', null, false),
   ('5ce1b8cd-f19b-4046-8f07-4f1b193d9f00'::uuid, 9, 'thyme', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 sprigs thyme', null, false),
   ('d0762ff3-194f-40fa-81a7-569ceee67ef6'::uuid, 10, 'rosemary', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 sprig rosemary, leaves chopped', null, false),
-  ('25903956-4373-482d-ab57-72901cf01cc0'::uuid, 11, 'potato', 600::real, 'g', 'produce'::public.aisle, false, false, '600 g potato, floury, in chunks', null, false),
+  ('25903956-4373-482d-ab57-72901cf01cc0'::uuid, 11, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, floury, in chunks', null, false),
   ('bc8ec4d2-79d7-4923-98c6-60df07e4a1b5'::uuid, 12, 'butter', 20::real, 'g', 'dairy_eggs'::public.aisle, false, false, '20 g butter', null, false),
   ('95e1db08-86a4-4a0c-9683-87560d450527'::uuid, 13, 'milk', 60::real, 'ml', 'dairy_eggs'::public.aisle, false, false, '60 ml milk', null, false),
   ('325e9805-c9fa-4184-9752-02d671b315b4'::uuid, 14, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
@@ -22461,7 +22461,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '159dedbb-14c3-4d5a-9b03-6d4f1f6f6f3f'::uuid, null, 'Chicken schnitzel with slaw and potato wedges', 'seed', null, 'Claude', '/recipe-photos/chicken-schnitzel-with-slaw-and-potato-wedges.webp', '/recipe-photos/chicken-schnitzel-with-slaw-and-potato-wedges.webp',
     2, null, 55, 25, 30, '["Heat the oven to 220 °C (200 °C fan). Cut the potatoes into slim wedges about 1.5 cm thick, toss with 1 tbsp olive oil, the paprika and salt on a tray and roast 30 min, turning once, until crisp.","Mix the cabbage and carrot with the yogurt, mayonnaise, mustard, vinegar and salt. Leave to soften.","Halve each chicken breast horizontally, then pound the pieces between cling film to 5 mm thick. Season.","Dip each piece in flour, then beaten egg, then breadcrumbs, coating it lightly without pressing.","Heat the vegetable oil in a large frying pan until a crumb sizzles at once (about 170 °C). Fry the schnitzels 2-3 min per side, gently swirling the pan so the crust puffs, until deep golden.","Drain on kitchen paper, salt lightly and serve with lemon wedges, the slaw and the wedges."]'::jsonb,
-    array['german', 'comfort', 'kid-friendly', 'oven', 'high protein']::text[], 'german', 895, 51.2,
+    array['german', 'comfort', 'kid-friendly', 'oven', 'high protein']::text[], 'german', 876, 50.7,
     false, 'en', 'medium', '{"pots":2,"oven":true,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Escalope de poulet panée, coleslaw et potatoes","steps":["Préchauffer le four à 220 °C (200 °C chaleur tournante). Couper les pommes de terre en quartiers fins d''environ 1,5 cm, les mélanger avec 1 c. à soupe d''huile d''olive, le paprika et du sel sur une plaque et rôtir 30 min, en retournant une fois, jusqu''à ce qu''elles soient croustillantes.","Mélanger le chou et la carotte avec le yaourt, la mayonnaise, la moutarde, le vinaigre et du sel. Laisser ramollir.","Couper chaque blanc de poulet en deux dans l''épaisseur, puis aplatir les morceaux entre deux films à 5 mm d''épaisseur. Assaisonner.","Passer chaque morceau dans la farine, puis dans l''œuf battu, puis dans la chapelure, en l''enrobant légèrement sans appuyer.","Chauffer l''huile végétale dans une grande poêle jusqu''à ce qu''une miette grésille aussitôt (environ 170 °C). Cuire les escalopes 2 à 3 min de chaque côté, en faisant doucement tourner la poêle pour que la panure gonfle, jusqu''à ce qu''elles soient bien dorées.","Égoutter sur du papier absorbant, saler légèrement et servir avec des quartiers de citron, le coleslaw et les potatoes."]},"it":{"title":"Cotoletta di pollo con insalata di cavolo e patate a spicchi","steps":["Preriscaldare il forno a 220 °C (200 °C ventilato). Tagliare le patate a spicchi sottili di circa 1,5 cm, condirle con 1 cucchiaio d''olio d''oliva, la paprika e il sale su una teglia e arrostirle 30 min, girandole una volta, finché sono croccanti.","Mescolare il cavolo e la carota con lo yogurt, la maionese, la senape, l''aceto e il sale. Lasciare ammorbidire.","Tagliare a metà ogni petto di pollo nello spessore, poi battere i pezzi tra due fogli di pellicola fino a 5 mm. Condire.","Passare ogni pezzo nella farina, poi nell''uovo sbattuto, poi nel pangrattato, ricoprendolo leggermente senza premere.","Scaldare l''olio di semi in una padella grande finché una briciola sfrigola subito (circa 170 °C). Friggere le cotolette 2-3 min per lato, muovendo delicatamente la padella perché la panatura si gonfi, finché sono ben dorate.","Scolarle su carta assorbente, salarle leggermente e servirle con spicchi di limone, l''insalata di cavolo e le patate."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '159dedbb-14c3-4d5a-9b03-6d4f1f6f6f3f')
@@ -22476,7 +22476,7 @@ from r, (values
   ('9fd6da9e-b81e-4df6-9f14-19902fa72bc4'::uuid, 3, 'breadcrumbs', 60::real, 'g', 'pantry'::public.aisle, false, false, '60 g breadcrumbs, fine', null, false),
   ('03558df6-a28f-41f9-ab95-d98dfee62cae'::uuid, 4, 'vegetable oil', 3::real, 'tbsp', 'pantry'::public.aisle, true, false, '3 tbsp vegetable oil, for shallow frying', null, false),
   ('f89a2c4d-a6d9-4fbc-b43b-c395670abfef'::uuid, 5, 'lemon', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 lemon, in wedges', null, false),
-  ('8fb0ecd8-247c-47b7-b666-6ae0b008f0af'::uuid, 6, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, in slim wedges', null, false),
+  ('8fb0ecd8-247c-47b7-b666-6ae0b008f0af'::uuid, 6, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, in slim wedges', null, false),
   ('9fbf3bd7-d8a8-4f1f-a96c-a72100dfc974'::uuid, 7, 'paprika', 1::real, 'tsp', 'spices'::public.aisle, false, false, '1 tsp paprika', null, false),
   ('3de65245-84bf-4fd4-ab93-54e48b8b0359'::uuid, 8, 'cabbage', 200::real, 'g', 'produce'::public.aisle, false, false, '200 g cabbage, white, finely shredded', null, false),
   ('e054597c-f8ca-4c5a-ae4d-7bb7dc8bb1d1'::uuid, 9, 'carrot', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 carrot, grated', null, false),
@@ -22600,7 +22600,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '54c25855-82be-4d48-9e67-689d4b21866c'::uuid, null, 'Baked trout with dill potatoes and pressgurka', 'seed', null, 'Claude', '/recipe-photos/baked-trout-with-dill-potatoes-and-pressgurka.webp', '/recipe-photos/baked-trout-with-dill-potatoes-and-pressgurka.webp',
     2, null, 40, 15, 25, '["Heat the oven to 200°C. Put the potatoes in a pot of cold salted water with the dill stalks, bring to the boil and simmer 15-20 min until tender.","For the pressgurka, stir the vinegar, sugar, 2 tbsp water and a pinch of salt until dissolved, add the cucumber and a little dill, and leave to steep while you cook.","Lay the trout skin side down in an oiled baking dish, season, dot with half the butter and add a few lemon slices.","Bake 10-12 min until the flesh is opaque and flakes easily.","Mix the crème fraîche with the mustard, a squeeze of lemon, half the remaining dill, salt and pepper.","Drain the potatoes and toss them with the rest of the butter and dill.","Serve the trout with the dill potatoes, the drained cucumber and the dill sauce."]'::jsonb,
-    array['swedish', 'oven', 'light', 'healthy', 'summer']::text[], 'swedish', 680, 39.2,
+    array['swedish', 'oven', 'light', 'healthy', 'summer']::text[], 'swedish', 661, 38.7,
     false, 'en', 'easy', '{"pots":2,"oven":true,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Truite au four, pommes de terre à l''aneth et concombre","steps":["Préchauffer le four à 200 °C. Mettre les pommes de terre dans une casserole d''eau froide salée avec les tiges d''aneth, porter à ébullition et cuire 15 à 20 min jusqu''à ce qu''elles soient tendres.","Pour le pressgurka, mélanger le vinaigre, le sucre, 2 c. à soupe d''eau et une pincée de sel jusqu''à dissolution, ajouter le concombre et un peu d''aneth et laisser mariner pendant la cuisson.","Poser la truite côté peau dans un plat huilé, saler, poivrer, parsemer de la moitié du beurre et ajouter quelques rondelles de citron.","Enfourner 10 à 12 min, jusqu''à ce que la chair soit opaque et se détache facilement.","Mélanger la crème fraîche avec la moutarde, un filet de citron, la moitié de l''aneth restant, du sel et du poivre.","Égoutter les pommes de terre et les enrober du reste du beurre et de l''aneth.","Servir la truite avec les pommes de terre à l''aneth, le concombre égoutté et la sauce à l''aneth."]},"it":{"title":"Trota al forno con patate all''aneto e cetrioli","steps":["Scaldare il forno a 200 °C. Mettere le patate in una pentola di acqua fredda salata con i gambi di aneto, portare a bollore e cuocere 15-20 min finché sono tenere.","Per il pressgurka, mescolare l''aceto, lo zucchero, 2 cucchiai d''acqua e un pizzico di sale finché si sciolgono, aggiungere il cetriolo e un po'' di aneto e lasciare marinare durante la cottura.","Disporre la trota con la pelle verso il basso in una pirofila unta, salare, pepare, distribuire metà del burro e qualche fetta di limone.","Infornare 10-12 min, finché la polpa è opaca e si sfalda facilmente.","Mescolare la crème fraîche con la senape, una spruzzata di limone, metà dell''aneto rimasto, sale e pepe.","Scolare le patate e condirle con il resto del burro e dell''aneto.","Servire la trota con le patate all''aneto, il cetriolo scolato e la salsa all''aneto."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '54c25855-82be-4d48-9e67-689d4b21866c')
@@ -22610,7 +22610,7 @@ insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, 
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
   ('82889a5d-69b6-40b8-bda1-bbbc353c9dc0'::uuid, 0, 'trout', 320::real, 'g', 'meat_fish'::public.aisle, false, false, '320 g trout, 2 fillets, skin on', null, false),
-  ('f5a54fba-160a-4dfc-87b7-b5d362304a89'::uuid, 1, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, waxy or new, halved', null, false),
+  ('f5a54fba-160a-4dfc-87b7-b5d362304a89'::uuid, 1, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, waxy or new, halved', null, false),
   ('6b2aa77d-e84c-4b03-a386-8d0df2901e2e'::uuid, 2, 'dill', 20::real, 'g', 'produce'::public.aisle, false, false, '20 g dill, chopped, stalks kept', null, false),
   ('72bdcc37-0e77-44fb-9da4-c5e8cc5c3c3b'::uuid, 3, 'butter', 20::real, 'g', 'dairy_eggs'::public.aisle, false, false, '20 g butter', null, false),
   ('b0b0352d-3df4-4609-9f36-07b9026fa537'::uuid, 4, 'lemon', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 lemon', null, false),
@@ -23036,7 +23036,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '751145c3-7b69-4ccb-a0f5-a608ed92d0d8'::uuid, null, 'Frikadeller with potatoes and cucumber salad', 'seed', null, 'Claude', '/recipe-photos/frikadeller-with-potatoes-and-cucumber-salad.webp', '/recipe-photos/frikadeller-with-potatoes-and-cucumber-salad.webp',
     2, null, 45, 20, 25, '["Put the potatoes in cold salted water, bring to the boil and simmer 15-20 min until tender.","Stir the vinegar, sugar, 1 tbsp water and a pinch of salt until dissolved and toss in the cucumber; leave to steep.","Mix the pork, veal, onion, egg, flour, milk, nutmeg, 1 tsp salt and pepper until sticky and smooth. Fry a teaspoon to check the seasoning.","Shape into 8 oval patties with a wet spoon or wet hands.","Fry them in the butter and oil in a frying pan over medium heat for 10-12 min, turning halfway, until well browned and cooked through.","Drain the potatoes and toss them with a little of the pan butter and parsley. Serve with the frikadeller and the drained cucumber scattered with dill."]'::jsonb,
-    array['danish', 'comfort', 'kid-friendly', 'high protein']::text[], 'danish', 812, 50.1,
+    array['danish', 'comfort', 'kid-friendly', 'high protein']::text[], 'danish', 793, 49.6,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Frikadeller, pommes de terre et salade de concombre","steps":["Mettre les pommes de terre dans de l''eau froide salée, porter à ébullition et cuire 15 à 20 min jusqu''à ce qu''elles soient tendres.","Mélanger le vinaigre, le sucre, 1 c. à soupe d''eau et une pincée de sel jusqu''à dissolution et y ajouter le concombre ; laisser mariner.","Mélanger le porc, le veau, l''oignon, l''œuf, la farine, le lait, la muscade, 1 c. à café de sel et du poivre jusqu''à obtenir une farce lisse et collante. Faire cuire une cuillerée pour goûter l''assaisonnement.","Façonner 8 boulettes ovales à l''aide d''une cuillère ou des mains mouillées.","Les faire cuire dans le beurre et l''huile dans une poêle à feu moyen 10 à 12 min en les retournant à mi-cuisson, jusqu''à ce qu''elles soient bien dorées et cuites à cœur.","Égoutter les pommes de terre et les enrober d''un peu du beurre de cuisson et de persil. Servir avec les frikadeller et le concombre égoutté parsemé d''aneth."]},"it":{"title":"Frikadeller con patate e insalata di cetrioli","steps":["Mettere le patate in acqua fredda salata, portare a bollore e cuocere 15-20 min finché sono tenere.","Mescolare l''aceto, lo zucchero, 1 cucchiaio d''acqua e un pizzico di sale finché si sciolgono e unire il cetriolo; lasciare marinare.","Impastare il maiale, il vitello, la cipolla, l''uovo, la farina, il latte, la noce moscata, 1 cucchiaino di sale e il pepe finché l''impasto è liscio e appiccicoso. Cuocerne un cucchiaino per assaggiare il sale.","Formare 8 polpette ovali con un cucchiaio o con le mani bagnate.","Cuocerle nel burro e nell''olio in una padella a fuoco medio per 10-12 min, girandole a metà, finché sono ben dorate e cotte all''interno.","Scolare le patate e condirle con un po'' del burro di cottura e il prezzemolo. Servire con le frikadeller e il cetriolo scolato cosparso di aneto."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '751145c3-7b69-4ccb-a0f5-a608ed92d0d8')
@@ -23054,7 +23054,7 @@ from r, (values
   ('2da6ffd9-4705-45bc-b183-581273fd1b71'::uuid, 6, 'nutmeg', 0.25::real, 'tsp', 'spices'::public.aisle, false, false, '0.25 tsp nutmeg', null, true),
   ('68e98df8-89ac-4faf-abd5-093885bc40e5'::uuid, 7, 'butter', 20::real, 'g', 'dairy_eggs'::public.aisle, false, false, '20 g butter', null, false),
   ('0777cc30-2f26-4534-af50-d4a3e76c047a'::uuid, 8, 'vegetable oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp vegetable oil', null, false),
-  ('4d95ed8d-2fc3-4acd-8875-dd7c49470d9f'::uuid, 9, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, small, waxy', null, false),
+  ('4d95ed8d-2fc3-4acd-8875-dd7c49470d9f'::uuid, 9, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, small, waxy', null, false),
   ('1e4b49b2-7c9d-4fea-933d-010100fef5c7'::uuid, 10, 'cucumber', 0.4::real, 'piece', 'produce'::public.aisle, false, false, '0.4 cucumber, thinly sliced', null, false),
   ('ba0ab6d7-af2c-442a-9a84-a0c5abba9d63'::uuid, 11, 'vinegar', 2::real, 'tbsp', 'pantry'::public.aisle, true, false, '2 tbsp vinegar', null, false),
   ('0a4b1d05-6617-4ca0-8a57-f7c4a9bc51bf'::uuid, 12, 'sugar', 1::real, 'tsp', 'pantry'::public.aisle, true, false, '1 tsp sugar', null, false),
@@ -23308,7 +23308,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'f009535a-d269-4003-bba7-327628ed59c1'::uuid, null, 'Pumpkin and sage risotto', 'seed', null, 'Claude', '/recipe-photos/pumpkin-and-sage-risotto.webp', '/recipe-photos/pumpkin-and-sage-risotto.webp',
     2, null, 45, 15, 30, '["Bring the stock to a bare simmer in a saucepan and keep it hot.","Soften the shallot in the oil and 10 g butter in a wide pan over medium-low heat for 4 min, then add half the pumpkin and 3 chopped sage leaves and cook 5 min.","Add the rice and toast it 2 min, stirring, until the edges turn translucent; pour in the wine and stir until it has evaporated.","Add the stock a ladle at a time, stirring often and adding the next only when the last is almost absorbed; after 8 min add the rest of the pumpkin. Cook 17-18 min in all, until the rice is al dente and the first pumpkin has melted into it.","Meanwhile fry the remaining whole sage leaves in 10 g butter in a small pan for about 1 min, until crisp.","Off the heat, beat in the remaining butter and the parmesan with a splash of stock so the risotto flows (all''onda); season, cover and rest 2 min.","Serve topped with the crisp sage and black pepper."]'::jsonb,
-    array['italian', 'risotto', 'vegetarian', 'comfort']::text[], 'italian', 708, 18,
+    array['italian', 'risotto', 'vegetarian', 'comfort']::text[], 'italian', 672, 17.3,
     false, 'en', 'medium', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Risotto au potiron et à la sauge","steps":["Porter le bouillon à frémissement dans une casserole et le garder chaud.","Faire fondre l''échalote dans l''huile et 10 g de beurre dans une sauteuse à feu moyen-doux pendant 4 min, puis ajouter la moitié du potiron et 3 feuilles de sauge hachées et cuire 5 min.","Ajouter le riz et le nacrer 2 min en remuant, jusqu''à ce que les bords deviennent translucides ; verser le vin et remuer jusqu''à évaporation.","Ajouter le bouillon louche par louche, en remuant souvent et en n''ajoutant la suivante que lorsque la précédente est presque absorbée ; au bout de 8 min, ajouter le reste du potiron. Cuire 17 à 18 min en tout, jusqu''à ce que le riz soit al dente et que le premier potiron ait fondu.","Pendant ce temps, faire frire les feuilles de sauge entières restantes dans 10 g de beurre dans une petite poêle environ 1 min, jusqu''à ce qu''elles soient croustillantes.","Hors du feu, incorporer vivement le reste du beurre et le parmesan avec un trait de bouillon pour que le risotto soit coulant (all''onda) ; assaisonner, couvrir et laisser reposer 2 min.","Servir parsemé de sauge croustillante et de poivre noir."]},"it":{"title":"Risotto zucca e salvia","steps":["Portare il brodo a sobbollire in una casseruola e tenerlo caldo.","Appassire lo scalogno nell''olio e 10 g di burro in una casseruola larga a fuoco medio-basso per 4 min, poi aggiungere metà della zucca e 3 foglie di salvia tritate e cuocere 5 min.","Aggiungere il riso e tostarlo 2 min mescolando, finché i bordi diventano traslucidi; sfumare con il vino e mescolare finché evapora.","Aggiungere il brodo un mestolo alla volta, mescolando spesso e versando il successivo solo quando il precedente è quasi assorbito; dopo 8 min unire il resto della zucca. Cuocere 17-18 min in tutto, finché il riso è al dente e la prima zucca si è sciolta.","Nel frattempo friggere le foglie di salvia intere rimaste in 10 g di burro in un padellino per circa 1 min, finché croccanti.","Fuori dal fuoco mantecare con il burro rimasto e il parmigiano e un goccio di brodo, perché il risotto sia all''onda; regolare di sale, coprire e far riposare 2 min.","Servire con la salvia croccante e pepe nero."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'f009535a-d269-4003-bba7-327628ed59c1')
@@ -23317,7 +23317,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('78e69d89-2879-44ea-af4e-5f57bc7ab884'::uuid, 0, 'rice', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g rice, carnaroli or vialone nano', null, false),
+  ('78e69d89-2879-44ea-af4e-5f57bc7ab884'::uuid, 0, 'rice', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g rice, carnaroli or vialone nano', null, false),
   ('28d1aafc-4418-4445-b4dd-efe09ca625ab'::uuid, 1, 'pumpkin', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g pumpkin, peeled, in 1 cm dice', null, false),
   ('9257baa1-04ce-4f7e-aa95-b7386863e49e'::uuid, 2, 'shallot', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 shallot, finely chopped', null, false),
   ('f100b11d-9f9a-4875-9dcd-865760428afd'::uuid, 3, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil', null, false),
@@ -23803,7 +23803,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '0a6c1c2e-111e-451b-8264-41a7301d11c7'::uuid, null, 'Salmon, asparagus and new potato traybake', 'seed', null, 'Claude', '/recipe-photos/salmon-asparagus-and-new-potato-traybake.webp', '/recipe-photos/salmon-asparagus-and-new-potato-traybake.webp',
     2, null, 40, 10, 30, '["Heat the oven to 220°C. Boil the potatoes in salted water for 8 min, drain and leave to steam dry 2 min.","Toss the potatoes on a large tray with 1 tbsp oil, salt and pepper and roast 10 min.","Snap the woody ends off the asparagus and toss the spears with 1 tbsp oil, the garlic and a pinch of salt.","Push the potatoes to the sides, add the asparagus and lay the salmon on top skin-side down; season and top with the lemon slices.","Roast 12-15 min, until the salmon is opaque and just flakes and the asparagus is tender.","Mix the dill, lemon juice, mustard and remaining oil with a pinch of salt.","Spoon the dressing over the salmon and vegetables and serve straight from the tray."]'::jsonb,
-    array['british', 'oven', 'healthy', 'high protein']::text[], 'british', 713, 34.9,
+    array['british', 'oven', 'healthy', 'high protein']::text[], 'british', 674, 33.9,
     false, 'en', 'easy', '{"pots":2,"oven":true,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Saumon, asperges et pommes de terre nouvelles au four","steps":["Préchauffer le four à 220 °C. Cuire les pommes de terre 8 min dans de l''eau salée, les égoutter et les laisser sécher 2 min.","Mélanger les pommes de terre sur une grande plaque avec 1 c. à soupe d''huile, du sel et du poivre et rôtir 10 min.","Casser la base ligneuse des asperges et les mélanger avec 1 c. à soupe d''huile, l''ail et une pincée de sel.","Repousser les pommes de terre sur les côtés, ajouter les asperges et poser le saumon dessus, peau dessous ; assaisonner et couvrir des rondelles de citron.","Rôtir 12 à 15 min, jusqu''à ce que le saumon soit opaque et s''effeuille tout juste et que les asperges soient tendres.","Mélanger l''aneth, le jus de citron, la moutarde et le reste d''huile avec une pincée de sel.","Napper le saumon et les légumes de cette sauce et servir directement sur la plaque."]},"it":{"title":"Teglia di salmone, asparagi e patate novelle","steps":["Scaldare il forno a 220°C. Lessare le patate in acqua salata per 8 min, scolarle e lasciarle asciugare 2 min.","Condire le patate su una teglia grande con 1 cucchiaio d''olio, sale e pepe e arrostire 10 min.","Spezzare la parte legnosa degli asparagi e condirli con 1 cucchiaio d''olio, l''aglio e un pizzico di sale.","Spostare le patate ai lati, aggiungere gli asparagi e adagiarvi il salmone con la pelle sotto; salare e coprire con le fette di limone.","Arrostire 12-15 min, finché il salmone è opaco e si sfalda appena e gli asparagi sono teneri.","Mescolare aneto, succo di limone, senape e olio rimasto con un pizzico di sale.","Versare il condimento su salmone e verdure e servire direttamente dalla teglia."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '0a6c1c2e-111e-451b-8264-41a7301d11c7')
@@ -23812,7 +23812,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('842356a1-86fc-4062-b026-cdd11a18501c'::uuid, 0, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, small new potatoes, halved', null, false),
+  ('842356a1-86fc-4062-b026-cdd11a18501c'::uuid, 0, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, small new potatoes, halved', null, false),
   ('e06352d6-a2ef-4eee-902d-5a452aec95c3'::uuid, 1, 'olive oil', 3::real, 'tbsp', 'pantry'::public.aisle, true, false, '3 tbsp olive oil', null, false),
   ('eec6eb48-3ddd-4314-ba62-98f6e57a311f'::uuid, 2, 'asparagus', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g asparagus', null, false),
   ('e6a8c78f-b949-439e-80c7-3ba7913169d9'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 clove garlic, sliced', null, false),
@@ -24029,7 +24029,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'd9057435-15c8-4de0-902f-aa8741ca003f'::uuid, null, 'Phở bò', 'seed', null, 'Claude', '/recipe-photos/pho-bo.webp', '/recipe-photos/pho-bo.webp',
     2, null, 195, 30, 165, '["Char the onion halves and ginger cut-side down in a dry heavy pan over high heat for 8-10 min until blackened in patches; rinse off any loose burnt skin.","Put the brisket in a pot, cover with cold water, boil 3 min, then drain and rinse the meat and the pot: this keeps the broth clear.","Return the brisket to the pot with the stock, 1 l water, the charred onion and ginger, 1 tbsp fish sauce and the sugar. Bring to a bare simmer and cook uncovered 2-2.5 h, skimming now and then, until the brisket is tender.","For the last 45 min, toast the star anise, cinnamon, cloves, coriander seeds and cardamom in the dry pan for 2 min until fragrant and add them to the broth in a tea infuser or tied in muslin.","Lift out the brisket and slice it thinly. Strain the broth and season it with the rest of the fish sauce and salt; you want about 1.2 l of clear, well-seasoned broth.","Soak or cook the rice noodles as the packet says, drain and divide between two large bowls.","Top the noodles with the brisket, the raw steak slices and the sliced onion. Bring the broth back to a rolling boil and ladle it over, so it cooks the raw beef to pink.","Scatter with spring onion and coriander and serve with the bean sprouts, Thai basil, lime, chilli, hoisin and sriracha on the side."]'::jsonb,
-    array['vietnamese', 'asian', 'soup', 'comfort']::text[], 'vietnamese', 849, 59.9,
+    array['vietnamese', 'asian', 'soup', 'comfort']::text[], 'vietnamese', 812, 59.3,
     false, 'en', 'medium', '{"pots":3,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Phở bò","steps":["Noircir les moitiés d''oignon et le gingembre côté coupé dans une poêle épaisse sèche à feu vif 8 à 10 min, jusqu''à ce qu''ils soient brûlés par endroits ; rincer la peau carbonisée qui se détache.","Mettre la poitrine de bœuf dans une marmite, couvrir d''eau froide, faire bouillir 3 min, puis égoutter et rincer la viande et la marmite : le bouillon restera limpide.","Remettre la viande dans la marmite avec le bouillon, 1 l d''eau, l''oignon et le gingembre grillés, 1 c. à soupe de sauce de poisson et le sucre. Porter à petits frémissements et cuire à découvert 2 h à 2 h 30 en écumant de temps en temps, jusqu''à ce que la viande soit tendre.","Pour les 45 dernières minutes, torréfier l''anis étoilé, la cannelle, les clous de girofle, les graines de coriandre et la cardamome 2 min à sec dans la poêle jusqu''à ce qu''ils embaument, puis les ajouter au bouillon dans une boule à thé ou une mousseline.","Retirer la viande et la trancher finement. Filtrer le bouillon et l''assaisonner avec le reste de sauce de poisson et du sel ; il faut environ 1,2 l de bouillon limpide et bien relevé.","Faire tremper ou cuire les nouilles de riz selon le paquet, les égoutter et les répartir dans deux grands bols.","Garnir les nouilles de poitrine tranchée, des tranches de bœuf cru et de l''oignon émincé. Porter de nouveau le bouillon à gros bouillons et le verser dessus, pour cuire le bœuf cru à rosé.","Parsemer d''oignon nouveau et de coriandre et servir avec les germes de soja, le basilic thaï, le citron vert, le piment, la sauce hoisin et la sriracha à part."]},"it":{"title":"Phở bò","steps":["Abbrustolire le metà di cipolla e lo zenzero dal lato tagliato in una padella spessa asciutta a fuoco vivo per 8-10 min, finché sono anneriti qua e là; sciacquare via la pelle bruciata che si stacca.","Mettere il petto di manzo in una pentola, coprire con acqua fredda, far bollire 3 min, poi scolare e sciacquare la carne e la pentola: così il brodo resta limpido.","Rimettere la carne nella pentola con il brodo, 1 l d''acqua, cipolla e zenzero abbrustoliti, 1 cucchiaio di salsa di pesce e lo zucchero. Portare a un sobbollire appena accennato e cuocere scoperto 2-2,5 h, schiumando ogni tanto, finché la carne è tenera.","Per gli ultimi 45 min, tostare anice stellato, cannella, chiodi di garofano, semi di coriandolo e cardamomo nella padella asciutta per 2 min finché profumano e aggiungerli al brodo in un infusore da tè o in una garza.","Togliere la carne e affettarla sottile. Filtrare il brodo e regolarlo con il resto della salsa di pesce e sale; servono circa 1,2 l di brodo limpido e saporito.","Ammollare o cuocere i noodles di riso come indicato sulla confezione, scolarli e dividerli in due ciotole grandi.","Disporre sui noodles il petto affettato, le fettine di manzo crudo e la cipolla affettata. Riportare il brodo a bollore vivace e versarlo sopra, così cuoce il manzo crudo lasciandolo rosa.","Cospargere di cipollotto e coriandolo e servire a parte con germogli di soia, basilico thai, lime, peperoncino, salsa hoisin e sriracha."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'd9057435-15c8-4de0-902f-aa8741ca003f')
@@ -24049,7 +24049,7 @@ from r, (values
   ('8d273906-7287-4074-b507-5394ce323a0f'::uuid, 8, 'cardamom', 0.25::real, 'tsp', 'spices'::public.aisle, false, false, '0.25 tsp cardamom, or 1 black cardamom pod', null, true),
   ('008a493f-c0ae-4f0a-bfb0-0f260e45fba0'::uuid, 9, 'fish sauce', 2.5::real, 'tbsp', 'pantry'::public.aisle, false, false, '2.5 tbsp fish sauce, divided', null, false),
   ('1c2a1c40-deb6-485d-8112-6d3e5d734c42'::uuid, 10, 'sugar', 1::real, 'tsp', 'pantry'::public.aisle, true, false, '1 tsp sugar, ideally rock sugar', null, false),
-  ('fbf24a32-6649-4bb7-98c3-7cf3ace0dc94'::uuid, 11, 'noodles', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g noodles, flat rice noodles (bánh phở)', null, false),
+  ('fbf24a32-6649-4bb7-98c3-7cf3ace0dc94'::uuid, 11, 'noodles', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g noodles, flat rice noodles (bánh phở)', null, false),
   ('69216ba5-97f3-4a49-9d19-25c4f7ea1d2e'::uuid, 12, 'beef steak', 150::real, 'g', 'meat_fish'::public.aisle, false, false, '150 g beef steak, sirloin, sliced paper-thin', null, false),
   ('babddf9d-0c86-40a0-bf85-f6d50796648b'::uuid, 13, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, very thinly sliced', null, false),
   ('471f8e8f-9682-4b8e-9690-ee090a32e875'::uuid, 14, 'bean sprouts', 100::real, 'g', 'produce'::public.aisle, false, false, '100 g bean sprouts', null, false),
@@ -24464,7 +24464,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '1a70bffe-f24f-41c8-871e-d950aaa404e7'::uuid, null, 'Radish, egg and smoked trout salad with new potatoes', 'seed', null, 'Claude', '/recipe-photos/radish-egg-and-smoked-trout-salad-with-new-potatoes.webp', '/recipe-photos/radish-egg-and-smoked-trout-salad-with-new-potatoes.webp',
     2, null, 35, 15, 20, '["Boil the potatoes in salted water 15-18 min until tender, adding the eggs for the last 8 min.","Drain, cool the eggs in cold water, then peel and quarter them. Halve the potatoes while still warm.","Mix the crème fraîche, mustard, lemon juice, half the dill, salt and pepper into a dressing.","Toss the warm potatoes with the shallot and half the dressing.","Add the radishes, cucumber and arugula, then arrange the eggs and flaked trout on top.","Spoon over the rest of the dressing and finish with the remaining dill and the chives."]'::jsonb,
-    array['danish', 'salad', 'light', 'spring']::text[], 'danish', 692, 42.8,
+    array['danish', 'salad', 'light', 'spring']::text[], 'danish', 654, 41.8,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Salade de pommes de terre nouvelles, radis, œufs et truite fumée","steps":["Cuire les pommes de terre à l''eau salée 15 à 18 min jusqu''à ce qu''elles soient tendres, en ajoutant les œufs pour les 8 dernières minutes.","Égoutter, refroidir les œufs dans l''eau froide, puis les écaler et les couper en quartiers. Couper les pommes de terre en deux encore tièdes.","Mélanger la crème fraîche, la moutarde, le jus de citron, la moitié de l''aneth, du sel et du poivre pour la sauce.","Mélanger les pommes de terre tièdes avec l''échalote et la moitié de la sauce.","Ajouter les radis, le concombre et la roquette, puis disposer les œufs et la truite émiettée par-dessus.","Napper du reste de sauce et finir avec le reste d''aneth et la ciboulette."]},"it":{"title":"Insalata di patate novelle, ravanelli, uova e trota affumicata","steps":["Lessare le patate in acqua salata 15-18 min finché sono tenere, aggiungendo le uova negli ultimi 8 min.","Scolare, raffreddare le uova in acqua fredda, poi sgusciarle e tagliarle in quarti. Tagliare a metà le patate ancora tiepide.","Mescolare crème fraîche, senape, succo di limone, metà dell''aneto, sale e pepe per il condimento.","Condire le patate tiepide con lo scalogno e metà del condimento.","Aggiungere ravanelli, cetriolo e rucola, poi disporre sopra le uova e la trota sbriciolata.","Versare il resto del condimento e completare con l''aneto rimasto e l''erba cipollina."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '1a70bffe-f24f-41c8-871e-d950aaa404e7')
@@ -24473,7 +24473,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('d95d61c6-ad71-4e1c-8f2b-ec7955f09556'::uuid, 0, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, small new potatoes, scrubbed', null, false),
+  ('d95d61c6-ad71-4e1c-8f2b-ec7955f09556'::uuid, 0, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, small new potatoes, scrubbed', null, false),
   ('3bab4d0a-ac02-40cc-a58e-8142757fa829'::uuid, 1, 'eggs', 4::real, 'piece', 'dairy_eggs'::public.aisle, false, false, '4 eggs', null, false),
   ('006eac43-a2cd-495e-96bb-e9244176fe04'::uuid, 2, 'crème fraîche', 100::real, 'g', 'dairy_eggs'::public.aisle, false, false, '100 g crème fraîche', null, false),
   ('5f97593c-5174-4ca1-ac6f-ef1560498245'::uuid, 3, 'mustard', 1::real, 'tsp', 'pantry'::public.aisle, false, false, '1 tsp mustard, Danish or Dijon', null, false),
@@ -24561,7 +24561,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '43b6a6ab-8a49-504d-a5d0-0bdff76e2627'::uuid, null, 'Air-fryer pesto chicken with crushed new potatoes and green beans', 'seed', null, 'Claude', '/recipe-photos/air-fryer-pesto-chicken-with-crushed-new-potatoes-and-green-beans.webp', '/recipe-photos/air-fryer-pesto-chicken-with-crushed-new-potatoes-and-green-beans.webp',
     2, null, 30, 10, 20, '["Put the potatoes in a pot of cold salted water, bring to the boil and simmer for 15 min.","Season the chicken and spread it with 2 tbsp of the pesto.","Air-fry the chicken at 200°C for 12–14 min, until it reaches 75°C in the thickest part; rest it 3 min.","Add the green beans to the potatoes for their last 4 min, then drain everything well.","Lift out the beans, then lightly crush the potatoes in the pot with the olive oil, the rest of the pesto, a squeeze of lemon, salt and pepper.","Slice the chicken and serve it with the potatoes and beans, with parmesan on top."]'::jsonb,
-    array['italian', 'high protein', 'kid-friendly']::text[], 'italian', 601, 46.1,
+    array['italian', 'high protein', 'kid-friendly']::text[], 'italian', 562, 45.1,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":["air fryer"]}'::jsonb, true,
     '{"fr":{"title":"Poulet au pesto au air fryer, pommes de terre nouvelles écrasées et haricots verts","steps":["Mettre les pommes de terre dans une casserole d''eau froide salée, porter à ébullition et cuire 15 min à frémissement.","Saler et poivrer le poulet et le badigeonner de 2 c. à soupe de pesto.","Cuire le poulet au air fryer à 200 °C pendant 12 à 14 min, jusqu''à 75 °C à cœur ; le laisser reposer 3 min.","Ajouter les haricots verts aux pommes de terre pour les 4 dernières minutes, puis bien égoutter le tout.","Retirer les haricots, puis écraser grossièrement les pommes de terre dans la casserole avec l''huile d''olive, le reste du pesto, un filet de citron, du sel et du poivre.","Trancher le poulet et le servir avec les pommes de terre et les haricots, parsemé de parmesan."]},"it":{"title":"Pollo al pesto in friggitrice ad aria con patate novelle schiacciate e fagiolini","steps":["Mettere le patate in una pentola d''acqua fredda salata, portare a bollore e cuocere 15 min a fuoco medio.","Salare e pepare il pollo e spalmarlo con 2 cucchiai di pesto.","Cuocere il pollo in friggitrice ad aria a 200 °C per 12–14 min, finché raggiunge 75 °C al cuore; farlo riposare 3 min.","Aggiungere i fagiolini alle patate negli ultimi 4 min, poi scolare bene tutto.","Togliere i fagiolini, poi schiacciare grossolanamente le patate nella pentola con l''olio, il resto del pesto, una spruzzata di limone, sale e pepe.","Affettare il pollo e servirlo con le patate e i fagiolini, con il parmigiano sopra."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '43b6a6ab-8a49-504d-a5d0-0bdff76e2627')
@@ -24572,7 +24572,7 @@ select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple,
 from r, (values
   ('1128885b-648b-54a2-a992-6e91a19233ba'::uuid, 0, 'chicken breast', 320::real, 'g', 'meat_fish'::public.aisle, false, false, '320 g chicken breast, 2 fillets', null, false),
   ('83d32f6f-7c0a-58a4-8d0d-b4572568791f'::uuid, 1, 'pesto', 3::real, 'tbsp', 'pantry'::public.aisle, false, false, '3 tbsp pesto', null, false),
-  ('1ebf0cac-e22d-5daa-bc6f-c28f5211e1eb'::uuid, 2, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, new potatoes, halved', null, false),
+  ('1ebf0cac-e22d-5daa-bc6f-c28f5211e1eb'::uuid, 2, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, new potatoes, halved', null, false),
   ('07345599-bfcd-5376-828e-bfdfe54f618c'::uuid, 3, 'green beans', 200::real, 'g', 'produce'::public.aisle, false, false, '200 g green beans, trimmed', null, false),
   ('8392d7b1-1191-5488-bd20-ed4ecbd1cfb8'::uuid, 4, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil', null, false),
   ('48164d11-ac5d-511b-a7f2-f5e2af74c240'::uuid, 5, 'lemon', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 lemon', null, false),
@@ -24774,7 +24774,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '0cabb57a-3d4c-5c88-9932-e0c5a59cac95'::uuid, null, 'Chicken thighs with salsa verde, new potatoes and asparagus', 'seed', null, 'Claude', '/recipe-photos/chicken-thighs-with-salsa-verde-new-potatoes-and-asparagus.webp', '/recipe-photos/chicken-thighs-with-salsa-verde-new-potatoes-and-asparagus.webp',
     2, null, 40, 15, 25, '["Put the potatoes in a pot of cold salted water, bring to the boil and simmer 15–18 min until tender.","Season the chicken and cook it in 1 tbsp oil in a frying pan over medium-high heat, 6–7 min a side, until well browned and 75°C inside; rest 3 min.","Meanwhile mix the parsley, basil, capers, anchovies, garlic, mustard and vinegar, then stir in the 3 tbsp olive oil and season with pepper.","Add the asparagus to the potatoes for their last 3 min, then drain.","Toss the potatoes and asparagus with a spoonful of the salsa verde.","Slice the chicken and serve it with the vegetables and the rest of the salsa verde spooned over."]'::jsonb,
-    array['italian', 'high protein']::text[], 'italian', 806, 40.3,
+    array['italian', 'high protein']::text[], 'italian', 767, 39.3,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Hauts de cuisse de poulet, salsa verde, pommes de terre nouvelles et asperges","steps":["Mettre les pommes de terre dans une casserole d''eau froide salée, porter à ébullition et cuire 15 à 18 min jusqu''à ce qu''elles soient tendres.","Saler et poivrer le poulet et le cuire dans 1 c. à soupe d''huile dans une poêle à feu moyen-vif, 6 à 7 min de chaque côté, jusqu''à ce qu''il soit bien doré et à 75 °C à cœur ; laisser reposer 3 min.","Pendant ce temps, mélanger le persil, le basilic, les câpres, les anchois, l''ail, la moutarde et le vinaigre, puis incorporer les 3 c. à soupe d''huile d''olive et poivrer.","Ajouter les asperges aux pommes de terre pour les 3 dernières minutes, puis égoutter.","Mélanger les pommes de terre et les asperges avec une cuillerée de salsa verde.","Trancher le poulet et le servir avec les légumes, nappé du reste de salsa verde."]},"it":{"title":"Sovracosce di pollo con salsa verde, patate novelle e asparagi","steps":["Mettere le patate in una pentola d''acqua fredda salata, portare a bollore e cuocere 15–18 min finché sono tenere.","Salare e pepare il pollo e cuocerlo con 1 cucchiaio d''olio in una padella a fuoco medio-alto, 6–7 min per lato, finché è ben dorato e a 75 °C al cuore; farlo riposare 3 min.","Nel frattempo mescolare prezzemolo, basilico, capperi, acciughe, aglio, senape e aceto, poi unire i 3 cucchiai d''olio e pepare.","Aggiungere gli asparagi alle patate negli ultimi 3 min, poi scolare.","Condire patate e asparagi con un cucchiaio di salsa verde.","Affettare il pollo e servirlo con le verdure e il resto della salsa verde sopra."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '0cabb57a-3d4c-5c88-9932-e0c5a59cac95')
@@ -24784,7 +24784,7 @@ insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, 
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
   ('292f989b-584a-5945-a24d-95c463b92761'::uuid, 0, 'chicken thigh', 340::real, 'g', 'meat_fish'::public.aisle, false, false, '340 g chicken thigh, boneless, skinless', null, false),
-  ('abf7488b-0de3-5b7c-98d3-42bb68f47b8d'::uuid, 1, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, new potatoes, halved', null, false),
+  ('abf7488b-0de3-5b7c-98d3-42bb68f47b8d'::uuid, 1, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, new potatoes, halved', null, false),
   ('8fa94419-a55f-5bad-b44b-ba7f1a0d1649'::uuid, 2, 'asparagus', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g asparagus, woody ends snapped off', null, false),
   ('eb7495d5-f85f-5722-85b1-b6c866564fde'::uuid, 3, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil', null, false),
   ('c767e15f-055b-503d-9536-b89f068cd070'::uuid, 4, 'parsley', 15::real, 'g', 'produce'::public.aisle, false, false, '15 g parsley, finely chopped', null, false),
@@ -24806,7 +24806,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'ee06f3e4-ef46-5b0a-b781-30f1a1934e5c'::uuid, null, 'Turkey steaks with chimichurri, air-fryer wedges and tomato salad', 'seed', null, 'Claude', '/recipe-photos/turkey-steaks-with-chimichurri-air-fryer-wedges-and-tomato-salad.webp', '/recipe-photos/turkey-steaks-with-chimichurri-air-fryer-wedges-and-tomato-salad.webp',
     2, null, 37, 15, 22, '["Toss the wedges with 1 tbsp olive oil, the paprika and salt, and air-fry at 200°C for 20–22 min, shaking twice, until crisp and golden.","For the chimichurri, mix the parsley, garlic, oregano, chilli flakes and vinegar with a pinch of salt, then stir in the 3 tbsp olive oil; leave it to stand.","Toss the tomatoes and red onion with a pinch of salt and a spoonful of the chimichurri.","When the wedges have 6 min left, season the turkey and cook it in the vegetable oil in a hot frying pan for 2–3 min a side until golden and just cooked through (74°C).","Rest the turkey 2 min, then slice it.","Serve the turkey with the wedges and tomato salad, with the chimichurri spooned over."]'::jsonb,
-    array['american', 'high protein', 'grill']::text[], 'american', 727, 47.6,
+    array['american', 'high protein', 'grill']::text[], 'american', 688, 46.6,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":["air fryer"]}'::jsonb, true,
     '{"fr":{"title":"Escalopes de dinde au chimichurri, potatoes au air fryer et salade de tomates","steps":["Mélanger les quartiers de pommes de terre avec 1 c. à soupe d''huile d''olive, le paprika et du sel, et les cuire au air fryer à 200 °C pendant 20 à 22 min en secouant deux fois, jusqu''à ce qu''ils soient croustillants et dorés.","Pour le chimichurri, mélanger le persil, l''ail, l''origan, le piment et le vinaigre avec une pincée de sel, puis incorporer les 3 c. à soupe d''huile d''olive ; laisser reposer.","Mélanger les tomates et l''oignon rouge avec une pincée de sel et une cuillerée de chimichurri.","Quand il reste 6 min aux pommes de terre, saler et poivrer la dinde et la cuire dans l''huile végétale dans une poêle chaude 2 à 3 min de chaque côté, jusqu''à ce qu''elle soit dorée et juste cuite (74 °C).","Laisser reposer la dinde 2 min, puis la trancher.","Servir la dinde avec les pommes de terre et la salade de tomates, nappée de chimichurri."]},"it":{"title":"Fettine di tacchino al chimichurri con spicchi di patate in friggitrice ad aria e insalata di pomodori","steps":["Condire gli spicchi di patate con 1 cucchiaio d''olio, la paprika e sale e cuocerli in friggitrice ad aria a 200 °C per 20–22 min, scuotendo due volte, finché sono croccanti e dorati.","Per il chimichurri mescolare prezzemolo, aglio, origano, peperoncino e aceto con un pizzico di sale, poi unire i 3 cucchiai d''olio; lasciar riposare.","Condire pomodorini e cipolla rossa con un pizzico di sale e un cucchiaio di chimichurri.","Quando alle patate mancano 6 min, salare e pepare il tacchino e cuocerlo con l''olio di semi in una padella calda 2–3 min per lato, finché è dorato e appena cotto (74 °C).","Far riposare il tacchino 2 min, poi affettarlo.","Servire il tacchino con le patate e l''insalata di pomodori, con il chimichurri sopra."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'ee06f3e4-ef46-5b0a-b781-30f1a1934e5c')
@@ -24816,7 +24816,7 @@ insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, 
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
   ('8b37f993-54f2-5f7a-a8f8-3bd8988a944d'::uuid, 0, 'turkey breast', 340::real, 'g', 'meat_fish'::public.aisle, false, false, '340 g turkey breast, 2 thin steaks', null, false),
-  ('e108d9b1-3202-53f9-90ca-465d5c939f7b'::uuid, 1, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, in wedges', null, false),
+  ('e108d9b1-3202-53f9-90ca-465d5c939f7b'::uuid, 1, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, in wedges', null, false),
   ('afe5ba7d-f4fd-5da1-bb5d-a4dba941f592'::uuid, 2, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil', null, false),
   ('aac36f5c-2c02-5cf1-b91f-aa24406d74ac'::uuid, 3, 'paprika', 1::real, 'tsp', 'spices'::public.aisle, false, false, '1 tsp paprika', null, false),
   ('ed706e7f-1c34-5115-bc85-9cf3f3f9d7fa'::uuid, 4, 'parsley', 15::real, 'g', 'produce'::public.aisle, false, false, '15 g parsley, finely chopped', null, false),
@@ -24910,7 +24910,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '71449b68-635a-5e6a-9e94-d662693b30d1'::uuid, null, 'Turkey escalopes with honey mustard leeks and potatoes', 'seed', null, 'Claude', '/recipe-photos/turkey-escalopes-with-honey-mustard-leeks-and-potatoes.webp', '/recipe-photos/turkey-escalopes-with-honey-mustard-leeks-and-potatoes.webp',
     2, null, 35, 10, 25, '["Boil the potatoes in salted water for 15–18 min until tender, then drain.","Season the escalopes and dust them with the flour.","Heat the oil in a large frying pan over medium-high heat and cook the turkey 3 min a side until golden and just cooked through; set aside on a plate.","Lower the heat, add the butter, leeks, thyme and a pinch of salt and cook 6–8 min until soft.","Stir in the stock, both mustards and the honey and bubble for 2 min, then take the pan off the heat and stir in the yogurt.","Return the turkey and its juices to the pan over low heat for 1–2 min to heat through without boiling, and serve with the potatoes and parsley."]'::jsonb,
-    array['french', 'high protein', 'comfort']::text[], 'french', 677, 52.2,
+    array['french', 'high protein', 'comfort']::text[], 'french', 638, 51.2,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Escalopes de dinde, poireaux au miel et à la moutarde, pommes de terre","steps":["Cuire les pommes de terre 15 à 18 min à l''eau salée jusqu''à ce qu''elles soient tendres, puis égoutter.","Saler et poivrer les escalopes et les fariner légèrement.","Chauffer l''huile dans une grande poêle à feu moyen-vif et cuire la dinde 3 min de chaque côté jusqu''à ce qu''elle soit dorée et juste cuite ; réserver sur une assiette.","Baisser le feu, ajouter le beurre, les poireaux, le thym et une pincée de sel et cuire 6 à 8 min jusqu''à ce qu''ils soient fondants.","Ajouter le bouillon, les deux moutardes et le miel et laisser bouillonner 2 min, puis retirer du feu et incorporer le yaourt.","Remettre la dinde et son jus dans la poêle à feu doux 1 à 2 min pour la réchauffer sans faire bouillir, et servir avec les pommes de terre et le persil."]},"it":{"title":"Scaloppine di tacchino con porri al miele e senape e patate","steps":["Lessare le patate in acqua salata per 15–18 min finché sono tenere, poi scolarle.","Salare e pepare le scaloppine e infarinarle leggermente.","Scaldare l''olio in una padella grande a fuoco medio-alto e cuocere il tacchino 3 min per lato finché è dorato e appena cotto; tenerlo da parte su un piatto.","Abbassare il fuoco, aggiungere burro, porri, timo e un pizzico di sale e cuocere 6–8 min finché sono morbidi.","Unire il brodo, le due senapi e il miele e far sobbollire 2 min, poi togliere dal fuoco e incorporare lo yogurt.","Rimettere il tacchino con il suo sugo nella padella a fuoco basso per 1–2 min per scaldarlo senza far bollire e servire con le patate e il prezzemolo."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '71449b68-635a-5e6a-9e94-d662693b30d1')
@@ -24919,7 +24919,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('d5ba3e8d-6e75-5819-b1d1-9c987e0e7209'::uuid, 0, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, in chunks', null, false),
+  ('d5ba3e8d-6e75-5819-b1d1-9c987e0e7209'::uuid, 0, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, in chunks', null, false),
   ('01548aae-0220-5722-bbb5-0054924f4b1d'::uuid, 1, 'turkey breast', 340::real, 'g', 'meat_fish'::public.aisle, false, false, '340 g turkey breast, 2 escalopes', null, false),
   ('c16f6bfd-1cbd-5aae-b4fe-89b584636b37'::uuid, 2, 'flour', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp flour', null, false),
   ('544db6c0-36bd-586f-813e-cf2d23681b2c'::uuid, 3, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil', null, false),
@@ -24976,7 +24976,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '324e881a-69b4-581b-90e6-1056bc56fe28'::uuid, null, 'Steak with romesco, air-fryer potatoes and broccoli', 'seed', null, 'Claude', '/recipe-photos/steak-with-romesco-air-fryer-potatoes-and-broccoli.webp', '/recipe-photos/steak-with-romesco-air-fryer-potatoes-and-broccoli.webp',
     2, null, 50, 15, 25, '["Toss the potatoes with 1 tbsp olive oil, 1 tsp smoked paprika and salt, and air-fry at 200°C for 20–22 min, shaking twice, until crisp.","Blend the roasted peppers, almonds, garlic, tomato paste, vinegar, the rest of the paprika and the 2 tbsp olive oil to a thick, slightly rough sauce; season with salt.","Take the steaks out of the fridge 10 min before cooking, pat dry and season well.","Boil the broccoli in a pot of salted water for 3–4 min until just tender, then drain.","Sear the steaks in the vegetable oil in a very hot frying pan for 2–3 min a side for medium-rare, then rest them 5 min.","Slice the steaks and serve with the potatoes, broccoli and a generous spoonful of romesco."]'::jsonb,
-    array['spanish', 'high protein', 'generous']::text[], 'spanish', 836, 47.3,
+    array['spanish', 'high protein', 'generous']::text[], 'spanish', 798, 46.3,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":["blender","air fryer"]}'::jsonb, true,
     '{"fr":{"title":"Steak sauce romesco, pommes de terre au air fryer et brocoli","steps":["Mélanger les pommes de terre avec 1 c. à soupe d''huile d''olive, 1 c. à café de paprika fumé et du sel, et les cuire au air fryer à 200 °C pendant 20 à 22 min en secouant deux fois, jusqu''à ce qu''elles soient croustillantes.","Mixer les poivrons grillés, les amandes, l''ail, le concentré de tomate, le vinaigre, le reste du paprika et les 2 c. à soupe d''huile d''olive pour obtenir une sauce épaisse et un peu rustique ; saler.","Sortir les steaks du réfrigérateur 10 min avant la cuisson, les sécher et bien les assaisonner.","Cuire le brocoli 3 à 4 min dans une casserole d''eau salée bouillante jusqu''à ce qu''il soit juste tendre, puis égoutter.","Saisir les steaks dans l''huile végétale dans une poêle très chaude 2 à 3 min de chaque côté pour une cuisson à point-saignant, puis les laisser reposer 5 min.","Trancher les steaks et servir avec les pommes de terre, le brocoli et une belle cuillerée de romesco."]},"it":{"title":"Bistecca con salsa romesco, patate in friggitrice ad aria e broccoli","steps":["Condire le patate con 1 cucchiaio d''olio, 1 cucchiaino di paprika affumicata e sale e cuocerle in friggitrice ad aria a 200 °C per 20–22 min, scuotendo due volte, finché sono croccanti.","Frullare i peperoni arrostiti, le mandorle, l''aglio, il concentrato, l''aceto, il resto della paprika e i 2 cucchiai d''olio fino a ottenere una salsa densa e un po'' rustica; salare.","Togliere le bistecche dal frigo 10 min prima di cuocerle, asciugarle e condirle bene.","Lessare i broccoli in una pentola d''acqua salata bollente per 3–4 min finché sono appena teneri, poi scolarli.","Scottare le bistecche con l''olio di semi in una padella molto calda per 2–3 min per lato per una cottura al sangue-media, poi farle riposare 5 min.","Affettare le bistecche e servire con patate, broccoli e un''abbondante cucchiaiata di romesco."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '324e881a-69b4-581b-90e6-1056bc56fe28')
@@ -24986,7 +24986,7 @@ insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, 
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
   ('41ad7b6f-0c66-5c23-b79c-242dfed2ac74'::uuid, 0, 'beef steak', 320::real, 'g', 'meat_fish'::public.aisle, false, false, '320 g beef steak, rump or sirloin, 2 steaks', null, false),
-  ('337401b8-0b46-50ce-aba5-ebd9662cb494'::uuid, 1, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, in 3 cm cubes', null, false),
+  ('337401b8-0b46-50ce-aba5-ebd9662cb494'::uuid, 1, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, in 3 cm cubes', null, false),
   ('d858d17e-98a8-56f7-a0ea-809c404df1a3'::uuid, 2, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil', null, false),
   ('8deb1d44-e0b8-5a6f-99af-39c93b09adee'::uuid, 3, 'paprika', 2::real, 'tsp', 'spices'::public.aisle, false, false, '2 tsp paprika, smoked, divided', null, false),
   ('99ce8ed1-1168-511a-bd44-aad9fc59b121'::uuid, 4, 'broccoli', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g broccoli, in florets', null, false),
@@ -25105,7 +25105,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'c6ba679c-0cf6-522d-a8e9-237a8b75c15d'::uuid, null, 'Black pepper beef udon with cabbage', 'seed', null, 'Claude', '/recipe-photos/black-pepper-beef-udon-with-cabbage.webp', '/recipe-photos/black-pepper-beef-udon-with-cabbage.webp',
     2, null, 22, 10, 12, '["Toss the beef with the cornstarch and 1 tsp soy sauce; mix the 2 tbsp soy sauce, oyster sauce, sugar, pepper and 4 tbsp water for the sauce.","Put the udon in a bowl, cover with boiling water from the kettle for 1 min to loosen, then drain.","Heat the oil in a wok over high heat and stir-fry the beef for 2 min until browned; lift it out.","Stir-fry the onion, garlic and cabbage for 3–4 min until the cabbage is wilted but still crunchy.","Add the udon, the beef and the sauce and toss for 2 min until the noodles are hot and coated in the peppery sauce.","Serve straight away with spring onion."]'::jsonb,
-    array['asian', 'chinese', 'stir-fry', 'quick']::text[], 'asian', 672, 43.6,
+    array['asian', 'chinese', 'stir-fry', 'quick']::text[], 'asian', 639, 42.8,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Udon au bœuf et au poivre noir, chou sauté","steps":["Mélanger le bœuf avec la fécule et 1 c. à café de sauce soja ; mélanger les 2 c. à soupe de sauce soja, la sauce d''huître, le sucre, le poivre et 4 c. à soupe d''eau pour la sauce.","Mettre les udon dans un saladier, les couvrir d''eau bouillante 1 min pour les détacher, puis égoutter.","Chauffer l''huile dans un wok à feu vif et faire sauter le bœuf 2 min jusqu''à ce qu''il soit saisi ; le retirer.","Faire sauter l''oignon, l''ail et le chou 3 à 4 min jusqu''à ce que le chou soit tombé mais encore croquant.","Ajouter les udon, le bœuf et la sauce et mélanger 2 min jusqu''à ce que les nouilles soient chaudes et enrobées de sauce poivrée.","Servir aussitôt avec l''oignon nouveau."]},"it":{"title":"Udon al manzo e pepe nero con cavolo","steps":["Condire il manzo con l''amido e 1 cucchiaino di salsa di soia; mescolare i 2 cucchiai di salsa di soia, la salsa d''ostrica, lo zucchero, il pepe e 4 cucchiai d''acqua per la salsa.","Mettere gli udon in una ciotola, coprirli con acqua bollente per 1 min per separarli, poi scolarli.","Scaldare l''olio in un wok a fuoco vivo e saltare il manzo 2 min finché è rosolato; toglierlo.","Saltare cipolla, aglio e cavolo per 3–4 min finché il cavolo è appassito ma ancora croccante.","Unire gli udon, il manzo e la salsa e saltare 2 min finché i noodles sono caldi e avvolti dalla salsa pepata.","Servire subito con il cipollotto."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'c6ba679c-0cf6-522d-a8e9-237a8b75c15d')
@@ -25117,7 +25117,7 @@ from r, (values
   ('7e7876fc-c711-5160-823b-5fedb2db1e72'::uuid, 0, 'beef steak', 300::real, 'g', 'meat_fish'::public.aisle, false, false, '300 g beef steak, thinly sliced across the grain', null, false),
   ('d980ff08-4bb2-5570-949e-550da6981812'::uuid, 1, 'cornstarch', 1::real, 'tsp', 'pantry'::public.aisle, false, false, '1 tsp cornstarch', null, false),
   ('eb7469a9-e81b-5aa0-ac53-9ae7e3b4bbf9'::uuid, 2, 'soy sauce', 1::real, 'tsp', 'pantry'::public.aisle, false, false, '1 tsp soy sauce', null, false),
-  ('1ea725bc-ab50-55ae-8b35-79e0a68ef4c0'::uuid, 3, 'udon noodles', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g udon noodles, precooked', null, false),
+  ('1ea725bc-ab50-55ae-8b35-79e0a68ef4c0'::uuid, 3, 'udon noodles', 350::real, 'g', 'pantry'::public.aisle, false, false, '350 g udon noodles, precooked', null, false),
   ('45ee0e4e-fd9b-50cd-8dee-8a2448a61fc4'::uuid, 4, 'vegetable oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp vegetable oil', null, false),
   ('1f502dec-25ff-59b4-b04c-dccb2c36d31e'::uuid, 5, 'cabbage', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g cabbage, pointed, shredded', null, false),
   ('0b0ef9bf-a0b9-5a0d-944e-433e3e4ca72c'::uuid, 6, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, sliced', null, false),
@@ -25136,7 +25136,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'be62c0b2-60d2-547b-84c7-e6d0a13b3c07'::uuid, null, 'Air-fryer honey mustard pork chops with potatoes and Brussels sprouts', 'seed', null, 'Claude', '/recipe-photos/air-fryer-honey-mustard-pork-chops-with-potatoes-and-brussels-sprouts.webp', '/recipe-photos/air-fryer-honey-mustard-pork-chops-with-potatoes-and-brussels-sprouts.webp',
     2, null, 32, 10, 22, '["Put the potatoes in a pot of cold salted water, bring to the boil and simmer 15 min.","Mix both mustards, the honey, olive oil and garlic; season the chops and brush them with half of it.","Air-fry the chops at 200°C for 10–12 min, turning halfway, until 63°C in the centre; rest them 5 min.","Add the sprouts to the potatoes for their last 6 min, then drain and toss with the butter, salt and pepper.","Bring the rest of the honey mustard and the stock to the boil in a small pan and bubble 1–2 min until slightly thickened.","Serve the chops with the potatoes and sprouts, with the sauce poured over."]'::jsonb,
-    array['british', 'high protein', 'comfort']::text[], 'british', 687, 44.2,
+    array['british', 'high protein', 'comfort']::text[], 'british', 668, 43.7,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":["air fryer"]}'::jsonb, true,
     '{"fr":{"title":"Côtes de porc miel-moutarde au air fryer, pommes de terre et choux de Bruxelles","steps":["Mettre les pommes de terre dans une casserole d''eau froide salée, porter à ébullition et cuire 15 min à frémissement.","Mélanger les deux moutardes, le miel, l''huile d''olive et l''ail ; saler et poivrer les côtes et les badigeonner de la moitié du mélange.","Cuire les côtes au air fryer à 200 °C pendant 10 à 12 min en les retournant à mi-cuisson, jusqu''à 63 °C à cœur ; les laisser reposer 5 min.","Ajouter les choux de Bruxelles aux pommes de terre pour les 6 dernières minutes, puis égoutter et mélanger avec le beurre, du sel et du poivre.","Porter à ébullition le reste du mélange miel-moutarde avec le bouillon dans une petite casserole et laisser réduire 1 à 2 min jusqu''à ce qu''il épaississe légèrement.","Servir les côtes avec les pommes de terre et les choux de Bruxelles, nappées de sauce."]},"it":{"title":"Braciole di maiale al miele e senape in friggitrice ad aria con patate e cavolini di Bruxelles","steps":["Mettere le patate in una pentola d''acqua fredda salata, portare a bollore e cuocere 15 min a fuoco medio.","Mescolare le due senapi, il miele, l''olio e l''aglio; salare e pepare le braciole e spennellarle con metà del composto.","Cuocere le braciole in friggitrice ad aria a 200 °C per 10–12 min, girandole a metà, finché raggiungono 63 °C al cuore; farle riposare 5 min.","Aggiungere i cavolini alle patate negli ultimi 6 min, poi scolare e condire con il burro, sale e pepe.","Portare a bollore il resto del composto al miele e senape con il brodo in un pentolino e far ridurre 1–2 min finché si addensa leggermente.","Servire le braciole con patate e cavolini, con la salsa versata sopra."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'be62c0b2-60d2-547b-84c7-e6d0a13b3c07')
@@ -25146,7 +25146,7 @@ insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, 
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
   ('fbaf0794-8d6c-5847-a6ff-cf6817942597'::uuid, 0, 'pork chop', 340::real, 'g', 'meat_fish'::public.aisle, false, false, '340 g pork chop, boneless, 2 chops about 2 cm thick', null, false),
-  ('8dfa2cfb-4c39-5cb0-97e5-d8b60d6fdc05'::uuid, 1, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, in chunks', null, false),
+  ('8dfa2cfb-4c39-5cb0-97e5-d8b60d6fdc05'::uuid, 1, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, in chunks', null, false),
   ('8a375497-e8cd-59ab-a427-a327e641e2a4'::uuid, 2, 'brussels sprouts', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g brussels sprouts, halved', null, false),
   ('de115616-b647-5e27-81fb-0ac1eafb0050'::uuid, 3, 'dijon mustard', 1::real, 'tbsp', 'pantry'::public.aisle, false, false, '1 tbsp dijon mustard', null, false),
   ('262aa157-e992-50e3-80a0-b8df4c61aa70'::uuid, 4, 'mustard', 1::real, 'tbsp', 'pantry'::public.aisle, false, false, '1 tbsp mustard, wholegrain', null, false),
@@ -25455,7 +25455,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '8e9b0f20-5586-444c-8b0a-15a882664811'::uuid, null, 'Cod with romesco, potatoes and green beans', 'seed', null, 'Claude', '/recipe-photos/cod-with-romesco-potatoes-and-green-beans.webp', '/recipe-photos/cod-with-romesco-potatoes-and-green-beans.webp',
     2, null, 35, 15, 20, '["Put the potatoes in a pot of cold salted water, bring to the boil and simmer 15 min; add the green beans for the last 5 min. Drain.","Meanwhile, blend the peppers, almonds, garlic, paprika, vinegar, 1 tbsp of the oil and a pinch of salt into a thick, slightly coarse romesco.","Pat the cod dry, season it and dust it lightly with the flour.","Heat the rest of the oil in a non-stick pan over medium-high heat and fry the cod 4 min without moving it, until golden underneath; turn and cook 2-3 min more, until it flakes.","Toss the potatoes and beans with a pinch of salt and any oil left in the pan.","Spread a thick spoonful of romesco on each plate, set the cod on top and serve with the potatoes and beans and the parsley."]'::jsonb,
-    array['spanish', 'mediterranean', 'healthy', 'high protein']::text[], 'spanish', 643, 42.6,
+    array['spanish', 'mediterranean', 'healthy', 'high protein']::text[], 'spanish', 605, 41.6,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":["blender"]}'::jsonb, true,
     '{"fr":{"title":"Cabillaud sauce romesco, pommes de terre et haricots verts","steps":["Mettre les pommes de terre dans une casserole d''eau froide salée, porter à ébullition et cuire 15 min ; ajouter les haricots verts pour les 5 dernières minutes. Égoutter.","Pendant ce temps, mixer les poivrons, les amandes, l''ail, le paprika, le vinaigre, 1 c. à soupe d''huile et une pincée de sel en une sauce romesco épaisse et un peu rustique.","Sécher le cabillaud, le saler, le poivrer et le fariner légèrement.","Chauffer le reste d''huile dans une poêle antiadhésive à feu moyen-vif et saisir le cabillaud 4 min sans le bouger, jusqu''à ce qu''il soit doré dessous ; le retourner et cuire 2 à 3 min de plus, jusqu''à ce qu''il s''effeuille.","Mélanger les pommes de terre et les haricots avec une pincée de sel et l''huile restée dans la poêle.","Étaler une bonne cuillerée de romesco dans chaque assiette, poser le cabillaud dessus et servir avec les pommes de terre, les haricots et le persil."]},"it":{"title":"Merluzzo con salsa romesco, patate e fagiolini","steps":["Mettere le patate in una pentola di acqua fredda salata, portare a bollore e cuocere 15 min; aggiungere i fagiolini negli ultimi 5 min. Scolare.","Intanto frullare peperoni, mandorle, aglio, paprika, aceto, 1 cucchiaio d''olio e un pizzico di sale fino a ottenere una romesco densa e un po'' rustica.","Asciugare il merluzzo, salarlo, peparlo e infarinarlo leggermente.","Scaldare il resto dell''olio in una padella antiaderente a fuoco medio-alto e rosolare il merluzzo 4 min senza muoverlo, finché è dorato sotto; girarlo e cuocere altri 2-3 min, finché si sfalda.","Condire patate e fagiolini con un pizzico di sale e l''olio rimasto in padella.","Stendere una bella cucchiaiata di romesco in ogni piatto, adagiarvi il merluzzo e servire con patate, fagiolini e prezzemolo."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '8e9b0f20-5586-444c-8b0a-15a882664811')
@@ -25465,7 +25465,7 @@ insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, 
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
   ('d5806983-3e4b-4bce-8baf-b2290b8b7ffa'::uuid, 0, 'cod fillet', 340::real, 'g', 'meat_fish'::public.aisle, false, false, '340 g cod fillet, 2 thick fillets', null, false),
-  ('69f391ed-6917-4be3-ae18-16afe67e9d56'::uuid, 1, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, waxy, in chunks', null, false),
+  ('69f391ed-6917-4be3-ae18-16afe67e9d56'::uuid, 1, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, waxy, in chunks', null, false),
   ('440685c0-94fc-4d0e-87c2-824b83e28a0a'::uuid, 2, 'green beans', 200::real, 'g', 'produce'::public.aisle, false, false, '200 g green beans, trimmed', null, false),
   ('1fc7130b-2b61-438f-941f-854c442f9498'::uuid, 3, 'bell pepper', 120::real, 'g', 'produce'::public.aisle, false, false, '120 g bell pepper, roasted from a jar, drained', null, false),
   ('42f4412d-fa0b-4e39-9eb1-01fccf647370'::uuid, 4, 'almonds', 30::real, 'g', 'pantry'::public.aisle, false, false, '30 g almonds, toasted', null, false),
@@ -25486,7 +25486,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '359db6c0-fa7c-4415-808c-1678f959a128'::uuid, null, 'Air-fryer harissa hake with couscous and courgettes', 'seed', null, 'Claude', '/recipe-photos/air-fryer-harissa-hake-with-couscous-and-courgettes.webp', '/recipe-photos/air-fryer-harissa-hake-with-couscous-and-courgettes.webp',
     2, null, 22, 10, 12, '["Mix the harissa with 1 tsp of the oil and the lemon zest and spread it over the hake.","Heat the air fryer to 200°C and air-fry the hake for 9-10 min, until it is opaque and flakes easily.","Meanwhile, pour the hot stock over the couscous in a bowl, cover and leave 5 min.","Fry the courgettes in the rest of the oil in a frying pan over high heat with the cumin and a pinch of salt, 5-6 min, until browned in patches but still firm.","Fluff the couscous with a fork and stir in the courgettes, half the lemon juice, the mint and the parsley.","Season the yogurt with a little lemon juice and salt and serve it with the hake on the couscous."]'::jsonb,
-    array['north african', 'moroccan', 'healthy', 'high protein', 'quick']::text[], 'north african', 615, 49,
+    array['north african', 'moroccan', 'healthy', 'high protein', 'quick']::text[], 'north african', 577, 47.7,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":["air fryer"]}'::jsonb, true,
     '{"fr":{"title":"Merlu à la harissa au air fryer, semoule et courgettes","steps":["Mélanger la harissa avec 1 c. à café d''huile et le zeste de citron et en badigeonner le merlu.","Préchauffer le air fryer à 200 °C et cuire le merlu 9 à 10 min, jusqu''à ce qu''il soit nacré et s''effeuille facilement.","Pendant ce temps, verser le bouillon chaud sur la semoule dans un saladier, couvrir et laisser gonfler 5 min.","Faire sauter les courgettes dans le reste d''huile dans une poêle à feu vif avec le cumin et une pincée de sel, 5 à 6 min, jusqu''à ce qu''elles soient dorées par endroits mais encore fermes.","Égrener la semoule à la fourchette et y mélanger les courgettes, la moitié du jus de citron, la menthe et le persil.","Assaisonner le yaourt d''un peu de jus de citron et de sel et le servir avec le merlu sur la semoule."]},"it":{"title":"Nasello all''harissa in friggitrice ad aria con cous cous e zucchine","steps":["Mescolare l''harissa con 1 cucchiaino d''olio e la scorza di limone e spalmarla sul nasello.","Scaldare la friggitrice ad aria a 200 °C e cuocere il nasello 9-10 min, finché è opaco e si sfalda facilmente.","Intanto versare il brodo caldo sul cous cous in una ciotola, coprire e lasciare 5 min.","Saltare le zucchine nel resto dell''olio in una padella a fuoco vivo con il cumino e un pizzico di sale, 5-6 min, finché sono dorate qua e là ma ancora sode.","Sgranare il cous cous con una forchetta e unire le zucchine, metà del succo di limone, la menta e il prezzemolo.","Condire lo yogurt con un po'' di succo di limone e sale e servirlo con il nasello sul cous cous."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '359db6c0-fa7c-4415-808c-1678f959a128')
@@ -25499,7 +25499,7 @@ from r, (values
   ('b151bcec-df4c-4cd1-88d5-e2f50903f00b'::uuid, 1, 'harissa', 1.5::real, 'tbsp', 'pantry'::public.aisle, false, false, '1.5 tbsp harissa', null, false),
   ('cb6a3ae6-8381-4b91-8a9e-947be551787d'::uuid, 2, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil, divided', null, false),
   ('ea6d1d04-d868-406b-ae42-5a0861e59e46'::uuid, 3, 'lemon', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 lemon, zest and juice', null, false),
-  ('26a045cb-7685-40a2-a1b1-a9bbf20d96a5'::uuid, 4, 'couscous', 150::real, 'g', 'pantry'::public.aisle, false, false, '150 g couscous', null, false),
+  ('26a045cb-7685-40a2-a1b1-a9bbf20d96a5'::uuid, 4, 'couscous', 130::real, 'g', 'pantry'::public.aisle, false, false, '130 g couscous', null, false),
   ('06c92227-b1fe-4455-89c7-63264afa16c7'::uuid, 5, 'vegetable stock', 200::real, 'ml', 'pantry'::public.aisle, false, false, '200 ml vegetable stock, hot', null, false),
   ('6df2bad9-7a78-40cc-a334-86c18ad0f50d'::uuid, 6, 'zucchini', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 zucchini, in half-moons', null, false),
   ('41b5c47e-606d-47db-988d-e5dc0da6526a'::uuid, 7, 'cumin', 0.5::real, 'tsp', 'spices'::public.aisle, false, false, '0.5 tsp cumin', null, false),
@@ -25516,7 +25516,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'a8d2ed16-8c58-4da3-bbbe-2a4bbc59e8cb'::uuid, null, 'Air-fryer miso-ginger cod with rice and pak choi', 'seed', null, 'Claude', '/recipe-photos/air-fryer-miso-ginger-cod-with-rice-and-pak-choi.webp', '/recipe-photos/air-fryer-miso-ginger-cod-with-rice-and-pak-choi.webp',
     2, null, 35, 10, 20, '["Mix the miso, mirin, honey, soy sauce and two thirds of the ginger. Coat the cod with it and leave it for 15 min while the rice cooks.","Rinse the rice and simmer it covered in 240 ml water for 12 min on low heat, then rest it 5 min off the heat.","Heat the air fryer to 200°C. Wipe off any thick lumps of marinade, lay the cod on a piece of baking paper in the basket and air-fry 9-10 min, until the top is caramelised and the fish flakes.","Meanwhile, heat the vegetable oil in a frying pan, add the garlic and the rest of the ginger, then the pak choi cut-side down. Cook 2 min, add 2 tbsp water, cover and steam 2 min until the stems are just tender.","Drizzle the pak choi with the sesame oil.","Serve the cod on the rice with the pak choi, scattered with sesame seeds and spring onion."]'::jsonb,
-    array['japanese', 'asian', 'healthy', 'high protein', 'bowl']::text[], 'japanese', 578, 40.5,
+    array['japanese', 'asian', 'healthy', 'high protein', 'bowl']::text[], 'japanese', 542, 39.8,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":["air fryer"]}'::jsonb, true,
     '{"fr":{"title":"Cabillaud miso-gingembre au air fryer, riz et pak choï","steps":["Mélanger le miso, le mirin, le miel, la sauce soja et les deux tiers du gingembre. En enrober le cabillaud et le laisser reposer 15 min pendant la cuisson du riz.","Rincer le riz et le cuire à couvert dans 240 ml d''eau 12 min à feu doux, puis le laisser reposer 5 min hors du feu.","Préchauffer le air fryer à 200 °C. Retirer les gros amas de marinade, poser le cabillaud sur une feuille de papier cuisson dans le panier et cuire 9 à 10 min, jusqu''à ce que le dessus soit caramélisé et que le poisson s''effeuille.","Pendant ce temps, chauffer l''huile dans une poêle, ajouter l''ail et le reste du gingembre, puis le pak choï côté coupé en bas. Cuire 2 min, ajouter 2 c. à soupe d''eau, couvrir et cuire à la vapeur 2 min jusqu''à ce que les tiges soient juste tendres.","Arroser le pak choï d''huile de sésame.","Servir le cabillaud sur le riz avec le pak choï, parsemé de sésame et d''oignon nouveau."]},"it":{"title":"Merluzzo al miso e zenzero in friggitrice ad aria con riso e pak choi","steps":["Mescolare miso, mirin, miele, salsa di soia e due terzi dello zenzero. Ricoprirne il merluzzo e lasciarlo riposare 15 min mentre cuoce il riso.","Sciacquare il riso e cuocerlo coperto in 240 ml d''acqua per 12 min a fuoco basso, poi lasciarlo riposare 5 min fuori dal fuoco.","Scaldare la friggitrice ad aria a 200 °C. Togliere i grumi spessi di marinata, adagiare il merluzzo su un foglio di carta forno nel cestello e cuocere 9-10 min, finché la superficie è caramellata e il pesce si sfalda.","Intanto scaldare l''olio in una padella, aggiungere l''aglio e il resto dello zenzero, poi il pak choi con il lato tagliato in basso. Cuocere 2 min, aggiungere 2 cucchiai d''acqua, coprire e cuocere a vapore 2 min finché i gambi sono appena teneri.","Condire il pak choi con l''olio di sesamo.","Servire il merluzzo sul riso con il pak choi, cosparso di sesamo e cipollotto."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'a8d2ed16-8c58-4da3-bbbe-2a4bbc59e8cb')
@@ -25531,7 +25531,7 @@ from r, (values
   ('5f964656-8df1-4b57-b24d-1709b2689699'::uuid, 3, 'honey', 1::real, 'tbsp', 'pantry'::public.aisle, false, false, '1 tbsp honey', null, false),
   ('6c0c3e06-6b19-4cf5-a6b0-db9b65ab0494'::uuid, 4, 'soy sauce', 1::real, 'tsp', 'pantry'::public.aisle, false, false, '1 tsp soy sauce', null, false),
   ('4ea8e7a4-9ec1-49c6-9127-96e7cd0e21ab'::uuid, 5, 'ginger', 15::real, 'g', 'produce'::public.aisle, false, false, '15 g ginger, grated', null, false),
-  ('ee8ba57f-cd01-4415-8cc5-04070002abe5'::uuid, 6, 'rice', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g rice', null, false),
+  ('ee8ba57f-cd01-4415-8cc5-04070002abe5'::uuid, 6, 'rice', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g rice', null, false),
   ('ec273fd6-ed21-4424-8937-87b6b9bfdbe5'::uuid, 7, 'bok choy', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 bok choy, halved lengthways', null, false),
   ('6d0b4e60-5a55-4da9-93b8-089276f11f9b'::uuid, 8, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, sliced', null, false),
   ('cccf4a9a-6b59-4189-bd75-6c2f1363954a'::uuid, 9, 'sesame oil', 1::real, 'tsp', 'pantry'::public.aisle, false, false, '1 tsp sesame oil', null, false),
@@ -25577,7 +25577,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '8d8e85d0-95ef-45dc-b599-bcb0846aed0a'::uuid, null, 'Hake with salsa verde, new potatoes and asparagus', 'seed', null, 'Claude', '/recipe-photos/hake-with-salsa-verde-new-potatoes-and-asparagus.webp', '/recipe-photos/hake-with-salsa-verde-new-potatoes-and-asparagus.webp',
     2, null, 35, 15, 20, '["Cover the potatoes with cold salted water in a pot, bring to the boil and simmer 15 min; add the asparagus for the last 3 min. Drain.","For the salsa verde, mix the parsley, mint, capers, anchovies, mustard, vinegar and 2 tbsp of the oil with a little pepper; loosen with a spoon of water if needed.","Pat the hake dry and season it. Heat the rest of the oil in a non-stick pan over medium-high heat and fry the hake skin-side down for 4 min, pressing it flat for the first few seconds, until the skin is crisp.","Turn the fish and cook 1-2 min more, until it just flakes; squeeze over the lemon.","Toss the potatoes and asparagus with a spoonful of the salsa verde.","Serve the hake on the potatoes and asparagus with the rest of the salsa verde spooned over."]'::jsonb,
-    array['italian', 'mediterranean', 'healthy', 'high protein']::text[], 'italian', 556, 40.5,
+    array['italian', 'mediterranean', 'healthy', 'high protein']::text[], 'italian', 517, 39.5,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Merlu sauce verte, pommes de terre nouvelles et asperges","steps":["Couvrir les pommes de terre d''eau froide salée dans une casserole, porter à ébullition et cuire 15 min ; ajouter les asperges pour les 3 dernières minutes. Égoutter.","Pour la sauce verte, mélanger le persil, la menthe, les câpres, les anchois, la moutarde, le vinaigre et 2 c. à soupe d''huile avec un peu de poivre ; détendre d''une cuillerée d''eau si besoin.","Sécher le merlu et l''assaisonner. Chauffer le reste d''huile dans une poêle antiadhésive à feu moyen-vif et cuire le merlu côté peau 4 min en l''aplatissant les premières secondes, jusqu''à ce que la peau soit croustillante.","Retourner le poisson et cuire 1 à 2 min de plus, jusqu''à ce qu''il s''effeuille tout juste ; arroser de jus de citron.","Mélanger les pommes de terre et les asperges avec une cuillerée de sauce verte.","Servir le merlu sur les pommes de terre et les asperges, nappé du reste de sauce verte."]},"it":{"title":"Nasello con salsa verde, patate novelle e asparagi","steps":["Coprire le patate con acqua fredda salata in una pentola, portare a bollore e cuocere 15 min; aggiungere gli asparagi negli ultimi 3 min. Scolare.","Per la salsa verde, mescolare prezzemolo, menta, capperi, acciughe, senape, aceto e 2 cucchiai d''olio con un po'' di pepe; allungare con un cucchiaio d''acqua se serve.","Asciugare il nasello e condirlo. Scaldare il resto dell''olio in una padella antiaderente a fuoco medio-alto e cuocere il nasello dal lato della pelle per 4 min, premendolo i primi secondi, finché la pelle è croccante.","Girare il pesce e cuocere ancora 1-2 min, finché si sfalda appena; spremere sopra il limone.","Condire patate e asparagi con una cucchiaiata di salsa verde.","Servire il nasello su patate e asparagi con il resto della salsa verde sopra."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '8d8e85d0-95ef-45dc-b599-bcb0846aed0a')
@@ -25587,7 +25587,7 @@ insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, 
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
   ('7547a24f-f2bf-4242-98aa-45b7b91ce6a1'::uuid, 0, 'hake', 340::real, 'g', 'meat_fish'::public.aisle, false, false, '340 g hake, 2 skin-on fillets', null, false),
-  ('df77f025-5ef5-4a52-ba56-4f37a83fd7a8'::uuid, 1, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, new potatoes, halved', null, false),
+  ('df77f025-5ef5-4a52-ba56-4f37a83fd7a8'::uuid, 1, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, new potatoes, halved', null, false),
   ('9a6fa2f3-e777-45aa-b501-2e54300ec1d6'::uuid, 2, 'asparagus', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g asparagus, woody ends snapped off', null, false),
   ('ae865b52-759c-4d63-926f-50fde7b91e47'::uuid, 3, 'parsley', 15::real, 'g', 'produce'::public.aisle, false, false, '15 g parsley, finely chopped', null, false),
   ('55cc4f70-d73d-412e-9ab3-011f77aecdc1'::uuid, 4, 'fresh mint', 5::real, 'g', 'produce'::public.aisle, false, false, '5 g fresh mint, finely chopped', null, false),
@@ -25641,7 +25641,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'a41c4225-ba5e-410f-83b8-44767b52d719'::uuid, null, 'Black pepper prawn noodles with mangetout', 'seed', null, 'Claude', '/recipe-photos/black-pepper-prawn-noodles-with-mangetout.webp', '/recipe-photos/black-pepper-prawn-noodles-with-mangetout.webp',
     2, null, 20, 10, 10, '["Cook the noodles in boiling water as the packet says, drain and rinse briefly so they don''t clump.","Mix the oyster sauce, soy sauce, sugar, black pepper and cornstarch with 4 tbsp water.","Heat the oil in a wok over high heat and stir-fry the prawns 2 min, until pink on both sides; lift them out.","Add the butter, garlic, ginger and the white part of the spring onions and stir 30 seconds until fragrant.","Add the mangetout and pepper and stir-fry 2 min, until bright but still crisp.","Return the prawns with the noodles and the sauce and toss 1-2 min, until everything is glossy and the prawns are cooked through.","Stir in the green spring onion and serve straight away."]'::jsonb,
-    array['chinese', 'asian', 'stir-fry', 'high protein', 'quick']::text[], 'chinese', 665, 48.3,
+    array['chinese', 'asian', 'stir-fry', 'high protein', 'quick']::text[], 'chinese', 628, 47.7,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Nouilles sautées aux crevettes et au poivre noir, pois gourmands","steps":["Cuire les nouilles dans l''eau bouillante selon le paquet, les égoutter et les rincer rapidement pour qu''elles ne collent pas.","Mélanger la sauce d''huître, la sauce soja, le sucre, le poivre noir et la fécule avec 4 c. à soupe d''eau.","Chauffer l''huile dans un wok à feu vif et faire sauter les crevettes 2 min, jusqu''à ce qu''elles soient roses des deux côtés ; les retirer.","Ajouter le beurre, l''ail, le gingembre et le blanc des oignons nouveaux et remuer 30 secondes jusqu''à ce que ça embaume.","Ajouter les pois gourmands et le poivron et faire sauter 2 min, jusqu''à ce qu''ils soient bien verts mais encore croquants.","Remettre les crevettes avec les nouilles et la sauce et mélanger 1 à 2 min, jusqu''à ce que tout soit brillant et les crevettes cuites.","Ajouter le vert des oignons nouveaux et servir aussitôt."]},"it":{"title":"Noodles saltati con gamberi al pepe nero e taccole","steps":["Cuocere i noodles in acqua bollente come indicato sulla confezione, scolarli e sciacquarli brevemente perché non si attacchino.","Mescolare salsa d''ostriche, salsa di soia, zucchero, pepe nero e amido con 4 cucchiai d''acqua.","Scaldare l''olio in un wok a fuoco vivo e saltare i gamberi 2 min, finché sono rosa su entrambi i lati; toglierli.","Aggiungere il burro, l''aglio, lo zenzero e la parte bianca dei cipollotti e mescolare 30 secondi finché profumano.","Aggiungere taccole e peperone e saltare 2 min, finché sono brillanti ma ancora croccanti.","Rimettere i gamberi con i noodles e la salsa e saltare 1-2 min, finché tutto è lucido e i gamberi sono cotti.","Unire la parte verde dei cipollotti e servire subito."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'a41c4225-ba5e-410f-83b8-44767b52d719')
@@ -25651,7 +25651,7 @@ insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, 
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
   ('c6aa9a82-a87e-43d8-a4cd-2658e97a7e55'::uuid, 0, 'prawns', 320::real, 'g', 'meat_fish'::public.aisle, false, false, '320 g prawns, raw, peeled and deveined', null, false),
-  ('d2529511-6b24-4109-bc2e-921e19e63027'::uuid, 1, 'noodles', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g noodles, medium egg noodles', null, false),
+  ('d2529511-6b24-4109-bc2e-921e19e63027'::uuid, 1, 'noodles', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g noodles, medium egg noodles', null, false),
   ('82bca722-edc2-4d4a-97f3-aa317eee821f'::uuid, 2, 'snow peas', 150::real, 'g', 'produce'::public.aisle, false, false, '150 g snow peas', null, false),
   ('d82eb4d0-57ee-4d52-bb42-e3d8a3b86b47'::uuid, 3, 'bell pepper', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 bell pepper, red, in strips', null, false),
   ('5354a56e-d8fc-4561-859f-eb29a3b4a23d'::uuid, 4, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 clove garlic, finely chopped', null, false),
@@ -26257,7 +26257,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '149d32ed-4e91-5b66-b0fe-145e8bd1f1f5'::uuid, null, 'Air-fryer chicken pinchos morunos with new potatoes and pepper salad', 'seed', null, 'Claude', '/recipe-photos/air-fryer-chicken-pinchos-morunos-with-new-potatoes-and-pepper-salad.webp', '/recipe-photos/air-fryer-chicken-pinchos-morunos-with-new-potatoes-and-pepper-salad.webp',
     2, null, 30, 12, 18, '["Cook the potatoes in a pot of salted boiling water for 15–18 min until tender; drain.","Meanwhile mix the cumin, smoked paprika, coriander, thyme, garlic, half the lemon juice, 1 tbsp olive oil and a good pinch of salt; toss the chicken in it.","Thread the chicken onto short skewers that fit the basket.","Air-fry at 190°C for 12–14 min, turning halfway, until browned and cooked through.","For the salad, toss the pepper, tomato and red onion with the vinegar, the rest of the oil and a pinch of salt.","Toss the warm potatoes with the parsley and the rest of the lemon juice, and serve with the skewers and salad."]'::jsonb,
-    array['spanish', 'mediterranean', 'grill', 'healthy', 'high protein']::text[], 'spanish', 609, 45,
+    array['spanish', 'mediterranean', 'grill', 'healthy', 'high protein']::text[], 'spanish', 590, 44.5,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":["air fryer"]}'::jsonb, true,
     '{"fr":{"title":"Pinchos morunos de poulet à l''air fryer, pommes de terre nouvelles et salade de poivrons","steps":["Cuire les pommes de terre 15 à 18 min dans une casserole d''eau salée bouillante jusqu''à ce qu''elles soient tendres ; égoutter.","Pendant ce temps, mélanger le cumin, le paprika fumé, la coriandre, le thym, l''ail, la moitié du jus de citron, 1 c. à soupe d''huile et une bonne pincée de sel ; y enrober le poulet.","Enfiler le poulet sur de petites brochettes adaptées au panier.","Cuire à l''air fryer à 190 °C pendant 12 à 14 min en retournant à mi-cuisson, jusqu''à ce qu''ils soient dorés et cuits.","Pour la salade, mélanger le poivron, la tomate et l''oignon rouge avec le vinaigre, le reste de l''huile et une pincée de sel.","Mélanger les pommes de terre chaudes avec le persil et le reste du jus de citron, et servir avec les brochettes et la salade."]},"it":{"title":"Pinchos morunos di pollo in friggitrice ad aria con patate novelle e insalata di peperoni","steps":["Lessare le patate in una pentola d''acqua salata per 15–18 min finché sono tenere; scolarle.","Nel frattempo mescolare cumino, paprica affumicata, coriandolo, timo, aglio, metà del succo di limone, 1 cucchiaio d''olio e un buon pizzico di sale; condire il pollo.","Infilare il pollo su spiedini corti adatti al cestello.","Cuocere in friggitrice ad aria a 190 °C per 12–14 min, girando a metà, finché sono dorati e cotti.","Per l''insalata condire peperone, pomodoro e cipolla rossa con l''aceto, il resto dell''olio e un pizzico di sale.","Condire le patate calde con prezzemolo e il resto del succo di limone e servirle con gli spiedini e l''insalata."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '149d32ed-4e91-5b66-b0fe-145e8bd1f1f5')
@@ -26274,7 +26274,7 @@ from r, (values
   ('a46f4921-fcb5-5a28-9c3c-55ba5f642125'::uuid, 5, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 clove garlic, grated', null, false),
   ('da6254f4-0769-50d4-974b-39cc47f45e69'::uuid, 6, 'lemon', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 lemon, juice', null, false),
   ('5b43f911-1f5a-5ed4-be0f-3d5f68cc5de5'::uuid, 7, 'olive oil', 2::real, 'tbsp', 'pantry'::public.aisle, true, false, '2 tbsp olive oil', null, false),
-  ('3d4a2cf8-f5ab-536f-83bc-1cd420d2600d'::uuid, 8, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, new, halved', null, false),
+  ('3d4a2cf8-f5ab-536f-83bc-1cd420d2600d'::uuid, 8, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, new, halved', null, false),
   ('54bbc951-df20-5dff-a147-1ee61520c307'::uuid, 9, 'bell pepper', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 bell pepper, red, diced', null, false),
   ('eb077ea5-7a11-5162-b17d-4adfb8bf253c'::uuid, 10, 'tomato', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 tomato, diced', null, false),
   ('173a5a46-eb0d-5e29-91cb-80bbc990ca6c'::uuid, 11, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, red, thinly sliced', null, false),
@@ -26447,7 +26447,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'd7abf651-5d99-580a-8c8f-3a5ce00d0f20'::uuid, null, 'Pollo saltado with air-fryer potatoes and rice', 'seed', null, 'Claude', '/recipe-photos/pollo-saltado-with-air-fryer-potatoes-and-rice.webp', '/recipe-photos/pollo-saltado-with-air-fryer-potatoes-and-rice.webp',
     2, null, 30, 10, 20, '["Rinse the rice and cook it covered in 210 ml salted water on low heat for 12 min, then rest with the lid on.","Toss the potato batons with 1 tsp oil and a pinch of salt and air-fry at 200°C for 18–20 min, shaking twice, until golden and crisp.","Season the chicken with the cumin, salt and pepper.","When the potatoes have 8 min left, heat the rest of the oil in a wok over very high heat and sear the chicken for 4–5 min until browned and cooked through.","Add the garlic and aji amarillo paste, then the onion, and toss for 1 min so the onion stays crunchy.","Add the tomato, then pour the soy sauce and vinegar around the hot wok and toss for 30 seconds until it sizzles into a light sauce.","Fold in the potatoes and coriander and serve straight away with the rice."]'::jsonb,
-    array['peruvian', 'stir-fry', 'healthy', 'high protein']::text[], 'peruvian', 853, 42,
+    array['peruvian', 'stir-fry', 'healthy', 'high protein']::text[], 'peruvian', 833, 41.5,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":["air fryer"]}'::jsonb, true,
     '{"fr":{"title":"Pollo saltado, pommes de terre à l''air fryer et riz","steps":["Rincer le riz et le cuire à couvert dans 210 ml d''eau salée 12 min à feu doux, puis laisser reposer à couvert.","Mélanger les frites avec 1 c. à café d''huile et une pincée de sel et les cuire à l''air fryer à 200 °C pendant 18 à 20 min en secouant deux fois, jusqu''à ce qu''elles soient dorées et croustillantes.","Assaisonner le poulet avec le cumin, du sel et du poivre.","Quand il reste 8 min aux frites, chauffer le reste de l''huile dans un wok à feu très vif et saisir le poulet 4 à 5 min jusqu''à ce qu''il soit doré et cuit.","Ajouter l''ail et la pâte d''ají amarillo, puis l''oignon, et faire sauter 1 min pour que l''oignon reste croquant.","Ajouter la tomate, puis verser la sauce soja et le vinaigre sur les bords du wok chaud et faire sauter 30 secondes, jusqu''à ce qu''ils grésillent en une sauce légère.","Ajouter les frites et la coriandre et servir aussitôt avec le riz."]},"it":{"title":"Pollo saltado con patate in friggitrice ad aria e riso","steps":["Sciacquare il riso e cuocerlo coperto in 210 ml d''acqua salata a fuoco basso per 12 min, poi lasciarlo riposare coperto.","Condire i bastoncini di patata con 1 cucchiaino d''olio e un pizzico di sale e cuocerli in friggitrice ad aria a 200 °C per 18–20 min, scuotendo due volte, finché sono dorati e croccanti.","Condire il pollo con cumino, sale e pepe.","Quando alle patate mancano 8 min, scaldare il resto dell''olio in un wok a fuoco vivissimo e scottare il pollo per 4–5 min finché è dorato e cotto.","Unire aglio e pasta di ají amarillo, poi la cipolla, e saltare 1 min perché la cipolla resti croccante.","Aggiungere il pomodoro, poi versare salsa di soia e aceto lungo i bordi del wok caldo e saltare 30 secondi finché sfrigolano in un sughetto leggero.","Unire le patate e il coriandolo e servire subito con il riso."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'd7abf651-5d99-580a-8c8f-3a5ce00d0f20')
@@ -26456,7 +26456,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('35c436c9-0121-545b-b595-e25625726281'::uuid, 0, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, in thick batons', null, false),
+  ('35c436c9-0121-545b-b595-e25625726281'::uuid, 0, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, in thick batons', null, false),
   ('5b742a32-8747-5c2c-803a-3a7587288b59'::uuid, 1, 'vegetable oil', 3::real, 'tsp', 'pantry'::public.aisle, true, false, '3 tsp vegetable oil', null, false),
   ('0649e349-0502-58f1-bb15-26f065113b43'::uuid, 2, 'chicken thigh', 320::real, 'g', 'meat_fish'::public.aisle, false, false, '320 g chicken thigh, boneless, skinless, in strips', null, false),
   ('0903ff31-4a30-5a0d-9930-e8c79ef36dea'::uuid, 3, 'cumin', 0.5::real, 'tsp', 'spices'::public.aisle, false, false, '0.5 tsp cumin', null, false),
@@ -26576,7 +26576,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '7cda71ea-f66d-5583-9dd7-ec507c77a788'::uuid, null, 'Turkey dan dan noodles with pak choi', 'seed', null, 'Claude', '/recipe-photos/turkey-dan-dan-noodles-with-pak-choi.webp', '/recipe-photos/turkey-dan-dan-noodles-with-pak-choi.webp',
     2, null, 25, 10, 15, '["Whisk the tahini, 1.5 tbsp of the soy sauce, black vinegar, chilli oil, Sichuan pepper, sugar and half the garlic in the serving bowls.","Heat the oil in a frying pan over high heat and fry the turkey for 5–6 min, breaking it up, until browned and a little crisp.","Add the rest of the garlic, the ginger, Shaoxing wine, hoisin, five-spice and the remaining soy sauce and cook 1 min until the pan is almost dry.","Cook the noodles in a pot of boiling water as the pack says, adding the pak choi for the last 2 min.","Stir 3 tbsp of the noodle water into the sauce in each bowl, then drain the noodles and pak choi and divide them between the bowls.","Top with the turkey, spring onion and peanuts and mix everything together at the table."]'::jsonb,
-    array['chinese', 'asian', 'spicy', 'healthy', 'high protein', 'quick']::text[], 'chinese', 732, 33.2,
+    array['chinese', 'asian', 'spicy', 'healthy', 'high protein', 'quick']::text[], 'chinese', 660, 32,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Nouilles dan dan à la dinde et pak choï","steps":["Fouetter la purée de sésame, 1,5 c. à soupe de sauce soja, le vinaigre noir, l''huile pimentée, le poivre du Sichuan, le sucre et la moitié de l''ail dans les bols de service.","Chauffer l''huile dans une poêle à feu vif et faire revenir la dinde 5 à 6 min en l''émiettant, jusqu''à ce qu''elle soit dorée et un peu croustillante.","Ajouter le reste de l''ail, le gingembre, le vin de Shaoxing, le hoisin, les cinq-épices et le reste de sauce soja et cuire 1 min jusqu''à ce que la poêle soit presque sèche.","Cuire les nouilles dans une casserole d''eau bouillante selon le paquet, en ajoutant le pak choï les 2 dernières minutes.","Délayer la sauce de chaque bol avec 3 c. à soupe d''eau de cuisson, puis égoutter les nouilles et le pak choï et les répartir dans les bols.","Garnir de dinde, d''oignon nouveau et de cacahuètes et tout mélanger à table."]},"it":{"title":"Noodles dan dan con tacchino e pak choi","steps":["Sbattere nelle ciotole da portata tahina, 1,5 cucchiai di salsa di soia, aceto nero, olio al peperoncino, pepe di Sichuan, zucchero e metà dell''aglio.","Scaldare l''olio in una padella a fuoco vivo e rosolare il tacchino per 5–6 min, sbriciolandolo, finché è dorato e un po'' croccante.","Unire il resto dell''aglio, zenzero, vino Shaoxing, hoisin, cinque spezie e la soia rimasta e cuocere 1 min finché la padella è quasi asciutta.","Cuocere i noodles in una pentola d''acqua bollente come indicato sulla confezione, aggiungendo il pak choi negli ultimi 2 min.","Stemperare la salsa in ogni ciotola con 3 cucchiai d''acqua di cottura, poi scolare noodles e pak choi e dividerli nelle ciotole.","Completare con tacchino, cipollotto e arachidi e mescolare tutto a tavola."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '7cda71ea-f66d-5583-9dd7-ec507c77a788')
@@ -26585,7 +26585,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('82147016-50b0-5ff0-af15-d79b9efd7e9e'::uuid, 0, 'noodles', 180::real, 'g', 'pantry'::public.aisle, false, false, '180 g noodles, wheat or egg noodles', null, false),
+  ('82147016-50b0-5ff0-af15-d79b9efd7e9e'::uuid, 0, 'noodles', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g noodles, wheat or egg noodles', null, false),
   ('3e8fba17-2ab1-581e-8b5d-c466376df0e2'::uuid, 1, 'bok choy', 300::real, 'g', 'produce'::public.aisle, false, false, '300 g bok choy, quartered', null, false),
   ('38be2a01-06b4-5821-a069-aff7cda4420f'::uuid, 2, 'vegetable oil', 1::real, 'tsp', 'pantry'::public.aisle, true, false, '1 tsp vegetable oil', null, false),
   ('e65d96fe-984b-5fc9-b550-d0dcf1c3c06c'::uuid, 3, 'ground turkey', 200::real, 'g', 'meat_fish'::public.aisle, false, false, '200 g ground turkey', null, false),
@@ -26673,7 +26673,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'a7902387-e1b1-5e72-8f75-c3b7264fddfc'::uuid, null, 'Air-fryer turkey escalopes with sauce vierge and crushed potatoes', 'seed', null, 'Claude', '/recipe-photos/air-fryer-turkey-escalopes-with-sauce-vierge-and-crushed-potatoes.webp', '/recipe-photos/air-fryer-turkey-escalopes-with-sauce-vierge-and-crushed-potatoes.webp',
     2, null, 30, 12, 18, '["Boil the potatoes in a pot of salted water for 15–18 min until tender, adding the green beans for the last 5 min.","Meanwhile make the sauce vierge: mix the tomato, shallot, lemon juice, basil, olives, 1.5 tbsp olive oil, salt and pepper and leave it to stand.","Rub the escalopes with 1 tsp olive oil, the herbes de Provence, salt and pepper.","Air-fry at 200°C for 8–10 min, turning halfway, until golden and no longer pink inside.","Drain the potatoes and beans, lightly crush the potatoes with a fork and the rest of the oil, and season.","Serve the turkey on the crushed potatoes with the green beans, and spoon the sauce vierge over."]'::jsonb,
-    array['french', 'mediterranean', 'healthy', 'high protein']::text[], 'french', 637, 47.1,
+    array['french', 'mediterranean', 'healthy', 'high protein']::text[], 'french', 598, 46.1,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":["air fryer"]}'::jsonb, true,
     '{"fr":{"title":"Escalopes de dinde à l''air fryer, sauce vierge et pommes de terre écrasées","steps":["Cuire les pommes de terre 15 à 18 min dans une casserole d''eau salée bouillante jusqu''à ce qu''elles soient tendres, en ajoutant les haricots verts les 5 dernières minutes.","Pendant ce temps, préparer la sauce vierge : mélanger la tomate, l''échalote, le jus de citron, le basilic, les olives, 1,5 c. à soupe d''huile d''olive, du sel et du poivre et laisser reposer.","Frotter les escalopes avec 1 c. à café d''huile d''olive, les herbes de Provence, du sel et du poivre.","Cuire à l''air fryer à 200 °C pendant 8 à 10 min en retournant à mi-cuisson, jusqu''à ce qu''elles soient dorées et plus rosées à cœur.","Égoutter les pommes de terre et les haricots, écraser grossièrement les pommes de terre à la fourchette avec le reste de l''huile et assaisonner.","Servir la dinde sur les pommes de terre écrasées avec les haricots verts et napper de sauce vierge."]},"it":{"title":"Scaloppine di tacchino in friggitrice ad aria con salsa vergine e patate schiacciate","steps":["Lessare le patate in una pentola d''acqua salata per 15–18 min finché sono tenere, aggiungendo i fagiolini negli ultimi 5 min.","Nel frattempo preparare la salsa vergine: mescolare pomodoro, scalogno, succo di limone, basilico, olive, 1,5 cucchiai d''olio d''oliva, sale e pepe e lasciarla riposare.","Massaggiare le scaloppine con 1 cucchiaino d''olio d''oliva, le erbe di Provenza, sale e pepe.","Cuocere in friggitrice ad aria a 200 °C per 8–10 min, girando a metà, finché sono dorate e non più rosa all''interno.","Scolare patate e fagiolini, schiacciare grossolanamente le patate con la forchetta e il resto dell''olio e regolare di sale.","Servire il tacchino sulle patate schiacciate con i fagiolini e versarci sopra la salsa vergine."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'a7902387-e1b1-5e72-8f75-c3b7264fddfc')
@@ -26682,7 +26682,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('80f68814-4a92-5e62-8406-bac2bf7d479c'::uuid, 0, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, new', null, false),
+  ('80f68814-4a92-5e62-8406-bac2bf7d479c'::uuid, 0, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, new', null, false),
   ('4d81c7fe-5d52-5aec-8b76-55d7ba80850b'::uuid, 1, 'green beans', 150::real, 'g', 'produce'::public.aisle, false, false, '150 g green beans, trimmed', null, false),
   ('7b024e47-8ea9-542e-9242-5ab40ae9c5d4'::uuid, 2, 'turkey breast', 320::real, 'g', 'meat_fish'::public.aisle, false, false, '320 g turkey breast, 2 escalopes', null, false),
   ('1666ce03-d0fa-5e71-bdf7-4c00284f3da3'::uuid, 3, 'herbes de provence', 1::real, 'tsp', 'spices'::public.aisle, false, false, '1 tsp herbes de provence', null, false),
@@ -27005,7 +27005,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '6e7bb3d3-506f-45a4-9097-8c2b6803a312'::uuid, null, 'Tagliata with rocket, cherry tomatoes and air-fryer potatoes', 'seed', null, 'Claude', '/recipe-photos/tagliata-with-rocket-cherry-tomatoes-and-air-fryer-potatoes.webp', '/recipe-photos/tagliata-with-rocket-cherry-tomatoes-and-air-fryer-potatoes.webp',
     2, null, 30, 10, 20, '["Toss the potatoes with 1 tbsp oil, the rosemary, garlic and a pinch of salt. Air-fry at 200°C for 18-20 min, shaking twice, until golden and tender.","Take the steak out of the fridge while the potatoes cook. Rub it with 1 tsp oil and season with salt and pepper.","When the potatoes have 10 min left, heat a griddle or heavy frying pan over high heat. Sear the steak 3-4 min a side for medium-rare (about 52°C in the centre).","Rest the steak on a board, loosely covered with foil, for 5 min.","Toss the rocket and tomatoes with the rest of the oil, the balsamic and a pinch of salt, and spread them on the plates.","Slice the steak thinly across the grain, lay it over the salad with its juices, scatter the parmesan and serve with the potatoes."]'::jsonb,
-    array['italian', 'healthy', 'high protein', 'grill', 'salad']::text[], 'italian', 654, 44.8,
+    array['italian', 'healthy', 'high protein', 'grill', 'salad']::text[], 'italian', 635, 44.3,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":["air fryer"]}'::jsonb, true,
     '{"fr":{"title":"Tagliata, roquette, tomates cerises et pommes de terre au air fryer","steps":["Mélanger les pommes de terre avec 1 c. à soupe d''huile, le romarin, l''ail et une pincée de sel. Cuire au air fryer à 200 °C 18 à 20 min en secouant deux fois, jusqu''à ce qu''elles soient dorées et tendres.","Sortir le steak du réfrigérateur pendant la cuisson des pommes de terre. Le frotter avec 1 c. à café d''huile, saler et poivrer.","Quand il reste 10 min aux pommes de terre, chauffer une poêle-gril ou une poêle épaisse à feu vif. Saisir le steak 3 à 4 min par face pour une cuisson saignante (environ 52 °C à cœur).","Laisser reposer le steak sur une planche, couvert d''aluminium sans serrer, 5 min.","Mélanger la roquette et les tomates avec le reste d''huile, le balsamique et une pincée de sel, et les répartir dans les assiettes.","Trancher finement le steak dans le sens contraire des fibres, le poser sur la salade avec son jus, parsemer de copeaux de parmesan et servir avec les pommes de terre."]},"it":{"title":"Tagliata con rucola, pomodorini e patate in friggitrice ad aria","steps":["Condire le patate con 1 cucchiaio d''olio, il rosmarino, l''aglio e un pizzico di sale. Cuocere in friggitrice ad aria a 200 °C per 18-20 min, scuotendo due volte, finché sono dorate e tenere.","Togliere la bistecca dal frigo mentre cuociono le patate. Massaggiarla con 1 cucchiaino d''olio, salare e pepare.","Quando mancano 10 min alle patate, scaldare una bistecchiera o una padella pesante a fuoco vivo. Cuocere la bistecca 3-4 min per lato per una cottura al sangue (circa 52 °C al cuore).","Far riposare la bistecca su un tagliere, coperta senza stringere con alluminio, per 5 min.","Condire rucola e pomodorini con il resto dell''olio, l''aceto balsamico e un pizzico di sale, e distribuirli nei piatti.","Tagliare la bistecca a fette sottili contro fibra, adagiarla sull''insalata con il suo sugo, cospargere di scaglie di parmigiano e servire con le patate."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '6e7bb3d3-506f-45a4-9097-8c2b6803a312')
@@ -27015,7 +27015,7 @@ insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, 
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
   ('a17a29ad-2014-432e-80b8-bf60d196cc46'::uuid, 0, 'beef steak', 320::real, 'g', 'meat_fish'::public.aisle, false, false, '320 g beef steak, sirloin (controfiletto), 2.5 cm thick', null, false),
-  ('95af50a0-dc94-4bbf-b023-54eaceafaf3d'::uuid, 1, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, small, halved', null, false),
+  ('95af50a0-dc94-4bbf-b023-54eaceafaf3d'::uuid, 1, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, small, halved', null, false),
   ('14d8d64b-b797-4672-a9e1-cad382a6260f'::uuid, 2, 'olive oil', 2::real, 'tbsp', 'pantry'::public.aisle, true, false, '2 tbsp olive oil', null, false),
   ('9b3747ef-d5e0-4da9-9991-706f0c3112f4'::uuid, 3, 'rosemary', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 sprig rosemary, leaves chopped', null, false),
   ('6ef05e5c-4572-4f5d-9b93-94e173741668'::uuid, 4, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 clove garlic, lightly crushed', null, false),
@@ -27071,7 +27071,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'b23711c2-533a-423a-80ab-b602acff9574'::uuid, null, 'Bibim-guksu with seared beef (Korean spicy cold noodles)', 'seed', null, 'Claude', '/recipe-photos/bibim-guksu-with-seared-beef-korean-spicy-cold-noodles.webp', '/recipe-photos/bibim-guksu-with-seared-beef-korean-spicy-cold-noodles.webp',
     2, null, 25, 10, 15, '["Bring a pan of water to the boil. Lower in the eggs and boil 7 min, then cool them in cold water and peel.","Mix the gochujang, vinegar, sugar, 1 tbsp of the soy sauce, the garlic and sesame oil for the sauce.","Toss the beef with the rest of the soy sauce. Heat the oil in a frying pan over high heat and sear the beef in one layer 1-2 min a side, until browned.","Cook the noodles in the egg water as the packet says, about 3 min. Drain and rinse under cold running water, rubbing them with your hands, until cold; drain well.","Toss the noodles with most of the sauce and the kimchi.","Pile into bowls with the lettuce, cucumber and carrot, top with the beef and a halved egg, spoon the rest of the sauce over the beef and scatter sesame seeds."]'::jsonb,
-    array['korean', 'asian', 'healthy', 'high protein', 'spicy', 'summer', 'quick']::text[], 'korean', 830, 48.7,
+    array['korean', 'asian', 'healthy', 'high protein', 'spicy', 'summer', 'quick']::text[], 'korean', 757, 47.5,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Bibim-guksu au bœuf saisi (nouilles froides épicées coréennes)","steps":["Porter une casserole d''eau à ébullition. Y plonger les œufs et les cuire 7 min, puis les refroidir à l''eau froide et les écaler.","Mélanger le gochujang, le vinaigre, le sucre, 1 c. à soupe de sauce soja, l''ail et l''huile de sésame pour la sauce.","Mélanger le bœuf avec le reste de sauce soja. Chauffer l''huile dans une poêle à feu vif et saisir le bœuf en une couche 1 à 2 min par face, jusqu''à ce qu''il soit doré.","Cuire les nouilles dans l''eau des œufs selon le paquet, environ 3 min. Égoutter et rincer sous l''eau froide en les frottant entre les mains jusqu''à ce qu''elles soient froides ; bien égoutter.","Mélanger les nouilles avec la plus grande partie de la sauce et le kimchi.","Dresser dans des bols avec la laitue, le concombre et la carotte, garnir de bœuf et d''un œuf coupé en deux, napper le bœuf du reste de sauce et parsemer de sésame."]},"it":{"title":"Bibim-guksu con manzo scottato (noodles freddi piccanti coreani)","steps":["Portare a ebollizione una pentola d''acqua. Calarvi le uova e cuocerle 7 min, poi raffreddarle in acqua fredda e sgusciarle.","Mescolare gochujang, aceto, zucchero, 1 cucchiaio di salsa di soia, aglio e olio di sesamo per la salsa.","Condire il manzo con il resto della salsa di soia. Scaldare l''olio in una padella a fuoco vivo e scottare il manzo in un solo strato 1-2 min per lato, finché è rosolato.","Cuocere i noodles nell''acqua delle uova come indicato sulla confezione, circa 3 min. Scolarli e sciacquarli sotto l''acqua fredda strofinandoli con le mani finché sono freddi; scolarli bene.","Condire i noodles con gran parte della salsa e il kimchi.","Disporre nelle ciotole con lattuga, cetriolo e carota, completare con il manzo e mezzo uovo, versare il resto della salsa sul manzo e cospargere di sesamo."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'b23711c2-533a-423a-80ab-b602acff9574')
@@ -27081,7 +27081,7 @@ insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, 
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
   ('63d09aa3-2ac2-43df-8e21-6e91699aa3dc'::uuid, 0, 'beef steak', 300::real, 'g', 'meat_fish'::public.aisle, false, false, '300 g beef steak, rump or sirloin, in thin strips', null, false),
-  ('d7b240d5-4b76-4cdf-bff9-ff3e73add66a'::uuid, 1, 'noodles', 180::real, 'g', 'pantry'::public.aisle, false, false, '180 g noodles, somyeon (thin wheat noodles)', null, false),
+  ('d7b240d5-4b76-4cdf-bff9-ff3e73add66a'::uuid, 1, 'noodles', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g noodles, somyeon (thin wheat noodles)', null, false),
   ('fb3bdbf5-d5e1-494d-886c-2e4b6e64292a'::uuid, 2, 'eggs', 2::real, 'piece', 'dairy_eggs'::public.aisle, false, false, '2 eggs', null, false),
   ('664afc1f-f611-47f7-8ed3-79bf27f11320'::uuid, 3, 'vegetable oil', 1::real, 'tsp', 'pantry'::public.aisle, true, false, '1 tsp vegetable oil', null, false),
   ('dd0bfbac-4e12-4417-8a0d-be19dfd74592'::uuid, 4, 'cucumber', 150::real, 'g', 'produce'::public.aisle, false, false, '150 g cucumber, in matchsticks', null, false),
@@ -27203,7 +27203,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '0e197b9e-dc69-441f-a2d1-cd9136bbec72'::uuid, null, 'Dan dan noodles with pork and pak choi', 'seed', null, 'Claude', '/recipe-photos/dan-dan-noodles-with-pork-and-pak-choi.webp', '/recipe-photos/dan-dan-noodles-with-pork-and-pak-choi.webp',
     2, null, 25, 10, 15, '["Bring a large pan of water to the boil for the noodles.","In a wide bowl, mix the sesame paste, 1.5 tbsp of the soy sauce, the black vinegar, chili flakes, Sichuan pepper and sugar, then loosen with 3 tbsp of the hot water.","Heat the oil in a wok over high heat. Stir-fry the pork 5-6 min, breaking it up, until browned and a little crisp. Add the ginger, rice wine, five-spice and the rest of the soy sauce and cook 1 min more.","Cook the noodles as the packet says, adding the pak choi for the last 2 min.","Drain the noodles and pak choi, keeping a cup of the water. Toss the noodles in the sauce, adding a splash of the water so they are well coated.","Divide between bowls with the pak choi, top with the pork, spring onions and peanuts, and mix at the table."]'::jsonb,
-    array['chinese', 'asian', 'healthy', 'high protein', 'spicy', 'quick']::text[], 'chinese', 826, 35.9,
+    array['chinese', 'asian', 'healthy', 'high protein', 'spicy', 'quick']::text[], 'chinese', 753, 34.7,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Nouilles dan dan au porc et pak choï","steps":["Porter une grande casserole d''eau à ébullition pour les nouilles.","Dans un grand bol, mélanger la pâte de sésame, 1,5 c. à soupe de sauce soja, le vinaigre noir, le piment, le poivre du Sichuan et le sucre, puis détendre avec 3 c. à soupe d''eau chaude.","Chauffer l''huile dans un wok à feu vif. Faire sauter le porc 5 à 6 min en l''émiettant, jusqu''à ce qu''il soit doré et un peu croustillant. Ajouter le gingembre, le vin de riz, le cinq-épices et le reste de sauce soja et cuire encore 1 min.","Cuire les nouilles selon le paquet en ajoutant le pak choï les 2 dernières minutes.","Égoutter les nouilles et le pak choï en gardant une tasse d''eau de cuisson. Mélanger les nouilles avec la sauce en ajoutant un peu d''eau pour bien les enrober.","Répartir dans des bols avec le pak choï, garnir de porc, d''oignons nouveaux et de cacahuètes, et mélanger à table."]},"it":{"title":"Noodles dan dan con maiale e pak choi","steps":["Portare a ebollizione una pentola d''acqua per i noodles.","In una ciotola ampia mescolare pasta di sesamo, 1,5 cucchiai di salsa di soia, aceto nero, peperoncino, pepe di Sichuan e zucchero, poi diluire con 3 cucchiai d''acqua calda.","Scaldare l''olio nel wok a fuoco vivo. Saltare il maiale 5-6 min sgranandolo, finché è rosolato e un po'' croccante. Aggiungere zenzero, vino di riso, cinque spezie e il resto della salsa di soia e cuocere ancora 1 min.","Cuocere i noodles come indicato sulla confezione, aggiungendo il pak choi negli ultimi 2 min.","Scolare noodles e pak choi tenendo da parte una tazza d''acqua di cottura. Condire i noodles con la salsa, aggiungendo un goccio d''acqua perché siano ben avvolti.","Dividere nelle ciotole con il pak choi, completare con maiale, cipollotti e arachidi e mescolare a tavola."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '0e197b9e-dc69-441f-a2d1-cd9136bbec72')
@@ -27213,7 +27213,7 @@ insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, 
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
   ('168e30c6-1d76-48a9-b99b-aa369638b4cb'::uuid, 0, 'ground pork', 240::real, 'g', 'meat_fish'::public.aisle, false, false, '240 g ground pork, lean', null, false),
-  ('eab87aed-a80a-4c30-b13e-01ffa407bf71'::uuid, 1, 'noodles', 180::real, 'g', 'pantry'::public.aisle, false, false, '180 g noodles, wheat noodles', null, false),
+  ('eab87aed-a80a-4c30-b13e-01ffa407bf71'::uuid, 1, 'noodles', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g noodles, wheat noodles', null, false),
   ('6154b71b-7bea-4996-94b5-530237095be5'::uuid, 2, 'bok choy', 300::real, 'g', 'produce'::public.aisle, false, false, '300 g bok choy, halved lengthways', null, false),
   ('d76380b1-f27e-4017-84bd-486c07dfcf4a'::uuid, 3, 'vegetable oil', 1::real, 'tsp', 'pantry'::public.aisle, true, false, '1 tsp vegetable oil', null, false),
   ('4bafe39b-42b1-4478-9040-b015da980f2b'::uuid, 4, 'ginger', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g ginger, finely chopped', null, false),
@@ -27307,7 +27307,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '0995e5ef-558a-4c4a-bf22-99ea716d1664'::uuid, null, 'Air-fryer lamb şiş kebab with bulgur pilaf and shepherd''s salad', 'seed', null, 'Claude', '/recipe-photos/air-fryer-lamb-sis-kebab-with-bulgur-pilaf-and-shepherd-s-salad.webp', '/recipe-photos/air-fryer-lamb-sis-kebab-with-bulgur-pilaf-and-shepherd-s-salad.webp',
     2, null, 30, 15, 15, '["Toss the lamb with 1 tsp oil, the paprika, cumin, chili flakes, garlic, the juice of half the lemon and a good pinch of salt. Thread onto 4 skewers.","Soften the chopped onion in a small pan with a splash of the stock for 3 min, stir in the tomato paste, then add the bulgur and the rest of the stock. Cover and simmer on low 12 min, then rest off the heat 5 min.","Meanwhile, air-fry the skewers at 200°C for 10-12 min, turning halfway, until browned outside and still a little pink inside.","For the salad, toss the tomatoes, cucumber, pepper, red onion and parsley with the pomegranate molasses, 1 tsp oil, the juice of the other lemon half and a pinch of salt.","Fluff the bulgur with a fork and serve with the kebabs and salad."]'::jsonb,
-    array['turkish', 'healthy', 'high protein', 'grill', 'middle eastern']::text[], 'turkish', 803, 44.3,
+    array['turkish', 'healthy', 'high protein', 'grill', 'middle eastern']::text[], 'turkish', 769, 43.1,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":["air fryer"]}'::jsonb, true,
     '{"fr":{"title":"Şiş kebab d''agneau au air fryer, pilaf de boulgour et salade du berger","steps":["Mélanger l''agneau avec 1 c. à café d''huile, le paprika, le cumin, le piment, l''ail, le jus d''un demi-citron et une bonne pincée de sel. L''enfiler sur 4 brochettes.","Faire fondre l''oignon haché dans une petite casserole avec un peu de bouillon 3 min, incorporer le concentré de tomate, puis ajouter le boulgour et le reste du bouillon. Couvrir et cuire à feu doux 12 min, puis laisser reposer hors du feu 5 min.","Pendant ce temps, cuire les brochettes au air fryer à 200 °C 10 à 12 min en les retournant à mi-cuisson, jusqu''à ce qu''elles soient dorées dehors et encore un peu rosées dedans.","Pour la salade, mélanger les tomates, le concombre, le poivron, l''oignon rouge et le persil avec la mélasse de grenade, 1 c. à café d''huile, le jus de l''autre demi-citron et une pincée de sel.","Égrener le boulgour à la fourchette et servir avec les brochettes et la salade."]},"it":{"title":"Şiş kebab di agnello in friggitrice ad aria con pilaf di bulgur e insalata del pastore","steps":["Condire l''agnello con 1 cucchiaino d''olio, paprika, cumino, peperoncino, aglio, il succo di mezzo limone e un buon pizzico di sale. Infilarlo su 4 spiedini.","Appassire la cipolla tritata in un pentolino con un goccio di brodo per 3 min, unire il concentrato di pomodoro, poi il bulgur e il resto del brodo. Coprire e cuocere a fuoco basso 12 min, poi lasciar riposare fuori dal fuoco 5 min.","Intanto cuocere gli spiedini in friggitrice ad aria a 200 °C per 10-12 min, girandoli a metà, finché sono rosolati fuori e ancora un po'' rosa dentro.","Per l''insalata condire pomodori, cetriolo, peperone, cipolla rossa e prezzemolo con melassa di melograno, 1 cucchiaino d''olio, il succo dell''altro mezzo limone e un pizzico di sale.","Sgranare il bulgur con una forchetta e servire con gli spiedini e l''insalata."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '0995e5ef-558a-4c4a-bf22-99ea716d1664')
@@ -27323,7 +27323,7 @@ from r, (values
   ('c2cd17e0-d95f-41c2-aa93-8f1fddcd89fe'::uuid, 4, 'chili flakes', 0.5::real, 'tsp', 'spices'::public.aisle, false, false, '0.5 tsp chili flakes', null, false),
   ('89981236-7db5-4ebd-862b-0a0b600ec32e'::uuid, 5, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, grated', null, false),
   ('2ea97170-18a7-4180-925f-908b7a1232ef'::uuid, 6, 'lemon', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 lemon', null, false),
-  ('4f7961d2-08bf-47c3-b353-2a73870adc5e'::uuid, 7, 'bulgur', 150::real, 'g', 'pantry'::public.aisle, false, false, '150 g bulgur, coarse', null, false),
+  ('4f7961d2-08bf-47c3-b353-2a73870adc5e'::uuid, 7, 'bulgur', 130::real, 'g', 'pantry'::public.aisle, false, false, '130 g bulgur, coarse', null, false),
   ('7fb79df2-f6cc-4337-8c12-9c1317a81602'::uuid, 8, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, finely chopped', null, false),
   ('af013c64-6be1-4fcc-b2e9-42661770c429'::uuid, 9, 'tomato paste', 1::real, 'tsp', 'pantry'::public.aisle, false, false, '1 tsp tomato paste', null, false),
   ('6b7884b1-b5ce-44dc-9a69-a71fc7bb613f'::uuid, 10, 'chicken stock', 300::real, 'ml', 'pantry'::public.aisle, false, false, '300 ml chicken stock', null, false),
@@ -27480,7 +27480,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'c80be323-9ad6-44cc-b065-7c8a50d3cf1e'::uuid, null, 'Air-fryer piri-piri prawns with crushed potatoes and tomato salad', 'seed', null, 'Claude', '/recipe-photos/air-fryer-piri-piri-prawns-with-crushed-potatoes-and-tomato-salad.webp', '/recipe-photos/air-fryer-piri-piri-prawns-with-crushed-potatoes-and-tomato-salad.webp',
     2, null, 30, 10, 20, '["Simmer the potatoes in salted water 15-18 min until tender.","Meanwhile, blitz or finely chop the chillies and garlic, then mix with the paprika, oregano, the juice of half the lemon, the vinegar, 1.5 tbsp oil and a pinch of salt: this is the piri-piri. Toss the prawns in half of it.","Air-fry the prawns at 200°C for 6-7 min, shaking halfway, until pink and just firm.","Toss the tomatoes, red onion and lettuce with 1 tsp oil, a squeeze of lemon and a pinch of salt.","Drain the potatoes, crush them lightly with a fork, and toss with the rest of the oil, the parsley and a pinch of salt.","Serve the prawns on the potatoes, drizzled with the rest of the piri-piri, with the salad and lemon wedges."]'::jsonb,
-    array['portuguese', 'healthy', 'high protein', 'spicy']::text[], 'portuguese', 604, 49.3,
+    array['portuguese', 'healthy', 'high protein', 'spicy']::text[], 'portuguese', 566, 48.3,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":["air fryer"]}'::jsonb, true,
     '{"fr":{"title":"Crevettes piri-piri au air fryer, pommes de terre écrasées et salade de tomates","steps":["Cuire les pommes de terre dans l''eau salée frémissante 15 à 18 min jusqu''à ce qu''elles soient tendres.","Pendant ce temps, mixer ou hacher finement les piments et l''ail, puis les mélanger avec le paprika, l''origan, le jus d''un demi-citron, le vinaigre, 1,5 c. à soupe d''huile et une pincée de sel : c''est le piri-piri. En enrober les crevettes avec la moitié.","Cuire les crevettes au air fryer à 200 °C 6 à 7 min en secouant à mi-cuisson, jusqu''à ce qu''elles soient roses et juste fermes.","Mélanger les tomates, l''oignon rouge et la laitue avec 1 c. à café d''huile, un filet de citron et une pincée de sel.","Égoutter les pommes de terre, les écraser grossièrement à la fourchette et les mélanger avec le reste d''huile, le persil et une pincée de sel.","Servir les crevettes sur les pommes de terre, arrosées du reste de piri-piri, avec la salade et des quartiers de citron."]},"it":{"title":"Gamberi piri-piri in friggitrice ad aria con patate schiacciate e insalata di pomodori","steps":["Cuocere le patate in acqua salata a bollore leggero 15-18 min finché sono tenere.","Intanto frullare o tritare finemente peperoncini e aglio, poi mescolarli con paprika, origano, il succo di mezzo limone, aceto, 1,5 cucchiai d''olio e un pizzico di sale: è il piri-piri. Condire i gamberi con metà.","Cuocere i gamberi in friggitrice ad aria a 200 °C per 6-7 min, scuotendo a metà, finché sono rosa e appena sodi.","Condire pomodori, cipolla rossa e lattuga con 1 cucchiaino d''olio, un goccio di limone e un pizzico di sale.","Scolare le patate, schiacciarle grossolanamente con una forchetta e condirle con il resto dell''olio, il prezzemolo e un pizzico di sale.","Servire i gamberi sulle patate, irrorati con il resto del piri-piri, con l''insalata e spicchi di limone."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'c80be323-9ad6-44cc-b065-7c8a50d3cf1e')
@@ -27490,7 +27490,7 @@ insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, 
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
   ('072b8922-c0e7-4326-8558-63843cbd496d'::uuid, 0, 'prawns', 340::real, 'g', 'meat_fish'::public.aisle, false, false, '340 g prawns, raw, peeled, tails on', null, false),
-  ('3a01531d-4a72-49b2-9840-b6511e8f4885'::uuid, 1, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, new, halved', null, false),
+  ('3a01531d-4a72-49b2-9840-b6511e8f4885'::uuid, 1, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, new, halved', null, false),
   ('38a82b9d-bf58-49ba-8df9-dab2df0cb613'::uuid, 2, 'fresh chilli', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 fresh chilli, red bird''s eye', null, false),
   ('d7a00b01-7b0b-4cd5-8000-34f6c98bd3a9'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 clove garlic', null, false),
   ('c9b3d68c-a2dc-45d7-a3ac-ef7dd4b3c5df'::uuid, 4, 'paprika', 1::real, 'tsp', 'spices'::public.aisle, false, false, '1 tsp paprika', null, false),
@@ -27544,7 +27544,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '3c207655-1bf3-4635-8387-61f1ffd51f09'::uuid, null, 'Prawn yaki udon with cabbage and mushrooms', 'seed', null, 'Claude', '/recipe-photos/prawn-yaki-udon-with-cabbage-and-mushrooms.webp', '/recipe-photos/prawn-yaki-udon-with-cabbage-and-mushrooms.webp',
     2, null, 20, 10, 10, '["Put the udon in a bowl, cover with just-boiled water for 1 min to loosen, then drain.","Mix the soy sauce, oyster sauce, mirin and sesame oil.","Heat the oil in a wok or large frying pan over high heat. Stir-fry the prawns 1-2 min until pink, then lift them out.","Add the garlic, onion and carrot and stir-fry 1 min, then the cabbage and mushrooms for 2-3 min, until the cabbage is wilted but still has bite.","Add the udon, sauce and spring onions and toss 1-2 min until the noodles are hot and glossy.","Return the prawns, toss 30 s and serve with sesame seeds."]'::jsonb,
-    array['japanese', 'asian', 'healthy', 'high protein', 'stir-fry', 'quick']::text[], 'japanese', 617, 48.9,
+    array['japanese', 'asian', 'healthy', 'high protein', 'stir-fry', 'quick']::text[], 'japanese', 585, 48,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Yaki udon aux crevettes, chou et champignons","steps":["Mettre les udon dans un saladier, couvrir d''eau tout juste bouillante 1 min pour les détacher, puis égoutter.","Mélanger la sauce soja, la sauce huître, le mirin et l''huile de sésame.","Chauffer l''huile dans un wok ou une grande poêle à feu vif. Faire sauter les crevettes 1 à 2 min jusqu''à ce qu''elles soient roses, puis les retirer.","Ajouter l''ail, l''oignon et la carotte et faire sauter 1 min, puis le chou et les champignons 2 à 3 min, jusqu''à ce que le chou soit tombé mais encore croquant.","Ajouter les udon, la sauce et les oignons nouveaux et faire sauter 1 à 2 min jusqu''à ce que les nouilles soient chaudes et brillantes.","Remettre les crevettes, faire sauter 30 s et servir avec les graines de sésame."]},"it":{"title":"Yaki udon con gamberi, cavolo e funghi","steps":["Mettere gli udon in una ciotola, coprirli con acqua appena bollita per 1 min per staccarli, poi scolarli.","Mescolare salsa di soia, salsa d''ostriche, mirin e olio di sesamo.","Scaldare l''olio nel wok o in un''ampia padella a fuoco vivo. Saltare i gamberi 1-2 min finché sono rosa, poi toglierli.","Aggiungere aglio, cipolla e carota e saltare 1 min, poi cavolo e funghi per 2-3 min, finché il cavolo è appassito ma ancora croccante.","Unire udon, salsa e cipollotti e saltare 1-2 min finché i noodles sono caldi e lucidi.","Rimettere i gamberi, saltare 30 s e servire con i semi di sesamo."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '3c207655-1bf3-4635-8387-61f1ffd51f09')
@@ -27554,7 +27554,7 @@ insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, 
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
   ('6a0f0b00-a5ad-4912-a6c5-c088bbd0b355'::uuid, 0, 'prawns', 300::real, 'g', 'meat_fish'::public.aisle, false, false, '300 g prawns, raw, peeled', null, false),
-  ('d57e5124-3d16-45ac-9a75-67e7cf51c099'::uuid, 1, 'udon noodles', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g udon noodles, 2 packs precooked', null, false),
+  ('d57e5124-3d16-45ac-9a75-67e7cf51c099'::uuid, 1, 'udon noodles', 350::real, 'g', 'pantry'::public.aisle, false, false, '350 g udon noodles, 2 packs precooked', null, false),
   ('3fb39320-b94c-4b10-87c2-aa0221e62e99'::uuid, 2, 'vegetable oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp vegetable oil', null, false),
   ('173908da-2344-406e-8738-72652be22f78'::uuid, 3, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, finely chopped', null, false),
   ('7e1da66d-ae7f-427c-bebc-38e007151459'::uuid, 4, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, sliced', null, false),
@@ -27955,7 +27955,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '33a89e95-3c35-4277-a5b4-880b975634ef'::uuid, null, 'Sinigang na isda (Filipino sour hake soup) with rice', 'seed', null, 'Claude', '/recipe-photos/sinigang-na-isda-filipino-sour-tamarind-hake-soup-with-rice.webp', '/recipe-photos/sinigang-na-isda-filipino-sour-tamarind-hake-soup-with-rice.webp',
     2, null, 30, 10, 20, '["Rinse the rice and simmer it covered in 240 ml water for 12 min on low heat, then rest it 5 min off the heat.","Bring 900 ml water to the boil with the onion and tomatoes and simmer 5 min, until the tomatoes soften.","Add the turnip and eggplant and simmer 5 min.","Stir in the lime juice, sugar and fish sauce, then add the green beans and chilli and simmer 3 min. Taste: the broth should be clearly sour and salty.","Slide in the hake and poach gently 4-5 min, without stirring, until it flakes.","Add the spinach, let it wilt for 1 min and serve the soup in bowls with the rice alongside."]'::jsonb,
-    array['filipino', 'asian', 'soup', 'healthy', 'high protein']::text[], 'filipino', 620, 45.9,
+    array['filipino', 'asian', 'soup', 'healthy', 'high protein']::text[], 'filipino', 584, 45.2,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Sinigang na isda (soupe aigre au merlu) et riz","steps":["Rincer le riz et le cuire à couvert dans 240 ml d''eau 12 min à feu doux, puis le laisser reposer 5 min hors du feu.","Porter 900 ml d''eau à ébullition avec l''oignon et les tomates et laisser frémir 5 min, jusqu''à ce que les tomates ramollissent.","Ajouter le navet et l''aubergine et laisser frémir 5 min.","Incorporer le jus de citron vert, le sucre et la sauce de poisson, puis ajouter les haricots verts et le piment et laisser frémir 3 min. Goûter : le bouillon doit être franchement acide et salé.","Glisser le merlu et le pocher doucement 4 à 5 min, sans remuer, jusqu''à ce qu''il s''effeuille.","Ajouter les épinards, les laisser tomber 1 min et servir la soupe dans des bols avec le riz à côté."]},"it":{"title":"Sinigang na isda (zuppa acidula di nasello) e riso","steps":["Sciacquare il riso e cuocerlo coperto in 240 ml d''acqua per 12 min a fuoco basso, poi lasciarlo riposare 5 min fuori dal fuoco.","Portare a bollore 900 ml d''acqua con cipolla e pomodori e sobbollire 5 min, finché i pomodori si ammorbidiscono.","Aggiungere rapa e melanzana e sobbollire 5 min.","Unire succo di lime, zucchero e salsa di pesce, poi aggiungere fagiolini e peperoncino e sobbollire 3 min. Assaggiare: il brodo deve essere decisamente acidulo e sapido.","Unire il nasello e cuocerlo piano 4-5 min, senza mescolare, finché si sfalda.","Aggiungere gli spinaci, lasciarli appassire 1 min e servire la zuppa nelle ciotole con il riso a parte."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '33a89e95-3c35-4277-a5b4-880b975634ef')
@@ -27964,7 +27964,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('7e681f01-8e49-4226-b9fb-a7b4d26e2dd0'::uuid, 0, 'rice', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g rice, jasmine', null, false),
+  ('7e681f01-8e49-4226-b9fb-a7b4d26e2dd0'::uuid, 0, 'rice', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g rice, jasmine', null, false),
   ('86ae83fb-c2ab-4669-91e7-40a27864447c'::uuid, 1, 'onion', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 onion, in wedges', null, false),
   ('6ad6ee82-ae5c-48de-b463-32414b1b5b58'::uuid, 2, 'tomato', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 tomato, in wedges', null, false),
   ('d9d0a5ba-0e2b-4976-a07f-155f42d662ca'::uuid, 3, 'turnip', 150::real, 'g', 'produce'::public.aisle, false, false, '150 g turnip, in half-moons', null, false),
@@ -28016,7 +28016,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'ba8a84c5-00bf-4b05-93dc-7cadaecd18c0'::uuid, null, 'Air-fryer sea bass with nam jim, jasmine rice and cucumber salad', 'seed', null, 'Claude', '/recipe-photos/air-fryer-sea-bass-with-nam-jim-jasmine-rice-and-cucumber-salad.webp', '/recipe-photos/air-fryer-sea-bass-with-nam-jim-jasmine-rice-and-cucumber-salad.webp',
     2, null, 30, 15, 15, '["Rinse the rice and simmer it covered in 240 ml water for 12 min on low heat, then rest it 5 min off the heat.","For the nam jim, pound or finely chop the garlic, 1.5 chillies and the coriander stems, then stir in the lime juice, fish sauce and 2 tsp of the sugar until it dissolves.","For the salad, toss the cucumber and shallot with the vinegar, the rest of the sugar, the last half chilli, sliced, and a pinch of salt.","Pat the sea bass dry, rub with the oil and salt, and air-fry skin-side up at 200°C for 7-8 min, until the skin is crisp and the flesh flakes.","Serve the fish on the rice with the nam jim spooned over, the cucumber salad on the side, and coriander leaves scattered over."]'::jsonb,
-    array['thai', 'asian', 'healthy', 'high protein', 'spicy']::text[], 'thai', 575, 40,
+    array['thai', 'asian', 'healthy', 'high protein', 'spicy']::text[], 'thai', 539, 39.3,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":["air fryer"]}'::jsonb, true,
     '{"fr":{"title":"Bar au air fryer, nam jim, riz jasmin et salade de concombre","steps":["Rincer le riz et le cuire à couvert dans 240 ml d''eau 12 min à feu doux, puis le laisser reposer 5 min hors du feu.","Pour le nam jim, piler ou hacher finement l''ail, 1,5 piment et les tiges de coriandre, puis ajouter le jus de citron vert, la sauce de poisson et 2 c. à café de sucre en remuant jusqu''à dissolution.","Pour la salade, mélanger le concombre et l''échalote avec le vinaigre, le reste du sucre, le dernier demi-piment émincé et une pincée de sel.","Sécher le bar, le frotter d''huile et de sel, puis le cuire au air fryer côté peau vers le haut à 200 °C 7 à 8 min, jusqu''à ce que la peau soit croustillante et la chair s''effeuille.","Servir le poisson sur le riz nappé de nam jim, avec la salade de concombre à côté, parsemé de feuilles de coriandre."]},"it":{"title":"Branzino in friggitrice ad aria con nam jim, riso jasmine e insalata di cetrioli","steps":["Sciacquare il riso e cuocerlo coperto in 240 ml d''acqua per 12 min a fuoco basso, poi lasciarlo riposare 5 min fuori dal fuoco.","Per il nam jim, pestare o tritare finemente aglio, 1,5 peperoncini e i gambi di coriandolo, poi unire succo di lime, salsa di pesce e 2 cucchiaini di zucchero mescolando finché si scioglie.","Per l''insalata, condire cetriolo e scalogno con l''aceto, il resto dello zucchero, l''ultimo mezzo peperoncino a fettine e un pizzico di sale.","Asciugare il branzino, ungerlo con l''olio e salarlo, poi cuocerlo in friggitrice ad aria con la pelle in alto a 200 °C per 7-8 min, finché la pelle è croccante e la carne si sfalda.","Servire il pesce sul riso condito con il nam jim, con l''insalata di cetrioli a parte, e cospargere di foglie di coriandolo."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'ba8a84c5-00bf-4b05-93dc-7cadaecd18c0')
@@ -28025,7 +28025,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('0ea54d83-d26d-4a09-ac25-33f168039445'::uuid, 0, 'rice', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g rice, jasmine', null, false),
+  ('0ea54d83-d26d-4a09-ac25-33f168039445'::uuid, 0, 'rice', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g rice, jasmine', null, false),
   ('1e6e90f9-526a-407f-a545-486ae619c1e9'::uuid, 1, 'sea bass', 340::real, 'g', 'meat_fish'::public.aisle, false, false, '340 g sea bass, 4 skin-on fillets', null, false),
   ('3d79cd52-2f3a-4269-b150-91d6be87382e'::uuid, 2, 'vegetable oil', 1::real, 'tsp', 'pantry'::public.aisle, true, false, '1 tsp vegetable oil', null, false),
   ('2814e81d-1d58-4451-9bfc-089ba6163301'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 clove garlic', null, false),
@@ -28107,7 +28107,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '17a428e4-0b49-4531-8331-a55c82dad034'::uuid, null, 'Air-fryer samke harra (spicy cod with tahini) and bulgur', 'seed', null, 'Claude', '/recipe-photos/air-fryer-samke-harra-spicy-cod-with-tahini-and-bulgur.webp', '/recipe-photos/air-fryer-samke-harra-spicy-cod-with-tahini-and-bulgur.webp',
     2, null, 30, 10, 20, '["Simmer the bulgur in 300 ml salted water, covered, for 12 min, then leave it 5 min off the heat.","Rub the cod with 1 tsp of the oil, the paprika, cumin and salt, and air-fry at 200°C for 9-10 min, until it flakes.","Meanwhile, soften the onion in the rest of the oil in a frying pan for 6 min, add the garlic, chilli and walnuts and cook 2 min more, then stir in most of the coriander.","Whisk the tahini, yogurt and three quarters of the lemon juice with 3-4 tbsp water and a pinch of salt into a pourable sauce.","Toss the tomato and cucumber with the rest of the lemon juice and a pinch of salt.","Serve the cod on the bulgur, pour over the tahini sauce, pile the spicy onion mixture on top and finish with the rest of the coriander, with the salad on the side."]'::jsonb,
-    array['lebanese', 'middle eastern', 'healthy', 'high protein', 'spicy']::text[], 'lebanese', 724, 49,
+    array['lebanese', 'middle eastern', 'healthy', 'high protein', 'spicy']::text[], 'lebanese', 690, 47.8,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":["air fryer"]}'::jsonb, true,
     '{"fr":{"title":"Samke harra au air fryer (cabillaud épicé au tahini) et boulgour","steps":["Cuire le boulgour à couvert dans 300 ml d''eau salée 12 min, puis le laisser gonfler 5 min hors du feu.","Frotter le cabillaud avec 1 c. à café d''huile, le paprika, le cumin et du sel, puis le cuire au air fryer à 200 °C 9 à 10 min, jusqu''à ce qu''il s''effeuille.","Pendant ce temps, faire fondre l''oignon dans le reste d''huile à la poêle 6 min, ajouter l''ail, le piment et les noix et cuire encore 2 min, puis incorporer presque toute la coriandre.","Fouetter le tahini, le yaourt et les trois quarts du jus de citron avec 3 à 4 c. à soupe d''eau et une pincée de sel pour obtenir une sauce nappante.","Mélanger la tomate et le concombre avec le reste du jus de citron et une pincée de sel.","Servir le cabillaud sur le boulgour, napper de sauce au tahini, couvrir du mélange d''oignons épicés et finir avec le reste de la coriandre, avec la salade à côté."]},"it":{"title":"Samke harra in friggitrice ad aria (merluzzo piccante al tahini) con bulgur","steps":["Cuocere il bulgur coperto in 300 ml d''acqua salata per 12 min, poi lasciarlo riposare 5 min fuori dal fuoco.","Massaggiare il merluzzo con 1 cucchiaino d''olio, paprica, cumino e sale, e cuocerlo in friggitrice ad aria a 200 °C per 9-10 min, finché si sfalda.","Intanto appassire la cipolla nel resto dell''olio in padella per 6 min, unire aglio, peperoncino e noci e cuocere altri 2 min, poi aggiungere quasi tutto il coriandolo.","Sbattere tahini, yogurt e tre quarti del succo di limone con 3-4 cucchiai d''acqua e un pizzico di sale fino a ottenere una salsa fluida.","Condire pomodoro e cetriolo con il resto del succo di limone e un pizzico di sale.","Servire il merluzzo sul bulgur, versare la salsa al tahini, coprire con il misto di cipolla piccante e finire con il resto del coriandolo, con l''insalata a parte."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '17a428e4-0b49-4531-8331-a55c82dad034')
@@ -28116,7 +28116,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('3dadbf18-25ff-4314-885f-498fed5d2af9'::uuid, 0, 'bulgur', 150::real, 'g', 'pantry'::public.aisle, false, false, '150 g bulgur', null, false),
+  ('3dadbf18-25ff-4314-885f-498fed5d2af9'::uuid, 0, 'bulgur', 130::real, 'g', 'pantry'::public.aisle, false, false, '130 g bulgur', null, false),
   ('7ecd0927-2986-49de-bbe1-36f2d740de1c'::uuid, 1, 'cod fillet', 340::real, 'g', 'meat_fish'::public.aisle, false, false, '340 g cod fillet, 2 thick pieces', null, false),
   ('b3ea2bc1-afdc-4c31-9a52-b519ff4dfc16'::uuid, 2, 'paprika', 1::real, 'tsp', 'spices'::public.aisle, false, false, '1 tsp paprika, smoked', null, false),
   ('9b3cc612-b00b-4feb-ab26-f003cb8e6be1'::uuid, 3, 'cumin', 0.5::real, 'tsp', 'spices'::public.aisle, false, false, '0.5 tsp cumin', null, false),
@@ -28209,7 +28209,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'd75b1169-6877-4ca8-8496-deb6828a39b3'::uuid, null, 'Pasta tonno e zucchine (tuna and courgette pasta with lemon)', 'seed', null, 'Claude', '/recipe-photos/pasta-tonno-e-zucchine-tuna-and-courgette-pasta-with-lemon.webp', '/recipe-photos/pasta-tonno-e-zucchine-tuna-and-courgette-pasta-with-lemon.webp',
     2, null, 23, 8, 15, '["Cook the pasta in well-salted boiling water until al dente, about 11 min. Keep a cup of the cooking water.","Meanwhile, heat the oil in a large frying pan and soften the shallot and garlic 2 min.","Add the courgettes with a pinch of salt and cook 6-7 min over medium-high heat, until golden in places and tender.","Pour in the wine and let it evaporate, then add the tuna in flakes and the chilli and warm through 2 min.","Drain the pasta and toss it in the pan with a splash of cooking water, the lemon zest and juice and the parsley until glossy.","Serve with the basil and a grind of pepper."]'::jsonb,
-    array['italian', 'healthy', 'high protein', 'quick']::text[], 'italian', 640, 41.6,
+    array['italian', 'healthy', 'high protein', 'quick']::text[], 'italian', 603, 40.3,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pasta tonno e zucchine (pâtes au thon, courgettes et citron)","steps":["Cuire les pâtes al dente dans une grande quantité d''eau bien salée, environ 11 min. Garder une tasse d''eau de cuisson.","Pendant ce temps, chauffer l''huile dans une grande poêle et faire fondre l''échalote et l''ail 2 min.","Ajouter les courgettes avec une pincée de sel et cuire 6 à 7 min à feu moyen-vif, jusqu''à ce qu''elles soient tendres et dorées par endroits.","Verser le vin et le laisser s''évaporer, puis ajouter le thon émietté et le piment et réchauffer 2 min.","Égoutter les pâtes et les faire sauter dans la poêle avec un peu d''eau de cuisson, le zeste et le jus de citron et le persil, jusqu''à ce qu''elles soient brillantes.","Servir avec le basilic et un tour de moulin à poivre."]},"it":{"title":"Pasta tonno e zucchine al limone","steps":["Cuocere la pasta al dente in abbondante acqua ben salata, circa 11 min. Tenere da parte una tazza di acqua di cottura.","Intanto scaldare l''olio in un''ampia padella e appassire scalogno e aglio per 2 min.","Aggiungere le zucchine con un pizzico di sale e cuocere 6-7 min a fuoco medio-alto, finché sono tenere e dorate qua e là.","Sfumare con il vino e lasciarlo evaporare, poi unire il tonno sbriciolato e il peperoncino e scaldare 2 min.","Scolare la pasta e saltarla in padella con un goccio di acqua di cottura, scorza e succo di limone e prezzemolo, finché è lucida.","Servire con il basilico e una macinata di pepe."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'd75b1169-6877-4ca8-8496-deb6828a39b3')
@@ -28218,7 +28218,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('23f48922-cd57-47b1-b782-3d88a9fdfb20'::uuid, 0, 'pasta', 180::real, 'g', 'pantry'::public.aisle, false, false, '180 g pasta, penne', null, false),
+  ('23f48922-cd57-47b1-b782-3d88a9fdfb20'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, penne', null, false),
   ('2229cb05-7e13-4cbe-80dc-c9e899eea4c4'::uuid, 1, 'olive oil', 1.5::real, 'tbsp', 'pantry'::public.aisle, true, false, '1.5 tbsp olive oil', null, false),
   ('cccda734-7c1a-4de1-b4f0-c8c8c2137fde'::uuid, 2, 'shallot', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 shallot, finely chopped', null, false),
   ('5a0ac4f9-f11b-48c6-9d2c-c317e8300f6e'::uuid, 3, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, chopped', null, false),
@@ -28238,7 +28238,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'b3af1747-1bd4-4ce2-a8ba-1bed3e564400'::uuid, null, 'Atún encebollado (tuna with sweet onions) and potatoes', 'seed', null, 'Claude', '/recipe-photos/atun-encebollado-tuna-with-sweet-onions-and-potatoes.webp', '/recipe-photos/atun-encebollado-tuna-with-sweet-onions-and-potatoes.webp',
     2, null, 30, 10, 20, '["Boil the potatoes in salted water for 12-14 min, until tender, and drain.","Meanwhile, heat the oil in a wide pan and cook the onions, pepper, garlic and bay leaf with a pinch of salt over medium heat for 12 min, stirring often, until soft and lightly golden.","Stir in the paprika, then the wine and vinegar, and let them bubble 2 min.","Season the tuna with salt, nestle it into the onions, cover and cook 3-4 min on low heat, turning once, until just pink in the centre.","Serve the tuna and onions with the potatoes, spooning the juices over, and scatter with parsley."]'::jsonb,
-    array['spanish', 'healthy', 'high protein']::text[], 'spanish', 615, 46.8,
+    array['spanish', 'healthy', 'high protein']::text[], 'spanish', 596, 46.3,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Atún encebollado (thon aux oignons fondants) et pommes de terre","steps":["Cuire les pommes de terre 12 à 14 min dans l''eau salée, jusqu''à ce qu''elles soient tendres, et égoutter.","Pendant ce temps, chauffer l''huile dans une grande sauteuse et cuire les oignons, le poivron, l''ail et le laurier avec une pincée de sel à feu moyen 12 min en remuant souvent, jusqu''à ce qu''ils soient fondants et légèrement dorés.","Ajouter le paprika, puis le vin et le vinaigre, et laisser bouillonner 2 min.","Saler le thon, l''enfouir dans les oignons, couvrir et cuire 3 à 4 min à feu doux en le retournant une fois, jusqu''à ce qu''il soit juste rosé à cœur.","Servir le thon et les oignons avec les pommes de terre en les arrosant du jus, et parsemer de persil."]},"it":{"title":"Atún encebollado (tonno con cipolle stufate) e patate","steps":["Lessare le patate in acqua salata per 12-14 min, finché sono tenere, e scolarle.","Intanto scaldare l''olio in un''ampia padella e cuocere cipolle, peperone, aglio e alloro con un pizzico di sale a fuoco medio per 12 min, mescolando spesso, finché sono morbidi e leggermente dorati.","Unire la paprica, poi vino e aceto, e lasciar bollire 2 min.","Salare il tonno, adagiarlo tra le cipolle, coprire e cuocere 3-4 min a fuoco basso girandolo una volta, finché è appena rosato al centro.","Servire tonno e cipolle con le patate, irrorando con il sugo, e cospargere di prezzemolo."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'b3af1747-1bd4-4ce2-a8ba-1bed3e564400')
@@ -28247,7 +28247,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('632561e3-b172-4c40-9c26-5217a61a8edc'::uuid, 0, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, in 2 cm cubes', null, false),
+  ('632561e3-b172-4c40-9c26-5217a61a8edc'::uuid, 0, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, in 2 cm cubes', null, false),
   ('cf49de4c-ff2b-4436-8161-17f6c0e24b83'::uuid, 1, 'olive oil', 2::real, 'tbsp', 'pantry'::public.aisle, true, false, '2 tbsp olive oil', null, false),
   ('f6402c8e-bb1b-4fcd-960f-1f8fb8ee23ea'::uuid, 2, 'onion', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 onion, thinly sliced', null, false),
   ('0991e896-c4f0-4247-8cdc-89a9f8cc7ca0'::uuid, 3, 'bell pepper', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 bell pepper, green, in strips', null, false),
@@ -28298,7 +28298,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'b0be422c-c1c9-4b9b-a518-9cf99c35992c'::uuid, null, 'Tuna bibimbap with spinach, courgette, carrot and fried egg', 'seed', null, 'Claude', '/recipe-photos/tuna-bibimbap-with-spinach-courgette-carrot-and-fried-egg.webp', '/recipe-photos/tuna-bibimbap-with-spinach-courgette-carrot-and-fried-egg.webp',
     2, null, 30, 12, 18, '["Rinse the rice and simmer it covered in 210 ml water for 12 min on low heat, then rest it 5 min off the heat.","Mix the gochujang, honey, vinegar and 1 tsp sesame oil with 1 tbsp water for the sauce.","Heat a little of the oil in a frying pan and stir-fry the vegetables one after the other with a pinch of salt: the carrot and courgette 2 min each, the bean sprouts 1 min, then the spinach with the garlic until wilted. Set each aside.","Season the spinach with the soy sauce and the rest of the sesame oil. Warm the tuna in the pan for 1 min.","Fry the eggs in the rest of the oil until the whites are set and the yolks still runny.","Fill bowls with rice, arrange the vegetables and tuna on top in sections, add an egg and a spoonful of sauce, and mix everything together at the table."]'::jsonb,
-    array['korean', 'asian', 'bowl', 'healthy', 'high protein', 'spicy']::text[], 'korean', 675, 38.1,
+    array['korean', 'asian', 'bowl', 'healthy', 'high protein', 'spicy']::text[], 'korean', 639, 37.4,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Bibimbap au thon, épinards, courgette, carotte et œuf au plat","steps":["Rincer le riz et le cuire à couvert dans 210 ml d''eau 12 min à feu doux, puis le laisser reposer 5 min hors du feu.","Mélanger le gochujang, le miel, le vinaigre et 1 c. à café d''huile de sésame avec 1 c. à soupe d''eau pour la sauce.","Chauffer un peu d''huile dans une poêle et faire sauter les légumes l''un après l''autre avec une pincée de sel : la carotte et la courgette 2 min chacune, les pousses de soja 1 min, puis les épinards avec l''ail jusqu''à ce qu''ils tombent. Réserver chacun.","Assaisonner les épinards avec la sauce soja et le reste d''huile de sésame. Réchauffer le thon 1 min dans la poêle.","Cuire les œufs au plat dans le reste d''huile jusqu''à ce que les blancs soient pris et les jaunes encore coulants.","Remplir les bols de riz, disposer les légumes et le thon par sections, ajouter un œuf et une cuillerée de sauce, puis tout mélanger à table."]},"it":{"title":"Bibimbap al tonno con spinaci, zucchina, carota e uovo all''occhio di bue","steps":["Sciacquare il riso e cuocerlo coperto in 210 ml d''acqua per 12 min a fuoco basso, poi lasciarlo riposare 5 min fuori dal fuoco.","Mescolare gochujang, miele, aceto e 1 cucchiaino di olio di sesamo con 1 cucchiaio d''acqua per la salsa.","Scaldare un po'' d''olio in padella e saltare le verdure una alla volta con un pizzico di sale: carota e zucchina 2 min ciascuna, germogli di soia 1 min, poi spinaci con l''aglio finché appassiscono. Tenere da parte ognuna.","Condire gli spinaci con la salsa di soia e il resto dell''olio di sesamo. Scaldare il tonno in padella per 1 min.","Cuocere le uova all''occhio di bue nel resto dell''olio finché gli albumi sono rappresi e i tuorli ancora morbidi.","Riempire le ciotole di riso, disporvi sopra a spicchi verdure e tonno, aggiungere un uovo e un cucchiaio di salsa e mescolare tutto a tavola."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'b0be422c-c1c9-4b9b-a518-9cf99c35992c')
@@ -28307,7 +28307,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('6c01ff36-cd96-444e-9d8b-b7b171d2ff12'::uuid, 0, 'rice', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g rice, short-grain', null, false),
+  ('6c01ff36-cd96-444e-9d8b-b7b171d2ff12'::uuid, 0, 'rice', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g rice, short-grain', null, false),
   ('2979cf9a-b93e-40c2-ba31-f51db4db0d72'::uuid, 1, 'spinach', 120::real, 'g', 'produce'::public.aisle, false, false, '120 g spinach', null, false),
   ('fed41201-7a81-49cf-bd7d-c53a300b8631'::uuid, 2, 'vegetable oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp vegetable oil', null, false),
   ('9e965a07-e2eb-4e83-81bc-d4201a975a38'::uuid, 3, 'carrot', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 carrot, in matchsticks', null, false),
@@ -28361,7 +28361,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'a2384340-1caf-457a-90aa-b35463171d1f'::uuid, null, 'Air-fryer Portuguese sardines with potatoes and roasted pepper salad', 'seed', null, 'Claude', '/recipe-photos/air-fryer-portuguese-sardines-with-potatoes-and-roasted-pepper-salad.webp', '/recipe-photos/air-fryer-portuguese-sardines-with-potatoes-and-roasted-pepper-salad.webp',
     2, null, 30, 8, 22, '["Boil the potatoes in salted water for 15-18 min, until tender, and drain.","Meanwhile, toss the peppers with 1 tsp of the oil and air-fry at 200°C for 12 min, until soft and blistered.","Toss the hot peppers with the onion, garlic, vinegar, half the remaining oil and a pinch of salt.","Rub the sardines with coarse salt and air-fry them in one layer at 200°C for 8-10 min, turning once, until the skin is crisp and the flesh lifts off the bone.","Toss the potatoes with the rest of the oil, the parsley and salt, and serve with the sardines, the pepper salad and lemon wedges."]'::jsonb,
-    array['portuguese', 'mediterranean', 'healthy', 'high protein']::text[], 'portuguese', 682, 44.5,
+    array['portuguese', 'mediterranean', 'healthy', 'high protein']::text[], 'portuguese', 643, 43.5,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":["air fryer"]}'::jsonb, true,
     '{"fr":{"title":"Sardines à la portugaise au air fryer, pommes de terre et salade de poivrons grillés","steps":["Cuire les pommes de terre 15 à 18 min dans l''eau salée, jusqu''à ce qu''elles soient tendres, et égoutter.","Pendant ce temps, mélanger les poivrons avec 1 c. à café d''huile et les cuire au air fryer à 200 °C 12 min, jusqu''à ce qu''ils soient tendres et cloqués.","Mélanger les poivrons chauds avec l''oignon, l''ail, le vinaigre, la moitié de l''huile restante et une pincée de sel.","Frotter les sardines de gros sel et les cuire au air fryer en une seule couche à 200 °C 8 à 10 min en les retournant une fois, jusqu''à ce que la peau soit croustillante et que la chair se détache de l''arête.","Mélanger les pommes de terre avec le reste d''huile, le persil et du sel, et servir avec les sardines, la salade de poivrons et des quartiers de citron."]},"it":{"title":"Sardine alla portoghese in friggitrice ad aria con patate e insalata di peperoni arrostiti","steps":["Lessare le patate in acqua salata per 15-18 min, finché sono tenere, e scolarle.","Intanto condire i peperoni con 1 cucchiaino d''olio e cuocerli in friggitrice ad aria a 200 °C per 12 min, finché sono morbidi e abbrustoliti.","Condire i peperoni caldi con cipolla, aglio, aceto, metà dell''olio rimasto e un pizzico di sale.","Strofinare le sardine con sale grosso e cuocerle in friggitrice ad aria in un solo strato a 200 °C per 8-10 min, girandole una volta, finché la pelle è croccante e la carne si stacca dalla lisca.","Condire le patate con il resto dell''olio, il prezzemolo e sale, e servire con le sardine, l''insalata di peperoni e spicchi di limone."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'a2384340-1caf-457a-90aa-b35463171d1f')
@@ -28370,7 +28370,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('de155605-7dd7-47d5-9175-94ce8fdb5c4b'::uuid, 0, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, small new potatoes, halved', null, false),
+  ('de155605-7dd7-47d5-9175-94ce8fdb5c4b'::uuid, 0, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, small new potatoes, halved', null, false),
   ('5c944d29-6167-4cf4-8c3a-fcfafcf4add5'::uuid, 1, 'bell pepper', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 bell pepper, red, in wide strips', null, false),
   ('619dc941-166c-4923-86dc-58574c5736c8'::uuid, 2, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 red onion, thinly sliced', null, false),
   ('786dd7f6-ca54-4bb6-98bf-211ef8f6e127'::uuid, 3, 'olive oil', 1.5::real, 'tbsp', 'pantry'::public.aisle, true, false, '1.5 tbsp olive oil', null, false),
@@ -29049,7 +29049,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'b98b523a-deb3-5ab2-9dac-6d5aa531cac0'::uuid, null, 'Halloumi souvlaki with air-fryer lemon potatoes and tzatziki', 'seed', null, 'Claude', '/recipe-photos/halloumi-souvlaki-with-air-fryer-lemon-potatoes-and-tzatziki.webp', '/recipe-photos/halloumi-souvlaki-with-air-fryer-lemon-potatoes-and-tzatziki.webp',
     2, null, 30, 10, 20, '["Toss the potatoes with 2 tsp of the oil, half the oregano, the lemon zest and salt. Air-fry at 200°C for 18-20 min, shaking twice, until golden and tender.","Squeeze the cucumber dry and stir it into the yogurt with the garlic, mint and a pinch of salt to make the tzatziki.","Thread the halloumi, pepper and onion onto skewers and brush with the rest of the oil and oregano.","Cook the skewers in a hot griddle pan for 6-8 min, turning, until the halloumi is golden and the vegetables charred.","Squeeze half the lemon over the potatoes and the rest over the skewers.","Serve the skewers with the potatoes, cherry tomatoes and tzatziki."]'::jsonb,
-    array['greek', 'mediterranean', 'vegetarian', 'healthy', 'high protein', 'grill']::text[], 'greek', 784, 39.9,
+    array['greek', 'mediterranean', 'vegetarian', 'healthy', 'high protein', 'grill']::text[], 'greek', 745, 38.9,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":["air fryer"]}'::jsonb, true,
     '{"fr":{"title":"Souvlaki de halloumi, pommes de terre au citron au air fryer et tzatziki","steps":["Mélanger les pommes de terre avec 2 c. à café d''huile, la moitié de l''origan, le zeste du citron et du sel. Cuire au air fryer à 200 °C pendant 18 à 20 min en secouant deux fois, jusqu''à ce qu''elles soient dorées et tendres.","Presser le concombre et le mélanger au yaourt avec l''ail, la menthe et une pincée de sel pour faire le tzatziki.","Enfiler le halloumi, le poivron et l''oignon sur des brochettes et les badigeonner du reste d''huile et d''origan.","Cuire les brochettes dans une poêle-gril bien chaude 6 à 8 min en les retournant, jusqu''à ce que le halloumi soit doré et les légumes grillés.","Presser la moitié du citron sur les pommes de terre et le reste sur les brochettes.","Servir les brochettes avec les pommes de terre, les tomates cerises et le tzatziki."]},"it":{"title":"Souvlaki di halloumi con patate al limone in friggitrice ad aria e tzatziki","steps":["Condire le patate con 2 cucchiaini d''olio, metà dell''origano, la scorza del limone e sale. Cuocere in friggitrice ad aria a 200 °C per 18-20 min, scuotendo due volte, finché sono dorate e tenere.","Strizzare il cetriolo e mescolarlo allo yogurt con aglio, menta e un pizzico di sale per fare lo tzatziki.","Infilare halloumi, peperone e cipolla sugli spiedini e spennellarli con il resto dell''olio e dell''origano.","Cuocere gli spiedini su una piastra rovente per 6-8 min, girandoli, finché l''halloumi è dorato e le verdure abbrustolite.","Spremere metà del limone sulle patate e il resto sugli spiedini.","Servire gli spiedini con le patate, i pomodorini e lo tzatziki."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'b98b523a-deb3-5ab2-9dac-6d5aa531cac0')
@@ -29061,7 +29061,7 @@ from r, (values
   ('e962f1ce-bd89-5f2b-8563-f2fa0b56d591'::uuid, 0, 'halloumi', 225::real, 'g', 'dairy_eggs'::public.aisle, false, false, '225 g halloumi, in 2.5 cm cubes', null, false),
   ('74051301-d57c-5bb6-bae0-4ea1b7a3614d'::uuid, 1, 'bell pepper', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 bell pepper, in squares', null, false),
   ('e31f9424-fc9a-572b-b9af-919f3fc6c30b'::uuid, 2, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, red, in petals', null, false),
-  ('8c2ffd79-6ac4-560f-8a41-3e5dd0dc6496'::uuid, 3, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, in 2 cm chunks', null, false),
+  ('8c2ffd79-6ac4-560f-8a41-3e5dd0dc6496'::uuid, 3, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, in 2 cm chunks', null, false),
   ('704cc6d2-d921-5615-9199-928c13d8034b'::uuid, 4, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil', null, false),
   ('427c04f6-4cfe-5f2f-b0e3-9798dd3ed50b'::uuid, 5, 'lemon', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 lemon', null, false),
   ('49187758-8c71-5dd7-b59a-0d3d628bc3c9'::uuid, 6, 'dried oregano', 1::real, 'tsp', 'spices'::public.aisle, false, false, '1 tsp dried oregano', null, false),
@@ -29139,7 +29139,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'a0e60ae9-0495-574e-9edd-3e70131dce05'::uuid, null, 'Lentil bulgur pilaf with air-fryer vegetables and feta', 'seed', null, 'Claude', '/recipe-photos/lentil-bulgur-pilaf-with-air-fryer-vegetables-and-feta.webp', '/recipe-photos/lentil-bulgur-pilaf-with-air-fryer-vegetables-and-feta.webp',
     2, null, 30, 5, 25, '["Simmer the lentils in plenty of water for 10 min, until almost tender, then drain.","Meanwhile, toss the aubergine, pepper and zucchini with 2 tsp of the oil, the cumin, Aleppo pepper and salt. Air-fry at 200°C for 18 min, shaking twice, until soft and browned.","Fry the onion in the rest of the oil in a pan for 6 min, until golden. Stir in the tomato paste for 1 min.","Add the bulgur, lentils and hot stock, season, cover and cook on low heat for 12 min, until the liquid is absorbed.","Rest the pilaf covered for 3 min, then fluff it with a fork and stir in half the parsley.","Serve the pilaf topped with the vegetables, feta and the rest of the parsley, with lemon wedges."]'::jsonb,
-    array['turkish', 'mediterranean', 'vegetarian', 'healthy', 'high protein']::text[], 'turkish', 742, 30,
+    array['turkish', 'mediterranean', 'vegetarian', 'healthy', 'high protein']::text[], 'turkish', 708, 28.8,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":["air fryer"]}'::jsonb, true,
     '{"fr":{"title":"Pilaf de boulgour aux lentilles, légumes au air fryer et feta","steps":["Faire cuire les lentilles dans beaucoup d''eau frémissante 10 min, jusqu''à ce qu''elles soient presque tendres, puis les égoutter.","Pendant ce temps, mélanger l''aubergine, le poivron et la courgette avec 2 c. à café d''huile, le cumin, le piment d''Alep et du sel. Cuire au air fryer à 200 °C pendant 18 min en secouant deux fois, jusqu''à ce qu''ils soient fondants et dorés.","Faire dorer l''oignon dans le reste d''huile dans une casserole 6 min. Ajouter le concentré de tomate et remuer 1 min.","Ajouter le boulgour, les lentilles et le bouillon chaud, assaisonner, couvrir et cuire à feu doux 12 min, jusqu''à absorption du liquide.","Laisser reposer le pilaf couvert 3 min, puis l''égrener à la fourchette et ajouter la moitié du persil.","Servir le pilaf garni des légumes, de la feta et du reste de persil, avec des quartiers de citron."]},"it":{"title":"Pilaf di bulgur e lenticchie con verdure in friggitrice ad aria e feta","steps":["Cuocere le lenticchie in abbondante acqua a bollore leggero per 10 min, finché sono quasi tenere, poi scolarle.","Nel frattempo condire melanzana, peperone e zucchina con 2 cucchiaini d''olio, cumino, pepe di Aleppo e sale. Cuocere in friggitrice ad aria a 200 °C per 18 min, scuotendo due volte, finché sono morbide e dorate.","Rosolare la cipolla nel resto dell''olio in una casseruola per 6 min, finché è dorata. Unire il concentrato di pomodoro e mescolare 1 min.","Aggiungere bulgur, lenticchie e brodo caldo, salare, coprire e cuocere a fuoco basso per 12 min, finché il liquido è assorbito.","Lasciar riposare il pilaf coperto 3 min, poi sgranarlo con una forchetta e unire metà del prezzemolo.","Servire il pilaf con sopra le verdure, la feta e il resto del prezzemolo, con spicchi di limone."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'a0e60ae9-0495-574e-9edd-3e70131dce05')
@@ -29149,7 +29149,7 @@ insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, 
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
   ('880d8e86-8a0c-520c-8067-348e1abb4ce6'::uuid, 0, 'green lentils', 60::real, 'g', 'pantry'::public.aisle, false, false, '60 g green lentils, rinsed', null, false),
-  ('7b6f9d2c-672e-5159-945d-0b61d6dafbab'::uuid, 1, 'bulgur', 150::real, 'g', 'pantry'::public.aisle, false, false, '150 g bulgur, coarse', null, false),
+  ('7b6f9d2c-672e-5159-945d-0b61d6dafbab'::uuid, 1, 'bulgur', 130::real, 'g', 'pantry'::public.aisle, false, false, '130 g bulgur, coarse', null, false),
   ('3240f0b8-055d-5a98-8c01-b1674cd1317e'::uuid, 2, 'onion', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 onion, sliced', null, false),
   ('4bce60cf-aece-531e-af00-3d1f31e6a9f4'::uuid, 3, 'tomato paste', 1::real, 'tbsp', 'pantry'::public.aisle, false, false, '1 tbsp tomato paste', null, false),
   ('fb6c3a91-3e63-5d01-8697-ca33bc0aa665'::uuid, 4, 'vegetable stock', 350::real, 'ml', 'pantry'::public.aisle, false, false, '350 ml vegetable stock, hot', null, false),
@@ -29264,7 +29264,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '52eefa89-ce22-5513-9f00-9911d9455167'::uuid, null, 'Black bean and quinoa bowls with corn salsa and avocado', 'seed', null, 'Claude', '/recipe-photos/black-bean-and-quinoa-bowls-with-corn-salsa-and-avocado.webp', '/recipe-photos/black-bean-and-quinoa-bowls-with-corn-salsa-and-avocado.webp',
     2, null, 25, 10, 15, '["Simmer the quinoa in 300 ml salted water, covered, for 13-15 min, until the water is absorbed. Rest 2 min and fluff.","Warm the oil in a pan with the garlic, cumin and chili powder for 1 min, add the beans and 3 tbsp water and heat 4-5 min. Add the juice of half a lime and salt.","Mix the corn, pepper, tomato, onion, chilli and half the coriander with the juice of 1 lime and salt.","Toss the avocado with the rest of the lime juice.","Fill bowls with quinoa, add the beans, corn salsa and avocado and finish with the rest of the coriander."]'::jsonb,
-    array['american', 'mexican', 'vegetarian', 'healthy', 'high protein', 'bowl', 'quick']::text[], 'american', 837, 35.3,
+    array['american', 'mexican', 'vegetarian', 'healthy', 'high protein', 'bowl', 'quick']::text[], 'american', 800, 33.9,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Bols de quinoa aux haricots noirs, salsa de maïs et avocat","steps":["Cuire le quinoa à couvert dans 300 ml d''eau salée 13 à 15 min, jusqu''à absorption de l''eau. Laisser reposer 2 min et l''égrener.","Chauffer l''huile dans une poêle avec l''ail, le cumin et le piment 1 min, ajouter les haricots et 3 c. à soupe d''eau et réchauffer 4 à 5 min. Ajouter le jus d''un demi-citron vert et du sel.","Mélanger le maïs, le poivron, la tomate, l''oignon, le piment et la moitié de la coriandre avec le jus d''un citron vert et du sel.","Arroser l''avocat du reste de jus de citron vert.","Remplir des bols de quinoa, ajouter les haricots, la salsa de maïs et l''avocat et finir avec le reste de coriandre."]},"it":{"title":"Bowl di quinoa e fagioli neri con salsa di mais e avocado","steps":["Cuocere la quinoa coperta in 300 ml d''acqua salata per 13-15 min, finché l''acqua è assorbita. Lasciar riposare 2 min e sgranarla.","Scaldare l''olio in padella con aglio, cumino e peperoncino per 1 min, aggiungere i fagioli e 3 cucchiai d''acqua e scaldare 4-5 min. Unire il succo di mezzo lime e sale.","Mescolare mais, peperone, pomodoro, cipolla, peperoncino e metà del coriandolo con il succo di 1 lime e sale.","Condire l''avocado con il resto del succo di lime.","Riempire le ciotole con la quinoa, aggiungere fagioli, salsa di mais e avocado e finire con il resto del coriandolo."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '52eefa89-ce22-5513-9f00-9911d9455167')
@@ -29273,7 +29273,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('1df7fa4a-6337-5b71-8438-386495d2b31a'::uuid, 0, 'quinoa', 150::real, 'g', 'pantry'::public.aisle, false, false, '150 g quinoa, rinsed', null, false),
+  ('1df7fa4a-6337-5b71-8438-386495d2b31a'::uuid, 0, 'quinoa', 130::real, 'g', 'pantry'::public.aisle, false, false, '130 g quinoa, rinsed', null, false),
   ('03cf4dc6-e7d5-5523-9231-4f26c70f0342'::uuid, 1, 'black beans', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g black beans, drained', null, false),
   ('15f8d77f-c30f-513f-ae28-36eb5b39ba0b'::uuid, 2, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil', null, false),
   ('9f85852e-900e-5781-a6b1-76ff09a15320'::uuid, 3, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
@@ -29296,7 +29296,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '7c0e8388-e897-555c-9ea0-ba6b55bb6a19'::uuid, null, 'Poulet à la moutarde with steamed potatoes and green beans', 'seed', null, 'Claude', '/recipe-photos/poulet-a-la-moutarde-with-steamed-potatoes-and-green-beans.webp', '/recipe-photos/poulet-a-la-moutarde-with-steamed-potatoes-and-green-beans.webp',
     2, null, 30, 10, 20, '["Boil the potatoes in salted water for 15 min, adding the green beans for the last 6 min, then drain.","Season the chicken and brown it in the oil and butter over medium-high heat for 4-5 min until golden all over, then lift it out.","Soften the shallots in the same pan for 2 min, pour in the wine and let it bubble until reduced by half, about 2 min.","Add the stock, thyme and chicken and simmer for 5 min until the chicken is cooked through.","Take the pan off the heat and stir in both mustards and the Greek yogurt until the sauce is smooth and coats the chicken; do not let it boil again or the yogurt will split.","Serve the chicken and sauce with the potatoes and beans, scattered with parsley."]'::jsonb,
-    array['french', 'quick', 'comfort', 'high protein']::text[], 'french', 676, 52.7,
+    array['french', 'quick', 'comfort', 'high protein']::text[], 'french', 637, 51.7,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Poulet à la moutarde, pommes vapeur et haricots verts","steps":["Cuire les pommes de terre 15 min dans l''eau salée en ajoutant les haricots verts pour les 6 dernières minutes, puis égoutter.","Saler et poivrer le poulet et le dorer dans l''huile et le beurre à feu moyen-vif 4 à 5 min, puis le réserver.","Faire revenir les échalotes 2 min dans la même poêle, verser le vin et laisser réduire de moitié, environ 2 min.","Ajouter le bouillon, le thym et le poulet et laisser mijoter 5 min jusqu''à ce que le poulet soit cuit à cœur.","Retirer la poêle du feu et incorporer les deux moutardes et le yaourt grec jusqu''à ce que la sauce soit lisse et nappe le poulet ; ne plus faire bouillir pour que le yaourt ne tranche pas.","Servir le poulet et sa sauce avec les pommes de terre et les haricots, parsemé de persil."]},"it":{"title":"Pollo alla senape con patate al vapore e fagiolini","steps":["Lessare le patate in acqua salata per 15 min aggiungendo i fagiolini negli ultimi 6 min, poi scolare.","Salare e pepare il pollo e rosolarlo nell''olio e nel burro a fuoco medio-alto per 4-5 min, poi metterlo da parte.","Appassire gli scalogni nella stessa padella per 2 min, versare il vino e lasciarlo ridurre della metà, circa 2 min.","Aggiungere il brodo, il timo e il pollo e sobbollire 5 min finché il pollo è cotto.","Togliere la padella dal fuoco e unire le due senapi e lo yogurt greco finché la salsa è liscia e vela il pollo; non farla più bollire perché lo yogurt non impazzisca.","Servire il pollo con la salsa, le patate e i fagiolini, con prezzemolo."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '7c0e8388-e897-555c-9ea0-ba6b55bb6a19')
@@ -29306,7 +29306,7 @@ insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, 
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
   ('478214eb-2ddc-519d-ab69-b5618307fc7a'::uuid, 0, 'chicken breast', 340::real, 'g', 'meat_fish'::public.aisle, false, false, '340 g chicken breast, in 3 cm pieces', null, false),
-  ('4d52b4fd-8617-5df5-9c16-9be92b13921c'::uuid, 1, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, waxy, in chunks', null, false),
+  ('4d52b4fd-8617-5df5-9c16-9be92b13921c'::uuid, 1, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, waxy, in chunks', null, false),
   ('54ecb007-64c5-5729-bace-59984961ef80'::uuid, 2, 'green beans', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g green beans, trimmed', null, false),
   ('8a3a3fee-7b2b-5e71-91f6-4003259a212e'::uuid, 3, 'shallot', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 shallot, finely chopped', null, false),
   ('9c1f2991-a1fa-5cd3-9419-cfcd8c778388'::uuid, 4, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil', null, false),
@@ -29397,7 +29397,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'c89ba93f-ed33-576d-9ff1-98d36515c932'::uuid, null, 'Hunter''s chicken with air-fryer wedges and peas', 'seed', null, 'Claude', '/recipe-photos/hunter-s-chicken-with-air-fryer-wedges-and-peas.webp', '/recipe-photos/hunter-s-chicken-with-air-fryer-wedges-and-peas.webp',
     2, null, 30, 8, 22, '["Heat the oven to 200°C.","Toss the potato wedges with the oil, paprika and salt and air-fry at 200°C for 20-22 min, shaking twice, until crisp and golden.","Season the chicken breasts, wrap each in bacon rashers and lay them seam-side down on a lined tray.","Bake the chicken for 18 min until the bacon is crisp and the chicken is nearly cooked through.","Spoon the barbecue sauce over the chicken, scatter over the cheddar if using and bake 5 min more until bubbling and cooked through (75°C inside).","Simmer the peas in salted water for 3 min and drain.","Serve the chicken with the wedges and peas."]'::jsonb,
-    array['british', 'comfort', 'kid-friendly', 'fakeaway', 'high protein']::text[], 'british', 761, 52.3,
+    array['british', 'comfort', 'kid-friendly', 'fakeaway', 'high protein']::text[], 'british', 722, 51.3,
     false, 'en', 'easy', '{"pots":2,"oven":true,"special":["air fryer"]}'::jsonb, true,
     '{"fr":{"title":"Poulet hunter''s (lard et sauce barbecue), quartiers de pommes de terre au air fryer et petits pois","steps":["Préchauffer le four à 200 °C.","Mélanger les quartiers de pommes de terre avec l''huile, le paprika et du sel et les cuire au air fryer à 200 °C pendant 20 à 22 min en secouant deux fois, jusqu''à ce qu''ils soient dorés et croustillants.","Assaisonner les blancs de poulet, les enrouler de tranches de lard et les poser jointure dessous sur une plaque recouverte de papier.","Cuire le poulet 18 min au four jusqu''à ce que le lard soit croustillant et le poulet presque cuit.","Napper le poulet de sauce barbecue, parsemer de cheddar si on en utilise et cuire encore 5 min jusqu''à ce que ça bouillonne et que le poulet soit cuit (75 °C à cœur).","Cuire les petits pois 3 min dans l''eau salée et les égoutter.","Servir le poulet avec les potatoes et les petits pois."]},"it":{"title":"Pollo hunter''s (pancetta e salsa barbecue) con spicchi di patate in friggitrice ad aria e piselli","steps":["Scaldare il forno a 200 °C.","Condire gli spicchi di patate con olio, paprika e sale e cuocerli in friggitrice ad aria a 200 °C per 20-22 min, scuotendo due volte, finché sono dorati e croccanti.","Condire i petti di pollo, avvolgerli nelle fette di pancetta e disporli con la chiusura verso il basso su una teglia foderata.","Cuocere il pollo in forno per 18 min finché la pancetta è croccante e il pollo quasi cotto.","Coprire il pollo con la salsa barbecue, cospargere con il cheddar se si usa e cuocere altri 5 min finché bolle e il pollo è cotto (75 °C al cuore).","Lessare i piselli in acqua salata per 3 min e scolarli.","Servire il pollo con gli spicchi di patate e i piselli."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'c89ba93f-ed33-576d-9ff1-98d36515c932')
@@ -29410,7 +29410,7 @@ from r, (values
   ('b325252f-68f3-528f-950f-6fa60cbcdc61'::uuid, 1, 'bacon', 60::real, 'g', 'meat_fish'::public.aisle, false, false, '60 g bacon, smoked streaky rashers', null, false),
   ('40c49190-0ac4-5497-ac76-6cccc4a25e76'::uuid, 2, 'barbecue sauce', 4::real, 'tbsp', 'pantry'::public.aisle, false, false, '4 tbsp barbecue sauce', null, false),
   ('f2bc1cb9-74a0-50ed-b5ae-0388b6aa0265'::uuid, 3, 'cheddar', 20::real, 'g', 'dairy_eggs'::public.aisle, false, false, '20 g cheddar, grated', null, true),
-  ('eb724137-f2f6-5a60-879b-8fae47179a7e'::uuid, 4, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, in wedges', null, false),
+  ('eb724137-f2f6-5a60-879b-8fae47179a7e'::uuid, 4, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, in wedges', null, false),
   ('a034b989-9d56-51c7-8584-3aea33ef1dba'::uuid, 5, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil', null, false),
   ('f3c13668-7ff8-5ac2-9f35-78affeb7298f'::uuid, 6, 'paprika', 0.5::real, 'tsp', 'spices'::public.aisle, false, false, '0.5 tsp paprika', null, false),
   ('c6cc741f-553c-57e1-a2f0-13d2ae4eaa14'::uuid, 7, 'frozen peas', 250::real, 'g', 'frozen'::public.aisle, false, false, '250 g frozen peas', null, false),
@@ -29425,7 +29425,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '80957d70-d4e9-5143-b879-cbd5c4ce5d2e'::uuid, null, 'Moroccan chicken tagine with potatoes and peas', 'seed', null, 'Claude', '/recipe-photos/moroccan-chicken-tagine-with-potatoes-and-peas.webp', '/recipe-photos/moroccan-chicken-tagine-with-potatoes-and-peas.webp',
     2, null, 30, 8, 22, '["Toss the chicken with the ginger, turmeric, pepper, saffron and a pinch of salt.","Cook the onion and garlic in the oil in a wide pan or tagine over medium heat for 3 min, add the chicken and turn it in the spices for 3 min, then lift the chicken out.","Add the potatoes and water, cover and simmer for 10 min until the potatoes are almost tender.","Return the chicken with the peas, half the herbs and the preserved lemon and olives, cover and simmer 6-7 min until the chicken is cooked through.","Uncover and let the sauce reduce for 1-2 min, then serve scattered with the rest of the herbs."]'::jsonb,
-    array['moroccan', 'north african', 'healthy', 'one-pot']::text[], 'moroccan', 626, 51.5,
+    array['moroccan', 'north african', 'healthy', 'one-pot']::text[], 'moroccan', 607, 51,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Tajine de poulet aux pommes de terre et petits pois","steps":["Enrober le poulet de gingembre, de curcuma, de poivre, de safran et d''une pincée de sel.","Faire revenir l''oignon et l''ail dans l''huile dans une sauteuse ou un tajine à feu moyen 3 min, ajouter le poulet et le tourner dans les épices 3 min, puis le réserver.","Ajouter les pommes de terre et l''eau, couvrir et mijoter 10 min jusqu''à ce qu''elles soient presque tendres.","Remettre le poulet avec les petits pois, la moitié des herbes, le citron confit et les olives, couvrir et mijoter 6 à 7 min jusqu''à ce que le poulet soit cuit.","Découvrir et laisser réduire la sauce 1 à 2 min, puis servir parsemé du reste des herbes."]},"it":{"title":"Tajine di pollo con patate e piselli","steps":["Condire il pollo con zenzero, curcuma, pepe, zafferano e un pizzico di sale.","Soffriggere cipolla e aglio nell''olio in una padella larga o in un tajine a fuoco medio per 3 min, aggiungere il pollo e girarlo nelle spezie per 3 min, poi toglierlo.","Aggiungere le patate e l''acqua, coprire e sobbollire 10 min finché le patate sono quasi tenere.","Rimettere il pollo con i piselli, metà delle erbe, il limone confit e le olive, coprire e sobbollire 6-7 min finché il pollo è cotto.","Scoprire e far restringere il sugo 1-2 min, poi servire con il resto delle erbe."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '80957d70-d4e9-5143-b879-cbd5c4ce5d2e')
@@ -29443,7 +29443,7 @@ from r, (values
   ('0d9cca97-8121-55eb-8ae9-6ad5628cecba'::uuid, 6, 'black pepper', 0.5::real, 'tsp', 'spices'::public.aisle, true, false, '0.5 tsp black pepper', null, false),
   ('a32a34d4-4361-5011-994a-86a4b113bc6d'::uuid, 7, 'saffron', null::real, 'pinch', 'spices'::public.aisle, false, false, 'pinch saffron', null, false),
   ('12737862-27ea-5f87-893c-532c4134d950'::uuid, 8, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('6b3631f9-ec9d-5d17-8fb8-f39bf9e6cccc'::uuid, 9, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, in 2 cm cubes', null, false),
+  ('6b3631f9-ec9d-5d17-8fb8-f39bf9e6cccc'::uuid, 9, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, in 2 cm cubes', null, false),
   ('2ebe5b38-da77-5fd2-b485-93ff2c0cb0e1'::uuid, 10, 'frozen peas', 250::real, 'g', 'frozen'::public.aisle, false, false, '250 g frozen peas', null, false),
   ('6eb2baf4-d086-5dc6-8c3f-cbe102fc87bf'::uuid, 11, 'fresh coriander', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g fresh coriander, chopped', null, false),
   ('cc114c37-03bf-5ef6-b28b-e76dc26dcaa9'::uuid, 12, 'parsley', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g parsley, chopped', null, false),
@@ -29625,7 +29625,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '4bb1f1b5-a354-5343-a11e-facbac16796d'::uuid, null, 'Kotopoulo lemonato with air-fryer lemon potatoes and horiatiki', 'seed', null, 'Claude', '/recipe-photos/kotopoulo-lemonato-with-air-fryer-lemon-potatoes-and-horiatiki.webp', '/recipe-photos/kotopoulo-lemonato-with-air-fryer-lemon-potatoes-and-horiatiki.webp',
     2, null, 30, 8, 22, '["Toss the potatoes with 2 tsp oil, half the lemon juice, 1 tsp oregano and salt, and air-fry at 200°C for 22 min, shaking twice, until golden and tender.","Rub the chicken with the garlic, zest, mustard, remaining oregano, salt and pepper.","Fry the chicken in 1 tsp oil over medium heat for 4-5 min a side until golden and cooked through.","Pour in the stock and remaining lemon juice and let it bubble for 2 min, turning the chicken, until the sauce is glossy.","Arrange the tomato, cucumber, onion and olives in a bowl, set the feta on top, sprinkle with oregano and dress with the vinegar and remaining oil.","Serve the chicken and its lemon sauce with the potatoes and the salad."]'::jsonb,
-    array['greek', 'mediterranean', 'healthy', 'high protein']::text[], 'greek', 726, 58.7,
+    array['greek', 'mediterranean', 'healthy', 'high protein']::text[], 'greek', 687, 57.7,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":["air fryer"]}'::jsonb, true,
     '{"fr":{"title":"Kotopoulo lemonato (poulet au citron), pommes de terre au citron au air fryer et salade grecque","steps":["Mélanger les pommes de terre avec 2 c. à café d''huile, la moitié du jus de citron, 1 c. à café d''origan et du sel, et les cuire au air fryer à 200 °C pendant 22 min en secouant deux fois, jusqu''à ce qu''elles soient dorées et tendres.","Frotter le poulet avec l''ail, le zeste, la moutarde, le reste d''origan, du sel et du poivre.","Cuire le poulet dans 1 c. à café d''huile à feu moyen 4 à 5 min de chaque côté jusqu''à ce qu''il soit doré et cuit.","Verser le bouillon et le reste du jus de citron et laisser bouillonner 2 min en retournant le poulet, jusqu''à une sauce brillante.","Disposer la tomate, le concombre, l''oignon et les olives dans un saladier, poser la feta dessus, saupoudrer d''origan et arroser du vinaigre et du reste d''huile.","Servir le poulet et sa sauce au citron avec les pommes de terre et la salade."]},"it":{"title":"Kotopoulo lemonato (pollo al limone) con patate al limone in friggitrice ad aria e insalata greca","steps":["Condire le patate con 2 cucchiaini d''olio, metà del succo di limone, 1 cucchiaino di origano e sale e cuocerle in friggitrice ad aria a 200 °C per 22 min, scuotendo due volte, finché sono dorate e tenere.","Massaggiare il pollo con aglio, scorza, senape, il resto dell''origano, sale e pepe.","Cuocere il pollo in 1 cucchiaino d''olio a fuoco medio 4-5 min per lato finché è dorato e cotto.","Versare il brodo e il resto del succo di limone e lasciar bollire 2 min girando il pollo, finché il sugo è lucido.","Disporre pomodoro, cetriolo, cipolla e olive in una ciotola, adagiarvi sopra la feta, cospargere di origano e condire con l''aceto e l''olio rimasto.","Servire il pollo con il sugo al limone, le patate e l''insalata."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '4bb1f1b5-a354-5343-a11e-facbac16796d')
@@ -29635,7 +29635,7 @@ insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, 
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
   ('e907eea5-4dfa-568c-b9e2-5f0e8639ba18'::uuid, 0, 'chicken breast', 400::real, 'g', 'meat_fish'::public.aisle, false, false, '400 g chicken breast, halved horizontally', null, false),
-  ('811a88ac-c590-5182-92b6-7f44435636a1'::uuid, 1, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, in wedges', null, false),
+  ('811a88ac-c590-5182-92b6-7f44435636a1'::uuid, 1, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, in wedges', null, false),
   ('a2f9ac1f-ca01-52e2-8b8e-42f4b49b6045'::uuid, 2, 'olive oil', 4::real, 'tsp', 'pantry'::public.aisle, true, false, '4 tsp olive oil', null, false),
   ('9569119e-1932-5e6b-8a11-c48ded26e45e'::uuid, 3, 'lemon', 1.5::real, 'piece', 'produce'::public.aisle, false, false, '1.5 lemon, juiced and zested', null, false),
   ('f2fc87f7-6ae6-5bb9-ae5f-2912353fdec0'::uuid, 4, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 clove garlic, crushed', null, false),
@@ -29692,7 +29692,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'e7ba4eea-8b8a-5979-8259-c61a2df7bc23'::uuid, null, 'Air-fryer chicken Kiev with new potatoes and broccoli', 'seed', null, 'Claude', '/recipe-photos/air-fryer-chicken-kiev-with-new-potatoes-and-broccoli.webp', '/recipe-photos/air-fryer-chicken-kiev-with-new-potatoes-and-broccoli.webp',
     2, null, 30, 12, 18, '["Mash the cold butter with the garlic, parsley, lemon zest and a pinch of salt, then shape it into 2 small logs.","Cut a deep pocket into the thick side of each breast without going through, push in a butter log and press the opening closed.","Season the chicken, dust it with flour, dip it in the egg and press it into the panko so it is well coated, sealing the opening with extra crumbs.","Drizzle with the oil and air-fry at 190°C for 18 min, turning carefully halfway, until golden and cooked through (75°C in the thickest part).","Meanwhile boil the potatoes in salted water for 15 min, adding the broccoli for the last 4 min, then drain.","Rest the Kievs for 2 min and serve with the potatoes, broccoli and lemon wedges, spooning over any garlic butter that escapes."]'::jsonb,
-    array['british', 'comfort', 'kid-friendly', 'fakeaway']::text[], 'british', 779, 50.7,
+    array['british', 'comfort', 'kid-friendly', 'fakeaway']::text[], 'british', 741, 49.7,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":["air fryer"]}'::jsonb, true,
     '{"fr":{"title":"Poulet Kiev au air fryer, pommes de terre nouvelles et brocoli","steps":["Écraser le beurre froid avec l''ail, le persil, le zeste de citron et une pincée de sel, puis le façonner en 2 petits boudins.","Entailler une poche profonde dans le côté épais de chaque blanc sans le transpercer, y glisser un boudin de beurre et refermer en pressant.","Assaisonner le poulet, le fariner, le tremper dans l''œuf puis le presser dans le panko pour bien l''enrober, en scellant l''ouverture avec un peu plus de chapelure.","Arroser d''huile et cuire au air fryer à 190 °C pendant 18 min en retournant délicatement à mi-cuisson, jusqu''à ce qu''il soit doré et cuit (75 °C au plus épais).","Pendant ce temps, cuire les pommes de terre 15 min dans l''eau salée en ajoutant le brocoli pour les 4 dernières minutes, puis égoutter.","Laisser reposer les Kiev 2 min et servir avec les pommes de terre, le brocoli et des quartiers de citron, en nappant du beurre à l''ail qui s''en échappe."]},"it":{"title":"Pollo Kiev in friggitrice ad aria con patate novelle e broccoli","steps":["Lavorare il burro freddo con aglio, prezzemolo, scorza di limone e un pizzico di sale, poi formare 2 piccoli cilindri.","Praticare una tasca profonda nel lato spesso di ogni petto senza bucarlo, inserire un cilindro di burro e premere per chiudere.","Condire il pollo, infarinarlo, passarlo nell''uovo e premerlo nel panko per impanarlo bene, sigillando l''apertura con altro pangrattato.","Irrorare con l''olio e cuocere in friggitrice ad aria a 190 °C per 18 min, girando con delicatezza a metà, finché è dorato e cotto (75 °C nel punto più spesso).","Nel frattempo lessare le patate in acqua salata per 15 min aggiungendo i broccoli negli ultimi 4 min, poi scolare.","Far riposare i Kiev 2 min e servire con patate, broccoli e spicchi di limone, versando sopra il burro all''aglio che fuoriesce."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'e7ba4eea-8b8a-5979-8259-c61a2df7bc23')
@@ -29712,7 +29712,7 @@ from r, (values
   ('d23d22b2-621f-52b1-8131-1090796c167a'::uuid, 8, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil', null, false),
   ('4181489b-f3e4-5a4f-9652-ef95a959b54c'::uuid, 9, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('78383dac-a8f0-51ec-9932-ac6e972d078f'::uuid, 10, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('d864965c-ff7f-5732-9b23-e0ae17febbff'::uuid, 11, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, new potatoes, halved', null, false),
+  ('d864965c-ff7f-5732-9b23-e0ae17febbff'::uuid, 11, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, new potatoes, halved', null, false),
   ('c11a1a78-6cfb-53df-a3f2-e6ba007325fc'::uuid, 12, 'broccoli', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g broccoli, in florets', null, false),
   ('9fe33302-3564-5d76-bee0-98058fbc38be'::uuid, 13, 'lemon', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 lemon, in wedges', null, true)
 ) as v(id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional);
@@ -29928,7 +29928,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '7a3a5822-8944-4bae-8473-493e30aee3a1'::uuid, null, 'Dak kalguksu (Korean chicken noodle soup)', 'seed', null, 'Claude', '/recipe-photos/dak-kalguksu-korean-chicken-noodle-soup.webp', '/recipe-photos/dak-kalguksu-korean-chicken-noodle-soup.webp',
     2, null, 30, 8, 22, '["Bring the stock to the boil with the onion and the 2 crushed garlic cloves, add the chicken, cover and simmer gently for 12-14 min until cooked through.","Meanwhile mix the soy sauce, chilli flakes, grated garlic, half the spring onion, the sesame oil and sesame seeds into a dipping sauce.","Lift out the chicken and shred it with two forks.","Add the potato to the broth and simmer 5 min.","Shake the excess flour off the noodles, add them with the courgette and simmer 3-4 min, until the noodles are tender and the potato is soft.","Return the chicken and season the broth with salt to taste.","Ladle into deep bowls, scatter with the remaining spring onion and serve with the sauce to stir in."]'::jsonb,
-    array['korean', 'asian', 'soup', 'comfort', 'healthy', 'dairy-free', 'high protein']::text[], 'korean', 655, 52.4,
+    array['korean', 'asian', 'soup', 'comfort', 'healthy', 'dairy-free', 'high protein']::text[], 'korean', 622, 51.5,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Dak kalguksu (soupe coréenne de nouilles au poulet)","steps":["Porter le bouillon à ébullition avec l''oignon et les 2 gousses d''ail écrasées, ajouter le poulet, couvrir et frémir doucement 12 à 14 min jusqu''à cuisson complète.","Pendant ce temps, mélanger la sauce soja, le piment en flocons, l''ail râpé, la moitié de l''oignon nouveau, l''huile et les graines de sésame pour la sauce.","Sortir le poulet et l''effilocher avec deux fourchettes.","Ajouter la pomme de terre au bouillon et frémir 5 min.","Secouer les nouilles pour ôter l''excès de farine, les ajouter avec la courgette et frémir 3 à 4 min, jusqu''à ce que les nouilles soient tendres et la pomme de terre fondante.","Remettre le poulet et saler le bouillon à son goût.","Servir dans des bols creux, parsemer du reste d''oignon nouveau et accompagner de la sauce à mélanger."]},"it":{"title":"Dak kalguksu (zuppa coreana di noodles al pollo)","steps":["Portare a bollore il brodo con la cipolla e i 2 spicchi d''aglio schiacciati, aggiungere il pollo, coprire e sobbollire dolcemente 12-14 min finché cotto.","Nel frattempo mescolare salsa di soia, peperoncino in fiocchi, aglio grattugiato, metà del cipollotto, olio e semi di sesamo per la salsa.","Togliere il pollo e sfilacciarlo con due forchette.","Aggiungere la patata al brodo e sobbollire 5 min.","Scuotere i noodles per togliere la farina in eccesso, unirli con la zucchina e sobbollire 3-4 min, finché i noodles sono teneri e la patata morbida.","Rimettere il pollo e regolare di sale il brodo.","Servire in ciotole fonde con il cipollotto rimasto e accompagnare con la salsa da mescolare."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '7a3a5822-8944-4bae-8473-493e30aee3a1')
@@ -29943,7 +29943,7 @@ from r, (values
   ('023df473-bf47-4ea5-8ee2-45d9ecea826a'::uuid, 3, 'garlic', 3::real, 'clove', 'produce'::public.aisle, false, false, '3 clove garlic, 2 crushed and 1 grated', null, false),
   ('d776922c-e59d-402e-8d6b-6cf00c6045ce'::uuid, 4, 'potato', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 potato, peeled, halved and thinly sliced', null, false),
   ('91ddcdab-8d58-4b7d-a2d3-b0a6725a0db2'::uuid, 5, 'zucchini', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 zucchini, in matchsticks', null, false),
-  ('8bb3c963-bf44-4522-97a6-9dfcdf7f82bb'::uuid, 6, 'udon noodles', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g udon noodles, fresh kalguksu or udon noodles', null, false),
+  ('8bb3c963-bf44-4522-97a6-9dfcdf7f82bb'::uuid, 6, 'udon noodles', 350::real, 'g', 'pantry'::public.aisle, false, false, '350 g udon noodles, fresh kalguksu or udon noodles', null, false),
   ('56cf13ee-e442-4361-b2f1-ec44b24ab951'::uuid, 7, 'soy sauce', 1::real, 'tbsp', 'pantry'::public.aisle, false, false, '1 tbsp soy sauce', null, false),
   ('5f31db57-e4b2-475b-8b90-e2444d63b0a5'::uuid, 8, 'chili flakes', 0.5::real, 'tsp', 'spices'::public.aisle, false, false, '0.5 tsp chilli flakes', null, false),
   ('9551c883-3fb6-4a63-b5ea-b9518e716543'::uuid, 9, 'spring onion', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 spring onion, chopped', null, false),
@@ -30459,7 +30459,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '65496410-7e58-455e-b55c-83c49578e92b'::uuid, null, 'Pollo a la provenzal with air-fryer potatoes and mixed salad', 'seed', null, 'Claude', '/recipe-photos/pollo-a-la-provenzal-with-air-fryer-potatoes-and-mixed-salad.webp', '/recipe-photos/pollo-a-la-provenzal-with-air-fryer-potatoes-and-mixed-salad.webp',
     2, null, 30, 10, 20, '["Toss the potatoes with 1 tsp of the oil and a pinch of salt and air-fry at 200 °C for 20 min, shaking twice, until golden and crisp.","Mix the garlic, parsley, chili flakes, 1.5 tbsp of the oil and a pinch of salt: this is the provenzal.","Season the chicken and cook it in 1 tsp oil in a frying pan over medium-high heat for 4-5 min a side until golden and cooked through (74 °C inside).","Lower the heat, spoon half the provenzal over the chicken and warm for 30 s, without letting the garlic brown.","Toss the lettuce, tomatoes and red onion with the vinegar, the remaining oil and a pinch of salt.","Toss the hot potatoes with the rest of the provenzal and serve with the chicken and the salad."]'::jsonb,
-    array['argentinian', 'quick', 'healthy', 'kid-friendly']::text[], 'argentinian', 640, 45.8,
+    array['argentinian', 'quick', 'healthy', 'kid-friendly']::text[], 'argentinian', 621, 45.3,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":["air fryer"]}'::jsonb, true,
     '{"fr":{"title":"Pollo a la provenzal, pommes de terre à l''air fryer et salade composée","steps":["Mélanger les pommes de terre avec 1 c. à café d''huile et une pincée de sel et les cuire à l''air fryer à 200 °C pendant 20 min, en secouant deux fois, jusqu''à ce qu''elles soient dorées et croustillantes.","Mélanger l''ail, le persil, le piment, 1,5 c. à soupe d''huile et une pincée de sel : c''est la provenzal.","Assaisonner le poulet et le cuire dans 1 c. à café d''huile dans une poêle à feu moyen-vif 4 à 5 min de chaque côté, jusqu''à ce qu''il soit doré et cuit à cœur (74 °C).","Baisser le feu, napper le poulet de la moitié de la provenzal et chauffer 30 s sans laisser l''ail colorer.","Mélanger la laitue, les tomates et l''oignon rouge avec le vinaigre, le reste d''huile et une pincée de sel.","Mélanger les pommes de terre chaudes avec le reste de provenzal et servir avec le poulet et la salade."]},"it":{"title":"Pollo a la provenzal con patate in friggitrice ad aria e insalata mista","steps":["Condire le patate con 1 cucchiaino d''olio e un pizzico di sale e cuocerle in friggitrice ad aria a 200 °C per 20 min, scuotendo due volte, finché sono dorate e croccanti.","Mescolare aglio, prezzemolo, peperoncino, 1,5 cucchiai d''olio e un pizzico di sale: è la provenzal.","Condire il pollo e cuocerlo con 1 cucchiaino d''olio in padella a fuoco medio-alto per 4-5 min per lato, finché è dorato e cotto al cuore (74 °C).","Abbassare il fuoco, versare sul pollo metà della provenzal e scaldare 30 s senza far colorire l''aglio.","Condire lattuga, pomodori e cipolla rossa con l''aceto, l''olio rimasto e un pizzico di sale.","Saltare le patate calde con il resto della provenzal e servire con il pollo e l''insalata."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '65496410-7e58-455e-b55c-83c49578e92b')
@@ -30468,7 +30468,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('a948f837-ff95-48f1-87e9-5402fd66c28e'::uuid, 0, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, in 2 cm cubes', null, false),
+  ('a948f837-ff95-48f1-87e9-5402fd66c28e'::uuid, 0, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, in 2 cm cubes', null, false),
   ('807823b2-afc5-4cb4-a6c7-037b3d25a631'::uuid, 1, 'olive oil', 3::real, 'tbsp', 'pantry'::public.aisle, true, false, '3 tbsp olive oil', null, false),
   ('2c9df6df-3310-484f-ad5b-9a4178c7a0d7'::uuid, 2, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('63987a5e-73de-449e-9012-20d6381ffe6a'::uuid, 3, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
@@ -31241,7 +31241,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '6b7056ef-316a-4a0f-be55-6b27d93a267d'::uuid, null, 'Chicken curry udon with spinach', 'seed', null, 'Claude', '/recipe-photos/chicken-curry-udon-with-spinach.webp', '/recipe-photos/chicken-curry-udon-with-spinach.webp',
     2, null, 25, 10, 15, '["Heat the oil in a large pot and fry the onion and carrot for 4 min until softened.","Add the chicken and cook 3 min, then stir in the curry powder for 30 seconds.","Pour in the stock, soy sauce and mirin and simmer 5 min.","Mix the cornstarch with 2 tbsp cold water, stir it in and simmer 1 min until the broth thickens slightly.","Add the udon and spinach and simmer 2–3 min until the noodles are loose and hot.","Ladle into bowls and top with the spring onion."]'::jsonb,
-    array['japanese', 'asian', 'soup', 'comfort', 'healthy', 'high protein', 'quick']::text[], 'japanese', 711, 55.3,
+    array['japanese', 'asian', 'soup', 'comfort', 'healthy', 'high protein', 'quick']::text[], 'japanese', 679, 54.5,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Udon au curry de poulet et épinards","steps":["Chauffer l''huile dans une grande casserole et faire revenir l''oignon et la carotte 4 min jusqu''à ce qu''ils soient tendres.","Ajouter le poulet et cuire 3 min, puis incorporer le curry en poudre 30 secondes.","Verser le bouillon, la sauce soja et le mirin et laisser mijoter 5 min.","Délayer la fécule dans 2 c. à soupe d''eau froide, l''incorporer et laisser mijoter 1 min jusqu''à ce que le bouillon épaississe légèrement.","Ajouter les udon et les épinards et laisser mijoter 2 à 3 min jusqu''à ce que les nouilles soient détachées et chaudes.","Servir dans des bols et parsemer d''oignon nouveau."]},"it":{"title":"Udon al curry di pollo con spinaci","steps":["Scaldare l''olio in una pentola capiente e soffriggere cipolla e carota per 4 min finché sono morbide.","Aggiungere il pollo e cuocere 3 min, poi unire il curry in polvere per 30 secondi.","Versare brodo, salsa di soia e mirin e cuocere a fuoco lento 5 min.","Stemperare l''amido in 2 cucchiai di acqua fredda, unirlo e cuocere 1 min finché il brodo si addensa leggermente.","Aggiungere udon e spinaci e cuocere 2–3 min finché i noodles sono sciolti e caldi.","Servire nelle ciotole con il cipollotto."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '6b7056ef-316a-4a0f-be55-6b27d93a267d')
@@ -31258,7 +31258,7 @@ from r, (values
   ('42fae698-69ef-4d2a-8a1c-968f9b2a5100'::uuid, 5, 'soy sauce', 2::real, 'tbsp', 'pantry'::public.aisle, false, false, '2 tbsp soy sauce', null, false),
   ('2e9fb82c-527c-4b27-9a47-2ddbd9ee96c2'::uuid, 6, 'mirin', 1::real, 'tbsp', 'pantry'::public.aisle, false, false, '1 tbsp mirin', null, false),
   ('b563de74-1773-44f6-96f5-dd5959243944'::uuid, 7, 'cornstarch', 1::real, 'tbsp', 'pantry'::public.aisle, false, false, '1 tbsp cornstarch', null, false),
-  ('74fa71a2-2f77-4237-beda-0def3f32ffd8'::uuid, 8, 'udon noodles', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g udon noodles', null, false),
+  ('74fa71a2-2f77-4237-beda-0def3f32ffd8'::uuid, 8, 'udon noodles', 350::real, 'g', 'pantry'::public.aisle, false, false, '350 g udon noodles', null, false),
   ('e2bf0cc6-0582-4539-8d3c-349466c81767'::uuid, 9, 'spinach', 120::real, 'g', 'produce'::public.aisle, false, false, '120 g spinach', null, false),
   ('f0b6883e-f586-490e-890a-dedadec7b0af'::uuid, 10, 'spring onion', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 spring onion, sliced', null, true),
   ('256b8cec-8bc5-4d05-b920-bb2f9bc4e77d'::uuid, 11, 'vegetable oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp vegetable oil', null, false)
@@ -31331,7 +31331,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '886d41ba-20a8-4412-bbe4-633209cf9631'::uuid, null, 'Pork bulgogi udon with peppers and cabbage', 'seed', null, 'Claude', '/recipe-photos/pork-bulgogi-udon-with-peppers-and-cabbage.webp', '/recipe-photos/pork-bulgogi-udon-with-peppers-and-cabbage.webp',
     2, null, 22, 10, 12, '["Mix the soy sauce, honey, garlic, ginger, sesame oil and chilli flakes; toss half of it with the pork.","Heat the vegetable oil in a wok over high heat and stir-fry the pork for 3 min until browned; set aside.","Stir-fry the onion and pepper for 3 min, then add the cabbage for 2 min.","Loosen the udon in a bowl of hot water for 1 min and drain.","Add the udon, the pork and the rest of the sauce to the wok and toss for 2 min until glossy.","Serve topped with the spring onion and sesame seeds."]'::jsonb,
-    array['korean', 'asian', 'stir-fry', 'healthy', 'high protein', 'quick']::text[], 'korean', 763, 52.6,
+    array['korean', 'asian', 'stir-fry', 'healthy', 'high protein', 'quick']::text[], 'korean', 730, 51.7,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Udon au porc bulgogi, poivron et chou","steps":["Mélanger la sauce soja, le miel, l''ail, le gingembre, l''huile de sésame et le piment ; en mélanger la moitié avec le porc.","Chauffer l''huile dans un wok à feu vif et faire sauter le porc 3 min jusqu''à ce qu''il soit doré ; réserver.","Faire sauter l''oignon et le poivron 3 min, puis ajouter le chou 2 min.","Détacher les udon dans un bol d''eau chaude 1 min et égoutter.","Ajouter les udon, le porc et le reste de la sauce dans le wok et faire sauter 2 min jusqu''à ce que ce soit brillant.","Servir parsemé d''oignon nouveau et de graines de sésame."]},"it":{"title":"Udon con maiale bulgogi, peperone e cavolo","steps":["Mescolare salsa di soia, miele, aglio, zenzero, olio di sesamo e peperoncino; condire il maiale con metà del composto.","Scaldare l''olio in un wok a fuoco vivo e saltare il maiale per 3 min finché è rosolato; tenere da parte.","Saltare cipolla e peperone per 3 min, poi aggiungere il cavolo per 2 min.","Sciogliere gli udon in una ciotola di acqua calda per 1 min e scolarli.","Unire nel wok udon, maiale e il resto della salsa e saltare 2 min finché tutto è lucido.","Servire con cipollotto e semi di sesamo."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '886d41ba-20a8-4412-bbe4-633209cf9631')
@@ -31347,7 +31347,7 @@ from r, (values
   ('25fa175c-cd46-48ca-afca-d4c2f553247e'::uuid, 4, 'ginger', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g ginger, grated', null, false),
   ('ab603470-758e-41a6-b241-9b7fc0e05964'::uuid, 5, 'sesame oil', 1::real, 'tsp', 'pantry'::public.aisle, false, false, '1 tsp sesame oil', null, false),
   ('5a0afd8e-41e5-4f58-857a-bf92a7a09395'::uuid, 6, 'chili flakes', 0.5::real, 'tsp', 'spices'::public.aisle, false, false, '½ tsp chili flakes', null, false),
-  ('0395a7d2-279a-41fa-95a1-b472e3432e60'::uuid, 7, 'udon noodles', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g udon noodles', null, false),
+  ('0395a7d2-279a-41fa-95a1-b472e3432e60'::uuid, 7, 'udon noodles', 350::real, 'g', 'pantry'::public.aisle, false, false, '350 g udon noodles', null, false),
   ('aa3a5c05-1ee2-4868-9e31-d601cbfdd626'::uuid, 8, 'onion', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 onion, sliced', null, false),
   ('df976fc3-98f9-4529-8d49-cd5083c4c7ce'::uuid, 9, 'bell pepper', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 bell pepper, sliced', null, false),
   ('4277be88-5708-4af9-a6c8-3ebc2b689a7d'::uuid, 10, 'cabbage', 150::real, 'g', 'produce'::public.aisle, false, false, '150 g cabbage, shredded', null, false),
@@ -31481,7 +31481,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '7b181314-6765-42dc-b71f-4b2d850f7105'::uuid, null, 'Pan-fried gnocchi with turkey, courgette and sage', 'seed', null, 'Claude', '/recipe-photos/pan-fried-gnocchi-with-turkey-courgette-and-sage.webp', '/recipe-photos/pan-fried-gnocchi-with-turkey-courgette-and-sage.webp',
     2, null, 25, 10, 15, '["Fry the gnocchi in half the oil in a large frying pan for 6–7 min, tossing, until golden; set aside.","Season the turkey and fry it in the rest of the oil for 4 min until browned and cooked through.","Add the courgettes, garlic and sage and cook for 3 min.","Pour in the stock and lemon juice, add the spinach and let it bubble for 1–2 min until wilted.","Return the gnocchi, toss everything together and serve with the Parmesan."]'::jsonb,
-    array['comfort', 'autumn', 'healthy', 'high protein', 'quick']::text[], null, 676, 56.8,
+    array['comfort', 'autumn', 'healthy', 'high protein', 'quick']::text[], null, 637, 55.8,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Gnocchis poêlés à la dinde, courgette et sauge","steps":["Faire dorer les gnocchis dans la moitié de l''huile dans une grande poêle 6 à 7 min en remuant ; réserver.","Assaisonner la dinde et la faire dorer dans le reste de l''huile 4 min jusqu''à ce qu''elle soit cuite.","Ajouter les courgettes, l''ail et la sauge et cuire 3 min.","Verser le bouillon et le jus de citron, ajouter les épinards et laisser bouillonner 1 à 2 min jusqu''à ce qu''ils tombent.","Remettre les gnocchis, mélanger le tout et servir avec le parmesan."]},"it":{"title":"Gnocchi in padella con tacchino, zucchine e salvia","steps":["Rosolare gli gnocchi in metà dell''olio in una padella capiente per 6–7 min, saltandoli, finché sono dorati; tenere da parte.","Condire il tacchino e rosolarlo nel resto dell''olio per 4 min finché è dorato e cotto.","Aggiungere zucchine, aglio e salvia e cuocere 3 min.","Versare brodo e succo di limone, aggiungere gli spinaci e far sobbollire 1–2 min finché appassiscono.","Rimettere gli gnocchi, mescolare tutto e servire con il parmigiano."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '7b181314-6765-42dc-b71f-4b2d850f7105')
@@ -31490,7 +31490,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('7f8c87ce-65f4-4f7d-8a9e-2f8a8c665ad4'::uuid, 0, 'gnocchi', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g gnocchi, fresh', null, false),
+  ('7f8c87ce-65f4-4f7d-8a9e-2f8a8c665ad4'::uuid, 0, 'gnocchi', 350::real, 'g', 'pantry'::public.aisle, false, false, '350 g gnocchi, fresh', null, false),
   ('9b0ff26c-b818-4eb6-9c0e-a358e4d944db'::uuid, 1, 'turkey breast', 350::real, 'g', 'meat_fish'::public.aisle, false, false, '350 g turkey breast, in strips', null, false),
   ('aca39b95-1c0f-434a-82ed-9441655f0553'::uuid, 2, 'zucchini', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 zucchini, in half-moons', null, false),
   ('22d554c8-0b72-4099-ad4e-fe2dcb1fea46'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 clove garlic, sliced', null, false),
@@ -31572,7 +31572,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '4f711a22-b9ae-4cde-b005-9c2bb22b8b85'::uuid, null, 'Harissa prawn gnocchi with tomatoes and spinach', 'seed', null, 'Claude', '/recipe-photos/harissa-prawn-gnocchi-with-tomatoes-and-spinach.webp', '/recipe-photos/harissa-prawn-gnocchi-with-tomatoes-and-spinach.webp',
     2, null, 20, 5, 15, '["Heat the oil in a large frying pan and fry the garlic, harissa and cumin for 1 min.","Add the tomatoes and 100 ml water and simmer for 5 min.","Stir in the gnocchi, cover and simmer for 4–5 min until tender, stirring once.","Add the prawns and spinach and cook for 3 min until the prawns are pink and the spinach has wilted.","Finish with the lemon juice and scatter with the parsley."]'::jsonb,
-    array['spicy', 'one-pot', 'comfort', 'healthy', 'high protein', 'quick']::text[], null, 677, 57.1,
+    array['spicy', 'one-pot', 'comfort', 'healthy', 'high protein', 'quick']::text[], null, 638, 56.1,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Gnocchis aux crevettes à la harissa, tomates et épinards","steps":["Chauffer l''huile dans une grande poêle et faire revenir l''ail, la harissa et le cumin 1 min.","Ajouter les tomates et 100 ml d''eau et laisser mijoter 5 min.","Incorporer les gnocchis, couvrir et laisser mijoter 4 à 5 min jusqu''à ce qu''ils soient tendres, en remuant une fois.","Ajouter les crevettes et les épinards et cuire 3 min jusqu''à ce que les crevettes soient roses et les épinards tombés.","Terminer avec le jus de citron et parsemer de persil."]},"it":{"title":"Gnocchi con gamberi all''harissa, pomodoro e spinaci","steps":["Scaldare l''olio in una padella capiente e soffriggere aglio, harissa e cumino per 1 min.","Aggiungere i pomodori e 100 ml d''acqua e cuocere a fuoco lento 5 min.","Unire gli gnocchi, coprire e cuocere a fuoco lento 4–5 min finché sono teneri, mescolando una volta.","Aggiungere gamberi e spinaci e cuocere 3 min finché i gamberi sono rosa e gli spinaci appassiti.","Completare con il succo di limone e cospargere di prezzemolo."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '4f711a22-b9ae-4cde-b005-9c2bb22b8b85')
@@ -31581,7 +31581,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('019606e1-54db-43f8-ac36-445bb8e9f2ef'::uuid, 0, 'gnocchi', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g gnocchi, fresh', null, false),
+  ('019606e1-54db-43f8-ac36-445bb8e9f2ef'::uuid, 0, 'gnocchi', 350::real, 'g', 'pantry'::public.aisle, false, false, '350 g gnocchi, fresh', null, false),
   ('a3414878-b08c-4542-8fc5-dcc295afd7d7'::uuid, 1, 'prawns', 350::real, 'g', 'meat_fish'::public.aisle, false, false, '350 g prawns, peeled', null, false),
   ('f93519b0-3ecc-4537-822c-d2d7b14f0202'::uuid, 2, 'harissa', 1::real, 'tbsp', 'pantry'::public.aisle, false, false, '1 tbsp harissa', null, false),
   ('3438bf76-bd44-49b2-ba6f-794985633f92'::uuid, 3, 'cumin', 1::real, 'tsp', 'spices'::public.aisle, false, false, '1 tsp cumin', null, false),
@@ -31657,7 +31657,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '753e402f-57b8-48a9-9bea-8fca5fa47133'::uuid, null, 'Chicken chasseur with baby potatoes and green beans', 'seed', null, 'Claude', '/recipe-photos/chicken-chasseur-with-baby-potatoes-and-green-beans.webp', '/recipe-photos/chicken-chasseur-with-baby-potatoes-and-green-beans.webp',
     2, null, 35, 10, 25, '["Boil the potatoes in salted water for 15 min, adding the green beans for the last 5 min; drain.","Season the chicken and sear it in the oil in a large frying pan for 4–5 min a side until golden and cooked through; set aside.","Fry the mushrooms in the same pan for 4 min until browned, then add the shallot for 1 min.","Stir in the tomato paste, pour in the wine and let it bubble for 1 min.","Add the tomatoes and the stock mixed with the cornstarch and simmer for 4 min until slightly thickened.","Return the chicken and its juices for 2 min, scatter over the tarragon and serve with the potatoes and beans."]'::jsonb,
-    array['french', 'comfort', 'healthy', 'high protein']::text[], 'french', 610, 53.3,
+    array['french', 'comfort', 'healthy', 'high protein']::text[], 'french', 590, 52.8,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Poulet chasseur, pommes grenaille et haricots verts","steps":["Cuire les pommes de terre 15 min à l''eau bouillante salée en ajoutant les haricots verts les 5 dernières minutes ; égoutter.","Saler et poivrer le poulet et le saisir dans l''huile dans une grande poêle 4 à 5 min de chaque côté jusqu''à ce qu''il soit doré et cuit ; réserver.","Faire dorer les champignons 4 min dans la même poêle, puis ajouter l''échalote 1 min.","Incorporer le concentré de tomate, verser le vin et laisser bouillonner 1 min.","Ajouter les tomates et le bouillon mélangé à la fécule et laisser mijoter 4 min jusqu''à ce que la sauce épaississe légèrement.","Remettre le poulet et son jus 2 min, parsemer d''estragon et servir avec les pommes de terre et les haricots."]},"it":{"title":"Pollo alla cacciatora francese con patate novelle e fagiolini","steps":["Lessare le patate in acqua salata per 15 min, aggiungendo i fagiolini negli ultimi 5 min; scolare.","Salare e pepare il pollo e rosolarlo nell''olio in una padella larga 4–5 min per lato finché è dorato e cotto; tenerlo da parte.","Rosolare i funghi nella stessa padella per 4 min, poi aggiungere lo scalogno per 1 min.","Incorporare il concentrato di pomodoro, versare il vino e far bollire 1 min.","Aggiungere i pomodori e il brodo mescolato con l''amido e cuocere a fuoco lento 4 min finché la salsa si addensa leggermente.","Rimettere il pollo con il suo sugo per 2 min, cospargere di dragoncello e servire con patate e fagiolini."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '753e402f-57b8-48a9-9bea-8fca5fa47133')
@@ -31667,7 +31667,7 @@ insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, 
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
   ('3cce9873-b677-47ba-bec7-0a19001a3bb2'::uuid, 0, 'chicken breast', 360::real, 'g', 'meat_fish'::public.aisle, false, false, '360 g chicken breast, cut into 4 escalopes', null, false),
-  ('f3d2af54-9c27-47a9-bf77-e0eeeb164fca'::uuid, 1, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, baby potatoes, halved', null, false),
+  ('f3d2af54-9c27-47a9-bf77-e0eeeb164fca'::uuid, 1, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, baby potatoes, halved', null, false),
   ('794f1de6-e4ba-46bc-a1f6-77c3fbe6c7eb'::uuid, 2, 'green beans', 200::real, 'g', 'produce'::public.aisle, false, false, '200 g green beans, trimmed', null, false),
   ('6dacf0f4-af74-4db0-bb7b-1d902758c703'::uuid, 3, 'mushrooms', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g mushrooms, sliced', null, false),
   ('9b187ae7-0f74-4dfd-88e5-4bf9c79528fc'::uuid, 4, 'shallot', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 shallot, finely chopped', null, false),
@@ -31723,7 +31723,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '0e554e0d-f9e7-4936-b3e1-09cdd6b3ab92'::uuid, null, 'Air-fryer paprika chicken with patatas bravas and peppers', 'seed', null, 'Claude', '/recipe-photos/air-fryer-paprika-chicken-with-patatas-bravas-and-peppers.webp', '/recipe-photos/air-fryer-paprika-chicken-with-patatas-bravas-and-peppers.webp',
     2, null, 35, 10, 25, '["Toss the potatoes with 1 tsp of the oil and a pinch of salt and air fry at 200 °C for 12 min.","Toss the chicken and peppers with 1 tsp oil, 1 tsp paprika, half the garlic and salt.","Shake the potatoes, add the chicken and peppers to the basket and air fry for 12–13 min more, shaking once, until the chicken is cooked and the potatoes crisp.","Meanwhile, soften the onion in the rest of the oil in a small pan for 4 min, then add the rest of the garlic, paprika and the chilli flakes for 30 seconds.","Pour in the passata and vinegar and simmer for 8 min until thick; season.","Spoon the bravas sauce over the potatoes and serve with the chicken and peppers, scattered with parsley."]'::jsonb,
-    array['spanish', 'spicy', 'healthy', 'high protein']::text[], 'spanish', 583, 50.1,
+    array['spanish', 'spicy', 'healthy', 'high protein']::text[], 'spanish', 563, 49.6,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":["air fryer"]}'::jsonb, true,
     '{"fr":{"title":"Poulet au paprika au air fryer, patatas bravas et poivrons","steps":["Mélanger les pommes de terre avec 1 c. à café d''huile et une pincée de sel et les cuire au air fryer à 200 °C 12 min.","Mélanger le poulet et les poivrons avec 1 c. à café d''huile, 1 c. à café de paprika, la moitié de l''ail et du sel.","Secouer les pommes de terre, ajouter le poulet et les poivrons dans le panier et cuire encore 12 à 13 min en secouant une fois, jusqu''à ce que le poulet soit cuit et les pommes de terre croustillantes.","Pendant ce temps, faire fondre l''oignon dans le reste d''huile dans une petite casserole 4 min, puis ajouter le reste de l''ail, le paprika et le piment 30 secondes.","Verser le coulis de tomate et le vinaigre et laisser mijoter 8 min jusqu''à ce que la sauce épaississe ; assaisonner.","Napper les pommes de terre de sauce bravas et servir avec le poulet et les poivrons, parsemé de persil."]},"it":{"title":"Pollo alla paprika in friggitrice ad aria con patatas bravas e peperoni","steps":["Condire le patate con 1 cucchiaino di olio e un pizzico di sale e cuocerle in friggitrice ad aria a 200 °C per 12 min.","Condire pollo e peperoni con 1 cucchiaino di olio, 1 cucchiaino di paprika, metà dell''aglio e sale.","Scuotere le patate, aggiungere pollo e peperoni nel cestello e cuocere altri 12–13 min, scuotendo una volta, finché il pollo è cotto e le patate croccanti.","Nel frattempo, appassire la cipolla nel resto dell''olio in un pentolino per 4 min, poi aggiungere il resto dell''aglio, la paprika e il peperoncino per 30 secondi.","Versare la passata e l''aceto e cuocere a fuoco lento 8 min finché si addensa; regolare di sale.","Versare la salsa bravas sulle patate e servire con pollo e peperoni, cosparso di prezzemolo."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '0e554e0d-f9e7-4936-b3e1-09cdd6b3ab92')
@@ -31733,7 +31733,7 @@ insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, 
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
   ('8049a72f-bf04-4b23-a185-51e1a1658548'::uuid, 0, 'chicken breast', 360::real, 'g', 'meat_fish'::public.aisle, false, false, '360 g chicken breast, in chunks', null, false),
-  ('d8fcb893-3b09-4706-b610-d9ab529bbc36'::uuid, 1, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, in 2 cm cubes', null, false),
+  ('d8fcb893-3b09-4706-b610-d9ab529bbc36'::uuid, 1, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, in 2 cm cubes', null, false),
   ('953e5657-335a-4613-8f45-260cc058cfb1'::uuid, 2, 'bell pepper', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 bell pepper, in strips', null, false),
   ('81aef32f-277e-4ef9-a6fe-39281e883926'::uuid, 3, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '½ onion, finely chopped', null, false),
   ('90561c80-4c2b-4830-ba55-4a9a99b10721'::uuid, 4, 'passata', 250::real, 'g', 'pantry'::public.aisle, false, false, '250 g passata', null, false),
@@ -31787,7 +31787,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'e0e091fd-7c10-4838-a5ed-d36df45798fb'::uuid, null, 'Turkey steaks with mustard mushroom sauce, yogurt mash and broccoli', 'seed', null, 'Claude', '/recipe-photos/turkey-steaks-with-mustard-mushroom-sauce-yogurt-mash-and-broccoli.webp', '/recipe-photos/turkey-steaks-with-mustard-mushroom-sauce-yogurt-mash-and-broccoli.webp',
     2, null, 30, 10, 20, '["Boil the potatoes in salted water for 15 min, adding the broccoli for the last 4 min; lift out the broccoli and drain the potatoes.","Meanwhile, season the turkey and fry it in the oil in a frying pan for 3–4 min a side until cooked through; set aside.","Fry the mushrooms and shallot in the same pan for 5 min until golden.","Pour in 200 ml of the stock mixed with the mustard and cornstarch and simmer for 2–3 min until thickened; return the turkey to warm through.","Mash the potatoes with the yogurt, the rest of the stock and plenty of pepper.","Serve the turkey and sauce with the mash and broccoli, scattered with chives."]'::jsonb,
-    array['comfort', 'healthy', 'high protein', 'quick']::text[], null, 612, 60.2,
+    array['comfort', 'healthy', 'high protein', 'quick']::text[], null, 573, 59.2,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Escalopes de dinde sauce moutarde-champignons, purée au yaourt et brocoli","steps":["Cuire les pommes de terre 15 min à l''eau bouillante salée en ajoutant le brocoli les 4 dernières minutes ; retirer le brocoli et égoutter les pommes de terre.","Pendant ce temps, saler et poivrer la dinde et la cuire dans l''huile dans une poêle 3 à 4 min de chaque côté ; réserver.","Faire dorer les champignons et l''échalote 5 min dans la même poêle.","Verser 200 ml de bouillon mélangé à la moutarde et à la fécule et laisser mijoter 2 à 3 min jusqu''à épaississement ; remettre la dinde à réchauffer.","Écraser les pommes de terre avec le yaourt, le reste du bouillon et beaucoup de poivre.","Servir la dinde et la sauce avec la purée et le brocoli, parsemé de ciboulette."]},"it":{"title":"Fettine di tacchino con salsa di funghi alla senape, purè allo yogurt e broccoli","steps":["Lessare le patate in acqua salata per 15 min, aggiungendo i broccoli negli ultimi 4 min; togliere i broccoli e scolare le patate.","Nel frattempo, salare e pepare il tacchino e cuocerlo nell''olio in una padella 3–4 min per lato; tenerlo da parte.","Rosolare funghi e scalogno nella stessa padella per 5 min finché sono dorati.","Versare 200 ml di brodo mescolato con senape e amido e cuocere 2–3 min finché si addensa; rimettere il tacchino a scaldare.","Schiacciare le patate con lo yogurt, il resto del brodo e abbondante pepe.","Servire il tacchino con la salsa, il purè e i broccoli, cosparso di erba cipollina."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'e0e091fd-7c10-4838-a5ed-d36df45798fb')
@@ -31797,7 +31797,7 @@ insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, 
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
   ('5ffa4313-e527-4697-b191-61e6cf6e8c26'::uuid, 0, 'turkey breast', 360::real, 'g', 'meat_fish'::public.aisle, false, false, '360 g turkey breast, 2 steaks', null, false),
-  ('5392628b-6c09-4088-a29f-a01299c2379c'::uuid, 1, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, peeled and in chunks', null, false),
+  ('5392628b-6c09-4088-a29f-a01299c2379c'::uuid, 1, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, peeled and in chunks', null, false),
   ('d24d7973-d418-4219-9ea6-e256aadb20e5'::uuid, 2, 'broccoli', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g broccoli, in florets', null, false),
   ('6a48700d-86f0-45da-9b3f-f99f78f46a84'::uuid, 3, 'greek yogurt', 80::real, 'g', 'dairy_eggs'::public.aisle, false, false, '80 g greek yogurt', null, false),
   ('764086b5-59b0-490c-86e5-19579cd3bb91'::uuid, 4, 'mushrooms', 200::real, 'g', 'produce'::public.aisle, false, false, '200 g mushrooms, sliced', null, false),
@@ -31849,7 +31849,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '12dc7890-9cbb-4213-bc2b-30f9327bf234'::uuid, null, 'Air-fryer sweet potatoes loaded with beef chilli', 'seed', null, 'Claude', '/recipe-photos/air-fryer-sweet-potatoes-loaded-with-beef-chilli.webp', '/recipe-photos/air-fryer-sweet-potatoes-loaded-with-beef-chilli.webp',
     2, null, 35, 10, 25, '["Rub the cut sides of the sweet potatoes with the oil and salt and air fry them cut side up at 200 °C for 22–25 min until soft.","Meanwhile, brown the beef in a dry frying pan over high heat for 5 min, breaking it up.","Add the onion and pepper and cook for 4 min, then stir in the cumin, chili powder, paprika and oregano for 30 seconds.","Add the passata, beans and a splash of water and simmer for 10 min until thick; season.","Mix the yogurt with the lime juice and a pinch of salt.","Press open the sweet potatoes, spoon the chilli over and top with the lime yogurt and coriander."]'::jsonb,
-    array['mexican', 'comfort', 'healthy', 'high protein']::text[], 'mexican', 866, 58.5,
+    array['mexican', 'comfort', 'healthy', 'high protein']::text[], 'mexican', 823, 57.7,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":["air fryer"]}'::jsonb, true,
     '{"fr":{"title":"Patates douces au air fryer garnies de chili de bœuf","steps":["Frotter les faces coupées des patates douces d''huile et de sel et les cuire face coupée vers le haut au air fryer à 200 °C 22 à 25 min jusqu''à ce qu''elles soient tendres.","Pendant ce temps, faire dorer le bœuf dans une poêle sans matière grasse à feu vif 5 min en l''émiettant.","Ajouter l''oignon et le poivron et cuire 4 min, puis incorporer le cumin, le piment, le paprika et l''origan 30 secondes.","Ajouter le coulis de tomate, les haricots et un peu d''eau et laisser mijoter 10 min jusqu''à ce que ce soit épais ; assaisonner.","Mélanger le yaourt avec le jus de citron vert et une pincée de sel.","Ouvrir les patates douces, les garnir de chili et ajouter le yaourt au citron vert et la coriandre."]},"it":{"title":"Patate dolci in friggitrice ad aria ripiene di chili di manzo","steps":["Strofinare le parti tagliate delle patate dolci con olio e sale e cuocerle con il taglio verso l''alto in friggitrice ad aria a 200 °C per 22–25 min finché sono morbide.","Nel frattempo, rosolare il manzo in una padella senza grassi a fuoco vivo per 5 min, sgranandolo.","Aggiungere cipolla e peperone e cuocere 4 min, poi incorporare cumino, chili, paprika e origano per 30 secondi.","Aggiungere passata, fagioli e un goccio d''acqua e cuocere a fuoco lento 10 min finché si addensa; regolare di sale.","Mescolare lo yogurt con il succo di lime e un pizzico di sale.","Aprire le patate dolci, farcirle con il chili e completare con lo yogurt al lime e il coriandolo."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '12dc7890-9cbb-4213-bc2b-30f9327bf234')
@@ -31858,7 +31858,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('a3495a3c-64cf-4226-aff5-8d1c6405698a'::uuid, 0, 'sweet potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g sweet potato, 2 medium, halved lengthways', null, false),
+  ('a3495a3c-64cf-4226-aff5-8d1c6405698a'::uuid, 0, 'sweet potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g sweet potato, 2 medium, halved lengthways', null, false),
   ('acd219bc-2622-4331-bb8a-7e09ba3235d8'::uuid, 1, 'ground beef', 320::real, 'g', 'meat_fish'::public.aisle, false, false, '320 g ground beef, 5% fat', null, false),
   ('0eeed036-07a9-45ec-8431-ca07a25363ad'::uuid, 2, 'onion', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 onion, chopped', null, false),
   ('baf46040-950e-4da4-b880-95e46ddd2034'::uuid, 3, 'bell pepper', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 bell pepper, diced', null, false),
@@ -35417,7 +35417,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'f5b2fbd5-623b-51e0-82f8-119e7e9ed7c2'::uuid, null, 'Air-fryer patatas bravas with fried eggs and skyr allioli', 'seed', null, 'Claude', '/recipe-photos/air-fryer-patatas-bravas-with-fried-eggs-and-skyr-allioli.webp', '/recipe-photos/air-fryer-patatas-bravas-with-fried-eggs-and-skyr-allioli.webp',
     2, null, 35, 10, 25, '["Toss the potatoes and pepper with 2 tsp of the oil, 1 tsp of the paprika and a pinch of salt. Air-fry at 200 °C for 20-22 min, shaking twice, until golden and crisp.","Meanwhile make the bravas sauce: warm 1 tsp of the oil in a small saucepan, add the sliced garlic, the rest of the paprika and a good pinch of chilli flakes for 30 s, then the passata and vinegar. Simmer for 8 min until thick and season.","Mix the skyr with the grated garlic, the lemon juice and a pinch of salt for the allioli.","Fry the eggs in a non-stick frying pan with the rest of the oil over medium heat for 3-4 min, until the whites are set and the yolks still runny.","Pile the potatoes and peppers onto plates, spoon over the bravas sauce and the allioli, top with the eggs and scatter with parsley."]'::jsonb,
-    array['spanish', 'vegetarian', 'spicy', 'high protein', 'healthy']::text[], 'spanish', 569, 38.2,
+    array['spanish', 'vegetarian', 'spicy', 'high protein', 'healthy']::text[], 'spanish', 550, 37.7,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":["air fryer"]}'::jsonb, true,
     '{"fr":{"title":"Patatas bravas à l''air fryer, œufs au plat et aïoli au skyr","steps":["Mélanger les pommes de terre et le poivron avec 2 c. à café d''huile, 1 c. à café de paprika et une pincée de sel. Cuire à l''air fryer à 200 °C pendant 20 à 22 min en secouant deux fois, jusqu''à ce qu''ils soient dorés et croustillants.","Pendant ce temps, préparer la sauce brava : chauffer 1 c. à café d''huile dans une petite casserole, ajouter l''ail émincé, le reste du paprika et une bonne pincée de piment 30 s, puis le coulis de tomate et le vinaigre. Laisser mijoter 8 min jusqu''à épaississement et assaisonner.","Mélanger le skyr avec l''ail râpé, le jus de citron et une pincée de sel pour l''aïoli.","Cuire les œufs au plat dans une poêle antiadhésive avec le reste d''huile à feu moyen 3 à 4 min, jusqu''à ce que les blancs soient pris et les jaunes encore coulants.","Répartir les pommes de terre et les poivrons dans les assiettes, napper de sauce brava et d''aïoli, ajouter les œufs et parsemer de persil."]},"it":{"title":"Patatas bravas in friggitrice ad aria con uova fritte e allioli allo skyr","steps":["Condire patate e peperone con 2 cucchiaini di olio, 1 cucchiaino di paprica e un pizzico di sale. Cuocere in friggitrice ad aria a 200 °C per 20-22 min, scuotendo due volte, finché sono dorati e croccanti.","Nel frattempo preparare la salsa brava: scaldare 1 cucchiaino di olio in un pentolino, aggiungere l''aglio a fettine, il resto della paprica e un bel pizzico di peperoncino per 30 s, poi la passata e l''aceto. Cuocere a fuoco dolce per 8 min finché si addensa e regolare di sale.","Mescolare lo skyr con l''aglio grattugiato, il succo di limone e un pizzico di sale per l''allioli.","Cuocere le uova in una padella antiaderente con il resto dell''olio a fuoco medio per 3-4 min, finché l''albume è rappreso e il tuorlo ancora morbido.","Distribuire patate e peperoni nei piatti, condire con la salsa brava e l''allioli, completare con le uova e il prezzemolo."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'f5b2fbd5-623b-51e0-82f8-119e7e9ed7c2')
@@ -35426,7 +35426,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('a2e6fcad-3c13-5293-950e-72e5610cdb00'::uuid, 0, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, in 2.5 cm cubes', null, false),
+  ('a2e6fcad-3c13-5293-950e-72e5610cdb00'::uuid, 0, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, in 2.5 cm cubes', null, false),
   ('9ce6ed24-3164-539c-ab18-bc8d043632c4'::uuid, 1, 'bell pepper', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 bell pepper, green, in chunks', null, false),
   ('51064e82-84a6-5a3e-8b09-cb84a57b2fd8'::uuid, 2, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil', null, false),
   ('b44cbede-de4b-51cf-8f42-b64aa26972b9'::uuid, 3, 'paprika', 2::real, 'tsp', 'spices'::public.aisle, false, false, '2 tsp paprika, smoked', null, false),
@@ -35733,7 +35733,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'f9c8e80c-ad84-5d36-ae1e-a2dc00ffd9cc'::uuid, null, 'Cervelle de canut with potatoes, soft eggs and green beans', 'seed', null, 'Claude', '/recipe-photos/cervelle-de-canut-with-potatoes-soft-eggs-and-green-beans.webp', '/recipe-photos/cervelle-de-canut-with-potatoes-soft-eggs-and-green-beans.webp',
     2, null, 30, 10, 20, '["Boil the potatoes in salted water for 18-20 min until tender.","Meanwhile cook the eggs in a separate pan of boiling water for 6.5 min, then cool in cold water and peel.","Add the green beans to the potato pan for the last 5 min of cooking, then drain everything.","Mix the fromage blanc and skyr with the shallot, garlic, chives, parsley, vinegar, oil, salt and plenty of pepper.","Halve the potatoes and the eggs and serve with the green beans and a generous spoonful of cervelle de canut."]'::jsonb,
-    array['french', 'vegetarian', 'quick', 'high protein', 'healthy']::text[], 'french', 563, 39.7,
+    array['french', 'vegetarian', 'quick', 'high protein', 'healthy']::text[], 'french', 544, 39.2,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Cervelle de canut, pommes de terre, œufs mollets et haricots verts","steps":["Cuire les pommes de terre dans de l''eau salée 18 à 20 min jusqu''à ce qu''elles soient tendres.","Pendant ce temps, cuire les œufs dans une autre casserole d''eau bouillante 6 min 30, puis les refroidir dans l''eau froide et les écaler.","Ajouter les haricots verts dans la casserole des pommes de terre pour les 5 dernières minutes de cuisson, puis tout égoutter.","Mélanger le fromage blanc et le skyr avec l''échalote, l''ail, la ciboulette, le persil, le vinaigre, l''huile, du sel et beaucoup de poivre.","Couper les pommes de terre et les œufs en deux et servir avec les haricots verts et une belle cuillerée de cervelle de canut."]},"it":{"title":"Cervelle de canut con patate, uova morbide e fagiolini","steps":["Lessare le patate in acqua salata per 18-20 min finché sono tenere.","Nel frattempo cuocere le uova in un''altra pentola di acqua bollente per 6 min e mezzo, poi raffreddarle in acqua fredda e sgusciarle.","Aggiungere i fagiolini nella pentola delle patate negli ultimi 5 min di cottura, poi scolare tutto.","Mescolare il fromage blanc e lo skyr con lo scalogno, l''aglio, l''erba cipollina, il prezzemolo, l''aceto, l''olio, sale e abbondante pepe.","Tagliare a metà patate e uova e servire con i fagiolini e una generosa cucchiaiata di cervelle de canut."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'f9c8e80c-ad84-5d36-ae1e-a2dc00ffd9cc')
@@ -35742,7 +35742,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('209d39cf-4c5a-53cd-9477-3fbb0b3f907f'::uuid, 0, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, small, unpeeled', null, false),
+  ('209d39cf-4c5a-53cd-9477-3fbb0b3f907f'::uuid, 0, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, small, unpeeled', null, false),
   ('d5c9695b-d399-5e9b-bc65-cb178737d853'::uuid, 1, 'eggs', 4::real, 'piece', 'dairy_eggs'::public.aisle, false, false, '4 eggs', null, false),
   ('c4f73362-1e5d-521a-a188-295e08e56553'::uuid, 2, 'green beans', 300::real, 'g', 'produce'::public.aisle, false, false, '300 g green beans, trimmed', null, false),
   ('4a413dcb-a29e-5681-a7ea-34a40dad734f'::uuid, 3, 'fromage blanc', 250::real, 'g', 'dairy_eggs'::public.aisle, false, false, '250 g fromage blanc', null, false),
@@ -36880,7 +36880,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '226c02c8-955c-4158-9898-39adc28feb7c'::uuid, null, 'Air-fryer potatoes with gzik (radish and chive curd)', 'seed', null, 'Claude', '/recipe-photos/air-fryer-potatoes-with-gzik-radish-and-chive-curd.webp', '/recipe-photos/air-fryer-potatoes-with-gzik-radish-and-chive-curd.webp',
     2, null, 32, 10, 22, '["Toss the potatoes with the oil and 0.5 tsp salt and air-fry at 200 °C for 20-22 min, shaking halfway, until golden and tender to the tip of a knife.","Mix the cottage cheese and fromage blanc with a fork until creamy but still a little lumpy.","Stir in the radish, diced cucumber, spring onion and most of the chives, then season with salt and pepper: this is the gzik.","Toss the sliced cucumber with the dill and a pinch of salt.","Serve the hot potatoes with a big spoonful of gzik, the rest of the chives and the cucumber salad."]'::jsonb,
-    array['polish', 'vegetarian', 'high protein', 'healthy', 'quick', 'budget']::text[], 'polish', 500, 33.2,
+    array['polish', 'vegetarian', 'high protein', 'healthy', 'quick', 'budget']::text[], 'polish', 481, 32.7,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":["air fryer"]}'::jsonb, true,
     '{"fr":{"title":"Pommes de terre à l''air fryer et gzik (fromage frais aux radis et à la ciboulette)","steps":["Mélanger les pommes de terre avec l''huile et 0,5 c. à café de sel et les cuire à l''air fryer à 200 °C pendant 20 à 22 min, en secouant à mi-cuisson, jusqu''à ce qu''elles soient dorées et tendres sous la pointe d''un couteau.","Mélanger le cottage cheese et le fromage blanc à la fourchette jusqu''à obtenir une texture crémeuse mais encore un peu grumeleuse.","Incorporer les radis, le concombre en dés, l''oignon nouveau et presque toute la ciboulette, puis saler et poivrer : c''est le gzik.","Mélanger le concombre en rondelles avec l''aneth et une pincée de sel.","Servir les pommes de terre chaudes avec une grosse cuillerée de gzik, le reste de ciboulette et la salade de concombre."]},"it":{"title":"Patate in friggitrice ad aria con gzik (formaggio fresco con ravanelli ed erba cipollina)","steps":["Condire le patate con l''olio e 0,5 cucchiaino di sale e cuocerle nella friggitrice ad aria a 200 °C per 20-22 min, scuotendo a metà, finché sono dorate e tenere alla punta di un coltello.","Mescolare il cottage cheese e il fromage blanc con una forchetta finché sono cremosi ma ancora un po'' granulosi.","Unire i ravanelli, il cetriolo a dadini, il cipollotto e quasi tutta l''erba cipollina, poi salare e pepare: è il gzik.","Condire il cetriolo a fettine con l''aneto e un pizzico di sale.","Servire le patate calde con una bella cucchiaiata di gzik, il resto dell''erba cipollina e l''insalata di cetrioli."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '226c02c8-955c-4158-9898-39adc28feb7c')
@@ -36889,7 +36889,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('b1336629-3078-4349-9828-c6cfbd81ccd8'::uuid, 0, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, small, halved', null, false),
+  ('b1336629-3078-4349-9828-c6cfbd81ccd8'::uuid, 0, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, small, halved', null, false),
   ('00615aec-4b19-433f-9191-da43b891f2e3'::uuid, 1, 'cottage cheese', 350::real, 'g', 'dairy_eggs'::public.aisle, false, false, '350 g cottage cheese', null, false),
   ('32293a77-bdc3-41e5-b77c-6446a21b2dde'::uuid, 2, 'fromage blanc', 200::real, 'g', 'dairy_eggs'::public.aisle, false, false, '200 g fromage blanc', null, false),
   ('c1a24f9f-c185-42e9-9b57-258f75f51316'::uuid, 3, 'radish', 150::real, 'g', 'produce'::public.aisle, false, false, '150 g radish, finely diced', null, false),
@@ -37002,7 +37002,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '2fd3432e-cb76-4eb2-b77f-7f616e75a70d'::uuid, null, 'Kartoffelgulasch with seitan', 'seed', null, 'Claude', '/recipe-photos/kartoffelgulasch-with-seitan.webp', '/recipe-photos/kartoffelgulasch-with-seitan.webp',
     2, null, 40, 10, 30, '["Heat the oil in a casserole and brown the seitan for 4 min. Lift it out.","Cook the onions in the same pan for 6 min until golden, then add the pepper for 2 min.","Stir in the garlic, tomato paste, paprika, caraway and oregano for 1 min, taking care the paprika does not burn.","Add the potatoes, stock and bay leaf, bring to the boil and simmer, half covered, for 15 min until the potatoes are tender and some break down to thicken the sauce.","Return the seitan and simmer for 3 min more, then season with salt and pepper.","Remove the bay leaf and serve in bowls with the parsley."]'::jsonb,
-    array['german', 'vegetarian', 'vegan', 'high protein', 'healthy', 'stew', 'comfort', 'one-pot']::text[], 'german', 551, 40.8,
+    array['german', 'vegetarian', 'vegan', 'high protein', 'healthy', 'stew', 'comfort', 'one-pot']::text[], 'german', 532, 40.3,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Goulash de pommes de terre au seitan","steps":["Chauffer l''huile dans une cocotte et faire dorer le seitan 4 min. Le retirer.","Faire revenir les oignons dans la même cocotte 6 min jusqu''à ce qu''ils soient dorés, puis ajouter le poivron 2 min.","Incorporer l''ail, le concentré de tomate, le paprika, le carvi et l''origan 1 min, en veillant à ce que le paprika ne brûle pas.","Ajouter les pommes de terre, le bouillon et le laurier, porter à ébullition et laisser mijoter à demi couvert 15 min, jusqu''à ce que les pommes de terre soient tendres et que certaines se défassent pour épaissir la sauce.","Remettre le seitan et laisser mijoter encore 3 min, puis saler et poivrer.","Retirer le laurier et servir dans des bols avec le persil."]},"it":{"title":"Gulasch di patate con seitan","steps":["Scaldare l''olio in una casseruola e rosolare il seitan per 4 min. Toglierlo.","Far rosolare le cipolle nella stessa casseruola per 6 min finché sono dorate, poi aggiungere il peperone per 2 min.","Unire aglio, concentrato di pomodoro, paprika, cumino dei prati e origano per 1 min, facendo attenzione che la paprika non bruci.","Aggiungere patate, brodo e alloro, portare a bollore e cuocere a fuoco lento, semicoperto, per 15 min finché le patate sono tenere e alcune si sfaldano addensando il sugo.","Rimettere il seitan e cuocere ancora 3 min, poi salare e pepare.","Eliminare l''alloro e servire in ciotole con il prezzemolo."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '2fd3432e-cb76-4eb2-b77f-7f616e75a70d')
@@ -37012,7 +37012,7 @@ insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, 
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
   ('e109d141-d685-4024-b9b8-f34ffa7c84a8'::uuid, 0, 'seitan', 250::real, 'g', 'dairy_eggs'::public.aisle, false, false, '250 g seitan, in bite-size pieces', null, false),
-  ('9babc350-cd04-4187-ae72-30ad3a763aae'::uuid, 1, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, peeled, in 2 cm cubes', null, false),
+  ('9babc350-cd04-4187-ae72-30ad3a763aae'::uuid, 1, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, peeled, in 2 cm cubes', null, false),
   ('937650b6-d5ef-493d-a1a9-02a43724ab31'::uuid, 2, 'onion', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 onion, chopped', null, false),
   ('50b52a7b-7dbf-4243-9492-bc9b2b0a0cb8'::uuid, 3, 'bell pepper', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 bell pepper, red, diced', null, false),
   ('d5fb68b8-1857-4d1f-81e4-f8951ca798aa'::uuid, 4, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 clove garlic, crushed', null, false),
@@ -37496,7 +37496,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '77ff3b22-02f8-5fe2-b221-23de66bd9c10'::uuid, null, 'Ginger soy mince with udon noodles and pak choi', 'seed', null, 'Claude', '/recipe-photos/ginger-soy-mince-with-udon-noodles-and-pak-choi.webp', '/recipe-photos/ginger-soy-mince-with-udon-noodles-and-pak-choi.webp',
     2, null, 22, 10, 12, '["Mix the soy sauce, sugar, sesame oil and 4 tbsp water in a cup.","Heat the oil in a wok over a high heat and stir-fry the soy mince for 4 min, until browned and a little crisp.","Add the mushrooms and stir-fry 3 min, then the ginger, garlic and white parts of the spring onions for 30 s.","Add the pak choi and stir-fry 2 min, until the leaves wilt.","Add the udon and the sauce and toss for 2 min, loosening the noodles, until hot and glossy.","Serve scattered with the green spring onion and chilli flakes."]'::jsonb,
-    array['vegetarian', 'vegan', 'stir-fry', 'healthy', 'high protein', 'asian', 'quick']::text[], 'asian', 793, 50.7,
+    array['vegetarian', 'vegan', 'stir-fry', 'healthy', 'high protein', 'asian', 'quick']::text[], 'asian', 760, 49.9,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Haché végétal au gingembre, nouilles udon et pak choï","steps":["Mélanger la sauce soja, le sucre, l''huile de sésame et 4 c. à soupe d''eau dans un bol.","Chauffer l''huile dans un wok à feu vif et faire sauter le haché végétal 4 min, jusqu''à ce qu''il soit doré et un peu croustillant.","Ajouter les champignons et faire sauter 3 min, puis le gingembre, l''ail et le blanc des oignons nouveaux 30 s.","Ajouter le pak choï et faire sauter 2 min, jusqu''à ce que les feuilles flétrissent.","Ajouter les udon et la sauce et mélanger 2 min en détachant les nouilles, jusqu''à ce qu''elles soient chaudes et brillantes.","Servir parsemé du vert des oignons nouveaux et de piment en flocons."]},"it":{"title":"Macinato di soia allo zenzero con noodles udon e pak choi","steps":["Mescolare la salsa di soia, lo zucchero, l''olio di sesamo e 4 cucchiai d''acqua in una tazza.","Scaldare l''olio nel wok a fuoco vivo e saltare il macinato di soia per 4 min, finché è dorato e un po'' croccante.","Aggiungere i funghi e saltare 3 min, poi lo zenzero, l''aglio e la parte bianca dei cipollotti per 30 s.","Aggiungere il pak choi e saltare 2 min, finché le foglie appassiscono.","Aggiungere gli udon e la salsa e saltare per 2 min, separando i noodles, finché sono caldi e lucidi.","Servire con la parte verde dei cipollotti e peperoncino in fiocchi."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '77ff3b22-02f8-5fe2-b221-23de66bd9c10')
@@ -37506,7 +37506,7 @@ insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, 
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
   ('048312aa-c618-566c-8748-475e13fdd032'::uuid, 0, 'soy mince', 400::real, 'g', 'dairy_eggs'::public.aisle, false, false, '400 g soy mince', null, false),
-  ('1fc75fb9-84c9-5888-b172-fb0cf235f735'::uuid, 1, 'udon noodles', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g udon noodles, precooked', null, false),
+  ('1fc75fb9-84c9-5888-b172-fb0cf235f735'::uuid, 1, 'udon noodles', 350::real, 'g', 'pantry'::public.aisle, false, false, '350 g udon noodles, precooked', null, false),
   ('1b7a1eed-5c5a-5da2-9e39-fac68084a345'::uuid, 2, 'bok choy', 3::real, 'piece', 'produce'::public.aisle, false, false, '3 bok choy, quartered lengthways', null, false),
   ('3ae5a101-b5fc-5d2c-bf91-fddfcfcc656c'::uuid, 3, 'mushrooms', 150::real, 'g', 'produce'::public.aisle, false, false, '150 g mushrooms, sliced', null, false),
   ('1d1eed11-1edf-52f5-8616-91730c66b87f'::uuid, 4, 'ginger', 20::real, 'g', 'produce'::public.aisle, false, false, '20 g ginger, grated', null, false),
@@ -37915,7 +37915,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '2bc3d927-38ed-52d6-bb31-ed7cb66c78ab'::uuid, null, 'Warm potato, green bean and egg salad with mustard skyr dressing', 'seed', null, 'Claude', '/recipe-photos/warm-potato-green-bean-and-egg-salad-with-mustard-skyr-dressing.webp', '/recipe-photos/warm-potato-green-bean-and-egg-salad-with-mustard-skyr-dressing.webp',
     2, null, 30, 10, 20, '["Toss the potatoes with the oil and a pinch of salt and air-fry at 200 °C for 18-20 min, shaking halfway, until golden and tender.","Meanwhile lower the eggs into a pan of boiling water and cook 8 min; add the green beans for the last 4 min.","Drain, cool the eggs in cold water for 2 min, then peel and halve them.","Whisk the skyr with the mustard, lemon juice, half the dill, salt, pepper and 1-2 tbsp water.","Toss the warm potatoes and beans with the spring onions and half the dressing.","Top with the eggs, the rest of the dressing and dill."]'::jsonb,
-    array['vegetarian', 'salad', 'healthy', 'high protein', 'quick']::text[], null, 549, 36.6,
+    array['vegetarian', 'salad', 'healthy', 'high protein', 'quick']::text[], null, 529, 36.1,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":["air fryer"]}'::jsonb, true,
     '{"fr":{"title":"Salade tiède de pommes de terre, haricots verts et œufs, sauce skyr-moutarde","steps":["Mélanger les pommes de terre avec l''huile et une pincée de sel et les cuire à l''air fryer à 200 °C pendant 18-20 min en secouant à mi-cuisson, jusqu''à ce qu''elles soient dorées et tendres.","Pendant ce temps, plonger les œufs dans une casserole d''eau bouillante et les cuire 8 min ; ajouter les haricots verts les 4 dernières minutes.","Égoutter, refroidir les œufs 2 min dans l''eau froide, puis les écaler et les couper en deux.","Fouetter le skyr avec la moutarde, le jus de citron, la moitié de l''aneth, du sel, du poivre et 1-2 c. à soupe d''eau.","Mélanger les pommes de terre et les haricots tièdes avec les oignons nouveaux et la moitié de la sauce.","Garnir des œufs, du reste de la sauce et de l''aneth."]},"it":{"title":"Insalata tiepida di patate, fagiolini e uova con salsa di skyr e senape","steps":["Condire le patate con l''olio e un pizzico di sale e cuocerle in friggitrice ad aria a 200 °C per 18-20 min, scuotendo a metà, finché sono dorate e tenere.","Intanto immergere le uova in un pentolino di acqua bollente e cuocerle 8 min; aggiungere i fagiolini negli ultimi 4 min.","Scolare, raffreddare le uova in acqua fredda per 2 min, poi sgusciarle e tagliarle a metà.","Sbattere lo skyr con la senape, il succo di limone, metà dell''aneto, sale, pepe e 1-2 cucchiai d''acqua.","Condire le patate e i fagiolini tiepidi con i cipollotti e metà della salsa.","Completare con le uova, il resto della salsa e l''aneto."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '2bc3d927-38ed-52d6-bb31-ed7cb66c78ab')
@@ -37924,7 +37924,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('0660417b-3b10-5d98-8a45-8e0ec6907651'::uuid, 0, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, baby, halved', null, false),
+  ('0660417b-3b10-5d98-8a45-8e0ec6907651'::uuid, 0, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, baby, halved', null, false),
   ('632b2c5d-1fbc-56e2-9c74-e13bd36a312e'::uuid, 1, 'eggs', 5::real, 'piece', 'dairy_eggs'::public.aisle, false, false, '5 eggs', null, false),
   ('9088b113-0030-5ba3-84ce-becec3e4940e'::uuid, 2, 'green beans', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g green beans, trimmed', null, false),
   ('8d6564c5-7a76-519c-a83f-2a098d7f63c2'::uuid, 3, 'skyr', 200::real, 'g', 'dairy_eggs'::public.aisle, false, false, '200 g skyr', null, false),
@@ -38953,7 +38953,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '7ba309ab-7e3e-5f76-aa8b-3aa048ae4c5f'::uuid, null, 'Spaghetti alla carbonara', 'seed', null, 'Claude', '/recipe-photos/spaghetti-alla-carbonara.webp', '/recipe-photos/spaghetti-alla-carbonara.webp',
     2, null, 20, 5, 15, '["Bring a large pot of water to the boil and salt it lightly.","Put the guanciale in a cold pan with no oil and render it over medium-low heat for about 8 min, until the fat runs and the edges crisp. Turn off the heat.","Beat the yolks, the whole egg, the Pecorino and plenty of black pepper into a thick cream, then loosen it with 1–2 tbsp of the pasta water.","Cook the spaghetti until 1 min short of al dente and lift it straight into the guanciale pan.","Off the heat, pour in the egg cream and toss quickly, adding splashes of cooking water until the sauce is silky and coats every strand without scrambling.","Serve at once with more Pecorino and pepper."]'::jsonb,
-    array['comfort', 'quick', 'italian']::text[], 'italian', 834, 41.4,
+    array['comfort', 'quick', 'italian']::text[], 'italian', 759, 38.8,
     false, 'en', 'medium', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Spaghetti alla carbonara","steps":["Porter à ébullition une grande casserole d''eau et la saler légèrement.","Mettre le guanciale dans une poêle froide sans huile et le faire fondre à feu moyen-doux environ 8 min, jusqu''à ce que le gras fonde et que les bords soient croustillants. Éteindre le feu.","Battre les jaunes, l''œuf entier, le pecorino et beaucoup de poivre noir en une crème épaisse, puis la détendre avec 1 à 2 c. à soupe d''eau de cuisson.","Cuire les spaghetti jusqu''à 1 min avant al dente et les transférer directement dans la poêle du guanciale.","Hors du feu, verser la crème aux œufs et mélanger vivement en ajoutant un peu d''eau de cuisson jusqu''à obtenir une sauce soyeuse qui nappe chaque spaghetti sans cuire les œufs.","Servir aussitôt avec encore du pecorino et du poivre."]},"it":{"title":"Spaghetti alla carbonara","steps":["Portare a bollore una pentola d''acqua e salarla poco.","Mettere il guanciale in una padella fredda senza olio e farlo sciogliere a fuoco medio-basso per circa 8 min, finché il grasso è trasparente e i bordi croccanti. Spegnere il fuoco.","Sbattere i tuorli, l''uovo intero, il pecorino e abbondante pepe nero fino a ottenere una crema densa, poi allungarla con 1–2 cucchiai di acqua di cottura.","Cuocere gli spaghetti fino a 1 min prima del dente e trasferirli direttamente nella padella del guanciale.","Fuori dal fuoco, versare la crema di uova e mantecare velocemente, aggiungendo acqua di cottura finché la salsa è cremosa e avvolge ogni spaghetto senza rapprendersi.","Servire subito con altro pecorino e pepe."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '7ba309ab-7e3e-5f76-aa8b-3aa048ae4c5f')
@@ -38962,7 +38962,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('17d36c1f-ffd3-5a43-91f9-5af5b5978c42'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti', null, false),
+  ('17d36c1f-ffd3-5a43-91f9-5af5b5978c42'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti', null, false),
   ('94df323e-3656-5f33-95bb-8f940d2d8a5e'::uuid, 1, 'bacon', 100::real, 'g', 'meat_fish'::public.aisle, false, false, '100 g guanciale, rind removed, in 1 cm strips', null, false),
   ('93d8e9f9-016f-5938-95ee-76ce93633473'::uuid, 2, 'eggs', 3::real, 'piece', 'dairy_eggs'::public.aisle, false, false, '3 eggs, yolks only', null, false),
   ('7d2a1ba5-ab66-544e-9c58-0e06e0657f46'::uuid, 3, 'eggs', 1::real, 'piece', 'dairy_eggs'::public.aisle, false, false, '1 egg', null, false),
@@ -38978,7 +38978,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '9cd4939e-797c-5c03-8ef6-f53c1315cb65'::uuid, null, 'Bucatini all''amatriciana', 'seed', null, 'Claude', '/recipe-photos/bucatini-all-amatriciana.webp', '/recipe-photos/bucatini-all-amatriciana.webp',
     2, null, 30, 5, 25, '["Render the guanciale in a dry pan over medium heat until golden and crisp at the edges, about 8 min.","Lift out the guanciale and set it aside, leaving the fat in the pan.","Pour the white wine into the fat and let it evaporate, then add the tomatoes and chili with a pinch of salt.","Simmer for 15 min until thick, then stir the guanciale back in.","Cook the bucatini in salted water until al dente and toss them in the sauce over the heat with a splash of cooking water.","Off the heat, stir in most of the Pecorino and serve with the rest on top."]'::jsonb,
-    array['comfort', 'italian']::text[], 'italian', 718, 28.3,
+    array['comfort', 'italian']::text[], 'italian', 644, 25.7,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Bucatini all''amatriciana","steps":["Faire fondre le guanciale dans une poêle sans matière grasse à feu moyen jusqu''à ce qu''il soit doré et croustillant sur les bords, environ 8 min.","Retirer le guanciale et le réserver en laissant le gras dans la poêle.","Verser le vin blanc dans le gras et le laisser s''évaporer, puis ajouter les tomates et le piment avec une pincée de sel.","Laisser mijoter 15 min jusqu''à ce que la sauce épaississe, puis remettre le guanciale.","Cuire les bucatini dans l''eau salée jusqu''à al dente et les faire sauter dans la sauce sur le feu avec un peu d''eau de cuisson.","Hors du feu, incorporer la majeure partie du pecorino et servir avec le reste par-dessus."]},"it":{"title":"Bucatini all''amatriciana","steps":["Rosolare il guanciale in una padella senza grassi a fuoco medio finché è dorato e croccante ai bordi, circa 8 min.","Togliere il guanciale e tenerlo da parte, lasciando il grasso in padella.","Sfumare il grasso con il vino bianco, poi aggiungere i pomodori e il peperoncino con un pizzico di sale.","Cuocere 15 min finché il sugo si restringe, poi rimettere il guanciale.","Cuocere i bucatini in acqua salata fino al dente e saltarli nel sugo sul fuoco con un goccio di acqua di cottura.","Fuori dal fuoco, unire gran parte del pecorino e servire con il resto sopra."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '9cd4939e-797c-5c03-8ef6-f53c1315cb65')
@@ -38987,7 +38987,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('042decbc-c657-55d6-bac3-bfe4829e3bb1'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, bucatini', null, false),
+  ('042decbc-c657-55d6-bac3-bfe4829e3bb1'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, bucatini', null, false),
   ('826822f7-8d8b-5205-bdf0-4e329a05d5d0'::uuid, 1, 'bacon', 100::real, 'g', 'meat_fish'::public.aisle, false, false, '100 g guanciale, rind removed, in strips', null, false),
   ('8d95ae26-8a05-5db4-a867-1eb9f84bd085'::uuid, 2, 'white wine', 30::real, 'ml', 'drinks'::public.aisle, false, false, '30 ml white wine', null, false),
   ('88cd4473-3e97-5225-a321-c372f97fe713'::uuid, 3, 'canned tomatoes', 300::real, 'g', 'pantry'::public.aisle, false, false, '300 g canned tomatoes, San Marzano, crushed by hand', null, false),
@@ -39003,7 +39003,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '07b5d19b-1535-5e1f-ab32-2db15930474e'::uuid, null, 'Tonnarelli cacio e pepe', 'seed', null, 'Claude', '/recipe-photos/tonnarelli-cacio-e-pepe.webp', '/recipe-photos/tonnarelli-cacio-e-pepe.webp',
     2, null, 17, 5, 12, '["Crush the peppercorns coarsely and toast them in a large dry pan for 1 min.","Cook the pasta in a pot with less water than usual and only a little salt, so the water turns starchy.","Ladle about 100 ml of the cooking water into the pepper pan and let it simmer.","In a bowl, mix the Pecorino with a few spoonfuls of the warm (not boiling) cooking water into a smooth, thick paste.","Drain the pasta 1 min short of al dente into the pepper pan and toss over low heat for 1 min, then take the pan off the heat.","Add the Pecorino cream and toss hard, adding cooking water a spoonful at a time until creamy. Serve at once."]'::jsonb,
-    array['quick', 'vegetarian', 'comfort', 'italian']::text[], 'italian', 631, 29.6,
+    array['quick', 'vegetarian', 'comfort', 'italian']::text[], 'italian', 464, 23.7,
     false, 'en', 'medium', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Tonnarelli cacio e pepe","steps":["Concasser grossièrement le poivre et le torréfier 1 min dans une grande poêle sans matière grasse.","Cuire les pâtes dans moins d''eau que d''habitude et peu salée, pour que l''eau devienne riche en amidon.","Verser environ 100 ml d''eau de cuisson dans la poêle du poivre et laisser frémir.","Dans un bol, mélanger le pecorino avec quelques cuillerées d''eau de cuisson chaude (pas bouillante) pour obtenir une pâte lisse et épaisse.","Égoutter les pâtes 1 min avant al dente dans la poêle du poivre et les faire sauter 1 min à feu doux, puis retirer la poêle du feu.","Ajouter la crème de pecorino et mélanger vigoureusement en ajoutant de l''eau de cuisson cuillère par cuillère jusqu''à ce que ce soit crémeux. Servir aussitôt."]},"it":{"title":"Tonnarelli cacio e pepe","steps":["Pestare grossolanamente il pepe e tostarlo 1 min in una padella larga senza grassi.","Cuocere la pasta in meno acqua del solito e poco salata, così che l''acqua diventi ricca di amido.","Versare circa 100 ml di acqua di cottura nella padella del pepe e lasciar sobbollire.","In una ciotola, lavorare il pecorino con qualche cucchiaio di acqua di cottura calda (non bollente) fino a ottenere una crema liscia e densa.","Scolare la pasta 1 min prima del dente nella padella del pepe e saltarla 1 min a fuoco basso, poi togliere la padella dal fuoco.","Aggiungere la crema di pecorino e mantecare energicamente, unendo acqua di cottura un cucchiaio alla volta finché è cremosa. Servire subito."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '07b5d19b-1535-5e1f-ab32-2db15930474e')
@@ -39012,7 +39012,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('ef333570-4f28-5907-be8e-69948b6644d4'::uuid, 0, 'pasta', 250::real, 'g', 'pantry'::public.aisle, false, false, '250 g pasta, fresh tonnarelli (or 200 g dried spaghetti)', null, false),
+  ('ef333570-4f28-5907-be8e-69948b6644d4'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, fresh tonnarelli (or 200 g dried spaghetti)', null, false),
   ('d9347d9d-f6da-581b-932a-c5c238265893'::uuid, 1, 'pecorino', 80::real, 'g', 'dairy_eggs'::public.aisle, false, false, '80 g Pecorino Romano, very finely grated', null, false),
   ('3a07871c-91be-56bc-b8d6-95493387a4c3'::uuid, 2, 'black pepper', 2::real, 'tsp', 'spices'::public.aisle, true, false, '2 tsp black pepper, whole', null, false),
   ('b4136243-aaa4-5cc4-bb3a-91e201f14d0b'::uuid, 3, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false)
@@ -39025,7 +39025,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '44014971-c303-5c66-99b6-408d062f887b'::uuid, null, 'Rigatoni alla gricia', 'seed', null, 'Claude', '/recipe-photos/rigatoni-alla-gricia.webp', '/recipe-photos/rigatoni-alla-gricia.webp',
     2, null, 20, 5, 15, '["Render the guanciale in a dry pan over medium-low heat for 8–10 min until golden and crisp at the edges.","Cook the rigatoni in lightly salted water until 1 min short of al dente.","Move the rigatoni into the guanciale pan with a ladle of cooking water and toss over the heat for 1 min.","Off the heat, add the Pecorino and plenty of pepper and toss, adding cooking water until the sauce is creamy.","Serve with more pepper."]'::jsonb,
-    array['quick', 'comfort', 'italian']::text[], 'italian', 718, 28.8,
+    array['quick', 'comfort', 'italian']::text[], 'italian', 644, 26.2,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Rigatoni alla gricia","steps":["Faire fondre le guanciale dans une poêle sans matière grasse à feu moyen-doux 8 à 10 min jusqu''à ce qu''il soit doré et croustillant sur les bords.","Cuire les rigatoni dans l''eau légèrement salée jusqu''à 1 min avant al dente.","Transférer les rigatoni dans la poêle du guanciale avec une louche d''eau de cuisson et les faire sauter 1 min sur le feu.","Hors du feu, ajouter le pecorino et beaucoup de poivre et mélanger en ajoutant de l''eau de cuisson jusqu''à ce que la sauce soit crémeuse.","Servir avec encore du poivre."]},"it":{"title":"Rigatoni alla gricia","steps":["Rosolare il guanciale in una padella senza grassi a fuoco medio-basso per 8–10 min finché è dorato e croccante ai bordi.","Cuocere i rigatoni in acqua poco salata fino a 1 min prima del dente.","Trasferire i rigatoni nella padella del guanciale con un mestolo di acqua di cottura e saltarli 1 min sul fuoco.","Fuori dal fuoco, aggiungere il pecorino e abbondante pepe e mantecare, unendo acqua di cottura finché il condimento è cremoso.","Servire con altro pepe."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '44014971-c303-5c66-99b6-408d062f887b')
@@ -39034,7 +39034,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('9ee15887-75d1-5593-abbb-4a2a4ea6ba43'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, rigatoni', null, false),
+  ('9ee15887-75d1-5593-abbb-4a2a4ea6ba43'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, rigatoni', null, false),
   ('377619f1-edc4-5ea2-9454-46e955ebe325'::uuid, 1, 'bacon', 120::real, 'g', 'meat_fish'::public.aisle, false, false, '120 g guanciale, rind removed, in strips', null, false),
   ('e0b2670b-6dc2-55aa-8b81-cf66571441fb'::uuid, 2, 'pecorino', 50::real, 'g', 'dairy_eggs'::public.aisle, false, false, '50 g Pecorino Romano, grated', null, false),
   ('0e529268-d321-5ac6-afb0-826977a2bff2'::uuid, 3, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
@@ -39048,7 +39048,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '55e3bc1b-0098-5e04-b0bf-6fd953078bd7'::uuid, null, 'Penne all''arrabbiata', 'seed', null, 'Claude', '/recipe-photos/penne-all-arrabbiata.webp', '/recipe-photos/penne-all-arrabbiata.webp',
     2, null, 25, 5, 20, '["Warm the oil in a pan and gently fry the garlic and chilli for 1–2 min without letting the garlic brown.","Add the tomatoes, crush them with a spoon and season with salt.","Simmer for 15 min until thick.","Cook the penne in salted water until al dente and toss them in the sauce over high heat for 1 min with a splash of cooking water.","Serve scattered with parsley."]'::jsonb,
-    array['vegan', 'spicy', 'budget', 'italian']::text[], 'italian', 643, 16.6,
+    array['vegan', 'spicy', 'budget', 'italian']::text[], 'italian', 569, 14,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Penne all''arrabbiata","steps":["Chauffer l''huile dans une poêle et faire revenir doucement l''ail et le piment 1 à 2 min sans laisser l''ail colorer.","Ajouter les tomates, les écraser à la cuillère et saler.","Laisser mijoter 15 min jusqu''à ce que la sauce épaississe.","Cuire les penne dans l''eau salée jusqu''à al dente et les faire sauter 1 min à feu vif dans la sauce avec un peu d''eau de cuisson.","Servir parsemé de persil."]},"it":{"title":"Penne all''arrabbiata","steps":["Scaldare l''olio in padella e soffriggere dolcemente aglio e peperoncino per 1–2 min senza far colorire l''aglio.","Aggiungere i pomodori, schiacciarli con un cucchiaio e salare.","Cuocere 15 min finché il sugo si addensa.","Cuocere le penne in acqua salata fino al dente e saltarle 1 min a fuoco vivo nel sugo con un goccio di acqua di cottura.","Servire con il prezzemolo."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '55e3bc1b-0098-5e04-b0bf-6fd953078bd7')
@@ -39057,7 +39057,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('99f76cc5-1117-57e3-8064-7c3d931d280d'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, penne rigate', null, false),
+  ('99f76cc5-1117-57e3-8064-7c3d931d280d'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, penne rigate', null, false),
   ('7225b86c-396b-5717-9cc6-ede9cb6e1ca7'::uuid, 1, 'canned tomatoes', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g canned tomatoes, peeled', null, false),
   ('c3854c16-0f66-54c8-a59e-a3d6e7bcf0db'::uuid, 2, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, sliced', null, false),
   ('0e0aed00-d32e-5176-b6df-0450f7045384'::uuid, 3, 'fresh chilli', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 fresh chilli, chopped (or 1 tsp chili flakes)', null, false),
@@ -39073,7 +39073,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '554d824c-ce9f-526b-84cf-4dd0d6d59145'::uuid, null, 'Spaghetti aglio, olio e peperoncino', 'seed', null, 'Claude', '/recipe-photos/spaghetti-aglio-olio-e-peperoncino.webp', '/recipe-photos/spaghetti-aglio-olio-e-peperoncino.webp',
     2, null, 17, 5, 12, '["Cook the spaghetti in well-salted water.","Meanwhile, put the oil, garlic and chilli in a cold pan and warm them over low heat until the garlic is pale gold, about 4 min.","Add a ladle of cooking water to the pan to stop the garlic cooking.","Drain the spaghetti 1 min short of al dente into the pan and toss over medium heat until the oil and water turn into a light, glossy sauce.","Stir in the parsley and serve."]'::jsonb,
-    array['quick', 'vegan', 'budget', 'spicy', 'italian']::text[], 'italian', 649, 13.6,
+    array['quick', 'vegan', 'budget', 'spicy', 'italian']::text[], 'italian', 575, 11,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Spaghetti aglio, olio e peperoncino","steps":["Cuire les spaghetti dans une eau bien salée.","Pendant ce temps, mettre l''huile, l''ail et le piment dans une poêle froide et chauffer à feu doux jusqu''à ce que l''ail soit doré pâle, environ 4 min.","Ajouter une louche d''eau de cuisson dans la poêle pour arrêter la cuisson de l''ail.","Égoutter les spaghetti 1 min avant al dente dans la poêle et les faire sauter à feu moyen jusqu''à ce que l''huile et l''eau forment une sauce légère et brillante.","Incorporer le persil et servir."]},"it":{"title":"Spaghetti aglio, olio e peperoncino","steps":["Cuocere gli spaghetti in acqua ben salata.","Nel frattempo, mettere olio, aglio e peperoncino in una padella fredda e scaldare a fuoco basso finché l''aglio è appena dorato, circa 4 min.","Aggiungere un mestolo di acqua di cottura in padella per fermare la cottura dell''aglio.","Scolare gli spaghetti 1 min prima del dente in padella e saltarli a fuoco medio finché olio e acqua formano un''emulsione leggera e lucida.","Unire il prezzemolo e servire."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '554d824c-ce9f-526b-84cf-4dd0d6d59145')
@@ -39082,7 +39082,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('9fb6f78d-85fe-5bea-8a8a-3d7be0142a7b'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti', null, false),
+  ('9fb6f78d-85fe-5bea-8a8a-3d7be0142a7b'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti', null, false),
   ('444afeed-a02d-5e81-900e-130a140cebd9'::uuid, 1, 'garlic', 3::real, 'clove', 'produce'::public.aisle, false, false, '3 cloves garlic, thinly sliced', null, false),
   ('e9799214-419c-54fa-9098-904a352c6147'::uuid, 2, 'fresh chilli', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 fresh chilli, sliced (or 1 tsp chili flakes)', null, false),
   ('0f4429a4-ea98-59f6-800a-1d9ef732f0d6'::uuid, 3, 'olive oil', 60::real, 'ml', 'pantry'::public.aisle, true, false, '60 ml extra-virgin olive oil', null, false),
@@ -39097,7 +39097,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'c6985b99-ab0d-5147-9f03-6c5e546367ff'::uuid, null, 'Spaghetti alla puttanesca', 'seed', null, 'Claude', '/recipe-photos/spaghetti-alla-puttanesca.webp', '/recipe-photos/spaghetti-alla-puttanesca.webp',
     2, null, 30, 10, 20, '["Gently fry the garlic, chilli and anchovies in the oil until the anchovies melt, about 2 min.","Add the tomatoes, crush them with a spoon and simmer for 10 min.","Stir in the olives and capers (and the oregano, if using) and cook 5 min more. Taste before adding salt.","Cook the spaghetti in salted water until al dente and toss them in the sauce with a splash of cooking water.","Serve with the parsley."]'::jsonb,
-    array['budget', 'italian', 'mediterranean']::text[], 'italian', 694, 19.1,
+    array['budget', 'italian', 'mediterranean']::text[], 'italian', 620, 16.5,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Spaghetti alla puttanesca","steps":["Faire revenir doucement l''ail, le piment et les anchois dans l''huile jusqu''à ce que les anchois fondent, environ 2 min.","Ajouter les tomates, les écraser à la cuillère et laisser mijoter 10 min.","Ajouter les olives et les câpres (et l''origan, si utilisé) et cuire encore 5 min. Goûter avant de saler.","Cuire les spaghetti dans l''eau salée jusqu''à al dente et les faire sauter dans la sauce avec un peu d''eau de cuisson.","Servir avec le persil."]},"it":{"title":"Spaghetti alla puttanesca","steps":["Soffriggere dolcemente aglio, peperoncino e acciughe nell''olio finché le acciughe si sciolgono, circa 2 min.","Aggiungere i pomodori, schiacciarli con un cucchiaio e cuocere 10 min.","Unire olive e capperi (e l''origano, se si usa) e cuocere altri 5 min. Assaggiare prima di salare.","Cuocere gli spaghetti in acqua salata fino al dente e saltarli nel sugo con un goccio di acqua di cottura.","Servire con il prezzemolo."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'c6985b99-ab0d-5147-9f03-6c5e546367ff')
@@ -39106,7 +39106,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('6e1e02fb-9e16-5f70-9eff-eea387ef28bb'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti', null, false),
+  ('6e1e02fb-9e16-5f70-9eff-eea387ef28bb'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti', null, false),
   ('34cddf9a-8f24-57bb-a13f-071121bc9378'::uuid, 1, 'canned tomatoes', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g canned tomatoes, peeled', null, false),
   ('176d6788-5862-510f-a524-09d9c0b094ef'::uuid, 2, 'olives', 50::real, 'g', 'pantry'::public.aisle, false, false, '50 g olives, black Gaeta, pitted', null, false),
   ('c9fd3654-3b23-5990-9af5-a2fcea787844'::uuid, 3, 'capers', 1::real, 'tbsp', 'pantry'::public.aisle, false, false, '1 tbsp capers, rinsed', null, false),
@@ -39158,7 +39158,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '092b0b7f-8e74-5a6d-9a30-ea5ae8b775ae'::uuid, null, 'Spaghetti alla Nerano', 'seed', null, 'Claude', '/recipe-photos/spaghetti-alla-nerano.webp', '/recipe-photos/spaghetti-alla-nerano.webp',
     2, null, 35, 10, 25, '["Fry the zucchini rounds in hot oil in batches until golden, then drain them on paper and salt them.","Put the fried zucchini in a large pan with the olive oil and a few basil leaves.","Cook the spaghetti in salted water until 2 min short of al dente.","Move the spaghetti into the zucchini pan with two ladles of cooking water and finish cooking them there, stirring, for 2 min.","Off the heat, add the provolone and Parmigiano and toss hard, adding cooking water until the zucchini and cheese turn into a cream.","Serve with pepper and the rest of the basil."]'::jsonb,
-    array['vegetarian', 'summer', 'italian']::text[], 'italian', 1734, 27.6,
+    array['vegetarian', 'summer', 'italian']::text[], 'italian', 1660, 25,
     false, 'en', 'medium', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Spaghetti alla Nerano","steps":["Faire frire les rondelles de courgette dans l''huile chaude en plusieurs fois jusqu''à ce qu''elles soient dorées, puis les égoutter sur du papier et les saler.","Mettre les courgettes frites dans une grande poêle avec l''huile d''olive et quelques feuilles de basilic.","Cuire les spaghetti dans l''eau salée jusqu''à 2 min avant al dente.","Transférer les spaghetti dans la poêle de courgettes avec deux louches d''eau de cuisson et finir de les cuire en remuant 2 min.","Hors du feu, ajouter le provolone et le parmesan et mélanger vigoureusement en ajoutant de l''eau de cuisson jusqu''à ce que courgettes et fromage forment une crème.","Servir avec du poivre et le reste du basilic."]},"it":{"title":"Spaghetti alla Nerano","steps":["Friggere le rondelle di zucchina in olio caldo poche alla volta finché sono dorate, poi scolarle su carta e salarle.","Mettere le zucchine fritte in una padella larga con l''olio extravergine e qualche foglia di basilico.","Cuocere gli spaghetti in acqua salata fino a 2 min prima del dente.","Trasferire gli spaghetti nella padella delle zucchine con due mestoli di acqua di cottura e terminare la cottura mescolando per 2 min.","Fuori dal fuoco, aggiungere provolone e parmigiano e mantecare energicamente, unendo acqua di cottura finché zucchine e formaggio diventano una crema.","Servire con pepe e il resto del basilico."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '092b0b7f-8e74-5a6d-9a30-ea5ae8b775ae')
@@ -39167,7 +39167,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('1624f31a-67db-565c-9be6-f00362826c6d'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti', null, false),
+  ('1624f31a-67db-565c-9be6-f00362826c6d'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti', null, false),
   ('c16a25fc-2dad-5d33-b5e9-2e0fdcc333e4'::uuid, 1, 'zucchini', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g zucchini, in thin rounds', null, false),
   ('62514409-68e3-5480-b4c4-8f56093df6f6'::uuid, 2, 'vegetable oil', 250::real, 'ml', 'pantry'::public.aisle, true, false, '250 ml vegetable oil, sunflower, for frying', null, false),
   ('bcdb616f-9520-5f32-91d1-28883eb65fde'::uuid, 3, 'provolone', 60::real, 'g', 'dairy_eggs'::public.aisle, false, false, '60 g provolone del Monaco, grated', null, false),
@@ -39185,7 +39185,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'c8dac43c-cc67-56d9-bdbb-20354e283f60'::uuid, null, 'Ziti alla Genovese', 'seed', null, 'Claude', '/recipe-photos/ziti-alla-genovese.webp', '/recipe-photos/ziti-alla-genovese.webp',
     2, null, 200, 20, 180, '["Brown the beef in the oil in a heavy pot for 5 min, then add the carrot and celery for 3 min.","Add all the onions with a pinch of salt (and the bay leaf), stir, cover and cook over the lowest heat for 2 hours, stirring now and then. The onions release their own liquid.","Uncover, pour in the wine and cook for 45 min more, adding a splash of water if it catches, until the onions are a dark golden cream and the beef falls apart.","Lift out the beef, shred some of it back into the sauce (or keep it for a second course).","Cook the ziti in salted water until al dente and toss them in the sauce with a little cooking water.","Serve with Parmigiano and black pepper."]'::jsonb,
-    array['comfort', 'stew', 'winter', 'batch cooking', 'italian']::text[], 'italian', 1095, 51.6,
+    array['comfort', 'stew', 'winter', 'batch cooking', 'italian']::text[], 'italian', 1021, 49,
     false, 'en', 'medium', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Ziti alla Genovese","steps":["Saisir le bœuf dans l''huile dans une cocotte 5 min, puis ajouter la carotte et le céleri 3 min.","Ajouter tous les oignons avec une pincée de sel (et le laurier), mélanger, couvrir et cuire à feu très doux 2 heures en remuant de temps en temps. Les oignons rendent leur propre eau.","Découvrir, verser le vin et cuire encore 45 min, avec un peu d''eau si ça attache, jusqu''à ce que les oignons forment une crème dorée foncée et que le bœuf s''effiloche.","Retirer le bœuf, en effilocher une partie dans la sauce (ou le garder pour un second plat).","Cuire les ziti dans l''eau salée jusqu''à al dente et les mélanger à la sauce avec un peu d''eau de cuisson.","Servir avec du parmesan et du poivre noir."]},"it":{"title":"Ziti alla Genovese","steps":["Rosolare la carne nell''olio in una pentola dal fondo spesso per 5 min, poi aggiungere carota e sedano per 3 min.","Aggiungere tutte le cipolle con un pizzico di sale (e l''alloro), mescolare, coprire e cuocere a fuoco minimo per 2 ore, mescolando ogni tanto. Le cipolle rilasciano la loro acqua.","Scoprire, sfumare con il vino e cuocere altri 45 min, aggiungendo un goccio d''acqua se attacca, finché le cipolle sono una crema bruna e la carne si sfalda.","Togliere la carne, sfilacciarne una parte nel sugo (o tenerla come secondo).","Cuocere gli ziti in acqua salata fino al dente e condirli con il sugo e poca acqua di cottura.","Servire con parmigiano e pepe nero."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'c8dac43c-cc67-56d9-bdbb-20354e283f60')
@@ -39194,7 +39194,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('27606945-6805-5ec8-8695-06276445a1aa'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, ziti, broken by hand', null, false),
+  ('27606945-6805-5ec8-8695-06276445a1aa'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, ziti, broken by hand', null, false),
   ('f25036b2-0e92-57b6-9630-7bbd784018e5'::uuid, 1, 'onion', 700::real, 'g', 'produce'::public.aisle, false, false, '700 g onion, thinly sliced', null, false),
   ('cc9da571-abb2-500b-a261-655379a82913'::uuid, 2, 'beef stew meat', 300::real, 'g', 'meat_fish'::public.aisle, false, false, '300 g beef stew meat, in 2 pieces', null, false),
   ('b8b6e7b2-c143-5793-b099-faf61050efc1'::uuid, 3, 'carrot', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 carrot, finely chopped', null, false),
@@ -39214,7 +39214,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '46d48f02-fd26-5915-ba07-185429ac00ec'::uuid, null, 'Linguine allo scoglio', 'seed', null, 'Claude', '/recipe-photos/linguine-allo-scoglio.webp', '/recipe-photos/linguine-allo-scoglio.webp',
     2, null, 45, 25, 20, '["Put the mussels and clams in a hot covered pan with 1 tbsp oil and 1 clove garlic until they open, 3–4 min. Shell most of them, keep a few whole and strain the liquid.","In a large pan, fry the other garlic clove and the chilli in the rest of the oil for 1 min, then add the squid for 2 min.","Add the prawns, pour in the wine and let it evaporate.","Add the cherry tomatoes and the strained shellfish liquid and cook for 5 min. Remove the garlic.","Cook the linguine in salted water until 2 min short of al dente and finish them in the pan with the mussels and clams, adding cooking water if needed.","Stir in the parsley and serve."]'::jsonb,
-    array['fancy', 'summer', 'mediterranean', 'italian']::text[], 'italian', 923, 57.1,
+    array['fancy', 'summer', 'mediterranean', 'italian']::text[], 'italian', 849, 54.5,
     false, 'en', 'medium', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Linguine allo scoglio","steps":["Mettre les moules et les palourdes dans une poêle chaude couverte avec 1 c. à soupe d''huile et 1 gousse d''ail jusqu''à ce qu''elles s''ouvrent, 3 à 4 min. En décortiquer la plupart, en garder quelques-unes entières et filtrer le jus.","Dans une grande poêle, faire revenir l''autre gousse d''ail et le piment dans le reste de l''huile 1 min, puis ajouter les calamars 2 min.","Ajouter les crevettes, déglacer au vin et le laisser s''évaporer.","Ajouter les tomates cerises et le jus filtré des coquillages et cuire 5 min. Retirer l''ail.","Cuire les linguine dans l''eau salée jusqu''à 2 min avant al dente et finir la cuisson dans la poêle avec les moules et les palourdes, en ajoutant de l''eau de cuisson si besoin.","Incorporer le persil et servir."]},"it":{"title":"Linguine allo scoglio","steps":["Far aprire cozze e vongole in una padella calda coperta con 1 cucchiaio d''olio e 1 spicchio d''aglio, 3–4 min. Sgusciarne la maggior parte, tenerne qualcuna intera e filtrare il liquido.","In una padella larga, soffriggere l''altro spicchio d''aglio e il peperoncino nel resto dell''olio per 1 min, poi aggiungere i calamari per 2 min.","Aggiungere i gamberi, sfumare con il vino e farlo evaporare.","Unire i pomodorini e il liquido filtrato dei frutti di mare e cuocere 5 min. Togliere l''aglio.","Cuocere le linguine in acqua salata fino a 2 min prima del dente e terminare la cottura in padella con cozze e vongole, aggiungendo acqua di cottura se serve.","Unire il prezzemolo e servire."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '46d48f02-fd26-5915-ba07-185429ac00ec')
@@ -39223,7 +39223,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('e9def3a9-5807-5a8e-981b-5cf4e8fc7027'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, linguine', null, false),
+  ('e9def3a9-5807-5a8e-981b-5cf4e8fc7027'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, linguine', null, false),
   ('45a6dd06-8ba2-569b-9869-fbf11d8ed38c'::uuid, 1, 'mussels', 400::real, 'g', 'meat_fish'::public.aisle, false, false, '400 g mussels, in shell, cleaned', null, false),
   ('db04a9e6-63a3-5276-b001-2bbc4ac1fa26'::uuid, 2, 'clams', 300::real, 'g', 'meat_fish'::public.aisle, false, false, '300 g clams, purged and rinsed', null, false),
   ('76ce4051-5cf8-56f1-b095-55ef7b3f7349'::uuid, 3, 'prawns', 150::real, 'g', 'meat_fish'::public.aisle, false, false, '150 g prawns, shell on', null, false),
@@ -39272,7 +39272,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '0f204622-95cd-5511-9ce4-c0972697e290'::uuid, null, 'Spaghetti al pomodoro e basilico', 'seed', null, 'Claude', '/recipe-photos/spaghetti-al-pomodoro-e-basilico.webp', '/recipe-photos/spaghetti-al-pomodoro-e-basilico.webp',
     2, null, 30, 10, 20, '["Gently fry the garlic in 2 tbsp oil for 2 min, then add the tomatoes and a pinch of salt.","Simmer for 15 min until the sauce is thick, then remove the garlic and tear in half the basil.","Cook the spaghetti in salted water until 1 min short of al dente and finish them in the sauce with a splash of cooking water.","Off the heat, add the remaining oil and basil and toss.","Serve, with Parmigiano if you like."]'::jsonb,
-    array['vegetarian', 'summer', 'budget', 'kid-friendly', 'italian']::text[], 'italian', 663, 19.4,
+    array['vegetarian', 'summer', 'budget', 'kid-friendly', 'italian']::text[], 'italian', 589, 16.8,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Spaghetti al pomodoro e basilico","steps":["Faire revenir doucement l''ail dans 2 c. à soupe d''huile 2 min, puis ajouter les tomates et une pincée de sel.","Laisser mijoter 15 min jusqu''à ce que la sauce épaississe, puis retirer l''ail et ajouter la moitié du basilic déchiré.","Cuire les spaghetti dans l''eau salée jusqu''à 1 min avant al dente et finir la cuisson dans la sauce avec un peu d''eau de cuisson.","Hors du feu, ajouter le reste de l''huile et du basilic et mélanger.","Servir, avec du parmesan si on le souhaite."]},"it":{"title":"Spaghetti al pomodoro e basilico","steps":["Soffriggere dolcemente l''aglio in 2 cucchiai d''olio per 2 min, poi aggiungere i pomodori e un pizzico di sale.","Cuocere 15 min finché il sugo è denso, poi togliere l''aglio e spezzettare metà del basilico.","Cuocere gli spaghetti in acqua salata fino a 1 min prima del dente e terminare la cottura nel sugo con un goccio di acqua di cottura.","Fuori dal fuoco, aggiungere l''olio e il basilico rimasti e mescolare.","Servire, con parmigiano a piacere."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '0f204622-95cd-5511-9ce4-c0972697e290')
@@ -39281,7 +39281,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('e438a35e-7ff1-59f7-98c1-f2db29aecd62'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti', null, false),
+  ('e438a35e-7ff1-59f7-98c1-f2db29aecd62'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti', null, false),
   ('8d684837-4fbb-5b4e-977a-793c2642d0f7'::uuid, 1, 'tomato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g tomato, ripe, peeled and chopped (or canned San Marzano)', null, false),
   ('708ea0a3-c116-5247-b446-1cf206a8aa03'::uuid, 2, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, lightly crushed', null, false),
   ('d0b8f627-6702-5862-8f8e-9b62cf250afb'::uuid, 3, 'fresh basil', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g fresh basil', null, false),
@@ -39325,7 +39325,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'cbcf379c-e52a-52bd-b2a3-4b8dba8dddce'::uuid, null, 'Spaghetti al limone', 'seed', null, 'Claude', '/recipe-photos/spaghetti-al-limone.webp', '/recipe-photos/spaghetti-al-limone.webp',
     2, null, 17, 5, 12, '["Finely grate the zest of both lemons and squeeze the juice of one.","Melt the butter in a large pan over low heat with half the zest.","Cook the spaghetti in salted water until 1 min short of al dente and move them into the pan with a ladle of cooking water.","Add the lemon juice and toss over low heat for 1 min.","Off the heat, add the Parmigiano and toss until creamy, adding cooking water if needed.","Serve with the rest of the zest, black pepper and basil."]'::jsonb,
-    array['quick', 'vegetarian', 'summer', 'italian']::text[], 'italian', 630, 21.9,
+    array['quick', 'vegetarian', 'summer', 'italian']::text[], 'italian', 556, 19.3,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Spaghetti al limone","steps":["Râper finement le zeste des deux citrons et presser le jus d''un.","Faire fondre le beurre dans une grande poêle à feu doux avec la moitié du zeste.","Cuire les spaghetti dans l''eau salée jusqu''à 1 min avant al dente et les transférer dans la poêle avec une louche d''eau de cuisson.","Ajouter le jus de citron et faire sauter 1 min à feu doux.","Hors du feu, ajouter le parmesan et mélanger jusqu''à ce que ce soit crémeux, avec de l''eau de cuisson si besoin.","Servir avec le reste du zeste, du poivre noir et du basilic."]},"it":{"title":"Spaghetti al limone","steps":["Grattugiare finemente la scorza dei due limoni e spremere il succo di uno.","Sciogliere il burro in una padella larga a fuoco basso con metà della scorza.","Cuocere gli spaghetti in acqua salata fino a 1 min prima del dente e trasferirli in padella con un mestolo di acqua di cottura.","Aggiungere il succo di limone e saltare 1 min a fuoco basso.","Fuori dal fuoco, aggiungere il parmigiano e mantecare finché è cremoso, con acqua di cottura se serve.","Servire con il resto della scorza, pepe nero e basilico."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'cbcf379c-e52a-52bd-b2a3-4b8dba8dddce')
@@ -39334,7 +39334,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('335fef85-bb43-5221-bf83-e5f1446fe297'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti', null, false),
+  ('335fef85-bb43-5221-bf83-e5f1446fe297'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti', null, false),
   ('aa88e4fa-60ac-5ced-8f8e-52532a1bb3ec'::uuid, 1, 'lemon', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 lemon, unwaxed (Amalfi or Sorrento)', null, false),
   ('f0b8c442-ab74-5f6d-b69b-b23c2440bb3c'::uuid, 2, 'butter', 40::real, 'g', 'dairy_eggs'::public.aisle, false, false, '40 g butter', null, false),
   ('1edf59d4-056c-54a7-a991-e6643b379a75'::uuid, 3, 'parmesan', 40::real, 'g', 'dairy_eggs'::public.aisle, false, false, '40 g parmigiano reggiano, grated', null, false),
@@ -39350,7 +39350,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '7edc8ade-e00b-58fb-b048-1a75ebd63a04'::uuid, null, 'Pasta alla Norma', 'seed', null, 'Claude', '/recipe-photos/pasta-alla-norma.webp', '/recipe-photos/pasta-alla-norma.webp',
     2, null, 50, 15, 35, '["If you like, salt the eggplant and leave it to drain for 20 min, then pat it dry.","Fry the eggplant in hot oil in batches until golden, drain it on paper and salt it.","Gently fry the garlic in the olive oil, add the tomatoes with a pinch of salt and simmer for 15 min. Remove the garlic and tear in some basil.","Cook the pasta in salted water until al dente and toss it in the sauce with a splash of cooking water. Fold in most of the eggplant.","Serve topped with the rest of the eggplant, plenty of ricotta salata and fresh basil."]'::jsonb,
-    array['vegetarian', 'summer', 'mediterranean', 'italian']::text[], 'italian', 1750, 20.3,
+    array['vegetarian', 'summer', 'mediterranean', 'italian']::text[], 'italian', 1676, 17.7,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pasta alla Norma","steps":["Si on le souhaite, saler l''aubergine et la laisser dégorger 20 min, puis la sécher.","Faire frire l''aubergine dans l''huile chaude en plusieurs fois jusqu''à ce qu''elle soit dorée, l''égoutter sur du papier et la saler.","Faire revenir doucement l''ail dans l''huile d''olive, ajouter les tomates avec une pincée de sel et laisser mijoter 15 min. Retirer l''ail et ajouter un peu de basilic déchiré.","Cuire les pâtes dans l''eau salée jusqu''à al dente et les mélanger à la sauce avec un peu d''eau de cuisson. Incorporer la majeure partie de l''aubergine.","Servir surmonté du reste de l''aubergine, de beaucoup de ricotta salata et de basilic frais."]},"it":{"title":"Pasta alla Norma","steps":["Se si vuole, salare la melanzana e lasciarla spurgare 20 min, poi asciugarla.","Friggere la melanzana in olio caldo poca alla volta finché è dorata, scolarla su carta e salarla.","Soffriggere dolcemente l''aglio nell''olio extravergine, aggiungere i pomodori con un pizzico di sale e cuocere 15 min. Togliere l''aglio e spezzettare un po'' di basilico.","Cuocere la pasta in acqua salata fino al dente e saltarla nel sugo con un goccio di acqua di cottura. Unire gran parte della melanzana.","Servire con il resto della melanzana, abbondante ricotta salata e basilico fresco."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '7edc8ade-e00b-58fb-b048-1a75ebd63a04')
@@ -39359,7 +39359,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('3d4b7279-d876-58ad-a672-c90670ce5f4a'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, maccheroni or rigatoni', null, false),
+  ('3d4b7279-d876-58ad-a672-c90670ce5f4a'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, maccheroni or rigatoni', null, false),
   ('0720bdb6-899a-599d-9cef-869b0d35aae8'::uuid, 1, 'eggplant', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 eggplant, large, about 350 g, in cubes', null, false),
   ('31b5d1fc-f167-5124-8651-82b58963e78d'::uuid, 2, 'canned tomatoes', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g canned tomatoes, peeled, crushed by hand', null, false),
   ('c9899e28-1379-5d61-8b68-4cc52145ce1a'::uuid, 3, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, lightly crushed', null, false),
@@ -39377,7 +39377,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '2ede8fd5-8c48-576d-ad2d-c292e0aeb89d'::uuid, null, 'Busiate al pesto alla trapanese', 'seed', null, 'Claude', '/recipe-photos/busiate-al-pesto-alla-trapanese.webp', '/recipe-photos/busiate-al-pesto-alla-trapanese.webp',
     2, null, 27, 15, 12, '["Score the tomatoes, dip them in boiling water for 30 seconds, peel them and squeeze out most of the seeds.","In a mortar, crush the garlic with a pinch of salt, then the almonds, then the basil.","Add the tomatoes and pound to a coarse sauce, then stir in the Pecorino and the oil and season with pepper.","Cook the busiate in salted water until al dente.","Toss them with the pesto in a bowl, off the heat, with a splash of cooking water, and serve."]'::jsonb,
-    array['vegetarian', 'summer', 'no-cook', 'italian']::text[], 'italian', 794, 23.6,
+    array['vegetarian', 'summer', 'no-cook', 'italian']::text[], 'italian', 720, 21,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":["mortar and pestle"]}'::jsonb, true,
     '{"fr":{"title":"Busiate au pesto trapanais","steps":["Inciser les tomates, les plonger 30 secondes dans l''eau bouillante, les peler et retirer la plupart des graines.","Au mortier, écraser l''ail avec une pincée de sel, puis les amandes, puis le basilic.","Ajouter les tomates et piler en une sauce grossière, puis incorporer le pecorino et l''huile et poivrer.","Cuire les busiate dans l''eau salée jusqu''à al dente.","Les mélanger au pesto dans un saladier, hors du feu, avec un peu d''eau de cuisson, et servir."]},"it":{"title":"Busiate al pesto alla trapanese","steps":["Incidere i pomodorini, sbollentarli 30 secondi, pelarli ed eliminare buona parte dei semi.","Nel mortaio, pestare l''aglio con un pizzico di sale, poi le mandorle, poi il basilico.","Aggiungere i pomodorini e pestare fino a una salsa grossolana, poi unire il pecorino e l''olio e pepare.","Cuocere le busiate in acqua salata fino al dente.","Condirle con il pesto in una ciotola, fuori dal fuoco, con un goccio di acqua di cottura, e servire."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '2ede8fd5-8c48-576d-ad2d-c292e0aeb89d')
@@ -39386,7 +39386,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('9e863d64-6c83-5cbb-a963-a4383a659fc1'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, busiate', null, false),
+  ('9e863d64-6c83-5cbb-a963-a4383a659fc1'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, busiate', null, false),
   ('09b38c30-f6ed-5f81-b97a-127a530f040e'::uuid, 1, 'cherry tomatoes', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g cherry tomatoes, ripe', null, false),
   ('f14909cb-ee25-5f92-abac-1697e86d6880'::uuid, 2, 'almonds', 40::real, 'g', 'pantry'::public.aisle, false, false, '40 g almonds, blanched', null, false),
   ('8b2dc9f5-c420-5e6f-9ccb-19dee91b9b07'::uuid, 3, 'fresh basil', 20::real, 'g', 'produce'::public.aisle, false, false, '20 g fresh basil', null, false),
@@ -39404,7 +39404,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '0199bad9-2cc2-583c-b366-47f4121f8c97'::uuid, null, 'Maccheroni con pesce spada e melanzane', 'seed', null, 'Claude', '/recipe-photos/maccheroni-con-pesce-spada-e-melanzane.webp', '/recipe-photos/maccheroni-con-pesce-spada-e-melanzane.webp',
     2, null, 45, 15, 30, '["Fry the eggplant cubes in hot oil until golden, drain them on paper and salt them.","Gently fry the garlic in the olive oil for 1 min, add the swordfish and cook over high heat for 2 min.","Pour in the wine and let it evaporate, then add the cherry tomatoes and a pinch of salt and cook for 8 min. Remove the garlic.","Cook the pasta in salted water until al dente and toss it in the sauce with the eggplant and a splash of cooking water.","Serve with torn mint and black pepper."]'::jsonb,
-    array['summer', 'mediterranean', 'italian']::text[], 'italian', 1905, 35.6,
+    array['summer', 'mediterranean', 'italian']::text[], 'italian', 1831, 33,
     false, 'en', 'medium', '{"pots":3,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Maccheroni à l''espadon et aux aubergines","steps":["Faire frire les dés d''aubergine dans l''huile chaude jusqu''à ce qu''ils soient dorés, les égoutter sur du papier et les saler.","Faire revenir doucement l''ail dans l''huile d''olive 1 min, ajouter l''espadon et cuire 2 min à feu vif.","Déglacer au vin et le laisser s''évaporer, puis ajouter les tomates cerises et une pincée de sel et cuire 8 min. Retirer l''ail.","Cuire les pâtes dans l''eau salée jusqu''à al dente et les faire sauter dans la sauce avec l''aubergine et un peu d''eau de cuisson.","Servir avec la menthe déchirée et du poivre noir."]},"it":{"title":"Maccheroni con pesce spada e melanzane","steps":["Friggere i cubetti di melanzana in olio caldo finché sono dorati, scolarli su carta e salarli.","Soffriggere dolcemente l''aglio nell''olio extravergine per 1 min, aggiungere il pesce spada e cuocere 2 min a fuoco vivo.","Sfumare con il vino e farlo evaporare, poi aggiungere i pomodorini e un pizzico di sale e cuocere 8 min. Togliere l''aglio.","Cuocere la pasta in acqua salata fino al dente e saltarla nel sugo con la melanzana e un goccio di acqua di cottura.","Servire con la menta spezzettata e pepe nero."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '0199bad9-2cc2-583c-b366-47f4121f8c97')
@@ -39413,7 +39413,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('e06854a6-a2ab-5d73-b352-f575dd0ba09f'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, maccheroni or mezze maniche', null, false),
+  ('e06854a6-a2ab-5d73-b352-f575dd0ba09f'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, maccheroni or mezze maniche', null, false),
   ('5b80e442-340c-5107-afab-d8a785e1b169'::uuid, 1, 'swordfish', 200::real, 'g', 'meat_fish'::public.aisle, false, false, '200 g swordfish, skin removed, in cubes', null, false),
   ('ca078499-8636-555a-bc71-d5082636921d'::uuid, 2, 'eggplant', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 eggplant, about 300 g, in cubes', null, false),
   ('67e5564d-85af-5d96-9472-05ff4fc4eaf1'::uuid, 3, 'cherry tomatoes', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g cherry tomatoes, halved', null, false),
@@ -39433,7 +39433,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'c5b06c11-def3-5e74-854f-c555c99a6262'::uuid, null, 'Pasta ca'' muddica', 'seed', null, 'Claude', '/recipe-photos/pasta-ca-muddica.webp', '/recipe-photos/pasta-ca-muddica.webp',
     2, null, 20, 5, 15, '["Toast the breadcrumbs in a dry pan with 1 tbsp oil, stirring, until golden. Set aside.","Gently fry the garlic and chilli in the rest of the oil for 1 min, then add the anchovies and stir until they melt. Remove the garlic.","Cook the spaghetti in lightly salted water until al dente.","Toss the spaghetti in the anchovy oil with a splash of cooking water.","Serve topped with the toasted breadcrumbs (and parsley)."]'::jsonb,
-    array['quick', 'budget', 'mediterranean', 'italian']::text[], 'italian', 838, 20.9,
+    array['quick', 'budget', 'mediterranean', 'italian']::text[], 'italian', 764, 18.3,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pasta ca'' muddica (anchois et chapelure)","steps":["Faire dorer la chapelure dans une poêle avec 1 c. à soupe d''huile en remuant. Réserver.","Faire revenir doucement l''ail et le piment dans le reste de l''huile 1 min, puis ajouter les anchois et remuer jusqu''à ce qu''ils fondent. Retirer l''ail.","Cuire les spaghetti dans l''eau légèrement salée jusqu''à al dente.","Faire sauter les spaghetti dans l''huile aux anchois avec un peu d''eau de cuisson.","Servir parsemé de chapelure dorée (et de persil)."]},"it":{"title":"Pasta ca'' muddica","steps":["Tostare il pangrattato in padella con 1 cucchiaio d''olio, mescolando, finché è dorato. Tenere da parte.","Soffriggere dolcemente aglio e peperoncino nel resto dell''olio per 1 min, poi aggiungere le acciughe e mescolare finché si sciolgono. Togliere l''aglio.","Cuocere gli spaghetti in acqua poco salata fino al dente.","Saltare gli spaghetti nell''olio alle acciughe con un goccio di acqua di cottura.","Servire con la muddica tostata (e il prezzemolo)."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'c5b06c11-def3-5e74-854f-c555c99a6262')
@@ -39442,7 +39442,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('be880d37-c246-5212-af1a-ddb3e1322c15'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti', null, false),
+  ('be880d37-c246-5212-af1a-ddb3e1322c15'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti', null, false),
   ('c6d210bd-adb1-573f-9cd1-bfdd6079d1b1'::uuid, 1, 'anchovies', 30::real, 'g', 'pantry'::public.aisle, false, false, '30 g anchovies, about 6 fillets', null, false),
   ('4f95f5d8-40ba-5202-b8ad-2b14b591b890'::uuid, 2, 'breadcrumbs', 50::real, 'g', 'pantry'::public.aisle, false, false, '50 g breadcrumbs, coarse, from stale bread', null, false),
   ('e3ab3c87-bc63-5c70-b262-b08b563c813d'::uuid, 3, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
@@ -39459,7 +39459,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'bce3e610-85be-546a-a4d6-f68b5574ab5c'::uuid, null, 'Bucatini con i broccoli arriminati', 'seed', null, 'Claude', '/recipe-photos/bucatini-con-i-broccoli-arriminati.webp', '/recipe-photos/bucatini-con-i-broccoli-arriminati.webp',
     2, null, 45, 15, 30, '["Boil the cauliflower in salted water until tender, about 10 min. Lift it out and keep the water for the pasta.","Toast the breadcrumbs in a dry pan with 1 tbsp oil until golden. Set aside.","Gently fry the onion in the rest of the oil for 8 min, then add the anchovies and stir until they melt.","Add the cauliflower, the drained raisins, the pine nuts and the saffron water and cook for 5 min, breaking the cauliflower up with a spoon.","Cook the bucatini in the cauliflower water until al dente and toss them in the pan with a splash of cooking water.","Serve topped with the toasted breadcrumbs and black pepper."]'::jsonb,
-    array['winter', 'mediterranean', 'italian']::text[], 'italian', 885, 24.1,
+    array['winter', 'mediterranean', 'italian']::text[], 'italian', 811, 21.5,
     false, 'en', 'medium', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Bucatini aux broccoli arriminati (chou-fleur, anchois, raisins secs)","steps":["Cuire le chou-fleur dans l''eau salée jusqu''à ce qu''il soit tendre, environ 10 min. Le retirer et garder l''eau pour les pâtes.","Faire dorer la chapelure dans une poêle avec 1 c. à soupe d''huile. Réserver.","Faire revenir doucement l''oignon dans le reste de l''huile 8 min, puis ajouter les anchois et remuer jusqu''à ce qu''ils fondent.","Ajouter le chou-fleur, les raisins égouttés, les pignons et l''eau safranée et cuire 5 min en écrasant le chou-fleur à la cuillère.","Cuire les bucatini dans l''eau du chou-fleur jusqu''à al dente et les faire sauter dans la poêle avec un peu d''eau de cuisson.","Servir parsemé de chapelure dorée et de poivre noir."]},"it":{"title":"Bucatini con i broccoli arriminati","steps":["Lessare il cavolfiore in acqua salata finché è tenero, circa 10 min. Toglierlo e tenere l''acqua per la pasta.","Tostare il pangrattato in padella con 1 cucchiaio d''olio finché è dorato. Tenere da parte.","Soffriggere dolcemente la cipolla nel resto dell''olio per 8 min, poi aggiungere le acciughe e mescolare finché si sciolgono.","Aggiungere il cavolfiore, l''uvetta strizzata, i pinoli e l''acqua con lo zafferano e cuocere 5 min, sbriciolando il cavolfiore con un cucchiaio.","Cuocere i bucatini nell''acqua del cavolfiore fino al dente e saltarli in padella con un goccio di acqua di cottura.","Servire con il pangrattato tostato e pepe nero."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'bce3e610-85be-546a-a4d6-f68b5574ab5c')
@@ -39468,7 +39468,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('4c2b097f-c493-5126-bfe9-a1d8f598366a'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, bucatini', null, false),
+  ('4c2b097f-c493-5126-bfe9-a1d8f598366a'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, bucatini', null, false),
   ('daad6985-3941-5b52-870d-1195138a8db2'::uuid, 1, 'cauliflower', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g cauliflower, green if possible, in florets', null, false),
   ('0c44c4a8-8567-5950-a66e-c2ec5580dba0'::uuid, 2, 'onion', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 onion, finely chopped', null, false),
   ('ca0121ed-a22e-59bd-8df3-15eed6e171d3'::uuid, 3, 'anchovies', 15::real, 'g', 'pantry'::public.aisle, false, false, '15 g anchovies, about 3 fillets', null, false),
@@ -39488,7 +39488,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '858dbb30-231d-5102-80a9-850e49532bd1'::uuid, null, 'Orecchiette con le cime di rapa', 'seed', null, 'Claude', '/recipe-photos/orecchiette-con-le-cime-di-rapa.webp', '/recipe-photos/orecchiette-con-le-cime-di-rapa.webp',
     2, null, 30, 15, 15, '["Bring a large pot of salted water to the boil and add the cime di rapa, keeping the leaves and florets and the tender part of the stalks.","After 3 min, add the orecchiette to the same pot and cook until al dente.","Meanwhile, gently fry the garlic, chilli and anchovies in the oil until the anchovies melt.","Drain the orecchiette and greens, keeping a little water, and toss them in the anchovy oil over high heat for 1 min.","Serve, with toasted breadcrumbs on top if you like."]'::jsonb,
-    array['winter', 'budget', 'mediterranean', 'italian']::text[], 'italian', 802, 25.2,
+    array['winter', 'budget', 'mediterranean', 'italian']::text[], 'italian', 727, 22.6,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Orecchiette aux cime di rapa (brocoli-rave)","steps":["Porter à ébullition une grande casserole d''eau salée et y mettre les cime di rapa, en gardant les feuilles, les bouquets et la partie tendre des tiges.","Après 3 min, ajouter les orecchiette dans la même casserole et cuire jusqu''à al dente.","Pendant ce temps, faire revenir doucement l''ail, le piment et les anchois dans l''huile jusqu''à ce que les anchois fondent.","Égoutter les orecchiette et les légumes en gardant un peu d''eau, et les faire sauter 1 min à feu vif dans l''huile aux anchois.","Servir, avec de la chapelure dorée par-dessus si on le souhaite."]},"it":{"title":"Orecchiette con le cime di rapa","steps":["Portare a bollore una pentola d''acqua salata e aggiungere le cime di rapa, tenendo foglie, cimette e la parte tenera dei gambi.","Dopo 3 min, aggiungere le orecchiette nella stessa pentola e cuocere fino al dente.","Nel frattempo, soffriggere dolcemente aglio, peperoncino e acciughe nell''olio finché le acciughe si sciolgono.","Scolare orecchiette e cime tenendo un po'' d''acqua, e saltarle 1 min a fuoco vivo nell''olio alle acciughe.","Servire, con pangrattato tostato sopra a piacere."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '858dbb30-231d-5102-80a9-850e49532bd1')
@@ -39497,7 +39497,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('e6661be1-2ea2-5556-81e8-b330a08527a9'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, orecchiette', null, false),
+  ('e6661be1-2ea2-5556-81e8-b330a08527a9'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, orecchiette', null, false),
   ('160663a1-2c85-59cb-94e6-a82045a18afe'::uuid, 1, 'broccoli', 600::real, 'g', 'produce'::public.aisle, false, false, '600 g broccoli, cime di rapa (broccoli rabe), tough stalks removed', null, false),
   ('0e919db5-ebf8-57be-b530-2f93898c17c3'::uuid, 2, 'anchovies', 15::real, 'g', 'pantry'::public.aisle, false, false, '15 g anchovies, about 3 fillets', null, false),
   ('365e69a3-21f2-5693-b2d5-b84b10ae6f28'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, sliced', null, false),
@@ -39514,7 +39514,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '70fb5862-132a-5900-a674-a5fb477f9694'::uuid, null, 'Spaghetti all''assassina', 'seed', null, 'Claude', '/recipe-photos/spaghetti-all-assassina.webp', '/recipe-photos/spaghetti-all-assassina.webp',
     2, null, 30, 5, 25, '["Mix the passata, tomato paste and 600 ml water with a good pinch of salt (and the sugar) in a pot and keep it hot.","In a large iron or heavy pan, warm the oil with the garlic and chilli for 2 min, then add a ladle of the tomato broth and cook it down for 2 min.","Lay the raw spaghetti in the pan in one layer and leave them to fry without stirring until they start to catch and char underneath.","Turn them over and add a ladle of hot broth. Each time it is absorbed and the spaghetti start to stick and char again, turn them and add another ladle.","Carry on for about 15 min, until the spaghetti are al dente, crisp and charred in places. Remove the garlic and serve."]'::jsonb,
-    array['spicy', 'vegan', 'budget', 'one-pot', 'italian']::text[], 'italian', 653, 15.9,
+    array['spicy', 'vegan', 'budget', 'one-pot', 'italian']::text[], 'italian', 578, 13.3,
     false, 'en', 'medium', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Spaghetti all''assassina","steps":["Mélanger la passata, le concentré de tomate et 600 ml d''eau avec une bonne pincée de sel (et le sucre) dans une casserole et garder au chaud.","Dans une grande poêle en fer ou à fond épais, chauffer l''huile avec l''ail et le piment 2 min, puis ajouter une louche de bouillon de tomate et le faire réduire 2 min.","Disposer les spaghetti crus en une seule couche dans la poêle et les laisser frire sans remuer jusqu''à ce qu''ils commencent à accrocher et à noircir dessous.","Les retourner et ajouter une louche de bouillon chaud. Chaque fois qu''il est absorbé et que les spaghetti recommencent à accrocher et à noircir, les retourner et ajouter une autre louche.","Continuer environ 15 min, jusqu''à ce que les spaghetti soient al dente, croustillants et noircis par endroits. Retirer l''ail et servir."]},"it":{"title":"Spaghetti all''assassina","steps":["Mescolare passata, concentrato e 600 ml d''acqua con un buon pizzico di sale (e lo zucchero) in un pentolino e tenere in caldo.","In una padella di ferro o dal fondo spesso, scaldare l''olio con aglio e peperoncino per 2 min, poi aggiungere un mestolo di brodo di pomodoro e farlo restringere 2 min.","Adagiare gli spaghetti crudi nella padella in un solo strato e lasciarli friggere senza mescolare finché iniziano ad attaccarsi e bruciacchiarsi sotto.","Girarli e aggiungere un mestolo di brodo caldo. Ogni volta che è assorbito e gli spaghetti tornano ad attaccarsi e bruciacchiarsi, girarli e aggiungere un altro mestolo.","Continuare per circa 15 min, finché gli spaghetti sono al dente, croccanti e bruciacchiati qua e là. Togliere l''aglio e servire."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '70fb5862-132a-5900-a674-a5fb477f9694')
@@ -39523,7 +39523,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('8bae4ef4-b1fd-5673-8f84-ef2f60ea71f8'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti', null, false),
+  ('8bae4ef4-b1fd-5673-8f84-ef2f60ea71f8'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti', null, false),
   ('fa07300a-a2fd-5b00-8567-560e025c7089'::uuid, 1, 'passata', 300::real, 'g', 'pantry'::public.aisle, false, false, '300 g passata', null, false),
   ('6eba49cc-c37d-5ae8-b810-c48dfb5a101b'::uuid, 2, 'tomato paste', 1::real, 'tbsp', 'pantry'::public.aisle, false, false, '1 tbsp tomato paste', null, false),
   ('7b03a027-de9d-5731-b3f3-4458afcba3e0'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, whole', null, false),
@@ -39540,7 +39540,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '31ea0de1-b441-50d2-8115-4963e4841aaf'::uuid, null, 'Cavatelli cozze e fagioli', 'seed', null, 'Claude', '/recipe-photos/cavatelli-cozze-e-fagioli.webp', '/recipe-photos/cavatelli-cozze-e-fagioli.webp',
     2, null, 40, 20, 20, '["Open the mussels in a hot covered pan with 1 tbsp oil for 3–4 min. Shell most of them and strain the liquid.","In the same pan, gently fry the garlic and chilli in the rest of the oil for 1 min, then add the cherry tomatoes for 3 min.","Add the beans and the mussel liquid and simmer for 5 min, mashing a few beans to thicken. Remove the garlic.","Cook the cavatelli in lightly salted water until 1 min short of al dente and finish them in the pan with the mussels.","Stir in the parsley and serve."]'::jsonb,
-    array['comfort', 'mediterranean', 'italian']::text[], 'italian', 855, 32.7,
+    array['comfort', 'mediterranean', 'italian']::text[], 'italian', 781, 30.1,
     false, 'en', 'medium', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Cavatelli aux moules et haricots blancs","steps":["Faire ouvrir les moules dans une poêle chaude couverte avec 1 c. à soupe d''huile 3 à 4 min. En décortiquer la plupart et filtrer le jus.","Dans la même poêle, faire revenir doucement l''ail et le piment dans le reste de l''huile 1 min, puis ajouter les tomates cerises 3 min.","Ajouter les haricots et le jus des moules et laisser mijoter 5 min en écrasant quelques haricots pour épaissir. Retirer l''ail.","Cuire les cavatelli dans l''eau légèrement salée jusqu''à 1 min avant al dente et finir la cuisson dans la poêle avec les moules.","Incorporer le persil et servir."]},"it":{"title":"Cavatelli cozze e fagioli","steps":["Far aprire le cozze in una padella calda coperta con 1 cucchiaio d''olio per 3–4 min. Sgusciarne la maggior parte e filtrare il liquido.","Nella stessa padella, soffriggere dolcemente aglio e peperoncino nel resto dell''olio per 1 min, poi aggiungere i pomodorini per 3 min.","Aggiungere i fagioli e il liquido delle cozze e cuocere 5 min, schiacciando qualche fagiolo per addensare. Togliere l''aglio.","Cuocere i cavatelli in acqua poco salata fino a 1 min prima del dente e terminare la cottura in padella con le cozze.","Unire il prezzemolo e servire."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '31ea0de1-b441-50d2-8115-4963e4841aaf')
@@ -39549,7 +39549,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('f92c523b-ccfa-5b40-8017-2ce01fec179e'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, cavatelli', null, false),
+  ('f92c523b-ccfa-5b40-8017-2ce01fec179e'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, cavatelli', null, false),
   ('73331995-0cf5-5567-ab06-479de6b4042a'::uuid, 1, 'mussels', 600::real, 'g', 'meat_fish'::public.aisle, false, false, '600 g mussels, in shell, cleaned', null, false),
   ('09dd05f7-220c-5f5b-9f92-7a2f1cb5961f'::uuid, 2, 'white beans', 240::real, 'g', 'pantry'::public.aisle, false, false, '240 g white beans, cannellini, cooked and drained', null, false),
   ('88ae8ea4-773e-58c4-84e4-61d312272fc5'::uuid, 3, 'cherry tomatoes', 150::real, 'g', 'produce'::public.aisle, false, false, '150 g cherry tomatoes, halved', null, false),
@@ -39567,7 +39567,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '53fd1cd2-ee56-5ebb-98f2-9d87aa4e923f'::uuid, null, 'Ciceri e tria', 'seed', null, 'Claude', '/recipe-photos/ciceri-e-tria.webp', '/recipe-photos/ciceri-e-tria.webp',
     2, null, 845, 15, 110, '["Soak the chickpeas overnight in plenty of cold water.","Drain them and simmer them in fresh water with the onion, celery, carrot, bay leaf and garlic for about 1 hour 30 min, until very tender. Salt at the end and remove the vegetables.","Fry about a third of the pasta in hot oil until golden and crisp, then drain it on paper.","Cook the rest of the pasta in salted water until al dente and drain it.","Mix the boiled pasta into the chickpeas with a little of their liquid, so it is thick but loose, and stir in the olive oil.","Serve topped with the fried pasta and black pepper."]'::jsonb,
-    array['comfort', 'vegan', 'make ahead', 'winter', 'italian']::text[], 'italian', 1557, 28.7,
+    array['comfort', 'vegan', 'make ahead', 'winter', 'italian']::text[], 'italian', 1483, 26.1,
     false, 'en', 'medium', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Ciceri e tria (pois chiches et pâtes frites)","steps":["Faire tremper les pois chiches toute une nuit dans beaucoup d''eau froide.","Les égoutter et les faire mijoter dans de l''eau fraîche avec l''oignon, le céleri, la carotte, le laurier et l''ail environ 1 h 30, jusqu''à ce qu''ils soient très tendres. Saler à la fin et retirer les légumes.","Faire frire environ un tiers des pâtes dans l''huile chaude jusqu''à ce qu''elles soient dorées et croustillantes, puis les égoutter sur du papier.","Cuire le reste des pâtes dans l''eau salée jusqu''à al dente et les égoutter.","Mélanger les pâtes bouillies aux pois chiches avec un peu de leur liquide, pour que ce soit épais mais pas sec, et incorporer l''huile d''olive.","Servir surmonté des pâtes frites et de poivre noir."]},"it":{"title":"Ciceri e tria","steps":["Mettere i ceci in ammollo per una notte in abbondante acqua fredda.","Scolarli e cuocerli in acqua nuova con cipolla, sedano, carota, alloro e aglio per circa 1 ora e 30 min, finché sono molto teneri. Salare alla fine ed eliminare le verdure.","Friggere circa un terzo della pasta in olio caldo finché è dorata e croccante, poi scolarla su carta.","Cuocere il resto della pasta in acqua salata fino al dente e scolarla.","Unire la pasta lessata ai ceci con un po'' del loro liquido, così da avere un piatto denso ma morbido, e aggiungere l''olio extravergine.","Servire con la pasta fritta sopra e pepe nero."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '53fd1cd2-ee56-5ebb-98f2-9d87aa4e923f')
@@ -39577,7 +39577,7 @@ insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, 
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
   ('c533c426-d22d-5e58-a5e5-76c1c788f47b'::uuid, 0, 'dried chickpeas', 150::real, 'g', 'pantry'::public.aisle, false, false, '150 g dried chickpeas', null, false),
-  ('81d9d852-39e0-518c-bdb5-2b3735bab48a'::uuid, 1, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, tria or fresh semolina tagliatelle', null, false),
+  ('81d9d852-39e0-518c-bdb5-2b3735bab48a'::uuid, 1, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, tria or fresh semolina tagliatelle', null, false),
   ('bf931116-b1f7-5519-8a91-b1bf5b54f727'::uuid, 2, 'onion', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 onion, halved', null, false),
   ('2808aab0-e7c2-57c7-a49c-0bafd915737a'::uuid, 3, 'celery', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 celery, stalk', null, false),
   ('bee28e88-2553-5b03-848a-31b1e7e7cd59'::uuid, 4, 'carrot', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 carrot', null, false),
@@ -39596,7 +39596,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '44c0f9ca-8e39-5a0e-8839-6107558bae02'::uuid, null, 'Maccheroni alla pastora', 'seed', null, 'Claude', '/recipe-photos/maccheroni-alla-pastora.webp', '/recipe-photos/maccheroni-alla-pastora.webp',
     2, null, 20, 5, 15, '["Brown the sausage in the oil over medium heat for 6–8 min, breaking it up.","In a large bowl, work the ricotta with the Pecorino, plenty of pepper and a few spoonfuls of hot pasta water into a smooth cream.","Cook the pasta in salted water until al dente.","Toss the pasta with the ricotta cream and the sausage, adding cooking water until creamy.","Serve with more pepper."]'::jsonb,
-    array['quick', 'comfort', 'italian']::text[], 'italian', 849, 37.5,
+    array['quick', 'comfort', 'italian']::text[], 'italian', 775, 34.9,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Maccheroni alla pastora (ricotta et saucisse)","steps":["Faire dorer la saucisse dans l''huile à feu moyen 6 à 8 min en l''émiettant.","Dans un grand saladier, travailler la ricotta avec le pecorino, beaucoup de poivre et quelques cuillerées d''eau de cuisson chaude jusqu''à obtenir une crème lisse.","Cuire les pâtes dans l''eau salée jusqu''à al dente.","Mélanger les pâtes avec la crème de ricotta et la saucisse en ajoutant de l''eau de cuisson jusqu''à ce que ce soit crémeux.","Servir avec encore du poivre."]},"it":{"title":"Maccheroni alla pastora","steps":["Rosolare la salsiccia nell''olio a fuoco medio per 6–8 min, sbriciolandola.","In una ciotola larga, lavorare la ricotta con il pecorino, abbondante pepe e qualche cucchiaio di acqua di cottura calda fino a ottenere una crema liscia.","Cuocere la pasta in acqua salata fino al dente.","Condire la pasta con la crema di ricotta e la salsiccia, aggiungendo acqua di cottura finché è cremosa.","Servire con altro pepe."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '44c0f9ca-8e39-5a0e-8839-6107558bae02')
@@ -39605,7 +39605,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('14d3de9d-b347-5028-85bc-8e81d05eeb0a'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, maccheroni or rigatoni', null, false),
+  ('14d3de9d-b347-5028-85bc-8e81d05eeb0a'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, maccheroni or rigatoni', null, false),
   ('76aca679-df46-59cb-941e-0303779f8ad7'::uuid, 1, 'ricotta', 200::real, 'g', 'dairy_eggs'::public.aisle, false, false, '200 g ricotta, sheep''s milk', null, false),
   ('1ac164ff-8444-5d5b-988a-b23124d11729'::uuid, 2, 'sausage', 120::real, 'g', 'meat_fish'::public.aisle, false, false, '120 g sausage, casing removed, crumbled', null, false),
   ('bc8644f2-6c89-5590-9b82-992ba19274df'::uuid, 3, 'pecorino', 30::real, 'g', 'dairy_eggs'::public.aisle, false, false, '30 g pecorino, grated', null, false),
@@ -39621,7 +39621,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '94c6155e-a47a-5d30-8770-0a9637fc08a3'::uuid, null, 'Malloreddus alla campidanese', 'seed', null, 'Claude', '/recipe-photos/malloreddus-alla-campidanese.webp', '/recipe-photos/malloreddus-alla-campidanese.webp',
     2, null, 50, 10, 40, '["Gently fry the onion and garlic in the oil for 6 min.","Add the sausage, crumbling it, and brown it for 5 min.","Add the passata, the saffron and a pinch of salt and simmer for 25 min until thick. Remove the garlic and tear in the basil.","Cook the malloreddus in salted water until al dente and toss them in the sauce.","Serve with plenty of Pecorino sardo."]'::jsonb,
-    array['comfort', 'italian', 'mediterranean']::text[], 'italian', 976, 37.5,
+    array['comfort', 'italian', 'mediterranean']::text[], 'italian', 902, 34.9,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Malloreddus alla campidanese (saucisse et safran)","steps":["Faire revenir doucement l''oignon et l''ail dans l''huile 6 min.","Ajouter la saucisse en l''émiettant et la faire dorer 5 min.","Ajouter la passata, le safran et une pincée de sel et laisser mijoter 25 min jusqu''à ce que la sauce épaississe. Retirer l''ail et ajouter le basilic déchiré.","Cuire les malloreddus dans l''eau salée jusqu''à al dente et les mélanger à la sauce.","Servir avec beaucoup de pecorino sardo."]},"it":{"title":"Malloreddus alla campidanese","steps":["Soffriggere dolcemente cipolla e aglio nell''olio per 6 min.","Aggiungere la salsiccia sbriciolata e rosolarla 5 min.","Aggiungere la passata, lo zafferano e un pizzico di sale e cuocere 25 min finché il sugo è denso. Togliere l''aglio e spezzettare il basilico.","Cuocere i malloreddus in acqua salata fino al dente e condirli con il sugo.","Servire con abbondante pecorino sardo."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '94c6155e-a47a-5d30-8770-0a9637fc08a3')
@@ -39630,7 +39630,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('dfb64c8e-d5f5-522e-ad21-46edf12079ba'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, malloreddus (gnocchetti sardi)', null, false),
+  ('dfb64c8e-d5f5-522e-ad21-46edf12079ba'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, malloreddus (gnocchetti sardi)', null, false),
   ('195ff352-f586-59ce-8bd7-94327d16f5de'::uuid, 1, 'sausage', 200::real, 'g', 'meat_fish'::public.aisle, false, false, '200 g sausage, with fennel, casing removed', null, false),
   ('39b6b892-f61b-58a3-b391-b8c366da5f32'::uuid, 2, 'onion', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 onion, finely chopped', null, false),
   ('30892230-00a1-506f-932f-f0dd1ac20101'::uuid, 3, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
@@ -39677,7 +39677,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'f08f9587-cff4-57f8-8f72-0d08423c9d6b'::uuid, null, 'Pici all''aglione', 'seed', null, 'Claude', '/recipe-photos/pici-all-aglione.webp', '/recipe-photos/pici-all-aglione.webp',
     2, null, 40, 10, 30, '["Put the garlic and oil in a cold pan and cook over the lowest heat for 10 min, until the garlic is soft and almost melting, without browning.","Add the chilli and the tomatoes, crush them with a spoon and season with salt.","Simmer for 15–20 min until thick and creamy, mashing the garlic into the sauce (add the vinegar at the end, if using).","Cook the pici in salted water until al dente and toss them in the sauce with a splash of cooking water.","Serve."]'::jsonb,
-    array['vegan', 'budget', 'italian']::text[], 'italian', 753, 18.2,
+    array['vegan', 'budget', 'italian']::text[], 'italian', 642, 14.3,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pici all''aglione (sauce tomate à l''ail)","steps":["Mettre l''ail et l''huile dans une poêle froide et cuire à feu très doux 10 min, jusqu''à ce que l''ail soit tendre et presque fondu, sans colorer.","Ajouter le piment et les tomates, les écraser à la cuillère et saler.","Laisser mijoter 15 à 20 min jusqu''à ce que la sauce soit épaisse et onctueuse, en écrasant l''ail dans la sauce (ajouter le vinaigre à la fin, si utilisé).","Cuire les pici dans l''eau salée jusqu''à al dente et les faire sauter dans la sauce avec un peu d''eau de cuisson.","Servir."]},"it":{"title":"Pici all''aglione","steps":["Mettere aglio e olio in una padella fredda e cuocere a fuoco minimo per 10 min, finché l''aglio è morbido e quasi sciolto, senza colorire.","Aggiungere il peperoncino e i pomodori, schiacciarli con un cucchiaio e salare.","Cuocere 15–20 min finché il sugo è denso e cremoso, schiacciando l''aglio nel sugo (aggiungere l''aceto alla fine, se si usa).","Cuocere i pici in acqua salata fino al dente e saltarli nel sugo con un goccio di acqua di cottura.","Servire."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'f08f9587-cff4-57f8-8f72-0d08423c9d6b')
@@ -39686,7 +39686,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('1ee7f280-fc01-5fcb-b64b-9539a86bc2d9'::uuid, 0, 'pasta', 220::real, 'g', 'pantry'::public.aisle, false, false, '220 g pasta, pici', null, false),
+  ('1ee7f280-fc01-5fcb-b64b-9539a86bc2d9'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, pici', null, false),
   ('b58e9f9f-a1de-5d3e-aae4-7778ed6f04a9'::uuid, 1, 'garlic', 4::real, 'clove', 'produce'::public.aisle, false, false, '4 cloves garlic, aglione della Valdichiana if you can find it, thinly sliced', null, false),
   ('23e602c1-b741-5073-b640-0d2463726f3b'::uuid, 2, 'canned tomatoes', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g canned tomatoes, peeled', null, false),
   ('7cee2849-3472-53e2-8493-d78d512ade48'::uuid, 3, 'chili flakes', 1::real, 'pinch', 'spices'::public.aisle, false, false, '1 pinch chili flakes', null, false),
@@ -39702,7 +39702,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '34dcc00d-f0b3-56d1-aab6-48326d557f57'::uuid, null, 'Pici alle briciole', 'seed', null, 'Claude', '/recipe-photos/pici-alle-briciole.webp', '/recipe-photos/pici-alle-briciole.webp',
     2, null, 25, 5, 20, '["Warm 4 tbsp oil with the garlic (and chilli) in a pan for 2 min, then remove the garlic.","Add the breadcrumbs and toast them, stirring, until crisp and golden, about 4 min. Salt lightly.","Cook the pici in salted water until al dente.","Toss the pici with the remaining oil and a splash of cooking water, then add the breadcrumbs and toss again.","Serve at once, while the crumbs are still crunchy."]'::jsonb,
-    array['vegan', 'budget', 'quick', 'italian']::text[], 'italian', 933, 18.6,
+    array['vegan', 'budget', 'quick', 'italian']::text[], 'italian', 821, 14.7,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pici alle briciole (chapelure à l''ail)","steps":["Chauffer 4 c. à soupe d''huile avec l''ail (et le piment) dans une poêle 2 min, puis retirer l''ail.","Ajouter la chapelure et la faire dorer en remuant jusqu''à ce qu''elle soit croustillante, environ 4 min. Saler légèrement.","Cuire les pici dans l''eau salée jusqu''à al dente.","Mélanger les pici avec le reste de l''huile et un peu d''eau de cuisson, puis ajouter la chapelure et mélanger encore.","Servir aussitôt, tant que la chapelure est croquante."]},"it":{"title":"Pici alle briciole","steps":["Scaldare 4 cucchiai d''olio con l''aglio (e il peperoncino) in padella per 2 min, poi togliere l''aglio.","Aggiungere le briciole e tostarle mescolando finché sono croccanti e dorate, circa 4 min. Salare poco.","Cuocere i pici in acqua salata fino al dente.","Condire i pici con l''olio rimasto e un goccio di acqua di cottura, poi aggiungere le briciole e mescolare di nuovo.","Servire subito, finché le briciole sono croccanti."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '34dcc00d-f0b3-56d1-aab6-48326d557f57')
@@ -39711,7 +39711,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('93c6ad89-1f73-5003-9430-9798ad321334'::uuid, 0, 'pasta', 220::real, 'g', 'pantry'::public.aisle, false, false, '220 g pasta, pici', null, false),
+  ('93c6ad89-1f73-5003-9430-9798ad321334'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, pici', null, false),
   ('35e247f5-361e-5e58-9b5e-ef91818707e4'::uuid, 1, 'breadcrumbs', 60::real, 'g', 'pantry'::public.aisle, false, false, '60 g breadcrumbs, coarse, from stale Tuscan bread', null, false),
   ('5ed7246b-2b46-52aa-93de-03eb2040bbd9'::uuid, 2, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, crushed', null, false),
   ('5fc0acfc-317e-52e7-8cfa-5a7bca207927'::uuid, 3, 'chili flakes', 1::real, 'pinch', 'spices'::public.aisle, false, false, '1 pinch chili flakes', null, true),
@@ -39726,7 +39726,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'bbc002f9-a209-5616-8146-76993e1fb8a7'::uuid, null, 'Strangozzi alla spoletina', 'seed', null, 'Claude', '/recipe-photos/strangozzi-alla-spoletina.webp', '/recipe-photos/strangozzi-alla-spoletina.webp',
     2, null, 30, 10, 20, '["Gently fry the garlic, chilli and half the parsley in the oil for 2 min.","Add the tomatoes, crush them and season with salt.","Simmer for 15 min until thick.","Cook the strangozzi in salted water until al dente and toss them in the sauce with a splash of cooking water.","Serve with the rest of the parsley."]'::jsonb,
-    array['vegan', 'spicy', 'budget', 'italian']::text[], 'italian', 694, 15.9,
+    array['vegan', 'spicy', 'budget', 'italian']::text[], 'italian', 620, 13.3,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Strangozzi alla spoletina (tomate, ail et piment)","steps":["Faire revenir doucement l''ail, le piment et la moitié du persil dans l''huile 2 min.","Ajouter les tomates, les écraser et saler.","Laisser mijoter 15 min jusqu''à ce que la sauce épaississe.","Cuire les strangozzi dans l''eau salée jusqu''à al dente et les faire sauter dans la sauce avec un peu d''eau de cuisson.","Servir avec le reste du persil."]},"it":{"title":"Strangozzi alla spoletina","steps":["Soffriggere dolcemente aglio, peperoncino e metà del prezzemolo nell''olio per 2 min.","Aggiungere i pomodori, schiacciarli e salare.","Cuocere 15 min finché il sugo si addensa.","Cuocere gli strangozzi in acqua salata fino al dente e saltarli nel sugo con un goccio di acqua di cottura.","Servire con il resto del prezzemolo."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'bbc002f9-a209-5616-8146-76993e1fb8a7')
@@ -39735,7 +39735,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('0bc9e1bd-98f4-5202-87f8-cbe92a0d2589'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, strangozzi', null, false),
+  ('0bc9e1bd-98f4-5202-87f8-cbe92a0d2589'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, strangozzi', null, false),
   ('fdbaf5bc-7129-5895-89c6-9ba4a89aed85'::uuid, 1, 'canned tomatoes', 300::real, 'g', 'pantry'::public.aisle, false, false, '300 g canned tomatoes, peeled', null, false),
   ('ff3685a3-2f4a-5cfa-99b8-4f8f19477ceb'::uuid, 2, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, finely chopped', null, false),
   ('da264498-e62f-5686-b2ab-618fe78a5cd3'::uuid, 3, 'fresh chilli', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 fresh chilli, finely chopped', null, false),
@@ -39751,7 +39751,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'a3379f06-7b4a-5908-94ab-6b5ae434248f'::uuid, null, 'Pappardelle al sugo di coniglio', 'seed', null, 'Claude', '/recipe-photos/pappardelle-al-sugo-di-coniglio.webp', '/recipe-photos/pappardelle-al-sugo-di-coniglio.webp',
     2, null, 120, 20, 100, '["Brown the rabbit in the oil over high heat for 6 min, then lift it out.","In the same pot, gently fry the onion, carrot, celery, garlic, rosemary and sage for 8 min.","Put the rabbit back, pour in the wine and let it evaporate.","Stir in the tomato paste and a ladle of stock, cover and simmer for 1 hour 15 min, adding stock as it dries, until the rabbit is very tender.","Remove the rosemary, sage and garlic and shred the meat into the sauce with a fork. Season with salt and pepper.","Cook the pappardelle in salted water for 3–4 min and toss them in the sauce with a splash of cooking water. Serve, with Parmigiano if you like."]'::jsonb,
-    array['comfort', 'stew', 'autumn', 'fancy', 'italian']::text[], 'italian', 1093, 63.8,
+    array['comfort', 'stew', 'autumn', 'fancy', 'italian']::text[], 'italian', 926, 57.9,
     false, 'en', 'medium', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pappardelle à la sauce au lapin","steps":["Faire dorer le lapin dans l''huile à feu vif 6 min, puis le retirer.","Dans la même cocotte, faire revenir doucement l''oignon, la carotte, le céleri, l''ail, le romarin et la sauge 8 min.","Remettre le lapin, déglacer au vin et le laisser s''évaporer.","Incorporer le concentré de tomate et une louche de bouillon, couvrir et laisser mijoter 1 h 15 en ajoutant du bouillon au fur et à mesure, jusqu''à ce que le lapin soit très tendre.","Retirer le romarin, la sauge et l''ail et effilocher la viande dans la sauce à la fourchette. Saler et poivrer.","Cuire les pappardelle dans l''eau salée 3 à 4 min et les mélanger à la sauce avec un peu d''eau de cuisson. Servir, avec du parmesan si on le souhaite."]},"it":{"title":"Pappardelle al sugo di coniglio","steps":["Rosolare il coniglio nell''olio a fuoco vivo per 6 min, poi toglierlo.","Nella stessa pentola, soffriggere dolcemente cipolla, carota, sedano, aglio, rosmarino e salvia per 8 min.","Rimettere il coniglio, sfumare con il vino e farlo evaporare.","Unire il concentrato e un mestolo di brodo, coprire e cuocere 1 ora e 15 min, aggiungendo brodo quando si asciuga, finché il coniglio è molto tenero.","Togliere rosmarino, salvia e aglio e sfilacciare la carne nel sugo con una forchetta. Regolare di sale e pepe.","Cuocere le pappardelle in acqua salata per 3–4 min e saltarle nel sugo con un goccio di acqua di cottura. Servire, con parmigiano a piacere."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'a3379f06-7b4a-5908-94ab-6b5ae434248f')
@@ -39760,7 +39760,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('a5da1f70-11a4-5d3f-bd3e-34f83833fca8'::uuid, 0, 'pasta', 250::real, 'g', 'pantry'::public.aisle, false, false, '250 g pasta, fresh egg pappardelle', null, false),
+  ('a5da1f70-11a4-5d3f-bd3e-34f83833fca8'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, fresh egg pappardelle', null, false),
   ('50b8d0c1-3067-5201-a8d0-d00369db550c'::uuid, 1, 'rabbit', 400::real, 'g', 'meat_fish'::public.aisle, false, false, '400 g rabbit, boned, in small pieces', null, false),
   ('6392287c-0563-5731-bd12-3b2fb01b39a6'::uuid, 2, 'onion', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 onion, finely chopped', null, false),
   ('cb0fae5b-913c-5ec6-b7f9-497feb7cd8d8'::uuid, 3, 'carrot', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 carrot, finely chopped', null, false),
@@ -39784,7 +39784,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'c18a56cd-0ea7-5f84-a850-1a199081e197'::uuid, null, 'Tagliatelle al ragù alla bolognese', 'seed', null, 'Claude', '/recipe-photos/tagliatelle-al-ragu-alla-bolognese.webp', '/recipe-photos/tagliatelle-al-ragu-alla-bolognese.webp',
     2, null, 170, 20, 150, '["Melt the pancetta in the oil in a heavy pot over low heat for 5 min, then add the onion, carrot and celery and cook gently for 10 min.","Add the beef and brown it well over medium-high heat, breaking it up, for about 10 min.","Pour in the wine and let it evaporate.","Stir in the passata and tomato paste, cover and simmer over the lowest heat for about 2 hours, adding a little stock whenever it gets dry.","Pour in the milk 30 min before the end and let it be absorbed. Season with salt and pepper.","Cook the tagliatelle in salted water for 2–3 min and toss them in the ragù with a little cooking water. Serve, with Parmigiano if you like."]'::jsonb,
-    array['comfort', 'batch cooking', 'freezer-friendly', 'winter', 'italian']::text[], 'italian', 1153, 56.9,
+    array['comfort', 'batch cooking', 'freezer-friendly', 'winter', 'italian']::text[], 'italian', 986, 51,
     false, 'en', 'medium', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Tagliatelle au ragù à la bolognaise","steps":["Faire fondre la pancetta dans l''huile dans une cocotte à fond épais à feu doux 5 min, puis ajouter l''oignon, la carotte et le céleri et cuire doucement 10 min.","Ajouter le bœuf et le faire bien dorer à feu moyen-vif en l''émiettant, environ 10 min.","Déglacer au vin et le laisser s''évaporer.","Incorporer la passata et le concentré de tomate, couvrir et laisser mijoter à feu très doux environ 2 heures, en ajoutant un peu de bouillon chaque fois que ça devient sec.","Verser le lait 30 min avant la fin et le laisser absorber. Saler et poivrer.","Cuire les tagliatelle dans l''eau salée 2 à 3 min et les mélanger au ragù avec un peu d''eau de cuisson. Servir, avec du parmesan si on le souhaite."]},"it":{"title":"Tagliatelle al ragù alla bolognese","steps":["Sciogliere la pancetta nell''olio in una pentola dal fondo spesso a fuoco basso per 5 min, poi aggiungere cipolla, carota e sedano e cuocere dolcemente 10 min.","Aggiungere il macinato e rosolarlo bene a fuoco medio-alto, sgranandolo, per circa 10 min.","Sfumare con il vino e farlo evaporare.","Unire passata e concentrato, coprire e cuocere a fuoco minimo per circa 2 ore, aggiungendo poco brodo ogni volta che si asciuga.","Versare il latte 30 min prima della fine e lasciarlo assorbire. Regolare di sale e pepe.","Cuocere le tagliatelle in acqua salata per 2–3 min e condirle con il ragù e poca acqua di cottura. Servire, con parmigiano a piacere."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'c18a56cd-0ea7-5f84-a850-1a199081e197')
@@ -39793,7 +39793,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('2ddb8f3f-eaae-5595-9a0e-19ef9b8194e5'::uuid, 0, 'pasta', 250::real, 'g', 'pantry'::public.aisle, false, false, '250 g pasta, fresh egg tagliatelle', null, false),
+  ('2ddb8f3f-eaae-5595-9a0e-19ef9b8194e5'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, fresh egg tagliatelle', null, false),
   ('09a50667-5bb2-56f4-89e3-faa49a5b4305'::uuid, 1, 'ground beef', 200::real, 'g', 'meat_fish'::public.aisle, false, false, '200 g ground beef, coarse, from a fatty cut', null, false),
   ('f3d4c41c-2099-5dde-a4a2-1372c93cf52c'::uuid, 2, 'bacon', 60::real, 'g', 'meat_fish'::public.aisle, false, false, '60 g pancetta, finely chopped', null, false),
   ('5cc49b0d-88cd-5e51-9efb-6e568fd0abbb'::uuid, 3, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, finely chopped', null, false),
@@ -39817,7 +39817,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '2485a6c1-0e56-59e8-9449-ed575a6b9045'::uuid, null, 'Tagliatelle ai funghi porcini', 'seed', null, 'Claude', '/recipe-photos/tagliatelle-ai-funghi-porcini.webp', '/recipe-photos/tagliatelle-ai-funghi-porcini.webp',
     2, null, 30, 15, 15, '["Clean the porcini with a damp cloth and a small knife, without washing them, and slice them.","Gently fry the garlic in the oil for 1 min, then add the porcini and cook over high heat for 5–6 min until golden. Season with salt and pepper and remove the garlic.","Cook the tagliatelle in salted water for 2–3 min.","Toss them in the pan with the porcini, half the parsley, a ladle of cooking water (and the butter) for 1 min.","Serve with the rest of the parsley."]'::jsonb,
-    array['autumn', 'vegetarian', 'fancy', 'italian']::text[], 'italian', 821, 21.3,
+    array['autumn', 'vegetarian', 'fancy', 'italian']::text[], 'italian', 654, 15.4,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Tagliatelle aux cèpes","steps":["Nettoyer les cèpes avec un linge humide et un petit couteau, sans les laver, et les émincer.","Faire revenir doucement l''ail dans l''huile 1 min, puis ajouter les cèpes et cuire à feu vif 5 à 6 min jusqu''à ce qu''ils soient dorés. Saler, poivrer et retirer l''ail.","Cuire les tagliatelle dans l''eau salée 2 à 3 min.","Les faire sauter 1 min dans la poêle avec les cèpes, la moitié du persil, une louche d''eau de cuisson (et le beurre).","Servir avec le reste du persil."]},"it":{"title":"Tagliatelle ai funghi porcini","steps":["Pulire i porcini con un panno umido e un coltellino, senza lavarli, e affettarli.","Soffriggere dolcemente l''aglio nell''olio per 1 min, poi aggiungere i porcini e cuocere a fuoco vivo per 5–6 min finché sono dorati. Regolare di sale e pepe e togliere l''aglio.","Cuocere le tagliatelle in acqua salata per 2–3 min.","Saltarle 1 min in padella con i porcini, metà del prezzemolo, un mestolo di acqua di cottura (e il burro).","Servire con il resto del prezzemolo."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '2485a6c1-0e56-59e8-9449-ed575a6b9045')
@@ -39826,7 +39826,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('d3a122a2-5c90-5cd0-9777-4ad80ed9fb87'::uuid, 0, 'pasta', 250::real, 'g', 'pantry'::public.aisle, false, false, '250 g pasta, fresh egg tagliatelle', null, false),
+  ('d3a122a2-5c90-5cd0-9777-4ad80ed9fb87'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, fresh egg tagliatelle', null, false),
   ('694a618f-2f01-5db0-84d0-d55757e8cd2e'::uuid, 1, 'mushrooms', 300::real, 'g', 'produce'::public.aisle, false, false, '300 g mushrooms, fresh porcini, cleaned and sliced', null, false),
   ('fce4e4cf-2565-5db9-b632-643df48ef7e1'::uuid, 2, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
   ('2048e72f-7521-5e02-b19b-1ef504f96b1e'::uuid, 3, 'parsley', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g parsley, chopped', null, false),
@@ -39843,7 +39843,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'e669cb95-267c-5693-b452-8894f9b68154'::uuid, null, 'Gramigna alla salsiccia', 'seed', null, 'Claude', '/recipe-photos/gramigna-alla-salsiccia.webp', '/recipe-photos/gramigna-alla-salsiccia.webp',
     2, null, 40, 10, 30, '["Gently fry the onion in the oil for 6 min.","Add the sausage, crumbling it, and brown it for 5 min.","Pour in the wine and let it evaporate, then add the passata and simmer for 15 min.","Cook the gramigna in salted water until al dente and toss it in the sauce with a splash of cooking water.","Off the heat, stir in half the Parmigiano and serve with the rest and black pepper."]'::jsonb,
-    array['comfort', 'kid-friendly', 'italian']::text[], 'italian', 864, 34.3,
+    array['comfort', 'kid-friendly', 'italian']::text[], 'italian', 790, 31.7,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Gramigna à la saucisse","steps":["Faire revenir doucement l''oignon dans l''huile 6 min.","Ajouter la saucisse en l''émiettant et la faire dorer 5 min.","Déglacer au vin et le laisser s''évaporer, puis ajouter la passata et laisser mijoter 15 min.","Cuire la gramigna dans l''eau salée jusqu''à al dente et la faire sauter dans la sauce avec un peu d''eau de cuisson.","Hors du feu, incorporer la moitié du parmesan et servir avec le reste et du poivre noir."]},"it":{"title":"Gramigna alla salsiccia","steps":["Soffriggere dolcemente la cipolla nell''olio per 6 min.","Aggiungere la salsiccia sbriciolata e rosolarla 5 min.","Sfumare con il vino e farlo evaporare, poi aggiungere la passata e cuocere 15 min.","Cuocere la gramigna in acqua salata fino al dente e saltarla nel sugo con un goccio di acqua di cottura.","Fuori dal fuoco, mantecare con metà del parmigiano e servire con il resto e pepe nero."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'e669cb95-267c-5693-b452-8894f9b68154')
@@ -39852,7 +39852,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('540689eb-2eee-566c-9690-d7693e9e7b25'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, gramigna', null, false),
+  ('540689eb-2eee-566c-9690-d7693e9e7b25'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, gramigna', null, false),
   ('940341b0-25f4-55ec-897f-8817e369d844'::uuid, 1, 'sausage', 200::real, 'g', 'meat_fish'::public.aisle, false, false, '200 g sausage, casing removed', null, false),
   ('26edc9cc-1558-5147-b15b-dcdb7686450c'::uuid, 2, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, finely chopped', null, false),
   ('3b89eef4-280f-5cfd-8589-87235d602e0c'::uuid, 3, 'white wine', 60::real, 'ml', 'drinks'::public.aisle, false, false, '60 ml white wine', null, false),
@@ -39870,7 +39870,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '12b67b26-77ee-5a46-90cc-df3a01c85aaf'::uuid, null, 'Trofie al pesto genovese con patate e fagiolini', 'seed', null, 'Claude', '/recipe-photos/trofie-al-pesto-genovese-con-patate-e-fagiolini.webp', '/recipe-photos/trofie-al-pesto-genovese-con-patate-e-fagiolini.webp',
     2, null, 35, 20, 15, '["In a mortar, crush the garlic with the coarse salt, then the pine nuts.","Add the basil a little at a time and grind it against the sides with a circular motion until creamy.","Stir in both cheeses, then add the oil slowly.","Put the potato in boiling salted water, add the green beans after 5 min, then the trofie, and cook until the pasta is al dente.","Thin the pesto with 2–3 tbsp of the cooking water in a large bowl.","Drain everything and toss it with the pesto, off the heat, then serve."]'::jsonb,
-    array['vegetarian', 'summer', 'italian']::text[], 'italian', 762, 22.4,
+    array['vegetarian', 'summer', 'italian']::text[], 'italian', 688, 19.8,
     false, 'en', 'medium', '{"pots":1,"oven":false,"special":["mortar and pestle"]}'::jsonb, true,
     '{"fr":{"title":"Trofie au pesto génois, pommes de terre et haricots verts","steps":["Au mortier, écraser l''ail avec le gros sel, puis les pignons.","Ajouter le basilic peu à peu et l''écraser contre les parois d''un mouvement circulaire jusqu''à obtenir une crème.","Incorporer les deux fromages, puis ajouter l''huile lentement.","Mettre la pomme de terre dans l''eau bouillante salée, ajouter les haricots verts après 5 min, puis les trofie, et cuire jusqu''à ce que les pâtes soient al dente.","Détendre le pesto avec 2 à 3 c. à soupe d''eau de cuisson dans un grand saladier.","Tout égoutter et mélanger au pesto, hors du feu, puis servir."]},"it":{"title":"Trofie al pesto genovese con patate e fagiolini","steps":["Nel mortaio, pestare l''aglio con il sale grosso, poi i pinoli.","Aggiungere il basilico poco alla volta e schiacciarlo contro le pareti con un movimento rotatorio fino a ottenere una crema.","Unire i due formaggi, poi aggiungere l''olio a filo.","Mettere la patata in acqua salata bollente, aggiungere i fagiolini dopo 5 min, poi le trofie, e cuocere finché la pasta è al dente.","Allungare il pesto con 2–3 cucchiai di acqua di cottura in una ciotola larga.","Scolare tutto e condire con il pesto, fuori dal fuoco, poi servire."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '12b67b26-77ee-5a46-90cc-df3a01c85aaf')
@@ -39879,7 +39879,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('a3df2062-af7d-50d5-84e3-6b30c91ec96c'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, trofie', null, false),
+  ('a3df2062-af7d-50d5-84e3-6b30c91ec96c'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, trofie', null, false),
   ('277fbf1e-3584-5c03-ae2b-6ca4f46b162d'::uuid, 1, 'potato', 120::real, 'g', 'produce'::public.aisle, false, false, '120 g potato, waxy, peeled and cubed', null, false),
   ('685ab740-b8ab-5592-b3a0-afe8d824db53'::uuid, 2, 'green beans', 80::real, 'g', 'produce'::public.aisle, false, false, '80 g green beans, in short lengths', null, false),
   ('5f4aa94d-6a83-518e-918f-2a75cd46c54e'::uuid, 3, 'fresh basil', 25::real, 'g', 'produce'::public.aisle, false, false, '25 g fresh basil, small young leaves', null, false),
@@ -39898,7 +39898,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '4769413f-7cff-5feb-be49-8442a9b505ea'::uuid, null, 'Bigoli in salsa', 'seed', null, 'Claude', '/recipe-photos/bigoli-in-salsa.webp', '/recipe-photos/bigoli-in-salsa.webp',
     2, null, 45, 10, 35, '["Cook the onions in the oil with 3 tbsp water over the lowest heat, covered, for 25 min, until very soft and pale, adding water if they start to colour.","Add the anchovies and stir until they melt into the onions, 3–4 min, to make a smooth sauce.","Cook the bigoli in lightly salted water until al dente.","Toss the bigoli in the sauce with a splash of cooking water.","Serve with black pepper (and parsley)."]'::jsonb,
-    array['budget', 'winter', 'italian']::text[], 'italian', 805, 20.5,
+    array['budget', 'winter', 'italian']::text[], 'italian', 731, 17.9,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Bigoli in salsa (oignons et anchois)","steps":["Cuire les oignons dans l''huile avec 3 c. à soupe d''eau à feu très doux, à couvert, 25 min, jusqu''à ce qu''ils soient très tendres et pâles, en ajoutant de l''eau s''ils commencent à colorer.","Ajouter les anchois et remuer jusqu''à ce qu''ils fondent dans les oignons, 3 à 4 min, pour obtenir une sauce lisse.","Cuire les bigoli dans l''eau légèrement salée jusqu''à al dente.","Les faire sauter dans la sauce avec un peu d''eau de cuisson.","Servir avec du poivre noir (et du persil)."]},"it":{"title":"Bigoli in salsa","steps":["Cuocere le cipolle nell''olio con 3 cucchiai d''acqua a fuoco minimo, coperte, per 25 min, finché sono molto morbide e chiare, aggiungendo acqua se iniziano a colorire.","Aggiungere le acciughe e mescolare finché si sciolgono nelle cipolle, 3–4 min, fino a ottenere una salsa liscia.","Cuocere i bigoli in acqua poco salata fino al dente.","Saltarli nella salsa con un goccio di acqua di cottura.","Servire con pepe nero (e prezzemolo)."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '4769413f-7cff-5feb-be49-8442a9b505ea')
@@ -39907,7 +39907,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('cdebbe26-483d-518e-9960-a437a0b30260'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, whole-wheat bigoli', null, false),
+  ('cdebbe26-483d-518e-9960-a437a0b30260'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, whole-wheat bigoli', null, false),
   ('7b010f9c-bb0f-5c8f-bf12-58ce6b037c4d'::uuid, 1, 'onion', 300::real, 'g', 'produce'::public.aisle, false, false, '300 g onion, thinly sliced', null, false),
   ('67ec5e0b-d9b4-5e7a-a5b6-453eb1a6a148'::uuid, 2, 'anchovies', 40::real, 'g', 'pantry'::public.aisle, false, false, '40 g anchovies, salted, rinsed and boned (or salted sardines)', null, false),
   ('3eadeb68-a341-5d28-8219-ce0ec6d3b02b'::uuid, 3, 'olive oil', 5::real, 'tbsp', 'pantry'::public.aisle, true, false, '5 tbsp extra-virgin olive oil', null, false),
@@ -39923,7 +39923,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'dfdeb08f-b133-5f51-9e01-9c32c80d1815'::uuid, null, 'Pizzoccheri della Valtellina', 'seed', null, 'Claude', '/recipe-photos/pizzoccheri-della-valtellina.webp', '/recipe-photos/pizzoccheri-della-valtellina.webp',
     2, null, 40, 15, 25, '["Put the potatoes and cabbage in a large pot of salted boiling water and cook for 5 min.","Add the pizzoccheri and cook everything together for about 10 min, until the pasta is tender.","Meanwhile, melt the butter with the garlic and sage over low heat until it smells nutty and the garlic is golden.","Lift out the pasta and vegetables with a slotted spoon and layer them in a warm dish with the Casera and Parmigiano.","Pour the sage butter over the top, toss gently so the cheese melts, and serve with pepper."]'::jsonb,
-    array['comfort', 'winter', 'vegetarian', 'italian']::text[], 'italian', 981, 38.4,
+    array['comfort', 'winter', 'vegetarian', 'italian']::text[], 'italian', 907, 35.8,
     false, 'en', 'medium', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pizzoccheri de la Valteline","steps":["Mettre les pommes de terre et le chou dans une grande casserole d''eau bouillante salée et cuire 5 min.","Ajouter les pizzoccheri et cuire le tout environ 10 min, jusqu''à ce que les pâtes soient tendres.","Pendant ce temps, faire fondre le beurre avec l''ail et la sauge à feu doux jusqu''à ce qu''il sente la noisette et que l''ail soit doré.","Retirer les pâtes et les légumes à l''écumoire et les disposer en couches dans un plat chaud avec le casera et le parmesan.","Verser le beurre à la sauge par-dessus, mélanger délicatement pour faire fondre le fromage et servir poivré."]},"it":{"title":"Pizzoccheri della Valtellina","steps":["Mettere patate e verza in una pentola d''acqua salata bollente e cuocere 5 min.","Aggiungere i pizzoccheri e cuocere tutto insieme per circa 10 min, finché la pasta è tenera.","Nel frattempo, sciogliere il burro con aglio e salvia a fuoco basso finché profuma di nocciola e l''aglio è dorato.","Prelevare pasta e verdure con una schiumarola e disporle a strati in una pirofila calda con il casera e il parmigiano.","Versare sopra il burro alla salvia, mescolare delicatamente perché il formaggio fonda e servire con pepe."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'dfdeb08f-b133-5f51-9e01-9c32c80d1815')
@@ -39932,7 +39932,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('4069ee38-e14a-599d-87b9-f71711d3ef88'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, dried pizzoccheri', null, false),
+  ('4069ee38-e14a-599d-87b9-f71711d3ef88'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, dried pizzoccheri', null, false),
   ('86aca3b4-be6f-5f98-bf24-3331701270b4'::uuid, 1, 'potato', 150::real, 'g', 'produce'::public.aisle, false, false, '150 g potato, peeled, in cubes', null, false),
   ('94d21fa0-1618-520b-aca8-0820dddb9c73'::uuid, 2, 'cabbage', 200::real, 'g', 'produce'::public.aisle, false, false, '200 g cabbage, savoy, in strips', null, false),
   ('35df94ed-5b8b-5a51-a751-b1fc5e6d5783'::uuid, 3, 'valtellina casera', 120::real, 'g', 'dairy_eggs'::public.aisle, false, false, '120 g Valtellina Casera, thinly sliced', null, false),
@@ -39951,7 +39951,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'f2da2dca-074c-5f64-bad7-df0ff744aff8'::uuid, null, 'Tajarin burro e salvia', 'seed', null, 'Claude', '/recipe-photos/tajarin-burro-e-salvia.webp', '/recipe-photos/tajarin-burro-e-salvia.webp',
     2, null, 13, 5, 8, '["Melt the butter with the sage over low heat until the leaves are crisp and the butter just starts to turn golden.","Cook the tajarin in salted water for 1–2 min.","Lift them into the butter pan with a ladle of cooking water and toss for 30 seconds.","Off the heat, add the Parmigiano and toss until glossy.","Serve with pepper."]'::jsonb,
-    array['quick', 'vegetarian', 'italian']::text[], 'italian', 778, 24.5,
+    array['quick', 'vegetarian', 'italian']::text[], 'italian', 611, 18.7,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Tajarin au beurre et à la sauge","steps":["Faire fondre le beurre avec la sauge à feu doux jusqu''à ce que les feuilles soient croustillantes et que le beurre commence juste à dorer.","Cuire les tajarin dans l''eau salée 1 à 2 min.","Les transférer dans la poêle au beurre avec une louche d''eau de cuisson et mélanger 30 secondes.","Hors du feu, ajouter le parmesan et mélanger jusqu''à ce que ce soit brillant.","Servir poivré."]},"it":{"title":"Tajarin burro e salvia","steps":["Sciogliere il burro con la salvia a fuoco basso finché le foglie sono croccanti e il burro inizia appena a dorare.","Cuocere i tajarin in acqua salata per 1–2 min.","Trasferirli nella padella del burro con un mestolo di acqua di cottura e saltarli 30 secondi.","Fuori dal fuoco, aggiungere il parmigiano e mantecare finché sono lucidi.","Servire con pepe."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'f2da2dca-074c-5f64-bad7-df0ff744aff8')
@@ -39960,7 +39960,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('6b73c1aa-74d2-5d80-a427-d9eda4c3db43'::uuid, 0, 'pasta', 250::real, 'g', 'pantry'::public.aisle, false, false, '250 g pasta, fresh egg tajarin', null, false),
+  ('6b73c1aa-74d2-5d80-a427-d9eda4c3db43'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, fresh egg tajarin', null, false),
   ('5d050bc7-0dda-5731-b411-64e5aa41c15a'::uuid, 1, 'butter', 60::real, 'g', 'dairy_eggs'::public.aisle, false, false, '60 g butter', null, false),
   ('dc67d11d-0681-51ce-8694-83ab13d2266b'::uuid, 2, 'sage', 8::real, 'piece', 'produce'::public.aisle, false, false, '8 sage, leaves', null, false),
   ('ed377966-4c5b-5f94-b005-46392f0f7c16'::uuid, 3, 'parmesan', 40::real, 'g', 'dairy_eggs'::public.aisle, false, false, '40 g parmigiano reggiano, grated', null, false),
@@ -39975,7 +39975,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'd48f93e8-3a3c-5a22-b4ae-36beab05f5aa'::uuid, null, 'Chitarra con le pallottine', 'seed', null, 'Claude', '/recipe-photos/chitarra-con-le-pallottine.webp', '/recipe-photos/chitarra-con-le-pallottine.webp',
     2, null, 70, 30, 40, '["Mix the meat with the egg, Parmigiano, nutmeg, salt and pepper and roll it into tiny meatballs, the size of a chickpea.","Gently fry the onion in the oil for 6 min, then add the passata, a pinch of salt and the basil and simmer for 15 min.","Drop the meatballs into the sauce and simmer for 20 min more, shaking the pan instead of stirring so they keep their shape.","Cook the pasta in salted water until al dente and toss it gently in the sauce.","Serve with Pecorino."]'::jsonb,
-    array['comfort', 'kid-friendly', 'italian']::text[], 'italian', 985, 47.9,
+    array['comfort', 'kid-friendly', 'italian']::text[], 'italian', 818, 42.1,
     false, 'en', 'medium', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Spaghetti alla chitarra aux petites boulettes","steps":["Mélanger la viande avec l''œuf, le parmesan, la muscade, du sel et du poivre et former de toutes petites boulettes, de la taille d''un pois chiche.","Faire revenir doucement l''oignon dans l''huile 6 min, puis ajouter la passata, une pincée de sel et le basilic et laisser mijoter 15 min.","Déposer les boulettes dans la sauce et laisser mijoter encore 20 min en secouant la poêle au lieu de remuer, pour qu''elles gardent leur forme.","Cuire les pâtes dans l''eau salée jusqu''à al dente et les mélanger délicatement à la sauce.","Servir avec du pecorino."]},"it":{"title":"Chitarra con le pallottine","steps":["Impastare la carne con l''uovo, il parmigiano, la noce moscata, sale e pepe e formare delle pallottine piccolissime, grandi come un cece.","Soffriggere dolcemente la cipolla nell''olio per 6 min, poi aggiungere la passata, un pizzico di sale e il basilico e cuocere 15 min.","Unire le pallottine al sugo e cuocere altri 20 min, scuotendo la pentola invece di mescolare perché restino intere.","Cuocere la pasta in acqua salata fino al dente e condirla delicatamente con il sugo.","Servire con il pecorino."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'd48f93e8-3a3c-5a22-b4ae-36beab05f5aa')
@@ -39984,7 +39984,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('41e92e9d-87ec-5c7c-b0fa-91156fee2b2d'::uuid, 0, 'pasta', 250::real, 'g', 'pantry'::public.aisle, false, false, '250 g pasta, fresh spaghetti alla chitarra (or 200 g dried)', null, false),
+  ('41e92e9d-87ec-5c7c-b0fa-91156fee2b2d'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, fresh spaghetti alla chitarra (or 200 g dried)', null, false),
   ('a9c6200f-e3a6-56b4-8408-0def8daeecdf'::uuid, 1, 'veal', 150::real, 'g', 'meat_fish'::public.aisle, false, false, '150 g ground veal, or beef', null, false),
   ('dd304788-b2be-5589-9a56-022b147db609'::uuid, 2, 'eggs', 1::real, 'piece', 'dairy_eggs'::public.aisle, false, false, '1 egg', null, false),
   ('d1c55cbf-a88a-55e6-bbfc-ad4687b5dd7d'::uuid, 3, 'parmesan', 20::real, 'g', 'dairy_eggs'::public.aisle, false, false, '20 g parmigiano reggiano, grated', null, false),
@@ -40005,7 +40005,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'aeef05d1-2caf-5535-bd96-5a76e63d936e'::uuid, null, 'Paccheri al ragù napoletano', 'seed', null, 'Claude', '/recipe-photos/paccheri-al-ragu-napoletano.webp', '/recipe-photos/paccheri-al-ragu-napoletano.webp',
     2, null, 260, 20, 240, '["Brown the beef and pork on all sides in the oil in a heavy pot, about 10 min.","Add the onion and cook gently for 8 min, then pour in the wine and let it evaporate.","Stir in the tomato paste, then the passata, the basil and a pinch of salt.","Cook over the lowest heat, half covered, for at least 4 hours, so it barely bubbles. Stir now and then and add a splash of water if it gets too thick. The sauce should turn dark and glossy.","Lift out the meat and keep it warm for a second course.","Cook the paccheri in salted water until al dente, toss them in some of the ragù and serve with more ragù on top (and Parmigiano, if you like)."]'::jsonb,
-    array['comfort', 'stew', 'batch cooking', 'winter', 'italian']::text[], 'italian', 1365, 71.2,
+    array['comfort', 'stew', 'batch cooking', 'winter', 'italian']::text[], 'italian', 1291, 68.6,
     false, 'en', 'medium', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Paccheri au ragù napolitain","steps":["Faire dorer le bœuf et le porc sur toutes les faces dans l''huile dans une cocotte à fond épais, environ 10 min.","Ajouter l''oignon et cuire doucement 8 min, puis déglacer au vin et le laisser s''évaporer.","Incorporer le concentré de tomate, puis la passata, le basilic et une pincée de sel.","Cuire à feu très doux, à demi couvert, au moins 4 heures, en frémissant à peine. Remuer de temps en temps et ajouter un peu d''eau si ça devient trop épais. La sauce doit devenir sombre et brillante.","Retirer la viande et la garder au chaud pour un second plat.","Cuire les paccheri dans l''eau salée jusqu''à al dente, les mélanger avec une partie du ragù et servir avec encore du ragù par-dessus (et du parmesan, si on le souhaite)."]},"it":{"title":"Paccheri al ragù napoletano","steps":["Rosolare manzo e maiale su tutti i lati nell''olio in una pentola dal fondo spesso, circa 10 min.","Aggiungere la cipolla e cuocere dolcemente 8 min, poi sfumare con il vino e farlo evaporare.","Unire il concentrato, poi la passata, il basilico e un pizzico di sale.","Cuocere a fuoco minimo, semicoperto, per almeno 4 ore, così che pippi appena. Mescolare ogni tanto e aggiungere un goccio d''acqua se si addensa troppo. Il sugo deve diventare scuro e lucido.","Togliere la carne e tenerla in caldo per il secondo.","Cuocere i paccheri in acqua salata fino al dente, condirli con parte del ragù e servire con altro ragù sopra (e parmigiano, a piacere)."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'aeef05d1-2caf-5535-bd96-5a76e63d936e')
@@ -40014,7 +40014,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('dfbbd5c0-3ca9-5dd0-9aa8-c3b03f6b2c13'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, paccheri or ziti', null, false),
+  ('dfbbd5c0-3ca9-5dd0-9aa8-c3b03f6b2c13'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, paccheri or ziti', null, false),
   ('6dec5c27-80a3-5e42-9478-25c853776f71'::uuid, 1, 'beef stew meat', 300::real, 'g', 'meat_fish'::public.aisle, false, false, '300 g beef stew meat, in one or two pieces', null, false),
   ('25e70b31-5561-57ca-a809-c44038581aec'::uuid, 2, 'pork shoulder', 200::real, 'g', 'meat_fish'::public.aisle, false, false, '200 g pork shoulder, or pork ribs', null, false),
   ('589f1e75-97b6-54b5-9cf4-653431a51ad3'::uuid, 3, 'onion', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 onion, finely chopped', null, false),
@@ -40034,7 +40034,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '6b4e44bc-161f-5bf9-9f07-25cceeeb6690'::uuid, null, 'Spaghetti alla scarpariello', 'seed', null, 'Claude', '/recipe-photos/spaghetti-alla-scarpariello.webp', '/recipe-photos/spaghetti-alla-scarpariello.webp',
     2, null, 20, 5, 15, '["Gently fry the garlic and chilli in the oil for 1 min.","Add the cherry tomatoes with a pinch of salt and cook over high heat for 8 min, pressing them so they release their juice. Remove the garlic.","Cook the spaghetti in salted water until 1 min short of al dente and finish them in the sauce with a ladle of cooking water.","Off the heat, add both cheeses and the basil and toss hard until creamy.","Serve."]'::jsonb,
-    array['quick', 'vegetarian', 'summer', 'italian']::text[], 'italian', 705, 23.5,
+    array['quick', 'vegetarian', 'summer', 'italian']::text[], 'italian', 631, 20.9,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Spaghetti alla scarpariello","steps":["Faire revenir doucement l''ail et le piment dans l''huile 1 min.","Ajouter les tomates cerises avec une pincée de sel et cuire à feu vif 8 min en les pressant pour qu''elles rendent leur jus. Retirer l''ail.","Cuire les spaghetti dans l''eau salée jusqu''à 1 min avant al dente et finir la cuisson dans la sauce avec une louche d''eau de cuisson.","Hors du feu, ajouter les deux fromages et le basilic et mélanger vigoureusement jusqu''à ce que ce soit crémeux.","Servir."]},"it":{"title":"Spaghetti alla scarpariello","steps":["Soffriggere dolcemente aglio e peperoncino nell''olio per 1 min.","Aggiungere i pomodorini con un pizzico di sale e cuocere a fuoco vivo per 8 min, schiacciandoli perché rilascino il succo. Togliere l''aglio.","Cuocere gli spaghetti in acqua salata fino a 1 min prima del dente e terminare la cottura nel sugo con un mestolo di acqua di cottura.","Fuori dal fuoco, aggiungere i due formaggi e il basilico e mantecare energicamente finché è cremoso.","Servire."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '6b4e44bc-161f-5bf9-9f07-25cceeeb6690')
@@ -40043,7 +40043,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('631dd68c-2ddc-5955-81cc-4db6fed749fe'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti', null, false),
+  ('631dd68c-2ddc-5955-81cc-4db6fed749fe'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti', null, false),
   ('c8573559-8b9f-5673-9874-d8b72ee95e71'::uuid, 1, 'cherry tomatoes', 300::real, 'g', 'produce'::public.aisle, false, false, '300 g cherry tomatoes, halved', null, false),
   ('dcd98da8-8b53-5ed1-bc4e-a7a823bbfb61'::uuid, 2, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
   ('dafef5ca-3034-5147-821f-bb001703d0da'::uuid, 3, 'chili flakes', 1::real, 'pinch', 'spices'::public.aisle, false, false, '1 pinch chili flakes', null, false),
@@ -40061,7 +40061,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '2fc88e2c-e0c0-51e2-81c0-0c3f5ba3d231'::uuid, null, 'Vermicelli con le vongole fujute', 'seed', null, 'Claude', '/recipe-photos/vermicelli-con-le-vongole-fujute.webp', '/recipe-photos/vermicelli-con-le-vongole-fujute.webp',
     2, null, 20, 5, 15, '["Gently fry the garlic and chilli in the oil for 2 min.","Add the cherry tomatoes and cook over high heat for 5 min, until they just collapse. Remove the garlic.","Cook the vermicelli in salted water until 1 min short of al dente.","Finish them in the pan with a ladle of cooking water and half the parsley, tossing until the sauce is glossy.","Serve with the rest of the parsley and black pepper."]'::jsonb,
-    array['quick', 'vegan', 'budget', 'summer', 'italian']::text[], 'italian', 664, 14.4,
+    array['quick', 'vegan', 'budget', 'summer', 'italian']::text[], 'italian', 590, 11.8,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Vermicelli aux vongole fujute (tomates, ail et persil)","steps":["Faire revenir doucement l''ail et le piment dans l''huile 2 min.","Ajouter les tomates cerises et cuire à feu vif 5 min, jusqu''à ce qu''elles commencent à éclater. Retirer l''ail.","Cuire les vermicelli dans l''eau salée jusqu''à 1 min avant al dente.","Finir la cuisson dans la poêle avec une louche d''eau de cuisson et la moitié du persil, en mélangeant jusqu''à ce que la sauce soit brillante.","Servir avec le reste du persil et du poivre noir."]},"it":{"title":"Vermicelli con le vongole fujute","steps":["Soffriggere dolcemente aglio e peperoncino nell''olio per 2 min.","Aggiungere i pomodorini e cuocere a fuoco vivo per 5 min, finché appassiscono appena. Togliere l''aglio.","Cuocere i vermicelli in acqua salata fino a 1 min prima del dente.","Terminare la cottura in padella con un mestolo di acqua di cottura e metà del prezzemolo, saltando finché il sugo è lucido.","Servire con il resto del prezzemolo e pepe nero."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '2fc88e2c-e0c0-51e2-81c0-0c3f5ba3d231')
@@ -40070,7 +40070,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('a3b02b18-7285-5068-bc33-2234026afdcb'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, vermicelli or spaghetti', null, false),
+  ('a3b02b18-7285-5068-bc33-2234026afdcb'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, vermicelli or spaghetti', null, false),
   ('0d2be3e7-db27-5e1a-acc5-86a37870e741'::uuid, 1, 'cherry tomatoes', 200::real, 'g', 'produce'::public.aisle, false, false, '200 g cherry tomatoes, halved', null, false),
   ('6b928449-d937-50d0-9855-245816f05993'::uuid, 2, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, crushed', null, false),
   ('dc7fc11c-de60-52af-a268-b521638bb3f3'::uuid, 3, 'chili flakes', 1::real, 'pinch', 'spices'::public.aisle, false, false, '1 pinch chili flakes', null, false),
@@ -40113,7 +40113,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '8f3780df-6eb6-5a74-abde-bacbe030507f'::uuid, null, 'Pasta salsiccia e friarielli', 'seed', null, 'Claude', '/recipe-photos/pasta-salsiccia-e-friarielli.webp', '/recipe-photos/pasta-salsiccia-e-friarielli.webp',
     2, null, 35, 15, 20, '["Brown the sausage in 1 tbsp oil, breaking it up, for 6 min, then lift it out.","In the same pan, gently fry the garlic and chilli in the rest of the oil for 1 min.","Add the raw friarielli with a pinch of salt, cover and cook for 10 min, stirring now and then, until tender. Remove the garlic.","Put the sausage back.","Cook the pasta in salted water until al dente and toss it in the pan with a splash of cooking water. Serve, with Pecorino if you like."]'::jsonb,
-    array['comfort', 'winter', 'italian']::text[], 'italian', 1051, 36.2,
+    array['comfort', 'winter', 'italian']::text[], 'italian', 977, 33.6,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pâtes à la saucisse et aux friarielli","steps":["Faire dorer la saucisse dans 1 c. à soupe d''huile en l''émiettant 6 min, puis la retirer.","Dans la même poêle, faire revenir doucement l''ail et le piment dans le reste de l''huile 1 min.","Ajouter les friarielli crus avec une pincée de sel, couvrir et cuire 10 min en remuant de temps en temps, jusqu''à ce qu''ils soient tendres. Retirer l''ail.","Remettre la saucisse.","Cuire les pâtes dans l''eau salée jusqu''à al dente et les faire sauter dans la poêle avec un peu d''eau de cuisson. Servir, avec du pecorino si on le souhaite."]},"it":{"title":"Pasta salsiccia e friarielli","steps":["Rosolare la salsiccia in 1 cucchiaio d''olio, sbriciolandola, per 6 min, poi toglierla.","Nella stessa padella, soffriggere dolcemente aglio e peperoncino nel resto dell''olio per 1 min.","Aggiungere i friarielli crudi con un pizzico di sale, coprire e cuocere 10 min mescolando ogni tanto, finché sono teneri. Togliere l''aglio.","Rimettere la salsiccia.","Cuocere la pasta in acqua salata fino al dente e saltarla in padella con un goccio di acqua di cottura. Servire, con pecorino a piacere."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '8f3780df-6eb6-5a74-abde-bacbe030507f')
@@ -40122,7 +40122,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('cb480f0d-6e5e-5360-9d56-d201df270a1c'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, mezzi paccheri or penne', null, false),
+  ('cb480f0d-6e5e-5360-9d56-d201df270a1c'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, mezzi paccheri or penne', null, false),
   ('47f537fc-89f2-5a86-bc7e-9da85944eee7'::uuid, 1, 'broccoli', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g broccoli, friarielli (broccoli rabe), tough stalks removed', null, false),
   ('b120164a-c3e5-5d83-800e-387d14524a6e'::uuid, 2, 'sausage', 200::real, 'g', 'meat_fish'::public.aisle, false, false, '200 g sausage, casing removed', null, false),
   ('1e9aae79-af5c-567d-b5d1-a6ffe04132c7'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, crushed', null, false),
@@ -40139,7 +40139,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'db325334-5129-52d5-ad0c-f92d7ce88be9'::uuid, null, 'Linguine al sugo di polpo', 'seed', null, 'Claude', '/recipe-photos/linguine-al-sugo-di-polpo.webp', '/recipe-photos/linguine-al-sugo-di-polpo.webp',
     2, null, 90, 15, 75, '["Gently fry the garlic and chilli in the oil for 1 min, then add the octopus and stir for 3 min.","Add the tomatoes, olives, capers and half the parsley, crush the tomatoes, cover and cook over the lowest heat for about 1 hour, until the octopus is tender. Do not add salt until the end.","Uncover and cook for 5 min more if the sauce is thin. Taste for salt and remove the garlic.","Cook the linguine in salted water until 1 min short of al dente and finish them in the sauce with a little cooking water.","Serve with the rest of the parsley."]'::jsonb,
-    array['comfort', 'mediterranean', 'fancy', 'italian']::text[], 'italian', 939, 54.3,
+    array['comfort', 'mediterranean', 'fancy', 'italian']::text[], 'italian', 865, 51.7,
     false, 'en', 'medium', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Linguine à la sauce au poulpe","steps":["Faire revenir doucement l''ail et le piment dans l''huile 1 min, puis ajouter le poulpe et remuer 3 min.","Ajouter les tomates, les olives, les câpres et la moitié du persil, écraser les tomates, couvrir et cuire à feu très doux environ 1 heure, jusqu''à ce que le poulpe soit tendre. Ne saler qu''à la fin.","Découvrir et cuire encore 5 min si la sauce est liquide. Rectifier le sel et retirer l''ail.","Cuire les linguine dans l''eau salée jusqu''à 1 min avant al dente et finir la cuisson dans la sauce avec un peu d''eau de cuisson.","Servir avec le reste du persil."]},"it":{"title":"Linguine al sugo di polpo","steps":["Soffriggere dolcemente aglio e peperoncino nell''olio per 1 min, poi aggiungere il polpo e mescolare 3 min.","Aggiungere pomodori, olive, capperi e metà del prezzemolo, schiacciare i pomodori, coprire e cuocere a fuoco minimo per circa 1 ora, finché il polpo è tenero. Non salare fino alla fine.","Scoprire e cuocere altri 5 min se il sugo è liquido. Regolare di sale e togliere l''aglio.","Cuocere le linguine in acqua salata fino a 1 min prima del dente e terminare la cottura nel sugo con poca acqua di cottura.","Servire con il resto del prezzemolo."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'db325334-5129-52d5-ad0c-f92d7ce88be9')
@@ -40148,7 +40148,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('e1a9c9d0-504b-5e10-bc4d-f8e90b7eff80'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, linguine', null, false),
+  ('e1a9c9d0-504b-5e10-bc4d-f8e90b7eff80'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, linguine', null, false),
   ('d97a69df-c87d-50de-a324-0450ad8d4f56'::uuid, 1, 'octopus', 500::real, 'g', 'meat_fish'::public.aisle, false, false, '500 g octopus, cleaned, in pieces', null, false),
   ('d5d8aaa3-1a1a-5177-8f83-efa0a6e09dd0'::uuid, 2, 'canned tomatoes', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g canned tomatoes, peeled', null, false),
   ('1f7e724e-01e3-5f98-868f-7e652ce6b811'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, crushed', null, false),
@@ -40192,7 +40192,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '97376e52-e680-54e0-b5cf-88aaa6b5a023'::uuid, null, 'Spaghetti alla carrettiera', 'seed', null, 'Claude', '/recipe-photos/spaghetti-alla-carrettiera.webp', '/recipe-photos/spaghetti-alla-carrettiera.webp',
     2, null, 22, 10, 12, '["In a large bowl, mix the tomatoes, garlic, basil, chilli, oil and a pinch of salt and leave for at least 10 min.","Cook the spaghetti in salted water until al dente.","Drain them and toss them straight into the bowl with the raw sauce.","Add the Pecorino, toss again and serve."]'::jsonb,
-    array['quick', 'vegetarian', 'summer', 'no-cook', 'italian']::text[], 'italian', 759, 21.7,
+    array['quick', 'vegetarian', 'summer', 'no-cook', 'italian']::text[], 'italian', 685, 19.1,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Spaghetti alla carrettiera (sauce crue tomate et ail)","steps":["Dans un grand saladier, mélanger les tomates, l''ail, le basilic, le piment, l''huile et une pincée de sel et laisser reposer au moins 10 min.","Cuire les spaghetti dans l''eau salée jusqu''à al dente.","Les égoutter et les verser directement dans le saladier avec la sauce crue.","Ajouter le pecorino, mélanger de nouveau et servir."]},"it":{"title":"Spaghetti alla carrettiera","steps":["In una ciotola larga, mescolare pomodori, aglio, basilico, peperoncino, olio e un pizzico di sale e lasciar riposare almeno 10 min.","Cuocere gli spaghetti in acqua salata fino al dente.","Scolarli e versarli direttamente nella ciotola con il condimento crudo.","Aggiungere il pecorino, mescolare di nuovo e servire."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '97376e52-e680-54e0-b5cf-88aaa6b5a023')
@@ -40201,7 +40201,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('9edd4b43-b23d-5fc5-aead-80818348db4c'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti', null, false),
+  ('9edd4b43-b23d-5fc5-aead-80818348db4c'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti', null, false),
   ('3f1eebea-4be0-5096-b42c-490a9ee80126'::uuid, 1, 'tomato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g tomato, very ripe, chopped', null, false),
   ('e9b5bfa3-7a52-5254-8061-8d34c07ba4f6'::uuid, 2, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, finely chopped', null, false),
   ('ba4683c2-973e-5bc7-b3fc-fb0054fb05c9'::uuid, 3, 'fresh basil', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g fresh basil, torn', null, false),
@@ -40218,7 +40218,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '1c8de0cd-6061-5d0f-b2ef-0a8f05f1d35a'::uuid, null, 'Spaghetti al nero di seppia', 'seed', null, 'Claude', '/recipe-photos/spaghetti-al-nero-di-seppia.webp', '/recipe-photos/spaghetti-al-nero-di-seppia.webp',
     2, null, 50, 20, 30, '["Gently fry the garlic and chilli in the oil for 1 min, then add the cuttlefish and cook over high heat for 3 min.","Pour in the wine and let it evaporate. Add the passata, if using, and a ladle of hot water.","Cover and simmer for 20 min until the cuttlefish is tender, adding water if it dries.","Stir in the ink with a few spoonfuls of water and cook for 2 min. Remove the garlic and check the salt.","Cook the spaghetti in salted water until 1 min short of al dente and finish them in the black sauce with a splash of cooking water.","Serve with parsley."]'::jsonb,
-    array['fancy', 'mediterranean', 'italian']::text[], 'italian', 828, 38.3,
+    array['fancy', 'mediterranean', 'italian']::text[], 'italian', 753, 35.7,
     false, 'en', 'medium', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Spaghetti à l''encre de seiche","steps":["Faire revenir doucement l''ail et le piment dans l''huile 1 min, puis ajouter la seiche et cuire à feu vif 3 min.","Déglacer au vin et le laisser s''évaporer. Ajouter la passata, si utilisée, et une louche d''eau chaude.","Couvrir et laisser mijoter 20 min jusqu''à ce que la seiche soit tendre, en ajoutant de l''eau si ça sèche.","Incorporer l''encre avec quelques cuillerées d''eau et cuire 2 min. Retirer l''ail et rectifier le sel.","Cuire les spaghetti dans l''eau salée jusqu''à 1 min avant al dente et finir la cuisson dans la sauce noire avec un peu d''eau de cuisson.","Servir avec le persil."]},"it":{"title":"Spaghetti al nero di seppia","steps":["Soffriggere dolcemente aglio e peperoncino nell''olio per 1 min, poi aggiungere le seppie e cuocere a fuoco vivo per 3 min.","Sfumare con il vino e farlo evaporare. Aggiungere la passata, se si usa, e un mestolo di acqua calda.","Coprire e cuocere 20 min finché le seppie sono tenere, aggiungendo acqua se si asciuga.","Unire il nero con qualche cucchiaio d''acqua e cuocere 2 min. Togliere l''aglio e regolare di sale.","Cuocere gli spaghetti in acqua salata fino a 1 min prima del dente e terminare la cottura nel sugo nero con un goccio di acqua di cottura.","Servire con il prezzemolo."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '1c8de0cd-6061-5d0f-b2ef-0a8f05f1d35a')
@@ -40227,7 +40227,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('a2f6d591-3fd8-5607-b28f-b71c0f84b78a'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti', null, false),
+  ('a2f6d591-3fd8-5607-b28f-b71c0f84b78a'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti', null, false),
   ('b7621f70-33bb-57c8-a520-fe650d00d9e5'::uuid, 1, 'squid', 300::real, 'g', 'meat_fish'::public.aisle, false, false, '300 g squid, cuttlefish, cleaned, in strips', null, false),
   ('8f38731c-7f0d-5bb6-bc02-cf7a04c6ac6e'::uuid, 2, 'squid', 8::real, 'g', 'meat_fish'::public.aisle, false, false, '8 g squid ink, cuttlefish ink sachets', null, false),
   ('a7264e99-e7ca-5fe5-bffd-6a9a65fdedf7'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, crushed', null, false),
@@ -40246,7 +40246,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'd2f8bb52-f3ca-574d-9367-794d54cf798d'::uuid, null, 'Fettuccine ai carciofi', 'seed', null, 'Claude', '/recipe-photos/fettuccine-ai-carciofi.webp', '/recipe-photos/fettuccine-ai-carciofi.webp',
     2, null, 40, 20, 20, '["Trim the artichokes down to the tender hearts, remove the choke and slice them thinly, dropping the slices into water with lemon juice as you go.","Gently fry the garlic in the oil for 1 min, then add the drained artichokes and a pinch of salt and cook over medium heat for 5 min.","Pour in the wine, let it evaporate, then add a ladle of water, cover and cook for 10 min until tender. Remove the garlic.","Cook the fettuccine in salted water for 2–3 min and toss them with the artichokes, parsley (and mint) and a ladle of cooking water.","Off the heat, add the Pecorino and toss until creamy. Serve with pepper."]'::jsonb,
-    array['spring', 'vegetarian', 'italian']::text[], 'italian', 1004, 34.3,
+    array['spring', 'vegetarian', 'italian']::text[], 'italian', 837, 28.5,
     false, 'en', 'medium', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Fettuccine aux artichauts","steps":["Parer les artichauts jusqu''aux cœurs tendres, retirer le foin et les émincer finement, en plongeant les tranches au fur et à mesure dans de l''eau citronnée.","Faire revenir doucement l''ail dans l''huile 1 min, puis ajouter les artichauts égouttés et une pincée de sel et cuire à feu moyen 5 min.","Déglacer au vin, le laisser s''évaporer, puis ajouter une louche d''eau, couvrir et cuire 10 min jusqu''à ce qu''ils soient tendres. Retirer l''ail.","Cuire les fettuccine dans l''eau salée 2 à 3 min et les mélanger aux artichauts, au persil (et à la menthe) avec une louche d''eau de cuisson.","Hors du feu, ajouter le pecorino et mélanger jusqu''à ce que ce soit crémeux. Servir poivré."]},"it":{"title":"Fettuccine ai carciofi","steps":["Pulire i carciofi fino ai cuori teneri, eliminare la barba e affettarli sottili, mettendo le fette man mano in acqua acidulata con il limone.","Soffriggere dolcemente l''aglio nell''olio per 1 min, poi aggiungere i carciofi scolati e un pizzico di sale e cuocere a fuoco medio per 5 min.","Sfumare con il vino, farlo evaporare, poi aggiungere un mestolo d''acqua, coprire e cuocere 10 min finché sono teneri. Togliere l''aglio.","Cuocere le fettuccine in acqua salata per 2–3 min e saltarle con i carciofi, il prezzemolo (e la menta) e un mestolo di acqua di cottura.","Fuori dal fuoco, aggiungere il pecorino e mantecare finché è cremoso. Servire con pepe."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'd2f8bb52-f3ca-574d-9367-794d54cf798d')
@@ -40255,7 +40255,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('dd8e4f19-8f69-5557-a553-1fcbac95c1b4'::uuid, 0, 'pasta', 250::real, 'g', 'pantry'::public.aisle, false, false, '250 g pasta, fresh egg fettuccine', null, false),
+  ('dd8e4f19-8f69-5557-a553-1fcbac95c1b4'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, fresh egg fettuccine', null, false),
   ('88bbf342-5349-5baa-a167-a65c6bcc9218'::uuid, 1, 'artichoke', 3::real, 'piece', 'produce'::public.aisle, false, false, '3 artichoke, Roman or violet', null, false),
   ('2a8511c8-2562-5e88-95b4-9d4113ad84a6'::uuid, 2, 'lemon', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 lemon, for the water', null, false),
   ('defa93d2-8d98-56ae-950e-d9e7e369523f'::uuid, 3, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
@@ -40275,7 +40275,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '6865ce3a-4224-5052-862c-47064801d119'::uuid, null, 'Orecchiette al ragù di braciole', 'seed', null, 'Claude', '/recipe-photos/orecchiette-al-ragu-di-braciole.webp', '/recipe-photos/orecchiette-al-ragu-di-braciole.webp',
     2, null, 175, 25, 150, '["Pound the beef slices thin. Scatter them with the garlic, parsley, half the Pecorino, salt and pepper, roll them up tightly and tie or secure them with a toothpick.","Brown the rolls in the oil on all sides, then add the onion and cook gently for 5 min.","Pour in the wine and let it evaporate, then add the passata, the basil and a glass of water.","Cover and simmer over the lowest heat for 2 hours, turning the rolls now and then, until the sauce is thick and the meat tender.","Lift out the braciole and keep them warm for a second course.","Cook the orecchiette in salted water until al dente, toss them with the sauce and serve with the rest of the Pecorino."]'::jsonb,
-    array['comfort', 'stew', 'winter', 'fancy', 'italian']::text[], 'italian', 979, 50,
+    array['comfort', 'stew', 'winter', 'fancy', 'italian']::text[], 'italian', 905, 47.4,
     false, 'en', 'medium', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Orecchiette au ragù de braciole (paupiettes de bœuf)","steps":["Aplatir finement les tranches de bœuf. Les parsemer d''ail, de persil, de la moitié du pecorino, de sel et de poivre, les rouler serré et les ficeler ou les fermer avec un cure-dent.","Faire dorer les roulés dans l''huile sur toutes les faces, puis ajouter l''oignon et cuire doucement 5 min.","Déglacer au vin et le laisser s''évaporer, puis ajouter la passata, le basilic et un verre d''eau.","Couvrir et laisser mijoter à feu très doux 2 heures en retournant les roulés de temps en temps, jusqu''à ce que la sauce soit épaisse et la viande tendre.","Retirer les braciole et les garder au chaud pour un second plat.","Cuire les orecchiette dans l''eau salée jusqu''à al dente, les mélanger à la sauce et servir avec le reste du pecorino."]},"it":{"title":"Orecchiette al ragù di braciole","steps":["Battere sottili le fettine di manzo. Cospargerle con aglio, prezzemolo, metà del pecorino, sale e pepe, arrotolarle strette e legarle o fermarle con uno stecchino.","Rosolare gli involtini nell''olio su tutti i lati, poi aggiungere la cipolla e cuocere dolcemente 5 min.","Sfumare con il vino e farlo evaporare, poi aggiungere la passata, il basilico e un bicchiere d''acqua.","Coprire e cuocere a fuoco minimo per 2 ore, girando ogni tanto le braciole, finché il sugo è denso e la carne tenera.","Togliere le braciole e tenerle in caldo per il secondo.","Cuocere le orecchiette in acqua salata fino al dente, condirle con il sugo e servire con il resto del pecorino."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '6865ce3a-4224-5052-862c-47064801d119')
@@ -40284,7 +40284,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('0ca15914-3cf7-59ec-8e32-bdcdfc282acc'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, orecchiette', null, false),
+  ('0ca15914-3cf7-59ec-8e32-bdcdfc282acc'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, orecchiette', null, false),
   ('329a3736-1eea-50bf-9889-4c5d3bab1c8a'::uuid, 1, 'beef steak', 250::real, 'g', 'meat_fish'::public.aisle, false, false, '250 g beef steak, in 4 thin slices', null, false),
   ('0414b4e2-f163-5750-a1d1-8232ec629014'::uuid, 2, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, finely chopped', null, false),
   ('1d9b0132-2978-5954-a4b5-eef3caf141aa'::uuid, 3, 'parsley', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g parsley, chopped', null, false),
@@ -40305,7 +40305,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '4dfbb95d-c037-5569-800f-00950b71f193'::uuid, null, 'Chitarra al ragù d''agnello e peperoni', 'seed', null, 'Claude', '/recipe-photos/chitarra-al-ragu-d-agnello-e-peperoni.webp', '/recipe-photos/chitarra-al-ragu-d-agnello-e-peperoni.webp',
     2, null, 90, 15, 75, '["Brown the lamb in the oil with the garlic and bay leaf over high heat for 6 min.","Pour in the wine and let it evaporate.","Add the tomatoes, the chilli and a pinch of salt, cover and simmer for 40 min.","Add the peppers and cook for 25 min more, until the lamb is tender and the sauce thick. Remove the garlic and bay leaf.","Cook the pasta in salted water until al dente and toss it in the ragù.","Serve with Pecorino and pepper."]'::jsonb,
-    array['comfort', 'stew', 'italian']::text[], 'italian', 1180, 51.6,
+    array['comfort', 'stew', 'italian']::text[], 'italian', 1013, 45.8,
     false, 'en', 'medium', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Spaghetti alla chitarra au ragù d''agneau et poivrons","steps":["Faire dorer l''agneau dans l''huile avec l''ail et le laurier à feu vif 6 min.","Déglacer au vin et le laisser s''évaporer.","Ajouter les tomates, le piment et une pincée de sel, couvrir et laisser mijoter 40 min.","Ajouter les poivrons et cuire encore 25 min, jusqu''à ce que l''agneau soit tendre et la sauce épaisse. Retirer l''ail et le laurier.","Cuire les pâtes dans l''eau salée jusqu''à al dente et les mélanger au ragù.","Servir avec du pecorino et du poivre."]},"it":{"title":"Chitarra al ragù d''agnello e peperoni","steps":["Rosolare l''agnello nell''olio con aglio e alloro a fuoco vivo per 6 min.","Sfumare con il vino e farlo evaporare.","Aggiungere i pomodori, il peperoncino e un pizzico di sale, coprire e cuocere 40 min.","Aggiungere i peperoni e cuocere altri 25 min, finché l''agnello è tenero e il sugo denso. Togliere aglio e alloro.","Cuocere la pasta in acqua salata fino al dente e condirla con il ragù.","Servire con pecorino e pepe."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '4dfbb95d-c037-5569-800f-00950b71f193')
@@ -40314,7 +40314,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('4d8817eb-5715-51d1-a5c7-0f6028e4a77e'::uuid, 0, 'pasta', 250::real, 'g', 'pantry'::public.aisle, false, false, '250 g pasta, fresh spaghetti alla chitarra (or 200 g dried)', null, false),
+  ('4d8817eb-5715-51d1-a5c7-0f6028e4a77e'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, fresh spaghetti alla chitarra (or 200 g dried)', null, false),
   ('6ec3205a-403d-52c8-bb6d-62b7313ff10d'::uuid, 1, 'lamb', 300::real, 'g', 'meat_fish'::public.aisle, false, false, '300 g lamb, shoulder, in small cubes', null, false),
   ('7ca89127-73ff-5d65-8eb5-43fb3d8e725a'::uuid, 2, 'bell pepper', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 bell pepper, red, in strips', null, false),
   ('d2438800-012a-54d8-8fc9-9c2ffaf8fa19'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, crushed', null, false),
@@ -40335,7 +40335,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'f9a6976d-a7fc-5ddc-ab8a-df046e227d78'::uuid, null, 'Pasta alla pecorara', 'seed', null, 'Claude', '/recipe-photos/pasta-alla-pecorara.webp', '/recipe-photos/pasta-alla-pecorara.webp',
     2, null, 50, 20, 30, '["Gently fry the onion in the oil for 5 min.","Add the eggplant, zucchini and pepper with a pinch of salt and cook over medium heat for 10 min, stirring, until soft and lightly golden.","Add the tomatoes, crush them and simmer for 15 min. Tear in the basil.","Cook the pasta in salted water until al dente and toss it in the sauce with a splash of cooking water.","Serve with spoonfuls of ricotta, the Pecorino and black pepper."]'::jsonb,
-    array['vegetarian', 'summer', 'italian']::text[], 'italian', 861, 26.4,
+    array['vegetarian', 'summer', 'italian']::text[], 'italian', 787, 23.8,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pasta alla pecorara (légumes du potager et ricotta)","steps":["Faire revenir doucement l''oignon dans l''huile 5 min.","Ajouter l''aubergine, la courgette et le poivron avec une pincée de sel et cuire à feu moyen 10 min en remuant, jusqu''à ce qu''ils soient tendres et légèrement dorés.","Ajouter les tomates, les écraser et laisser mijoter 15 min. Ajouter le basilic déchiré.","Cuire les pâtes dans l''eau salée jusqu''à al dente et les faire sauter dans la sauce avec un peu d''eau de cuisson.","Servir avec des cuillerées de ricotta, le pecorino et du poivre noir."]},"it":{"title":"Pasta alla pecorara","steps":["Soffriggere dolcemente la cipolla nell''olio per 5 min.","Aggiungere melanzana, zucchina e peperone con un pizzico di sale e cuocere a fuoco medio per 10 min mescolando, finché sono morbidi e appena dorati.","Aggiungere i pomodori, schiacciarli e cuocere 15 min. Spezzettare il basilico.","Cuocere la pasta in acqua salata fino al dente e saltarla nel sugo con un goccio di acqua di cottura.","Servire con cucchiaiate di ricotta, il pecorino e pepe nero."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'f9a6976d-a7fc-5ddc-ab8a-df046e227d78')
@@ -40344,7 +40344,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('5942a484-4b5d-5920-8dd9-8164d0479581'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, maccheroni alla chitarra or mezze maniche', null, false),
+  ('5942a484-4b5d-5920-8dd9-8164d0479581'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, maccheroni alla chitarra or mezze maniche', null, false),
   ('ee9c2164-b25a-5c55-b2ab-425554b16b72'::uuid, 1, 'eggplant', 150::real, 'g', 'produce'::public.aisle, false, false, '150 g eggplant, in small cubes', null, false),
   ('b8fc08f2-f20d-5d76-a946-854dd298faae'::uuid, 2, 'zucchini', 150::real, 'g', 'produce'::public.aisle, false, false, '150 g zucchini, in small cubes', null, false),
   ('e64055a3-3432-5ffb-9c93-a03c4b7b01a1'::uuid, 3, 'bell pepper', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 bell pepper, in small cubes', null, false),
@@ -40365,7 +40365,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'e16409e7-056c-5b85-acec-cd1e44611540'::uuid, null, 'Spaghetti alla busara', 'seed', null, 'Claude', '/recipe-photos/spaghetti-alla-busara.webp', '/recipe-photos/spaghetti-alla-busara.webp',
     2, null, 35, 15, 20, '["Split the scampi along the back with scissors so the sauce gets in.","Gently fry the garlic and chilli in the oil for 1 min, then add the scampi and cook over high heat for 2 min.","Pour in the wine and let it evaporate, then add the tomatoes, the breadcrumbs, half the parsley and a pinch of salt.","Simmer for 8 min until the sauce thickens.","Cook the spaghetti in salted water until 1 min short of al dente and finish them in the sauce with a splash of cooking water.","Serve with the scampi on top and the rest of the parsley."]'::jsonb,
-    array['fancy', 'mediterranean', 'italian']::text[], 'italian', 939, 64.1,
+    array['fancy', 'mediterranean', 'italian']::text[], 'italian', 864, 61.5,
     false, 'en', 'medium', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Spaghetti alla busara (langoustines à la tomate)","steps":["Inciser les langoustines sur le dos avec des ciseaux pour que la sauce pénètre.","Faire revenir doucement l''ail et le piment dans l''huile 1 min, puis ajouter les langoustines et cuire à feu vif 2 min.","Déglacer au vin et le laisser s''évaporer, puis ajouter les tomates, la chapelure, la moitié du persil et une pincée de sel.","Laisser mijoter 8 min jusqu''à ce que la sauce épaississe.","Cuire les spaghetti dans l''eau salée jusqu''à 1 min avant al dente et finir la cuisson dans la sauce avec un peu d''eau de cuisson.","Servir avec les langoustines par-dessus et le reste du persil."]},"it":{"title":"Spaghetti alla busara","steps":["Incidere gli scampi sul dorso con le forbici perché il sugo penetri.","Soffriggere dolcemente aglio e peperoncino nell''olio per 1 min, poi aggiungere gli scampi e cuocere a fuoco vivo per 2 min.","Sfumare con il vino e farlo evaporare, poi aggiungere i pomodori, il pangrattato, metà del prezzemolo e un pizzico di sale.","Cuocere 8 min finché il sugo si addensa.","Cuocere gli spaghetti in acqua salata fino a 1 min prima del dente e terminare la cottura nel sugo con un goccio di acqua di cottura.","Servire con gli scampi sopra e il resto del prezzemolo."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'e16409e7-056c-5b85-acec-cd1e44611540')
@@ -40374,7 +40374,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('c84f0a34-cb6c-54b0-8b0d-294811f63e26'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti', null, false),
+  ('c84f0a34-cb6c-54b0-8b0d-294811f63e26'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti', null, false),
   ('95a14fe2-8966-5dfa-80b5-4d31bef9360e'::uuid, 1, 'prawns', 400::real, 'g', 'meat_fish'::public.aisle, false, false, '400 g prawns, scampi (langoustines), shell on', null, false),
   ('7fe6ea9b-cbd7-517b-a3da-ec8b69bc25ac'::uuid, 2, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, finely chopped', null, false),
   ('844d19ee-a8f5-5026-9f91-f995a4706a16'::uuid, 3, 'white wine', 80::real, 'ml', 'drinks'::public.aisle, false, false, '80 ml white wine', null, false),
@@ -40393,7 +40393,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '7c918662-81e3-56fe-b6c8-b5eea6506ab3'::uuid, null, 'Penne strascicate alla fiorentina', 'seed', null, 'Claude', '/recipe-photos/penne-strascicate-alla-fiorentina.webp', '/recipe-photos/penne-strascicate-alla-fiorentina.webp',
     2, null, 115, 15, 100, '["Gently fry the onion, carrot, celery and garlic in the oil for 10 min.","Add the beef and brown it well, breaking it up, for 10 min. Pour in the wine and let it evaporate.","Add the tomatoes, crush them, season and simmer, covered, for 1 hour 15 min, adding a little stock when it dries.","Cook the penne in salted water until 3 min short of al dente.","Drain them into the ragù and finish cooking them there over medium heat for 3 min, stirring and dragging them through the sauce with a ladle of stock or cooking water until they are coated and the sauce clings.","Off the heat, stir in the Parmigiano and serve."]'::jsonb,
-    array['comfort', 'batch cooking', 'italian']::text[], 'italian', 1001, 49.1,
+    array['comfort', 'batch cooking', 'italian']::text[], 'italian', 927, 46.5,
     false, 'en', 'medium', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Penne strascicate à la florentine","steps":["Faire revenir doucement l''oignon, la carotte, le céleri et l''ail dans l''huile 10 min.","Ajouter le bœuf et le faire bien dorer en l''émiettant 10 min. Déglacer au vin et le laisser s''évaporer.","Ajouter les tomates, les écraser, assaisonner et laisser mijoter à couvert 1 h 15 en ajoutant un peu de bouillon quand ça sèche.","Cuire les penne dans l''eau salée jusqu''à 3 min avant al dente.","Les égoutter dans le ragù et finir la cuisson 3 min à feu moyen, en remuant et en les traînant dans la sauce avec une louche de bouillon ou d''eau de cuisson jusqu''à ce qu''elles soient bien enrobées.","Hors du feu, incorporer le parmesan et servir."]},"it":{"title":"Penne strascicate alla fiorentina","steps":["Soffriggere dolcemente cipolla, carota, sedano e aglio nell''olio per 10 min.","Aggiungere il macinato e rosolarlo bene, sgranandolo, per 10 min. Sfumare con il vino e farlo evaporare.","Aggiungere i pomodori, schiacciarli, regolare di sale e pepe e cuocere coperto per 1 ora e 15 min, aggiungendo poco brodo quando si asciuga.","Cuocere le penne in acqua salata fino a 3 min prima del dente.","Scolarle nel ragù e terminare la cottura lì a fuoco medio per 3 min, mescolando e strascicandole nel sugo con un mestolo di brodo o acqua di cottura finché sono ben condite.","Fuori dal fuoco, unire il parmigiano e servire."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '7c918662-81e3-56fe-b6c8-b5eea6506ab3')
@@ -40402,7 +40402,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('e8ca3728-d36c-560e-834f-e1f5fea4a1d6'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, penne', null, false),
+  ('e8ca3728-d36c-560e-834f-e1f5fea4a1d6'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, penne', null, false),
   ('7c571b03-7330-5531-bad8-0835aeb038f4'::uuid, 1, 'ground beef', 200::real, 'g', 'meat_fish'::public.aisle, false, false, '200 g ground beef', null, false),
   ('d53940e2-8f33-5f86-b6fb-d3c97a282434'::uuid, 2, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, finely chopped', null, false),
   ('7a67e3bb-59da-5ff5-b8b4-aaf47a6110d5'::uuid, 3, 'carrot', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 carrot, finely chopped', null, false),
@@ -40424,7 +40424,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'f3469f00-7480-5c75-993e-0fa0b61fa7b1'::uuid, null, 'Tagliatelle al prosciutto', 'seed', null, 'Claude', '/recipe-photos/tagliatelle-al-prosciutto.webp', '/recipe-photos/tagliatelle-al-prosciutto.webp',
     2, null, 13, 5, 8, '["Melt the butter in a large pan over low heat, add the prosciutto and warm it for 2 min without letting it crisp.","Cook the tagliatelle in salted water for 2–3 min.","Lift them into the pan with a ladle of cooking water and toss for 30 seconds.","Off the heat, add the Parmigiano and toss until glossy.","Serve with pepper."]'::jsonb,
-    array['quick', 'italian']::text[], 'italian', 772, 32.5,
+    array['quick', 'italian']::text[], 'italian', 605, 26.7,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Tagliatelle au jambon de Parme","steps":["Faire fondre le beurre dans une grande poêle à feu doux, ajouter le jambon et le réchauffer 2 min sans le laisser croustiller.","Cuire les tagliatelle dans l''eau salée 2 à 3 min.","Les transférer dans la poêle avec une louche d''eau de cuisson et mélanger 30 secondes.","Hors du feu, ajouter le parmesan et mélanger jusqu''à ce que ce soit brillant.","Servir poivré."]},"it":{"title":"Tagliatelle al prosciutto","steps":["Sciogliere il burro in una padella larga a fuoco basso, aggiungere il prosciutto e scaldarlo 2 min senza farlo diventare croccante.","Cuocere le tagliatelle in acqua salata per 2–3 min.","Trasferirle in padella con un mestolo di acqua di cottura e saltarle 30 secondi.","Fuori dal fuoco, aggiungere il parmigiano e mantecare finché sono lucide.","Servire con pepe."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'f3469f00-7480-5c75-993e-0fa0b61fa7b1')
@@ -40433,7 +40433,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('e40ea3cc-fa84-5038-8847-ccae5a3292e5'::uuid, 0, 'pasta', 250::real, 'g', 'pantry'::public.aisle, false, false, '250 g pasta, fresh egg tagliatelle', null, false),
+  ('e40ea3cc-fa84-5038-8847-ccae5a3292e5'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, fresh egg tagliatelle', null, false),
   ('17ac487b-651c-53d4-88bd-001a994132cf'::uuid, 1, 'prosciutto', 80::real, 'g', 'meat_fish'::public.aisle, false, false, '80 g prosciutto, Parma, in thin strips (fat included)', null, false),
   ('0e8dfef3-3f3e-5ed9-9e5c-a0e52e06293f'::uuid, 2, 'butter', 40::real, 'g', 'dairy_eggs'::public.aisle, false, false, '40 g butter', null, false),
   ('51b1dce9-4278-5fbc-b5f7-57bb0841e442'::uuid, 3, 'parmesan', 30::real, 'g', 'dairy_eggs'::public.aisle, false, false, '30 g parmigiano reggiano, grated', null, false),
@@ -40448,7 +40448,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'a5f704f0-6dfc-53f1-971d-18fa06f2a9f5'::uuid, null, 'Spaghetti col tonno', 'seed', null, 'Claude', '/recipe-photos/spaghetti-col-tonno.webp', '/recipe-photos/spaghetti-col-tonno.webp',
     2, null, 25, 5, 20, '["Gently fry the onion in the butter and oil for 6 min until soft.","Add the tuna, breaking it up with a fork, and stir for 2 min.","Add the passata with a pinch of salt and simmer for 10 min.","Cook the spaghetti in salted water until al dente and toss them in the sauce with a splash of cooking water.","Serve with parsley and pepper."]'::jsonb,
-    array['budget', 'quick', 'kid-friendly', 'italian']::text[], 'italian', 664, 36.7,
+    array['budget', 'quick', 'kid-friendly', 'italian']::text[], 'italian', 589, 34.1,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Spaghetti au thon et à la tomate","steps":["Faire revenir doucement l''oignon dans le beurre et l''huile 6 min jusqu''à ce qu''il soit tendre.","Ajouter le thon en l''émiettant à la fourchette et remuer 2 min.","Ajouter la passata avec une pincée de sel et laisser mijoter 10 min.","Cuire les spaghetti dans l''eau salée jusqu''à al dente et les faire sauter dans la sauce avec un peu d''eau de cuisson.","Servir avec le persil et du poivre."]},"it":{"title":"Spaghetti col tonno","steps":["Soffriggere dolcemente la cipolla nel burro e nell''olio per 6 min finché è morbida.","Aggiungere il tonno, sbriciolandolo con una forchetta, e mescolare 2 min.","Aggiungere la passata con un pizzico di sale e cuocere 10 min.","Cuocere gli spaghetti in acqua salata fino al dente e saltarli nel sugo con un goccio di acqua di cottura.","Servire con prezzemolo e pepe."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'a5f704f0-6dfc-53f1-971d-18fa06f2a9f5')
@@ -40457,7 +40457,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('4a847fdf-e5f4-5bc5-8d94-37d9f03ba564'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti', null, false),
+  ('4a847fdf-e5f4-5bc5-8d94-37d9f03ba564'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti', null, false),
   ('78e74816-f1fa-5302-95bf-02b846c53a4e'::uuid, 1, 'tuna', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g tuna, in olive oil, drained', null, false),
   ('b8edec67-4008-5137-9b19-06710f857a60'::uuid, 2, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, finely chopped', null, false),
   ('5f0facd2-b25c-5f85-8ea5-ec82bc15052c'::uuid, 3, 'passata', 300::real, 'g', 'pantry'::public.aisle, false, false, '300 g passata', null, false),
@@ -40558,7 +40558,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '945d7f39-d6a7-52b4-bb9e-f5b09c040923'::uuid, null, 'Trofie al sugo di noci', 'seed', null, 'Claude', '/recipe-photos/trofie-al-sugo-di-noci.webp', '/recipe-photos/trofie-al-sugo-di-noci.webp',
     2, null, 27, 15, 12, '["Soak the bread in the milk for 5 min, then squeeze it lightly.","Blanch the walnuts in boiling water for 1 min and rub off as much of the skins as you can.","Pound the garlic with a pinch of salt in a mortar, then the walnuts and the bread, into a smooth paste.","Stir in the Parmigiano, then the oil a little at a time, and thin with a spoonful of the soaking milk if needed.","Cook the trofie in salted water until al dente and toss them with the sauce in a bowl, off the heat, adding cooking water until creamy. Serve."]'::jsonb,
-    array['vegetarian', 'autumn', 'italian']::text[], 'italian', 784, 23.2,
+    array['vegetarian', 'autumn', 'italian']::text[], 'italian', 710, 20.6,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":["mortar and pestle"]}'::jsonb, true,
     '{"fr":{"title":"Trofie à la sauce aux noix","steps":["Faire tremper le pain dans le lait 5 min, puis l''essorer légèrement.","Blanchir les noix 1 min dans l''eau bouillante et frotter pour retirer le plus de peau possible.","Piler l''ail avec une pincée de sel au mortier, puis les noix et le pain, jusqu''à obtenir une pâte lisse.","Incorporer le parmesan, puis l''huile peu à peu, et détendre avec une cuillerée de lait de trempage si besoin.","Cuire les trofie dans l''eau salée jusqu''à al dente et les mélanger à la sauce dans un saladier, hors du feu, en ajoutant de l''eau de cuisson jusqu''à ce que ce soit crémeux. Servir."]},"it":{"title":"Trofie al sugo di noci","steps":["Ammollare il pane nel latte per 5 min, poi strizzarlo leggermente.","Sbollentare le noci 1 min e strofinarle per togliere quanta più pellicina possibile.","Pestare l''aglio con un pizzico di sale nel mortaio, poi le noci e il pane, fino a ottenere una crema liscia.","Unire il parmigiano, poi l''olio poco alla volta, e allungare con un cucchiaio del latte dell''ammollo se serve.","Cuocere le trofie in acqua salata fino al dente e condirle con la salsa in una ciotola, fuori dal fuoco, aggiungendo acqua di cottura finché è cremosa. Servire."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '945d7f39-d6a7-52b4-bb9e-f5b09c040923')
@@ -40567,7 +40567,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('896260f6-893c-56e1-9db1-76fb1840067a'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, trofie', null, false),
+  ('896260f6-893c-56e1-9db1-76fb1840067a'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, trofie', null, false),
   ('310dfc90-07e7-5a8d-abfa-d28f76d8c419'::uuid, 1, 'walnuts', 60::real, 'g', 'pantry'::public.aisle, false, false, '60 g walnuts, shelled', null, false),
   ('41fa2ce7-3430-53bb-bd8f-f4bfd9ec128c'::uuid, 2, 'bread', 20::real, 'g', 'bakery'::public.aisle, false, false, '20 g bread, crustless', null, false),
   ('c9566560-b8af-5037-be75-7d7ff3a97cdf'::uuid, 3, 'milk', 50::real, 'ml', 'dairy_eggs'::public.aisle, false, false, '50 ml milk', null, false),
@@ -40584,7 +40584,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '4b0dc00d-110f-5d52-8f59-e96bef5a0f2f'::uuid, null, 'Pasta zucchine e uova', 'seed', null, 'Claude', '/recipe-photos/pasta-zucchine-e-uova.webp', '/recipe-photos/pasta-zucchine-e-uova.webp',
     2, null, 25, 10, 15, '["Gently fry the garlic in the oil for 1 min, add the zucchini with a pinch of salt and cook over medium heat for 10 min until soft and golden. Remove the garlic.","Beat the eggs with the parmesan and plenty of pepper.","Cook the pasta in salted water until al dente and move it into the zucchini pan with a ladle of cooking water.","Off the heat, pour in the eggs and toss quickly until creamy, adding cooking water if needed.","Serve with torn basil."]'::jsonb,
-    array['quick', 'vegetarian', 'budget', 'summer', 'italian']::text[], 'italian', 773, 30.2,
+    array['quick', 'vegetarian', 'budget', 'summer', 'italian']::text[], 'italian', 699, 27.6,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pâtes aux courgettes et aux œufs","steps":["Faire revenir doucement l''ail dans l''huile 1 min, ajouter les courgettes avec une pincée de sel et cuire à feu moyen 10 min jusqu''à ce qu''elles soient tendres et dorées. Retirer l''ail.","Battre les œufs avec le parmesan et beaucoup de poivre.","Cuire les pâtes dans l''eau salée jusqu''à al dente et les transférer dans la poêle de courgettes avec une louche d''eau de cuisson.","Hors du feu, verser les œufs et mélanger vivement jusqu''à ce que ce soit crémeux, avec de l''eau de cuisson si besoin.","Servir avec le basilic déchiré."]},"it":{"title":"Pasta zucchine e uova","steps":["Soffriggere dolcemente l''aglio nell''olio per 1 min, aggiungere le zucchine con un pizzico di sale e cuocere a fuoco medio per 10 min finché sono morbide e dorate. Togliere l''aglio.","Sbattere le uova con il parmigiano e abbondante pepe.","Cuocere la pasta in acqua salata fino al dente e trasferirla nella padella delle zucchine con un mestolo di acqua di cottura.","Fuori dal fuoco, versare le uova e mescolare velocemente finché è cremosa, con acqua di cottura se serve.","Servire con il basilico spezzettato."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '4b0dc00d-110f-5d52-8f59-e96bef5a0f2f')
@@ -40593,7 +40593,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('af5e1b11-6605-5627-83b0-2dda173e1176'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti or mezze maniche', null, false),
+  ('af5e1b11-6605-5627-83b0-2dda173e1176'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti or mezze maniche', null, false),
   ('ae8e2b06-f193-5ccb-8c3f-f2c3d2582416'::uuid, 1, 'zucchini', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 zucchini, in thin half-moons', null, false),
   ('f593be85-c7fb-552d-bf29-23b1c14865fa'::uuid, 2, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
   ('4e089ec7-4e8f-5249-a886-504a69a117ce'::uuid, 3, 'eggs', 2::real, 'piece', 'dairy_eggs'::public.aisle, false, false, '2 eggs', null, false),
@@ -40611,7 +40611,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '99ddb309-bdde-5005-a8ee-7dd00f1cdb4f'::uuid, null, 'Pasta piselli e prosciutto cotto', 'seed', null, 'Claude', '/recipe-photos/pasta-piselli-e-prosciutto-cotto.webp', '/recipe-photos/pasta-piselli-e-prosciutto-cotto.webp',
     2, null, 25, 5, 20, '["Gently fry the onion in the butter and oil for 5 min.","Add the peas, a pinch of salt and a ladle of water and cook for 8 min until tender.","Add the ham and warm it through for 2 min.","Cook the pasta in salted water until al dente and toss it in the pan with a splash of cooking water.","Off the heat, stir in the parmesan and serve with pepper."]'::jsonb,
-    array['quick', 'kid-friendly', 'budget', 'italian']::text[], 'italian', 742, 34.6,
+    array['quick', 'kid-friendly', 'budget', 'italian']::text[], 'italian', 668, 32,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pâtes aux petits pois et au jambon","steps":["Faire revenir doucement l''oignon dans le beurre et l''huile 5 min.","Ajouter les petits pois, une pincée de sel et une louche d''eau et cuire 8 min jusqu''à ce qu''ils soient tendres.","Ajouter le jambon et le réchauffer 2 min.","Cuire les pâtes dans l''eau salée jusqu''à al dente et les faire sauter dans la poêle avec un peu d''eau de cuisson.","Hors du feu, incorporer le parmesan et servir poivré."]},"it":{"title":"Pasta piselli e prosciutto cotto","steps":["Soffriggere dolcemente la cipolla nel burro e nell''olio per 5 min.","Aggiungere i piselli, un pizzico di sale e un mestolo d''acqua e cuocere 8 min finché sono teneri.","Aggiungere il prosciutto cotto e scaldarlo 2 min.","Cuocere la pasta in acqua salata fino al dente e saltarla in padella con un goccio di acqua di cottura.","Fuori dal fuoco, unire il parmigiano e servire con pepe."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '99ddb309-bdde-5005-a8ee-7dd00f1cdb4f')
@@ -40620,7 +40620,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('77c48e86-4dee-5a4f-bb3d-d269fafb1677'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, farfalle or ditali', null, false),
+  ('77c48e86-4dee-5a4f-bb3d-d269fafb1677'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, farfalle or ditali', null, false),
   ('7fb3628f-21dc-5793-b3cc-dc248b675c3a'::uuid, 1, 'frozen peas', 200::real, 'g', 'frozen'::public.aisle, false, false, '200 g frozen peas', null, false),
   ('d7e4a67b-bb0f-5d5d-9f89-e0bea8217533'::uuid, 2, 'ham', 100::real, 'g', 'meat_fish'::public.aisle, false, false, '100 g ham, in small cubes', null, false),
   ('24d303a9-45ab-5fae-b119-06c7cd76a067'::uuid, 3, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, finely chopped', null, false),
@@ -40638,7 +40638,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'ee813104-191d-5939-ac7e-289239fa3e2a'::uuid, null, 'Pasta al pomodoro e ricotta', 'seed', null, 'Claude', '/recipe-photos/pasta-al-pomodoro-e-ricotta.webp', '/recipe-photos/pasta-al-pomodoro-e-ricotta.webp',
     2, null, 25, 5, 20, '["Gently fry the garlic in the oil for 1 min, add the passata with a pinch of salt and simmer for 15 min. Remove the garlic and add the basil.","Work the ricotta with the parmesan, pepper and a spoonful of hot pasta water until smooth.","Cook the pasta in salted water until al dente and toss it in the tomato sauce.","Serve with spoonfuls of the ricotta on top, to stir in at the table."]'::jsonb,
-    array['vegetarian', 'kid-friendly', 'budget', 'italian']::text[], 'italian', 742, 28.5,
+    array['vegetarian', 'kid-friendly', 'budget', 'italian']::text[], 'italian', 667, 25.9,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pâtes à la tomate et à la ricotta","steps":["Faire revenir doucement l''ail dans l''huile 1 min, ajouter la passata avec une pincée de sel et laisser mijoter 15 min. Retirer l''ail et ajouter le basilic.","Travailler la ricotta avec le parmesan, du poivre et une cuillerée d''eau de cuisson chaude jusqu''à ce qu''elle soit lisse.","Cuire les pâtes dans l''eau salée jusqu''à al dente et les mélanger à la sauce tomate.","Servir avec des cuillerées de ricotta par-dessus, à mélanger à table."]},"it":{"title":"Pasta al pomodoro e ricotta","steps":["Soffriggere dolcemente l''aglio nell''olio per 1 min, aggiungere la passata con un pizzico di sale e cuocere 15 min. Togliere l''aglio e aggiungere il basilico.","Lavorare la ricotta con il parmigiano, il pepe e un cucchiaio di acqua di cottura calda finché è liscia.","Cuocere la pasta in acqua salata fino al dente e condirla con il sugo.","Servire con cucchiaiate di ricotta sopra, da mescolare a tavola."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'ee813104-191d-5939-ac7e-289239fa3e2a')
@@ -40647,7 +40647,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('d3ef7822-7fb8-5e8b-bff3-03e5588fd382'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, rigatoni or penne', null, false),
+  ('d3ef7822-7fb8-5e8b-bff3-03e5588fd382'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, rigatoni or penne', null, false),
   ('6c3bbe7b-3df4-567a-b976-beea733d3e8e'::uuid, 1, 'passata', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g passata', null, false),
   ('0862403f-f401-5b25-8891-800f3c7eb1da'::uuid, 2, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
   ('6591a05b-6c9f-5307-8af1-52ace72bdc49'::uuid, 3, 'ricotta', 150::real, 'g', 'dairy_eggs'::public.aisle, false, false, '150 g ricotta', null, false),
@@ -40665,7 +40665,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '8927eeba-177b-5e65-841e-a794e4c0a62a'::uuid, null, 'Pasta salsiccia e funghi', 'seed', null, 'Claude', '/recipe-photos/pasta-salsiccia-e-funghi.webp', '/recipe-photos/pasta-salsiccia-e-funghi.webp',
     2, null, 30, 10, 20, '["Brown the sausage in the oil, breaking it up, for 5 min.","Add the garlic and the mushrooms and cook over high heat for 6 min until golden.","Pour in the wine and let it evaporate. Season and remove the garlic.","Cook the pasta in salted water until al dente and toss it in the pan with a splash of cooking water and the parsley.","Serve, with parmesan if you like."]'::jsonb,
-    array['comfort', 'autumn', 'italian']::text[], 'italian', 903, 34.9,
+    array['comfort', 'autumn', 'italian']::text[], 'italian', 829, 32.3,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pâtes à la saucisse et aux champignons","steps":["Faire dorer la saucisse dans l''huile en l''émiettant 5 min.","Ajouter l''ail et les champignons et cuire à feu vif 6 min jusqu''à ce qu''ils soient dorés.","Déglacer au vin et le laisser s''évaporer. Assaisonner et retirer l''ail.","Cuire les pâtes dans l''eau salée jusqu''à al dente et les faire sauter dans la poêle avec un peu d''eau de cuisson et le persil.","Servir, avec du parmesan si on le souhaite."]},"it":{"title":"Pasta salsiccia e funghi","steps":["Rosolare la salsiccia nell''olio, sbriciolandola, per 5 min.","Aggiungere l''aglio e i funghi e cuocere a fuoco vivo per 6 min finché sono dorati.","Sfumare con il vino e farlo evaporare. Regolare di sale e pepe e togliere l''aglio.","Cuocere la pasta in acqua salata fino al dente e saltarla in padella con un goccio di acqua di cottura e il prezzemolo.","Servire, con parmigiano a piacere."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '8927eeba-177b-5e65-841e-a794e4c0a62a')
@@ -40674,7 +40674,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('df578a62-1987-5397-b930-0b7a290eedc3'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, penne or casarecce', null, false),
+  ('df578a62-1987-5397-b930-0b7a290eedc3'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, penne or casarecce', null, false),
   ('bb853593-1164-54f3-b07a-ca9f1e257553'::uuid, 1, 'sausage', 200::real, 'g', 'meat_fish'::public.aisle, false, false, '200 g sausage, casing removed', null, false),
   ('2a1d8ae9-141c-596c-bf4d-1980264aa351'::uuid, 2, 'mushrooms', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g mushrooms, sliced', null, false),
   ('460634a9-264f-5d62-99d1-61903d4ef439'::uuid, 3, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
@@ -40693,7 +40693,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '7f0fc990-57e8-56ac-86f5-0ac667871791'::uuid, null, 'Pasta zucchine e pomodorini', 'seed', null, 'Claude', '/recipe-photos/pasta-zucchine-e-pomodorini.webp', '/recipe-photos/pasta-zucchine-e-pomodorini.webp',
     2, null, 25, 10, 15, '["Gently fry the garlic in the oil for 1 min, add the zucchini with a pinch of salt and cook over high heat for 5 min.","Add the cherry tomatoes and cook for 5 min more until they soften. Remove the garlic.","Cook the pasta in salted water until al dente and toss it in the pan with a splash of cooking water.","Serve with basil (and parmesan, if using)."]'::jsonb,
-    array['quick', 'vegan', 'summer', 'italian']::text[], 'italian', 652, 19.1,
+    array['quick', 'vegan', 'summer', 'italian']::text[], 'italian', 578, 16.5,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pâtes aux courgettes et tomates cerises","steps":["Faire revenir doucement l''ail dans l''huile 1 min, ajouter la courgette avec une pincée de sel et cuire à feu vif 5 min.","Ajouter les tomates cerises et cuire encore 5 min jusqu''à ce qu''elles ramollissent. Retirer l''ail.","Cuire les pâtes dans l''eau salée jusqu''à al dente et les faire sauter dans la poêle avec un peu d''eau de cuisson.","Servir avec le basilic (et le parmesan, si utilisé)."]},"it":{"title":"Pasta zucchine e pomodorini","steps":["Soffriggere dolcemente l''aglio nell''olio per 1 min, aggiungere la zucchina con un pizzico di sale e cuocere a fuoco vivo per 5 min.","Aggiungere i pomodorini e cuocere altri 5 min finché si ammorbidiscono. Togliere l''aglio.","Cuocere la pasta in acqua salata fino al dente e saltarla in padella con un goccio di acqua di cottura.","Servire con il basilico (e il parmigiano, se si usa)."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '7f0fc990-57e8-56ac-86f5-0ac667871791')
@@ -40702,7 +40702,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('153fb386-57e2-5462-8a78-54f954eee7c3'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, fusilli or penne', null, false),
+  ('153fb386-57e2-5462-8a78-54f954eee7c3'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, fusilli or penne', null, false),
   ('91d64334-022b-5852-ac66-464a04a455ab'::uuid, 1, 'zucchini', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 zucchini, in small cubes', null, false),
   ('64a66c35-8599-58e7-bd03-aa970261aaed'::uuid, 2, 'cherry tomatoes', 200::real, 'g', 'produce'::public.aisle, false, false, '200 g cherry tomatoes, halved', null, false),
   ('ac6cb73d-dd89-522e-af62-67af4c3dbd3b'::uuid, 3, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
@@ -40719,7 +40719,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '3cbe89ff-817f-5dc1-8864-f3150efb1672'::uuid, null, 'Pasta al pesto di rucola', 'seed', null, 'Claude', '/recipe-photos/pasta-al-pesto-di-rucola.webp', '/recipe-photos/pasta-al-pesto-di-rucola.webp',
     2, null, 22, 10, 12, '["Blend the arugula, almonds, parmesan, garlic, oil and a pinch of salt into a coarse pesto, pulsing so it doesn''t heat up.","Cook the pasta in salted water until al dente.","Loosen the pesto with 2–3 tbsp of the cooking water in a large bowl.","Drain the pasta and toss it with the pesto off the heat (and the cherry tomatoes). Serve."]'::jsonb,
-    array['quick', 'vegetarian', 'spring', 'italian']::text[], 'italian', 777, 22.1,
+    array['quick', 'vegetarian', 'spring', 'italian']::text[], 'italian', 703, 19.5,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":["blender"]}'::jsonb, true,
     '{"fr":{"title":"Pâtes au pesto de roquette","steps":["Mixer la roquette, les amandes, le parmesan, l''ail, l''huile et une pincée de sel en un pesto grossier, par impulsions pour qu''il ne chauffe pas.","Cuire les pâtes dans l''eau salée jusqu''à al dente.","Détendre le pesto avec 2 à 3 c. à soupe d''eau de cuisson dans un grand saladier.","Égoutter les pâtes et les mélanger au pesto hors du feu (avec les tomates cerises). Servir."]},"it":{"title":"Pasta al pesto di rucola","steps":["Frullare rucola, mandorle, parmigiano, aglio, olio e un pizzico di sale fino a ottenere un pesto grossolano, a impulsi perché non si scaldi.","Cuocere la pasta in acqua salata fino al dente.","Allungare il pesto con 2–3 cucchiai di acqua di cottura in una ciotola larga.","Scolare la pasta e condirla con il pesto fuori dal fuoco (e i pomodorini). Servire."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '3cbe89ff-817f-5dc1-8864-f3150efb1672')
@@ -40728,7 +40728,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('f09f409b-aef0-52c3-9a2f-c26bf7c50bf0'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, trofie or fusilli', null, false),
+  ('f09f409b-aef0-52c3-9a2f-c26bf7c50bf0'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, trofie or fusilli', null, false),
   ('f9d0825d-6685-5cba-8332-83a59b19dc77'::uuid, 1, 'arugula', 60::real, 'g', 'produce'::public.aisle, false, false, '60 g arugula', null, false),
   ('0b92a78f-d69c-5c76-8df9-9706216dbaac'::uuid, 2, 'almonds', 20::real, 'g', 'pantry'::public.aisle, false, false, '20 g almonds, or pine nuts', null, false),
   ('1d4f317b-ad20-52b7-aa48-5c5d56a607dc'::uuid, 3, 'parmesan', 30::real, 'g', 'dairy_eggs'::public.aisle, false, false, '30 g parmesan, grated', null, false),
@@ -40745,7 +40745,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '86c818a7-bc0f-536e-a82a-0a88ab2c9023'::uuid, null, 'Pasta melanzane e pomodorini', 'seed', null, 'Claude', '/recipe-photos/pasta-melanzane-e-pomodorini.webp', '/recipe-photos/pasta-melanzane-e-pomodorini.webp',
     2, null, 35, 10, 25, '["Cook the eggplant in 3 tbsp oil over medium-high heat with the garlic for 12 min, stirring, until soft and golden. Salt it.","Add the cherry tomatoes and the rest of the oil and cook for 8 min more. Remove the garlic and tear in the basil.","Cook the pasta in salted water until al dente and toss it in the pan with a splash of cooking water.","Serve, with a little ricotta or parmesan on top if you like."]'::jsonb,
-    array['vegan', 'summer', 'mediterranean', 'italian']::text[], 'italian', 727, 17.6,
+    array['vegan', 'summer', 'mediterranean', 'italian']::text[], 'italian', 652, 15,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pâtes aux aubergines et tomates cerises","steps":["Cuire l''aubergine dans 3 c. à soupe d''huile à feu moyen-vif avec l''ail 12 min en remuant, jusqu''à ce qu''elle soit tendre et dorée. Saler.","Ajouter les tomates cerises et le reste de l''huile et cuire encore 8 min. Retirer l''ail et ajouter le basilic déchiré.","Cuire les pâtes dans l''eau salée jusqu''à al dente et les faire sauter dans la poêle avec un peu d''eau de cuisson.","Servir, avec un peu de ricotta ou de parmesan par-dessus si on le souhaite."]},"it":{"title":"Pasta melanzane e pomodorini","steps":["Cuocere la melanzana in 3 cucchiai d''olio a fuoco medio-alto con l''aglio per 12 min, mescolando, finché è morbida e dorata. Salare.","Aggiungere i pomodorini e il resto dell''olio e cuocere altri 8 min. Togliere l''aglio e spezzettare il basilico.","Cuocere la pasta in acqua salata fino al dente e saltarla in padella con un goccio di acqua di cottura.","Servire, con un po'' di ricotta o parmigiano sopra a piacere."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '86c818a7-bc0f-536e-a82a-0a88ab2c9023')
@@ -40754,7 +40754,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('75cf4525-e6e6-5f68-b426-ec2e4ea02896'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, mezze maniche or penne', null, false),
+  ('75cf4525-e6e6-5f68-b426-ec2e4ea02896'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, mezze maniche or penne', null, false),
   ('0415899e-941b-523b-a4bd-5f018b3f2e68'::uuid, 1, 'eggplant', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 eggplant, in small cubes', null, false),
   ('37b128ee-8d0b-51f0-b642-540436220859'::uuid, 2, 'cherry tomatoes', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g cherry tomatoes, halved', null, false),
   ('ce102bd3-4d6f-5399-b1eb-a5e324ef2f0f'::uuid, 3, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
@@ -40771,7 +40771,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '6c42fa60-8724-5de1-a1ba-c33ad4f0893a'::uuid, null, 'Pasta al forno', 'seed', null, 'Claude', '/recipe-photos/pasta-al-forno.webp', '/recipe-photos/pasta-al-forno.webp',
     2, null, 75, 15, 60, '["Gently fry the onion and carrot in the oil for 6 min, add the beef and brown it for 8 min, breaking it up.","Pour in the wine and let it evaporate, then add the passata, basil and a pinch of salt and simmer for 25 min.","Heat the oven to 200 °C. Cook the pasta in salted water for half its usual time and drain it.","Mix the pasta with most of the sauce, half the mozzarella and half the parmesan and tip it into a baking dish.","Top with the rest of the sauce, mozzarella and parmesan and bake for 20 min until bubbling and golden.","Rest for 5 min before serving."]'::jsonb,
-    array['comfort', 'oven', 'batch cooking', 'kid-friendly', 'italian']::text[], 'italian', 1167, 70.6,
+    array['comfort', 'oven', 'batch cooking', 'kid-friendly', 'italian']::text[], 'italian', 1093, 68,
     false, 'en', 'medium', '{"pots":2,"oven":true,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pâtes au four à l''italienne","steps":["Faire revenir doucement l''oignon et la carotte dans l''huile 6 min, ajouter le bœuf et le faire dorer 8 min en l''émiettant.","Déglacer au vin et le laisser s''évaporer, puis ajouter la passata, le basilic et une pincée de sel et laisser mijoter 25 min.","Préchauffer le four à 200 °C. Cuire les pâtes dans l''eau salée la moitié du temps habituel et les égoutter.","Mélanger les pâtes avec la majeure partie de la sauce, la moitié de la mozzarella et la moitié du parmesan et verser dans un plat à four.","Couvrir du reste de sauce, de mozzarella et de parmesan et enfourner 20 min jusqu''à ce que ce soit doré et bouillonnant.","Laisser reposer 5 min avant de servir."]},"it":{"title":"Pasta al forno","steps":["Soffriggere dolcemente cipolla e carota nell''olio per 6 min, aggiungere il macinato e rosolarlo 8 min, sgranandolo.","Sfumare con il vino e farlo evaporare, poi aggiungere la passata, il basilico e un pizzico di sale e cuocere 25 min.","Scaldare il forno a 200 °C. Cuocere la pasta in acqua salata per metà del tempo indicato e scolarla.","Mescolare la pasta con gran parte del sugo, metà della mozzarella e metà del parmigiano e versarla in una pirofila.","Coprire con il resto del sugo, della mozzarella e del parmigiano e infornare per 20 min finché è dorata e sfrigolante.","Lasciar riposare 5 min prima di servire."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '6c42fa60-8724-5de1-a1ba-c33ad4f0893a')
@@ -40780,7 +40780,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('35665454-1205-5f7a-806c-755fa7236c87'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, rigatoni or penne', null, false),
+  ('35665454-1205-5f7a-806c-755fa7236c87'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, rigatoni or penne', null, false),
   ('31c9b9ec-9208-52f2-9fe7-476e9175c0c0'::uuid, 1, 'ground beef', 200::real, 'g', 'meat_fish'::public.aisle, false, false, '200 g ground beef', null, false),
   ('b9aaaac0-cc9a-5a02-90bc-1c3590508b2d'::uuid, 2, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, finely chopped', null, false),
   ('73d1a82a-8812-5a80-bb91-d60698f03060'::uuid, 3, 'carrot', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 carrot, finely chopped', null, false),
@@ -40801,7 +40801,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '329c7e4f-434b-5636-9925-62c832fad816'::uuid, null, 'Pasta zucca e salsiccia', 'seed', null, 'Claude', '/recipe-photos/pasta-zucca-e-salsiccia.webp', '/recipe-photos/pasta-zucca-e-salsiccia.webp',
     2, null, 35, 10, 25, '["Brown the sausage in the oil, breaking it up, for 5 min, then add the onion and rosemary for 3 min.","Add the pumpkin, a pinch of salt and a ladle of water, cover and cook for 15 min, until the pumpkin is soft and partly breaks into a cream. Remove the rosemary.","Cook the pasta in salted water until al dente and toss it in the pan with a splash of cooking water.","Off the heat, stir in the parmesan and serve with pepper."]'::jsonb,
-    array['comfort', 'autumn', 'italian']::text[], 'italian', 963, 34.9,
+    array['comfort', 'autumn', 'italian']::text[], 'italian', 889, 32.3,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pâtes à la courge et à la saucisse","steps":["Faire dorer la saucisse dans l''huile en l''émiettant 5 min, puis ajouter l''oignon et le romarin 3 min.","Ajouter la courge, une pincée de sel et une louche d''eau, couvrir et cuire 15 min, jusqu''à ce que la courge soit tendre et se défasse en partie en crème. Retirer le romarin.","Cuire les pâtes dans l''eau salée jusqu''à al dente et les faire sauter dans la poêle avec un peu d''eau de cuisson.","Hors du feu, incorporer le parmesan et servir poivré."]},"it":{"title":"Pasta zucca e salsiccia","steps":["Rosolare la salsiccia nell''olio, sbriciolandola, per 5 min, poi aggiungere cipolla e rosmarino per 3 min.","Aggiungere la zucca, un pizzico di sale e un mestolo d''acqua, coprire e cuocere 15 min, finché la zucca è morbida e in parte diventa crema. Togliere il rosmarino.","Cuocere la pasta in acqua salata fino al dente e saltarla in padella con un goccio di acqua di cottura.","Fuori dal fuoco, unire il parmigiano e servire con pepe."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '329c7e4f-434b-5636-9925-62c832fad816')
@@ -40810,7 +40810,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('b0a2b8fb-db6d-5f0e-b70f-28a20f34883e'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, mezze maniche or penne', null, false),
+  ('b0a2b8fb-db6d-5f0e-b70f-28a20f34883e'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, mezze maniche or penne', null, false),
   ('6b3217f9-33cb-5c55-ba15-213e5f114a5a'::uuid, 1, 'pumpkin', 350::real, 'g', 'produce'::public.aisle, false, false, '350 g pumpkin, peeled, in small cubes', null, false),
   ('84f196fb-9030-5a21-9738-3424dadfc951'::uuid, 2, 'sausage', 200::real, 'g', 'meat_fish'::public.aisle, false, false, '200 g sausage, casing removed', null, false),
   ('fe22ff27-6ddb-5eb5-999e-0a332e432761'::uuid, 3, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, finely chopped', null, false),
@@ -40828,7 +40828,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '5c3c422a-5a04-561f-834d-2a5cde1dd678'::uuid, null, 'Pasta ai funghi trifolati', 'seed', null, 'Claude', '/recipe-photos/pasta-ai-funghi-trifolati.webp', '/recipe-photos/pasta-ai-funghi-trifolati.webp',
     2, null, 25, 10, 15, '["Gently fry the garlic and chilli in the oil for 1 min.","Add the mushrooms and cook over high heat for 8 min, without stirring too often, until they release their liquid and turn golden. Season and remove the garlic.","Cook the pasta in salted water until al dente and toss it in the pan with a ladle of cooking water and the parsley.","Serve with pepper (and parmesan, if using)."]'::jsonb,
-    array['quick', 'vegan', 'autumn', 'italian']::text[], 'italian', 728, 22.7,
+    array['quick', 'vegan', 'autumn', 'italian']::text[], 'italian', 654, 20.1,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pâtes aux champignons à l''ail et au persil","steps":["Faire revenir doucement l''ail et le piment dans l''huile 1 min.","Ajouter les champignons et cuire à feu vif 8 min, sans trop remuer, jusqu''à ce qu''ils rendent leur eau et dorent. Assaisonner et retirer l''ail.","Cuire les pâtes dans l''eau salée jusqu''à al dente et les faire sauter dans la poêle avec une louche d''eau de cuisson et le persil.","Servir poivré (avec du parmesan, si utilisé)."]},"it":{"title":"Pasta ai funghi trifolati","steps":["Soffriggere dolcemente aglio e peperoncino nell''olio per 1 min.","Aggiungere i funghi e cuocere a fuoco vivo per 8 min, senza mescolare troppo, finché rilasciano l''acqua e si dorano. Regolare di sale e pepe e togliere l''aglio.","Cuocere la pasta in acqua salata fino al dente e saltarla in padella con un mestolo di acqua di cottura e il prezzemolo.","Servire con pepe (e parmigiano, se si usa)."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '5c3c422a-5a04-561f-834d-2a5cde1dd678')
@@ -40837,7 +40837,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('706f6e8a-62ab-5da5-85ca-5b56eec04d65'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, tagliatelle or linguine', null, false),
+  ('706f6e8a-62ab-5da5-85ca-5b56eec04d65'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, tagliatelle or linguine', null, false),
   ('87ce9342-6720-5d52-91f0-8f5e936ee519'::uuid, 1, 'mushrooms', 350::real, 'g', 'produce'::public.aisle, false, false, '350 g mushrooms, sliced', null, false),
   ('8cb5cdf6-3dc9-5c28-ad74-00a70e83fe0b'::uuid, 2, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, crushed', null, false),
   ('347370d9-b430-58b0-a4c6-08bb2c7eb1e7'::uuid, 3, 'chili flakes', 1::real, 'pinch', 'spices'::public.aisle, false, false, '1 pinch chili flakes', null, false),
@@ -40855,7 +40855,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'fcd55a10-413a-59b1-8c6e-06e89d45e301'::uuid, null, 'Pasta al ragù di salsiccia', 'seed', null, 'Claude', '/recipe-photos/pasta-al-ragu-di-salsiccia.webp', '/recipe-photos/pasta-al-ragu-di-salsiccia.webp',
     2, null, 45, 10, 35, '["Gently fry the onion in the oil for 5 min, add the sausage and brown it for 6 min, breaking it up.","Pour in the wine and let it evaporate.","Add the passata and a pinch of salt and simmer for 20 min until thick.","Cook the pasta in salted water until al dente and toss it in the ragù with a splash of cooking water.","Serve with parmesan and pepper."]'::jsonb,
-    array['comfort', 'kid-friendly', 'italian']::text[], 'italian', 1052, 39.7,
+    array['comfort', 'kid-friendly', 'italian']::text[], 'italian', 978, 37.1,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pâtes au ragù de saucisse","steps":["Faire revenir doucement l''oignon dans l''huile 5 min, ajouter la saucisse et la faire dorer 6 min en l''émiettant.","Déglacer au vin et le laisser s''évaporer.","Ajouter la passata et une pincée de sel et laisser mijoter 20 min jusqu''à ce que la sauce épaississe.","Cuire les pâtes dans l''eau salée jusqu''à al dente et les mélanger au ragù avec un peu d''eau de cuisson.","Servir avec du parmesan et du poivre."]},"it":{"title":"Pasta al ragù di salsiccia","steps":["Soffriggere dolcemente la cipolla nell''olio per 5 min, aggiungere la salsiccia e rosolarla 6 min, sbriciolandola.","Sfumare con il vino e farlo evaporare.","Aggiungere la passata e un pizzico di sale e cuocere 20 min finché il sugo è denso.","Cuocere la pasta in acqua salata fino al dente e condirla con il ragù e un goccio di acqua di cottura.","Servire con parmigiano e pepe."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'fcd55a10-413a-59b1-8c6e-06e89d45e301')
@@ -40864,7 +40864,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('40cd8a04-9987-5776-b58b-efe1f8c001c2'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, rigatoni or penne', null, false),
+  ('40cd8a04-9987-5776-b58b-efe1f8c001c2'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, rigatoni or penne', null, false),
   ('02b1e3a4-6157-53c8-b934-eb3eda5018b7'::uuid, 1, 'sausage', 250::real, 'g', 'meat_fish'::public.aisle, false, false, '250 g sausage, casing removed', null, false),
   ('4672619f-ae93-55dc-b272-add7379c658c'::uuid, 2, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, finely chopped', null, false),
   ('6d9bb13d-6d5f-5635-83cf-5dcb5d6dee63'::uuid, 3, 'red wine', 80::real, 'ml', 'drinks'::public.aisle, false, false, '80 ml red wine', null, false),
@@ -40882,7 +40882,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '42383031-548f-5da1-8b41-557004473250'::uuid, null, 'Pasta spinaci e ricotta', 'seed', null, 'Claude', '/recipe-photos/pasta-spinaci-e-ricotta.webp', '/recipe-photos/pasta-spinaci-e-ricotta.webp',
     2, null, 20, 5, 15, '["Wilt the spinach in the oil with the garlic and a pinch of salt for 3 min. Remove the garlic and chop the spinach roughly.","In a large bowl, mix the ricotta with the parmesan, nutmeg, pepper and the spinach.","Cook the pasta in salted water until al dente.","Loosen the ricotta mixture with a ladle of cooking water, add the drained pasta and toss until creamy. Serve."]'::jsonb,
-    array['quick', 'vegetarian', 'kid-friendly', 'italian']::text[], 'italian', 727, 30.2,
+    array['quick', 'vegetarian', 'kid-friendly', 'italian']::text[], 'italian', 653, 27.6,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pâtes aux épinards et à la ricotta","steps":["Faire tomber les épinards dans l''huile avec l''ail et une pincée de sel 3 min. Retirer l''ail et hacher grossièrement les épinards.","Dans un grand saladier, mélanger la ricotta avec le parmesan, la muscade, du poivre et les épinards.","Cuire les pâtes dans l''eau salée jusqu''à al dente.","Détendre le mélange à la ricotta avec une louche d''eau de cuisson, ajouter les pâtes égouttées et mélanger jusqu''à ce que ce soit crémeux. Servir."]},"it":{"title":"Pasta spinaci e ricotta","steps":["Appassire gli spinaci nell''olio con l''aglio e un pizzico di sale per 3 min. Togliere l''aglio e tritare grossolanamente gli spinaci.","In una ciotola larga, mescolare la ricotta con il parmigiano, la noce moscata, il pepe e gli spinaci.","Cuocere la pasta in acqua salata fino al dente.","Allungare la crema di ricotta con un mestolo di acqua di cottura, aggiungere la pasta scolata e mescolare finché è cremosa. Servire."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '42383031-548f-5da1-8b41-557004473250')
@@ -40891,7 +40891,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('11d6b8b6-7696-5e89-b056-e8443143020a'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, penne or fusilli', null, false),
+  ('11d6b8b6-7696-5e89-b056-e8443143020a'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, penne or fusilli', null, false),
   ('baeea9fd-fda4-53c7-ba4d-6c4467368930'::uuid, 1, 'spinach', 200::real, 'g', 'produce'::public.aisle, false, false, '200 g spinach', null, false),
   ('e6e5fc9b-2d83-51d2-8aa1-7abf5d840b43'::uuid, 2, 'ricotta', 150::real, 'g', 'dairy_eggs'::public.aisle, false, false, '150 g ricotta', null, false),
   ('b683709b-4d7e-51c6-b61a-72db53e0d366'::uuid, 3, 'parmesan', 30::real, 'g', 'dairy_eggs'::public.aisle, false, false, '30 g parmesan, grated', null, false),
@@ -40909,7 +40909,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '63363838-c35f-5194-8b3d-df25c888fdb8'::uuid, null, 'Pasta alla sorrentina', 'seed', null, 'Claude', '/recipe-photos/pasta-alla-sorrentina.webp', '/recipe-photos/pasta-alla-sorrentina.webp',
     2, null, 25, 5, 20, '["Gently fry the garlic in the oil for 1 min, add the passata with a pinch of salt and simmer for 15 min. Remove the garlic and tear in the basil.","Cook the pasta in salted water until al dente and toss it in the sauce.","Off the heat, add the mozzarella and the parmesan and stir until the mozzarella starts to melt into strings.","Serve at once."]'::jsonb,
-    array['vegetarian', 'kid-friendly', 'comfort', 'italian']::text[], 'italian', 786, 37.5,
+    array['vegetarian', 'kid-friendly', 'comfort', 'italian']::text[], 'italian', 712, 34.9,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pâtes à la sorrentine (tomate et mozzarella)","steps":["Faire revenir doucement l''ail dans l''huile 1 min, ajouter la passata avec une pincée de sel et laisser mijoter 15 min. Retirer l''ail et ajouter le basilic déchiré.","Cuire les pâtes dans l''eau salée jusqu''à al dente et les mélanger à la sauce.","Hors du feu, ajouter la mozzarella et le parmesan et remuer jusqu''à ce que la mozzarella commence à filer.","Servir aussitôt."]},"it":{"title":"Pasta alla sorrentina","steps":["Soffriggere dolcemente l''aglio nell''olio per 1 min, aggiungere la passata con un pizzico di sale e cuocere 15 min. Togliere l''aglio e spezzettare il basilico.","Cuocere la pasta in acqua salata fino al dente e condirla con il sugo.","Fuori dal fuoco, aggiungere la mozzarella e il parmigiano e mescolare finché la mozzarella inizia a filare.","Servire subito."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '63363838-c35f-5194-8b3d-df25c888fdb8')
@@ -40918,7 +40918,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('9b92ec98-bad8-5e53-a622-a0abfcfbcc87'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, rigatoni or mezze maniche', null, false),
+  ('9b92ec98-bad8-5e53-a622-a0abfcfbcc87'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, rigatoni or mezze maniche', null, false),
   ('ba307fa0-2f9f-5ff9-8172-8efb3c6c430c'::uuid, 1, 'passata', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g passata', null, false),
   ('dc68e634-73a0-5556-a52a-63a03eceb17c'::uuid, 2, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
   ('ac17e03e-cdad-5744-ac5f-15c97840f702'::uuid, 3, 'mozzarella', 125::real, 'g', 'dairy_eggs'::public.aisle, false, false, '125 g mozzarella, diced and drained', null, false),
@@ -40935,7 +40935,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '9fe8a347-7290-556d-aca3-7bcee5510c31'::uuid, null, 'Pasta con la peperonata', 'seed', null, 'Claude', '/recipe-photos/pasta-con-la-peperonata.webp', '/recipe-photos/pasta-con-la-peperonata.webp',
     2, null, 40, 10, 30, '["Cook the onion and peppers in the oil with a pinch of salt over medium heat for 10 min, stirring.","Add the tomatoes, crush them, cover and cook for 15 min until the peppers are very soft.","Tear in the basil.","Cook the pasta in salted water until al dente and toss it in the peperonata with a splash of cooking water.","Serve (with parmesan, if using)."]'::jsonb,
-    array['vegan', 'summer', 'mediterranean', 'italian']::text[], 'italian', 791, 20.9,
+    array['vegan', 'summer', 'mediterranean', 'italian']::text[], 'italian', 717, 18.3,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pâtes à la peperonata (poivrons fondants)","steps":["Cuire l''oignon et les poivrons dans l''huile avec une pincée de sel à feu moyen 10 min en remuant.","Ajouter les tomates, les écraser, couvrir et cuire 15 min jusqu''à ce que les poivrons soient très tendres.","Ajouter le basilic déchiré.","Cuire les pâtes dans l''eau salée jusqu''à al dente et les faire sauter dans la peperonata avec un peu d''eau de cuisson.","Servir (avec du parmesan, si utilisé)."]},"it":{"title":"Pasta con la peperonata","steps":["Cuocere cipolla e peperoni nell''olio con un pizzico di sale a fuoco medio per 10 min, mescolando.","Aggiungere i pomodori, schiacciarli, coprire e cuocere 15 min finché i peperoni sono molto morbidi.","Spezzettare il basilico.","Cuocere la pasta in acqua salata fino al dente e saltarla nella peperonata con un goccio di acqua di cottura.","Servire (con parmigiano, se si usa)."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '9fe8a347-7290-556d-aca3-7bcee5510c31')
@@ -40944,7 +40944,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('7c4e46a3-da7f-5fa3-bab5-bbff965d6ec5'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, penne or fusilli', null, false),
+  ('7c4e46a3-da7f-5fa3-bab5-bbff965d6ec5'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, penne or fusilli', null, false),
   ('ef1dc1a3-556f-5816-ae5a-26d1f3592fe5'::uuid, 1, 'bell pepper', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 bell pepper, red and yellow, in strips', null, false),
   ('17dbbd3e-38ad-5597-bbc5-db0e4729ea64'::uuid, 2, 'onion', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 onion, sliced', null, false),
   ('2973e33c-1e38-5fb3-b18c-9b9b88d26684'::uuid, 3, 'canned tomatoes', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g canned tomatoes, peeled', null, false),
@@ -40961,7 +40961,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '39b68fe8-b8cf-53fd-8af6-9e19e8decd39'::uuid, null, 'Pasta gamberi e zucchine', 'seed', null, 'Claude', '/recipe-photos/pasta-gamberi-e-zucchine.webp', '/recipe-photos/pasta-gamberi-e-zucchine.webp',
     2, null, 25, 10, 15, '["Gently fry the garlic and chilli in the oil for 1 min, add the zucchini with a pinch of salt and cook over high heat for 5 min.","Add the prawns and cook for 2 min, then pour in the wine and let it evaporate. Remove the garlic.","Cook the pasta in salted water until 1 min short of al dente and finish it in the pan with a ladle of cooking water.","Serve with the parsley and lemon zest."]'::jsonb,
-    array['quick', 'summer', 'mediterranean', 'italian']::text[], 'italian', 726, 39,
+    array['quick', 'summer', 'mediterranean', 'italian']::text[], 'italian', 652, 36.4,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pâtes aux crevettes et courgettes","steps":["Faire revenir doucement l''ail et le piment dans l''huile 1 min, ajouter la courgette avec une pincée de sel et cuire à feu vif 5 min.","Ajouter les crevettes et cuire 2 min, puis déglacer au vin et le laisser s''évaporer. Retirer l''ail.","Cuire les pâtes dans l''eau salée jusqu''à 1 min avant al dente et finir la cuisson dans la poêle avec une louche d''eau de cuisson.","Servir avec le persil et le zeste de citron."]},"it":{"title":"Pasta gamberi e zucchine","steps":["Soffriggere dolcemente aglio e peperoncino nell''olio per 1 min, aggiungere la zucchina con un pizzico di sale e cuocere a fuoco vivo per 5 min.","Aggiungere i gamberi e cuocere 2 min, poi sfumare con il vino e farlo evaporare. Togliere l''aglio.","Cuocere la pasta in acqua salata fino a 1 min prima del dente e terminare la cottura in padella con un mestolo di acqua di cottura.","Servire con il prezzemolo e la scorza di limone."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '39b68fe8-b8cf-53fd-8af6-9e19e8decd39')
@@ -40970,7 +40970,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('ac6f0a7e-b536-5568-b809-86ff411f31c7'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, linguine or spaghetti', null, false),
+  ('ac6f0a7e-b536-5568-b809-86ff411f31c7'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, linguine or spaghetti', null, false),
   ('5e648f52-c722-530b-a5fa-c7fb3d210db2'::uuid, 1, 'prawns', 200::real, 'g', 'meat_fish'::public.aisle, false, false, '200 g prawns, peeled', null, false),
   ('00e2d867-eb9d-5a24-ae76-4f1f8c543860'::uuid, 2, 'zucchini', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 zucchini, in small cubes', null, false),
   ('0990743f-e49c-52ef-8a8a-3737b80a2ac3'::uuid, 3, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
@@ -40989,7 +40989,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'f911da96-02eb-50fb-be68-be5e0cc2e39c'::uuid, null, 'Spaghetti con le cozze', 'seed', null, 'Claude', '/recipe-photos/spaghetti-con-le-cozze.webp', '/recipe-photos/spaghetti-con-le-cozze.webp',
     2, null, 30, 15, 15, '["Open the mussels in a hot covered pan with 1 tbsp oil for 3–4 min. Shell most of them and strain the liquid.","In the same pan, gently fry the garlic and chilli in the rest of the oil, then add the cherry tomatoes for 3 min.","Add the mussel liquid and cook for 2 min. Remove the garlic.","Cook the spaghetti in lightly salted water until 1 min short of al dente and finish them in the pan with all the mussels.","Serve with the parsley and black pepper."]'::jsonb,
-    array['quick', 'mediterranean', 'italian']::text[], 'italian', 760, 28.2,
+    array['quick', 'mediterranean', 'italian']::text[], 'italian', 686, 25.6,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Spaghetti aux moules","steps":["Faire ouvrir les moules dans une poêle chaude couverte avec 1 c. à soupe d''huile 3 à 4 min. En décortiquer la plupart et filtrer le jus.","Dans la même poêle, faire revenir doucement l''ail et le piment dans le reste de l''huile, puis ajouter les tomates cerises 3 min.","Ajouter le jus des moules et cuire 2 min. Retirer l''ail.","Cuire les spaghetti dans l''eau légèrement salée jusqu''à 1 min avant al dente et finir la cuisson dans la poêle avec toutes les moules.","Servir avec le persil et du poivre noir."]},"it":{"title":"Spaghetti con le cozze","steps":["Far aprire le cozze in una padella calda coperta con 1 cucchiaio d''olio per 3–4 min. Sgusciarne la maggior parte e filtrare il liquido.","Nella stessa padella, soffriggere dolcemente aglio e peperoncino nel resto dell''olio, poi aggiungere i pomodorini per 3 min.","Aggiungere il liquido delle cozze e cuocere 2 min. Togliere l''aglio.","Cuocere gli spaghetti in acqua poco salata fino a 1 min prima del dente e terminare la cottura in padella con tutte le cozze.","Servire con il prezzemolo e pepe nero."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'f911da96-02eb-50fb-be68-be5e0cc2e39c')
@@ -40998,7 +40998,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('8cb88152-8cb0-5e75-b52a-54d7e831899d'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti', null, false),
+  ('8cb88152-8cb0-5e75-b52a-54d7e831899d'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti', null, false),
   ('bc146e5c-18b4-5813-b329-72a4579569c8'::uuid, 1, 'mussels', 800::real, 'g', 'meat_fish'::public.aisle, false, false, '800 g mussels, in shell, cleaned', null, false),
   ('b074cecd-a14b-54f0-a25e-3a879ae1060b'::uuid, 2, 'cherry tomatoes', 150::real, 'g', 'produce'::public.aisle, false, false, '150 g cherry tomatoes, halved', null, false),
   ('530975ac-1313-5c97-9df3-f637deaacbce'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, crushed', null, false),
@@ -41016,7 +41016,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '2872398b-8995-5f4d-a22c-41cb3d5b77b9'::uuid, null, 'Pasta al ragù bianco', 'seed', null, 'Claude', '/recipe-photos/pasta-al-ragu-bianco.webp', '/recipe-photos/pasta-al-ragu-bianco.webp',
     2, null, 65, 15, 50, '["Gently fry the onion, carrot and celery in the oil for 8 min.","Add both meats and the rosemary and brown well, breaking the meat up, for 10 min.","Pour in the wine and let it evaporate.","Add a ladle of stock, cover and simmer for 30 min, adding stock as it dries, until tender and saucy. Remove the rosemary and season.","Cook the pasta in salted water until al dente and toss it in the ragù with a splash of cooking water.","Off the heat, stir in the parmesan and serve with pepper."]'::jsonb,
-    array['comfort', 'batch cooking', 'italian']::text[], 'italian', 1014, 54.5,
+    array['comfort', 'batch cooking', 'italian']::text[], 'italian', 939, 51.9,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pâtes au ragù blanc","steps":["Faire revenir doucement l''oignon, la carotte et le céleri dans l''huile 8 min.","Ajouter les deux viandes et le romarin et faire bien dorer en émiettant la viande 10 min.","Déglacer au vin et le laisser s''évaporer.","Ajouter une louche de bouillon, couvrir et laisser mijoter 30 min en ajoutant du bouillon au fur et à mesure, jusqu''à ce que ce soit tendre et nappant. Retirer le romarin et assaisonner.","Cuire les pâtes dans l''eau salée jusqu''à al dente et les mélanger au ragù avec un peu d''eau de cuisson.","Hors du feu, incorporer le parmesan et servir poivré."]},"it":{"title":"Pasta al ragù bianco","steps":["Soffriggere dolcemente cipolla, carota e sedano nell''olio per 8 min.","Aggiungere i due macinati e il rosmarino e rosolare bene, sgranando la carne, per 10 min.","Sfumare con il vino e farlo evaporare.","Aggiungere un mestolo di brodo, coprire e cuocere 30 min, unendo brodo quando si asciuga, finché è tenero e morbido. Togliere il rosmarino e regolare di sale e pepe.","Cuocere la pasta in acqua salata fino al dente e condirla con il ragù e un goccio di acqua di cottura.","Fuori dal fuoco, unire il parmigiano e servire con pepe."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '2872398b-8995-5f4d-a22c-41cb3d5b77b9')
@@ -41025,7 +41025,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('7b9ec9dc-a53c-55c8-849b-cb0b929b131a'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, rigatoni or tagliatelle', null, false),
+  ('7b9ec9dc-a53c-55c8-849b-cb0b929b131a'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, rigatoni or tagliatelle', null, false),
   ('87d1b1c8-976f-586f-b0e6-f4a5e477e355'::uuid, 1, 'ground beef', 150::real, 'g', 'meat_fish'::public.aisle, false, false, '150 g ground beef', null, false),
   ('be4b60ef-a3c6-5d0b-845e-6814e2ffe27b'::uuid, 2, 'ground pork', 150::real, 'g', 'meat_fish'::public.aisle, false, false, '150 g ground pork', null, false),
   ('e142ff47-cbbc-503c-81e2-b4a056bfb0a5'::uuid, 3, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, finely chopped', null, false),
@@ -41047,7 +41047,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'ea17d945-1957-5edc-9d1f-03c4e6a149de'::uuid, null, 'Pasta con gli asparagi', 'seed', null, 'Claude', '/recipe-photos/pasta-con-gli-asparagi.webp', '/recipe-photos/pasta-con-gli-asparagi.webp',
     2, null, 25, 10, 15, '["Cut the asparagus into short pieces, keeping the tips apart.","Gently fry the onion in the butter and oil for 5 min, add the asparagus stems with a pinch of salt and a ladle of water and cook for 5 min.","Add the tips and cook for 3 min more.","Cook the pasta in salted water until al dente and toss it in the pan with a ladle of cooking water.","Off the heat, add the parmesan and toss until creamy. Serve with lemon zest and pepper."]'::jsonb,
-    array['quick', 'vegetarian', 'spring', 'italian']::text[], 'italian', 655, 25,
+    array['quick', 'vegetarian', 'spring', 'italian']::text[], 'italian', 581, 22.4,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pâtes aux asperges","steps":["Couper les asperges en tronçons en gardant les pointes à part.","Faire revenir doucement l''oignon dans le beurre et l''huile 5 min, ajouter les tiges d''asperges avec une pincée de sel et une louche d''eau et cuire 5 min.","Ajouter les pointes et cuire encore 3 min.","Cuire les pâtes dans l''eau salée jusqu''à al dente et les faire sauter dans la poêle avec une louche d''eau de cuisson.","Hors du feu, ajouter le parmesan et mélanger jusqu''à ce que ce soit crémeux. Servir avec le zeste de citron et du poivre."]},"it":{"title":"Pasta con gli asparagi","steps":["Tagliare gli asparagi a pezzetti, tenendo da parte le punte.","Soffriggere dolcemente la cipolla nel burro e nell''olio per 5 min, aggiungere i gambi con un pizzico di sale e un mestolo d''acqua e cuocere 5 min.","Aggiungere le punte e cuocere altri 3 min.","Cuocere la pasta in acqua salata fino al dente e saltarla in padella con un mestolo di acqua di cottura.","Fuori dal fuoco, aggiungere il parmigiano e mantecare finché è cremosa. Servire con scorza di limone e pepe."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'ea17d945-1957-5edc-9d1f-03c4e6a149de')
@@ -41056,7 +41056,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('895f8ce5-362d-5f2a-8ef2-5ae53074e2d7'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, penne or casarecce', null, false),
+  ('895f8ce5-362d-5f2a-8ef2-5ae53074e2d7'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, penne or casarecce', null, false),
   ('845a4c70-5d94-5cbb-831a-7080d81b6368'::uuid, 1, 'asparagus', 300::real, 'g', 'produce'::public.aisle, false, false, '300 g asparagus, woody ends snapped off', null, false),
   ('e13ecae2-acb9-5969-96f8-e0848c1c6160'::uuid, 2, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, finely chopped', null, false),
   ('be781de5-3c35-5f05-ba5a-98fdce26c3e2'::uuid, 3, 'butter', 20::real, 'g', 'dairy_eggs'::public.aisle, false, false, '20 g butter', null, false),
@@ -41074,7 +41074,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '643a41c8-5a4d-58be-928e-d5225ec799b1'::uuid, null, 'Pasta con fave, pecorino e menta', 'seed', null, 'Claude', '/recipe-photos/pasta-con-fave-pecorino-e-menta.webp', '/recipe-photos/pasta-con-fave-pecorino-e-menta.webp',
     2, null, 25, 10, 15, '["Blanch the broad beans for 2 min, cool them and slip off their skins.","Gently fry the onion in the oil for 5 min, add the beans, a pinch of salt and a ladle of water and cook for 5 min, mashing a few of them.","Cook the pasta in salted water until al dente and toss it in the pan with a ladle of cooking water.","Off the heat, add the Pecorino and the torn mint and toss until creamy. Serve with pepper."]'::jsonb,
-    array['quick', 'vegetarian', 'spring', 'italian']::text[], 'italian', 772, 30.4,
+    array['quick', 'vegetarian', 'spring', 'italian']::text[], 'italian', 698, 27.8,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pâtes aux fèves, pecorino et menthe","steps":["Blanchir les fèves 2 min, les refroidir et retirer leur peau.","Faire revenir doucement l''oignon dans l''huile 5 min, ajouter les fèves, une pincée de sel et une louche d''eau et cuire 5 min en en écrasant quelques-unes.","Cuire les pâtes dans l''eau salée jusqu''à al dente et les faire sauter dans la poêle avec une louche d''eau de cuisson.","Hors du feu, ajouter le pecorino et la menthe déchirée et mélanger jusqu''à ce que ce soit crémeux. Servir poivré."]},"it":{"title":"Pasta con fave, pecorino e menta","steps":["Sbollentare le fave per 2 min, raffreddarle e sbucciarle.","Soffriggere dolcemente la cipolla nell''olio per 5 min, aggiungere le fave, un pizzico di sale e un mestolo d''acqua e cuocere 5 min, schiacciandone qualcuna.","Cuocere la pasta in acqua salata fino al dente e saltarla in padella con un mestolo di acqua di cottura.","Fuori dal fuoco, aggiungere il pecorino e la menta spezzettata e mantecare finché è cremosa. Servire con pepe."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '643a41c8-5a4d-58be-928e-d5225ec799b1')
@@ -41083,7 +41083,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('209bc8f7-6bba-506c-949e-f34483bf5582'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, orecchiette or mezze maniche', null, false),
+  ('209bc8f7-6bba-506c-949e-f34483bf5582'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, orecchiette or mezze maniche', null, false),
   ('5d078592-d15a-5830-b586-1e0531266207'::uuid, 1, 'broad beans', 300::real, 'g', 'produce'::public.aisle, false, false, '300 g broad beans, frozen', null, false),
   ('fa857656-baa4-50ba-a091-b08c9c09a1be'::uuid, 2, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, finely chopped', null, false),
   ('f1df9dbc-61cb-52af-8481-26aa2036cf4f'::uuid, 3, 'pecorino', 40::real, 'g', 'dairy_eggs'::public.aisle, false, false, '40 g Pecorino Romano, grated', null, false),
@@ -41100,7 +41100,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '892c2f23-7bbf-54e2-aa81-36bf65e79ccd'::uuid, null, 'Pasta al pesto di cavolo nero', 'seed', null, 'Claude', '/recipe-photos/pasta-al-pesto-di-cavolo-nero.webp', '/recipe-photos/pasta-al-pesto-di-cavolo-nero.webp',
     2, null, 25, 10, 15, '["Blanch the kale and garlic in the boiling salted pasta water for 4 min, then lift them out with a slotted spoon.","Blend the kale, garlic, walnuts, parmesan, oil and a ladle of the water into a smooth pesto. Season.","Cook the pasta in the same water until al dente.","Toss the pasta with the pesto off the heat, adding cooking water until creamy. Serve."]'::jsonb,
-    array['quick', 'vegetarian', 'winter', 'italian']::text[], 'italian', 807, 23.6,
+    array['quick', 'vegetarian', 'winter', 'italian']::text[], 'italian', 733, 21,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":["blender"]}'::jsonb, true,
     '{"fr":{"title":"Pâtes au pesto de chou kale","steps":["Blanchir le chou et l''ail 4 min dans l''eau salée bouillante des pâtes, puis les retirer à l''écumoire.","Mixer le chou, l''ail, les noix, le parmesan, l''huile et une louche d''eau en un pesto lisse. Assaisonner.","Cuire les pâtes dans la même eau jusqu''à al dente.","Mélanger les pâtes au pesto hors du feu en ajoutant de l''eau de cuisson jusqu''à ce que ce soit crémeux. Servir."]},"it":{"title":"Pasta al pesto di cavolo nero","steps":["Sbollentare il cavolo nero e l''aglio per 4 min nell''acqua salata bollente della pasta, poi scolarli con una schiumarola.","Frullare cavolo, aglio, noci, parmigiano, olio e un mestolo d''acqua fino a ottenere un pesto liscio. Regolare di sale.","Cuocere la pasta nella stessa acqua fino al dente.","Condire la pasta con il pesto fuori dal fuoco, aggiungendo acqua di cottura finché è cremosa. Servire."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '892c2f23-7bbf-54e2-aa81-36bf65e79ccd')
@@ -41109,7 +41109,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('2715fade-6627-547d-a2c9-5664055b4059'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, penne or trofie', null, false),
+  ('2715fade-6627-547d-a2c9-5664055b4059'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, penne or trofie', null, false),
   ('1073d5d1-37a3-5adb-970b-93c231bc2694'::uuid, 1, 'kale', 150::real, 'g', 'produce'::public.aisle, false, false, '150 g kale, cavolo nero or curly kale, stems removed', null, false),
   ('130d5ec8-7d83-5341-a0a1-af9fff0e2e4f'::uuid, 2, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic', null, false),
   ('bff540d7-68fe-5272-8881-5e3ba2e1624d'::uuid, 3, 'walnuts', 20::real, 'g', 'pantry'::public.aisle, false, false, '20 g walnuts, or almonds', null, false),
@@ -41125,7 +41125,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '558c1f9f-b9cd-5fd5-bfcd-6e365ad155c2'::uuid, null, 'Pasta gorgonzola e noci', 'seed', null, 'Claude', '/recipe-photos/pasta-gorgonzola-e-noci.webp', '/recipe-photos/pasta-gorgonzola-e-noci.webp',
     2, null, 17, 5, 12, '["Melt the gorgonzola with the milk in a large pan over low heat, stirring, until smooth.","Toast the walnuts in a dry pan for 2 min.","Cook the pasta in salted water until al dente and move it into the gorgonzola pan with a splash of cooking water.","Toss over low heat for 1 min, add the parmesan and toss until creamy.","Serve topped with the walnuts and pepper."]'::jsonb,
-    array['quick', 'vegetarian', 'comfort', 'winter', 'italian']::text[], 'italian', 694, 29.2,
+    array['quick', 'vegetarian', 'comfort', 'winter', 'italian']::text[], 'italian', 620, 26.6,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pâtes au gorgonzola et aux noix","steps":["Faire fondre le gorgonzola avec le lait dans une grande poêle à feu doux en remuant, jusqu''à ce que ce soit lisse.","Faire griller les noix 2 min dans une poêle sans matière grasse.","Cuire les pâtes dans l''eau salée jusqu''à al dente et les transférer dans la poêle au gorgonzola avec un peu d''eau de cuisson.","Mélanger 1 min à feu doux, ajouter le parmesan et mélanger jusqu''à ce que ce soit crémeux.","Servir parsemé de noix et de poivre."]},"it":{"title":"Pasta gorgonzola e noci","steps":["Sciogliere il gorgonzola con il latte in una padella larga a fuoco basso, mescolando, finché è liscio.","Tostare le noci in una padella senza grassi per 2 min.","Cuocere la pasta in acqua salata fino al dente e trasferirla nella padella del gorgonzola con un goccio di acqua di cottura.","Mantecare 1 min a fuoco basso, aggiungere il parmigiano e mescolare finché è cremosa.","Servire con le noci e pepe."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '558c1f9f-b9cd-5fd5-bfcd-6e365ad155c2')
@@ -41134,7 +41134,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('40e13d6a-0d67-5764-8976-a933c414f0e3'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, penne or gnocchetti', null, false),
+  ('40e13d6a-0d67-5764-8976-a933c414f0e3'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, penne or gnocchetti', null, false),
   ('cf45a1f0-64dd-513d-a4e8-20582f7b26e5'::uuid, 1, 'blue cheese', 100::real, 'g', 'dairy_eggs'::public.aisle, false, false, '100 g gorgonzola, dolce', null, false),
   ('4417c154-c09e-5aa8-87a0-0d5b960ecd33'::uuid, 2, 'milk', 60::real, 'ml', 'dairy_eggs'::public.aisle, false, false, '60 ml milk', null, false),
   ('a58520a8-b3de-5708-9166-efa8ee4c938e'::uuid, 3, 'walnuts', 30::real, 'g', 'pantry'::public.aisle, false, false, '30 g walnuts, roughly chopped', null, false),
@@ -41150,7 +41150,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '3bbd7aa8-ab21-5c6a-88db-70373e72e8c0'::uuid, null, 'Pasta burro e parmigiano', 'seed', null, 'Claude', '/recipe-photos/pasta-burro-e-parmigiano.webp', '/recipe-photos/pasta-burro-e-parmigiano.webp',
     2, null, 14, 2, 12, '["Cook the pasta in salted water until al dente.","Put the butter in a warm pan and lift the pasta into it with a ladle of cooking water.","Toss off the heat until the butter melts, then add the parmesan a little at a time, tossing and adding splashes of water until silky.","Serve with pepper."]'::jsonb,
-    array['quick', 'vegetarian', 'kid-friendly', 'budget', 'italian']::text[], 'italian', 622, 22.7,
+    array['quick', 'vegetarian', 'kid-friendly', 'budget', 'italian']::text[], 'italian', 548, 20.1,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pâtes au beurre et au parmesan","steps":["Cuire les pâtes dans l''eau salée jusqu''à al dente.","Mettre le beurre dans une poêle chaude et y transférer les pâtes avec une louche d''eau de cuisson.","Mélanger hors du feu jusqu''à ce que le beurre fonde, puis ajouter le parmesan peu à peu, en mélangeant et en ajoutant un peu d''eau jusqu''à ce que ce soit soyeux.","Servir poivré."]},"it":{"title":"Pasta burro e parmigiano","steps":["Cuocere la pasta in acqua salata fino al dente.","Mettere il burro in una padella calda e trasferirvi la pasta con un mestolo di acqua di cottura.","Mantecare fuori dal fuoco finché il burro si scioglie, poi aggiungere il parmigiano poco alla volta, mescolando e unendo acqua finché è vellutata.","Servire con pepe."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '3bbd7aa8-ab21-5c6a-88db-70373e72e8c0')
@@ -41159,7 +41159,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('caa582a2-23a7-5bdb-b116-c1be912fa203'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, tagliatelle or spaghetti', null, false),
+  ('caa582a2-23a7-5bdb-b116-c1be912fa203'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, tagliatelle or spaghetti', null, false),
   ('0b1027a7-31c0-5da8-b76c-1613fe9b70db'::uuid, 1, 'butter', 40::real, 'g', 'dairy_eggs'::public.aisle, false, false, '40 g butter, cold, in cubes', null, false),
   ('aeb7cde9-df9f-5cf5-8de8-17faeb2ad83d'::uuid, 2, 'parmesan', 50::real, 'g', 'dairy_eggs'::public.aisle, false, false, '50 g parmesan, finely grated', null, false),
   ('d27a1994-7155-5d41-bb9e-e99dc07598bd'::uuid, 3, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
@@ -41173,7 +41173,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'f53c2940-8547-5eed-9f70-a680aebe98f2'::uuid, null, 'Pasta alla crudaiola', 'seed', null, 'Claude', '/recipe-photos/pasta-alla-crudaiola.webp', '/recipe-photos/pasta-alla-crudaiola.webp',
     2, null, 22, 10, 12, '["In a large bowl, mix the tomatoes, olives, torn basil, oregano, oil and a pinch of salt and leave for 10 min.","Cook the pasta in salted water until al dente, drain it and rinse it briefly under cold water so it doesn''t melt the mozzarella completely.","Toss the pasta with the tomatoes, then fold in the mozzarella.","Serve warm or at room temperature."]'::jsonb,
-    array['quick', 'vegetarian', 'summer', 'no-cook', 'italian']::text[], 'italian', 862, 32.2,
+    array['quick', 'vegetarian', 'summer', 'no-cook', 'italian']::text[], 'italian', 788, 29.6,
     false, 'en', 'easy', '{"pots":1,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pâtes à la crudaiola (tomates crues et mozzarella)","steps":["Dans un grand saladier, mélanger les tomates, les olives, le basilic déchiré, l''origan, l''huile et une pincée de sel et laisser reposer 10 min.","Cuire les pâtes dans l''eau salée jusqu''à al dente, les égoutter et les passer rapidement sous l''eau froide pour qu''elles ne fassent pas fondre toute la mozzarella.","Mélanger les pâtes aux tomates, puis incorporer la mozzarella.","Servir tiède ou à température ambiante."]},"it":{"title":"Pasta alla crudaiola","steps":["In una ciotola larga, mescolare pomodorini, olive, basilico spezzettato, origano, olio e un pizzico di sale e lasciar riposare 10 min.","Cuocere la pasta in acqua salata fino al dente, scolarla e passarla brevemente sotto l''acqua fredda perché non sciolga del tutto la mozzarella.","Condire la pasta con i pomodorini, poi unire la mozzarella.","Servire tiepida o a temperatura ambiente."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'f53c2940-8547-5eed-9f70-a680aebe98f2')
@@ -41182,7 +41182,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('9153f8e7-3d99-5b78-9ee1-612ffd4eb7e3'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, fusilli or penne', null, false),
+  ('9153f8e7-3d99-5b78-9ee1-612ffd4eb7e3'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, fusilli or penne', null, false),
   ('1f93950b-e4c4-5492-8e3c-edc27f1b4eac'::uuid, 1, 'cherry tomatoes', 300::real, 'g', 'produce'::public.aisle, false, false, '300 g cherry tomatoes, quartered', null, false),
   ('ad36d4c9-d86a-5314-9373-a92ca77c7ca2'::uuid, 2, 'mozzarella', 125::real, 'g', 'dairy_eggs'::public.aisle, false, false, '125 g mozzarella, diced and drained', null, false),
   ('0db0c494-3eba-5b14-b6ad-1dd50fbf8e7b'::uuid, 3, 'olives', 30::real, 'g', 'pantry'::public.aisle, false, false, '30 g olives, black, pitted, halved', null, false),
@@ -41199,7 +41199,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'b129ce35-efc9-5c75-badb-c014485c1c47'::uuid, null, 'Pasta sgombro e pomodorini', 'seed', null, 'Claude', '/recipe-photos/pasta-sgombro-e-pomodorini.webp', '/recipe-photos/pasta-sgombro-e-pomodorini.webp',
     2, null, 20, 5, 15, '["Gently fry the garlic and chilli in the oil for 1 min, add the cherry tomatoes and capers and cook for 6 min.","Add the mackerel in large flakes and warm it for 2 min without stirring too much. Remove the garlic.","Cook the pasta in salted water until al dente and toss it gently in the pan with a splash of cooking water.","Serve with parsley."]'::jsonb,
-    array['quick', 'budget', 'mediterranean', 'italian']::text[], 'italian', 682, 28.3,
+    array['quick', 'budget', 'mediterranean', 'italian']::text[], 'italian', 608, 25.7,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pâtes au maquereau et tomates cerises","steps":["Faire revenir doucement l''ail et le piment dans l''huile 1 min, ajouter les tomates cerises et les câpres et cuire 6 min.","Ajouter le maquereau en gros morceaux et le réchauffer 2 min sans trop remuer. Retirer l''ail.","Cuire les pâtes dans l''eau salée jusqu''à al dente et les mélanger délicatement dans la poêle avec un peu d''eau de cuisson.","Servir avec le persil."]},"it":{"title":"Pasta sgombro e pomodorini","steps":["Soffriggere dolcemente aglio e peperoncino nell''olio per 1 min, aggiungere pomodorini e capperi e cuocere 6 min.","Aggiungere lo sgombro a pezzi grossi e scaldarlo 2 min senza mescolare troppo. Togliere l''aglio.","Cuocere la pasta in acqua salata fino al dente e saltarla delicatamente in padella con un goccio di acqua di cottura.","Servire con il prezzemolo."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'b129ce35-efc9-5c75-badb-c014485c1c47')
@@ -41208,7 +41208,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('e36cf9e8-c5b3-51f1-a75a-d1fb3e181c5a'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti or penne', null, false),
+  ('e36cf9e8-c5b3-51f1-a75a-d1fb3e181c5a'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti or penne', null, false),
   ('7aa23020-6a6e-5a68-9324-c6707686dd55'::uuid, 1, 'mackerel', 150::real, 'g', 'meat_fish'::public.aisle, false, false, '150 g mackerel, canned in olive oil, drained', null, false),
   ('eafd9d86-3ccb-519f-a74f-6ee26be82a62'::uuid, 2, 'cherry tomatoes', 200::real, 'g', 'produce'::public.aisle, false, false, '200 g cherry tomatoes, halved', null, false),
   ('0832da2c-bdef-5c12-97aa-265533fe62c9'::uuid, 3, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
@@ -41226,7 +41226,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '521b35da-9379-505a-8584-b5f5862f7e81'::uuid, null, 'Pasta calamari e pomodorini', 'seed', null, 'Claude', '/recipe-photos/pasta-calamari-e-pomodorini.webp', '/recipe-photos/pasta-calamari-e-pomodorini.webp',
     2, null, 30, 10, 20, '["Gently fry the garlic and chilli in the oil for 1 min, add the squid and cook over high heat for 2 min.","Pour in the wine and let it evaporate.","Add the cherry tomatoes and a pinch of salt and cook for 10 min until saucy. Remove the garlic.","Cook the pasta in salted water until 1 min short of al dente and finish it in the pan with a splash of cooking water.","Serve with parsley."]'::jsonb,
-    array['mediterranean', 'summer', 'italian']::text[], 'italian', 765, 38.1,
+    array['mediterranean', 'summer', 'italian']::text[], 'italian', 691, 35.5,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pâtes aux calamars et tomates cerises","steps":["Faire revenir doucement l''ail et le piment dans l''huile 1 min, ajouter les calamars et cuire à feu vif 2 min.","Déglacer au vin et le laisser s''évaporer.","Ajouter les tomates cerises et une pincée de sel et cuire 10 min jusqu''à obtenir une sauce. Retirer l''ail.","Cuire les pâtes dans l''eau salée jusqu''à 1 min avant al dente et finir la cuisson dans la poêle avec un peu d''eau de cuisson.","Servir avec le persil."]},"it":{"title":"Pasta calamari e pomodorini","steps":["Soffriggere dolcemente aglio e peperoncino nell''olio per 1 min, aggiungere i calamari e cuocere a fuoco vivo per 2 min.","Sfumare con il vino e farlo evaporare.","Aggiungere i pomodorini e un pizzico di sale e cuocere 10 min finché fanno il sugo. Togliere l''aglio.","Cuocere la pasta in acqua salata fino a 1 min prima del dente e terminare la cottura in padella con un goccio di acqua di cottura.","Servire con il prezzemolo."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '521b35da-9379-505a-8584-b5f5862f7e81')
@@ -41235,7 +41235,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('8fdee17f-7a16-5570-9604-a480751dd877'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti or mezzi paccheri', null, false),
+  ('8fdee17f-7a16-5570-9604-a480751dd877'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti or mezzi paccheri', null, false),
   ('b06fd2f5-69d0-5ef9-a6b7-32849792cdf5'::uuid, 1, 'squid', 300::real, 'g', 'meat_fish'::public.aisle, false, false, '300 g squid, rings', null, false),
   ('f734a690-a3fb-5009-9422-a78729498618'::uuid, 2, 'cherry tomatoes', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g cherry tomatoes, halved', null, false),
   ('8049223f-25aa-5419-99a7-f1dd3901906e'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, crushed', null, false),
@@ -41253,7 +41253,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'ae3bb047-cf37-550e-a07b-ad924dfa9800'::uuid, null, 'Pasta porri e pancetta', 'seed', null, 'Claude', '/recipe-photos/pasta-porri-e-pancetta.webp', '/recipe-photos/pasta-porri-e-pancetta.webp',
     2, null, 30, 10, 20, '["Brown the pancetta in the oil for 4 min.","Add the leeks with a pinch of salt, pour in the wine and a ladle of water, cover and cook gently for 12 min until very soft.","Cook the pasta in salted water until al dente and toss it in the pan with a ladle of cooking water.","Off the heat, add the parmesan and toss until creamy. Serve with pepper."]'::jsonb,
-    array['comfort', 'winter', 'italian']::text[], 'italian', 781, 26.2,
+    array['comfort', 'winter', 'italian']::text[], 'italian', 707, 23.6,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pâtes aux poireaux et à la pancetta","steps":["Faire dorer la pancetta dans l''huile 4 min.","Ajouter les poireaux avec une pincée de sel, verser le vin et une louche d''eau, couvrir et cuire doucement 12 min jusqu''à ce qu''ils soient très tendres.","Cuire les pâtes dans l''eau salée jusqu''à al dente et les faire sauter dans la poêle avec une louche d''eau de cuisson.","Hors du feu, ajouter le parmesan et mélanger jusqu''à ce que ce soit crémeux. Servir poivré."]},"it":{"title":"Pasta porri e pancetta","steps":["Rosolare la pancetta nell''olio per 4 min.","Aggiungere i porri con un pizzico di sale, versare il vino e un mestolo d''acqua, coprire e cuocere dolcemente 12 min finché sono molto morbidi.","Cuocere la pasta in acqua salata fino al dente e saltarla in padella con un mestolo di acqua di cottura.","Fuori dal fuoco, aggiungere il parmigiano e mantecare finché è cremosa. Servire con pepe."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'ae3bb047-cf37-550e-a07b-ad924dfa9800')
@@ -41262,7 +41262,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('e4f88de5-5c8d-5e3c-947e-a67287f2dfb1'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, penne or fusilli', null, false),
+  ('e4f88de5-5c8d-5e3c-947e-a67287f2dfb1'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, penne or fusilli', null, false),
   ('e6a04118-e6dd-5582-8279-b699df3285e4'::uuid, 1, 'leek', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 leek, white and light green parts, sliced', null, false),
   ('6b385242-90ef-5650-b8be-7efcb5ff08f8'::uuid, 2, 'bacon', 80::real, 'g', 'meat_fish'::public.aisle, false, false, '80 g pancetta, diced', null, false),
   ('7743e480-6dcd-5119-b77c-f4e0c341b576'::uuid, 3, 'white wine', 50::real, 'ml', 'drinks'::public.aisle, false, false, '50 ml white wine', null, false),
@@ -41279,7 +41279,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select 'b432b647-50fe-5ab1-b12b-8d13453d34f1'::uuid, null, 'Pasta con fagiolini e pomodoro', 'seed', null, 'Claude', '/recipe-photos/pasta-con-fagiolini-e-pomodoro.webp', '/recipe-photos/pasta-con-fagiolini-e-pomodoro.webp',
     2, null, 35, 10, 25, '["Gently fry the garlic in the oil for 1 min, add the tomatoes with a pinch of salt and crush them.","Add the green beans and a ladle of water, cover and cook for 15 min until the beans are tender and the sauce thick. Remove the garlic and tear in the basil.","Cook the pasta in salted water until al dente and toss it in the sauce with a splash of cooking water.","Serve (with Pecorino, if using)."]'::jsonb,
-    array['vegan', 'summer', 'budget', 'italian']::text[], 'italian', 700, 21.1,
+    array['vegan', 'summer', 'budget', 'italian']::text[], 'italian', 625, 18.5,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pâtes aux haricots verts et à la tomate","steps":["Faire revenir doucement l''ail dans l''huile 1 min, ajouter les tomates avec une pincée de sel et les écraser.","Ajouter les haricots verts et une louche d''eau, couvrir et cuire 15 min jusqu''à ce que les haricots soient tendres et la sauce épaisse. Retirer l''ail et ajouter le basilic déchiré.","Cuire les pâtes dans l''eau salée jusqu''à al dente et les faire sauter dans la sauce avec un peu d''eau de cuisson.","Servir (avec du pecorino, si utilisé)."]},"it":{"title":"Pasta con fagiolini e pomodoro","steps":["Soffriggere dolcemente l''aglio nell''olio per 1 min, aggiungere i pomodori con un pizzico di sale e schiacciarli.","Aggiungere i fagiolini e un mestolo d''acqua, coprire e cuocere 15 min finché i fagiolini sono teneri e il sugo denso. Togliere l''aglio e spezzettare il basilico.","Cuocere la pasta in acqua salata fino al dente e saltarla nel sugo con un goccio di acqua di cottura.","Servire (con pecorino, se si usa)."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = 'b432b647-50fe-5ab1-b12b-8d13453d34f1')
@@ -41288,7 +41288,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('12eba553-03b0-5590-85d8-99887505eebf'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, ditali or penne', null, false),
+  ('12eba553-03b0-5590-85d8-99887505eebf'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, ditali or penne', null, false),
   ('3b265a27-b57f-5845-834b-ff0dbaf3be7a'::uuid, 1, 'green beans', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g green beans, in short lengths', null, false),
   ('2e25b1eb-f7a1-5f25-ac77-b9fe367ed022'::uuid, 2, 'canned tomatoes', 300::real, 'g', 'pantry'::public.aisle, false, false, '300 g canned tomatoes, peeled', null, false),
   ('680d697d-9546-5ee1-b9a3-49e90c24ab47'::uuid, 3, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
@@ -41305,7 +41305,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '2104aa13-6d1e-50ec-b862-fade801c98a6'::uuid, null, 'Pasta verza e salsiccia', 'seed', null, 'Claude', '/recipe-photos/pasta-verza-e-salsiccia.webp', '/recipe-photos/pasta-verza-e-salsiccia.webp',
     2, null, 35, 10, 25, '["Brown the sausage in the oil, breaking it up, for 5 min.","Add the garlic and the cabbage with a pinch of salt, pour in the wine and a ladle of water, cover and cook for 15 min until the cabbage is soft. Remove the garlic.","Cook the pasta in salted water until al dente and toss it in the pan with a splash of cooking water.","Off the heat, stir in the parmesan and serve with pepper."]'::jsonb,
-    array['comfort', 'winter', 'budget', 'italian']::text[], 'italian', 864, 34.8,
+    array['comfort', 'winter', 'budget', 'italian']::text[], 'italian', 789, 32.2,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pâtes au chou et à la saucisse","steps":["Faire dorer la saucisse dans l''huile en l''émiettant 5 min.","Ajouter l''ail et le chou avec une pincée de sel, verser le vin et une louche d''eau, couvrir et cuire 15 min jusqu''à ce que le chou soit tendre. Retirer l''ail.","Cuire les pâtes dans l''eau salée jusqu''à al dente et les faire sauter dans la poêle avec un peu d''eau de cuisson.","Hors du feu, incorporer le parmesan et servir poivré."]},"it":{"title":"Pasta verza e salsiccia","steps":["Rosolare la salsiccia nell''olio, sbriciolandola, per 5 min.","Aggiungere l''aglio e la verza con un pizzico di sale, sfumare con il vino e un mestolo d''acqua, coprire e cuocere 15 min finché la verza è morbida. Togliere l''aglio.","Cuocere la pasta in acqua salata fino al dente e saltarla in padella con un goccio di acqua di cottura.","Fuori dal fuoco, unire il parmigiano e servire con pepe."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '2104aa13-6d1e-50ec-b862-fade801c98a6')
@@ -41314,7 +41314,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('714b3f78-ea89-53a0-859c-646888a48c66'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, penne or orecchiette', null, false),
+  ('714b3f78-ea89-53a0-859c-646888a48c66'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, penne or orecchiette', null, false),
   ('8ac06e88-2eb2-5ba5-8531-7114fca2a6ac'::uuid, 1, 'cabbage', 300::real, 'g', 'produce'::public.aisle, false, false, '300 g cabbage, savoy, in thin strips', null, false),
   ('241671f3-ed5f-5342-b571-b3f43986d474'::uuid, 2, 'sausage', 200::real, 'g', 'meat_fish'::public.aisle, false, false, '200 g sausage, casing removed', null, false),
   ('83b85abf-1e6e-5f5c-91e1-0095a1d0a664'::uuid, 3, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
@@ -41360,7 +41360,7 @@ with r as (
     macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)
   select '09ce266c-5c71-5670-bf15-0c8f4bd87194'::uuid, null, 'Pasta ai quattro formaggi', 'seed', null, 'Claude', '/recipe-photos/pasta-ai-quattro-formaggi.webp', '/recipe-photos/pasta-ai-quattro-formaggi.webp',
     2, null, 20, 5, 15, '["Warm the milk and butter in a large pan over low heat.","Add the gorgonzola, fontina and emmental and stir until melted and smooth, without letting it boil.","Cook the pasta in salted water until al dente and move it into the cheese pan with a splash of cooking water.","Add the parmesan and toss over low heat for 1 min until creamy.","Serve with pepper."]'::jsonb,
-    array['quick', 'vegetarian', 'comfort', 'treat', 'italian']::text[], 'italian', 776, 37.5,
+    array['quick', 'vegetarian', 'comfort', 'treat', 'italian']::text[], 'italian', 702, 34.9,
     false, 'en', 'easy', '{"pots":2,"oven":false,"special":[]}'::jsonb, true,
     '{"fr":{"title":"Pâtes aux quatre fromages","steps":["Chauffer le lait et le beurre dans une grande poêle à feu doux.","Ajouter le gorgonzola, la fontina et l''emmental et remuer jusqu''à ce qu''ils soient fondus et lisses, sans faire bouillir.","Cuire les pâtes dans l''eau salée jusqu''à al dente et les transférer dans la poêle aux fromages avec un peu d''eau de cuisson.","Ajouter le parmesan et mélanger 1 min à feu doux jusqu''à ce que ce soit crémeux.","Servir poivré."]},"it":{"title":"Pasta ai quattro formaggi","steps":["Scaldare il latte e il burro in una padella larga a fuoco basso.","Aggiungere gorgonzola, fontina ed emmental e mescolare finché sono sciolti e lisci, senza far bollire.","Cuocere la pasta in acqua salata fino al dente e trasferirla nella padella dei formaggi con un goccio di acqua di cottura.","Aggiungere il parmigiano e mantecare 1 min a fuoco basso finché è cremosa.","Servire con pepe."]}}'::jsonb
   where not exists (select 1 from public.recipes x where x.id = '09ce266c-5c71-5670-bf15-0c8f4bd87194')
@@ -41369,7 +41369,7 @@ with r as (
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from r, (values
-  ('9bf695e4-fecb-5842-a813-bf27bb49898d'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, penne or rigatoni', null, false),
+  ('9bf695e4-fecb-5842-a813-bf27bb49898d'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, penne or rigatoni', null, false),
   ('95a00c23-c870-5ed5-aef4-8d69b633add3'::uuid, 1, 'blue cheese', 50::real, 'g', 'dairy_eggs'::public.aisle, false, false, '50 g gorgonzola, dolce', null, false),
   ('7b92f6e9-fce2-59d6-a8fd-8fcd53dc4d33'::uuid, 2, 'fontina', 50::real, 'g', 'dairy_eggs'::public.aisle, false, false, '50 g fontina, diced', null, false),
   ('aae1169a-834c-5a97-b791-44ae36cfa918'::uuid, 3, 'emmental', 40::real, 'g', 'dairy_eggs'::public.aisle, false, false, '40 g emmental, diced', null, false),
@@ -69357,10 +69357,10 @@ from (values
   ('7375c699-23ee-487c-9121-73adc3d46728'::uuid, 840::real, 63.4::real, false),
   ('7ccb7672-07ff-4746-b7b9-165af1682c26'::uuid, 647::real, 59.2::real, false),
   ('d31d3553-44c2-493a-ae47-a5ef771dfc03'::uuid, 592::real, 20.1::real, false),
-  ('bfa142e0-6a9e-458a-b320-536bf8aa8e76'::uuid, 781::real, 47::real, false),
+  ('bfa142e0-6a9e-458a-b320-536bf8aa8e76'::uuid, 745::real, 46.3::real, false),
   ('cf55fbb6-d6f4-4ed9-a1f1-b5675ef81fa4'::uuid, 629::real, 40.6::real, false),
   ('22aa9226-5726-4893-ab82-6cb10720509d'::uuid, 692::real, 49.5::real, false),
-  ('438ce1d6-39d6-46b8-b1b4-8358a3a7e801'::uuid, 860::real, 45.5::real, false),
+  ('438ce1d6-39d6-46b8-b1b4-8358a3a7e801'::uuid, 821::real, 44.5::real, false),
   ('733a1520-f3d1-47af-9be0-d422b48b2c69'::uuid, 845::real, 36.6::real, false),
   ('01e7604e-bc71-4e31-9a4f-180475fe8ddb'::uuid, 632::real, 47.9::real, false),
   ('a28a8bc9-457a-4379-b12a-e0367cc7a7cc'::uuid, 892::real, 42.8::real, false),
@@ -69372,38 +69372,38 @@ from (values
   ('dc443c39-5da5-4243-8dd2-eb0da76ad765'::uuid, 822::real, 50.6::real, false),
   ('32702abe-4094-459f-80a5-53f01914b4d3'::uuid, 800::real, 51.5::real, false),
   ('a1f1bf80-ba8c-445f-919f-eb1dfa24d82f'::uuid, 918::real, 28.9::real, false),
-  ('5486ba0e-eda7-4b34-9db4-c6ded42efe68'::uuid, 659::real, 34.5::real, false),
+  ('5486ba0e-eda7-4b34-9db4-c6ded42efe68'::uuid, 640::real, 34::real, false),
   ('10bc39c8-9e08-45f4-8b8d-083d4485392e'::uuid, 603::real, 38.2::real, false),
   ('a50426c9-afb6-41ab-ae5c-a0c08d84695c'::uuid, 565::real, 39.5::real, false),
   ('0a467eb7-d057-498a-8acc-597b35c741b4'::uuid, 892::real, 50.7::real, false),
-  ('72030c48-cb4d-4400-8a24-e49c0be5316c'::uuid, 898::real, 54.2::real, false),
+  ('72030c48-cb4d-4400-8a24-e49c0be5316c'::uuid, 821::real, 52.2::real, false),
   ('d1469ff0-250b-44af-9740-b897725d64a9'::uuid, 711::real, 46.9::real, false),
   ('fc1f7890-aff1-46d1-a531-9eeb03b6ba6f'::uuid, 734::real, 46.1::real, false),
   ('e6a9b053-18c1-4083-bff9-6dd9c29a9b25'::uuid, 781::real, 27::real, false),
-  ('cf3604f7-00c4-4439-ae7c-a23dd60cdc25'::uuid, 721::real, 29.4::real, false),
+  ('cf3604f7-00c4-4439-ae7c-a23dd60cdc25'::uuid, 684::real, 28.1::real, false),
   ('91e8fa61-df06-405b-a7c2-209948b7784f'::uuid, 612::real, 39.4::real, false),
   ('a22633f5-d714-4ccc-bc98-4d7d2c560bd9'::uuid, 848::real, 51.6::real, false),
   ('966cf969-f9be-46cc-8715-4c5085874d48'::uuid, 830::real, 34::real, false),
   ('ef9af9e4-429a-41fc-a675-41c9b617379a'::uuid, 809::real, 33.3::real, false),
-  ('8ffa559e-9ee1-4db0-b46c-a4956b1290be'::uuid, 886::real, 34.4::real, false),
-  ('44542c57-7489-4eeb-ba0c-2a8923c197a8'::uuid, 576::real, 19.7::real, false),
-  ('4ac67db3-15f0-4505-a682-a9989c256c89'::uuid, 697::real, 43.9::real, false),
+  ('8ffa559e-9ee1-4db0-b46c-a4956b1290be'::uuid, 807::real, 32.4::real, false),
+  ('44542c57-7489-4eeb-ba0c-2a8923c197a8'::uuid, 523::real, 18.2::real, false),
+  ('4ac67db3-15f0-4505-a682-a9989c256c89'::uuid, 660::real, 42.6::real, false),
   ('4172c8f0-f681-446f-be3b-0a1848a9606c'::uuid, 669::real, 32.6::real, false),
   ('a5aace29-d33e-4a90-9a9a-5ec39bbd6f9b'::uuid, 683::real, 37.5::real, false),
-  ('05fd4eac-be99-4274-a403-ad8b8821f794'::uuid, 931::real, 29.5::real, false),
+  ('05fd4eac-be99-4274-a403-ad8b8821f794'::uuid, 895::real, 28.8::real, false),
   ('4f5355b3-f2fd-4dbd-921a-d50d37544580'::uuid, 718::real, 54.1::real, false),
   ('24abeaf1-16d2-4545-92bb-0c275f122522'::uuid, 676::real, 37.1::real, false),
-  ('55823f6d-25c8-4972-b71a-6303a4330168'::uuid, 763::real, 30.3::real, false),
+  ('55823f6d-25c8-4972-b71a-6303a4330168'::uuid, 726::real, 29::real, false),
   ('d05206b1-877d-46fa-bc31-639b46637ae4'::uuid, 763::real, 45.2::real, false),
-  ('b52abd15-1267-4830-a431-c33e87f52e3d'::uuid, 787::real, 53.9::real, false),
-  ('4c97e702-12b8-4dc5-a739-715df1150d37'::uuid, 663::real, 21.9::real, false),
+  ('b52abd15-1267-4830-a431-c33e87f52e3d'::uuid, 751::real, 53.2::real, false),
+  ('4c97e702-12b8-4dc5-a739-715df1150d37'::uuid, 627::real, 21.2::real, false),
   ('4427b42a-5623-490b-af00-1004887dfb98'::uuid, 635::real, 44.4::real, false),
-  ('7f8f28eb-fb9c-48ec-9d27-6298066de40a'::uuid, 866::real, 29.5::real, false),
-  ('2fd32898-57b1-45e1-83f9-89850157adf0'::uuid, 693::real, 37.8::real, false),
+  ('7f8f28eb-fb9c-48ec-9d27-6298066de40a'::uuid, 827::real, 28.5::real, false),
+  ('2fd32898-57b1-45e1-83f9-89850157adf0'::uuid, 656::real, 36.5::real, false),
   ('6c246a38-571f-4eb9-b95c-baad65375613'::uuid, 796::real, 50.7::real, false),
   ('67056eba-a09c-484e-98ec-cf1f2b086b9e'::uuid, 984::real, 48.2::real, false),
   ('f8703f9d-af88-479d-bf23-0d5a062540bc'::uuid, 909::real, 41.6::real, false),
-  ('3ee4b676-aad6-4e46-8795-8605729489d0'::uuid, 887::real, 34.1::real, false),
+  ('3ee4b676-aad6-4e46-8795-8605729489d0'::uuid, 850::real, 32.8::real, false),
   ('25acb8ff-311c-4665-944e-84f483b0e912'::uuid, 874::real, 39.6::real, false),
   ('6307f25f-d0c5-41b7-9da7-b1c9edcf87e7'::uuid, 659::real, 45::real, false),
   ('3c4bc8c3-19f4-40b7-b916-4f9a3660a44f'::uuid, 535::real, 27.8::real, false),
@@ -69411,8 +69411,8 @@ from (values
   ('0dce17d0-cb2a-43f8-9113-4566cf6ea46b'::uuid, 725::real, 47::real, false),
   ('f42e4280-fed9-47cc-9ccd-5bb37ad400ea'::uuid, 660::real, 30.4::real, false),
   ('5ad1bda9-8aca-4746-92bc-c6ea865e640e'::uuid, 684::real, 45::real, false),
-  ('4c174849-6e53-4371-be0e-fa0e67e4d60f'::uuid, 695::real, 42.2::real, false),
-  ('a5894a47-22ee-42d7-9927-2b4caead1eef'::uuid, 887::real, 47.2::real, false),
+  ('4c174849-6e53-4371-be0e-fa0e67e4d60f'::uuid, 659::real, 41.5::real, false),
+  ('a5894a47-22ee-42d7-9927-2b4caead1eef'::uuid, 851::real, 46.5::real, false),
   ('b44c86ec-e86c-4a74-94e1-d8ec335c05f4'::uuid, 837::real, 43.3::real, false),
   ('a914da25-8a4d-40fd-b3ae-1857d48c52a8'::uuid, 755::real, 34.6::real, false),
   ('6fa70574-b4d3-46d1-83db-4e22739a81cf'::uuid, 724::real, 46.3::real, false),
@@ -69431,8 +69431,8 @@ from (values
   ('7ff53ecb-a890-45d5-b340-46719ce3ae64'::uuid, 765::real, 35.5::real, false),
   ('92e6216c-d5d6-4d6c-9483-31a0b88ceac4'::uuid, 706::real, 35.1::real, false),
   ('69d6a6a6-0d99-43e5-b62f-57968b7e02c9'::uuid, 725::real, 44.7::real, false),
-  ('a8b8e77d-d4d8-4caa-9ef0-913a096603a2'::uuid, 840::real, 48.4::real, false),
-  ('2f2c73a4-dbc5-4175-9822-235754fff440'::uuid, 786::real, 53::real, false),
+  ('a8b8e77d-d4d8-4caa-9ef0-913a096603a2'::uuid, 801::real, 47.4::real, false),
+  ('2f2c73a4-dbc5-4175-9822-235754fff440'::uuid, 747::real, 52::real, false),
   ('1f05ce54-f8c8-49bf-a3d4-5cba3cdbdbc8'::uuid, 751::real, 52.2::real, false),
   ('91ce129b-6f6d-476b-8e00-f0497a49ac72'::uuid, 700::real, 49.3::real, false),
   ('ba157b8e-c181-409e-b432-61f3f90fc64e'::uuid, 619::real, 34.2::real, false),
@@ -69462,7 +69462,7 @@ from (values
   ('db823cde-4d7a-4643-83ef-da6dc18ff628'::uuid, 565::real, 44.3::real, false),
   ('442ff452-d938-4eab-96a9-6d100a2a00df'::uuid, 844::real, 31.7::real, false),
   ('1ab9739c-acbe-4eba-9ade-d3384a505962'::uuid, 989::real, 46.6::real, false),
-  ('aff85e70-95e3-4537-a252-0b668f27c213'::uuid, 1100::real, 49.5::real, false),
+  ('aff85e70-95e3-4537-a252-0b668f27c213'::uuid, 1028::real, 48.1::real, false),
   ('8cf5200c-38b4-4aa5-aa57-44228ae164ec'::uuid, 847::real, 32.3::real, false),
   ('aba8ad6d-ca4c-4d94-a688-3adb95587555'::uuid, 721::real, 46.4::real, false),
   ('24505ac8-cfec-4400-bede-ce4bae130d8a'::uuid, 721::real, 40.8::real, false),
@@ -69481,7 +69481,7 @@ from (values
   ('beeb1367-a9d8-4d08-aac1-88fd80b58e0a'::uuid, 839::real, 32.1::real, false),
   ('1894de61-71cb-45f7-aba5-7cdf36e2e69e'::uuid, 855::real, 42.3::real, false),
   ('52915883-18c7-40b1-9500-09f4efc12426'::uuid, 781::real, 49.8::real, false),
-  ('62893e4f-bac6-47e6-9a16-28e32690738a'::uuid, 670::real, 44::real, false),
+  ('62893e4f-bac6-47e6-9a16-28e32690738a'::uuid, 637::real, 43.1::real, false),
   ('9b05494a-6b38-47d3-a478-7965c5cf3c64'::uuid, 709::real, 49.1::real, false),
   ('ff1bfc7c-f6d4-4c1e-a75e-45eb3b87e0dc'::uuid, 871::real, 51.8::real, false),
   ('3d4d6f57-5e42-4208-af77-afff5162cee1'::uuid, 815::real, 38.8::real, false),
@@ -69490,7 +69490,7 @@ from (values
   ('a6face1b-b335-4aae-b9cd-603f4dd6b7c1'::uuid, 861::real, 39.8::real, false),
   ('96bd3c95-432e-4410-b43d-d745112aa97b'::uuid, 673::real, 36.5::real, false),
   ('179efe64-fe23-4da3-97b2-836e0e98e0cf'::uuid, 890::real, 42.1::real, false),
-  ('090b603f-91ab-4c37-8c40-93b84e835d51'::uuid, 690::real, 42.6::real, false),
+  ('090b603f-91ab-4c37-8c40-93b84e835d51'::uuid, 623::real, 39.7::real, false),
   ('2f9185f2-8f3c-45a9-809f-8577f36a66dc'::uuid, 871::real, 36.1::real, false),
   ('bd6e4d1a-f6e3-4a40-b674-40721b9a6a01'::uuid, 793::real, 55::real, false),
   ('bb6e3cf8-439f-4f5b-93df-b86fb163c981'::uuid, 881::real, 39::real, false),
@@ -69521,28 +69521,28 @@ from (values
   ('0d15fc3d-576a-46cd-a6a3-ff2552e7beea'::uuid, 879::real, 42.3::real, false),
   ('96b56819-e22c-40cb-a356-bfd932ee56c1'::uuid, 807::real, 54.4::real, false),
   ('117b8579-55c5-4e44-8073-d822afcd3fca'::uuid, 377::real, 40::real, false),
-  ('674abcb4-f1db-4f7d-b760-966a0e335502'::uuid, 808::real, 45.1::real, false),
+  ('674abcb4-f1db-4f7d-b760-966a0e335502'::uuid, 769::real, 44.1::real, false),
   ('8660ca5e-d5ae-4f8c-8013-fc19defba212'::uuid, 868::real, 55.9::real, false),
   ('a3d15426-1a21-4284-8cf5-5d39c27353d5'::uuid, 599::real, 50.2::real, false),
   ('f9ed364b-8350-45b8-ac5b-aca582be6f94'::uuid, 873::real, 51.6::real, false),
   ('b76ef299-3036-48ea-94ff-e8d5f575d475'::uuid, 876::real, 29.4::real, false),
-  ('080fcab4-3b09-4071-8cc8-d2871c61b0c3'::uuid, 759::real, 59.6::real, false),
+  ('080fcab4-3b09-4071-8cc8-d2871c61b0c3'::uuid, 682::real, 57.6::real, false),
   ('7e540a97-e2de-41ac-a97e-3781fce9f828'::uuid, 818::real, 47.6::real, false),
   ('f2838b36-f8a4-4800-b348-062ecb0ab0b0'::uuid, 881::real, 45.2::real, false),
   ('0932be9e-079a-4987-8170-c331087fb0a7'::uuid, 553::real, 39.4::real, false),
-  ('052505d0-dfea-4d39-abe9-1eb80426e276'::uuid, 588::real, 43.8::real, false),
+  ('052505d0-dfea-4d39-abe9-1eb80426e276'::uuid, 511::real, 41.8::real, false),
   ('86ac5a18-9832-4b71-b7a5-72f531f53ddf'::uuid, 871::real, 43.4::real, false),
   ('5d85fa6b-aadc-4188-ac08-ae090e153778'::uuid, 850::real, 19.4::real, false),
   ('c6232350-6113-4114-8a14-4cdec962f675'::uuid, 761::real, 33.8::real, false),
   ('f445cd76-b382-4065-8f94-eb2d927749e5'::uuid, 816::real, 59::real, false),
-  ('579eee8b-5bb0-4a2d-a485-40c468fcf68e'::uuid, 863::real, 45.3::real, false),
+  ('579eee8b-5bb0-4a2d-a485-40c468fcf68e'::uuid, 786::real, 43.3::real, false),
   ('547accca-910e-44d6-8b35-b5f9621f0bd1'::uuid, 819::real, 56.4::real, false),
   ('18c1a899-e68c-4b75-8eb3-38adbd2e2aae'::uuid, 717::real, 34.5::real, false),
-  ('159dedbb-14c3-4d5a-9b03-6d4f1f6f6f3f'::uuid, 895::real, 51.2::real, false),
+  ('159dedbb-14c3-4d5a-9b03-6d4f1f6f6f3f'::uuid, 876::real, 50.7::real, false),
   ('0fed55e8-6259-459c-8b4c-b64a8add53da'::uuid, 851::real, 31.9::real, false),
   ('a789c5f2-85b3-4e2d-816d-a159b7989c55'::uuid, 885::real, 28.9::real, false),
   ('8bb592e0-9ca3-454e-92f6-15e3a6d0d82d'::uuid, 854::real, 50::real, false),
-  ('54c25855-82be-4d48-9e67-689d4b21866c'::uuid, 680::real, 39.2::real, false),
+  ('54c25855-82be-4d48-9e67-689d4b21866c'::uuid, 661::real, 38.7::real, false),
   ('f494248a-e37a-4325-a232-ee05373d514e'::uuid, 571::real, 15.9::real, false),
   ('3386f80c-25ff-468e-bd8a-ec26b70c7749'::uuid, 783::real, 41.1::real, false),
   ('f96f71e7-3799-457e-bcee-84a98bd7bcad'::uuid, 666::real, 30.9::real, false),
@@ -69555,7 +69555,7 @@ from (values
   ('6c4dd985-1d88-4985-a862-18e27c911a1d'::uuid, 951::real, 49.8::real, false),
   ('21256741-4c74-4be1-afeb-973446df94e4'::uuid, 806::real, 45.6::real, false),
   ('5cad9345-d8b4-438f-a6b8-4f4a657d32ac'::uuid, 820::real, 50.3::real, false),
-  ('751145c3-7b69-4ccb-a0f5-a608ed92d0d8'::uuid, 812::real, 50.1::real, false),
+  ('751145c3-7b69-4ccb-a0f5-a608ed92d0d8'::uuid, 793::real, 49.6::real, false),
   ('86344908-27c8-4c77-90f7-299d2972fb69'::uuid, 629::real, 40.8::real, false),
   ('d473cbb0-83df-4bdb-bd0c-3fac1f8b2c83'::uuid, 622::real, 31.9::real, false),
   ('946f92ac-6411-45df-8501-3e4e1c32c64b'::uuid, 816::real, 53.2::real, false),
@@ -69564,7 +69564,7 @@ from (values
   ('0cf3abed-cbf5-41be-a48b-9b9513390ce2'::uuid, 550::real, 35::real, false),
   ('e212f673-d1cc-44d6-b9a0-9ce0ec956d75'::uuid, 714::real, 39.9::real, false),
   ('ae0c6d16-3076-4f9e-be47-67c892c439c3'::uuid, 886::real, 51.4::real, false),
-  ('f009535a-d269-4003-bba7-327628ed59c1'::uuid, 708::real, 18::real, false),
+  ('f009535a-d269-4003-bba7-327628ed59c1'::uuid, 672::real, 17.3::real, false),
   ('0969a7fb-e600-4b76-83a3-93d7652f0ba9'::uuid, 888::real, 53::real, false),
   ('d4edda52-05e2-4715-a6cf-c38c88a78de8'::uuid, 778::real, 39.1::real, false),
   ('95646b15-2042-4f16-9635-9e0c9dc5fe63'::uuid, 662::real, 43.2::real, false),
@@ -69579,14 +69579,14 @@ from (values
   ('01b1b8cb-5f7b-49dc-abb6-34d82d55a942'::uuid, 977::real, 49.4::real, false),
   ('e99891d7-dc00-4d5a-a242-8694b13603cd'::uuid, 663::real, 55.1::real, false),
   ('d74e1f57-ab1d-49a7-8beb-1c44ff52a3ed'::uuid, 688::real, 33.1::real, false),
-  ('0a6c1c2e-111e-451b-8264-41a7301d11c7'::uuid, 713::real, 34.9::real, false),
+  ('0a6c1c2e-111e-451b-8264-41a7301d11c7'::uuid, 674::real, 33.9::real, false),
   ('dfafcd91-634f-43f4-8416-3ef33e412692'::uuid, 849::real, 58.7::real, false),
   ('37907ecd-1bda-4dbd-9ff7-457883f41468'::uuid, 962::real, 48.3::real, false),
   ('55043b76-d1aa-4e87-ad98-d03ada43f562'::uuid, 606::real, 45.4::real, false),
   ('ee587622-6ee2-467e-8fda-bb22df3a49a0'::uuid, 619::real, 39.2::real, false),
   ('ab67d2ee-23c9-4012-ba25-0beea79e587c'::uuid, 874::real, 46::real, false),
   ('1730bc57-55bd-4af6-a13e-c743c60afdbd'::uuid, 790::real, 28.6::real, false),
-  ('d9057435-15c8-4de0-902f-aa8741ca003f'::uuid, 849::real, 59.9::real, false),
+  ('d9057435-15c8-4de0-902f-aa8741ca003f'::uuid, 812::real, 59.3::real, false),
   ('21c5d365-a70b-47b4-86f0-da46e6a9f976'::uuid, 899::real, 45.6::real, false),
   ('f32ce680-abc9-44ed-b155-d09e4329c413'::uuid, 808::real, 40.6::real, false),
   ('9a075ad1-e1c7-489b-ba5a-1a94b5f9a182'::uuid, 707::real, 44.5::real, false),
@@ -69599,28 +69599,28 @@ from (values
   ('2967ec22-b774-49f7-b93c-f359f1cb02ed'::uuid, 1016::real, 49.2::real, false),
   ('518315a0-7551-4a2c-a8bb-e97d40a780b6'::uuid, 786::real, 41.3::real, false),
   ('9244b1f2-c079-4d75-9219-3455d670a6ae'::uuid, 982::real, 48.5::real, false),
-  ('1a70bffe-f24f-41c8-871e-d950aaa404e7'::uuid, 692::real, 42.8::real, false),
+  ('1a70bffe-f24f-41c8-871e-d950aaa404e7'::uuid, 654::real, 41.8::real, false),
   ('d57419c4-5bac-533f-a864-773905989892'::uuid, 681::real, 59.1::real, false),
   ('64156951-1c4e-5eff-aae3-b139edfc8c3c'::uuid, 815::real, 51.6::real, false),
-  ('43b6a6ab-8a49-504d-a5d0-0bdff76e2627'::uuid, 601::real, 46.1::real, false),
+  ('43b6a6ab-8a49-504d-a5d0-0bdff76e2627'::uuid, 562::real, 45.1::real, false),
   ('2ad7bb6d-b208-58bf-b258-1f95e64ea400'::uuid, 789::real, 54.8::real, false),
   ('733ec69d-3777-5784-86c3-674f2fc480d3'::uuid, 670::real, 53.2::real, false),
   ('4624f1fb-2e42-5728-bc55-0198cd2918ca'::uuid, 717::real, 38.9::real, false),
   ('079ff286-d35c-5eda-b67b-aee1962e87e9'::uuid, 807::real, 52::real, false),
   ('f006e547-e528-5078-be45-4fe999de4982'::uuid, 814::real, 56.7::real, false),
   ('7279a898-d04d-57eb-b82b-e31b57e6571a'::uuid, 774::real, 40.1::real, false),
-  ('0cabb57a-3d4c-5c88-9932-e0c5a59cac95'::uuid, 806::real, 40.3::real, false),
-  ('ee06f3e4-ef46-5b0a-b781-30f1a1934e5c'::uuid, 727::real, 47.6::real, false),
+  ('0cabb57a-3d4c-5c88-9932-e0c5a59cac95'::uuid, 767::real, 39.3::real, false),
+  ('ee06f3e4-ef46-5b0a-b781-30f1a1934e5c'::uuid, 688::real, 46.6::real, false),
   ('6964efee-3927-5498-af12-87b83d2534ae'::uuid, 806::real, 59.9::real, false),
   ('b91c4fb8-73a7-5b7f-87e3-3b902ea315a9'::uuid, 679::real, 55.7::real, false),
-  ('71449b68-635a-5e6a-9e94-d662693b30d1'::uuid, 677::real, 52.2::real, false),
+  ('71449b68-635a-5e6a-9e94-d662693b30d1'::uuid, 638::real, 51.2::real, false),
   ('91ff547e-b20b-5179-815e-98b0e7f66a74'::uuid, 717::real, 63.5::real, false),
-  ('324e881a-69b4-581b-90e6-1056bc56fe28'::uuid, 836::real, 47.3::real, false),
+  ('324e881a-69b4-581b-90e6-1056bc56fe28'::uuid, 798::real, 46.3::real, false),
   ('ab56082b-eb3f-5fe6-9fb7-ef4cf68508ad'::uuid, 816::real, 52.8::real, false),
   ('68a03d91-944b-5da3-954a-1d168df79923'::uuid, 864::real, 54.8::real, false),
   ('eb23031d-172b-5243-816a-c74788837fc3'::uuid, 746::real, 41.7::real, false),
-  ('c6ba679c-0cf6-522d-a8e9-237a8b75c15d'::uuid, 672::real, 43.6::real, false),
-  ('be62c0b2-60d2-547b-84c7-e6d0a13b3c07'::uuid, 687::real, 44.2::real, false),
+  ('c6ba679c-0cf6-522d-a8e9-237a8b75c15d'::uuid, 639::real, 42.8::real, false),
+  ('be62c0b2-60d2-547b-84c7-e6d0a13b3c07'::uuid, 668::real, 43.7::real, false),
   ('05a8e01f-949a-5a2e-bf71-1b877f338bc1'::uuid, 860::real, 49.4::real, false),
   ('b0dcc451-b61c-5159-81e5-e140eb635520'::uuid, 693::real, 45.6::real, false),
   ('a043608c-b12a-5954-9def-cfb521936032'::uuid, 838::real, 49.6::real, false),
@@ -69630,13 +69630,13 @@ from (values
   ('a5a62f16-c919-45cc-a99b-d43250a82878'::uuid, 722::real, 45.6::real, false),
   ('a4e50e5b-ed5a-49de-84e0-dca7c097cc76'::uuid, 860::real, 54.3::real, false),
   ('299a87a7-23bf-411f-87b5-7eaaa7301c7c'::uuid, 834::real, 53.1::real, false),
-  ('8e9b0f20-5586-444c-8b0a-15a882664811'::uuid, 643::real, 42.6::real, false),
-  ('359db6c0-fa7c-4415-808c-1678f959a128'::uuid, 615::real, 49::real, false),
-  ('a8d2ed16-8c58-4da3-bbbe-2a4bbc59e8cb'::uuid, 578::real, 40.5::real, false),
+  ('8e9b0f20-5586-444c-8b0a-15a882664811'::uuid, 605::real, 41.6::real, false),
+  ('359db6c0-fa7c-4415-808c-1678f959a128'::uuid, 577::real, 47.7::real, false),
+  ('a8d2ed16-8c58-4da3-bbbe-2a4bbc59e8cb'::uuid, 542::real, 39.8::real, false),
   ('75d1230d-4daf-4a3c-89e3-592b242ea24b'::uuid, 773::real, 44.8::real, false),
-  ('8d8e85d0-95ef-45dc-b599-bcb0846aed0a'::uuid, 556::real, 40.5::real, false),
+  ('8d8e85d0-95ef-45dc-b599-bcb0846aed0a'::uuid, 517::real, 39.5::real, false),
   ('c3065a27-e6d3-4d46-8179-c8d9990ea1b8'::uuid, 624::real, 52.2::real, false),
-  ('a41c4225-ba5e-410f-83b8-44767b52d719'::uuid, 665::real, 48.3::real, false),
+  ('a41c4225-ba5e-410f-83b8-44767b52d719'::uuid, 628::real, 47.7::real, false),
   ('e734e3d4-55e6-4745-a4e1-23a64efe8e9e'::uuid, 732::real, 50.8::real, false),
   ('b5b1cd3f-52f7-47b0-8e3c-b0f1cf3c75cb'::uuid, 713::real, 55.7::real, false),
   ('864233ec-efae-4266-b3c1-855a9a78f606'::uuid, 703::real, 52.9::real, false),
@@ -69655,20 +69655,20 @@ from (values
   ('43a904db-41c6-56c6-9efe-ee6b7ae30125'::uuid, 684::real, 52.1::real, false),
   ('c7c319b4-d176-59d8-9705-957d1456be40'::uuid, 649::real, 50.8::real, false),
   ('8ab64d4f-2865-591c-a2ca-1d6d643e0ad1'::uuid, 664::real, 53::real, false),
-  ('149d32ed-4e91-5b66-b0fe-145e8bd1f1f5'::uuid, 609::real, 45::real, false),
+  ('149d32ed-4e91-5b66-b0fe-145e8bd1f1f5'::uuid, 590::real, 44.5::real, false),
   ('c18003ce-3b5d-56be-acc1-86393d87785b'::uuid, 610::real, 44.7::real, false),
   ('03cda661-245c-51fc-9d5e-8eb63aae54ee'::uuid, 687::real, 45.6::real, false),
   ('a14ad196-a3cd-54f6-9528-638660d11e5d'::uuid, 718::real, 45.7::real, false),
   ('a11d46fd-8dc9-521a-bcc0-ae7cb3f950f9'::uuid, 708::real, 45.8::real, false),
   ('bf976172-3ded-5855-82f6-e6f0db648843'::uuid, 788::real, 40::real, false),
-  ('d7abf651-5d99-580a-8c8f-3a5ce00d0f20'::uuid, 853::real, 42::real, false),
+  ('d7abf651-5d99-580a-8c8f-3a5ce00d0f20'::uuid, 833::real, 41.5::real, false),
   ('8abe1f0a-a0f1-5620-b8e9-123b6e298553'::uuid, 711::real, 44.9::real, false),
   ('020a9392-2512-55f1-9700-d31508a57a3e'::uuid, 800::real, 59.5::real, false),
   ('6ade88fa-f405-5314-bbfb-0c109e97ec93'::uuid, 707::real, 48::real, false),
-  ('7cda71ea-f66d-5583-9dd7-ec507c77a788'::uuid, 732::real, 33.2::real, false),
+  ('7cda71ea-f66d-5583-9dd7-ec507c77a788'::uuid, 660::real, 32::real, false),
   ('7796bb98-ab0a-5372-8642-dff105dc2ccd'::uuid, 674::real, 51.4::real, false),
   ('3bf77e79-a503-567b-86b2-d41c2d351516'::uuid, 635::real, 41.3::real, false),
-  ('a7902387-e1b1-5e72-8f75-c3b7264fddfc'::uuid, 637::real, 47.1::real, false),
+  ('a7902387-e1b1-5e72-8f75-c3b7264fddfc'::uuid, 598::real, 46.1::real, false),
   ('8e59d959-5ac0-5c4a-a475-c526e235adf0'::uuid, 741::real, 49.5::real, false),
   ('af2d856a-7536-5d5f-8b81-f02327abae2a'::uuid, 728::real, 45.8::real, false),
   ('de68f89e-56c1-57c8-8b4b-2f5d4067110f'::uuid, 711::real, 29.8::real, false),
@@ -69678,23 +69678,23 @@ from (values
   ('cca6fe9b-0172-4d9d-a3fd-a702cd9f7788'::uuid, 826::real, 53.8::real, false),
   ('651d32fd-5eb0-43da-9364-2fbd2b03b8e0'::uuid, 885::real, 56.3::real, false),
   ('d5b912f8-0d70-4774-a415-1a5fa020a743'::uuid, 784::real, 44.3::real, false),
-  ('6e7bb3d3-506f-45a4-9097-8c2b6803a312'::uuid, 654::real, 44.8::real, false),
+  ('6e7bb3d3-506f-45a4-9097-8c2b6803a312'::uuid, 635::real, 44.3::real, false),
   ('54cae69c-e6c8-4569-9b05-9254fa2cb357'::uuid, 768::real, 54.6::real, false),
-  ('b23711c2-533a-423a-80ab-b602acff9574'::uuid, 830::real, 48.7::real, false),
+  ('b23711c2-533a-423a-80ab-b602acff9574'::uuid, 757::real, 47.5::real, false),
   ('1d4fa9dd-bb13-4362-860a-9653141bc724'::uuid, 851::real, 43.1::real, false),
   ('47bf5056-24ad-4c5e-88a0-4117ac56b477'::uuid, 953::real, 61.9::real, false),
   ('61a67fe4-ed20-43c4-8c9f-baf3e10b7374'::uuid, 782::real, 50.4::real, false),
-  ('0e197b9e-dc69-441f-a2d1-cd9136bbec72'::uuid, 826::real, 35.9::real, false),
+  ('0e197b9e-dc69-441f-a2d1-cd9136bbec72'::uuid, 753::real, 34.7::real, false),
   ('ff31b27c-f7a0-4a2c-8178-b6c5f0362213'::uuid, 591::real, 43.4::real, false),
   ('e81736b7-c0d3-4850-96f2-1412807c26dc'::uuid, 701::real, 45.7::real, false),
-  ('0995e5ef-558a-4c4a-bf22-99ea716d1664'::uuid, 803::real, 44.3::real, false),
+  ('0995e5ef-558a-4c4a-bf22-99ea716d1664'::uuid, 769::real, 43.1::real, false),
   ('874599a2-12ae-4d54-9074-856cc0bc7876'::uuid, 835::real, 57.8::real, false),
   ('59da88c3-74fc-46a4-a2a0-7888fa770b1e'::uuid, 699::real, 44.7::real, false),
   ('78369880-0b00-4bb0-84dc-4793dc5d2869'::uuid, 714::real, 45.4::real, false),
   ('02e62558-d688-467d-ac0d-e78729da69be'::uuid, 702::real, 55.2::real, false),
-  ('c80be323-9ad6-44cc-b065-7c8a50d3cf1e'::uuid, 604::real, 49.3::real, false),
+  ('c80be323-9ad6-44cc-b065-7c8a50d3cf1e'::uuid, 566::real, 48.3::real, false),
   ('241db188-c71f-493f-bdb8-6799bb6b8cb7'::uuid, 716::real, 57.9::real, false),
-  ('3c207655-1bf3-4635-8387-61f1ffd51f09'::uuid, 617::real, 48.9::real, false),
+  ('3c207655-1bf3-4635-8387-61f1ffd51f09'::uuid, 585::real, 48::real, false),
   ('79e23166-0c39-45a8-87a9-14327984483e'::uuid, 749::real, 52::real, false),
   ('4c3ac09a-6ddc-4a37-b664-f6952cc1dddf'::uuid, 651::real, 36.6::real, false),
   ('2c55825a-ebe6-49d8-b575-a44e3f3a2337'::uuid, 598::real, 38.1::real, false),
@@ -69707,20 +69707,20 @@ from (values
   ('f708ce15-5178-43bc-b7ee-702b77e3e205'::uuid, 746::real, 47.4::real, false),
   ('6549101f-d482-4c79-a6a7-9afde73166f9'::uuid, 808::real, 52.2::real, false),
   ('8cd2d154-7c73-419f-bd7a-7e5867400f4e'::uuid, 806::real, 43.6::real, false),
-  ('33a89e95-3c35-4277-a5b4-880b975634ef'::uuid, 620::real, 45.9::real, false),
+  ('33a89e95-3c35-4277-a5b4-880b975634ef'::uuid, 584::real, 45.2::real, false),
   ('4ef6481f-d6d1-443e-923f-912d65ebac62'::uuid, 614::real, 40.2::real, false),
-  ('ba8a84c5-00bf-4b05-93dc-7cadaecd18c0'::uuid, 575::real, 40::real, false),
+  ('ba8a84c5-00bf-4b05-93dc-7cadaecd18c0'::uuid, 539::real, 39.3::real, false),
   ('bb3fc801-6cbe-481c-b05d-fb04dd359d6b'::uuid, 730::real, 47.3::real, false),
   ('da238c68-2dc8-45fe-8dc5-e6e86a857332'::uuid, 574::real, 41.1::real, false),
-  ('17a428e4-0b49-4531-8331-a55c82dad034'::uuid, 724::real, 49::real, false),
+  ('17a428e4-0b49-4531-8331-a55c82dad034'::uuid, 690::real, 47.8::real, false),
   ('7b7783ab-776d-4480-a787-1c97ecf7dc6b'::uuid, 765::real, 52.8::real, false),
   ('c40a37d3-7131-4565-8b3d-1566d266554b'::uuid, 662::real, 60.2::real, false),
-  ('d75b1169-6877-4ca8-8496-deb6828a39b3'::uuid, 640::real, 41.6::real, false),
-  ('b3af1747-1bd4-4ce2-a8ba-1bed3e564400'::uuid, 615::real, 46.8::real, false),
+  ('d75b1169-6877-4ca8-8496-deb6828a39b3'::uuid, 603::real, 40.3::real, false),
+  ('b3af1747-1bd4-4ce2-a8ba-1bed3e564400'::uuid, 596::real, 46.3::real, false),
   ('a68ec850-a7a8-4494-abc8-c41fa57e15e4'::uuid, 678::real, 43.1::real, false),
-  ('b0be422c-c1c9-4b9b-a518-9cf99c35992c'::uuid, 675::real, 38.1::real, false),
+  ('b0be422c-c1c9-4b9b-a518-9cf99c35992c'::uuid, 639::real, 37.4::real, false),
   ('8a982386-b3eb-46db-91d5-ba0b6caec5b2'::uuid, 722::real, 39::real, false),
-  ('a2384340-1caf-457a-90aa-b35463171d1f'::uuid, 682::real, 44.5::real, false),
+  ('a2384340-1caf-457a-90aa-b35463171d1f'::uuid, 643::real, 43.5::real, false),
   ('bb8f91b7-7ead-48a7-b419-e1476bfc8284'::uuid, 563::real, 46.3::real, false),
   ('22b6241d-3e59-411e-9fd3-2c7eda838123'::uuid, 688::real, 44.2::real, false),
   ('3cdabe28-1cd3-448c-8f71-eaae284a4ce1'::uuid, 860::real, 54.8::real, false),
@@ -69742,34 +69742,34 @@ from (values
   ('4c670d9d-c2d4-5210-b5a1-1b41458ccad7'::uuid, 703::real, 41.1::real, false),
   ('2dab32e5-2df9-5f3a-97c8-0e1b1330c3c5'::uuid, 795::real, 28.8::real, false),
   ('bfc455fb-ac6c-51b3-b897-bfa60df0bde4'::uuid, 793::real, 30.5::real, false),
-  ('b98b523a-deb3-5ab2-9dac-6d5aa531cac0'::uuid, 784::real, 39.9::real, false),
+  ('b98b523a-deb3-5ab2-9dac-6d5aa531cac0'::uuid, 745::real, 38.9::real, false),
   ('1083724c-2fbf-5649-a032-0662c173bfc0'::uuid, 846::real, 41.3::real, false),
   ('a476feca-aa30-5999-a7c5-c8719997ae14'::uuid, 692::real, 29.6::real, false),
-  ('a0e60ae9-0495-574e-9edd-3e70131dce05'::uuid, 742::real, 30::real, false),
+  ('a0e60ae9-0495-574e-9edd-3e70131dce05'::uuid, 708::real, 28.8::real, false),
   ('32a459d6-6e4c-5c14-99e3-530a6b68ae80'::uuid, 664::real, 34.1::real, false),
   ('f2420a6b-ce8c-5857-8883-92d0993e81dc'::uuid, 846::real, 35.7::real, false),
   ('da583daf-e2c4-5b19-a514-ea13247580cd'::uuid, 641::real, 40.5::real, false),
-  ('52eefa89-ce22-5513-9f00-9911d9455167'::uuid, 837::real, 35.3::real, false),
-  ('7c0e8388-e897-555c-9ea0-ba6b55bb6a19'::uuid, 676::real, 52.7::real, false),
+  ('52eefa89-ce22-5513-9f00-9911d9455167'::uuid, 800::real, 33.9::real, false),
+  ('7c0e8388-e897-555c-9ea0-ba6b55bb6a19'::uuid, 637::real, 51.7::real, false),
   ('e4d19897-95ca-5b08-bc75-a7524f426999'::uuid, 779::real, 54.1::real, false),
   ('bb33dad4-b7b9-5152-8e07-42e7fc9d9b6b'::uuid, 808::real, 57.6::real, false),
-  ('c89ba93f-ed33-576d-9ff1-98d36515c932'::uuid, 761::real, 52.3::real, false),
-  ('80957d70-d4e9-5143-b879-cbd5c4ce5d2e'::uuid, 626::real, 51.5::real, false),
+  ('c89ba93f-ed33-576d-9ff1-98d36515c932'::uuid, 722::real, 51.3::real, false),
+  ('80957d70-d4e9-5143-b879-cbd5c4ce5d2e'::uuid, 607::real, 51::real, false),
   ('546e41d8-88ea-522b-8bd4-783564dc0901'::uuid, 678::real, 43.4::real, false),
   ('79f06879-912e-5951-aac6-7802f2f96566'::uuid, 799::real, 53::real, false),
   ('504053fb-d532-5d57-a3af-20c5bba801ee'::uuid, 897::real, 64.9::real, false),
   ('1186e3b2-9887-52a7-90d7-c900d587fc90'::uuid, 903::real, 58.1::real, false),
   ('4011ea03-d3f9-5415-8dfb-79349ee13da5'::uuid, 896::real, 42.4::real, false),
-  ('4bb1f1b5-a354-5343-a11e-facbac16796d'::uuid, 726::real, 58.7::real, false),
+  ('4bb1f1b5-a354-5343-a11e-facbac16796d'::uuid, 687::real, 57.7::real, false),
   ('96f7ec19-afcf-5e6a-9d55-7b131db9d31d'::uuid, 743::real, 49.8::real, false),
-  ('e7ba4eea-8b8a-5979-8259-c61a2df7bc23'::uuid, 779::real, 50.7::real, false),
+  ('e7ba4eea-8b8a-5979-8259-c61a2df7bc23'::uuid, 741::real, 49.7::real, false),
   ('21214849-426e-5a20-85fc-4f4df2e36c03'::uuid, 813::real, 54.6::real, false),
   ('4a614931-5ab2-5e8b-8931-0c77d0f912cb'::uuid, 856::real, 48.6::real, false),
   ('b96227fc-a4ea-4f49-ae27-f7234eccf631'::uuid, 620::real, 51.6::real, false),
   ('5432ab66-f6b2-4acd-b22f-ec9a21814ede'::uuid, 752::real, 53::real, false),
   ('1dbeb2e6-6a34-4c40-a9cc-75487a348f8c'::uuid, 770::real, 52.1::real, false),
   ('8113b4b3-f76a-494e-a5c5-d84d0356e3d6'::uuid, 687::real, 43.1::real, false),
-  ('7a3a5822-8944-4bae-8473-493e30aee3a1'::uuid, 655::real, 52.4::real, false),
+  ('7a3a5822-8944-4bae-8473-493e30aee3a1'::uuid, 622::real, 51.5::real, false),
   ('91ab3b25-463b-475e-a3b6-a6a44ba4b226'::uuid, 767::real, 51.1::real, false),
   ('b09ea84f-1679-4fbd-8a54-1faf5a24c7b1'::uuid, 694::real, 53.9::real, false),
   ('c234f8c1-e739-4a1b-abe2-4a0cda115c49'::uuid, 785::real, 50::real, false),
@@ -69785,7 +69785,7 @@ from (values
   ('5864a3c5-72aa-4762-aff5-8cd8914c7334'::uuid, 700::real, 41.2::real, false),
   ('862414f6-3de8-4073-8567-200d720b2563'::uuid, 762::real, 48::real, false),
   ('3c498c93-195c-4b11-a061-ca0fc9abf27e'::uuid, 727::real, 53.5::real, false),
-  ('65496410-7e58-455e-b55c-83c49578e92b'::uuid, 640::real, 45.8::real, false),
+  ('65496410-7e58-455e-b55c-83c49578e92b'::uuid, 621::real, 45.3::real, false),
   ('86831f68-34ef-4bff-968a-1190df8a396a'::uuid, 768::real, 48.2::real, false),
   ('deeb91fe-6475-4d50-9c7e-e913db5f79c4'::uuid, 802::real, 53.1::real, false),
   ('227348ae-dfc7-41c9-a052-1b8d46c72a76'::uuid, 696::real, 50.8::real, false),
@@ -69810,27 +69810,27 @@ from (values
   ('155d358e-0128-4d47-acd2-b944043a135e'::uuid, 765::real, 56.1::real, false),
   ('2b516565-8b32-4cd5-b27d-ca0706661dea'::uuid, 840::real, 52.5::real, false),
   ('02b86d70-dee1-4450-a097-2f2b1b680cae'::uuid, 809::real, 53.2::real, false),
-  ('6b7056ef-316a-4a0f-be55-6b27d93a267d'::uuid, 711::real, 55.3::real, false),
+  ('6b7056ef-316a-4a0f-be55-6b27d93a267d'::uuid, 679::real, 54.5::real, false),
   ('3f3a442a-3759-474d-ad34-4049671db092'::uuid, 708::real, 56.5::real, false),
   ('bfe4652b-4814-42a7-b242-250c6a4cf141'::uuid, 780::real, 51.4::real, false),
-  ('886d41ba-20a8-4412-bbe4-633209cf9631'::uuid, 763::real, 52.6::real, false),
+  ('886d41ba-20a8-4412-bbe4-633209cf9631'::uuid, 730::real, 51.7::real, false),
   ('a46be463-89dc-4d2c-b65e-ced32bbb695d'::uuid, 739::real, 59.5::real, false),
   ('7cb89694-c704-42f5-be68-72621f0374ac'::uuid, 735::real, 47.9::real, false),
   ('1d32da7e-b379-42b2-b89d-b28744e0d895'::uuid, 753::real, 59.9::real, false),
   ('f2f2b545-8a36-4121-9298-382e80dc7b08'::uuid, 641::real, 53.8::real, false),
-  ('7b181314-6765-42dc-b71f-4b2d850f7105'::uuid, 676::real, 56.8::real, false),
+  ('7b181314-6765-42dc-b71f-4b2d850f7105'::uuid, 637::real, 55.8::real, false),
   ('74dfb517-516a-4b47-b6df-e373e1375be1'::uuid, 837::real, 56.5::real, false),
   ('5f569d9f-c773-4309-b770-5dda88acf7ec'::uuid, 729::real, 59.2::real, false),
-  ('4f711a22-b9ae-4cde-b005-9c2bb22b8b85'::uuid, 677::real, 57.1::real, false),
+  ('4f711a22-b9ae-4cde-b005-9c2bb22b8b85'::uuid, 638::real, 56.1::real, false),
   ('085b1963-371e-4cb4-93f0-196d326fdc31'::uuid, 750::real, 52.2::real, false),
   ('af079382-f32f-4b7a-8854-c5171fc2fafd'::uuid, 610::real, 51.3::real, false),
-  ('753e402f-57b8-48a9-9bea-8fca5fa47133'::uuid, 610::real, 53.3::real, false),
+  ('753e402f-57b8-48a9-9bea-8fca5fa47133'::uuid, 590::real, 52.8::real, false),
   ('fdde8429-a4ec-4a80-a427-e6923f6512d8'::uuid, 731::real, 49.1::real, false),
-  ('0e554e0d-f9e7-4936-b3e1-09cdd6b3ab92'::uuid, 583::real, 50.1::real, false),
+  ('0e554e0d-f9e7-4936-b3e1-09cdd6b3ab92'::uuid, 563::real, 49.6::real, false),
   ('4ea58c3e-8e98-4b97-8e7f-7dea39b4de82'::uuid, 652::real, 57.4::real, false),
-  ('e0e091fd-7c10-4838-a5ed-d36df45798fb'::uuid, 612::real, 60.2::real, false),
+  ('e0e091fd-7c10-4838-a5ed-d36df45798fb'::uuid, 573::real, 59.2::real, false),
   ('d0b85368-3b03-4ff5-be11-6e237a835d62'::uuid, 677::real, 57::real, false),
-  ('12dc7890-9cbb-4213-bc2b-30f9327bf234'::uuid, 866::real, 58.5::real, false),
+  ('12dc7890-9cbb-4213-bc2b-30f9327bf234'::uuid, 823::real, 57.7::real, false),
   ('eb10566d-2d57-4e6d-8f07-f8ee5121b0aa'::uuid, 914::real, 61.2::real, false),
   ('3cd8a7fa-1bfe-436f-bb02-4a0d40dbf81b'::uuid, 713::real, 46.6::real, false),
   ('2c23f005-40a4-40e9-8118-08514ad9397f'::uuid, 721::real, 53.5::real, false),
@@ -69940,7 +69940,7 @@ from (values
   ('79ef7174-1d57-5681-a600-12e24c334d52'::uuid, 588::real, 41::real, false),
   ('d1e79393-aa9c-50d3-a80a-5d947f0ad65a'::uuid, 671::real, 42.8::real, false),
   ('1de07e6f-a465-546d-bb38-8d39ca71e2a7'::uuid, 686::real, 44.3::real, false),
-  ('f5b2fbd5-623b-51e0-82f8-119e7e9ed7c2'::uuid, 569::real, 38.2::real, false),
+  ('f5b2fbd5-623b-51e0-82f8-119e7e9ed7c2'::uuid, 550::real, 37.7::real, false),
   ('f33d4ba5-d631-54ec-880e-f544076069b0'::uuid, 498::real, 32.5::real, false),
   ('ea96b8b4-0838-5ae6-8069-569bc9f75168'::uuid, 608::real, 38.7::real, false),
   ('ae357db3-662c-55ee-9224-c1791b64ef50'::uuid, 639::real, 41.2::real, false),
@@ -69951,7 +69951,7 @@ from (values
   ('db026d3d-98ba-5520-bf26-144df19e9aeb'::uuid, 594::real, 37.5::real, false),
   ('f334bd2e-e87f-5021-850c-1dac291fcf50'::uuid, 561::real, 38.4::real, false),
   ('a7335f92-823a-5ae5-aeba-448e3b3c5a14'::uuid, 688::real, 46::real, false),
-  ('f9c8e80c-ad84-5d36-ae1e-a2dc00ffd9cc'::uuid, 563::real, 39.7::real, false),
+  ('f9c8e80c-ad84-5d36-ae1e-a2dc00ffd9cc'::uuid, 544::real, 39.2::real, false),
   ('4b82f524-b542-5c2c-b0fc-1bf2afd0333e'::uuid, 709::real, 49.4::real, false),
   ('4ea2c99d-a9c4-5cc8-9622-36643be94dd4'::uuid, 661::real, 42.1::real, false),
   ('75b9b2b8-1054-5faf-ac00-b3ee810bbb63'::uuid, 736::real, 46.2::real, false),
@@ -69987,11 +69987,11 @@ from (values
   ('3f358113-82c3-463a-bb8e-3e2172ce4e86'::uuid, 620::real, 39.7::real, false),
   ('668c18bb-3d0c-43c3-9026-24e1b0b5148b'::uuid, 704::real, 45::real, false),
   ('552ff2e8-d4cd-4ae6-b395-7b4639295d24'::uuid, 683::real, 43::real, false),
-  ('226c02c8-955c-4158-9898-39adc28feb7c'::uuid, 500::real, 33.2::real, false),
+  ('226c02c8-955c-4158-9898-39adc28feb7c'::uuid, 481::real, 32.7::real, false),
   ('5ac7aff4-024a-4cae-9f27-355379946263'::uuid, 618::real, 39.8::real, false),
   ('0d442007-560c-4e1f-a58a-ceb95c0b8f94'::uuid, 657::real, 42.6::real, false),
   ('d873ab70-87bd-43b3-ae1f-1427b8da12c1'::uuid, 480::real, 36.3::real, false),
-  ('2fd3432e-cb76-4eb2-b77f-7f616e75a70d'::uuid, 551::real, 40.8::real, false),
+  ('2fd3432e-cb76-4eb2-b77f-7f616e75a70d'::uuid, 532::real, 40.3::real, false),
   ('21f08c9c-a14c-4b29-940b-34cd83df0ef5'::uuid, 616::real, 41.1::real, false),
   ('14fa1a1f-3602-4268-b37c-08b17ca9c983'::uuid, 702::real, 44.5::real, false),
   ('b6a8a9b4-bc4d-4292-9559-a46f2817edb4'::uuid, 589::real, 41.3::real, false),
@@ -70007,7 +70007,7 @@ from (values
   ('b009940a-c98c-56db-a2bf-91881ae3b2d2'::uuid, 729::real, 49.4::real, false),
   ('f2499468-1022-5115-ac5a-381beb8de38f'::uuid, 718::real, 46.1::real, false),
   ('5d46e5cd-7408-5300-ab8f-a8ba42dcf4c4'::uuid, 728::real, 46.2::real, false),
-  ('77ff3b22-02f8-5fe2-b221-23de66bd9c10'::uuid, 793::real, 50.7::real, false),
+  ('77ff3b22-02f8-5fe2-b221-23de66bd9c10'::uuid, 760::real, 49.9::real, false),
   ('9edbd16e-bae6-5c81-a9b2-645df88dbb6f'::uuid, 753::real, 47.7::real, false),
   ('01136786-c7d8-572a-9849-bc7316155d07'::uuid, 586::real, 36.8::real, false),
   ('ef03a9a2-763c-5012-8416-0b7e95ba0713'::uuid, 613::real, 40.7::real, false),
@@ -70021,7 +70021,7 @@ from (values
   ('b43f772a-aecc-5d8f-939f-8910c68dcd0f'::uuid, 650::real, 41.3::real, false),
   ('75776192-9c71-5ac8-9b17-c5f872f1ce33'::uuid, 544::real, 36.9::real, false),
   ('c8d382b9-1ddc-5323-99b4-3e743ad0ec90'::uuid, 679::real, 44.6::real, false),
-  ('2bc3d927-38ed-52d6-bb31-ed7cb66c78ab'::uuid, 549::real, 36.6::real, false),
+  ('2bc3d927-38ed-52d6-bb31-ed7cb66c78ab'::uuid, 529::real, 36.1::real, false),
   ('adc652f8-3c8f-522f-b544-1183f889cf13'::uuid, 631::real, 41.2::real, false),
   ('b5c05aa6-a379-5d69-ac42-9d59d41c4768'::uuid, 669::real, 47.1::real, false),
   ('dc0b6267-e8b1-576c-9b23-97c469c2c58f'::uuid, 578::real, 37.6::real, false),
@@ -70054,96 +70054,96 @@ from (values
   ('9dd73dc9-bed3-56ac-a35b-ae86e47f7d54'::uuid, 725::real, 48.3::real, false),
   ('66f6c598-32bc-5b00-bc4a-a688901a73cb'::uuid, 632::real, 41.6::real, false),
   ('223661ea-6078-5da5-897c-6f2393c0fcf4'::uuid, 617::real, 44.6::real, false),
-  ('7ba309ab-7e3e-5f76-aa8b-3aa048ae4c5f'::uuid, 834::real, 41.4::real, false),
-  ('9cd4939e-797c-5c03-8ef6-f53c1315cb65'::uuid, 718::real, 28.3::real, false),
-  ('07b5d19b-1535-5e1f-ab32-2db15930474e'::uuid, 631::real, 29.6::real, false),
-  ('44014971-c303-5c66-99b6-408d062f887b'::uuid, 718::real, 28.8::real, false),
-  ('55e3bc1b-0098-5e04-b0bf-6fd953078bd7'::uuid, 643::real, 16.6::real, false),
-  ('554d824c-ce9f-526b-84cf-4dd0d6d59145'::uuid, 649::real, 13.6::real, false),
-  ('c6985b99-ab0d-5147-9f03-6c5e546367ff'::uuid, 694::real, 19.1::real, false),
+  ('7ba309ab-7e3e-5f76-aa8b-3aa048ae4c5f'::uuid, 759::real, 38.8::real, false),
+  ('9cd4939e-797c-5c03-8ef6-f53c1315cb65'::uuid, 644::real, 25.7::real, false),
+  ('07b5d19b-1535-5e1f-ab32-2db15930474e'::uuid, 464::real, 23.7::real, false),
+  ('44014971-c303-5c66-99b6-408d062f887b'::uuid, 644::real, 26.2::real, false),
+  ('55e3bc1b-0098-5e04-b0bf-6fd953078bd7'::uuid, 569::real, 14::real, false),
+  ('554d824c-ce9f-526b-84cf-4dd0d6d59145'::uuid, 575::real, 11::real, false),
+  ('c6985b99-ab0d-5147-9f03-6c5e546367ff'::uuid, 620::real, 16.5::real, false),
   ('4d738034-0dd6-5c57-a1c9-5f0231aa0f1f'::uuid, 933::real, 36.5::real, false),
-  ('092b0b7f-8e74-5a6d-9a30-ea5ae8b775ae'::uuid, 1734::real, 27.6::real, false),
-  ('c8dac43c-cc67-56d9-bdbb-20354e283f60'::uuid, 1095::real, 51.6::real, false),
-  ('46d48f02-fd26-5915-ba07-185429ac00ec'::uuid, 923::real, 57.1::real, false),
+  ('092b0b7f-8e74-5a6d-9a30-ea5ae8b775ae'::uuid, 1660::real, 25::real, false),
+  ('c8dac43c-cc67-56d9-bdbb-20354e283f60'::uuid, 1021::real, 49::real, false),
+  ('46d48f02-fd26-5915-ba07-185429ac00ec'::uuid, 849::real, 54.5::real, false),
   ('31e6fc76-3ec7-5856-b7a2-9d4c184ea40e'::uuid, 786::real, 32.8::real, false),
-  ('0f204622-95cd-5511-9ce4-c0972697e290'::uuid, 663::real, 19.4::real, false),
+  ('0f204622-95cd-5511-9ce4-c0972697e290'::uuid, 589::real, 16.8::real, false),
   ('df7db4e6-c70d-5b87-8dfc-7f77c2c6fc36'::uuid, 649::real, 18::real, false),
-  ('cbcf379c-e52a-52bd-b2a3-4b8dba8dddce'::uuid, 630::real, 21.9::real, false),
-  ('7edc8ade-e00b-58fb-b048-1a75ebd63a04'::uuid, 1750::real, 20.3::real, false),
-  ('2ede8fd5-8c48-576d-ad2d-c292e0aeb89d'::uuid, 794::real, 23.6::real, false),
-  ('0199bad9-2cc2-583c-b366-47f4121f8c97'::uuid, 1905::real, 35.6::real, false),
-  ('c5b06c11-def3-5e74-854f-c555c99a6262'::uuid, 838::real, 20.9::real, false),
-  ('bce3e610-85be-546a-a4d6-f68b5574ab5c'::uuid, 885::real, 24.1::real, false),
-  ('858dbb30-231d-5102-80a9-850e49532bd1'::uuid, 802::real, 25.2::real, false),
-  ('70fb5862-132a-5900-a674-a5fb477f9694'::uuid, 653::real, 15.9::real, false),
-  ('31ea0de1-b441-50d2-8115-4963e4841aaf'::uuid, 855::real, 32.7::real, false),
-  ('53fd1cd2-ee56-5ebb-98f2-9d87aa4e923f'::uuid, 1557::real, 28.7::real, false),
-  ('44c0f9ca-8e39-5a0e-8839-6107558bae02'::uuid, 849::real, 37.5::real, false),
-  ('94c6155e-a47a-5d30-8770-0a9637fc08a3'::uuid, 976::real, 37.5::real, false),
+  ('cbcf379c-e52a-52bd-b2a3-4b8dba8dddce'::uuid, 556::real, 19.3::real, false),
+  ('7edc8ade-e00b-58fb-b048-1a75ebd63a04'::uuid, 1676::real, 17.7::real, false),
+  ('2ede8fd5-8c48-576d-ad2d-c292e0aeb89d'::uuid, 720::real, 21::real, false),
+  ('0199bad9-2cc2-583c-b366-47f4121f8c97'::uuid, 1831::real, 33::real, false),
+  ('c5b06c11-def3-5e74-854f-c555c99a6262'::uuid, 764::real, 18.3::real, false),
+  ('bce3e610-85be-546a-a4d6-f68b5574ab5c'::uuid, 811::real, 21.5::real, false),
+  ('858dbb30-231d-5102-80a9-850e49532bd1'::uuid, 727::real, 22.6::real, false),
+  ('70fb5862-132a-5900-a674-a5fb477f9694'::uuid, 578::real, 13.3::real, false),
+  ('31ea0de1-b441-50d2-8115-4963e4841aaf'::uuid, 781::real, 30.1::real, false),
+  ('53fd1cd2-ee56-5ebb-98f2-9d87aa4e923f'::uuid, 1483::real, 26.1::real, false),
+  ('44c0f9ca-8e39-5a0e-8839-6107558bae02'::uuid, 775::real, 34.9::real, false),
+  ('94c6155e-a47a-5d30-8770-0a9637fc08a3'::uuid, 902::real, 34.9::real, false),
   ('309bbcfc-a7b6-5768-b914-986099957842'::uuid, 692::real, 27.4::real, false),
-  ('f08f9587-cff4-57f8-8f72-0d08423c9d6b'::uuid, 753::real, 18.2::real, false),
-  ('34dcc00d-f0b3-56d1-aab6-48326d557f57'::uuid, 933::real, 18.6::real, false),
-  ('bbc002f9-a209-5616-8146-76993e1fb8a7'::uuid, 694::real, 15.9::real, false),
-  ('a3379f06-7b4a-5908-94ab-6b5ae434248f'::uuid, 1093::real, 63.8::real, false),
-  ('c18a56cd-0ea7-5f84-a850-1a199081e197'::uuid, 1153::real, 56.9::real, false),
-  ('2485a6c1-0e56-59e8-9449-ed575a6b9045'::uuid, 821::real, 21.3::real, false),
-  ('e669cb95-267c-5693-b452-8894f9b68154'::uuid, 864::real, 34.3::real, false),
-  ('12b67b26-77ee-5a46-90cc-df3a01c85aaf'::uuid, 762::real, 22.4::real, false),
-  ('4769413f-7cff-5feb-be49-8442a9b505ea'::uuid, 805::real, 20.5::real, false),
-  ('dfdeb08f-b133-5f51-9e01-9c32c80d1815'::uuid, 981::real, 38.4::real, false),
-  ('f2da2dca-074c-5f64-bad7-df0ff744aff8'::uuid, 778::real, 24.5::real, false),
-  ('d48f93e8-3a3c-5a22-b4ae-36beab05f5aa'::uuid, 985::real, 47.9::real, false),
-  ('aeef05d1-2caf-5535-bd96-5a76e63d936e'::uuid, 1365::real, 71.2::real, false),
-  ('6b4e44bc-161f-5bf9-9f07-25cceeeb6690'::uuid, 705::real, 23.5::real, false),
-  ('2fc88e2c-e0c0-51e2-81c0-0c3f5ba3d231'::uuid, 664::real, 14.4::real, false),
+  ('f08f9587-cff4-57f8-8f72-0d08423c9d6b'::uuid, 642::real, 14.3::real, false),
+  ('34dcc00d-f0b3-56d1-aab6-48326d557f57'::uuid, 821::real, 14.7::real, false),
+  ('bbc002f9-a209-5616-8146-76993e1fb8a7'::uuid, 620::real, 13.3::real, false),
+  ('a3379f06-7b4a-5908-94ab-6b5ae434248f'::uuid, 926::real, 57.9::real, false),
+  ('c18a56cd-0ea7-5f84-a850-1a199081e197'::uuid, 986::real, 51::real, false),
+  ('2485a6c1-0e56-59e8-9449-ed575a6b9045'::uuid, 654::real, 15.4::real, false),
+  ('e669cb95-267c-5693-b452-8894f9b68154'::uuid, 790::real, 31.7::real, false),
+  ('12b67b26-77ee-5a46-90cc-df3a01c85aaf'::uuid, 688::real, 19.8::real, false),
+  ('4769413f-7cff-5feb-be49-8442a9b505ea'::uuid, 731::real, 17.9::real, false),
+  ('dfdeb08f-b133-5f51-9e01-9c32c80d1815'::uuid, 907::real, 35.8::real, false),
+  ('f2da2dca-074c-5f64-bad7-df0ff744aff8'::uuid, 611::real, 18.7::real, false),
+  ('d48f93e8-3a3c-5a22-b4ae-36beab05f5aa'::uuid, 818::real, 42.1::real, false),
+  ('aeef05d1-2caf-5535-bd96-5a76e63d936e'::uuid, 1291::real, 68.6::real, false),
+  ('6b4e44bc-161f-5bf9-9f07-25cceeeb6690'::uuid, 631::real, 20.9::real, false),
+  ('2fc88e2c-e0c0-51e2-81c0-0c3f5ba3d231'::uuid, 590::real, 11.8::real, false),
   ('49d2d3c2-cb42-51cc-aae0-6f92c0367527'::uuid, 628::real, 21.3::real, false),
-  ('8f3780df-6eb6-5a74-abde-bacbe030507f'::uuid, 1051::real, 36.2::real, false),
-  ('db325334-5129-52d5-ad0c-f92d7ce88be9'::uuid, 939::real, 54.3::real, false),
+  ('8f3780df-6eb6-5a74-abde-bacbe030507f'::uuid, 977::real, 33.6::real, false),
+  ('db325334-5129-52d5-ad0c-f92d7ce88be9'::uuid, 865::real, 51.7::real, false),
   ('135bf5b7-242a-5d80-8c77-d1c17980cdeb'::uuid, 778::real, 35.1::real, false),
-  ('97376e52-e680-54e0-b5cf-88aaa6b5a023'::uuid, 759::real, 21.7::real, false),
-  ('1c8de0cd-6061-5d0f-b2ef-0a8f05f1d35a'::uuid, 828::real, 38.3::real, false),
-  ('d2f8bb52-f3ca-574d-9367-794d54cf798d'::uuid, 1004::real, 34.3::real, false),
-  ('6865ce3a-4224-5052-862c-47064801d119'::uuid, 979::real, 50::real, false),
-  ('4dfbb95d-c037-5569-800f-00950b71f193'::uuid, 1180::real, 51.6::real, false),
-  ('f9a6976d-a7fc-5ddc-ab8a-df046e227d78'::uuid, 861::real, 26.4::real, false),
-  ('e16409e7-056c-5b85-acec-cd1e44611540'::uuid, 939::real, 64.1::real, false),
-  ('7c918662-81e3-56fe-b6c8-b5eea6506ab3'::uuid, 1001::real, 49.1::real, false),
-  ('f3469f00-7480-5c75-993e-0fa0b61fa7b1'::uuid, 772::real, 32.5::real, false),
-  ('a5f704f0-6dfc-53f1-971d-18fa06f2a9f5'::uuid, 664::real, 36.7::real, false),
+  ('97376e52-e680-54e0-b5cf-88aaa6b5a023'::uuid, 685::real, 19.1::real, false),
+  ('1c8de0cd-6061-5d0f-b2ef-0a8f05f1d35a'::uuid, 753::real, 35.7::real, false),
+  ('d2f8bb52-f3ca-574d-9367-794d54cf798d'::uuid, 837::real, 28.5::real, false),
+  ('6865ce3a-4224-5052-862c-47064801d119'::uuid, 905::real, 47.4::real, false),
+  ('4dfbb95d-c037-5569-800f-00950b71f193'::uuid, 1013::real, 45.8::real, false),
+  ('f9a6976d-a7fc-5ddc-ab8a-df046e227d78'::uuid, 787::real, 23.8::real, false),
+  ('e16409e7-056c-5b85-acec-cd1e44611540'::uuid, 864::real, 61.5::real, false),
+  ('7c918662-81e3-56fe-b6c8-b5eea6506ab3'::uuid, 927::real, 46.5::real, false),
+  ('f3469f00-7480-5c75-993e-0fa0b61fa7b1'::uuid, 605::real, 26.7::real, false),
+  ('a5f704f0-6dfc-53f1-971d-18fa06f2a9f5'::uuid, 589::real, 34.1::real, false),
   ('85cea5be-0e7f-53a5-988a-8fb10a1de52c'::uuid, 1065::real, 53.4::real, false),
   ('b0b70f8d-da42-527d-a0fa-fe7733708c27'::uuid, 438::real, 32::real, false),
   ('77f440dc-72ee-52c6-b18e-a46ea3d8a08b'::uuid, 970::real, 29.3::real, false),
-  ('945d7f39-d6a7-52b4-bb9e-f5b09c040923'::uuid, 784::real, 23.2::real, false),
-  ('4b0dc00d-110f-5d52-8f59-e96bef5a0f2f'::uuid, 773::real, 30.2::real, false),
-  ('99ddb309-bdde-5005-a8ee-7dd00f1cdb4f'::uuid, 742::real, 34.6::real, false),
-  ('ee813104-191d-5939-ac7e-289239fa3e2a'::uuid, 742::real, 28.5::real, false),
-  ('8927eeba-177b-5e65-841e-a794e4c0a62a'::uuid, 903::real, 34.9::real, false),
-  ('7f0fc990-57e8-56ac-86f5-0ac667871791'::uuid, 652::real, 19.1::real, false),
-  ('3cbe89ff-817f-5dc1-8864-f3150efb1672'::uuid, 777::real, 22.1::real, false),
-  ('86c818a7-bc0f-536e-a82a-0a88ab2c9023'::uuid, 727::real, 17.6::real, false),
-  ('6c42fa60-8724-5de1-a1ba-c33ad4f0893a'::uuid, 1167::real, 70.6::real, false),
-  ('329c7e4f-434b-5636-9925-62c832fad816'::uuid, 963::real, 34.9::real, false),
-  ('5c3c422a-5a04-561f-834d-2a5cde1dd678'::uuid, 728::real, 22.7::real, false),
-  ('fcd55a10-413a-59b1-8c6e-06e89d45e301'::uuid, 1052::real, 39.7::real, false),
-  ('42383031-548f-5da1-8b41-557004473250'::uuid, 727::real, 30.2::real, false),
-  ('63363838-c35f-5194-8b3d-df25c888fdb8'::uuid, 786::real, 37.5::real, false),
-  ('9fe8a347-7290-556d-aca3-7bcee5510c31'::uuid, 791::real, 20.9::real, false),
-  ('39b68fe8-b8cf-53fd-8af6-9e19e8decd39'::uuid, 726::real, 39::real, false),
-  ('f911da96-02eb-50fb-be68-be5e0cc2e39c'::uuid, 760::real, 28.2::real, false),
-  ('2872398b-8995-5f4d-a22c-41cb3d5b77b9'::uuid, 1014::real, 54.5::real, false),
-  ('ea17d945-1957-5edc-9d1f-03c4e6a149de'::uuid, 655::real, 25::real, false),
-  ('643a41c8-5a4d-58be-928e-d5225ec799b1'::uuid, 772::real, 30.4::real, false),
-  ('892c2f23-7bbf-54e2-aa81-36bf65e79ccd'::uuid, 807::real, 23.6::real, false),
-  ('558c1f9f-b9cd-5fd5-bfcd-6e365ad155c2'::uuid, 694::real, 29.2::real, false),
-  ('3bbd7aa8-ab21-5c6a-88db-70373e72e8c0'::uuid, 622::real, 22.7::real, false),
-  ('f53c2940-8547-5eed-9f70-a680aebe98f2'::uuid, 862::real, 32.2::real, false),
-  ('b129ce35-efc9-5c75-badb-c014485c1c47'::uuid, 682::real, 28.3::real, false),
-  ('521b35da-9379-505a-8584-b5f5862f7e81'::uuid, 765::real, 38.1::real, false),
-  ('ae3bb047-cf37-550e-a07b-ad924dfa9800'::uuid, 781::real, 26.2::real, false),
-  ('b432b647-50fe-5ab1-b12b-8d13453d34f1'::uuid, 700::real, 21.1::real, false),
-  ('2104aa13-6d1e-50ec-b862-fade801c98a6'::uuid, 864::real, 34.8::real, false),
+  ('945d7f39-d6a7-52b4-bb9e-f5b09c040923'::uuid, 710::real, 20.6::real, false),
+  ('4b0dc00d-110f-5d52-8f59-e96bef5a0f2f'::uuid, 699::real, 27.6::real, false),
+  ('99ddb309-bdde-5005-a8ee-7dd00f1cdb4f'::uuid, 668::real, 32::real, false),
+  ('ee813104-191d-5939-ac7e-289239fa3e2a'::uuid, 667::real, 25.9::real, false),
+  ('8927eeba-177b-5e65-841e-a794e4c0a62a'::uuid, 829::real, 32.3::real, false),
+  ('7f0fc990-57e8-56ac-86f5-0ac667871791'::uuid, 578::real, 16.5::real, false),
+  ('3cbe89ff-817f-5dc1-8864-f3150efb1672'::uuid, 703::real, 19.5::real, false),
+  ('86c818a7-bc0f-536e-a82a-0a88ab2c9023'::uuid, 652::real, 15::real, false),
+  ('6c42fa60-8724-5de1-a1ba-c33ad4f0893a'::uuid, 1093::real, 68::real, false),
+  ('329c7e4f-434b-5636-9925-62c832fad816'::uuid, 889::real, 32.3::real, false),
+  ('5c3c422a-5a04-561f-834d-2a5cde1dd678'::uuid, 654::real, 20.1::real, false),
+  ('fcd55a10-413a-59b1-8c6e-06e89d45e301'::uuid, 978::real, 37.1::real, false),
+  ('42383031-548f-5da1-8b41-557004473250'::uuid, 653::real, 27.6::real, false),
+  ('63363838-c35f-5194-8b3d-df25c888fdb8'::uuid, 712::real, 34.9::real, false),
+  ('9fe8a347-7290-556d-aca3-7bcee5510c31'::uuid, 717::real, 18.3::real, false),
+  ('39b68fe8-b8cf-53fd-8af6-9e19e8decd39'::uuid, 652::real, 36.4::real, false),
+  ('f911da96-02eb-50fb-be68-be5e0cc2e39c'::uuid, 686::real, 25.6::real, false),
+  ('2872398b-8995-5f4d-a22c-41cb3d5b77b9'::uuid, 939::real, 51.9::real, false),
+  ('ea17d945-1957-5edc-9d1f-03c4e6a149de'::uuid, 581::real, 22.4::real, false),
+  ('643a41c8-5a4d-58be-928e-d5225ec799b1'::uuid, 698::real, 27.8::real, false),
+  ('892c2f23-7bbf-54e2-aa81-36bf65e79ccd'::uuid, 733::real, 21::real, false),
+  ('558c1f9f-b9cd-5fd5-bfcd-6e365ad155c2'::uuid, 620::real, 26.6::real, false),
+  ('3bbd7aa8-ab21-5c6a-88db-70373e72e8c0'::uuid, 548::real, 20.1::real, false),
+  ('f53c2940-8547-5eed-9f70-a680aebe98f2'::uuid, 788::real, 29.6::real, false),
+  ('b129ce35-efc9-5c75-badb-c014485c1c47'::uuid, 608::real, 25.7::real, false),
+  ('521b35da-9379-505a-8584-b5f5862f7e81'::uuid, 691::real, 35.5::real, false),
+  ('ae3bb047-cf37-550e-a07b-ad924dfa9800'::uuid, 707::real, 23.6::real, false),
+  ('b432b647-50fe-5ab1-b12b-8d13453d34f1'::uuid, 625::real, 18.5::real, false),
+  ('2104aa13-6d1e-50ec-b862-fade801c98a6'::uuid, 789::real, 32.2::real, false),
   ('506fdf04-e04e-5927-8f3a-931f04d51bbe'::uuid, 651::real, 23.1::real, false),
-  ('09ce266c-5c71-5670-bf15-0c8f4bd87194'::uuid, 776::real, 37.5::real, false)
+  ('09ce266c-5c71-5670-bf15-0c8f4bd87194'::uuid, 702::real, 34.9::real, false)
 ) as v(id, kcal, protein, estimated)
 where (x.id = v.id or x.copied_from = v.id)
   and (x.kcal_per_serving, x.protein_g_per_serving) is distinct from (v.kcal, v.protein);
@@ -72524,7 +72524,7 @@ from (values
   ('34e34f9a-e3bb-4073-98d3-11983f600f1f'::uuid, 'bfa142e0-6a9e-458a-b320-536bf8aa8e76'::uuid, 2, 'mirin', 2::real, 'tbsp', 'pantry'::public.aisle, false, false, '2 tbsp mirin', null, false),
   ('608c9a0d-0daa-49b5-96e7-4ae792e79997'::uuid, 'bfa142e0-6a9e-458a-b320-536bf8aa8e76'::uuid, 3, 'rice wine', 1::real, 'tbsp', 'pantry'::public.aisle, false, false, '1 tbsp sake (or extra mirin)', null, false),
   ('707e52e3-2bf4-4571-9723-15a75a6caac9'::uuid, 'bfa142e0-6a9e-458a-b320-536bf8aa8e76'::uuid, 4, 'sugar', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp sugar', null, false),
-  ('4f24032e-d9ce-4ddd-9dcd-e78483aa5922'::uuid, 'bfa142e0-6a9e-458a-b320-536bf8aa8e76'::uuid, 5, 'rice', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g short-grain rice', null, false),
+  ('4f24032e-d9ce-4ddd-9dcd-e78483aa5922'::uuid, 'bfa142e0-6a9e-458a-b320-536bf8aa8e76'::uuid, 5, 'rice', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g short-grain rice', null, false),
   ('90ce6499-78c3-434c-bde6-dd5e7db08174'::uuid, 'bfa142e0-6a9e-458a-b320-536bf8aa8e76'::uuid, 6, 'broccoli', 200::real, 'g', 'produce'::public.aisle, false, false, '200 g broccoli, in florets', null, false),
   ('656a41c0-ea5c-4309-b693-73cf5dfe8635'::uuid, 'bfa142e0-6a9e-458a-b320-536bf8aa8e76'::uuid, 7, 'spring onion', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 spring onions, sliced', null, true),
   ('057b45bd-edee-4a50-b1c1-51e33a0cf522'::uuid, 'bfa142e0-6a9e-458a-b320-536bf8aa8e76'::uuid, 8, 'sesame seeds', 1::real, 'tsp', 'pantry'::public.aisle, false, false, '1 tsp sesame seeds', null, true),
@@ -72563,7 +72563,7 @@ from (values
   ('05957053-5b69-450d-9b69-2e30b3cb3f96'::uuid, '438ce1d6-39d6-46b8-b1b4-8358a3a7e801'::uuid, 5, 'mustard', 1::real, 'tbsp', 'pantry'::public.aisle, false, false, '1 tbsp mustard, wholegrain', null, false),
   ('c5a81d23-dfa8-43cb-b07e-cf2f84496ed9'::uuid, '438ce1d6-39d6-46b8-b1b4-8358a3a7e801'::uuid, 6, 'thyme', null::real, null, 'produce'::public.aisle, false, false, 'thyme, a few sprigs', null, false),
   ('e706c6f4-c3f1-483e-9d09-2f5f07f658bb'::uuid, '438ce1d6-39d6-46b8-b1b4-8358a3a7e801'::uuid, 7, 'butter', 35::real, 'g', 'dairy_eggs'::public.aisle, false, false, '35 g butter, divided', null, false),
-  ('370f7862-fc97-4472-aca7-826e5488eff7'::uuid, '438ce1d6-39d6-46b8-b1b4-8358a3a7e801'::uuid, 8, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, floury, peeled', null, false),
+  ('370f7862-fc97-4472-aca7-826e5488eff7'::uuid, '438ce1d6-39d6-46b8-b1b4-8358a3a7e801'::uuid, 8, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, floury, peeled', null, false),
   ('0153a29d-8e4b-4659-a059-a54de4250003'::uuid, '438ce1d6-39d6-46b8-b1b4-8358a3a7e801'::uuid, 9, 'milk', 100::real, 'ml', 'dairy_eggs'::public.aisle, false, false, '100 ml milk', null, false),
   ('b3364230-f01d-4ba6-a8f9-e860e8abe77b'::uuid, '438ce1d6-39d6-46b8-b1b4-8358a3a7e801'::uuid, 10, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil', null, false),
   ('9f1bf47a-fefc-46a7-bf1e-63782ed44dd1'::uuid, '438ce1d6-39d6-46b8-b1b4-8358a3a7e801'::uuid, 11, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
@@ -72724,7 +72724,7 @@ from (values
   ('cb5b2bd1-aa91-4af9-a82f-8a19aa7a6640'::uuid, 'a1f1bf80-ba8c-445f-919f-eb1dfa24d82f'::uuid, 14, 'walnuts', 20::real, 'g', 'pantry'::public.aisle, false, false, '20 g walnuts, roughly broken', null, true),
   ('834712c8-1e82-4560-b2b5-16c5875db577'::uuid, 'a1f1bf80-ba8c-445f-919f-eb1dfa24d82f'::uuid, 15, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('35d68864-9591-4ba5-aee1-352d9a56764e'::uuid, 'a1f1bf80-ba8c-445f-919f-eb1dfa24d82f'::uuid, 16, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('3b47c1a0-2069-4252-b6db-fe5ba3ab0d89'::uuid, '5486ba0e-eda7-4b34-9db4-c6ded42efe68'::uuid, 0, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, waxy', null, false),
+  ('3b47c1a0-2069-4252-b6db-fe5ba3ab0d89'::uuid, '5486ba0e-eda7-4b34-9db4-c6ded42efe68'::uuid, 0, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, waxy', null, false),
   ('06ae8bcb-ec2b-4713-90d3-12d42662c3a7'::uuid, '5486ba0e-eda7-4b34-9db4-c6ded42efe68'::uuid, 1, 'olive oil', 4::real, 'tbsp', 'pantry'::public.aisle, true, false, '4 tbsp olive oil, divided', null, false),
   ('dd006a4c-e714-4bf2-b1bb-3227cc71e603'::uuid, '5486ba0e-eda7-4b34-9db4-c6ded42efe68'::uuid, 2, 'lemon', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 lemon', null, false),
   ('1fbe2b5e-68b1-40e3-ad52-ac08a90d0982'::uuid, '5486ba0e-eda7-4b34-9db4-c6ded42efe68'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 clove garlic, sliced', null, false),
@@ -72777,7 +72777,7 @@ from (values
   ('b102ee05-9a1b-4705-b4a5-53df673e0099'::uuid, '0a467eb7-d057-498a-8acc-597b35c741b4'::uuid, 13, 'parsley', 5::real, 'g', 'produce'::public.aisle, false, false, '5 g parsley, chopped', null, true),
   ('8400b3df-ac2a-4ffe-95c3-73203afb86a0'::uuid, '0a467eb7-d057-498a-8acc-597b35c741b4'::uuid, 14, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('ac092c82-aa2a-4e7b-9cf4-3b493cb7932f'::uuid, '0a467eb7-d057-498a-8acc-597b35c741b4'::uuid, 15, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('b6e447b8-d6f1-427b-9baa-ce6d3cc8aa91'::uuid, '72030c48-cb4d-4400-8a24-e49c0be5316c'::uuid, 0, 'potato', 600::real, 'g', 'produce'::public.aisle, false, false, '600 g potato, floury, peeled, in chunks', null, false),
+  ('b6e447b8-d6f1-427b-9baa-ce6d3cc8aa91'::uuid, '72030c48-cb4d-4400-8a24-e49c0be5316c'::uuid, 0, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, floury, peeled, in chunks', null, false),
   ('ef17377e-d53b-4631-a0b4-7c1ce90b1123'::uuid, '72030c48-cb4d-4400-8a24-e49c0be5316c'::uuid, 1, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil', null, false),
   ('33c1545c-6a90-4c53-8e17-f1a75e7b58c4'::uuid, '72030c48-cb4d-4400-8a24-e49c0be5316c'::uuid, 2, 'onion', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 onion, finely chopped', null, false),
   ('6bd12578-564b-41a0-ad5b-4609642e9885'::uuid, '72030c48-cb4d-4400-8a24-e49c0be5316c'::uuid, 3, 'carrot', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 carrot, finely diced', null, false),
@@ -72834,7 +72834,7 @@ from (values
   ('d51c8a2d-7e39-488b-bf33-42722268b857'::uuid, 'e6a9b053-18c1-4083-bff9-6dd9c29a9b25'::uuid, 14, 'olive oil', 3::real, 'tbsp', 'pantry'::public.aisle, true, false, '3 tbsp olive oil, for the pistou', null, false),
   ('7f6e17e6-e827-40a2-a040-852d8cbe03cd'::uuid, 'e6a9b053-18c1-4083-bff9-6dd9c29a9b25'::uuid, 15, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('1472db52-8bfc-4f7d-bfe4-2feda38b2ddb'::uuid, 'e6a9b053-18c1-4083-bff9-6dd9c29a9b25'::uuid, 16, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('339210b7-2347-49a1-b3d1-36b927394c33'::uuid, 'cf3604f7-00c4-4439-ae7c-a23dd60cdc25'::uuid, 0, 'pasta', 180::real, 'g', 'pantry'::public.aisle, false, false, '180 g pasta, short shape such as penne or fusilli', null, false),
+  ('339210b7-2347-49a1-b3d1-36b927394c33'::uuid, 'cf3604f7-00c4-4439-ae7c-a23dd60cdc25'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, short shape such as penne or fusilli', null, false),
   ('bb921b05-ab25-42f3-8c08-6251f6d22015'::uuid, 'cf3604f7-00c4-4439-ae7c-a23dd60cdc25'::uuid, 1, 'frozen peas', 150::real, 'g', 'frozen'::public.aisle, false, false, '150 g frozen peas', null, false),
   ('e2282292-40cd-4a64-beb6-ab1f5d53fdc4'::uuid, 'cf3604f7-00c4-4439-ae7c-a23dd60cdc25'::uuid, 2, 'ricotta', 125::real, 'g', 'dairy_eggs'::public.aisle, false, false, '125 g ricotta', null, false),
   ('851e4c18-35aa-4005-aef0-283cde1a97a7'::uuid, 'cf3604f7-00c4-4439-ae7c-a23dd60cdc25'::uuid, 3, 'parmesan', 30::real, 'g', 'dairy_eggs'::public.aisle, false, false, '30 g parmesan, grated', null, false),
@@ -72908,7 +72908,7 @@ from (values
   ('09091af1-673a-4953-a1a4-4d0cb8be2f5e'::uuid, 'ef9af9e4-429a-41fc-a675-41c9b617379a'::uuid, 14, 'parmesan', 20::real, 'g', 'dairy_eggs'::public.aisle, false, false, '20 g parmesan, grated, to serve', null, true),
   ('4a5e9560-1485-4c6b-8d7f-59d686a34fb6'::uuid, 'ef9af9e4-429a-41fc-a675-41c9b617379a'::uuid, 15, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('7098a0a5-4016-4c73-9c77-162f486b8e56'::uuid, 'ef9af9e4-429a-41fc-a675-41c9b617379a'::uuid, 16, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('40c60f67-d381-4a14-9379-8292143c8229'::uuid, '8ffa559e-9ee1-4db0-b46c-a4956b1290be'::uuid, 0, 'gnocchi', 450::real, 'g', 'pantry'::public.aisle, false, false, '450 g gnocchi', null, false),
+  ('40c60f67-d381-4a14-9379-8292143c8229'::uuid, '8ffa559e-9ee1-4db0-b46c-a4956b1290be'::uuid, 0, 'gnocchi', 350::real, 'g', 'pantry'::public.aisle, false, false, '350 g gnocchi', null, false),
   ('7cd30188-ff98-4a1a-b702-533ed35b54b2'::uuid, '8ffa559e-9ee1-4db0-b46c-a4956b1290be'::uuid, 1, 'bell pepper', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 bell pepper, red, in thin strips', null, false),
   ('52831e46-9d8f-415e-ba33-9b4c992305cc'::uuid, '8ffa559e-9ee1-4db0-b46c-a4956b1290be'::uuid, 2, 'onion', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 onion, red, in wedges', null, false),
   ('0c219637-ac75-4169-a8b5-c4852b65b3b8'::uuid, '8ffa559e-9ee1-4db0-b46c-a4956b1290be'::uuid, 3, 'cherry tomatoes', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g cherry tomatoes', null, false),
@@ -72920,7 +72920,7 @@ from (values
   ('375a2562-b3d3-43cb-a8c2-cd8d4b553e51'::uuid, '8ffa559e-9ee1-4db0-b46c-a4956b1290be'::uuid, 9, 'fresh basil', 5::real, 'g', 'produce'::public.aisle, false, false, '5 g fresh basil', null, true),
   ('5a2f9fbd-0457-4402-939e-a17d45a60a5b'::uuid, '8ffa559e-9ee1-4db0-b46c-a4956b1290be'::uuid, 10, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('c69d6459-9e21-416b-97cf-91848366604f'::uuid, '8ffa559e-9ee1-4db0-b46c-a4956b1290be'::uuid, 11, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('037bf95d-1dc1-4db1-8f02-f1f36bde5707'::uuid, '44542c57-7489-4eeb-ba0c-2a8923c197a8'::uuid, 0, 'barley', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g barley, pearl', null, false),
+  ('037bf95d-1dc1-4db1-8f02-f1f36bde5707'::uuid, '44542c57-7489-4eeb-ba0c-2a8923c197a8'::uuid, 0, 'barley', 130::real, 'g', 'pantry'::public.aisle, false, false, '130 g barley, pearl', null, false),
   ('a32d48e9-5e9a-4797-8f65-e6ef3ed7dcb2'::uuid, '44542c57-7489-4eeb-ba0c-2a8923c197a8'::uuid, 1, 'mushrooms', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g mushrooms, mixed, sliced', null, false),
   ('84085a94-e67d-4d5c-a7a4-1116b84596e9'::uuid, '44542c57-7489-4eeb-ba0c-2a8923c197a8'::uuid, 2, 'shallot', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 shallot, finely chopped', null, false),
   ('244916b4-0e94-4c6e-986a-9ab44e00d635'::uuid, '44542c57-7489-4eeb-ba0c-2a8923c197a8'::uuid, 3, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
@@ -72933,7 +72933,7 @@ from (values
   ('d6216220-c255-48ed-93aa-10d5659cde59'::uuid, '44542c57-7489-4eeb-ba0c-2a8923c197a8'::uuid, 10, 'parsley', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g parsley, chopped', null, true),
   ('24b9bb58-7b2c-468e-bc49-bf39d112cd06'::uuid, '44542c57-7489-4eeb-ba0c-2a8923c197a8'::uuid, 11, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('cd460b97-86a4-48a3-aa25-939c0d7c91a8'::uuid, '44542c57-7489-4eeb-ba0c-2a8923c197a8'::uuid, 12, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('a1549a4d-abc7-454f-afdc-f4eb718608da'::uuid, '4ac67db3-15f0-4505-a682-a9989c256c89'::uuid, 0, 'pasta', 180::real, 'g', 'pantry'::public.aisle, false, false, '180 g pasta, linguine', null, false),
+  ('a1549a4d-abc7-454f-afdc-f4eb718608da'::uuid, '4ac67db3-15f0-4505-a682-a9989c256c89'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, linguine', null, false),
   ('bfe714aa-85e5-4d97-951d-daa3abc67014'::uuid, '4ac67db3-15f0-4505-a682-a9989c256c89'::uuid, 1, 'prawns', 250::real, 'g', 'meat_fish'::public.aisle, false, false, '250 g prawns, raw, peeled', null, false),
   ('1f559f4c-bd05-4588-ae77-1346e01a62d9'::uuid, '4ac67db3-15f0-4505-a682-a9989c256c89'::uuid, 2, 'zucchini', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 zucchini, large, halved and sliced', null, false),
   ('bb91e977-cdca-487c-9bf7-53c9df560a7a'::uuid, '4ac67db3-15f0-4505-a682-a9989c256c89'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, thinly sliced', null, false),
@@ -72968,7 +72968,7 @@ from (values
   ('07d2264c-95da-4fbd-a6be-db1382df85fc'::uuid, 'a5aace29-d33e-4a90-9a9a-5ec39bbd6f9b'::uuid, 9, 'fresh basil', 8::real, 'g', 'produce'::public.aisle, false, false, '8 g fresh basil', null, true),
   ('6bfe97ac-94f1-4ffc-aa19-f0179e8724f1'::uuid, 'a5aace29-d33e-4a90-9a9a-5ec39bbd6f9b'::uuid, 10, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('4f86c980-7a0e-4304-abbf-16dcd0fd04a3'::uuid, 'a5aace29-d33e-4a90-9a9a-5ec39bbd6f9b'::uuid, 11, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('21326e01-f407-4b35-99fa-4c21edd0e233'::uuid, '05fd4eac-be99-4274-a403-ad8b8821f794'::uuid, 0, 'rice', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g rice, carnaroli or arborio', null, false),
+  ('21326e01-f407-4b35-99fa-4c21edd0e233'::uuid, '05fd4eac-be99-4274-a403-ad8b8821f794'::uuid, 0, 'rice', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g rice, carnaroli or arborio', null, false),
   ('4655c131-963e-4bf8-aff3-dfeda4451f07'::uuid, '05fd4eac-be99-4274-a403-ad8b8821f794'::uuid, 1, 'pumpkin', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g pumpkin, peeled, in 2 cm cubes', null, false),
   ('b59522c9-2b49-4070-9e1f-6ed6cede44f0'::uuid, '05fd4eac-be99-4274-a403-ad8b8821f794'::uuid, 2, 'sausage', 180::real, 'g', 'meat_fish'::public.aisle, false, false, '180 g sausage, Italian-style, skin removed', null, false),
   ('ba9cf690-968f-40a5-964d-7818b30a30e8'::uuid, '05fd4eac-be99-4274-a403-ad8b8821f794'::uuid, 3, 'onion', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 onion, small, finely chopped', null, false),
@@ -73003,7 +73003,7 @@ from (values
   ('c89a35a9-9fc0-4ac8-8660-bc81f1906779'::uuid, '24abeaf1-16d2-4545-92bb-0c275f122522'::uuid, 9, 'fresh basil', 5::real, 'g', 'produce'::public.aisle, false, false, '5 g fresh basil', null, true),
   ('afd2db6d-cbff-4633-9348-f62beabbe0f1'::uuid, '24abeaf1-16d2-4545-92bb-0c275f122522'::uuid, 10, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('47830bc4-7392-42b7-be49-eb20f1f546ac'::uuid, '24abeaf1-16d2-4545-92bb-0c275f122522'::uuid, 11, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('ce7b7225-2dbd-4a13-83d4-cb816ba090e9'::uuid, '55823f6d-25c8-4972-b71a-6303a4330168'::uuid, 0, 'pasta', 180::real, 'g', 'pantry'::public.aisle, false, false, '180 g pasta, spaghetti', null, false),
+  ('ce7b7225-2dbd-4a13-83d4-cb816ba090e9'::uuid, '55823f6d-25c8-4972-b71a-6303a4330168'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti', null, false),
   ('7fe7431e-21cf-4985-bfb0-f7d778627172'::uuid, '55823f6d-25c8-4972-b71a-6303a4330168'::uuid, 1, 'sardines', 120::real, 'g', 'pantry'::public.aisle, false, false, '120 g sardines, canned in olive oil, drained', null, false),
   ('847e62a3-df8d-401b-bf9e-2e33cb748a60'::uuid, '55823f6d-25c8-4972-b71a-6303a4330168'::uuid, 2, 'breadcrumbs', 40::real, 'g', 'pantry'::public.aisle, false, false, '40 g breadcrumbs', null, false),
   ('74a87a89-4679-4ed3-af74-18e4dee57a46'::uuid, '55823f6d-25c8-4972-b71a-6303a4330168'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, thinly sliced', null, false),
@@ -73030,7 +73030,7 @@ from (values
   ('baf520b6-07d9-4766-a1f8-b90eea034d2e'::uuid, 'd05206b1-877d-46fa-bc31-639b46637ae4'::uuid, 13, 'parmesan', 20::real, 'g', 'dairy_eggs'::public.aisle, false, false, '20 g parmesan, grated, to serve', null, true),
   ('b81fce22-e359-4571-8421-c832cd78c24f'::uuid, 'd05206b1-877d-46fa-bc31-639b46637ae4'::uuid, 14, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('2874a8e5-1901-4945-bf1b-3969623c8b6b'::uuid, 'd05206b1-877d-46fa-bc31-639b46637ae4'::uuid, 15, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('650bdba5-f27c-490b-9125-61d9ad108144'::uuid, 'b52abd15-1267-4830-a431-c33e87f52e3d'::uuid, 0, 'rice', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g rice, carnaroli or arborio', null, false),
+  ('650bdba5-f27c-490b-9125-61d9ad108144'::uuid, 'b52abd15-1267-4830-a431-c33e87f52e3d'::uuid, 0, 'rice', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g rice, carnaroli or arborio', null, false),
   ('0b120e5d-248a-4a01-9ed6-e7fa85a9f9aa'::uuid, 'b52abd15-1267-4830-a431-c33e87f52e3d'::uuid, 1, 'prawns', 300::real, 'g', 'meat_fish'::public.aisle, false, false, '300 g prawns, raw, peeled', null, false),
   ('4a53e252-84b7-4445-85e9-66f9aba60f79'::uuid, 'b52abd15-1267-4830-a431-c33e87f52e3d'::uuid, 2, 'frozen peas', 150::real, 'g', 'frozen'::public.aisle, false, false, '150 g frozen peas', null, false),
   ('f74fdd4a-cd93-4110-983d-9674056210bd'::uuid, 'b52abd15-1267-4830-a431-c33e87f52e3d'::uuid, 3, 'shallot', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 shallot, finely chopped', null, false),
@@ -73044,7 +73044,7 @@ from (values
   ('9a3c5b8e-7608-4ce9-bcf9-5f6a32fd721f'::uuid, 'b52abd15-1267-4830-a431-c33e87f52e3d'::uuid, 11, 'chili flakes', null::real, null, 'spices'::public.aisle, false, false, 'chili flakes', null, true),
   ('7a1fce9e-21df-4861-87de-bd0f4e834513'::uuid, 'b52abd15-1267-4830-a431-c33e87f52e3d'::uuid, 12, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('543227d6-5017-4f00-88f3-8b3dcdb3f034'::uuid, 'b52abd15-1267-4830-a431-c33e87f52e3d'::uuid, 13, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('ccb77b23-a42d-4054-a0dc-3430be5bf4f4'::uuid, '4c97e702-12b8-4dc5-a739-715df1150d37'::uuid, 0, 'rice', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g rice, carnaroli or arborio', null, false),
+  ('ccb77b23-a42d-4054-a0dc-3430be5bf4f4'::uuid, '4c97e702-12b8-4dc5-a739-715df1150d37'::uuid, 0, 'rice', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g rice, carnaroli or arborio', null, false),
   ('61db8879-2e33-42f9-92bb-dabeec4f4271'::uuid, '4c97e702-12b8-4dc5-a739-715df1150d37'::uuid, 1, 'asparagus', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g asparagus, woody ends snapped off', null, false),
   ('e86ed788-c090-4c96-b966-1fbcf6874ce9'::uuid, '4c97e702-12b8-4dc5-a739-715df1150d37'::uuid, 2, 'frozen peas', 120::real, 'g', 'frozen'::public.aisle, false, false, '120 g frozen peas', null, false),
   ('45121640-7cb7-45b0-aa3a-c36ab0892d75'::uuid, '4c97e702-12b8-4dc5-a739-715df1150d37'::uuid, 3, 'shallot', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 shallot, finely chopped', null, false),
@@ -73069,7 +73069,7 @@ from (values
   ('34226d8e-ed84-4735-907e-c07cb9dfe573'::uuid, '4427b42a-5623-490b-af00-1004887dfb98'::uuid, 8, 'parsley', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g parsley, chopped', null, true),
   ('80890e77-53ad-4cc2-8a37-d89412721ab2'::uuid, '4427b42a-5623-490b-af00-1004887dfb98'::uuid, 9, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('f973de14-0201-4ab7-afb6-fff5ab0791e1'::uuid, '4427b42a-5623-490b-af00-1004887dfb98'::uuid, 10, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('f98c5bc3-fca1-4f4c-b019-8d2826c59680'::uuid, '7f8f28eb-fb9c-48ec-9d27-6298066de40a'::uuid, 0, 'gnocchi', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g gnocchi', null, false),
+  ('f98c5bc3-fca1-4f4c-b019-8d2826c59680'::uuid, '7f8f28eb-fb9c-48ec-9d27-6298066de40a'::uuid, 0, 'gnocchi', 350::real, 'g', 'pantry'::public.aisle, false, false, '350 g gnocchi', null, false),
   ('b2d33593-ee96-4b91-be98-1fc65c4c73e6'::uuid, '7f8f28eb-fb9c-48ec-9d27-6298066de40a'::uuid, 1, 'pumpkin', 350::real, 'g', 'produce'::public.aisle, false, false, '350 g pumpkin, peeled, in 2 cm cubes', null, false),
   ('43240901-a7ee-4d74-bd47-3e8b7bad8350'::uuid, '7f8f28eb-fb9c-48ec-9d27-6298066de40a'::uuid, 2, 'blue cheese', 100::real, 'g', 'dairy_eggs'::public.aisle, false, false, '100 g blue cheese, gorgonzola dolce, in pieces', null, false),
   ('60468185-2836-4847-a3ac-9a640627735d'::uuid, '7f8f28eb-fb9c-48ec-9d27-6298066de40a'::uuid, 3, 'milk', 200::real, 'ml', 'dairy_eggs'::public.aisle, false, false, '200 ml milk', null, false),
@@ -73082,7 +73082,7 @@ from (values
   ('cce23644-edd4-4ad5-8f37-d42b5b0d6502'::uuid, '7f8f28eb-fb9c-48ec-9d27-6298066de40a'::uuid, 10, 'walnuts', 20::real, 'g', 'pantry'::public.aisle, false, false, '20 g walnuts, roughly chopped', null, true),
   ('bff540ae-b0a1-4644-aa96-b7a244d2373b'::uuid, '7f8f28eb-fb9c-48ec-9d27-6298066de40a'::uuid, 11, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('f0edfe73-950f-4961-936f-66d8747abd56'::uuid, '7f8f28eb-fb9c-48ec-9d27-6298066de40a'::uuid, 12, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('ba29d18f-288e-480f-8c2b-6bb356850627'::uuid, '2fd32898-57b1-45e1-83f9-89850157adf0'::uuid, 0, 'pasta', 180::real, 'g', 'pantry'::public.aisle, false, false, '180 g pasta, spaghetti', null, false),
+  ('ba29d18f-288e-480f-8c2b-6bb356850627'::uuid, '2fd32898-57b1-45e1-83f9-89850157adf0'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti', null, false),
   ('1c4c2976-871a-44d1-8aab-81940ed214d0'::uuid, '2fd32898-57b1-45e1-83f9-89850157adf0'::uuid, 1, 'frozen peas', 150::real, 'g', 'frozen'::public.aisle, false, false, '150 g frozen peas', null, false),
   ('fd07bda6-814f-4df6-8909-ebe22b5171cc'::uuid, '2fd32898-57b1-45e1-83f9-89850157adf0'::uuid, 2, 'smoked salmon', 100::real, 'g', 'meat_fish'::public.aisle, false, false, '100 g smoked salmon, cut into ribbons', null, false),
   ('645b2bb6-fcc7-4c90-bd9f-5c4dc116c27b'::uuid, '2fd32898-57b1-45e1-83f9-89850157adf0'::uuid, 3, 'greek yogurt', 100::real, 'g', 'dairy_eggs'::public.aisle, false, false, '100 g greek yogurt', null, false),
@@ -73127,7 +73127,7 @@ from (values
   ('1a44cce8-046a-43e3-b2a7-661b603883e4'::uuid, 'f8703f9d-af88-479d-bf23-0d5a062540bc'::uuid, 8, 'fresh mint', 5::real, 'g', 'produce'::public.aisle, false, false, '5 g fresh mint, shredded', null, true),
   ('f576161a-239e-40f2-b7ee-9d5e2bccd9e2'::uuid, 'f8703f9d-af88-479d-bf23-0d5a062540bc'::uuid, 9, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('c037e8f0-1ffa-4678-9fec-573cb4cb7dde'::uuid, 'f8703f9d-af88-479d-bf23-0d5a062540bc'::uuid, 10, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('625b9151-a429-46ff-8efb-cba6d644df02'::uuid, '3ee4b676-aad6-4e46-8795-8605729489d0'::uuid, 0, 'pasta', 180::real, 'g', 'pantry'::public.aisle, false, false, '180 g pasta, orecchiette', null, false),
+  ('625b9151-a429-46ff-8efb-cba6d644df02'::uuid, '3ee4b676-aad6-4e46-8795-8605729489d0'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, orecchiette', null, false),
   ('1510b516-44cd-4982-b63e-93fe18abffbc'::uuid, '3ee4b676-aad6-4e46-8795-8605729489d0'::uuid, 1, 'broccoli', 300::real, 'g', 'produce'::public.aisle, false, false, '300 g broccoli, in small florets', null, false),
   ('f5f690ff-2a70-4784-a11f-bf62a1d46d27'::uuid, '3ee4b676-aad6-4e46-8795-8605729489d0'::uuid, 2, 'sausage', 200::real, 'g', 'meat_fish'::public.aisle, false, false, '200 g sausage, Italian-style, skin removed', null, false),
   ('b5679be3-4984-433b-b5c7-81c986ae0f73'::uuid, '3ee4b676-aad6-4e46-8795-8605729489d0'::uuid, 3, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, lightly crushed', null, false),
@@ -73223,7 +73223,7 @@ from (values
   ('ec5b6a70-6131-43bd-8b0d-71de408df1dd'::uuid, '5ad1bda9-8aca-4746-92bc-c6ea865e640e'::uuid, 8, 'bread', 100::real, 'g', 'bakery'::public.aisle, false, false, '100 g bread, crusty', null, false),
   ('28dbfe68-d8f3-4507-ae50-e38130e196dd'::uuid, '5ad1bda9-8aca-4746-92bc-c6ea865e640e'::uuid, 9, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('90457fe4-aebe-4af7-aa0d-6c69e2fe3921'::uuid, '5ad1bda9-8aca-4746-92bc-c6ea865e640e'::uuid, 10, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('ef9ace56-012e-4145-8010-3f4bb0678c41'::uuid, '4c174849-6e53-4371-be0e-fa0e67e4d60f'::uuid, 0, 'rice', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g rice, bomba or round', null, false),
+  ('ef9ace56-012e-4145-8010-3f4bb0678c41'::uuid, '4c174849-6e53-4371-be0e-fa0e67e4d60f'::uuid, 0, 'rice', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g rice, bomba or round', null, false),
   ('775547b9-4e72-4996-a715-de2fc152e8dd'::uuid, '4c174849-6e53-4371-be0e-fa0e67e4d60f'::uuid, 1, 'prawns', 250::real, 'g', 'meat_fish'::public.aisle, false, false, '250 g prawns, raw, peeled', null, false),
   ('30759439-35b6-4741-9e27-4967c0feda05'::uuid, '4c174849-6e53-4371-be0e-fa0e67e4d60f'::uuid, 2, 'fish stock', 550::real, 'ml', 'pantry'::public.aisle, false, false, '550 ml fish stock', null, false),
   ('a77a0deb-b9d5-4e27-bd5b-dc7ee3c60c3b'::uuid, '4c174849-6e53-4371-be0e-fa0e67e4d60f'::uuid, 3, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, finely chopped', null, false),
@@ -73239,7 +73239,7 @@ from (values
   ('2ef9496c-84ed-4c9d-bf8d-ccb500bdea5e'::uuid, '4c174849-6e53-4371-be0e-fa0e67e4d60f'::uuid, 13, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('37cda28c-84ab-4792-a919-e24355b8526d'::uuid, 'a5894a47-22ee-42d7-9927-2b4caead1eef'::uuid, 0, 'chicken thigh', 300::real, 'g', 'meat_fish'::public.aisle, false, false, '300 g chicken thigh, boneless, in chunks', null, false),
   ('3b912507-20e5-4464-8716-38ffa5ccac15'::uuid, 'a5894a47-22ee-42d7-9927-2b4caead1eef'::uuid, 1, 'chorizo', 60::real, 'g', 'meat_fish'::public.aisle, false, false, '60 g chorizo, sliced', null, false),
-  ('1714e393-ccc5-4c1f-b732-72c0f575bf5e'::uuid, 'a5894a47-22ee-42d7-9927-2b4caead1eef'::uuid, 2, 'rice', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g rice, round or bomba', null, false),
+  ('1714e393-ccc5-4c1f-b732-72c0f575bf5e'::uuid, 'a5894a47-22ee-42d7-9927-2b4caead1eef'::uuid, 2, 'rice', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g rice, round or bomba', null, false),
   ('a6109fb0-03b9-42f6-9c2c-00d7974ae1a1'::uuid, 'a5894a47-22ee-42d7-9927-2b4caead1eef'::uuid, 3, 'chicken stock', 450::real, 'ml', 'pantry'::public.aisle, false, false, '450 ml chicken stock', null, false),
   ('b8575928-f08a-4252-b2fc-1cabfd62c233'::uuid, 'a5894a47-22ee-42d7-9927-2b4caead1eef'::uuid, 4, 'onion', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 onion, chopped', null, false),
   ('fc462309-6db3-46b3-bfbd-2f34f3efc729'::uuid, 'a5894a47-22ee-42d7-9927-2b4caead1eef'::uuid, 5, 'bell pepper', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 bell pepper, red, diced', null, false),
@@ -73539,7 +73539,7 @@ from (values
   ('c1f864ca-9295-493d-af3b-c19bbe12d71b'::uuid, 'a8b8e77d-d4d8-4caa-9ef0-913a096603a2'::uuid, 3, 'garlic', 4::real, 'clove', 'produce'::public.aisle, false, false, '4 cloves garlic', null, false),
   ('6d5c364d-de05-4c12-b89c-0967b4864a49'::uuid, 'a8b8e77d-d4d8-4caa-9ef0-913a096603a2'::uuid, 4, 'dried oregano', 1.5::real, 'tsp', 'spices'::public.aisle, false, false, '1.5 tsp dried oregano', null, false),
   ('26b865a0-e87d-4f01-8547-5ceee082f06a'::uuid, 'a8b8e77d-d4d8-4caa-9ef0-913a096603a2'::uuid, 5, 'rosemary', null::real, null, 'produce'::public.aisle, false, false, 'rosemary, 1 sprig', null, false),
-  ('43610e07-c6b0-45a4-bc31-d37bbdd724e2'::uuid, 'a8b8e77d-d4d8-4caa-9ef0-913a096603a2'::uuid, 6, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, waxy, in large chunks', null, false),
+  ('43610e07-c6b0-45a4-bc31-d37bbdd724e2'::uuid, 'a8b8e77d-d4d8-4caa-9ef0-913a096603a2'::uuid, 6, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, waxy, in large chunks', null, false),
   ('4f8d1a6e-7ad7-402c-8c8f-60c382d1bcff'::uuid, 'a8b8e77d-d4d8-4caa-9ef0-913a096603a2'::uuid, 7, 'onion', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 onion, red, in 8 wedges', null, false),
   ('5675c7c1-6bbd-4b0f-9cb7-3762a8471bc3'::uuid, 'a8b8e77d-d4d8-4caa-9ef0-913a096603a2'::uuid, 8, 'bell pepper', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 bell pepper, in strips', null, false),
   ('58bf98b9-aee3-4c6d-9075-25deefb6f84e'::uuid, 'a8b8e77d-d4d8-4caa-9ef0-913a096603a2'::uuid, 9, 'cherry tomatoes', 6::real, 'piece', 'produce'::public.aisle, false, false, '6 cherry tomatoes', null, false),
@@ -73559,7 +73559,7 @@ from (values
   ('c9c55b8c-428f-47fc-96c4-42a60db68b42'::uuid, '2f2c73a4-dbc5-4175-9822-235754fff440'::uuid, 9, 'cloves', 3::real, 'piece', 'spices'::public.aisle, false, false, '3 cloves', null, false),
   ('79c95b6f-bf52-4f8e-94ec-c88d81b5ccb0'::uuid, '2f2c73a4-dbc5-4175-9822-235754fff440'::uuid, 10, 'allspice', 0.5::real, 'tsp', 'spices'::public.aisle, false, false, '0.5 tsp allspice', null, false),
   ('d386f5a9-7867-4a0e-9517-50507205c5ca'::uuid, '2f2c73a4-dbc5-4175-9822-235754fff440'::uuid, 11, 'bay leaf', 1::real, 'piece', 'spices'::public.aisle, false, false, '1 bay leaf', null, false),
-  ('0d48cab4-c410-4077-a97b-ee6d3c95f3b3'::uuid, '2f2c73a4-dbc5-4175-9822-235754fff440'::uuid, 12, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, floury', null, false),
+  ('0d48cab4-c410-4077-a97b-ee6d3c95f3b3'::uuid, '2f2c73a4-dbc5-4175-9822-235754fff440'::uuid, 12, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, floury', null, false),
   ('befcac40-5c2d-460f-95cb-8c96f8a91f1b'::uuid, '2f2c73a4-dbc5-4175-9822-235754fff440'::uuid, 13, 'parsley', 5::real, 'g', 'produce'::public.aisle, false, false, '5 g parsley, chopped', null, true),
   ('97a6dc96-ae67-46ed-82f1-7c924c7e9dae'::uuid, '2f2c73a4-dbc5-4175-9822-235754fff440'::uuid, 14, 'olive oil', null::real, null, 'pantry'::public.aisle, true, false, 'olive oil', null, false),
   ('ffa1319c-76d4-4c05-830c-9428cf93ea84'::uuid, '2f2c73a4-dbc5-4175-9822-235754fff440'::uuid, 15, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
@@ -74081,7 +74081,7 @@ from (values
   ('63dc5808-b8ab-4cc3-86df-80fd8445a74e'::uuid, '1ab9739c-acbe-4eba-9ade-d3384a505962'::uuid, 11, 'garam masala', 0.5::real, 'tsp', 'spices'::public.aisle, false, false, '0.5 tsp garam masala', null, false),
   ('084ddcaa-de21-4ed5-8cb5-b9dfc8ad5b4c'::uuid, '1ab9739c-acbe-4eba-9ade-d3384a505962'::uuid, 12, 'rice', 150::real, 'g', 'pantry'::public.aisle, false, false, '150 g basmati rice', null, false),
   ('c3b712ba-4983-4388-8c62-11898330f3ee'::uuid, '1ab9739c-acbe-4eba-9ade-d3384a505962'::uuid, 13, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('f95de221-b989-4063-abf1-03ec41fdbb16'::uuid, 'aff85e70-95e3-4537-a252-0b668f27c213'::uuid, 0, 'rice', 180::real, 'g', 'pantry'::public.aisle, false, false, '180 g basmati rice', null, false),
+  ('f95de221-b989-4063-abf1-03ec41fdbb16'::uuid, 'aff85e70-95e3-4537-a252-0b668f27c213'::uuid, 0, 'rice', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g basmati rice', null, false),
   ('8f208e6e-e07b-40c9-8d7a-64442df5f921'::uuid, 'aff85e70-95e3-4537-a252-0b668f27c213'::uuid, 1, 'chicken thigh', 400::real, 'g', 'meat_fish'::public.aisle, false, false, '400 g chicken thigh, boneless, in large chunks', null, false),
   ('7657b431-c21a-47c6-bbf4-ab6f87cc4509'::uuid, 'aff85e70-95e3-4537-a252-0b668f27c213'::uuid, 2, 'onion', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 onion, thinly sliced', null, false),
   ('873f49e9-22b1-4ea0-8328-771283c744cc'::uuid, 'aff85e70-95e3-4537-a252-0b668f27c213'::uuid, 3, 'vegetable oil', 3::real, 'tbsp', 'pantry'::public.aisle, true, false, '3 tbsp vegetable oil', null, false),
@@ -74376,7 +74376,7 @@ from (values
   ('22fa4c20-8979-4226-9679-bfa2c8ca429c'::uuid, '62893e4f-bac6-47e6-9a16-28e32690738a'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, sliced', null, false),
   ('22c22369-b70b-4767-805a-78e8a94e8b2d'::uuid, '62893e4f-bac6-47e6-9a16-28e32690738a'::uuid, 4, 'mushrooms', 200::real, 'g', 'produce'::public.aisle, false, false, '200 g mushrooms, shiitake or chestnut, sliced', null, false),
   ('c7db9bf9-5774-48e0-b48d-d4079787e667'::uuid, '62893e4f-bac6-47e6-9a16-28e32690738a'::uuid, 5, 'soy sauce', 1::real, 'tbsp', 'pantry'::public.aisle, false, false, '1 tbsp soy sauce', null, false),
-  ('51eab6d3-497a-4290-b363-7820aa414172'::uuid, '62893e4f-bac6-47e6-9a16-28e32690738a'::uuid, 6, 'udon noodles', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g udon noodles, precooked', null, false),
+  ('51eab6d3-497a-4290-b363-7820aa414172'::uuid, '62893e4f-bac6-47e6-9a16-28e32690738a'::uuid, 6, 'udon noodles', 350::real, 'g', 'pantry'::public.aisle, false, false, '350 g udon noodles, precooked', null, false),
   ('c4d662ee-6c62-474a-8f02-975791c52403'::uuid, '62893e4f-bac6-47e6-9a16-28e32690738a'::uuid, 7, 'tofu', 250::real, 'g', 'dairy_eggs'::public.aisle, false, false, '250 g tofu, firm, in cubes', null, false),
   ('7213e17e-8c8c-4f94-ac7b-f04fb9db9f86'::uuid, '62893e4f-bac6-47e6-9a16-28e32690738a'::uuid, 8, 'bok choy', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 bok choy, quartered', null, false),
   ('623b7774-ba31-44d4-a1ef-83b2b438dbb0'::uuid, '62893e4f-bac6-47e6-9a16-28e32690738a'::uuid, 9, 'miso paste', 3::real, 'tbsp', 'pantry'::public.aisle, false, false, '3 tbsp miso paste, white', null, false),
@@ -74501,7 +74501,7 @@ from (values
   ('654ca50f-c33e-4515-8882-bdb86a0d39ef'::uuid, '090b603f-91ab-4c37-8c40-93b84e835d51'::uuid, 1, 'soy sauce', 3::real, 'tbsp', 'pantry'::public.aisle, false, false, '3 tbsp soy sauce', null, false),
   ('61d62fee-1dac-47be-b1f4-584caf260ec8'::uuid, '090b603f-91ab-4c37-8c40-93b84e835d51'::uuid, 2, 'rice wine', 1::real, 'tbsp', 'pantry'::public.aisle, false, false, '1 tbsp rice wine, sake', null, false),
   ('12d031dd-5726-433c-95c8-0063815adfbe'::uuid, '090b603f-91ab-4c37-8c40-93b84e835d51'::uuid, 3, 'sugar', 1.5::real, 'tsp', 'pantry'::public.aisle, true, false, '1.5 tsp sugar', null, false),
-  ('d02db7b5-d670-43be-95f9-b3a8c56f22ed'::uuid, '090b603f-91ab-4c37-8c40-93b84e835d51'::uuid, 4, 'soba noodles', 180::real, 'g', 'pantry'::public.aisle, false, false, '180 g soba noodles', null, false),
+  ('d02db7b5-d670-43be-95f9-b3a8c56f22ed'::uuid, '090b603f-91ab-4c37-8c40-93b84e835d51'::uuid, 4, 'soba noodles', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g soba noodles', null, false),
   ('125af089-54db-4324-8dbf-bd3f141ddbcc'::uuid, '090b603f-91ab-4c37-8c40-93b84e835d51'::uuid, 5, 'edamame', 150::real, 'g', 'frozen'::public.aisle, false, false, '150 g edamame, frozen', null, false),
   ('89bc4030-bf98-4744-a415-26628370a102'::uuid, '090b603f-91ab-4c37-8c40-93b84e835d51'::uuid, 6, 'tofu', 220::real, 'g', 'dairy_eggs'::public.aisle, false, false, '220 g tofu, firm, in thick slices', null, false),
   ('00ab7eb6-d1d5-401f-815a-ec9037df591e'::uuid, '090b603f-91ab-4c37-8c40-93b84e835d51'::uuid, 7, 'vegetable oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp vegetable oil', null, false),
@@ -74976,7 +74976,7 @@ from (values
   ('7cf0c8d1-7de4-4862-90dc-479e40429e1b'::uuid, '117b8579-55c5-4e44-8073-d822afcd3fca'::uuid, 9, 'corn', 120::real, 'g', 'pantry'::public.aisle, false, false, '120 g corn', null, true),
   ('a291a0f3-7633-4c04-b064-f8e77f7dc06b'::uuid, '117b8579-55c5-4e44-8073-d822afcd3fca'::uuid, 10, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('b930a37d-98d7-46cd-98a1-eef2999b9121'::uuid, '674abcb4-f1db-4f7d-b760-966a0e335502'::uuid, 0, 'beef steak', 350::real, 'g', 'meat_fish'::public.aisle, false, false, '350 g beef steak, bavette or rump, about 2.5 cm thick', null, false),
-  ('52c3a421-ae0f-4071-8515-1420fd71d559'::uuid, '674abcb4-f1db-4f7d-b760-966a0e335502'::uuid, 1, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, small new potatoes, halved', null, false),
+  ('52c3a421-ae0f-4071-8515-1420fd71d559'::uuid, '674abcb4-f1db-4f7d-b760-966a0e335502'::uuid, 1, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, small new potatoes, halved', null, false),
   ('d20b7c08-c28a-4700-a4b7-38391ff9f5e6'::uuid, '674abcb4-f1db-4f7d-b760-966a0e335502'::uuid, 2, 'parsley', 20::real, 'g', 'produce'::public.aisle, false, false, '20 g parsley, flat-leaf, finely chopped', null, false),
   ('18582b0f-769d-478c-9fdc-fcae7cb5ed89'::uuid, '674abcb4-f1db-4f7d-b760-966a0e335502'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, minced', null, false),
   ('83a2bdcc-df16-42ee-8858-f7669136a3c9'::uuid, '674abcb4-f1db-4f7d-b760-966a0e335502'::uuid, 4, 'dried oregano', 1::real, 'tsp', 'spices'::public.aisle, false, false, '1 tsp dried oregano', null, false),
@@ -75042,7 +75042,7 @@ from (values
   ('04928a0a-dcf2-4edc-9732-1907d1a8533d'::uuid, '080fcab4-3b09-4071-8cc8-d2871c61b0c3'::uuid, 0, 'cod fillet', 200::real, 'g', 'meat_fish'::public.aisle, false, false, '200 g cod fillet, skinless', null, false),
   ('9ae4f220-25dd-4288-9cfd-b8a99be8a5ce'::uuid, '080fcab4-3b09-4071-8cc8-d2871c61b0c3'::uuid, 1, 'smoked haddock', 120::real, 'g', 'meat_fish'::public.aisle, false, false, '120 g smoked haddock, undyed, skinless', null, false),
   ('aa7fe874-c32e-44e6-b57c-60191239cfde'::uuid, '080fcab4-3b09-4071-8cc8-d2871c61b0c3'::uuid, 2, 'prawns', 80::real, 'g', 'meat_fish'::public.aisle, false, false, '80 g prawns, raw, peeled', null, false),
-  ('91cf024e-b450-4794-a5e2-a5ec79644f0d'::uuid, '080fcab4-3b09-4071-8cc8-d2871c61b0c3'::uuid, 3, 'potato', 600::real, 'g', 'produce'::public.aisle, false, false, '600 g potato, floury, in chunks', null, false),
+  ('91cf024e-b450-4794-a5e2-a5ec79644f0d'::uuid, '080fcab4-3b09-4071-8cc8-d2871c61b0c3'::uuid, 3, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, floury, in chunks', null, false),
   ('b77a75e8-8bb9-4f27-8b85-b03b85a0c0c9'::uuid, '080fcab4-3b09-4071-8cc8-d2871c61b0c3'::uuid, 4, 'butter', 40::real, 'g', 'dairy_eggs'::public.aisle, false, false, '40 g butter', null, false),
   ('0b48d2ca-14de-486e-ac1a-f8798aa0781b'::uuid, '080fcab4-3b09-4071-8cc8-d2871c61b0c3'::uuid, 5, 'flour', 20::real, 'g', 'pantry'::public.aisle, true, false, '20 g flour', null, false),
   ('8bb603ff-e973-48e4-8987-79213e98b056'::uuid, '080fcab4-3b09-4071-8cc8-d2871c61b0c3'::uuid, 6, 'milk', 400::real, 'ml', 'dairy_eggs'::public.aisle, false, false, '400 ml milk', null, false),
@@ -75089,7 +75089,7 @@ from (values
   ('4e8c803c-301c-4271-a63f-6d68a3602d71'::uuid, '0932be9e-079a-4987-8170-c331087fb0a7'::uuid, 7, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil', null, false),
   ('449e8022-f881-472b-9125-16635e776691'::uuid, '0932be9e-079a-4987-8170-c331087fb0a7'::uuid, 8, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('0135931c-3951-4c0a-a3ea-7100f145223e'::uuid, '0932be9e-079a-4987-8170-c331087fb0a7'::uuid, 9, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('c95f5166-43d4-4901-bb56-84fe083a716a'::uuid, '052505d0-dfea-4d39-abe9-1eb80426e276'::uuid, 0, 'potato', 600::real, 'g', 'produce'::public.aisle, false, false, '600 g potato, 2 large baking potatoes', null, false),
+  ('c95f5166-43d4-4901-bb56-84fe083a716a'::uuid, '052505d0-dfea-4d39-abe9-1eb80426e276'::uuid, 0, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, 2 large baking potatoes', null, false),
   ('1b6e3994-9588-4ff9-bd6c-59533bfaf592'::uuid, '052505d0-dfea-4d39-abe9-1eb80426e276'::uuid, 1, 'tuna', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g tuna, canned, drained', null, false),
   ('aba21d6e-123f-4aef-96ad-ca4dc41c47ee'::uuid, '052505d0-dfea-4d39-abe9-1eb80426e276'::uuid, 2, 'corn', 150::real, 'g', 'pantry'::public.aisle, false, false, '150 g corn, drained', null, false),
   ('ea974f49-62cf-42c1-ba80-acf4c28e33ab'::uuid, '052505d0-dfea-4d39-abe9-1eb80426e276'::uuid, 3, 'greek yogurt', 100::real, 'g', 'dairy_eggs'::public.aisle, false, false, '100 g greek yogurt', null, false),
@@ -75161,7 +75161,7 @@ from (values
   ('fc85fc92-1fdd-4748-b9a1-ffd79416e953'::uuid, '579eee8b-5bb0-4a2d-a485-40c468fcf68e'::uuid, 8, 'worcestershire sauce', 1::real, 'tsp', 'pantry'::public.aisle, false, false, '1 tsp worcestershire sauce', null, false),
   ('5ce1b8cd-f19b-4046-8f07-4f1b193d9f00'::uuid, '579eee8b-5bb0-4a2d-a485-40c468fcf68e'::uuid, 9, 'thyme', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 sprigs thyme', null, false),
   ('d0762ff3-194f-40fa-81a7-569ceee67ef6'::uuid, '579eee8b-5bb0-4a2d-a485-40c468fcf68e'::uuid, 10, 'rosemary', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 sprig rosemary, leaves chopped', null, false),
-  ('25903956-4373-482d-ab57-72901cf01cc0'::uuid, '579eee8b-5bb0-4a2d-a485-40c468fcf68e'::uuid, 11, 'potato', 600::real, 'g', 'produce'::public.aisle, false, false, '600 g potato, floury, in chunks', null, false),
+  ('25903956-4373-482d-ab57-72901cf01cc0'::uuid, '579eee8b-5bb0-4a2d-a485-40c468fcf68e'::uuid, 11, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, floury, in chunks', null, false),
   ('bc8ec4d2-79d7-4923-98c6-60df07e4a1b5'::uuid, '579eee8b-5bb0-4a2d-a485-40c468fcf68e'::uuid, 12, 'butter', 20::real, 'g', 'dairy_eggs'::public.aisle, false, false, '20 g butter', null, false),
   ('95e1db08-86a4-4a0c-9683-87560d450527'::uuid, '579eee8b-5bb0-4a2d-a485-40c468fcf68e'::uuid, 13, 'milk', 60::real, 'ml', 'dairy_eggs'::public.aisle, false, false, '60 ml milk', null, false),
   ('325e9805-c9fa-4184-9752-02d671b315b4'::uuid, '579eee8b-5bb0-4a2d-a485-40c468fcf68e'::uuid, 14, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
@@ -75200,7 +75200,7 @@ from (values
   ('9fd6da9e-b81e-4df6-9f14-19902fa72bc4'::uuid, '159dedbb-14c3-4d5a-9b03-6d4f1f6f6f3f'::uuid, 3, 'breadcrumbs', 60::real, 'g', 'pantry'::public.aisle, false, false, '60 g breadcrumbs, fine', null, false),
   ('03558df6-a28f-41f9-ab95-d98dfee62cae'::uuid, '159dedbb-14c3-4d5a-9b03-6d4f1f6f6f3f'::uuid, 4, 'vegetable oil', 3::real, 'tbsp', 'pantry'::public.aisle, true, false, '3 tbsp vegetable oil, for shallow frying', null, false),
   ('f89a2c4d-a6d9-4fbc-b43b-c395670abfef'::uuid, '159dedbb-14c3-4d5a-9b03-6d4f1f6f6f3f'::uuid, 5, 'lemon', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 lemon, in wedges', null, false),
-  ('8fb0ecd8-247c-47b7-b666-6ae0b008f0af'::uuid, '159dedbb-14c3-4d5a-9b03-6d4f1f6f6f3f'::uuid, 6, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, in slim wedges', null, false),
+  ('8fb0ecd8-247c-47b7-b666-6ae0b008f0af'::uuid, '159dedbb-14c3-4d5a-9b03-6d4f1f6f6f3f'::uuid, 6, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, in slim wedges', null, false),
   ('9fbf3bd7-d8a8-4f1f-a96c-a72100dfc974'::uuid, '159dedbb-14c3-4d5a-9b03-6d4f1f6f6f3f'::uuid, 7, 'paprika', 1::real, 'tsp', 'spices'::public.aisle, false, false, '1 tsp paprika', null, false),
   ('3de65245-84bf-4fd4-ab93-54e48b8b0359'::uuid, '159dedbb-14c3-4d5a-9b03-6d4f1f6f6f3f'::uuid, 8, 'cabbage', 200::real, 'g', 'produce'::public.aisle, false, false, '200 g cabbage, white, finely shredded', null, false),
   ('e054597c-f8ca-4c5a-ae4d-7bb7dc8bb1d1'::uuid, '159dedbb-14c3-4d5a-9b03-6d4f1f6f6f3f'::uuid, 9, 'carrot', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 carrot, grated', null, false),
@@ -75281,7 +75281,7 @@ from (values
   ('fc80d3f3-dc8d-487e-9a68-f6fa2c692f31'::uuid, '8bb592e0-9ca3-454e-92f6-15e3a6d0d82d'::uuid, 14, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('4751f491-441e-4194-bcfe-5af9117f26db'::uuid, '8bb592e0-9ca3-454e-92f6-15e3a6d0d82d'::uuid, 15, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
   ('82889a5d-69b6-40b8-bda1-bbbc353c9dc0'::uuid, '54c25855-82be-4d48-9e67-689d4b21866c'::uuid, 0, 'trout', 320::real, 'g', 'meat_fish'::public.aisle, false, false, '320 g trout, 2 fillets, skin on', null, false),
-  ('f5a54fba-160a-4dfc-87b7-b5d362304a89'::uuid, '54c25855-82be-4d48-9e67-689d4b21866c'::uuid, 1, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, waxy or new, halved', null, false),
+  ('f5a54fba-160a-4dfc-87b7-b5d362304a89'::uuid, '54c25855-82be-4d48-9e67-689d4b21866c'::uuid, 1, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, waxy or new, halved', null, false),
   ('6b2aa77d-e84c-4b03-a386-8d0df2901e2e'::uuid, '54c25855-82be-4d48-9e67-689d4b21866c'::uuid, 2, 'dill', 20::real, 'g', 'produce'::public.aisle, false, false, '20 g dill, chopped, stalks kept', null, false),
   ('72bdcc37-0e77-44fb-9da4-c5e8cc5c3c3b'::uuid, '54c25855-82be-4d48-9e67-689d4b21866c'::uuid, 3, 'butter', 20::real, 'g', 'dairy_eggs'::public.aisle, false, false, '20 g butter', null, false),
   ('b0b0352d-3df4-4609-9f36-07b9026fa537'::uuid, '54c25855-82be-4d48-9e67-689d4b21866c'::uuid, 4, 'lemon', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 lemon', null, false),
@@ -75491,7 +75491,7 @@ from (values
   ('2da6ffd9-4705-45bc-b183-581273fd1b71'::uuid, '751145c3-7b69-4ccb-a0f5-a608ed92d0d8'::uuid, 6, 'nutmeg', 0.25::real, 'tsp', 'spices'::public.aisle, false, false, '0.25 tsp nutmeg', null, true),
   ('68e98df8-89ac-4faf-abd5-093885bc40e5'::uuid, '751145c3-7b69-4ccb-a0f5-a608ed92d0d8'::uuid, 7, 'butter', 20::real, 'g', 'dairy_eggs'::public.aisle, false, false, '20 g butter', null, false),
   ('0777cc30-2f26-4534-af50-d4a3e76c047a'::uuid, '751145c3-7b69-4ccb-a0f5-a608ed92d0d8'::uuid, 8, 'vegetable oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp vegetable oil', null, false),
-  ('4d95ed8d-2fc3-4acd-8875-dd7c49470d9f'::uuid, '751145c3-7b69-4ccb-a0f5-a608ed92d0d8'::uuid, 9, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, small, waxy', null, false),
+  ('4d95ed8d-2fc3-4acd-8875-dd7c49470d9f'::uuid, '751145c3-7b69-4ccb-a0f5-a608ed92d0d8'::uuid, 9, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, small, waxy', null, false),
   ('1e4b49b2-7c9d-4fea-933d-010100fef5c7'::uuid, '751145c3-7b69-4ccb-a0f5-a608ed92d0d8'::uuid, 10, 'cucumber', 0.4::real, 'piece', 'produce'::public.aisle, false, false, '0.4 cucumber, thinly sliced', null, false),
   ('ba0ab6d7-af2c-442a-9a84-a0c5abba9d63'::uuid, '751145c3-7b69-4ccb-a0f5-a608ed92d0d8'::uuid, 11, 'vinegar', 2::real, 'tbsp', 'pantry'::public.aisle, true, false, '2 tbsp vinegar', null, false),
   ('0a4b1d05-6617-4ca0-8a57-f7c4a9bc51bf'::uuid, '751145c3-7b69-4ccb-a0f5-a608ed92d0d8'::uuid, 12, 'sugar', 1::real, 'tsp', 'pantry'::public.aisle, true, false, '1 tsp sugar', null, false),
@@ -75592,7 +75592,7 @@ from (values
   ('146ee644-0fa5-47e4-88e5-72b33834c290'::uuid, 'ae0c6d16-3076-4f9e-be47-67c892c439c3'::uuid, 10, 'chicken stock', 100::real, 'ml', 'pantry'::public.aisle, false, false, '100 ml chicken stock', null, false),
   ('85b74219-63c0-4c85-88d6-fbcc1a3cd6e2'::uuid, 'ae0c6d16-3076-4f9e-be47-67c892c439c3'::uuid, 11, 'bacon', 40::real, 'g', 'meat_fish'::public.aisle, false, false, '40 g bacon, lardons', null, true),
   ('1fa5ac6c-0906-4216-9b27-ae4effe2774b'::uuid, 'ae0c6d16-3076-4f9e-be47-67c892c439c3'::uuid, 12, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, small new potatoes, halved', null, false),
-  ('78e69d89-2879-44ea-af4e-5f57bc7ab884'::uuid, 'f009535a-d269-4003-bba7-327628ed59c1'::uuid, 0, 'rice', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g rice, carnaroli or vialone nano', null, false),
+  ('78e69d89-2879-44ea-af4e-5f57bc7ab884'::uuid, 'f009535a-d269-4003-bba7-327628ed59c1'::uuid, 0, 'rice', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g rice, carnaroli or vialone nano', null, false),
   ('28d1aafc-4418-4445-b4dd-efe09ca625ab'::uuid, 'f009535a-d269-4003-bba7-327628ed59c1'::uuid, 1, 'pumpkin', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g pumpkin, peeled, in 1 cm dice', null, false),
   ('9257baa1-04ce-4f7e-aa95-b7386863e49e'::uuid, 'f009535a-d269-4003-bba7-327628ed59c1'::uuid, 2, 'shallot', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 shallot, finely chopped', null, false),
   ('f100b11d-9f9a-4875-9dcd-865760428afd'::uuid, 'f009535a-d269-4003-bba7-327628ed59c1'::uuid, 3, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil', null, false),
@@ -75817,7 +75817,7 @@ from (values
   ('219c23f3-d222-42f5-9b94-44c704ae56cc'::uuid, 'd74e1f57-ab1d-49a7-8beb-1c44ff52a3ed'::uuid, 10, 'plain yogurt', 125::real, 'g', 'dairy_eggs'::public.aisle, false, false, '125 g plain yogurt, to serve', null, true),
   ('d0a5c866-835b-482e-9616-2786f3601f94'::uuid, 'd74e1f57-ab1d-49a7-8beb-1c44ff52a3ed'::uuid, 11, 'fresh coriander', 5::real, 'g', 'produce'::public.aisle, false, false, '5 g fresh coriander, chopped', null, true),
   ('a52d5b75-7ea2-4f4c-abe9-88473367bc45'::uuid, 'd74e1f57-ab1d-49a7-8beb-1c44ff52a3ed'::uuid, 12, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('842356a1-86fc-4062-b026-cdd11a18501c'::uuid, '0a6c1c2e-111e-451b-8264-41a7301d11c7'::uuid, 0, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, small new potatoes, halved', null, false),
+  ('842356a1-86fc-4062-b026-cdd11a18501c'::uuid, '0a6c1c2e-111e-451b-8264-41a7301d11c7'::uuid, 0, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, small new potatoes, halved', null, false),
   ('e06352d6-a2ef-4eee-902d-5a452aec95c3'::uuid, '0a6c1c2e-111e-451b-8264-41a7301d11c7'::uuid, 1, 'olive oil', 3::real, 'tbsp', 'pantry'::public.aisle, true, false, '3 tbsp olive oil', null, false),
   ('eec6eb48-3ddd-4314-ba62-98f6e57a311f'::uuid, '0a6c1c2e-111e-451b-8264-41a7301d11c7'::uuid, 2, 'asparagus', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g asparagus', null, false),
   ('e6a8c78f-b949-439e-80c7-3ba7913169d9'::uuid, '0a6c1c2e-111e-451b-8264-41a7301d11c7'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 clove garlic, sliced', null, false),
@@ -75928,7 +75928,7 @@ from (values
   ('8d273906-7287-4074-b507-5394ce323a0f'::uuid, 'd9057435-15c8-4de0-902f-aa8741ca003f'::uuid, 8, 'cardamom', 0.25::real, 'tsp', 'spices'::public.aisle, false, false, '0.25 tsp cardamom, or 1 black cardamom pod', null, true),
   ('008a493f-c0ae-4f0a-bfb0-0f260e45fba0'::uuid, 'd9057435-15c8-4de0-902f-aa8741ca003f'::uuid, 9, 'fish sauce', 2.5::real, 'tbsp', 'pantry'::public.aisle, false, false, '2.5 tbsp fish sauce, divided', null, false),
   ('1c2a1c40-deb6-485d-8112-6d3e5d734c42'::uuid, 'd9057435-15c8-4de0-902f-aa8741ca003f'::uuid, 10, 'sugar', 1::real, 'tsp', 'pantry'::public.aisle, true, false, '1 tsp sugar, ideally rock sugar', null, false),
-  ('fbf24a32-6649-4bb7-98c3-7cf3ace0dc94'::uuid, 'd9057435-15c8-4de0-902f-aa8741ca003f'::uuid, 11, 'noodles', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g noodles, flat rice noodles (bánh phở)', null, false),
+  ('fbf24a32-6649-4bb7-98c3-7cf3ace0dc94'::uuid, 'd9057435-15c8-4de0-902f-aa8741ca003f'::uuid, 11, 'noodles', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g noodles, flat rice noodles (bánh phở)', null, false),
   ('69216ba5-97f3-4a49-9d19-25c4f7ea1d2e'::uuid, 'd9057435-15c8-4de0-902f-aa8741ca003f'::uuid, 12, 'beef steak', 150::real, 'g', 'meat_fish'::public.aisle, false, false, '150 g beef steak, sirloin, sliced paper-thin', null, false),
   ('babddf9d-0c86-40a0-bf85-f6d50796648b'::uuid, 'd9057435-15c8-4de0-902f-aa8741ca003f'::uuid, 13, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, very thinly sliced', null, false),
   ('471f8e8f-9682-4b8e-9690-ee090a32e875'::uuid, 'd9057435-15c8-4de0-902f-aa8741ca003f'::uuid, 14, 'bean sprouts', 100::real, 'g', 'produce'::public.aisle, false, false, '100 g bean sprouts', null, false),
@@ -76118,7 +76118,7 @@ from (values
   ('68b979f7-899c-43a3-b89d-57de72a08ef8'::uuid, '9244b1f2-c079-4d75-9219-3455d670a6ae'::uuid, 8, 'eggs', 4::real, 'piece', 'dairy_eggs'::public.aisle, false, false, '4 eggs', null, false),
   ('61241008-ad23-4677-a7a8-0ef2a525194b'::uuid, '9244b1f2-c079-4d75-9219-3455d670a6ae'::uuid, 9, 'injera', 2::real, 'piece', 'bakery'::public.aisle, false, false, '2 injera, to serve (or bread)', null, false),
   ('489245b1-e8a1-4db5-a589-2fc8f3ef68f7'::uuid, '9244b1f2-c079-4d75-9219-3455d670a6ae'::uuid, 10, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('d95d61c6-ad71-4e1c-8f2b-ec7955f09556'::uuid, '1a70bffe-f24f-41c8-871e-d950aaa404e7'::uuid, 0, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, small new potatoes, scrubbed', null, false),
+  ('d95d61c6-ad71-4e1c-8f2b-ec7955f09556'::uuid, '1a70bffe-f24f-41c8-871e-d950aaa404e7'::uuid, 0, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, small new potatoes, scrubbed', null, false),
   ('3bab4d0a-ac02-40cc-a58e-8142757fa829'::uuid, '1a70bffe-f24f-41c8-871e-d950aaa404e7'::uuid, 1, 'eggs', 4::real, 'piece', 'dairy_eggs'::public.aisle, false, false, '4 eggs', null, false),
   ('006eac43-a2cd-495e-96bb-e9244176fe04'::uuid, '1a70bffe-f24f-41c8-871e-d950aaa404e7'::uuid, 2, 'crème fraîche', 100::real, 'g', 'dairy_eggs'::public.aisle, false, false, '100 g crème fraîche', null, false),
   ('5f97593c-5174-4ca1-ac6f-ef1560498245'::uuid, '1a70bffe-f24f-41c8-871e-d950aaa404e7'::uuid, 3, 'mustard', 1::real, 'tsp', 'pantry'::public.aisle, false, false, '1 tsp mustard, Danish or Dijon', null, false),
@@ -76163,7 +76163,7 @@ from (values
   ('5e55b1be-d99f-5db1-922e-716f45f79508'::uuid, '64156951-1c4e-5eff-aae3-b139edfc8c3c'::uuid, 14, 'peanuts', 15::real, 'g', 'pantry'::public.aisle, false, false, '15 g peanuts, roasted, chopped', null, true),
   ('1128885b-648b-54a2-a992-6e91a19233ba'::uuid, '43b6a6ab-8a49-504d-a5d0-0bdff76e2627'::uuid, 0, 'chicken breast', 320::real, 'g', 'meat_fish'::public.aisle, false, false, '320 g chicken breast, 2 fillets', null, false),
   ('83d32f6f-7c0a-58a4-8d0d-b4572568791f'::uuid, '43b6a6ab-8a49-504d-a5d0-0bdff76e2627'::uuid, 1, 'pesto', 3::real, 'tbsp', 'pantry'::public.aisle, false, false, '3 tbsp pesto', null, false),
-  ('1ebf0cac-e22d-5daa-bc6f-c28f5211e1eb'::uuid, '43b6a6ab-8a49-504d-a5d0-0bdff76e2627'::uuid, 2, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, new potatoes, halved', null, false),
+  ('1ebf0cac-e22d-5daa-bc6f-c28f5211e1eb'::uuid, '43b6a6ab-8a49-504d-a5d0-0bdff76e2627'::uuid, 2, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, new potatoes, halved', null, false),
   ('07345599-bfcd-5376-828e-bfdfe54f618c'::uuid, '43b6a6ab-8a49-504d-a5d0-0bdff76e2627'::uuid, 3, 'green beans', 200::real, 'g', 'produce'::public.aisle, false, false, '200 g green beans, trimmed', null, false),
   ('8392d7b1-1191-5488-bd20-ed4ecbd1cfb8'::uuid, '43b6a6ab-8a49-504d-a5d0-0bdff76e2627'::uuid, 4, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil', null, false),
   ('48164d11-ac5d-511b-a7f2-f5e2af74c240'::uuid, '43b6a6ab-8a49-504d-a5d0-0bdff76e2627'::uuid, 5, 'lemon', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 lemon', null, false),
@@ -76249,7 +76249,7 @@ from (values
   ('ac32d3b4-aecd-5c30-8df2-429e9633ff77'::uuid, '7279a898-d04d-57eb-b82b-e31b57e6571a'::uuid, 11, 'fresh coriander', 5::real, 'g', 'produce'::public.aisle, false, false, '5 g fresh coriander, leaves', null, false),
   ('1c097e10-53dd-57a1-b828-f3963f916222'::uuid, '7279a898-d04d-57eb-b82b-e31b57e6571a'::uuid, 12, 'peanuts', 15::real, 'g', 'pantry'::public.aisle, false, false, '15 g peanuts, roasted, chopped', null, true),
   ('292f989b-584a-5945-a24d-95c463b92761'::uuid, '0cabb57a-3d4c-5c88-9932-e0c5a59cac95'::uuid, 0, 'chicken thigh', 340::real, 'g', 'meat_fish'::public.aisle, false, false, '340 g chicken thigh, boneless, skinless', null, false),
-  ('abf7488b-0de3-5b7c-98d3-42bb68f47b8d'::uuid, '0cabb57a-3d4c-5c88-9932-e0c5a59cac95'::uuid, 1, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, new potatoes, halved', null, false),
+  ('abf7488b-0de3-5b7c-98d3-42bb68f47b8d'::uuid, '0cabb57a-3d4c-5c88-9932-e0c5a59cac95'::uuid, 1, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, new potatoes, halved', null, false),
   ('8fa94419-a55f-5bad-b44b-ba7f1a0d1649'::uuid, '0cabb57a-3d4c-5c88-9932-e0c5a59cac95'::uuid, 2, 'asparagus', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g asparagus, woody ends snapped off', null, false),
   ('eb7495d5-f85f-5722-85b1-b6c866564fde'::uuid, '0cabb57a-3d4c-5c88-9932-e0c5a59cac95'::uuid, 3, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil', null, false),
   ('c767e15f-055b-503d-9536-b89f068cd070'::uuid, '0cabb57a-3d4c-5c88-9932-e0c5a59cac95'::uuid, 4, 'parsley', 15::real, 'g', 'produce'::public.aisle, false, false, '15 g parsley, finely chopped', null, false),
@@ -76263,7 +76263,7 @@ from (values
   ('b9103b96-d4f0-59e3-afb2-3e6fb9f7939f'::uuid, '0cabb57a-3d4c-5c88-9932-e0c5a59cac95'::uuid, 12, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('b97101d5-d64f-5c81-b0c5-1737efc0ed4c'::uuid, '0cabb57a-3d4c-5c88-9932-e0c5a59cac95'::uuid, 13, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
   ('8b37f993-54f2-5f7a-a8f8-3bd8988a944d'::uuid, 'ee06f3e4-ef46-5b0a-b781-30f1a1934e5c'::uuid, 0, 'turkey breast', 340::real, 'g', 'meat_fish'::public.aisle, false, false, '340 g turkey breast, 2 thin steaks', null, false),
-  ('e108d9b1-3202-53f9-90ca-465d5c939f7b'::uuid, 'ee06f3e4-ef46-5b0a-b781-30f1a1934e5c'::uuid, 1, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, in wedges', null, false),
+  ('e108d9b1-3202-53f9-90ca-465d5c939f7b'::uuid, 'ee06f3e4-ef46-5b0a-b781-30f1a1934e5c'::uuid, 1, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, in wedges', null, false),
   ('afe5ba7d-f4fd-5da1-bb5d-a4dba941f592'::uuid, 'ee06f3e4-ef46-5b0a-b781-30f1a1934e5c'::uuid, 2, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil', null, false),
   ('aac36f5c-2c02-5cf1-b91f-aa24406d74ac'::uuid, 'ee06f3e4-ef46-5b0a-b781-30f1a1934e5c'::uuid, 3, 'paprika', 1::real, 'tsp', 'spices'::public.aisle, false, false, '1 tsp paprika', null, false),
   ('ed706e7f-1c34-5115-bc85-9cf3f3f9d7fa'::uuid, 'ee06f3e4-ef46-5b0a-b781-30f1a1934e5c'::uuid, 4, 'parsley', 15::real, 'g', 'produce'::public.aisle, false, false, '15 g parsley, finely chopped', null, false),
@@ -76312,7 +76312,7 @@ from (values
   ('c01a8f74-1c90-5d4d-b500-d85841fe3e5c'::uuid, 'b91c4fb8-73a7-5b7f-87e3-3b902ea315a9'::uuid, 15, 'spinach', 150::real, 'g', 'produce'::public.aisle, false, false, '150 g spinach', null, false),
   ('87c30295-c7ac-531b-a553-8c458f64bd9d'::uuid, 'b91c4fb8-73a7-5b7f-87e3-3b902ea315a9'::uuid, 16, 'fresh coriander', 5::real, 'g', 'produce'::public.aisle, false, false, '5 g fresh coriander, chopped', null, true),
   ('49f06000-488d-5bd6-8fcc-423a05d29664'::uuid, 'b91c4fb8-73a7-5b7f-87e3-3b902ea315a9'::uuid, 17, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('d5ba3e8d-6e75-5819-b1d1-9c987e0e7209'::uuid, '71449b68-635a-5e6a-9e94-d662693b30d1'::uuid, 0, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, in chunks', null, false),
+  ('d5ba3e8d-6e75-5819-b1d1-9c987e0e7209'::uuid, '71449b68-635a-5e6a-9e94-d662693b30d1'::uuid, 0, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, in chunks', null, false),
   ('01548aae-0220-5722-bbb5-0054924f4b1d'::uuid, '71449b68-635a-5e6a-9e94-d662693b30d1'::uuid, 1, 'turkey breast', 340::real, 'g', 'meat_fish'::public.aisle, false, false, '340 g turkey breast, 2 escalopes', null, false),
   ('c16f6bfd-1cbd-5aae-b4fe-89b584636b37'::uuid, '71449b68-635a-5e6a-9e94-d662693b30d1'::uuid, 2, 'flour', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp flour', null, false),
   ('544db6c0-36bd-586f-813e-cf2d23681b2c'::uuid, '71449b68-635a-5e6a-9e94-d662693b30d1'::uuid, 3, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil', null, false),
@@ -76343,7 +76343,7 @@ from (values
   ('59c0c8fc-3573-5a96-9e66-fc75d10c2d4f'::uuid, '91ff547e-b20b-5179-815e-98b0e7f66a74'::uuid, 13, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('f277eb8a-1e62-5ca2-916d-11ab24113818'::uuid, '91ff547e-b20b-5179-815e-98b0e7f66a74'::uuid, 14, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
   ('41ad7b6f-0c66-5c23-b79c-242dfed2ac74'::uuid, '324e881a-69b4-581b-90e6-1056bc56fe28'::uuid, 0, 'beef steak', 320::real, 'g', 'meat_fish'::public.aisle, false, false, '320 g beef steak, rump or sirloin, 2 steaks', null, false),
-  ('337401b8-0b46-50ce-aba5-ebd9662cb494'::uuid, '324e881a-69b4-581b-90e6-1056bc56fe28'::uuid, 1, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, in 3 cm cubes', null, false),
+  ('337401b8-0b46-50ce-aba5-ebd9662cb494'::uuid, '324e881a-69b4-581b-90e6-1056bc56fe28'::uuid, 1, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, in 3 cm cubes', null, false),
   ('d858d17e-98a8-56f7-a0ea-809c404df1a3'::uuid, '324e881a-69b4-581b-90e6-1056bc56fe28'::uuid, 2, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil', null, false),
   ('8deb1d44-e0b8-5a6f-99af-39c93b09adee'::uuid, '324e881a-69b4-581b-90e6-1056bc56fe28'::uuid, 3, 'paprika', 2::real, 'tsp', 'spices'::public.aisle, false, false, '2 tsp paprika, smoked, divided', null, false),
   ('99ce8ed1-1168-511a-bd44-aad9fc59b121'::uuid, '324e881a-69b4-581b-90e6-1056bc56fe28'::uuid, 4, 'broccoli', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g broccoli, in florets', null, false),
@@ -76402,7 +76402,7 @@ from (values
   ('7e7876fc-c711-5160-823b-5fedb2db1e72'::uuid, 'c6ba679c-0cf6-522d-a8e9-237a8b75c15d'::uuid, 0, 'beef steak', 300::real, 'g', 'meat_fish'::public.aisle, false, false, '300 g beef steak, thinly sliced across the grain', null, false),
   ('d980ff08-4bb2-5570-949e-550da6981812'::uuid, 'c6ba679c-0cf6-522d-a8e9-237a8b75c15d'::uuid, 1, 'cornstarch', 1::real, 'tsp', 'pantry'::public.aisle, false, false, '1 tsp cornstarch', null, false),
   ('eb7469a9-e81b-5aa0-ac53-9ae7e3b4bbf9'::uuid, 'c6ba679c-0cf6-522d-a8e9-237a8b75c15d'::uuid, 2, 'soy sauce', 1::real, 'tsp', 'pantry'::public.aisle, false, false, '1 tsp soy sauce', null, false),
-  ('1ea725bc-ab50-55ae-8b35-79e0a68ef4c0'::uuid, 'c6ba679c-0cf6-522d-a8e9-237a8b75c15d'::uuid, 3, 'udon noodles', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g udon noodles, precooked', null, false),
+  ('1ea725bc-ab50-55ae-8b35-79e0a68ef4c0'::uuid, 'c6ba679c-0cf6-522d-a8e9-237a8b75c15d'::uuid, 3, 'udon noodles', 350::real, 'g', 'pantry'::public.aisle, false, false, '350 g udon noodles, precooked', null, false),
   ('45ee0e4e-fd9b-50cd-8dee-8a2448a61fc4'::uuid, 'c6ba679c-0cf6-522d-a8e9-237a8b75c15d'::uuid, 4, 'vegetable oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp vegetable oil', null, false),
   ('1f502dec-25ff-59b4-b04c-dccb2c36d31e'::uuid, 'c6ba679c-0cf6-522d-a8e9-237a8b75c15d'::uuid, 5, 'cabbage', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g cabbage, pointed, shredded', null, false),
   ('0b0ef9bf-a0b9-5a0d-944e-433e3e4ca72c'::uuid, 'c6ba679c-0cf6-522d-a8e9-237a8b75c15d'::uuid, 6, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, sliced', null, false),
@@ -76413,7 +76413,7 @@ from (values
   ('f1f1a420-8cc3-57df-904a-f1beec65f78e'::uuid, 'c6ba679c-0cf6-522d-a8e9-237a8b75c15d'::uuid, 11, 'black pepper', 1.5::real, 'tsp', 'spices'::public.aisle, true, false, '1.5 tsp black pepper, coarsely ground', null, false),
   ('4823e5b6-3887-5fd9-8a6b-5c471333ed59'::uuid, 'c6ba679c-0cf6-522d-a8e9-237a8b75c15d'::uuid, 12, 'spring onion', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 spring onion, sliced', null, true),
   ('fbaf0794-8d6c-5847-a6ff-cf6817942597'::uuid, 'be62c0b2-60d2-547b-84c7-e6d0a13b3c07'::uuid, 0, 'pork chop', 340::real, 'g', 'meat_fish'::public.aisle, false, false, '340 g pork chop, boneless, 2 chops about 2 cm thick', null, false),
-  ('8dfa2cfb-4c39-5cb0-97e5-d8b60d6fdc05'::uuid, 'be62c0b2-60d2-547b-84c7-e6d0a13b3c07'::uuid, 1, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, in chunks', null, false),
+  ('8dfa2cfb-4c39-5cb0-97e5-d8b60d6fdc05'::uuid, 'be62c0b2-60d2-547b-84c7-e6d0a13b3c07'::uuid, 1, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, in chunks', null, false),
   ('8a375497-e8cd-59ab-a427-a327e641e2a4'::uuid, 'be62c0b2-60d2-547b-84c7-e6d0a13b3c07'::uuid, 2, 'brussels sprouts', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g brussels sprouts, halved', null, false),
   ('de115616-b647-5e27-81fb-0ac1eafb0050'::uuid, 'be62c0b2-60d2-547b-84c7-e6d0a13b3c07'::uuid, 3, 'dijon mustard', 1::real, 'tbsp', 'pantry'::public.aisle, false, false, '1 tbsp dijon mustard', null, false),
   ('262aa157-e992-50e3-80a0-b8df4c61aa70'::uuid, 'be62c0b2-60d2-547b-84c7-e6d0a13b3c07'::uuid, 4, 'mustard', 1::real, 'tbsp', 'pantry'::public.aisle, false, false, '1 tbsp mustard, wholegrain', null, false),
@@ -76552,7 +76552,7 @@ from (values
   ('9440c2c1-3071-46d6-8a09-5a39331f0080'::uuid, '299a87a7-23bf-411f-87b5-7eaaa7301c7c'::uuid, 13, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('37b13d89-ebcd-466e-adc7-f51825fbfed0'::uuid, '299a87a7-23bf-411f-87b5-7eaaa7301c7c'::uuid, 14, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
   ('d5806983-3e4b-4bce-8baf-b2290b8b7ffa'::uuid, '8e9b0f20-5586-444c-8b0a-15a882664811'::uuid, 0, 'cod fillet', 340::real, 'g', 'meat_fish'::public.aisle, false, false, '340 g cod fillet, 2 thick fillets', null, false),
-  ('69f391ed-6917-4be3-ae18-16afe67e9d56'::uuid, '8e9b0f20-5586-444c-8b0a-15a882664811'::uuid, 1, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, waxy, in chunks', null, false),
+  ('69f391ed-6917-4be3-ae18-16afe67e9d56'::uuid, '8e9b0f20-5586-444c-8b0a-15a882664811'::uuid, 1, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, waxy, in chunks', null, false),
   ('440685c0-94fc-4d0e-87c2-824b83e28a0a'::uuid, '8e9b0f20-5586-444c-8b0a-15a882664811'::uuid, 2, 'green beans', 200::real, 'g', 'produce'::public.aisle, false, false, '200 g green beans, trimmed', null, false),
   ('1fc7130b-2b61-438f-941f-854c442f9498'::uuid, '8e9b0f20-5586-444c-8b0a-15a882664811'::uuid, 3, 'bell pepper', 120::real, 'g', 'produce'::public.aisle, false, false, '120 g bell pepper, roasted from a jar, drained', null, false),
   ('42f4412d-fa0b-4e39-9eb1-01fccf647370'::uuid, '8e9b0f20-5586-444c-8b0a-15a882664811'::uuid, 4, 'almonds', 30::real, 'g', 'pantry'::public.aisle, false, false, '30 g almonds, toasted', null, false),
@@ -76568,7 +76568,7 @@ from (values
   ('b151bcec-df4c-4cd1-88d5-e2f50903f00b'::uuid, '359db6c0-fa7c-4415-808c-1678f959a128'::uuid, 1, 'harissa', 1.5::real, 'tbsp', 'pantry'::public.aisle, false, false, '1.5 tbsp harissa', null, false),
   ('cb6a3ae6-8381-4b91-8a9e-947be551787d'::uuid, '359db6c0-fa7c-4415-808c-1678f959a128'::uuid, 2, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil, divided', null, false),
   ('ea6d1d04-d868-406b-ae42-5a0861e59e46'::uuid, '359db6c0-fa7c-4415-808c-1678f959a128'::uuid, 3, 'lemon', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 lemon, zest and juice', null, false),
-  ('26a045cb-7685-40a2-a1b1-a9bbf20d96a5'::uuid, '359db6c0-fa7c-4415-808c-1678f959a128'::uuid, 4, 'couscous', 150::real, 'g', 'pantry'::public.aisle, false, false, '150 g couscous', null, false),
+  ('26a045cb-7685-40a2-a1b1-a9bbf20d96a5'::uuid, '359db6c0-fa7c-4415-808c-1678f959a128'::uuid, 4, 'couscous', 130::real, 'g', 'pantry'::public.aisle, false, false, '130 g couscous', null, false),
   ('06c92227-b1fe-4455-89c7-63264afa16c7'::uuid, '359db6c0-fa7c-4415-808c-1678f959a128'::uuid, 5, 'vegetable stock', 200::real, 'ml', 'pantry'::public.aisle, false, false, '200 ml vegetable stock, hot', null, false),
   ('6df2bad9-7a78-40cc-a334-86c18ad0f50d'::uuid, '359db6c0-fa7c-4415-808c-1678f959a128'::uuid, 6, 'zucchini', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 zucchini, in half-moons', null, false),
   ('41b5c47e-606d-47db-988d-e5dc0da6526a'::uuid, '359db6c0-fa7c-4415-808c-1678f959a128'::uuid, 7, 'cumin', 0.5::real, 'tsp', 'spices'::public.aisle, false, false, '0.5 tsp cumin', null, false),
@@ -76582,7 +76582,7 @@ from (values
   ('5f964656-8df1-4b57-b24d-1709b2689699'::uuid, 'a8d2ed16-8c58-4da3-bbbe-2a4bbc59e8cb'::uuid, 3, 'honey', 1::real, 'tbsp', 'pantry'::public.aisle, false, false, '1 tbsp honey', null, false),
   ('6c0c3e06-6b19-4cf5-a6b0-db9b65ab0494'::uuid, 'a8d2ed16-8c58-4da3-bbbe-2a4bbc59e8cb'::uuid, 4, 'soy sauce', 1::real, 'tsp', 'pantry'::public.aisle, false, false, '1 tsp soy sauce', null, false),
   ('4ea8e7a4-9ec1-49c6-9127-96e7cd0e21ab'::uuid, 'a8d2ed16-8c58-4da3-bbbe-2a4bbc59e8cb'::uuid, 5, 'ginger', 15::real, 'g', 'produce'::public.aisle, false, false, '15 g ginger, grated', null, false),
-  ('ee8ba57f-cd01-4415-8cc5-04070002abe5'::uuid, 'a8d2ed16-8c58-4da3-bbbe-2a4bbc59e8cb'::uuid, 6, 'rice', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g rice', null, false),
+  ('ee8ba57f-cd01-4415-8cc5-04070002abe5'::uuid, 'a8d2ed16-8c58-4da3-bbbe-2a4bbc59e8cb'::uuid, 6, 'rice', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g rice', null, false),
   ('ec273fd6-ed21-4424-8937-87b6b9bfdbe5'::uuid, 'a8d2ed16-8c58-4da3-bbbe-2a4bbc59e8cb'::uuid, 7, 'bok choy', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 bok choy, halved lengthways', null, false),
   ('6d0b4e60-5a55-4da9-93b8-089276f11f9b'::uuid, 'a8d2ed16-8c58-4da3-bbbe-2a4bbc59e8cb'::uuid, 8, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, sliced', null, false),
   ('cccf4a9a-6b59-4189-bd75-6c2f1363954a'::uuid, 'a8d2ed16-8c58-4da3-bbbe-2a4bbc59e8cb'::uuid, 9, 'sesame oil', 1::real, 'tsp', 'pantry'::public.aisle, false, false, '1 tsp sesame oil', null, false),
@@ -76602,7 +76602,7 @@ from (values
   ('224b4d1c-7dc0-499e-abd0-3da11449791e'::uuid, '75d1230d-4daf-4a3c-89e3-592b242ea24b'::uuid, 10, 'fresh chilli', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 fresh chilli, sliced', null, true),
   ('f006b5a3-4d98-4805-bf0c-6d3d52cd10ed'::uuid, '75d1230d-4daf-4a3c-89e3-592b242ea24b'::uuid, 11, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('7547a24f-f2bf-4242-98aa-45b7b91ce6a1'::uuid, '8d8e85d0-95ef-45dc-b599-bcb0846aed0a'::uuid, 0, 'hake', 340::real, 'g', 'meat_fish'::public.aisle, false, false, '340 g hake, 2 skin-on fillets', null, false),
-  ('df77f025-5ef5-4a52-ba56-4f37a83fd7a8'::uuid, '8d8e85d0-95ef-45dc-b599-bcb0846aed0a'::uuid, 1, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, new potatoes, halved', null, false),
+  ('df77f025-5ef5-4a52-ba56-4f37a83fd7a8'::uuid, '8d8e85d0-95ef-45dc-b599-bcb0846aed0a'::uuid, 1, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, new potatoes, halved', null, false),
   ('9a6fa2f3-e777-45aa-b501-2e54300ec1d6'::uuid, '8d8e85d0-95ef-45dc-b599-bcb0846aed0a'::uuid, 2, 'asparagus', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g asparagus, woody ends snapped off', null, false),
   ('ae865b52-759c-4d63-926f-50fde7b91e47'::uuid, '8d8e85d0-95ef-45dc-b599-bcb0846aed0a'::uuid, 3, 'parsley', 15::real, 'g', 'produce'::public.aisle, false, false, '15 g parsley, finely chopped', null, false),
   ('55cc4f70-d73d-412e-9ab3-011f77aecdc1'::uuid, '8d8e85d0-95ef-45dc-b599-bcb0846aed0a'::uuid, 4, 'fresh mint', 5::real, 'g', 'produce'::public.aisle, false, false, '5 g fresh mint, finely chopped', null, false),
@@ -76630,7 +76630,7 @@ from (values
   ('287b8547-ebc8-411b-89e9-460eb23d9da4'::uuid, 'c3065a27-e6d3-4d46-8179-c8d9990ea1b8'::uuid, 13, 'spring onion', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 spring onion, thinly sliced', null, true),
   ('87be0d74-58ab-4091-a4c1-0770c34dfbfc'::uuid, 'c3065a27-e6d3-4d46-8179-c8d9990ea1b8'::uuid, 14, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('c6aa9a82-a87e-43d8-a4cd-2658e97a7e55'::uuid, 'a41c4225-ba5e-410f-83b8-44767b52d719'::uuid, 0, 'prawns', 320::real, 'g', 'meat_fish'::public.aisle, false, false, '320 g prawns, raw, peeled and deveined', null, false),
-  ('d2529511-6b24-4109-bc2e-921e19e63027'::uuid, 'a41c4225-ba5e-410f-83b8-44767b52d719'::uuid, 1, 'noodles', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g noodles, medium egg noodles', null, false),
+  ('d2529511-6b24-4109-bc2e-921e19e63027'::uuid, 'a41c4225-ba5e-410f-83b8-44767b52d719'::uuid, 1, 'noodles', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g noodles, medium egg noodles', null, false),
   ('82bca722-edc2-4d4a-97f3-aa317eee821f'::uuid, 'a41c4225-ba5e-410f-83b8-44767b52d719'::uuid, 2, 'snow peas', 150::real, 'g', 'produce'::public.aisle, false, false, '150 g snow peas', null, false),
   ('d82eb4d0-57ee-4d52-bb42-e3d8a3b86b47'::uuid, 'a41c4225-ba5e-410f-83b8-44767b52d719'::uuid, 3, 'bell pepper', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 bell pepper, red, in strips', null, false),
   ('5354a56e-d8fc-4561-859f-eb29a3b4a23d'::uuid, 'a41c4225-ba5e-410f-83b8-44767b52d719'::uuid, 4, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 clove garlic, finely chopped', null, false),
@@ -76930,7 +76930,7 @@ from (values
   ('a46f4921-fcb5-5a28-9c3c-55ba5f642125'::uuid, '149d32ed-4e91-5b66-b0fe-145e8bd1f1f5'::uuid, 5, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 clove garlic, grated', null, false),
   ('da6254f4-0769-50d4-974b-39cc47f45e69'::uuid, '149d32ed-4e91-5b66-b0fe-145e8bd1f1f5'::uuid, 6, 'lemon', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 lemon, juice', null, false),
   ('5b43f911-1f5a-5ed4-be0f-3d5f68cc5de5'::uuid, '149d32ed-4e91-5b66-b0fe-145e8bd1f1f5'::uuid, 7, 'olive oil', 2::real, 'tbsp', 'pantry'::public.aisle, true, false, '2 tbsp olive oil', null, false),
-  ('3d4a2cf8-f5ab-536f-83bc-1cd420d2600d'::uuid, '149d32ed-4e91-5b66-b0fe-145e8bd1f1f5'::uuid, 8, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, new, halved', null, false),
+  ('3d4a2cf8-f5ab-536f-83bc-1cd420d2600d'::uuid, '149d32ed-4e91-5b66-b0fe-145e8bd1f1f5'::uuid, 8, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, new, halved', null, false),
   ('54bbc951-df20-5dff-a147-1ee61520c307'::uuid, '149d32ed-4e91-5b66-b0fe-145e8bd1f1f5'::uuid, 9, 'bell pepper', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 bell pepper, red, diced', null, false),
   ('eb077ea5-7a11-5162-b17d-4adfb8bf253c'::uuid, '149d32ed-4e91-5b66-b0fe-145e8bd1f1f5'::uuid, 10, 'tomato', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 tomato, diced', null, false),
   ('173a5a46-eb0d-5e29-91cb-80bbc990ca6c'::uuid, '149d32ed-4e91-5b66-b0fe-145e8bd1f1f5'::uuid, 11, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, red, thinly sliced', null, false),
@@ -77004,7 +77004,7 @@ from (values
   ('639cf53a-6a6d-51fd-b1fa-d79faad7b006'::uuid, 'bf976172-3ded-5855-82f6-e6f0db648843'::uuid, 11, 'vegetable oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp vegetable oil', null, false),
   ('3857c2dc-6bc7-5e58-901e-4411c74fcbb3'::uuid, 'bf976172-3ded-5855-82f6-e6f0db648843'::uuid, 12, 'noodles', 150::real, 'g', 'pantry'::public.aisle, false, false, '150 g noodles, egg noodles', null, false),
   ('b3df6f43-ceaf-5166-847c-69aafdcdbeff'::uuid, 'bf976172-3ded-5855-82f6-e6f0db648843'::uuid, 13, 'fresh chilli', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 fresh chilli, red, sliced', null, true),
-  ('35c436c9-0121-545b-b595-e25625726281'::uuid, 'd7abf651-5d99-580a-8c8f-3a5ce00d0f20'::uuid, 0, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, in thick batons', null, false),
+  ('35c436c9-0121-545b-b595-e25625726281'::uuid, 'd7abf651-5d99-580a-8c8f-3a5ce00d0f20'::uuid, 0, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, in thick batons', null, false),
   ('5b742a32-8747-5c2c-803a-3a7587288b59'::uuid, 'd7abf651-5d99-580a-8c8f-3a5ce00d0f20'::uuid, 1, 'vegetable oil', 3::real, 'tsp', 'pantry'::public.aisle, true, false, '3 tsp vegetable oil', null, false),
   ('0649e349-0502-58f1-bb15-26f065113b43'::uuid, 'd7abf651-5d99-580a-8c8f-3a5ce00d0f20'::uuid, 2, 'chicken thigh', 320::real, 'g', 'meat_fish'::public.aisle, false, false, '320 g chicken thigh, boneless, skinless, in strips', null, false),
   ('0903ff31-4a30-5a0d-9930-e8c79ef36dea'::uuid, 'd7abf651-5d99-580a-8c8f-3a5ce00d0f20'::uuid, 3, 'cumin', 0.5::real, 'tsp', 'spices'::public.aisle, false, false, '0.5 tsp cumin', null, false),
@@ -77061,7 +77061,7 @@ from (values
   ('3ebd3c41-9190-50d0-8872-0cf8d8e3dc35'::uuid, '6ade88fa-f405-5314-bbfb-0c109e97ec93'::uuid, 14, 'pita', 160::real, 'g', 'bakery'::public.aisle, false, false, '160 g pita, 4 chapatis', null, false),
   ('1658312b-ac13-5e48-a1e7-4c45e39afed7'::uuid, '6ade88fa-f405-5314-bbfb-0c109e97ec93'::uuid, 15, 'fresh coriander', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g fresh coriander, chopped', null, true),
   ('d1de95bf-0b84-5924-9013-56a7991f0844'::uuid, '6ade88fa-f405-5314-bbfb-0c109e97ec93'::uuid, 16, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('82147016-50b0-5ff0-af15-d79b9efd7e9e'::uuid, '7cda71ea-f66d-5583-9dd7-ec507c77a788'::uuid, 0, 'noodles', 180::real, 'g', 'pantry'::public.aisle, false, false, '180 g noodles, wheat or egg noodles', null, false),
+  ('82147016-50b0-5ff0-af15-d79b9efd7e9e'::uuid, '7cda71ea-f66d-5583-9dd7-ec507c77a788'::uuid, 0, 'noodles', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g noodles, wheat or egg noodles', null, false),
   ('3e8fba17-2ab1-581e-8b5d-c466376df0e2'::uuid, '7cda71ea-f66d-5583-9dd7-ec507c77a788'::uuid, 1, 'bok choy', 300::real, 'g', 'produce'::public.aisle, false, false, '300 g bok choy, quartered', null, false),
   ('38be2a01-06b4-5821-a069-aff7cda4420f'::uuid, '7cda71ea-f66d-5583-9dd7-ec507c77a788'::uuid, 2, 'vegetable oil', 1::real, 'tsp', 'pantry'::public.aisle, true, false, '1 tsp vegetable oil', null, false),
   ('e65d96fe-984b-5fc9-b550-d0dcf1c3c06c'::uuid, '7cda71ea-f66d-5583-9dd7-ec507c77a788'::uuid, 3, 'ground turkey', 200::real, 'g', 'meat_fish'::public.aisle, false, false, '200 g ground turkey', null, false),
@@ -77104,7 +77104,7 @@ from (values
   ('ca06a587-104b-59e4-8b99-1567f40f097f'::uuid, '3bf77e79-a503-567b-86b2-d41c2d351516'::uuid, 7, 'mirin', 2::real, 'tbsp', 'pantry'::public.aisle, false, false, '2 tbsp mirin', null, false),
   ('2a5083ea-ca1b-576b-821b-4740e2c12c23'::uuid, '3bf77e79-a503-567b-86b2-d41c2d351516'::uuid, 8, 'sherry', 1::real, 'tbsp', 'drinks'::public.aisle, false, false, '1 tbsp sherry, dry', null, false),
   ('e9ca4fd2-d2c6-58fa-83f7-0b6362b1af46'::uuid, '3bf77e79-a503-567b-86b2-d41c2d351516'::uuid, 9, 'pickled ginger', 1::real, 'tsp', 'pantry'::public.aisle, false, false, '1 tsp pickled ginger', null, true),
-  ('80f68814-4a92-5e62-8406-bac2bf7d479c'::uuid, 'a7902387-e1b1-5e72-8f75-c3b7264fddfc'::uuid, 0, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, new', null, false),
+  ('80f68814-4a92-5e62-8406-bac2bf7d479c'::uuid, 'a7902387-e1b1-5e72-8f75-c3b7264fddfc'::uuid, 0, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, new', null, false),
   ('4d81c7fe-5d52-5aec-8b76-55d7ba80850b'::uuid, 'a7902387-e1b1-5e72-8f75-c3b7264fddfc'::uuid, 1, 'green beans', 150::real, 'g', 'produce'::public.aisle, false, false, '150 g green beans, trimmed', null, false),
   ('7b024e47-8ea9-542e-9242-5ab40ae9c5d4'::uuid, 'a7902387-e1b1-5e72-8f75-c3b7264fddfc'::uuid, 2, 'turkey breast', 320::real, 'g', 'meat_fish'::public.aisle, false, false, '320 g turkey breast, 2 escalopes', null, false),
   ('1666ce03-d0fa-5e71-bdf7-4c00284f3da3'::uuid, 'a7902387-e1b1-5e72-8f75-c3b7264fddfc'::uuid, 3, 'herbes de provence', 1::real, 'tsp', 'spices'::public.aisle, false, false, '1 tsp herbes de provence', null, false),
@@ -77257,7 +77257,7 @@ from (values
   ('1078378a-8572-47d8-8d72-50f42deb44ea'::uuid, 'd5b912f8-0d70-4774-a415-1a5fa020a743'::uuid, 12, 'oyster sauce', 1::real, 'tbsp', 'pantry'::public.aisle, false, false, '1 tbsp oyster sauce', null, false),
   ('72cb549d-85a9-4871-a0ff-126447336a32'::uuid, 'd5b912f8-0d70-4774-a415-1a5fa020a743'::uuid, 13, 'sugar', 0.5::real, 'tsp', 'pantry'::public.aisle, true, false, '0.5 tsp sugar', null, false),
   ('a17a29ad-2014-432e-80b8-bf60d196cc46'::uuid, '6e7bb3d3-506f-45a4-9097-8c2b6803a312'::uuid, 0, 'beef steak', 320::real, 'g', 'meat_fish'::public.aisle, false, false, '320 g beef steak, sirloin (controfiletto), 2.5 cm thick', null, false),
-  ('95af50a0-dc94-4bbf-b023-54eaceafaf3d'::uuid, '6e7bb3d3-506f-45a4-9097-8c2b6803a312'::uuid, 1, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, small, halved', null, false),
+  ('95af50a0-dc94-4bbf-b023-54eaceafaf3d'::uuid, '6e7bb3d3-506f-45a4-9097-8c2b6803a312'::uuid, 1, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, small, halved', null, false),
   ('14d8d64b-b797-4672-a9e1-cad382a6260f'::uuid, '6e7bb3d3-506f-45a4-9097-8c2b6803a312'::uuid, 2, 'olive oil', 2::real, 'tbsp', 'pantry'::public.aisle, true, false, '2 tbsp olive oil', null, false),
   ('9b3747ef-d5e0-4da9-9991-706f0c3112f4'::uuid, '6e7bb3d3-506f-45a4-9097-8c2b6803a312'::uuid, 3, 'rosemary', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 sprig rosemary, leaves chopped', null, false),
   ('6ef05e5c-4572-4f5d-9b93-94e173741668'::uuid, '6e7bb3d3-506f-45a4-9097-8c2b6803a312'::uuid, 4, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 clove garlic, lightly crushed', null, false),
@@ -77287,7 +77287,7 @@ from (values
   ('9f50a415-0969-4f33-8224-8d128fa9ca50'::uuid, '54cae69c-e6c8-4569-9b05-9254fa2cb357'::uuid, 17, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('1f99273e-33f0-47a8-b349-d7df658f18eb'::uuid, '54cae69c-e6c8-4569-9b05-9254fa2cb357'::uuid, 18, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
   ('63d09aa3-2ac2-43df-8e21-6e91699aa3dc'::uuid, 'b23711c2-533a-423a-80ab-b602acff9574'::uuid, 0, 'beef steak', 300::real, 'g', 'meat_fish'::public.aisle, false, false, '300 g beef steak, rump or sirloin, in thin strips', null, false),
-  ('d7b240d5-4b76-4cdf-bff9-ff3e73add66a'::uuid, 'b23711c2-533a-423a-80ab-b602acff9574'::uuid, 1, 'noodles', 180::real, 'g', 'pantry'::public.aisle, false, false, '180 g noodles, somyeon (thin wheat noodles)', null, false),
+  ('d7b240d5-4b76-4cdf-bff9-ff3e73add66a'::uuid, 'b23711c2-533a-423a-80ab-b602acff9574'::uuid, 1, 'noodles', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g noodles, somyeon (thin wheat noodles)', null, false),
   ('fb3bdbf5-d5e1-494d-886c-2e4b6e64292a'::uuid, 'b23711c2-533a-423a-80ab-b602acff9574'::uuid, 2, 'eggs', 2::real, 'piece', 'dairy_eggs'::public.aisle, false, false, '2 eggs', null, false),
   ('664afc1f-f611-47f7-8ed3-79bf27f11320'::uuid, 'b23711c2-533a-423a-80ab-b602acff9574'::uuid, 3, 'vegetable oil', 1::real, 'tsp', 'pantry'::public.aisle, true, false, '1 tsp vegetable oil', null, false),
   ('dd0bfbac-4e12-4417-8a0d-be19dfd74592'::uuid, 'b23711c2-533a-423a-80ab-b602acff9574'::uuid, 4, 'cucumber', 150::real, 'g', 'produce'::public.aisle, false, false, '150 g cucumber, in matchsticks', null, false),
@@ -77347,7 +77347,7 @@ from (values
   ('5ec5c006-1926-474c-9c2f-85c1cf53907c'::uuid, '61a67fe4-ed20-43c4-8c9f-baf3e10b7374'::uuid, 16, 'fresh chilli', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 fresh chilli, finely chopped', null, false),
   ('a5551f8c-9331-4b82-a194-119245d116ee'::uuid, '61a67fe4-ed20-43c4-8c9f-baf3e10b7374'::uuid, 17, 'peanuts', 20::real, 'g', 'pantry'::public.aisle, false, false, '20 g peanuts, roasted, crushed', null, true),
   ('168e30c6-1d76-48a9-b99b-aa369638b4cb'::uuid, '0e197b9e-dc69-441f-a2d1-cd9136bbec72'::uuid, 0, 'ground pork', 240::real, 'g', 'meat_fish'::public.aisle, false, false, '240 g ground pork, lean', null, false),
-  ('eab87aed-a80a-4c30-b13e-01ffa407bf71'::uuid, '0e197b9e-dc69-441f-a2d1-cd9136bbec72'::uuid, 1, 'noodles', 180::real, 'g', 'pantry'::public.aisle, false, false, '180 g noodles, wheat noodles', null, false),
+  ('eab87aed-a80a-4c30-b13e-01ffa407bf71'::uuid, '0e197b9e-dc69-441f-a2d1-cd9136bbec72'::uuid, 1, 'noodles', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g noodles, wheat noodles', null, false),
   ('6154b71b-7bea-4996-94b5-530237095be5'::uuid, '0e197b9e-dc69-441f-a2d1-cd9136bbec72'::uuid, 2, 'bok choy', 300::real, 'g', 'produce'::public.aisle, false, false, '300 g bok choy, halved lengthways', null, false),
   ('d76380b1-f27e-4017-84bd-486c07dfcf4a'::uuid, '0e197b9e-dc69-441f-a2d1-cd9136bbec72'::uuid, 3, 'vegetable oil', 1::real, 'tsp', 'pantry'::public.aisle, true, false, '1 tsp vegetable oil', null, false),
   ('4bafe39b-42b1-4478-9040-b015da980f2b'::uuid, '0e197b9e-dc69-441f-a2d1-cd9136bbec72'::uuid, 4, 'ginger', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g ginger, finely chopped', null, false),
@@ -77403,7 +77403,7 @@ from (values
   ('c2cd17e0-d95f-41c2-aa93-8f1fddcd89fe'::uuid, '0995e5ef-558a-4c4a-bf22-99ea716d1664'::uuid, 4, 'chili flakes', 0.5::real, 'tsp', 'spices'::public.aisle, false, false, '0.5 tsp chili flakes', null, false),
   ('89981236-7db5-4ebd-862b-0a0b600ec32e'::uuid, '0995e5ef-558a-4c4a-bf22-99ea716d1664'::uuid, 5, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, grated', null, false),
   ('2ea97170-18a7-4180-925f-908b7a1232ef'::uuid, '0995e5ef-558a-4c4a-bf22-99ea716d1664'::uuid, 6, 'lemon', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 lemon', null, false),
-  ('4f7961d2-08bf-47c3-b353-2a73870adc5e'::uuid, '0995e5ef-558a-4c4a-bf22-99ea716d1664'::uuid, 7, 'bulgur', 150::real, 'g', 'pantry'::public.aisle, false, false, '150 g bulgur, coarse', null, false),
+  ('4f7961d2-08bf-47c3-b353-2a73870adc5e'::uuid, '0995e5ef-558a-4c4a-bf22-99ea716d1664'::uuid, 7, 'bulgur', 130::real, 'g', 'pantry'::public.aisle, false, false, '130 g bulgur, coarse', null, false),
   ('7fb79df2-f6cc-4337-8c12-9c1317a81602'::uuid, '0995e5ef-558a-4c4a-bf22-99ea716d1664'::uuid, 8, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, finely chopped', null, false),
   ('af013c64-6be1-4fcc-b2e9-42661770c429'::uuid, '0995e5ef-558a-4c4a-bf22-99ea716d1664'::uuid, 9, 'tomato paste', 1::real, 'tsp', 'pantry'::public.aisle, false, false, '1 tsp tomato paste', null, false),
   ('6b7884b1-b5ce-44dc-9a69-a71fc7bb613f'::uuid, '0995e5ef-558a-4c4a-bf22-99ea716d1664'::uuid, 10, 'chicken stock', 300::real, 'ml', 'pantry'::public.aisle, false, false, '300 ml chicken stock', null, false),
@@ -77480,7 +77480,7 @@ from (values
   ('3fd07ca5-d6b2-4bbb-8bfd-f739c8a32506'::uuid, '02e62558-d688-467d-ac0d-e78729da69be'::uuid, 13, 'ketchup', 1::real, 'tbsp', 'pantry'::public.aisle, false, false, '1 tbsp ketchup', null, false),
   ('6fbf9eef-d50b-40c8-98fc-539103dac5aa'::uuid, '02e62558-d688-467d-ac0d-e78729da69be'::uuid, 14, 'lime', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 lime, in wedges', null, true),
   ('072b8922-c0e7-4326-8558-63843cbd496d'::uuid, 'c80be323-9ad6-44cc-b065-7c8a50d3cf1e'::uuid, 0, 'prawns', 340::real, 'g', 'meat_fish'::public.aisle, false, false, '340 g prawns, raw, peeled, tails on', null, false),
-  ('3a01531d-4a72-49b2-9840-b6511e8f4885'::uuid, 'c80be323-9ad6-44cc-b065-7c8a50d3cf1e'::uuid, 1, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, new, halved', null, false),
+  ('3a01531d-4a72-49b2-9840-b6511e8f4885'::uuid, 'c80be323-9ad6-44cc-b065-7c8a50d3cf1e'::uuid, 1, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, new, halved', null, false),
   ('38a82b9d-bf58-49ba-8df9-dab2df0cb613'::uuid, 'c80be323-9ad6-44cc-b065-7c8a50d3cf1e'::uuid, 2, 'fresh chilli', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 fresh chilli, red bird''s eye', null, false),
   ('d7a00b01-7b0b-4cd5-8000-34f6c98bd3a9'::uuid, 'c80be323-9ad6-44cc-b065-7c8a50d3cf1e'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 clove garlic', null, false),
   ('c9b3d68c-a2dc-45d7-a3ac-ef7dd4b3c5df'::uuid, 'c80be323-9ad6-44cc-b065-7c8a50d3cf1e'::uuid, 4, 'paprika', 1::real, 'tsp', 'spices'::public.aisle, false, false, '1 tsp paprika', null, false),
@@ -77508,7 +77508,7 @@ from (values
   ('842ccbe4-738c-4adf-8555-e7b484f0b328'::uuid, '241db188-c71f-493f-bdb8-6799bb6b8cb7'::uuid, 12, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('979c4d40-f4ab-4bc1-bafc-f583d2ed8393'::uuid, '241db188-c71f-493f-bdb8-6799bb6b8cb7'::uuid, 13, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
   ('6a0f0b00-a5ad-4912-a6c5-c088bbd0b355'::uuid, '3c207655-1bf3-4635-8387-61f1ffd51f09'::uuid, 0, 'prawns', 300::real, 'g', 'meat_fish'::public.aisle, false, false, '300 g prawns, raw, peeled', null, false),
-  ('d57e5124-3d16-45ac-9a75-67e7cf51c099'::uuid, '3c207655-1bf3-4635-8387-61f1ffd51f09'::uuid, 1, 'udon noodles', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g udon noodles, 2 packs precooked', null, false),
+  ('d57e5124-3d16-45ac-9a75-67e7cf51c099'::uuid, '3c207655-1bf3-4635-8387-61f1ffd51f09'::uuid, 1, 'udon noodles', 350::real, 'g', 'pantry'::public.aisle, false, false, '350 g udon noodles, 2 packs precooked', null, false),
   ('3fb39320-b94c-4b10-87c2-aa0221e62e99'::uuid, '3c207655-1bf3-4635-8387-61f1ffd51f09'::uuid, 2, 'vegetable oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp vegetable oil', null, false),
   ('173908da-2344-406e-8738-72652be22f78'::uuid, '3c207655-1bf3-4635-8387-61f1ffd51f09'::uuid, 3, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, finely chopped', null, false),
   ('7e1da66d-ae7f-427c-bebc-38e007151459'::uuid, '3c207655-1bf3-4635-8387-61f1ffd51f09'::uuid, 4, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, sliced', null, false),
@@ -77684,7 +77684,7 @@ from (values
   ('da5bff43-3ac9-49e4-9110-8edbcaae1503'::uuid, '8cd2d154-7c73-419f-bd7a-7e5867400f4e'::uuid, 10, 'soy sauce', 1::real, 'tbsp', 'pantry'::public.aisle, false, false, '1 tbsp soy sauce', null, false),
   ('a44263b8-cb61-4455-98d0-9cfa64a5719e'::uuid, '8cd2d154-7c73-419f-bd7a-7e5867400f4e'::uuid, 11, 'sugar', 1::real, 'tsp', 'pantry'::public.aisle, true, false, '1 tsp sugar', null, false),
   ('34cb3ae3-6808-47b8-9278-d882337f844f'::uuid, '8cd2d154-7c73-419f-bd7a-7e5867400f4e'::uuid, 12, 'cornstarch', 1::real, 'tsp', 'pantry'::public.aisle, false, false, '1 tsp cornstarch', null, false),
-  ('7e681f01-8e49-4226-b9fb-a7b4d26e2dd0'::uuid, '33a89e95-3c35-4277-a5b4-880b975634ef'::uuid, 0, 'rice', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g rice, jasmine', null, false),
+  ('7e681f01-8e49-4226-b9fb-a7b4d26e2dd0'::uuid, '33a89e95-3c35-4277-a5b4-880b975634ef'::uuid, 0, 'rice', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g rice, jasmine', null, false),
   ('86ae83fb-c2ab-4669-91e7-40a27864447c'::uuid, '33a89e95-3c35-4277-a5b4-880b975634ef'::uuid, 1, 'onion', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 onion, in wedges', null, false),
   ('6ad6ee82-ae5c-48de-b463-32414b1b5b58'::uuid, '33a89e95-3c35-4277-a5b4-880b975634ef'::uuid, 2, 'tomato', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 tomato, in wedges', null, false),
   ('d9d0a5ba-0e2b-4976-a07f-155f42d662ca'::uuid, '33a89e95-3c35-4277-a5b4-880b975634ef'::uuid, 3, 'turnip', 150::real, 'g', 'produce'::public.aisle, false, false, '150 g turnip, in half-moons', null, false),
@@ -77709,7 +77709,7 @@ from (values
   ('40e8be33-1eb9-49ff-9c0e-d40e44f8418e'::uuid, '4ef6481f-d6d1-443e-923f-912d65ebac62'::uuid, 10, 'vinegar', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp vinegar, white wine', null, false),
   ('bfa8877b-b053-4c9f-bc15-3f20c89390c7'::uuid, '4ef6481f-d6d1-443e-923f-912d65ebac62'::uuid, 11, 'fresh coriander', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g fresh coriander, chopped', null, false),
   ('fe9ecb30-dede-4883-ba3d-4943a3d45900'::uuid, '4ef6481f-d6d1-443e-923f-912d65ebac62'::uuid, 12, 'lime', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 lime, in wedges', null, true),
-  ('0ea54d83-d26d-4a09-ac25-33f168039445'::uuid, 'ba8a84c5-00bf-4b05-93dc-7cadaecd18c0'::uuid, 0, 'rice', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g rice, jasmine', null, false),
+  ('0ea54d83-d26d-4a09-ac25-33f168039445'::uuid, 'ba8a84c5-00bf-4b05-93dc-7cadaecd18c0'::uuid, 0, 'rice', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g rice, jasmine', null, false),
   ('1e6e90f9-526a-407f-a545-486ae619c1e9'::uuid, 'ba8a84c5-00bf-4b05-93dc-7cadaecd18c0'::uuid, 1, 'sea bass', 340::real, 'g', 'meat_fish'::public.aisle, false, false, '340 g sea bass, 4 skin-on fillets', null, false),
   ('3d79cd52-2f3a-4269-b150-91d6be87382e'::uuid, 'ba8a84c5-00bf-4b05-93dc-7cadaecd18c0'::uuid, 2, 'vegetable oil', 1::real, 'tsp', 'pantry'::public.aisle, true, false, '1 tsp vegetable oil', null, false),
   ('2814e81d-1d58-4451-9bfc-089ba6163301'::uuid, 'ba8a84c5-00bf-4b05-93dc-7cadaecd18c0'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 clove garlic', null, false),
@@ -77746,7 +77746,7 @@ from (values
   ('c602e293-b974-46eb-ab00-8bc02894b807'::uuid, 'da238c68-2dc8-45fe-8dc5-e6e86a857332'::uuid, 6, 'sea bass', 340::real, 'g', 'meat_fish'::public.aisle, false, false, '340 g sea bass, 4 skin-on fillets', null, false),
   ('16098b31-4b0f-4437-92ac-488d811afbe5'::uuid, 'da238c68-2dc8-45fe-8dc5-e6e86a857332'::uuid, 7, 'parsley', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g parsley, chopped', null, false),
   ('1453b1e3-d7d0-4c56-a61f-e05dd4a8f781'::uuid, 'da238c68-2dc8-45fe-8dc5-e6e86a857332'::uuid, 8, 'bread', 160::real, 'g', 'bakery'::public.aisle, false, false, '160 g bread, crusty, sliced', null, false),
-  ('3dadbf18-25ff-4314-885f-498fed5d2af9'::uuid, '17a428e4-0b49-4531-8331-a55c82dad034'::uuid, 0, 'bulgur', 150::real, 'g', 'pantry'::public.aisle, false, false, '150 g bulgur', null, false),
+  ('3dadbf18-25ff-4314-885f-498fed5d2af9'::uuid, '17a428e4-0b49-4531-8331-a55c82dad034'::uuid, 0, 'bulgur', 130::real, 'g', 'pantry'::public.aisle, false, false, '130 g bulgur', null, false),
   ('7ecd0927-2986-49de-bbe1-36f2d740de1c'::uuid, '17a428e4-0b49-4531-8331-a55c82dad034'::uuid, 1, 'cod fillet', 340::real, 'g', 'meat_fish'::public.aisle, false, false, '340 g cod fillet, 2 thick pieces', null, false),
   ('b3ea2bc1-afdc-4c31-9a52-b519ff4dfc16'::uuid, '17a428e4-0b49-4531-8331-a55c82dad034'::uuid, 2, 'paprika', 1::real, 'tsp', 'spices'::public.aisle, false, false, '1 tsp paprika, smoked', null, false),
   ('9b3cc612-b00b-4feb-ab26-f003cb8e6be1'::uuid, '17a428e4-0b49-4531-8331-a55c82dad034'::uuid, 3, 'cumin', 0.5::real, 'tsp', 'spices'::public.aisle, false, false, '0.5 tsp cumin', null, false),
@@ -77794,7 +77794,7 @@ from (values
   ('de023e8b-5cb0-47d8-84bd-741f4b6054bb'::uuid, 'c40a37d3-7131-4565-8b3d-1566d266554b'::uuid, 11, 'carrot', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 carrot, in matchsticks', null, false),
   ('efcf2e16-cf0c-4b57-adc6-00681438cad1'::uuid, 'c40a37d3-7131-4565-8b3d-1566d266554b'::uuid, 12, 'snow peas', 100::real, 'g', 'produce'::public.aisle, false, false, '100 g snow peas, thinly sliced', null, false),
   ('7fe7823b-380c-4505-b2b4-ba534b23718c'::uuid, 'c40a37d3-7131-4565-8b3d-1566d266554b'::uuid, 13, 'spring onion', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 spring onion, thinly sliced', null, false),
-  ('23f48922-cd57-47b1-b782-3d88a9fdfb20'::uuid, 'd75b1169-6877-4ca8-8496-deb6828a39b3'::uuid, 0, 'pasta', 180::real, 'g', 'pantry'::public.aisle, false, false, '180 g pasta, penne', null, false),
+  ('23f48922-cd57-47b1-b782-3d88a9fdfb20'::uuid, 'd75b1169-6877-4ca8-8496-deb6828a39b3'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, penne', null, false),
   ('2229cb05-7e13-4cbe-80dc-c9e899eea4c4'::uuid, 'd75b1169-6877-4ca8-8496-deb6828a39b3'::uuid, 1, 'olive oil', 1.5::real, 'tbsp', 'pantry'::public.aisle, true, false, '1.5 tbsp olive oil', null, false),
   ('cccda734-7c1a-4de1-b4f0-c8c8c2137fde'::uuid, 'd75b1169-6877-4ca8-8496-deb6828a39b3'::uuid, 2, 'shallot', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 shallot, finely chopped', null, false),
   ('5a0ac4f9-f11b-48c6-9d2c-c317e8300f6e'::uuid, 'd75b1169-6877-4ca8-8496-deb6828a39b3'::uuid, 3, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, chopped', null, false),
@@ -77805,7 +77805,7 @@ from (values
   ('560c92fa-dc5c-4221-b9b0-f8908d8d56a9'::uuid, 'd75b1169-6877-4ca8-8496-deb6828a39b3'::uuid, 8, 'parsley', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g parsley, chopped', null, false),
   ('3188e75c-dea6-4554-b459-3f5ee9f8ffaa'::uuid, 'd75b1169-6877-4ca8-8496-deb6828a39b3'::uuid, 9, 'fresh basil', 5::real, 'g', 'produce'::public.aisle, false, false, '5 g fresh basil, torn', null, true),
   ('d0124e85-1573-4f01-b5e1-4156c6b22947'::uuid, 'd75b1169-6877-4ca8-8496-deb6828a39b3'::uuid, 10, 'chili flakes', 1::real, 'pinch', 'spices'::public.aisle, false, false, '1 pinch chili flakes', null, true),
-  ('632561e3-b172-4c40-9c26-5217a61a8edc'::uuid, 'b3af1747-1bd4-4ce2-a8ba-1bed3e564400'::uuid, 0, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, in 2 cm cubes', null, false),
+  ('632561e3-b172-4c40-9c26-5217a61a8edc'::uuid, 'b3af1747-1bd4-4ce2-a8ba-1bed3e564400'::uuid, 0, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, in 2 cm cubes', null, false),
   ('cf49de4c-ff2b-4436-8161-17f6c0e24b83'::uuid, 'b3af1747-1bd4-4ce2-a8ba-1bed3e564400'::uuid, 1, 'olive oil', 2::real, 'tbsp', 'pantry'::public.aisle, true, false, '2 tbsp olive oil', null, false),
   ('f6402c8e-bb1b-4fcd-960f-1f8fb8ee23ea'::uuid, 'b3af1747-1bd4-4ce2-a8ba-1bed3e564400'::uuid, 2, 'onion', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 onion, thinly sliced', null, false),
   ('0991e896-c4f0-4247-8cdc-89a9f8cc7ca0'::uuid, 'b3af1747-1bd4-4ce2-a8ba-1bed3e564400'::uuid, 3, 'bell pepper', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 bell pepper, green, in strips', null, false),
@@ -77829,7 +77829,7 @@ from (values
   ('1ea8652f-0336-4962-8a1c-3a611ca4786d'::uuid, 'a68ec850-a7a8-4494-abc8-c41fa57e15e4'::uuid, 10, 'anchovies', 4::real, 'piece', 'pantry'::public.aisle, false, false, '4 anchovies', null, false),
   ('f809ce71-599f-4622-b77f-e0cb1b79da20'::uuid, 'a68ec850-a7a8-4494-abc8-c41fa57e15e4'::uuid, 11, 'olives', 30::real, 'g', 'pantry'::public.aisle, false, false, '30 g olives, black, pitted', null, false),
   ('fdb60fd8-d166-4a44-b679-34739ebda750'::uuid, 'a68ec850-a7a8-4494-abc8-c41fa57e15e4'::uuid, 12, 'fresh basil', 5::real, 'g', 'produce'::public.aisle, false, false, '5 g fresh basil, leaves', null, false),
-  ('6c01ff36-cd96-444e-9d8b-b7b171d2ff12'::uuid, 'b0be422c-c1c9-4b9b-a518-9cf99c35992c'::uuid, 0, 'rice', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g rice, short-grain', null, false),
+  ('6c01ff36-cd96-444e-9d8b-b7b171d2ff12'::uuid, 'b0be422c-c1c9-4b9b-a518-9cf99c35992c'::uuid, 0, 'rice', 140::real, 'g', 'pantry'::public.aisle, false, false, '140 g rice, short-grain', null, false),
   ('2979cf9a-b93e-40c2-ba31-f51db4db0d72'::uuid, 'b0be422c-c1c9-4b9b-a518-9cf99c35992c'::uuid, 1, 'spinach', 120::real, 'g', 'produce'::public.aisle, false, false, '120 g spinach', null, false),
   ('fed41201-7a81-49cf-bd7d-c53a300b8631'::uuid, 'b0be422c-c1c9-4b9b-a518-9cf99c35992c'::uuid, 2, 'vegetable oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp vegetable oil', null, false),
   ('9e965a07-e2eb-4e83-81bc-d4201a975a38'::uuid, 'b0be422c-c1c9-4b9b-a518-9cf99c35992c'::uuid, 3, 'carrot', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 carrot, in matchsticks', null, false),
@@ -77856,7 +77856,7 @@ from (values
   ('3280c32b-d9ee-42e5-9483-9a9a0dcfe24a'::uuid, '8a982386-b3eb-46db-91d5-ba0b6caec5b2'::uuid, 8, 'ginger', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g ginger, grated', null, false),
   ('5664d6a4-9ce8-406a-982d-e35e315b5b1e'::uuid, '8a982386-b3eb-46db-91d5-ba0b6caec5b2'::uuid, 9, 'spring onion', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 spring onion, thinly sliced', null, false),
   ('d34d7457-67dc-457f-8773-688a66f1f3fe'::uuid, '8a982386-b3eb-46db-91d5-ba0b6caec5b2'::uuid, 10, 'sesame seeds', 1::real, 'tsp', 'pantry'::public.aisle, false, false, '1 tsp sesame seeds', null, true),
-  ('de155605-7dd7-47d5-9175-94ce8fdb5c4b'::uuid, 'a2384340-1caf-457a-90aa-b35463171d1f'::uuid, 0, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, small new potatoes, halved', null, false),
+  ('de155605-7dd7-47d5-9175-94ce8fdb5c4b'::uuid, 'a2384340-1caf-457a-90aa-b35463171d1f'::uuid, 0, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, small new potatoes, halved', null, false),
   ('5c944d29-6167-4cf4-8c3a-fcfafcf4add5'::uuid, 'a2384340-1caf-457a-90aa-b35463171d1f'::uuid, 1, 'bell pepper', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 bell pepper, red, in wide strips', null, false),
   ('619dc941-166c-4923-86dc-58574c5736c8'::uuid, 'a2384340-1caf-457a-90aa-b35463171d1f'::uuid, 2, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 red onion, thinly sliced', null, false),
   ('786dd7f6-ca54-4bb6-98bf-211ef8f6e127'::uuid, 'a2384340-1caf-457a-90aa-b35463171d1f'::uuid, 3, 'olive oil', 1.5::real, 'tbsp', 'pantry'::public.aisle, true, false, '1.5 tbsp olive oil', null, false),
@@ -78170,7 +78170,7 @@ from (values
   ('e962f1ce-bd89-5f2b-8563-f2fa0b56d591'::uuid, 'b98b523a-deb3-5ab2-9dac-6d5aa531cac0'::uuid, 0, 'halloumi', 225::real, 'g', 'dairy_eggs'::public.aisle, false, false, '225 g halloumi, in 2.5 cm cubes', null, false),
   ('74051301-d57c-5bb6-bae0-4ea1b7a3614d'::uuid, 'b98b523a-deb3-5ab2-9dac-6d5aa531cac0'::uuid, 1, 'bell pepper', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 bell pepper, in squares', null, false),
   ('e31f9424-fc9a-572b-b9af-919f3fc6c30b'::uuid, 'b98b523a-deb3-5ab2-9dac-6d5aa531cac0'::uuid, 2, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, red, in petals', null, false),
-  ('8c2ffd79-6ac4-560f-8a41-3e5dd0dc6496'::uuid, 'b98b523a-deb3-5ab2-9dac-6d5aa531cac0'::uuid, 3, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, in 2 cm chunks', null, false),
+  ('8c2ffd79-6ac4-560f-8a41-3e5dd0dc6496'::uuid, 'b98b523a-deb3-5ab2-9dac-6d5aa531cac0'::uuid, 3, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, in 2 cm chunks', null, false),
   ('704cc6d2-d921-5615-9199-928c13d8034b'::uuid, 'b98b523a-deb3-5ab2-9dac-6d5aa531cac0'::uuid, 4, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil', null, false),
   ('427c04f6-4cfe-5f2f-b0e3-9798dd3ed50b'::uuid, 'b98b523a-deb3-5ab2-9dac-6d5aa531cac0'::uuid, 5, 'lemon', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 lemon', null, false),
   ('49187758-8c71-5dd7-b59a-0d3d628bc3c9'::uuid, 'b98b523a-deb3-5ab2-9dac-6d5aa531cac0'::uuid, 6, 'dried oregano', 1::real, 'tsp', 'spices'::public.aisle, false, false, '1 tsp dried oregano', null, false),
@@ -78204,7 +78204,7 @@ from (values
   ('64144f0d-d669-543c-969e-c0eec32011d5'::uuid, 'a476feca-aa30-5999-a7c5-c8719997ae14'::uuid, 8, 'lemon', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 lemon', null, false),
   ('20e0c407-6b12-5881-8956-df30a2d56c0a'::uuid, 'a476feca-aa30-5999-a7c5-c8719997ae14'::uuid, 9, 'dill', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g dill, chopped', null, false),
   ('880d8e86-8a0c-520c-8067-348e1abb4ce6'::uuid, 'a0e60ae9-0495-574e-9edd-3e70131dce05'::uuid, 0, 'green lentils', 60::real, 'g', 'pantry'::public.aisle, false, false, '60 g green lentils, rinsed', null, false),
-  ('7b6f9d2c-672e-5159-945d-0b61d6dafbab'::uuid, 'a0e60ae9-0495-574e-9edd-3e70131dce05'::uuid, 1, 'bulgur', 150::real, 'g', 'pantry'::public.aisle, false, false, '150 g bulgur, coarse', null, false),
+  ('7b6f9d2c-672e-5159-945d-0b61d6dafbab'::uuid, 'a0e60ae9-0495-574e-9edd-3e70131dce05'::uuid, 1, 'bulgur', 130::real, 'g', 'pantry'::public.aisle, false, false, '130 g bulgur, coarse', null, false),
   ('3240f0b8-055d-5a98-8c01-b1674cd1317e'::uuid, 'a0e60ae9-0495-574e-9edd-3e70131dce05'::uuid, 2, 'onion', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 onion, sliced', null, false),
   ('4bce60cf-aece-531e-af00-3d1f31e6a9f4'::uuid, 'a0e60ae9-0495-574e-9edd-3e70131dce05'::uuid, 3, 'tomato paste', 1::real, 'tbsp', 'pantry'::public.aisle, false, false, '1 tbsp tomato paste', null, false),
   ('fb6c3a91-3e63-5d01-8697-ca33bc0aa665'::uuid, 'a0e60ae9-0495-574e-9edd-3e70131dce05'::uuid, 4, 'vegetable stock', 350::real, 'ml', 'pantry'::public.aisle, false, false, '350 ml vegetable stock, hot', null, false),
@@ -78256,7 +78256,7 @@ from (values
   ('bf41c96c-e1ea-43ff-9fcf-fb76c9212281'::uuid, 'da583daf-e2c4-5b19-a514-ea13247580cd'::uuid, 9, 'prosciutto', 80::real, 'g', 'meat_fish'::public.aisle, false, false, '80 g prosciutto, Bayonne ham, thinly sliced', null, false),
   ('df8098db-1da0-5b80-9f39-248e935baa12'::uuid, 'da583daf-e2c4-5b19-a514-ea13247580cd'::uuid, 10, 'bread', 100::real, 'g', 'bakery'::public.aisle, false, false, '100 g bread, country bread', null, false),
   ('b4fab482-0228-5443-aad6-1a8e0eab9156'::uuid, 'da583daf-e2c4-5b19-a514-ea13247580cd'::uuid, 11, 'parsley', 5::real, 'g', 'produce'::public.aisle, false, false, '5 g parsley, chopped', null, true),
-  ('1df7fa4a-6337-5b71-8438-386495d2b31a'::uuid, '52eefa89-ce22-5513-9f00-9911d9455167'::uuid, 0, 'quinoa', 150::real, 'g', 'pantry'::public.aisle, false, false, '150 g quinoa, rinsed', null, false),
+  ('1df7fa4a-6337-5b71-8438-386495d2b31a'::uuid, '52eefa89-ce22-5513-9f00-9911d9455167'::uuid, 0, 'quinoa', 130::real, 'g', 'pantry'::public.aisle, false, false, '130 g quinoa, rinsed', null, false),
   ('03cf4dc6-e7d5-5523-9231-4f26c70f0342'::uuid, '52eefa89-ce22-5513-9f00-9911d9455167'::uuid, 1, 'black beans', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g black beans, drained', null, false),
   ('15f8d77f-c30f-513f-ae28-36eb5b39ba0b'::uuid, '52eefa89-ce22-5513-9f00-9911d9455167'::uuid, 2, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil', null, false),
   ('9f85852e-900e-5781-a6b1-76ff09a15320'::uuid, '52eefa89-ce22-5513-9f00-9911d9455167'::uuid, 3, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
@@ -78271,7 +78271,7 @@ from (values
   ('a6fd1095-62db-51a6-bf41-a69693d05e93'::uuid, '52eefa89-ce22-5513-9f00-9911d9455167'::uuid, 12, 'avocado', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 avocado, diced', null, false),
   ('cea1beeb-e9f5-5f5a-8a20-d1665668700f'::uuid, '52eefa89-ce22-5513-9f00-9911d9455167'::uuid, 13, 'fresh coriander', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g fresh coriander, chopped', null, false),
   ('478214eb-2ddc-519d-ab69-b5618307fc7a'::uuid, '7c0e8388-e897-555c-9ea0-ba6b55bb6a19'::uuid, 0, 'chicken breast', 340::real, 'g', 'meat_fish'::public.aisle, false, false, '340 g chicken breast, in 3 cm pieces', null, false),
-  ('4d52b4fd-8617-5df5-9c16-9be92b13921c'::uuid, '7c0e8388-e897-555c-9ea0-ba6b55bb6a19'::uuid, 1, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, waxy, in chunks', null, false),
+  ('4d52b4fd-8617-5df5-9c16-9be92b13921c'::uuid, '7c0e8388-e897-555c-9ea0-ba6b55bb6a19'::uuid, 1, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, waxy, in chunks', null, false),
   ('54ecb007-64c5-5729-bace-59984961ef80'::uuid, '7c0e8388-e897-555c-9ea0-ba6b55bb6a19'::uuid, 2, 'green beans', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g green beans, trimmed', null, false),
   ('8a3a3fee-7b2b-5e71-91f6-4003259a212e'::uuid, '7c0e8388-e897-555c-9ea0-ba6b55bb6a19'::uuid, 3, 'shallot', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 shallot, finely chopped', null, false),
   ('9c1f2991-a1fa-5cd3-9419-cfcd8c778388'::uuid, '7c0e8388-e897-555c-9ea0-ba6b55bb6a19'::uuid, 4, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil', null, false),
@@ -78321,7 +78321,7 @@ from (values
   ('b325252f-68f3-528f-950f-6fa60cbcdc61'::uuid, 'c89ba93f-ed33-576d-9ff1-98d36515c932'::uuid, 1, 'bacon', 60::real, 'g', 'meat_fish'::public.aisle, false, false, '60 g bacon, smoked streaky rashers', null, false),
   ('40c49190-0ac4-5497-ac76-6cccc4a25e76'::uuid, 'c89ba93f-ed33-576d-9ff1-98d36515c932'::uuid, 2, 'barbecue sauce', 4::real, 'tbsp', 'pantry'::public.aisle, false, false, '4 tbsp barbecue sauce', null, false),
   ('f2bc1cb9-74a0-50ed-b5ae-0388b6aa0265'::uuid, 'c89ba93f-ed33-576d-9ff1-98d36515c932'::uuid, 3, 'cheddar', 20::real, 'g', 'dairy_eggs'::public.aisle, false, false, '20 g cheddar, grated', null, true),
-  ('eb724137-f2f6-5a60-879b-8fae47179a7e'::uuid, 'c89ba93f-ed33-576d-9ff1-98d36515c932'::uuid, 4, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, in wedges', null, false),
+  ('eb724137-f2f6-5a60-879b-8fae47179a7e'::uuid, 'c89ba93f-ed33-576d-9ff1-98d36515c932'::uuid, 4, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, in wedges', null, false),
   ('a034b989-9d56-51c7-8584-3aea33ef1dba'::uuid, 'c89ba93f-ed33-576d-9ff1-98d36515c932'::uuid, 5, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil', null, false),
   ('f3c13668-7ff8-5ac2-9f35-78affeb7298f'::uuid, 'c89ba93f-ed33-576d-9ff1-98d36515c932'::uuid, 6, 'paprika', 0.5::real, 'tsp', 'spices'::public.aisle, false, false, '0.5 tsp paprika', null, false),
   ('c6cc741f-553c-57e1-a2f0-13d2ae4eaa14'::uuid, 'c89ba93f-ed33-576d-9ff1-98d36515c932'::uuid, 7, 'frozen peas', 250::real, 'g', 'frozen'::public.aisle, false, false, '250 g frozen peas', null, false),
@@ -78336,7 +78336,7 @@ from (values
   ('0d9cca97-8121-55eb-8ae9-6ad5628cecba'::uuid, '80957d70-d4e9-5143-b879-cbd5c4ce5d2e'::uuid, 6, 'black pepper', 0.5::real, 'tsp', 'spices'::public.aisle, true, false, '0.5 tsp black pepper', null, false),
   ('a32a34d4-4361-5011-994a-86a4b113bc6d'::uuid, '80957d70-d4e9-5143-b879-cbd5c4ce5d2e'::uuid, 7, 'saffron', null::real, 'pinch', 'spices'::public.aisle, false, false, 'pinch saffron', null, false),
   ('12737862-27ea-5f87-893c-532c4134d950'::uuid, '80957d70-d4e9-5143-b879-cbd5c4ce5d2e'::uuid, 8, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('6b3631f9-ec9d-5d17-8fb8-f39bf9e6cccc'::uuid, '80957d70-d4e9-5143-b879-cbd5c4ce5d2e'::uuid, 9, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, in 2 cm cubes', null, false),
+  ('6b3631f9-ec9d-5d17-8fb8-f39bf9e6cccc'::uuid, '80957d70-d4e9-5143-b879-cbd5c4ce5d2e'::uuid, 9, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, in 2 cm cubes', null, false),
   ('2ebe5b38-da77-5fd2-b485-93ff2c0cb0e1'::uuid, '80957d70-d4e9-5143-b879-cbd5c4ce5d2e'::uuid, 10, 'frozen peas', 250::real, 'g', 'frozen'::public.aisle, false, false, '250 g frozen peas', null, false),
   ('6eb2baf4-d086-5dc6-8c3f-cbe102fc87bf'::uuid, '80957d70-d4e9-5143-b879-cbd5c4ce5d2e'::uuid, 11, 'fresh coriander', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g fresh coriander, chopped', null, false),
   ('cc114c37-03bf-5ef6-b28b-e76dc26dcaa9'::uuid, '80957d70-d4e9-5143-b879-cbd5c4ce5d2e'::uuid, 12, 'parsley', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g parsley, chopped', null, false),
@@ -78420,7 +78420,7 @@ from (values
   ('631302a8-e282-5ef0-998a-37cc31731794'::uuid, '4011ea03-d3f9-5415-8dfb-79349ee13da5'::uuid, 15, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
   ('c4b45f74-1ced-5f35-88b4-04b379d799f9'::uuid, '4011ea03-d3f9-5415-8dfb-79349ee13da5'::uuid, 16, 'tarragon', 3::real, 'g', 'produce'::public.aisle, false, false, '3 g tarragon, chopped', null, true),
   ('e907eea5-4dfa-568c-b9e2-5f0e8639ba18'::uuid, '4bb1f1b5-a354-5343-a11e-facbac16796d'::uuid, 0, 'chicken breast', 400::real, 'g', 'meat_fish'::public.aisle, false, false, '400 g chicken breast, halved horizontally', null, false),
-  ('811a88ac-c590-5182-92b6-7f44435636a1'::uuid, '4bb1f1b5-a354-5343-a11e-facbac16796d'::uuid, 1, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, in wedges', null, false),
+  ('811a88ac-c590-5182-92b6-7f44435636a1'::uuid, '4bb1f1b5-a354-5343-a11e-facbac16796d'::uuid, 1, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, in wedges', null, false),
   ('a2f9ac1f-ca01-52e2-8b8e-42f4b49b6045'::uuid, '4bb1f1b5-a354-5343-a11e-facbac16796d'::uuid, 2, 'olive oil', 4::real, 'tsp', 'pantry'::public.aisle, true, false, '4 tsp olive oil', null, false),
   ('9569119e-1932-5e6b-8a11-c48ded26e45e'::uuid, '4bb1f1b5-a354-5343-a11e-facbac16796d'::uuid, 3, 'lemon', 1.5::real, 'piece', 'produce'::public.aisle, false, false, '1.5 lemon, juiced and zested', null, false),
   ('f2fc87f7-6ae6-5bb9-ae5f-2912353fdec0'::uuid, '4bb1f1b5-a354-5343-a11e-facbac16796d'::uuid, 4, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 clove garlic, crushed', null, false),
@@ -78461,7 +78461,7 @@ from (values
   ('d23d22b2-621f-52b1-8131-1090796c167a'::uuid, 'e7ba4eea-8b8a-5979-8259-c61a2df7bc23'::uuid, 8, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil', null, false),
   ('4181489b-f3e4-5a4f-9652-ef95a959b54c'::uuid, 'e7ba4eea-8b8a-5979-8259-c61a2df7bc23'::uuid, 9, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('78383dac-a8f0-51ec-9932-ac6e972d078f'::uuid, 'e7ba4eea-8b8a-5979-8259-c61a2df7bc23'::uuid, 10, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('d864965c-ff7f-5732-9b23-e0ae17febbff'::uuid, 'e7ba4eea-8b8a-5979-8259-c61a2df7bc23'::uuid, 11, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, new potatoes, halved', null, false),
+  ('d864965c-ff7f-5732-9b23-e0ae17febbff'::uuid, 'e7ba4eea-8b8a-5979-8259-c61a2df7bc23'::uuid, 11, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, new potatoes, halved', null, false),
   ('c11a1a78-6cfb-53df-a3f2-e6ba007325fc'::uuid, 'e7ba4eea-8b8a-5979-8259-c61a2df7bc23'::uuid, 12, 'broccoli', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g broccoli, in florets', null, false),
   ('9fe33302-3564-5d76-bee0-98058fbc38be'::uuid, 'e7ba4eea-8b8a-5979-8259-c61a2df7bc23'::uuid, 13, 'lemon', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 lemon, in wedges', null, true),
   ('f1475049-569b-54c4-9b10-169306e1948d'::uuid, '21214849-426e-5a20-85fc-4f4df2e36c03'::uuid, 0, 'chicken breast', 340::real, 'g', 'meat_fish'::public.aisle, false, false, '340 g chicken breast, in 4 cm pieces', null, false),
@@ -78566,7 +78566,7 @@ from (values
   ('023df473-bf47-4ea5-8ee2-45d9ecea826a'::uuid, '7a3a5822-8944-4bae-8473-493e30aee3a1'::uuid, 3, 'garlic', 3::real, 'clove', 'produce'::public.aisle, false, false, '3 clove garlic, 2 crushed and 1 grated', null, false),
   ('d776922c-e59d-402e-8d6b-6cf00c6045ce'::uuid, '7a3a5822-8944-4bae-8473-493e30aee3a1'::uuid, 4, 'potato', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 potato, peeled, halved and thinly sliced', null, false),
   ('91ddcdab-8d58-4b7d-a2d3-b0a6725a0db2'::uuid, '7a3a5822-8944-4bae-8473-493e30aee3a1'::uuid, 5, 'zucchini', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 zucchini, in matchsticks', null, false),
-  ('8bb3c963-bf44-4522-97a6-9dfcdf7f82bb'::uuid, '7a3a5822-8944-4bae-8473-493e30aee3a1'::uuid, 6, 'udon noodles', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g udon noodles, fresh kalguksu or udon noodles', null, false),
+  ('8bb3c963-bf44-4522-97a6-9dfcdf7f82bb'::uuid, '7a3a5822-8944-4bae-8473-493e30aee3a1'::uuid, 6, 'udon noodles', 350::real, 'g', 'pantry'::public.aisle, false, false, '350 g udon noodles, fresh kalguksu or udon noodles', null, false),
   ('56cf13ee-e442-4361-b2f1-ec44b24ab951'::uuid, '7a3a5822-8944-4bae-8473-493e30aee3a1'::uuid, 7, 'soy sauce', 1::real, 'tbsp', 'pantry'::public.aisle, false, false, '1 tbsp soy sauce', null, false),
   ('5f31db57-e4b2-475b-8b90-e2444d63b0a5'::uuid, '7a3a5822-8944-4bae-8473-493e30aee3a1'::uuid, 8, 'chili flakes', 0.5::real, 'tsp', 'spices'::public.aisle, false, false, '0.5 tsp chilli flakes', null, false),
   ('9551c883-3fb6-4a63-b5ea-b9518e716543'::uuid, '7a3a5822-8944-4bae-8473-493e30aee3a1'::uuid, 9, 'spring onion', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 spring onion, chopped', null, false),
@@ -78803,7 +78803,7 @@ from (values
   ('cf9e7764-5ca9-49ec-a782-a9fc0e719cd0'::uuid, '3c498c93-195c-4b11-a061-ca0fc9abf27e'::uuid, 12, 'chicken stock', 80::real, 'ml', 'pantry'::public.aisle, false, false, '80 ml chicken stock', null, false),
   ('c35d7d3b-92e4-416e-a7e4-7ffc284a2d4f'::uuid, '3c498c93-195c-4b11-a061-ca0fc9abf27e'::uuid, 13, 'greek yogurt', 150::real, 'g', 'dairy_eggs'::public.aisle, false, false, '150 g greek yogurt', null, false),
   ('44bd201b-da8c-46ea-b8de-fa4cd0326832'::uuid, '3c498c93-195c-4b11-a061-ca0fc9abf27e'::uuid, 14, 'parsley', 5::real, 'g', 'produce'::public.aisle, false, false, '5 g parsley, chopped', null, true),
-  ('a948f837-ff95-48f1-87e9-5402fd66c28e'::uuid, '65496410-7e58-455e-b55c-83c49578e92b'::uuid, 0, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, in 2 cm cubes', null, false),
+  ('a948f837-ff95-48f1-87e9-5402fd66c28e'::uuid, '65496410-7e58-455e-b55c-83c49578e92b'::uuid, 0, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, in 2 cm cubes', null, false),
   ('807823b2-afc5-4cb4-a6c7-037b3d25a631'::uuid, '65496410-7e58-455e-b55c-83c49578e92b'::uuid, 1, 'olive oil', 3::real, 'tbsp', 'pantry'::public.aisle, true, false, '3 tbsp olive oil', null, false),
   ('2c9df6df-3310-484f-ad5b-9a4178c7a0d7'::uuid, '65496410-7e58-455e-b55c-83c49578e92b'::uuid, 2, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('63987a5e-73de-449e-9012-20d6381ffe6a'::uuid, '65496410-7e58-455e-b55c-83c49578e92b'::uuid, 3, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
@@ -79143,7 +79143,7 @@ from (values
   ('42fae698-69ef-4d2a-8a1c-968f9b2a5100'::uuid, '6b7056ef-316a-4a0f-be55-6b27d93a267d'::uuid, 5, 'soy sauce', 2::real, 'tbsp', 'pantry'::public.aisle, false, false, '2 tbsp soy sauce', null, false),
   ('2e9fb82c-527c-4b27-9a47-2ddbd9ee96c2'::uuid, '6b7056ef-316a-4a0f-be55-6b27d93a267d'::uuid, 6, 'mirin', 1::real, 'tbsp', 'pantry'::public.aisle, false, false, '1 tbsp mirin', null, false),
   ('b563de74-1773-44f6-96f5-dd5959243944'::uuid, '6b7056ef-316a-4a0f-be55-6b27d93a267d'::uuid, 7, 'cornstarch', 1::real, 'tbsp', 'pantry'::public.aisle, false, false, '1 tbsp cornstarch', null, false),
-  ('74fa71a2-2f77-4237-beda-0def3f32ffd8'::uuid, '6b7056ef-316a-4a0f-be55-6b27d93a267d'::uuid, 8, 'udon noodles', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g udon noodles', null, false),
+  ('74fa71a2-2f77-4237-beda-0def3f32ffd8'::uuid, '6b7056ef-316a-4a0f-be55-6b27d93a267d'::uuid, 8, 'udon noodles', 350::real, 'g', 'pantry'::public.aisle, false, false, '350 g udon noodles', null, false),
   ('e2bf0cc6-0582-4539-8d3c-349466c81767'::uuid, '6b7056ef-316a-4a0f-be55-6b27d93a267d'::uuid, 9, 'spinach', 120::real, 'g', 'produce'::public.aisle, false, false, '120 g spinach', null, false),
   ('f0b6883e-f586-490e-890a-dedadec7b0af'::uuid, '6b7056ef-316a-4a0f-be55-6b27d93a267d'::uuid, 10, 'spring onion', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 spring onion, sliced', null, true),
   ('256b8cec-8bc5-4d05-b920-bb2f9bc4e77d'::uuid, '6b7056ef-316a-4a0f-be55-6b27d93a267d'::uuid, 11, 'vegetable oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp vegetable oil', null, false),
@@ -79178,7 +79178,7 @@ from (values
   ('25fa175c-cd46-48ca-afca-d4c2f553247e'::uuid, '886d41ba-20a8-4412-bbe4-633209cf9631'::uuid, 4, 'ginger', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g ginger, grated', null, false),
   ('ab603470-758e-41a6-b241-9b7fc0e05964'::uuid, '886d41ba-20a8-4412-bbe4-633209cf9631'::uuid, 5, 'sesame oil', 1::real, 'tsp', 'pantry'::public.aisle, false, false, '1 tsp sesame oil', null, false),
   ('5a0afd8e-41e5-4f58-857a-bf92a7a09395'::uuid, '886d41ba-20a8-4412-bbe4-633209cf9631'::uuid, 6, 'chili flakes', 0.5::real, 'tsp', 'spices'::public.aisle, false, false, '½ tsp chili flakes', null, false),
-  ('0395a7d2-279a-41fa-95a1-b472e3432e60'::uuid, '886d41ba-20a8-4412-bbe4-633209cf9631'::uuid, 7, 'udon noodles', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g udon noodles', null, false),
+  ('0395a7d2-279a-41fa-95a1-b472e3432e60'::uuid, '886d41ba-20a8-4412-bbe4-633209cf9631'::uuid, 7, 'udon noodles', 350::real, 'g', 'pantry'::public.aisle, false, false, '350 g udon noodles', null, false),
   ('aa3a5c05-1ee2-4868-9e31-d601cbfdd626'::uuid, '886d41ba-20a8-4412-bbe4-633209cf9631'::uuid, 8, 'onion', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 onion, sliced', null, false),
   ('df976fc3-98f9-4529-8d49-cd5083c4c7ce'::uuid, '886d41ba-20a8-4412-bbe4-633209cf9631'::uuid, 9, 'bell pepper', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 bell pepper, sliced', null, false),
   ('4277be88-5708-4af9-a6c8-3ebc2b689a7d'::uuid, '886d41ba-20a8-4412-bbe4-633209cf9631'::uuid, 10, 'cabbage', 150::real, 'g', 'produce'::public.aisle, false, false, '150 g cabbage, shredded', null, false),
@@ -79231,7 +79231,7 @@ from (values
   ('a5fa393d-93b0-4de6-a8fe-0cebb4e2c727'::uuid, 'f2f2b545-8a36-4121-9298-382e80dc7b08'::uuid, 6, 'parmesan', 10::real, 'g', 'dairy_eggs'::public.aisle, false, false, '10 g parmesan, grated', null, true),
   ('f9dbf10e-515c-49a1-83f2-da3eb05b45d2'::uuid, 'f2f2b545-8a36-4121-9298-382e80dc7b08'::uuid, 7, 'fresh basil', 5::real, 'g', 'produce'::public.aisle, false, false, '5 g fresh basil', null, true),
   ('2b219401-82c4-4c1b-9273-6bee37a2b5cc'::uuid, 'f2f2b545-8a36-4121-9298-382e80dc7b08'::uuid, 8, 'olive oil', 2::real, 'tsp', 'pantry'::public.aisle, true, false, '2 tsp olive oil', null, false),
-  ('7f8c87ce-65f4-4f7d-8a9e-2f8a8c665ad4'::uuid, '7b181314-6765-42dc-b71f-4b2d850f7105'::uuid, 0, 'gnocchi', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g gnocchi, fresh', null, false),
+  ('7f8c87ce-65f4-4f7d-8a9e-2f8a8c665ad4'::uuid, '7b181314-6765-42dc-b71f-4b2d850f7105'::uuid, 0, 'gnocchi', 350::real, 'g', 'pantry'::public.aisle, false, false, '350 g gnocchi, fresh', null, false),
   ('9b0ff26c-b818-4eb6-9c0e-a358e4d944db'::uuid, '7b181314-6765-42dc-b71f-4b2d850f7105'::uuid, 1, 'turkey breast', 350::real, 'g', 'meat_fish'::public.aisle, false, false, '350 g turkey breast, in strips', null, false),
   ('aca39b95-1c0f-434a-82ed-9441655f0553'::uuid, '7b181314-6765-42dc-b71f-4b2d850f7105'::uuid, 2, 'zucchini', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 zucchini, in half-moons', null, false),
   ('22d554c8-0b72-4099-ad4e-fe2dcb1fea46'::uuid, '7b181314-6765-42dc-b71f-4b2d850f7105'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 clove garlic, sliced', null, false),
@@ -79268,7 +79268,7 @@ from (values
   ('8a595f40-a6f0-4582-90ba-252c9b83908c'::uuid, '5f569d9f-c773-4309-b770-5dda88acf7ec'::uuid, 10, 'greek yogurt', 3::real, 'tbsp', 'dairy_eggs'::public.aisle, false, false, '3 tbsp greek yogurt', null, false),
   ('878cb801-e557-4c76-bde4-aefa9242a2c7'::uuid, '5f569d9f-c773-4309-b770-5dda88acf7ec'::uuid, 11, 'parsley', 5::real, 'g', 'produce'::public.aisle, false, false, '5 g parsley, chopped', null, true),
   ('b19726f5-fe84-4e72-8d7b-cfee767a521a'::uuid, '5f569d9f-c773-4309-b770-5dda88acf7ec'::uuid, 12, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil', null, false),
-  ('019606e1-54db-43f8-ac36-445bb8e9f2ef'::uuid, '4f711a22-b9ae-4cde-b005-9c2bb22b8b85'::uuid, 0, 'gnocchi', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g gnocchi, fresh', null, false),
+  ('019606e1-54db-43f8-ac36-445bb8e9f2ef'::uuid, '4f711a22-b9ae-4cde-b005-9c2bb22b8b85'::uuid, 0, 'gnocchi', 350::real, 'g', 'pantry'::public.aisle, false, false, '350 g gnocchi, fresh', null, false),
   ('a3414878-b08c-4542-8fc5-dcc295afd7d7'::uuid, '4f711a22-b9ae-4cde-b005-9c2bb22b8b85'::uuid, 1, 'prawns', 350::real, 'g', 'meat_fish'::public.aisle, false, false, '350 g prawns, peeled', null, false),
   ('f93519b0-3ecc-4537-822c-d2d7b14f0202'::uuid, '4f711a22-b9ae-4cde-b005-9c2bb22b8b85'::uuid, 2, 'harissa', 1::real, 'tbsp', 'pantry'::public.aisle, false, false, '1 tbsp harissa', null, false),
   ('3438bf76-bd44-49b2-ba6f-794985633f92'::uuid, '4f711a22-b9ae-4cde-b005-9c2bb22b8b85'::uuid, 3, 'cumin', 1::real, 'tsp', 'spices'::public.aisle, false, false, '1 tsp cumin', null, false),
@@ -79300,7 +79300,7 @@ from (values
   ('e1690937-ec4a-4043-b411-4ad910505265'::uuid, 'af079382-f32f-4b7a-8854-c5171fc2fafd'::uuid, 9, 'parsley', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g parsley, chopped', null, true),
   ('43ecec39-7dac-4564-a467-f56704f04be2'::uuid, 'af079382-f32f-4b7a-8854-c5171fc2fafd'::uuid, 10, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil', null, false),
   ('3cce9873-b677-47ba-bec7-0a19001a3bb2'::uuid, '753e402f-57b8-48a9-9bea-8fca5fa47133'::uuid, 0, 'chicken breast', 360::real, 'g', 'meat_fish'::public.aisle, false, false, '360 g chicken breast, cut into 4 escalopes', null, false),
-  ('f3d2af54-9c27-47a9-bf77-e0eeeb164fca'::uuid, '753e402f-57b8-48a9-9bea-8fca5fa47133'::uuid, 1, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, baby potatoes, halved', null, false),
+  ('f3d2af54-9c27-47a9-bf77-e0eeeb164fca'::uuid, '753e402f-57b8-48a9-9bea-8fca5fa47133'::uuid, 1, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, baby potatoes, halved', null, false),
   ('794f1de6-e4ba-46bc-a1f6-77c3fbe6c7eb'::uuid, '753e402f-57b8-48a9-9bea-8fca5fa47133'::uuid, 2, 'green beans', 200::real, 'g', 'produce'::public.aisle, false, false, '200 g green beans, trimmed', null, false),
   ('6dacf0f4-af74-4db0-bb7b-1d902758c703'::uuid, '753e402f-57b8-48a9-9bea-8fca5fa47133'::uuid, 3, 'mushrooms', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g mushrooms, sliced', null, false),
   ('9b187ae7-0f74-4dfd-88e5-4bf9c79528fc'::uuid, '753e402f-57b8-48a9-9bea-8fca5fa47133'::uuid, 4, 'shallot', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 shallot, finely chopped', null, false),
@@ -79330,7 +79330,7 @@ from (values
   ('7a48b1c4-be73-46c2-b805-aec73aaae64f'::uuid, 'fdde8429-a4ec-4a80-a427-e6923f6512d8'::uuid, 14, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
   ('77e5234e-3f35-40b5-819b-339fcb4a5c12'::uuid, 'fdde8429-a4ec-4a80-a427-e6923f6512d8'::uuid, 15, 'spring onion', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 spring onion, sliced', null, true),
   ('8049a72f-bf04-4b23-a185-51e1a1658548'::uuid, '0e554e0d-f9e7-4936-b3e1-09cdd6b3ab92'::uuid, 0, 'chicken breast', 360::real, 'g', 'meat_fish'::public.aisle, false, false, '360 g chicken breast, in chunks', null, false),
-  ('d8fcb893-3b09-4706-b610-d9ab529bbc36'::uuid, '0e554e0d-f9e7-4936-b3e1-09cdd6b3ab92'::uuid, 1, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, in 2 cm cubes', null, false),
+  ('d8fcb893-3b09-4706-b610-d9ab529bbc36'::uuid, '0e554e0d-f9e7-4936-b3e1-09cdd6b3ab92'::uuid, 1, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, in 2 cm cubes', null, false),
   ('953e5657-335a-4613-8f45-260cc058cfb1'::uuid, '0e554e0d-f9e7-4936-b3e1-09cdd6b3ab92'::uuid, 2, 'bell pepper', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 bell pepper, in strips', null, false),
   ('81aef32f-277e-4ef9-a6fe-39281e883926'::uuid, '0e554e0d-f9e7-4936-b3e1-09cdd6b3ab92'::uuid, 3, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '½ onion, finely chopped', null, false),
   ('90561c80-4c2b-4830-ba55-4a9a99b10721'::uuid, '0e554e0d-f9e7-4936-b3e1-09cdd6b3ab92'::uuid, 4, 'passata', 250::real, 'g', 'pantry'::public.aisle, false, false, '250 g passata', null, false),
@@ -79358,7 +79358,7 @@ from (values
   ('73fb5f14-9bf7-492a-a988-8e5849668d67'::uuid, '4ea58c3e-8e98-4b97-8e7f-7dea39b4de82'::uuid, 14, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
   ('bccae6e0-4da3-4670-8eb1-0016174d76a9'::uuid, '4ea58c3e-8e98-4b97-8e7f-7dea39b4de82'::uuid, 15, 'parsley', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g parsley, chopped', null, true),
   ('5ffa4313-e527-4697-b191-61e6cf6e8c26'::uuid, 'e0e091fd-7c10-4838-a5ed-d36df45798fb'::uuid, 0, 'turkey breast', 360::real, 'g', 'meat_fish'::public.aisle, false, false, '360 g turkey breast, 2 steaks', null, false),
-  ('5392628b-6c09-4088-a29f-a01299c2379c'::uuid, 'e0e091fd-7c10-4838-a5ed-d36df45798fb'::uuid, 1, 'potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g potato, peeled and in chunks', null, false),
+  ('5392628b-6c09-4088-a29f-a01299c2379c'::uuid, 'e0e091fd-7c10-4838-a5ed-d36df45798fb'::uuid, 1, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, peeled and in chunks', null, false),
   ('d24d7973-d418-4219-9ea6-e256aadb20e5'::uuid, 'e0e091fd-7c10-4838-a5ed-d36df45798fb'::uuid, 2, 'broccoli', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g broccoli, in florets', null, false),
   ('6a48700d-86f0-45da-9b3f-f99f78f46a84'::uuid, 'e0e091fd-7c10-4838-a5ed-d36df45798fb'::uuid, 3, 'greek yogurt', 80::real, 'g', 'dairy_eggs'::public.aisle, false, false, '80 g greek yogurt', null, false),
   ('764086b5-59b0-490c-86e5-19579cd3bb91'::uuid, 'e0e091fd-7c10-4838-a5ed-d36df45798fb'::uuid, 4, 'mushrooms', 200::real, 'g', 'produce'::public.aisle, false, false, '200 g mushrooms, sliced', null, false),
@@ -79383,7 +79383,7 @@ from (values
   ('0ad2fe67-a07b-435b-b827-66d07b30c8d5'::uuid, 'd0b85368-3b03-4ff5-be11-6e237a835d62'::uuid, 10, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil', null, false),
   ('65c259bf-6da6-49d8-a15f-c8cfbb714f12'::uuid, 'd0b85368-3b03-4ff5-be11-6e237a835d62'::uuid, 11, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('1ea2e736-54ef-453b-be56-411ccb79a0e3'::uuid, 'd0b85368-3b03-4ff5-be11-6e237a835d62'::uuid, 12, 'fresh coriander', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g fresh coriander, chopped', null, true),
-  ('a3495a3c-64cf-4226-aff5-8d1c6405698a'::uuid, '12dc7890-9cbb-4213-bc2b-30f9327bf234'::uuid, 0, 'sweet potato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g sweet potato, 2 medium, halved lengthways', null, false),
+  ('a3495a3c-64cf-4226-aff5-8d1c6405698a'::uuid, '12dc7890-9cbb-4213-bc2b-30f9327bf234'::uuid, 0, 'sweet potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g sweet potato, 2 medium, halved lengthways', null, false),
   ('acd219bc-2622-4331-bb8a-7e09ba3235d8'::uuid, '12dc7890-9cbb-4213-bc2b-30f9327bf234'::uuid, 1, 'ground beef', 320::real, 'g', 'meat_fish'::public.aisle, false, false, '320 g ground beef, 5% fat', null, false),
   ('0eeed036-07a9-45ec-8431-ca07a25363ad'::uuid, '12dc7890-9cbb-4213-bc2b-30f9327bf234'::uuid, 2, 'onion', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 onion, chopped', null, false),
   ('baf46040-950e-4da4-b880-95e46ddd2034'::uuid, '12dc7890-9cbb-4213-bc2b-30f9327bf234'::uuid, 3, 'bell pepper', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 bell pepper, diced', null, false),
@@ -80990,7 +80990,7 @@ from (values
   ('1de8436e-5dc7-58fb-8bdd-a0453f581863'::uuid, '1de07e6f-a465-546d-bb38-8d39ca71e2a7'::uuid, 9, 'parsley', 20::real, 'g', 'produce'::public.aisle, false, false, '20 g parsley, chopped', null, false),
   ('a5487039-8edb-591f-80b2-785fca2e6a11'::uuid, '1de07e6f-a465-546d-bb38-8d39ca71e2a7'::uuid, 10, 'greek yogurt', 200::real, 'g', 'dairy_eggs'::public.aisle, false, false, '200 g greek yogurt', null, false),
   ('7fe3e2bc-d87b-5a3d-bf3b-dc87e67a0912'::uuid, '1de07e6f-a465-546d-bb38-8d39ca71e2a7'::uuid, 11, 'fresh mint', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g fresh mint', null, false),
-  ('a2e6fcad-3c13-5293-950e-72e5610cdb00'::uuid, 'f5b2fbd5-623b-51e0-82f8-119e7e9ed7c2'::uuid, 0, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, in 2.5 cm cubes', null, false),
+  ('a2e6fcad-3c13-5293-950e-72e5610cdb00'::uuid, 'f5b2fbd5-623b-51e0-82f8-119e7e9ed7c2'::uuid, 0, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, in 2.5 cm cubes', null, false),
   ('9ce6ed24-3164-539c-ab18-bc8d043632c4'::uuid, 'f5b2fbd5-623b-51e0-82f8-119e7e9ed7c2'::uuid, 1, 'bell pepper', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 bell pepper, green, in chunks', null, false),
   ('51064e82-84a6-5a3e-8b09-cb84a57b2fd8'::uuid, 'f5b2fbd5-623b-51e0-82f8-119e7e9ed7c2'::uuid, 2, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp olive oil', null, false),
   ('b44cbede-de4b-51cf-8f42-b64aa26972b9'::uuid, 'f5b2fbd5-623b-51e0-82f8-119e7e9ed7c2'::uuid, 3, 'paprika', 2::real, 'tsp', 'spices'::public.aisle, false, false, '2 tsp paprika, smoked', null, false),
@@ -81127,7 +81127,7 @@ from (values
   ('69647ff0-7b63-50a4-a86a-275629617a9b'::uuid, 'a7335f92-823a-5ae5-aeba-448e3b3c5a14'::uuid, 9, 'thyme', 1::real, 'tsp', 'produce'::public.aisle, false, false, '1 tsp thyme', null, false),
   ('b66b7fa8-601f-57cf-8f6f-2e3f212abcca'::uuid, 'a7335f92-823a-5ae5-aeba-448e3b3c5a14'::uuid, 10, 'quinoa', 90::real, 'g', 'pantry'::public.aisle, false, false, '90 g quinoa, rinsed', null, false),
   ('4b8b9636-3171-5eda-b385-a761b27f0ab4'::uuid, 'a7335f92-823a-5ae5-aeba-448e3b3c5a14'::uuid, 11, 'fresh basil', 5::real, 'g', 'produce'::public.aisle, false, false, '5 g fresh basil, optional', null, true),
-  ('209d39cf-4c5a-53cd-9477-3fbb0b3f907f'::uuid, 'f9c8e80c-ad84-5d36-ae1e-a2dc00ffd9cc'::uuid, 0, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, small, unpeeled', null, false),
+  ('209d39cf-4c5a-53cd-9477-3fbb0b3f907f'::uuid, 'f9c8e80c-ad84-5d36-ae1e-a2dc00ffd9cc'::uuid, 0, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, small, unpeeled', null, false),
   ('d5c9695b-d399-5e9b-bc65-cb178737d853'::uuid, 'f9c8e80c-ad84-5d36-ae1e-a2dc00ffd9cc'::uuid, 1, 'eggs', 4::real, 'piece', 'dairy_eggs'::public.aisle, false, false, '4 eggs', null, false),
   ('c4f73362-1e5d-521a-a188-295e08e56553'::uuid, 'f9c8e80c-ad84-5d36-ae1e-a2dc00ffd9cc'::uuid, 2, 'green beans', 300::real, 'g', 'produce'::public.aisle, false, false, '300 g green beans, trimmed', null, false),
   ('4a413dcb-a29e-5681-a7ea-34a40dad734f'::uuid, 'f9c8e80c-ad84-5d36-ae1e-a2dc00ffd9cc'::uuid, 3, 'fromage blanc', 250::real, 'g', 'dairy_eggs'::public.aisle, false, false, '250 g fromage blanc', null, false),
@@ -81626,7 +81626,7 @@ from (values
   ('f07aa754-7aed-43e0-9f9c-b8ce7a86a802'::uuid, '552ff2e8-d4cd-4ae6-b395-7b4639295d24'::uuid, 10, 'vegetable oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp vegetable oil', null, false),
   ('6c0459cd-fb6d-40c8-b290-be2893ea04be'::uuid, '552ff2e8-d4cd-4ae6-b395-7b4639295d24'::uuid, 11, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('41058f0e-aaa3-4b3a-b400-ab0d483cb8d0'::uuid, '552ff2e8-d4cd-4ae6-b395-7b4639295d24'::uuid, 12, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('b1336629-3078-4349-9828-c6cfbd81ccd8'::uuid, '226c02c8-955c-4158-9898-39adc28feb7c'::uuid, 0, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, small, halved', null, false),
+  ('b1336629-3078-4349-9828-c6cfbd81ccd8'::uuid, '226c02c8-955c-4158-9898-39adc28feb7c'::uuid, 0, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, small, halved', null, false),
   ('00615aec-4b19-433f-9191-da43b891f2e3'::uuid, '226c02c8-955c-4158-9898-39adc28feb7c'::uuid, 1, 'cottage cheese', 350::real, 'g', 'dairy_eggs'::public.aisle, false, false, '350 g cottage cheese', null, false),
   ('32293a77-bdc3-41e5-b77c-6446a21b2dde'::uuid, '226c02c8-955c-4158-9898-39adc28feb7c'::uuid, 2, 'fromage blanc', 200::real, 'g', 'dairy_eggs'::public.aisle, false, false, '200 g fromage blanc', null, false),
   ('c1a24f9f-c185-42e9-9b57-258f75f51316'::uuid, '226c02c8-955c-4158-9898-39adc28feb7c'::uuid, 3, 'radish', 150::real, 'g', 'produce'::public.aisle, false, false, '150 g radish, finely diced', null, false),
@@ -81677,7 +81677,7 @@ from (values
   ('526451e2-ffed-483e-8f81-b4fdbcb68163'::uuid, 'd873ab70-87bd-43b3-ae1f-1427b8da12c1'::uuid, 11, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('b52c655a-0953-41bf-b12d-494919a4054f'::uuid, 'd873ab70-87bd-43b3-ae1f-1427b8da12c1'::uuid, 12, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
   ('e109d141-d685-4024-b9b8-f34ffa7c84a8'::uuid, '2fd3432e-cb76-4eb2-b77f-7f616e75a70d'::uuid, 0, 'seitan', 250::real, 'g', 'dairy_eggs'::public.aisle, false, false, '250 g seitan, in bite-size pieces', null, false),
-  ('9babc350-cd04-4187-ae72-30ad3a763aae'::uuid, '2fd3432e-cb76-4eb2-b77f-7f616e75a70d'::uuid, 1, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, peeled, in 2 cm cubes', null, false),
+  ('9babc350-cd04-4187-ae72-30ad3a763aae'::uuid, '2fd3432e-cb76-4eb2-b77f-7f616e75a70d'::uuid, 1, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, peeled, in 2 cm cubes', null, false),
   ('937650b6-d5ef-493d-a1a9-02a43724ab31'::uuid, '2fd3432e-cb76-4eb2-b77f-7f616e75a70d'::uuid, 2, 'onion', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 onion, chopped', null, false),
   ('50b52a7b-7dbf-4243-9492-bc9b2b0a0cb8'::uuid, '2fd3432e-cb76-4eb2-b77f-7f616e75a70d'::uuid, 3, 'bell pepper', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 bell pepper, red, diced', null, false),
   ('d5fb68b8-1857-4d1f-81e4-f8951ca798aa'::uuid, '2fd3432e-cb76-4eb2-b77f-7f616e75a70d'::uuid, 4, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 clove garlic, crushed', null, false),
@@ -81883,7 +81883,7 @@ from (values
   ('beb1c73e-7432-5afd-b107-a85ee0990c21'::uuid, '5d46e5cd-7408-5300-ab8f-a8ba42dcf4c4'::uuid, 13, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('cea8f503-dac5-50ae-908a-47c73b7a5128'::uuid, '5d46e5cd-7408-5300-ab8f-a8ba42dcf4c4'::uuid, 14, 'hot sauce', null::real, null, 'pantry'::public.aisle, false, false, 'hot sauce, to serve', null, true),
   ('048312aa-c618-566c-8748-475e13fdd032'::uuid, '77ff3b22-02f8-5fe2-b221-23de66bd9c10'::uuid, 0, 'soy mince', 400::real, 'g', 'dairy_eggs'::public.aisle, false, false, '400 g soy mince', null, false),
-  ('1fc75fb9-84c9-5888-b172-fb0cf235f735'::uuid, '77ff3b22-02f8-5fe2-b221-23de66bd9c10'::uuid, 1, 'udon noodles', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g udon noodles, precooked', null, false),
+  ('1fc75fb9-84c9-5888-b172-fb0cf235f735'::uuid, '77ff3b22-02f8-5fe2-b221-23de66bd9c10'::uuid, 1, 'udon noodles', 350::real, 'g', 'pantry'::public.aisle, false, false, '350 g udon noodles, precooked', null, false),
   ('1b7a1eed-5c5a-5da2-9e39-fac68084a345'::uuid, '77ff3b22-02f8-5fe2-b221-23de66bd9c10'::uuid, 2, 'bok choy', 3::real, 'piece', 'produce'::public.aisle, false, false, '3 bok choy, quartered lengthways', null, false),
   ('3ae5a101-b5fc-5d2c-bf91-fddfcfcc656c'::uuid, '77ff3b22-02f8-5fe2-b221-23de66bd9c10'::uuid, 3, 'mushrooms', 150::real, 'g', 'produce'::public.aisle, false, false, '150 g mushrooms, sliced', null, false),
   ('1d1eed11-1edf-52f5-8616-91730c66b87f'::uuid, '77ff3b22-02f8-5fe2-b221-23de66bd9c10'::uuid, 4, 'ginger', 20::real, 'g', 'produce'::public.aisle, false, false, '20 g ginger, grated', null, false),
@@ -82049,7 +82049,7 @@ from (values
   ('d4364b0f-431c-5e0c-9105-fb7c772fe777'::uuid, 'c8d382b9-1ddc-5323-99b4-3e743ad0ec90'::uuid, 8, 'olive oil', 2::real, 'tsp', 'pantry'::public.aisle, true, false, '2 tsp olive oil', null, false),
   ('e2c030c0-e95a-5cdb-86d4-63321af3a1af'::uuid, 'c8d382b9-1ddc-5323-99b4-3e743ad0ec90'::uuid, 9, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('2ae52a57-04f7-5a5b-9973-1efbf74450d1'::uuid, 'c8d382b9-1ddc-5323-99b4-3e743ad0ec90'::uuid, 10, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('0660417b-3b10-5d98-8a45-8e0ec6907651'::uuid, '2bc3d927-38ed-52d6-bb31-ed7cb66c78ab'::uuid, 0, 'potato', 450::real, 'g', 'produce'::public.aisle, false, false, '450 g potato, baby, halved', null, false),
+  ('0660417b-3b10-5d98-8a45-8e0ec6907651'::uuid, '2bc3d927-38ed-52d6-bb31-ed7cb66c78ab'::uuid, 0, 'potato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g potato, baby, halved', null, false),
   ('632b2c5d-1fbc-56e2-9c74-e13bd36a312e'::uuid, '2bc3d927-38ed-52d6-bb31-ed7cb66c78ab'::uuid, 1, 'eggs', 5::real, 'piece', 'dairy_eggs'::public.aisle, false, false, '5 eggs', null, false),
   ('9088b113-0030-5ba3-84ce-becec3e4940e'::uuid, '2bc3d927-38ed-52d6-bb31-ed7cb66c78ab'::uuid, 2, 'green beans', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g green beans, trimmed', null, false),
   ('8d6564c5-7a76-519c-a83f-2a098d7f63c2'::uuid, '2bc3d927-38ed-52d6-bb31-ed7cb66c78ab'::uuid, 3, 'skyr', 200::real, 'g', 'dairy_eggs'::public.aisle, false, false, '200 g skyr', null, false),
@@ -82512,43 +82512,43 @@ from (values
   ('29102c69-7d5f-5001-b652-d76b9b84dccd'::uuid, '223661ea-6078-5da5-897c-6f2393c0fcf4'::uuid, 10, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('14c114a4-6a75-59d8-b74e-22926e56efc1'::uuid, '223661ea-6078-5da5-897c-6f2393c0fcf4'::uuid, 11, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
   ('cfa50e73-ca43-5364-aa97-71c01d98c420'::uuid, '223661ea-6078-5da5-897c-6f2393c0fcf4'::uuid, 12, 'saffron', 1::real, 'pinch', 'spices'::public.aisle, false, false, '1 pinch saffron', null, true),
-  ('17d36c1f-ffd3-5a43-91f9-5af5b5978c42'::uuid, '7ba309ab-7e3e-5f76-aa8b-3aa048ae4c5f'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti', null, false),
+  ('17d36c1f-ffd3-5a43-91f9-5af5b5978c42'::uuid, '7ba309ab-7e3e-5f76-aa8b-3aa048ae4c5f'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti', null, false),
   ('94df323e-3656-5f33-95bb-8f940d2d8a5e'::uuid, '7ba309ab-7e3e-5f76-aa8b-3aa048ae4c5f'::uuid, 1, 'bacon', 100::real, 'g', 'meat_fish'::public.aisle, false, false, '100 g guanciale, rind removed, in 1 cm strips', null, false),
   ('93d8e9f9-016f-5938-95ee-76ce93633473'::uuid, '7ba309ab-7e3e-5f76-aa8b-3aa048ae4c5f'::uuid, 2, 'eggs', 3::real, 'piece', 'dairy_eggs'::public.aisle, false, false, '3 eggs, yolks only', null, false),
   ('7d2a1ba5-ab66-544e-9c58-0e06e0657f46'::uuid, '7ba309ab-7e3e-5f76-aa8b-3aa048ae4c5f'::uuid, 3, 'eggs', 1::real, 'piece', 'dairy_eggs'::public.aisle, false, false, '1 egg', null, false),
   ('75235d88-da59-5b21-95f5-479e1d88996e'::uuid, '7ba309ab-7e3e-5f76-aa8b-3aa048ae4c5f'::uuid, 4, 'pecorino', 50::real, 'g', 'dairy_eggs'::public.aisle, false, false, '50 g Pecorino Romano, finely grated', null, false),
   ('e7a46c94-0fc3-5987-9974-a747bda37dde'::uuid, '7ba309ab-7e3e-5f76-aa8b-3aa048ae4c5f'::uuid, 5, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
   ('930355b9-9b83-51c2-959c-ae1814bf59c4'::uuid, '7ba309ab-7e3e-5f76-aa8b-3aa048ae4c5f'::uuid, 6, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('042decbc-c657-55d6-bac3-bfe4829e3bb1'::uuid, '9cd4939e-797c-5c03-8ef6-f53c1315cb65'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, bucatini', null, false),
+  ('042decbc-c657-55d6-bac3-bfe4829e3bb1'::uuid, '9cd4939e-797c-5c03-8ef6-f53c1315cb65'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, bucatini', null, false),
   ('826822f7-8d8b-5205-bdf0-4e329a05d5d0'::uuid, '9cd4939e-797c-5c03-8ef6-f53c1315cb65'::uuid, 1, 'bacon', 100::real, 'g', 'meat_fish'::public.aisle, false, false, '100 g guanciale, rind removed, in strips', null, false),
   ('8d95ae26-8a05-5db4-a867-1eb9f84bd085'::uuid, '9cd4939e-797c-5c03-8ef6-f53c1315cb65'::uuid, 2, 'white wine', 30::real, 'ml', 'drinks'::public.aisle, false, false, '30 ml white wine', null, false),
   ('88cd4473-3e97-5225-a321-c372f97fe713'::uuid, '9cd4939e-797c-5c03-8ef6-f53c1315cb65'::uuid, 3, 'canned tomatoes', 300::real, 'g', 'pantry'::public.aisle, false, false, '300 g canned tomatoes, San Marzano, crushed by hand', null, false),
   ('45d06683-5a1c-5ccb-a1f2-d963a2dff358'::uuid, '9cd4939e-797c-5c03-8ef6-f53c1315cb65'::uuid, 4, 'chili flakes', 1::real, 'pinch', 'spices'::public.aisle, false, false, '1 pinch chili flakes', null, false),
   ('08316a26-5ca1-5833-849c-a41d7cdc73fb'::uuid, '9cd4939e-797c-5c03-8ef6-f53c1315cb65'::uuid, 5, 'pecorino', 40::real, 'g', 'dairy_eggs'::public.aisle, false, false, '40 g Pecorino Romano, grated (or Pecorino di Amatrice)', null, false),
   ('1f5d9f79-5c07-556f-9aff-cf4b6997c9ca'::uuid, '9cd4939e-797c-5c03-8ef6-f53c1315cb65'::uuid, 6, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('ef333570-4f28-5907-be8e-69948b6644d4'::uuid, '07b5d19b-1535-5e1f-ab32-2db15930474e'::uuid, 0, 'pasta', 250::real, 'g', 'pantry'::public.aisle, false, false, '250 g pasta, fresh tonnarelli (or 200 g dried spaghetti)', null, false),
+  ('ef333570-4f28-5907-be8e-69948b6644d4'::uuid, '07b5d19b-1535-5e1f-ab32-2db15930474e'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, fresh tonnarelli (or 200 g dried spaghetti)', null, false),
   ('d9347d9d-f6da-581b-932a-c5c238265893'::uuid, '07b5d19b-1535-5e1f-ab32-2db15930474e'::uuid, 1, 'pecorino', 80::real, 'g', 'dairy_eggs'::public.aisle, false, false, '80 g Pecorino Romano, very finely grated', null, false),
   ('3a07871c-91be-56bc-b8d6-95493387a4c3'::uuid, '07b5d19b-1535-5e1f-ab32-2db15930474e'::uuid, 2, 'black pepper', 2::real, 'tsp', 'spices'::public.aisle, true, false, '2 tsp black pepper, whole', null, false),
   ('b4136243-aaa4-5cc4-bb3a-91e201f14d0b'::uuid, '07b5d19b-1535-5e1f-ab32-2db15930474e'::uuid, 3, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('9ee15887-75d1-5593-abbb-4a2a4ea6ba43'::uuid, '44014971-c303-5c66-99b6-408d062f887b'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, rigatoni', null, false),
+  ('9ee15887-75d1-5593-abbb-4a2a4ea6ba43'::uuid, '44014971-c303-5c66-99b6-408d062f887b'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, rigatoni', null, false),
   ('377619f1-edc4-5ea2-9454-46e955ebe325'::uuid, '44014971-c303-5c66-99b6-408d062f887b'::uuid, 1, 'bacon', 120::real, 'g', 'meat_fish'::public.aisle, false, false, '120 g guanciale, rind removed, in strips', null, false),
   ('e0b2670b-6dc2-55aa-8b81-cf66571441fb'::uuid, '44014971-c303-5c66-99b6-408d062f887b'::uuid, 2, 'pecorino', 50::real, 'g', 'dairy_eggs'::public.aisle, false, false, '50 g Pecorino Romano, grated', null, false),
   ('0e529268-d321-5ac6-afb0-826977a2bff2'::uuid, '44014971-c303-5c66-99b6-408d062f887b'::uuid, 3, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
   ('165d04d3-8e50-5fde-b061-2d036dac36c9'::uuid, '44014971-c303-5c66-99b6-408d062f887b'::uuid, 4, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('99f76cc5-1117-57e3-8064-7c3d931d280d'::uuid, '55e3bc1b-0098-5e04-b0bf-6fd953078bd7'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, penne rigate', null, false),
+  ('99f76cc5-1117-57e3-8064-7c3d931d280d'::uuid, '55e3bc1b-0098-5e04-b0bf-6fd953078bd7'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, penne rigate', null, false),
   ('7225b86c-396b-5717-9cc6-ede9cb6e1ca7'::uuid, '55e3bc1b-0098-5e04-b0bf-6fd953078bd7'::uuid, 1, 'canned tomatoes', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g canned tomatoes, peeled', null, false),
   ('c3854c16-0f66-54c8-a59e-a3d6e7bcf0db'::uuid, '55e3bc1b-0098-5e04-b0bf-6fd953078bd7'::uuid, 2, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, sliced', null, false),
   ('0e0aed00-d32e-5176-b6df-0450f7045384'::uuid, '55e3bc1b-0098-5e04-b0bf-6fd953078bd7'::uuid, 3, 'fresh chilli', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 fresh chilli, chopped (or 1 tsp chili flakes)', null, false),
   ('c3e8b9e6-fdf4-5793-bdfb-eec30409fbe5'::uuid, '55e3bc1b-0098-5e04-b0bf-6fd953078bd7'::uuid, 4, 'parsley', 5::real, 'g', 'produce'::public.aisle, false, false, '5 g parsley, chopped', null, true),
   ('406534c9-c905-5f3d-870d-9abaeba04da0'::uuid, '55e3bc1b-0098-5e04-b0bf-6fd953078bd7'::uuid, 5, 'olive oil', 3::real, 'tbsp', 'pantry'::public.aisle, true, false, '3 tbsp extra-virgin olive oil', null, false),
   ('84180d8b-6e21-58a7-abb9-65164313b5ec'::uuid, '55e3bc1b-0098-5e04-b0bf-6fd953078bd7'::uuid, 6, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('9fb6f78d-85fe-5bea-8a8a-3d7be0142a7b'::uuid, '554d824c-ce9f-526b-84cf-4dd0d6d59145'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti', null, false),
+  ('9fb6f78d-85fe-5bea-8a8a-3d7be0142a7b'::uuid, '554d824c-ce9f-526b-84cf-4dd0d6d59145'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti', null, false),
   ('444afeed-a02d-5e81-900e-130a140cebd9'::uuid, '554d824c-ce9f-526b-84cf-4dd0d6d59145'::uuid, 1, 'garlic', 3::real, 'clove', 'produce'::public.aisle, false, false, '3 cloves garlic, thinly sliced', null, false),
   ('e9799214-419c-54fa-9098-904a352c6147'::uuid, '554d824c-ce9f-526b-84cf-4dd0d6d59145'::uuid, 2, 'fresh chilli', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 fresh chilli, sliced (or 1 tsp chili flakes)', null, false),
   ('0f4429a4-ea98-59f6-800a-1d9ef732f0d6'::uuid, '554d824c-ce9f-526b-84cf-4dd0d6d59145'::uuid, 3, 'olive oil', 60::real, 'ml', 'pantry'::public.aisle, true, false, '60 ml extra-virgin olive oil', null, false),
   ('7290c578-7ecc-540f-93d9-4dab81f2f4a2'::uuid, '554d824c-ce9f-526b-84cf-4dd0d6d59145'::uuid, 4, 'parsley', 5::real, 'g', 'produce'::public.aisle, false, false, '5 g parsley, chopped', null, false),
   ('3ad8c183-2992-538a-9622-1b9d34ec1264'::uuid, '554d824c-ce9f-526b-84cf-4dd0d6d59145'::uuid, 5, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('6e1e02fb-9e16-5f70-9eff-eea387ef28bb'::uuid, 'c6985b99-ab0d-5147-9f03-6c5e546367ff'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti', null, false),
+  ('6e1e02fb-9e16-5f70-9eff-eea387ef28bb'::uuid, 'c6985b99-ab0d-5147-9f03-6c5e546367ff'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti', null, false),
   ('34cddf9a-8f24-57bb-a13f-071121bc9378'::uuid, 'c6985b99-ab0d-5147-9f03-6c5e546367ff'::uuid, 1, 'canned tomatoes', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g canned tomatoes, peeled', null, false),
   ('176d6788-5862-510f-a524-09d9c0b094ef'::uuid, 'c6985b99-ab0d-5147-9f03-6c5e546367ff'::uuid, 2, 'olives', 50::real, 'g', 'pantry'::public.aisle, false, false, '50 g olives, black Gaeta, pitted', null, false),
   ('c9fd3654-3b23-5990-9af5-a2fcea787844'::uuid, 'c6985b99-ab0d-5147-9f03-6c5e546367ff'::uuid, 3, 'capers', 1::real, 'tbsp', 'pantry'::public.aisle, false, false, '1 tbsp capers, rinsed', null, false),
@@ -82573,7 +82573,7 @@ from (values
   ('c6df4c9e-b79d-5310-b8ac-32de438a67b9'::uuid, '4d738034-0dd6-5c57-a1c9-5f0231aa0f1f'::uuid, 11, 'olive oil', 2::real, 'tbsp', 'pantry'::public.aisle, true, false, '2 tbsp extra-virgin olive oil', null, false),
   ('a7950e2c-45b2-5366-8dfd-4a760ed044b7'::uuid, '4d738034-0dd6-5c57-a1c9-5f0231aa0f1f'::uuid, 12, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('94663a3d-efc6-5071-bdb7-d18bddcb2497'::uuid, '4d738034-0dd6-5c57-a1c9-5f0231aa0f1f'::uuid, 13, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('1624f31a-67db-565c-9be6-f00362826c6d'::uuid, '092b0b7f-8e74-5a6d-9a30-ea5ae8b775ae'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti', null, false),
+  ('1624f31a-67db-565c-9be6-f00362826c6d'::uuid, '092b0b7f-8e74-5a6d-9a30-ea5ae8b775ae'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti', null, false),
   ('c16a25fc-2dad-5d33-b5e9-2e0fdcc333e4'::uuid, '092b0b7f-8e74-5a6d-9a30-ea5ae8b775ae'::uuid, 1, 'zucchini', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g zucchini, in thin rounds', null, false),
   ('62514409-68e3-5480-b4c4-8f56093df6f6'::uuid, '092b0b7f-8e74-5a6d-9a30-ea5ae8b775ae'::uuid, 2, 'vegetable oil', 250::real, 'ml', 'pantry'::public.aisle, true, false, '250 ml vegetable oil, sunflower, for frying', null, false),
   ('bcdb616f-9520-5f32-91d1-28883eb65fde'::uuid, '092b0b7f-8e74-5a6d-9a30-ea5ae8b775ae'::uuid, 3, 'provolone', 60::real, 'g', 'dairy_eggs'::public.aisle, false, false, '60 g provolone del Monaco, grated', null, false),
@@ -82582,7 +82582,7 @@ from (values
   ('0a319171-b0b4-54f7-a824-642c5a0ac44f'::uuid, '092b0b7f-8e74-5a6d-9a30-ea5ae8b775ae'::uuid, 6, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp extra-virgin olive oil', null, false),
   ('e93d74bb-f140-5ddc-990d-be9cbad52519'::uuid, '092b0b7f-8e74-5a6d-9a30-ea5ae8b775ae'::uuid, 7, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('06c635ee-b627-50b3-94e9-9af8b46d14d2'::uuid, '092b0b7f-8e74-5a6d-9a30-ea5ae8b775ae'::uuid, 8, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('27606945-6805-5ec8-8695-06276445a1aa'::uuid, 'c8dac43c-cc67-56d9-bdbb-20354e283f60'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, ziti, broken by hand', null, false),
+  ('27606945-6805-5ec8-8695-06276445a1aa'::uuid, 'c8dac43c-cc67-56d9-bdbb-20354e283f60'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, ziti, broken by hand', null, false),
   ('f25036b2-0e92-57b6-9630-7bbd784018e5'::uuid, 'c8dac43c-cc67-56d9-bdbb-20354e283f60'::uuid, 1, 'onion', 700::real, 'g', 'produce'::public.aisle, false, false, '700 g onion, thinly sliced', null, false),
   ('cc9da571-abb2-500b-a261-655379a82913'::uuid, 'c8dac43c-cc67-56d9-bdbb-20354e283f60'::uuid, 2, 'beef stew meat', 300::real, 'g', 'meat_fish'::public.aisle, false, false, '300 g beef stew meat, in 2 pieces', null, false),
   ('b8b6e7b2-c143-5793-b099-faf61050efc1'::uuid, 'c8dac43c-cc67-56d9-bdbb-20354e283f60'::uuid, 3, 'carrot', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 carrot, finely chopped', null, false),
@@ -82593,7 +82593,7 @@ from (values
   ('9099dd34-c223-5d39-8cdb-123acfcbc930'::uuid, 'c8dac43c-cc67-56d9-bdbb-20354e283f60'::uuid, 8, 'olive oil', 3::real, 'tbsp', 'pantry'::public.aisle, true, false, '3 tbsp extra-virgin olive oil', null, false),
   ('14547195-6cd8-5420-a81b-7e354826eea1'::uuid, 'c8dac43c-cc67-56d9-bdbb-20354e283f60'::uuid, 9, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('6a43de68-bc86-5453-8f6b-1cac955f6f64'::uuid, 'c8dac43c-cc67-56d9-bdbb-20354e283f60'::uuid, 10, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('e9def3a9-5807-5a8e-981b-5cf4e8fc7027'::uuid, '46d48f02-fd26-5915-ba07-185429ac00ec'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, linguine', null, false),
+  ('e9def3a9-5807-5a8e-981b-5cf4e8fc7027'::uuid, '46d48f02-fd26-5915-ba07-185429ac00ec'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, linguine', null, false),
   ('45a6dd06-8ba2-569b-9869-fbf11d8ed38c'::uuid, '46d48f02-fd26-5915-ba07-185429ac00ec'::uuid, 1, 'mussels', 400::real, 'g', 'meat_fish'::public.aisle, false, false, '400 g mussels, in shell, cleaned', null, false),
   ('db04a9e6-63a3-5276-b001-2bbc4ac1fa26'::uuid, '46d48f02-fd26-5915-ba07-185429ac00ec'::uuid, 2, 'clams', 300::real, 'g', 'meat_fish'::public.aisle, false, false, '300 g clams, purged and rinsed', null, false),
   ('76ce4051-5cf8-56f1-b095-55ef7b3f7349'::uuid, '46d48f02-fd26-5915-ba07-185429ac00ec'::uuid, 3, 'prawns', 150::real, 'g', 'meat_fish'::public.aisle, false, false, '150 g prawns, shell on', null, false),
@@ -82615,7 +82615,7 @@ from (values
   ('495df008-c391-5567-9034-cfb530af333b'::uuid, '31e6fc76-3ec7-5856-b7a2-9d4c184ea40e'::uuid, 7, 'olive oil', 2::real, 'tbsp', 'pantry'::public.aisle, true, false, '2 tbsp extra-virgin olive oil', null, false),
   ('a218d7c4-83f6-5747-9b21-05cd263b4758'::uuid, '31e6fc76-3ec7-5856-b7a2-9d4c184ea40e'::uuid, 8, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('6f2bda48-d469-5bf5-a6ec-3a9758b3a398'::uuid, '31e6fc76-3ec7-5856-b7a2-9d4c184ea40e'::uuid, 9, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('e438a35e-7ff1-59f7-98c1-f2db29aecd62'::uuid, '0f204622-95cd-5511-9ce4-c0972697e290'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti', null, false),
+  ('e438a35e-7ff1-59f7-98c1-f2db29aecd62'::uuid, '0f204622-95cd-5511-9ce4-c0972697e290'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti', null, false),
   ('8d684837-4fbb-5b4e-977a-793c2642d0f7'::uuid, '0f204622-95cd-5511-9ce4-c0972697e290'::uuid, 1, 'tomato', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g tomato, ripe, peeled and chopped (or canned San Marzano)', null, false),
   ('708ea0a3-c116-5247-b446-1cf206a8aa03'::uuid, '0f204622-95cd-5511-9ce4-c0972697e290'::uuid, 2, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, lightly crushed', null, false),
   ('d0b8f627-6702-5862-8f8e-9b62cf250afb'::uuid, '0f204622-95cd-5511-9ce4-c0972697e290'::uuid, 3, 'fresh basil', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g fresh basil', null, false),
@@ -82632,14 +82632,14 @@ from (values
   ('e71e624e-cd72-5a19-a7a3-516a2bfde4ed'::uuid, 'df7db4e6-c70d-5b87-8dfc-7f77c2c6fc36'::uuid, 7, 'parmesan', 20::real, 'g', 'dairy_eggs'::public.aisle, false, false, '20 g parmigiano reggiano, grated', null, true),
   ('c48cc703-89fa-5996-9d1f-8c8cf6b1725d'::uuid, 'df7db4e6-c70d-5b87-8dfc-7f77c2c6fc36'::uuid, 8, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('37901070-6bbe-53f1-8758-7371c0d65c3c'::uuid, 'df7db4e6-c70d-5b87-8dfc-7f77c2c6fc36'::uuid, 9, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('335fef85-bb43-5221-bf83-e5f1446fe297'::uuid, 'cbcf379c-e52a-52bd-b2a3-4b8dba8dddce'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti', null, false),
+  ('335fef85-bb43-5221-bf83-e5f1446fe297'::uuid, 'cbcf379c-e52a-52bd-b2a3-4b8dba8dddce'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti', null, false),
   ('aa88e4fa-60ac-5ced-8f8e-52532a1bb3ec'::uuid, 'cbcf379c-e52a-52bd-b2a3-4b8dba8dddce'::uuid, 1, 'lemon', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 lemon, unwaxed (Amalfi or Sorrento)', null, false),
   ('f0b8c442-ab74-5f6d-b69b-b23c2440bb3c'::uuid, 'cbcf379c-e52a-52bd-b2a3-4b8dba8dddce'::uuid, 2, 'butter', 40::real, 'g', 'dairy_eggs'::public.aisle, false, false, '40 g butter', null, false),
   ('1edf59d4-056c-54a7-a991-e6643b379a75'::uuid, 'cbcf379c-e52a-52bd-b2a3-4b8dba8dddce'::uuid, 3, 'parmesan', 40::real, 'g', 'dairy_eggs'::public.aisle, false, false, '40 g parmigiano reggiano, grated', null, false),
   ('860c633e-e6d3-5598-83f9-a50249e726ab'::uuid, 'cbcf379c-e52a-52bd-b2a3-4b8dba8dddce'::uuid, 4, 'fresh basil', 4::real, 'piece', 'produce'::public.aisle, false, false, '4 fresh basil, leaves', null, true),
   ('72e2cf8f-0640-5d4e-8cc5-091283e1e34f'::uuid, 'cbcf379c-e52a-52bd-b2a3-4b8dba8dddce'::uuid, 5, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
   ('c6dda5de-8234-5f99-9865-f4fc8eb01996'::uuid, 'cbcf379c-e52a-52bd-b2a3-4b8dba8dddce'::uuid, 6, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('3d4b7279-d876-58ad-a672-c90670ce5f4a'::uuid, '7edc8ade-e00b-58fb-b048-1a75ebd63a04'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, maccheroni or rigatoni', null, false),
+  ('3d4b7279-d876-58ad-a672-c90670ce5f4a'::uuid, '7edc8ade-e00b-58fb-b048-1a75ebd63a04'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, maccheroni or rigatoni', null, false),
   ('0720bdb6-899a-599d-9cef-869b0d35aae8'::uuid, '7edc8ade-e00b-58fb-b048-1a75ebd63a04'::uuid, 1, 'eggplant', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 eggplant, large, about 350 g, in cubes', null, false),
   ('31b5d1fc-f167-5124-8651-82b58963e78d'::uuid, '7edc8ade-e00b-58fb-b048-1a75ebd63a04'::uuid, 2, 'canned tomatoes', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g canned tomatoes, peeled, crushed by hand', null, false),
   ('c9899e28-1379-5d61-8b68-4cc52145ce1a'::uuid, '7edc8ade-e00b-58fb-b048-1a75ebd63a04'::uuid, 3, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, lightly crushed', null, false),
@@ -82648,7 +82648,7 @@ from (values
   ('83538773-37da-5ff0-82c1-3a0f65359b15'::uuid, '7edc8ade-e00b-58fb-b048-1a75ebd63a04'::uuid, 6, 'vegetable oil', 250::real, 'ml', 'pantry'::public.aisle, true, false, '250 ml vegetable oil, for frying', null, false),
   ('e2322096-82c4-5672-8310-f2915d890bb1'::uuid, '7edc8ade-e00b-58fb-b048-1a75ebd63a04'::uuid, 7, 'olive oil', 2::real, 'tbsp', 'pantry'::public.aisle, true, false, '2 tbsp extra-virgin olive oil', null, false),
   ('eb6a6be0-d370-50c2-abac-986e57055575'::uuid, '7edc8ade-e00b-58fb-b048-1a75ebd63a04'::uuid, 8, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('9e863d64-6c83-5cbb-a963-a4383a659fc1'::uuid, '2ede8fd5-8c48-576d-ad2d-c292e0aeb89d'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, busiate', null, false),
+  ('9e863d64-6c83-5cbb-a963-a4383a659fc1'::uuid, '2ede8fd5-8c48-576d-ad2d-c292e0aeb89d'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, busiate', null, false),
   ('09b38c30-f6ed-5f81-b97a-127a530f040e'::uuid, '2ede8fd5-8c48-576d-ad2d-c292e0aeb89d'::uuid, 1, 'cherry tomatoes', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g cherry tomatoes, ripe', null, false),
   ('f14909cb-ee25-5f92-abac-1697e86d6880'::uuid, '2ede8fd5-8c48-576d-ad2d-c292e0aeb89d'::uuid, 2, 'almonds', 40::real, 'g', 'pantry'::public.aisle, false, false, '40 g almonds, blanched', null, false),
   ('8b2dc9f5-c420-5e6f-9ccb-19dee91b9b07'::uuid, '2ede8fd5-8c48-576d-ad2d-c292e0aeb89d'::uuid, 3, 'fresh basil', 20::real, 'g', 'produce'::public.aisle, false, false, '20 g fresh basil', null, false),
@@ -82657,7 +82657,7 @@ from (values
   ('accf9292-36c0-5915-ad52-2f691a14e503'::uuid, '2ede8fd5-8c48-576d-ad2d-c292e0aeb89d'::uuid, 6, 'olive oil', 50::real, 'ml', 'pantry'::public.aisle, true, false, '50 ml extra-virgin olive oil', null, false),
   ('4ba14001-7590-5ae7-857a-458f627226c4'::uuid, '2ede8fd5-8c48-576d-ad2d-c292e0aeb89d'::uuid, 7, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('63867d55-ce37-561e-aea1-745b2b61e4f4'::uuid, '2ede8fd5-8c48-576d-ad2d-c292e0aeb89d'::uuid, 8, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('e06854a6-a2ab-5d73-b352-f575dd0ba09f'::uuid, '0199bad9-2cc2-583c-b366-47f4121f8c97'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, maccheroni or mezze maniche', null, false),
+  ('e06854a6-a2ab-5d73-b352-f575dd0ba09f'::uuid, '0199bad9-2cc2-583c-b366-47f4121f8c97'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, maccheroni or mezze maniche', null, false),
   ('5b80e442-340c-5107-afab-d8a785e1b169'::uuid, '0199bad9-2cc2-583c-b366-47f4121f8c97'::uuid, 1, 'swordfish', 200::real, 'g', 'meat_fish'::public.aisle, false, false, '200 g swordfish, skin removed, in cubes', null, false),
   ('ca078499-8636-555a-bc71-d5082636921d'::uuid, '0199bad9-2cc2-583c-b366-47f4121f8c97'::uuid, 2, 'eggplant', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 eggplant, about 300 g, in cubes', null, false),
   ('67e5564d-85af-5d96-9472-05ff4fc4eaf1'::uuid, '0199bad9-2cc2-583c-b366-47f4121f8c97'::uuid, 3, 'cherry tomatoes', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g cherry tomatoes, halved', null, false),
@@ -82668,7 +82668,7 @@ from (values
   ('ad6f5f20-6a14-5cf7-8f95-85626eed2951'::uuid, '0199bad9-2cc2-583c-b366-47f4121f8c97'::uuid, 8, 'olive oil', 3::real, 'tbsp', 'pantry'::public.aisle, true, false, '3 tbsp extra-virgin olive oil', null, false),
   ('503c3b20-362e-5048-8a4e-a985e86bee14'::uuid, '0199bad9-2cc2-583c-b366-47f4121f8c97'::uuid, 9, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('1c1d5d04-2bee-5e9d-8da6-d2d26e7a7cae'::uuid, '0199bad9-2cc2-583c-b366-47f4121f8c97'::uuid, 10, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('be880d37-c246-5212-af1a-ddb3e1322c15'::uuid, 'c5b06c11-def3-5e74-854f-c555c99a6262'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti', null, false),
+  ('be880d37-c246-5212-af1a-ddb3e1322c15'::uuid, 'c5b06c11-def3-5e74-854f-c555c99a6262'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti', null, false),
   ('c6d210bd-adb1-573f-9cd1-bfdd6079d1b1'::uuid, 'c5b06c11-def3-5e74-854f-c555c99a6262'::uuid, 1, 'anchovies', 30::real, 'g', 'pantry'::public.aisle, false, false, '30 g anchovies, about 6 fillets', null, false),
   ('4f95f5d8-40ba-5202-b8ad-2b14b591b890'::uuid, 'c5b06c11-def3-5e74-854f-c555c99a6262'::uuid, 2, 'breadcrumbs', 50::real, 'g', 'pantry'::public.aisle, false, false, '50 g breadcrumbs, coarse, from stale bread', null, false),
   ('e3ab3c87-bc63-5c70-b262-b08b563c813d'::uuid, 'c5b06c11-def3-5e74-854f-c555c99a6262'::uuid, 3, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
@@ -82676,7 +82676,7 @@ from (values
   ('dd4e6c1f-9354-5962-a5ce-95e76901efc7'::uuid, 'c5b06c11-def3-5e74-854f-c555c99a6262'::uuid, 5, 'parsley', 5::real, 'g', 'produce'::public.aisle, false, false, '5 g parsley, chopped', null, true),
   ('61d65a73-0be0-570c-9f84-466a3fc75eb4'::uuid, 'c5b06c11-def3-5e74-854f-c555c99a6262'::uuid, 6, 'olive oil', 5::real, 'tbsp', 'pantry'::public.aisle, true, false, '5 tbsp extra-virgin olive oil', null, false),
   ('9bfecbc5-ad25-5865-9e8d-7db9fca3e806'::uuid, 'c5b06c11-def3-5e74-854f-c555c99a6262'::uuid, 7, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('4c2b097f-c493-5126-bfe9-a1d8f598366a'::uuid, 'bce3e610-85be-546a-a4d6-f68b5574ab5c'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, bucatini', null, false),
+  ('4c2b097f-c493-5126-bfe9-a1d8f598366a'::uuid, 'bce3e610-85be-546a-a4d6-f68b5574ab5c'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, bucatini', null, false),
   ('daad6985-3941-5b52-870d-1195138a8db2'::uuid, 'bce3e610-85be-546a-a4d6-f68b5574ab5c'::uuid, 1, 'cauliflower', 500::real, 'g', 'produce'::public.aisle, false, false, '500 g cauliflower, green if possible, in florets', null, false),
   ('0c44c4a8-8567-5950-a66e-c2ec5580dba0'::uuid, 'bce3e610-85be-546a-a4d6-f68b5574ab5c'::uuid, 2, 'onion', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 onion, finely chopped', null, false),
   ('ca0121ed-a22e-59bd-8df3-15eed6e171d3'::uuid, 'bce3e610-85be-546a-a4d6-f68b5574ab5c'::uuid, 3, 'anchovies', 15::real, 'g', 'pantry'::public.aisle, false, false, '15 g anchovies, about 3 fillets', null, false),
@@ -82687,7 +82687,7 @@ from (values
   ('53321717-353d-544b-8535-52281f462ee8'::uuid, 'bce3e610-85be-546a-a4d6-f68b5574ab5c'::uuid, 8, 'olive oil', 4::real, 'tbsp', 'pantry'::public.aisle, true, false, '4 tbsp extra-virgin olive oil', null, false),
   ('1bbe26bf-1c47-5283-9274-54472b155ab3'::uuid, 'bce3e610-85be-546a-a4d6-f68b5574ab5c'::uuid, 9, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('616e75d6-9baf-5124-b742-5f2373c41705'::uuid, 'bce3e610-85be-546a-a4d6-f68b5574ab5c'::uuid, 10, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('e6661be1-2ea2-5556-81e8-b330a08527a9'::uuid, '858dbb30-231d-5102-80a9-850e49532bd1'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, orecchiette', null, false),
+  ('e6661be1-2ea2-5556-81e8-b330a08527a9'::uuid, '858dbb30-231d-5102-80a9-850e49532bd1'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, orecchiette', null, false),
   ('160663a1-2c85-59cb-94e6-a82045a18afe'::uuid, '858dbb30-231d-5102-80a9-850e49532bd1'::uuid, 1, 'broccoli', 600::real, 'g', 'produce'::public.aisle, false, false, '600 g broccoli, cime di rapa (broccoli rabe), tough stalks removed', null, false),
   ('0e919db5-ebf8-57be-b530-2f93898c17c3'::uuid, '858dbb30-231d-5102-80a9-850e49532bd1'::uuid, 2, 'anchovies', 15::real, 'g', 'pantry'::public.aisle, false, false, '15 g anchovies, about 3 fillets', null, false),
   ('365e69a3-21f2-5693-b2d5-b84b10ae6f28'::uuid, '858dbb30-231d-5102-80a9-850e49532bd1'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, sliced', null, false),
@@ -82695,7 +82695,7 @@ from (values
   ('85509df1-47f5-522f-891c-ab18d892671a'::uuid, '858dbb30-231d-5102-80a9-850e49532bd1'::uuid, 5, 'breadcrumbs', 20::real, 'g', 'pantry'::public.aisle, false, false, '20 g breadcrumbs, toasted', null, true),
   ('169ac754-9040-555f-84d1-8dac02de66c4'::uuid, '858dbb30-231d-5102-80a9-850e49532bd1'::uuid, 6, 'olive oil', 4::real, 'tbsp', 'pantry'::public.aisle, true, false, '4 tbsp extra-virgin olive oil', null, false),
   ('92babaeb-f1ae-5ff9-b1b3-68d82ffe28c9'::uuid, '858dbb30-231d-5102-80a9-850e49532bd1'::uuid, 7, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('8bae4ef4-b1fd-5673-8f84-ef2f60ea71f8'::uuid, '70fb5862-132a-5900-a674-a5fb477f9694'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti', null, false),
+  ('8bae4ef4-b1fd-5673-8f84-ef2f60ea71f8'::uuid, '70fb5862-132a-5900-a674-a5fb477f9694'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti', null, false),
   ('fa07300a-a2fd-5b00-8567-560e025c7089'::uuid, '70fb5862-132a-5900-a674-a5fb477f9694'::uuid, 1, 'passata', 300::real, 'g', 'pantry'::public.aisle, false, false, '300 g passata', null, false),
   ('6eba49cc-c37d-5ae8-b810-c48dfb5a101b'::uuid, '70fb5862-132a-5900-a674-a5fb477f9694'::uuid, 2, 'tomato paste', 1::real, 'tbsp', 'pantry'::public.aisle, false, false, '1 tbsp tomato paste', null, false),
   ('7b03a027-de9d-5731-b3f3-4458afcba3e0'::uuid, '70fb5862-132a-5900-a674-a5fb477f9694'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, whole', null, false),
@@ -82703,7 +82703,7 @@ from (values
   ('826e9fce-765a-58c2-ac06-55debe846f0c'::uuid, '70fb5862-132a-5900-a674-a5fb477f9694'::uuid, 5, 'olive oil', 50::real, 'ml', 'pantry'::public.aisle, true, false, '50 ml extra-virgin olive oil', null, false),
   ('9872d542-49b7-5b28-b8f8-86e336686ff7'::uuid, '70fb5862-132a-5900-a674-a5fb477f9694'::uuid, 6, 'sugar', 1::real, 'pinch', 'pantry'::public.aisle, true, false, '1 pinch sugar', null, true),
   ('9f29c359-2e92-5b9f-9350-1aae18d61eb6'::uuid, '70fb5862-132a-5900-a674-a5fb477f9694'::uuid, 7, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('f92c523b-ccfa-5b40-8017-2ce01fec179e'::uuid, '31ea0de1-b441-50d2-8115-4963e4841aaf'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, cavatelli', null, false),
+  ('f92c523b-ccfa-5b40-8017-2ce01fec179e'::uuid, '31ea0de1-b441-50d2-8115-4963e4841aaf'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, cavatelli', null, false),
   ('73331995-0cf5-5567-ab06-479de6b4042a'::uuid, '31ea0de1-b441-50d2-8115-4963e4841aaf'::uuid, 1, 'mussels', 600::real, 'g', 'meat_fish'::public.aisle, false, false, '600 g mussels, in shell, cleaned', null, false),
   ('09dd05f7-220c-5f5b-9f92-7a2f1cb5961f'::uuid, '31ea0de1-b441-50d2-8115-4963e4841aaf'::uuid, 2, 'white beans', 240::real, 'g', 'pantry'::public.aisle, false, false, '240 g white beans, cannellini, cooked and drained', null, false),
   ('88ae8ea4-773e-58c4-84e4-61d312272fc5'::uuid, '31ea0de1-b441-50d2-8115-4963e4841aaf'::uuid, 3, 'cherry tomatoes', 150::real, 'g', 'produce'::public.aisle, false, false, '150 g cherry tomatoes, halved', null, false),
@@ -82713,7 +82713,7 @@ from (values
   ('5148e251-e269-5901-8c48-9127929a009d'::uuid, '31ea0de1-b441-50d2-8115-4963e4841aaf'::uuid, 7, 'olive oil', 4::real, 'tbsp', 'pantry'::public.aisle, true, false, '4 tbsp extra-virgin olive oil', null, false),
   ('a8c135cf-1b2b-52cf-a19f-dc6a975adb01'::uuid, '31ea0de1-b441-50d2-8115-4963e4841aaf'::uuid, 8, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('c533c426-d22d-5e58-a5e5-76c1c788f47b'::uuid, '53fd1cd2-ee56-5ebb-98f2-9d87aa4e923f'::uuid, 0, 'dried chickpeas', 150::real, 'g', 'pantry'::public.aisle, false, false, '150 g dried chickpeas', null, false),
-  ('81d9d852-39e0-518c-bdb5-2b3735bab48a'::uuid, '53fd1cd2-ee56-5ebb-98f2-9d87aa4e923f'::uuid, 1, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, tria or fresh semolina tagliatelle', null, false),
+  ('81d9d852-39e0-518c-bdb5-2b3735bab48a'::uuid, '53fd1cd2-ee56-5ebb-98f2-9d87aa4e923f'::uuid, 1, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, tria or fresh semolina tagliatelle', null, false),
   ('bf931116-b1f7-5519-8a91-b1bf5b54f727'::uuid, '53fd1cd2-ee56-5ebb-98f2-9d87aa4e923f'::uuid, 2, 'onion', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 onion, halved', null, false),
   ('2808aab0-e7c2-57c7-a49c-0bafd915737a'::uuid, '53fd1cd2-ee56-5ebb-98f2-9d87aa4e923f'::uuid, 3, 'celery', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 celery, stalk', null, false),
   ('bee28e88-2553-5b03-848a-31b1e7e7cd59'::uuid, '53fd1cd2-ee56-5ebb-98f2-9d87aa4e923f'::uuid, 4, 'carrot', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 carrot', null, false),
@@ -82723,14 +82723,14 @@ from (values
   ('38da85b7-af91-5c4c-b914-fe58aa0ad779'::uuid, '53fd1cd2-ee56-5ebb-98f2-9d87aa4e923f'::uuid, 8, 'olive oil', 3::real, 'tbsp', 'pantry'::public.aisle, true, false, '3 tbsp extra-virgin olive oil', null, false),
   ('a1bb0341-986f-51fe-857d-9bd70c3dc351'::uuid, '53fd1cd2-ee56-5ebb-98f2-9d87aa4e923f'::uuid, 9, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('64503aac-9415-56de-ab40-c7c565537c03'::uuid, '53fd1cd2-ee56-5ebb-98f2-9d87aa4e923f'::uuid, 10, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('14d3de9d-b347-5028-85bc-8e81d05eeb0a'::uuid, '44c0f9ca-8e39-5a0e-8839-6107558bae02'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, maccheroni or rigatoni', null, false),
+  ('14d3de9d-b347-5028-85bc-8e81d05eeb0a'::uuid, '44c0f9ca-8e39-5a0e-8839-6107558bae02'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, maccheroni or rigatoni', null, false),
   ('76aca679-df46-59cb-941e-0303779f8ad7'::uuid, '44c0f9ca-8e39-5a0e-8839-6107558bae02'::uuid, 1, 'ricotta', 200::real, 'g', 'dairy_eggs'::public.aisle, false, false, '200 g ricotta, sheep''s milk', null, false),
   ('1ac164ff-8444-5d5b-988a-b23124d11729'::uuid, '44c0f9ca-8e39-5a0e-8839-6107558bae02'::uuid, 2, 'sausage', 120::real, 'g', 'meat_fish'::public.aisle, false, false, '120 g sausage, casing removed, crumbled', null, false),
   ('bc8644f2-6c89-5590-9b82-992ba19274df'::uuid, '44c0f9ca-8e39-5a0e-8839-6107558bae02'::uuid, 3, 'pecorino', 30::real, 'g', 'dairy_eggs'::public.aisle, false, false, '30 g pecorino, grated', null, false),
   ('304d3f87-d7a6-5993-bfcb-466dfa4e8a82'::uuid, '44c0f9ca-8e39-5a0e-8839-6107558bae02'::uuid, 4, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp extra-virgin olive oil', null, false),
   ('d29ab778-ea2a-50d9-b6a9-361e3af3bafb'::uuid, '44c0f9ca-8e39-5a0e-8839-6107558bae02'::uuid, 5, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
   ('321d0bdb-5877-5908-828c-02577b2e5bef'::uuid, '44c0f9ca-8e39-5a0e-8839-6107558bae02'::uuid, 6, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('dfb64c8e-d5f5-522e-ad21-46edf12079ba'::uuid, '94c6155e-a47a-5d30-8770-0a9637fc08a3'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, malloreddus (gnocchetti sardi)', null, false),
+  ('dfb64c8e-d5f5-522e-ad21-46edf12079ba'::uuid, '94c6155e-a47a-5d30-8770-0a9637fc08a3'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, malloreddus (gnocchetti sardi)', null, false),
   ('195ff352-f586-59ce-8bd7-94327d16f5de'::uuid, '94c6155e-a47a-5d30-8770-0a9637fc08a3'::uuid, 1, 'sausage', 200::real, 'g', 'meat_fish'::public.aisle, false, false, '200 g sausage, with fennel, casing removed', null, false),
   ('39b6b892-f61b-58a3-b391-b8c366da5f32'::uuid, '94c6155e-a47a-5d30-8770-0a9637fc08a3'::uuid, 2, 'onion', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 onion, finely chopped', null, false),
   ('30892230-00a1-506f-932f-f0dd1ac20101'::uuid, '94c6155e-a47a-5d30-8770-0a9637fc08a3'::uuid, 3, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
@@ -82750,27 +82750,27 @@ from (values
   ('b6038901-31c4-5e3b-95c1-8557bc7f4456'::uuid, '309bbcfc-a7b6-5768-b914-986099957842'::uuid, 7, 'parsley', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g parsley, chopped', null, false),
   ('54f452e9-a9b1-539e-8d92-2f04eebe3024'::uuid, '309bbcfc-a7b6-5768-b914-986099957842'::uuid, 8, 'olive oil', 4::real, 'tbsp', 'pantry'::public.aisle, true, false, '4 tbsp extra-virgin olive oil', null, false),
   ('983b1d49-3038-537d-9f02-90c63eb39f66'::uuid, '309bbcfc-a7b6-5768-b914-986099957842'::uuid, 9, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('1ee7f280-fc01-5fcb-b64b-9539a86bc2d9'::uuid, 'f08f9587-cff4-57f8-8f72-0d08423c9d6b'::uuid, 0, 'pasta', 220::real, 'g', 'pantry'::public.aisle, false, false, '220 g pasta, pici', null, false),
+  ('1ee7f280-fc01-5fcb-b64b-9539a86bc2d9'::uuid, 'f08f9587-cff4-57f8-8f72-0d08423c9d6b'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, pici', null, false),
   ('b58e9f9f-a1de-5d3e-aae4-7778ed6f04a9'::uuid, 'f08f9587-cff4-57f8-8f72-0d08423c9d6b'::uuid, 1, 'garlic', 4::real, 'clove', 'produce'::public.aisle, false, false, '4 cloves garlic, aglione della Valdichiana if you can find it, thinly sliced', null, false),
   ('23e602c1-b741-5073-b640-0d2463726f3b'::uuid, 'f08f9587-cff4-57f8-8f72-0d08423c9d6b'::uuid, 2, 'canned tomatoes', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g canned tomatoes, peeled', null, false),
   ('7cee2849-3472-53e2-8493-d78d512ade48'::uuid, 'f08f9587-cff4-57f8-8f72-0d08423c9d6b'::uuid, 3, 'chili flakes', 1::real, 'pinch', 'spices'::public.aisle, false, false, '1 pinch chili flakes', null, false),
   ('74776cc7-430b-5f85-9bfd-b34e93bf4c7c'::uuid, 'f08f9587-cff4-57f8-8f72-0d08423c9d6b'::uuid, 4, 'olive oil', 4::real, 'tbsp', 'pantry'::public.aisle, true, false, '4 tbsp extra-virgin olive oil', null, false),
   ('745105c7-a4d3-57af-b54a-248008376e28'::uuid, 'f08f9587-cff4-57f8-8f72-0d08423c9d6b'::uuid, 5, 'vinegar', 1::real, 'tsp', 'pantry'::public.aisle, true, false, '1 tsp vinegar, white wine', null, true),
   ('a8949178-6a04-5e42-97e6-8b3857ec9d9f'::uuid, 'f08f9587-cff4-57f8-8f72-0d08423c9d6b'::uuid, 6, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('93c6ad89-1f73-5003-9430-9798ad321334'::uuid, '34dcc00d-f0b3-56d1-aab6-48326d557f57'::uuid, 0, 'pasta', 220::real, 'g', 'pantry'::public.aisle, false, false, '220 g pasta, pici', null, false),
+  ('93c6ad89-1f73-5003-9430-9798ad321334'::uuid, '34dcc00d-f0b3-56d1-aab6-48326d557f57'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, pici', null, false),
   ('35e247f5-361e-5e58-9b5e-ef91818707e4'::uuid, '34dcc00d-f0b3-56d1-aab6-48326d557f57'::uuid, 1, 'breadcrumbs', 60::real, 'g', 'pantry'::public.aisle, false, false, '60 g breadcrumbs, coarse, from stale Tuscan bread', null, false),
   ('5ed7246b-2b46-52aa-93de-03eb2040bbd9'::uuid, '34dcc00d-f0b3-56d1-aab6-48326d557f57'::uuid, 2, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, crushed', null, false),
   ('5fc0acfc-317e-52e7-8cfa-5a7bca207927'::uuid, '34dcc00d-f0b3-56d1-aab6-48326d557f57'::uuid, 3, 'chili flakes', 1::real, 'pinch', 'spices'::public.aisle, false, false, '1 pinch chili flakes', null, true),
   ('7cde6ce6-8d77-5ad0-8fc7-c5c120b905bb'::uuid, '34dcc00d-f0b3-56d1-aab6-48326d557f57'::uuid, 4, 'olive oil', 6::real, 'tbsp', 'pantry'::public.aisle, true, false, '6 tbsp extra-virgin olive oil', null, false),
   ('42892a1f-8c95-5a1a-9884-5fdfe0edf33f'::uuid, '34dcc00d-f0b3-56d1-aab6-48326d557f57'::uuid, 5, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('0bc9e1bd-98f4-5202-87f8-cbe92a0d2589'::uuid, 'bbc002f9-a209-5616-8146-76993e1fb8a7'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, strangozzi', null, false),
+  ('0bc9e1bd-98f4-5202-87f8-cbe92a0d2589'::uuid, 'bbc002f9-a209-5616-8146-76993e1fb8a7'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, strangozzi', null, false),
   ('fdbaf5bc-7129-5895-89c6-9ba4a89aed85'::uuid, 'bbc002f9-a209-5616-8146-76993e1fb8a7'::uuid, 1, 'canned tomatoes', 300::real, 'g', 'pantry'::public.aisle, false, false, '300 g canned tomatoes, peeled', null, false),
   ('ff3685a3-2f4a-5cfa-99b8-4f8f19477ceb'::uuid, 'bbc002f9-a209-5616-8146-76993e1fb8a7'::uuid, 2, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, finely chopped', null, false),
   ('da264498-e62f-5686-b2ab-618fe78a5cd3'::uuid, 'bbc002f9-a209-5616-8146-76993e1fb8a7'::uuid, 3, 'fresh chilli', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 fresh chilli, finely chopped', null, false),
   ('3d9df834-bc34-5e57-91bd-6f2866ff157f'::uuid, 'bbc002f9-a209-5616-8146-76993e1fb8a7'::uuid, 4, 'parsley', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g parsley, finely chopped', null, false),
   ('6bea578a-24f5-550d-852d-c39d289562c0'::uuid, 'bbc002f9-a209-5616-8146-76993e1fb8a7'::uuid, 5, 'olive oil', 4::real, 'tbsp', 'pantry'::public.aisle, true, false, '4 tbsp extra-virgin olive oil', null, false),
   ('71bfb5d0-f479-5e30-ab23-3e38e4d2cd4e'::uuid, 'bbc002f9-a209-5616-8146-76993e1fb8a7'::uuid, 6, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('a5da1f70-11a4-5d3f-bd3e-34f83833fca8'::uuid, 'a3379f06-7b4a-5908-94ab-6b5ae434248f'::uuid, 0, 'pasta', 250::real, 'g', 'pantry'::public.aisle, false, false, '250 g pasta, fresh egg pappardelle', null, false),
+  ('a5da1f70-11a4-5d3f-bd3e-34f83833fca8'::uuid, 'a3379f06-7b4a-5908-94ab-6b5ae434248f'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, fresh egg pappardelle', null, false),
   ('50b8d0c1-3067-5201-a8d0-d00369db550c'::uuid, 'a3379f06-7b4a-5908-94ab-6b5ae434248f'::uuid, 1, 'rabbit', 400::real, 'g', 'meat_fish'::public.aisle, false, false, '400 g rabbit, boned, in small pieces', null, false),
   ('6392287c-0563-5731-bd12-3b2fb01b39a6'::uuid, 'a3379f06-7b4a-5908-94ab-6b5ae434248f'::uuid, 2, 'onion', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 onion, finely chopped', null, false),
   ('cb0fae5b-913c-5ec6-b7f9-497feb7cd8d8'::uuid, 'a3379f06-7b4a-5908-94ab-6b5ae434248f'::uuid, 3, 'carrot', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 carrot, finely chopped', null, false),
@@ -82785,7 +82785,7 @@ from (values
   ('260b1e57-4c7d-58f3-9c1f-e9160e89f0ff'::uuid, 'a3379f06-7b4a-5908-94ab-6b5ae434248f'::uuid, 12, 'olive oil', 3::real, 'tbsp', 'pantry'::public.aisle, true, false, '3 tbsp extra-virgin olive oil', null, false),
   ('71e5015b-6fa0-5752-ae50-7e6fccbfc718'::uuid, 'a3379f06-7b4a-5908-94ab-6b5ae434248f'::uuid, 13, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('ae82f8f0-9123-5135-967d-cd60dbb6d51f'::uuid, 'a3379f06-7b4a-5908-94ab-6b5ae434248f'::uuid, 14, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('2ddb8f3f-eaae-5595-9a0e-19ef9b8194e5'::uuid, 'c18a56cd-0ea7-5f84-a850-1a199081e197'::uuid, 0, 'pasta', 250::real, 'g', 'pantry'::public.aisle, false, false, '250 g pasta, fresh egg tagliatelle', null, false),
+  ('2ddb8f3f-eaae-5595-9a0e-19ef9b8194e5'::uuid, 'c18a56cd-0ea7-5f84-a850-1a199081e197'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, fresh egg tagliatelle', null, false),
   ('09a50667-5bb2-56f4-89e3-faa49a5b4305'::uuid, 'c18a56cd-0ea7-5f84-a850-1a199081e197'::uuid, 1, 'ground beef', 200::real, 'g', 'meat_fish'::public.aisle, false, false, '200 g ground beef, coarse, from a fatty cut', null, false),
   ('f3d4c41c-2099-5dde-a4a2-1372c93cf52c'::uuid, 'c18a56cd-0ea7-5f84-a850-1a199081e197'::uuid, 2, 'bacon', 60::real, 'g', 'meat_fish'::public.aisle, false, false, '60 g pancetta, finely chopped', null, false),
   ('5cc49b0d-88cd-5e51-9efb-6e568fd0abbb'::uuid, 'c18a56cd-0ea7-5f84-a850-1a199081e197'::uuid, 3, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, finely chopped', null, false),
@@ -82800,7 +82800,7 @@ from (values
   ('74e53190-a935-53d0-9842-6c99547e79e6'::uuid, 'c18a56cd-0ea7-5f84-a850-1a199081e197'::uuid, 12, 'parmesan', 30::real, 'g', 'dairy_eggs'::public.aisle, false, false, '30 g parmigiano reggiano, grated', null, true),
   ('f4127728-6654-5199-9e15-31c45c2b274c'::uuid, 'c18a56cd-0ea7-5f84-a850-1a199081e197'::uuid, 13, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('abdeb59e-4916-571f-80ce-fea96ee308d3'::uuid, 'c18a56cd-0ea7-5f84-a850-1a199081e197'::uuid, 14, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('d3a122a2-5c90-5cd0-9777-4ad80ed9fb87'::uuid, '2485a6c1-0e56-59e8-9449-ed575a6b9045'::uuid, 0, 'pasta', 250::real, 'g', 'pantry'::public.aisle, false, false, '250 g pasta, fresh egg tagliatelle', null, false),
+  ('d3a122a2-5c90-5cd0-9777-4ad80ed9fb87'::uuid, '2485a6c1-0e56-59e8-9449-ed575a6b9045'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, fresh egg tagliatelle', null, false),
   ('694a618f-2f01-5db0-84d0-d55757e8cd2e'::uuid, '2485a6c1-0e56-59e8-9449-ed575a6b9045'::uuid, 1, 'mushrooms', 300::real, 'g', 'produce'::public.aisle, false, false, '300 g mushrooms, fresh porcini, cleaned and sliced', null, false),
   ('fce4e4cf-2565-5db9-b632-643df48ef7e1'::uuid, '2485a6c1-0e56-59e8-9449-ed575a6b9045'::uuid, 2, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
   ('2048e72f-7521-5e02-b19b-1ef504f96b1e'::uuid, '2485a6c1-0e56-59e8-9449-ed575a6b9045'::uuid, 3, 'parsley', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g parsley, chopped', null, false),
@@ -82808,7 +82808,7 @@ from (values
   ('361f9179-c6a8-5eae-b7ab-52130513489e'::uuid, '2485a6c1-0e56-59e8-9449-ed575a6b9045'::uuid, 5, 'butter', 15::real, 'g', 'dairy_eggs'::public.aisle, false, false, '15 g butter', null, true),
   ('4dff9ee5-da82-54d7-b67c-0e59933d13c2'::uuid, '2485a6c1-0e56-59e8-9449-ed575a6b9045'::uuid, 6, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('271516f4-6926-5f39-a1ef-210df5d0f9db'::uuid, '2485a6c1-0e56-59e8-9449-ed575a6b9045'::uuid, 7, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('540689eb-2eee-566c-9690-d7693e9e7b25'::uuid, 'e669cb95-267c-5693-b452-8894f9b68154'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, gramigna', null, false),
+  ('540689eb-2eee-566c-9690-d7693e9e7b25'::uuid, 'e669cb95-267c-5693-b452-8894f9b68154'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, gramigna', null, false),
   ('940341b0-25f4-55ec-897f-8817e369d844'::uuid, 'e669cb95-267c-5693-b452-8894f9b68154'::uuid, 1, 'sausage', 200::real, 'g', 'meat_fish'::public.aisle, false, false, '200 g sausage, casing removed', null, false),
   ('26edc9cc-1558-5147-b15b-dcdb7686450c'::uuid, 'e669cb95-267c-5693-b452-8894f9b68154'::uuid, 2, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, finely chopped', null, false),
   ('3b89eef4-280f-5cfd-8589-87235d602e0c'::uuid, 'e669cb95-267c-5693-b452-8894f9b68154'::uuid, 3, 'white wine', 60::real, 'ml', 'drinks'::public.aisle, false, false, '60 ml white wine', null, false),
@@ -82817,7 +82817,7 @@ from (values
   ('354f8b2c-4135-5753-8bc1-5599f37d6c86'::uuid, 'e669cb95-267c-5693-b452-8894f9b68154'::uuid, 6, 'olive oil', 1::real, 'tbsp', 'pantry'::public.aisle, true, false, '1 tbsp extra-virgin olive oil', null, false),
   ('61b22963-7e6a-5192-ad79-27bf0850888e'::uuid, 'e669cb95-267c-5693-b452-8894f9b68154'::uuid, 7, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('3649197b-df7c-54d0-8624-6868819906b4'::uuid, 'e669cb95-267c-5693-b452-8894f9b68154'::uuid, 8, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('a3df2062-af7d-50d5-84e3-6b30c91ec96c'::uuid, '12b67b26-77ee-5a46-90cc-df3a01c85aaf'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, trofie', null, false),
+  ('a3df2062-af7d-50d5-84e3-6b30c91ec96c'::uuid, '12b67b26-77ee-5a46-90cc-df3a01c85aaf'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, trofie', null, false),
   ('277fbf1e-3584-5c03-ae2b-6ca4f46b162d'::uuid, '12b67b26-77ee-5a46-90cc-df3a01c85aaf'::uuid, 1, 'potato', 120::real, 'g', 'produce'::public.aisle, false, false, '120 g potato, waxy, peeled and cubed', null, false),
   ('685ab740-b8ab-5592-b3a0-afe8d824db53'::uuid, '12b67b26-77ee-5a46-90cc-df3a01c85aaf'::uuid, 2, 'green beans', 80::real, 'g', 'produce'::public.aisle, false, false, '80 g green beans, in short lengths', null, false),
   ('5f4aa94d-6a83-518e-918f-2a75cd46c54e'::uuid, '12b67b26-77ee-5a46-90cc-df3a01c85aaf'::uuid, 3, 'fresh basil', 25::real, 'g', 'produce'::public.aisle, false, false, '25 g fresh basil, small young leaves', null, false),
@@ -82827,14 +82827,14 @@ from (values
   ('0a0a3519-b8c6-5653-85d2-e2462aa530fe'::uuid, '12b67b26-77ee-5a46-90cc-df3a01c85aaf'::uuid, 7, 'pecorino', 10::real, 'g', 'dairy_eggs'::public.aisle, false, false, '10 g pecorino sardo, Fiore Sardo, grated', null, false),
   ('e096b693-669b-5ec4-9102-dc9945f1f6f6'::uuid, '12b67b26-77ee-5a46-90cc-df3a01c85aaf'::uuid, 8, 'olive oil', 50::real, 'ml', 'pantry'::public.aisle, true, false, '50 ml extra-virgin olive oil, mild Ligurian', null, false),
   ('fb7ffb91-7ae0-54a5-9e9b-4bd79039bad0'::uuid, '12b67b26-77ee-5a46-90cc-df3a01c85aaf'::uuid, 9, 'salt', 1::real, 'pinch', 'spices'::public.aisle, true, false, '1 pinch salt, coarse', null, false),
-  ('cdebbe26-483d-518e-9960-a437a0b30260'::uuid, '4769413f-7cff-5feb-be49-8442a9b505ea'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, whole-wheat bigoli', null, false),
+  ('cdebbe26-483d-518e-9960-a437a0b30260'::uuid, '4769413f-7cff-5feb-be49-8442a9b505ea'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, whole-wheat bigoli', null, false),
   ('7b010f9c-bb0f-5c8f-bf12-58ce6b037c4d'::uuid, '4769413f-7cff-5feb-be49-8442a9b505ea'::uuid, 1, 'onion', 300::real, 'g', 'produce'::public.aisle, false, false, '300 g onion, thinly sliced', null, false),
   ('67ec5e0b-d9b4-5e7a-a5b6-453eb1a6a148'::uuid, '4769413f-7cff-5feb-be49-8442a9b505ea'::uuid, 2, 'anchovies', 40::real, 'g', 'pantry'::public.aisle, false, false, '40 g anchovies, salted, rinsed and boned (or salted sardines)', null, false),
   ('3eadeb68-a341-5d28-8219-ce0ec6d3b02b'::uuid, '4769413f-7cff-5feb-be49-8442a9b505ea'::uuid, 3, 'olive oil', 5::real, 'tbsp', 'pantry'::public.aisle, true, false, '5 tbsp extra-virgin olive oil', null, false),
   ('7f03d842-5f01-5ece-8617-40bdc601390d'::uuid, '4769413f-7cff-5feb-be49-8442a9b505ea'::uuid, 4, 'parsley', 5::real, 'g', 'produce'::public.aisle, false, false, '5 g parsley, chopped', null, true),
   ('12c600fd-c026-5b07-84aa-50f9246cdeca'::uuid, '4769413f-7cff-5feb-be49-8442a9b505ea'::uuid, 5, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
   ('95401db8-ee5e-5cae-a032-2bae399df47f'::uuid, '4769413f-7cff-5feb-be49-8442a9b505ea'::uuid, 6, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('4069ee38-e14a-599d-87b9-f71711d3ef88'::uuid, 'dfdeb08f-b133-5f51-9e01-9c32c80d1815'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, dried pizzoccheri', null, false),
+  ('4069ee38-e14a-599d-87b9-f71711d3ef88'::uuid, 'dfdeb08f-b133-5f51-9e01-9c32c80d1815'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, dried pizzoccheri', null, false),
   ('86aca3b4-be6f-5f98-bf24-3331701270b4'::uuid, 'dfdeb08f-b133-5f51-9e01-9c32c80d1815'::uuid, 1, 'potato', 150::real, 'g', 'produce'::public.aisle, false, false, '150 g potato, peeled, in cubes', null, false),
   ('94d21fa0-1618-520b-aca8-0820dddb9c73'::uuid, 'dfdeb08f-b133-5f51-9e01-9c32c80d1815'::uuid, 2, 'cabbage', 200::real, 'g', 'produce'::public.aisle, false, false, '200 g cabbage, savoy, in strips', null, false),
   ('35df94ed-5b8b-5a51-a751-b1fc5e6d5783'::uuid, 'dfdeb08f-b133-5f51-9e01-9c32c80d1815'::uuid, 3, 'valtellina casera', 120::real, 'g', 'dairy_eggs'::public.aisle, false, false, '120 g Valtellina Casera, thinly sliced', null, false),
@@ -82844,13 +82844,13 @@ from (values
   ('4c417ab0-ecec-513e-9889-bdcd26d458fb'::uuid, 'dfdeb08f-b133-5f51-9e01-9c32c80d1815'::uuid, 7, 'sage', 4::real, 'piece', 'produce'::public.aisle, false, false, '4 sage, leaves', null, false),
   ('acf55bbe-f78b-5ccc-8752-aa2e249f0cea'::uuid, 'dfdeb08f-b133-5f51-9e01-9c32c80d1815'::uuid, 8, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('0e57780d-d0b2-5f3d-9b36-6ec2d33f6ed0'::uuid, 'dfdeb08f-b133-5f51-9e01-9c32c80d1815'::uuid, 9, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('6b73c1aa-74d2-5d80-a427-d9eda4c3db43'::uuid, 'f2da2dca-074c-5f64-bad7-df0ff744aff8'::uuid, 0, 'pasta', 250::real, 'g', 'pantry'::public.aisle, false, false, '250 g pasta, fresh egg tajarin', null, false),
+  ('6b73c1aa-74d2-5d80-a427-d9eda4c3db43'::uuid, 'f2da2dca-074c-5f64-bad7-df0ff744aff8'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, fresh egg tajarin', null, false),
   ('5d050bc7-0dda-5731-b411-64e5aa41c15a'::uuid, 'f2da2dca-074c-5f64-bad7-df0ff744aff8'::uuid, 1, 'butter', 60::real, 'g', 'dairy_eggs'::public.aisle, false, false, '60 g butter', null, false),
   ('dc67d11d-0681-51ce-8694-83ab13d2266b'::uuid, 'f2da2dca-074c-5f64-bad7-df0ff744aff8'::uuid, 2, 'sage', 8::real, 'piece', 'produce'::public.aisle, false, false, '8 sage, leaves', null, false),
   ('ed377966-4c5b-5f94-b005-46392f0f7c16'::uuid, 'f2da2dca-074c-5f64-bad7-df0ff744aff8'::uuid, 3, 'parmesan', 40::real, 'g', 'dairy_eggs'::public.aisle, false, false, '40 g parmigiano reggiano, grated', null, false),
   ('c87ca9d0-5c96-565b-8914-395e6d4cf71e'::uuid, 'f2da2dca-074c-5f64-bad7-df0ff744aff8'::uuid, 4, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('d197c891-b230-5786-8515-6d7ce0484d6d'::uuid, 'f2da2dca-074c-5f64-bad7-df0ff744aff8'::uuid, 5, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('41e92e9d-87ec-5c7c-b0fa-91156fee2b2d'::uuid, 'd48f93e8-3a3c-5a22-b4ae-36beab05f5aa'::uuid, 0, 'pasta', 250::real, 'g', 'pantry'::public.aisle, false, false, '250 g pasta, fresh spaghetti alla chitarra (or 200 g dried)', null, false),
+  ('41e92e9d-87ec-5c7c-b0fa-91156fee2b2d'::uuid, 'd48f93e8-3a3c-5a22-b4ae-36beab05f5aa'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, fresh spaghetti alla chitarra (or 200 g dried)', null, false),
   ('a9c6200f-e3a6-56b4-8408-0def8daeecdf'::uuid, 'd48f93e8-3a3c-5a22-b4ae-36beab05f5aa'::uuid, 1, 'veal', 150::real, 'g', 'meat_fish'::public.aisle, false, false, '150 g ground veal, or beef', null, false),
   ('dd304788-b2be-5589-9a56-022b147db609'::uuid, 'd48f93e8-3a3c-5a22-b4ae-36beab05f5aa'::uuid, 2, 'eggs', 1::real, 'piece', 'dairy_eggs'::public.aisle, false, false, '1 egg', null, false),
   ('d1c55cbf-a88a-55e6-bbfc-ad4687b5dd7d'::uuid, 'd48f93e8-3a3c-5a22-b4ae-36beab05f5aa'::uuid, 3, 'parmesan', 20::real, 'g', 'dairy_eggs'::public.aisle, false, false, '20 g parmigiano reggiano, grated', null, false),
@@ -82862,7 +82862,7 @@ from (values
   ('2475031b-1ea7-566d-9b75-9f8f86032331'::uuid, 'd48f93e8-3a3c-5a22-b4ae-36beab05f5aa'::uuid, 9, 'olive oil', 3::real, 'tbsp', 'pantry'::public.aisle, true, false, '3 tbsp extra-virgin olive oil', null, false),
   ('cf921c4a-0c09-5360-be63-ad2985adb427'::uuid, 'd48f93e8-3a3c-5a22-b4ae-36beab05f5aa'::uuid, 10, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('d8b4d35c-348b-5b63-8972-5313c91b0f6d'::uuid, 'd48f93e8-3a3c-5a22-b4ae-36beab05f5aa'::uuid, 11, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('dfbbd5c0-3ca9-5dd0-9aa8-c3b03f6b2c13'::uuid, 'aeef05d1-2caf-5535-bd96-5a76e63d936e'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, paccheri or ziti', null, false),
+  ('dfbbd5c0-3ca9-5dd0-9aa8-c3b03f6b2c13'::uuid, 'aeef05d1-2caf-5535-bd96-5a76e63d936e'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, paccheri or ziti', null, false),
   ('6dec5c27-80a3-5e42-9478-25c853776f71'::uuid, 'aeef05d1-2caf-5535-bd96-5a76e63d936e'::uuid, 1, 'beef stew meat', 300::real, 'g', 'meat_fish'::public.aisle, false, false, '300 g beef stew meat, in one or two pieces', null, false),
   ('25e70b31-5561-57ca-a809-c44038581aec'::uuid, 'aeef05d1-2caf-5535-bd96-5a76e63d936e'::uuid, 2, 'pork shoulder', 200::real, 'g', 'meat_fish'::public.aisle, false, false, '200 g pork shoulder, or pork ribs', null, false),
   ('589f1e75-97b6-54b5-9cf4-653431a51ad3'::uuid, 'aeef05d1-2caf-5535-bd96-5a76e63d936e'::uuid, 3, 'onion', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 onion, finely chopped', null, false),
@@ -82873,7 +82873,7 @@ from (values
   ('64686e55-1f32-5cce-8107-e80c88d0e581'::uuid, 'aeef05d1-2caf-5535-bd96-5a76e63d936e'::uuid, 8, 'olive oil', 4::real, 'tbsp', 'pantry'::public.aisle, true, false, '4 tbsp extra-virgin olive oil', null, false),
   ('3fe36cb5-ed2d-5759-bc28-f56b6a23c0ef'::uuid, 'aeef05d1-2caf-5535-bd96-5a76e63d936e'::uuid, 9, 'parmesan', 30::real, 'g', 'dairy_eggs'::public.aisle, false, false, '30 g parmigiano reggiano, grated', null, true),
   ('ed3e8316-be01-507c-9ffa-5fbf01e8991c'::uuid, 'aeef05d1-2caf-5535-bd96-5a76e63d936e'::uuid, 10, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('631dd68c-2ddc-5955-81cc-4db6fed749fe'::uuid, '6b4e44bc-161f-5bf9-9f07-25cceeeb6690'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti', null, false),
+  ('631dd68c-2ddc-5955-81cc-4db6fed749fe'::uuid, '6b4e44bc-161f-5bf9-9f07-25cceeeb6690'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti', null, false),
   ('c8573559-8b9f-5673-9874-d8b72ee95e71'::uuid, '6b4e44bc-161f-5bf9-9f07-25cceeeb6690'::uuid, 1, 'cherry tomatoes', 300::real, 'g', 'produce'::public.aisle, false, false, '300 g cherry tomatoes, halved', null, false),
   ('dcd98da8-8b53-5ed1-bc4e-a7a823bbfb61'::uuid, '6b4e44bc-161f-5bf9-9f07-25cceeeb6690'::uuid, 2, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
   ('dafef5ca-3034-5147-821f-bb001703d0da'::uuid, '6b4e44bc-161f-5bf9-9f07-25cceeeb6690'::uuid, 3, 'chili flakes', 1::real, 'pinch', 'spices'::public.aisle, false, false, '1 pinch chili flakes', null, false),
@@ -82882,7 +82882,7 @@ from (values
   ('a1026688-c235-5890-8fa5-7f834e28a1e7'::uuid, '6b4e44bc-161f-5bf9-9f07-25cceeeb6690'::uuid, 6, 'parmesan', 25::real, 'g', 'dairy_eggs'::public.aisle, false, false, '25 g parmigiano reggiano, grated', null, false),
   ('0e25b9be-4d5a-5d21-b48a-c28e58655637'::uuid, '6b4e44bc-161f-5bf9-9f07-25cceeeb6690'::uuid, 7, 'olive oil', 3::real, 'tbsp', 'pantry'::public.aisle, true, false, '3 tbsp extra-virgin olive oil', null, false),
   ('5628dc12-d4a6-53d3-b0fb-d9c0bcb0ea69'::uuid, '6b4e44bc-161f-5bf9-9f07-25cceeeb6690'::uuid, 8, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('a3b02b18-7285-5068-bc33-2234026afdcb'::uuid, '2fc88e2c-e0c0-51e2-81c0-0c3f5ba3d231'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, vermicelli or spaghetti', null, false),
+  ('a3b02b18-7285-5068-bc33-2234026afdcb'::uuid, '2fc88e2c-e0c0-51e2-81c0-0c3f5ba3d231'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, vermicelli or spaghetti', null, false),
   ('0d2be3e7-db27-5e1a-acc5-86a37870e741'::uuid, '2fc88e2c-e0c0-51e2-81c0-0c3f5ba3d231'::uuid, 1, 'cherry tomatoes', 200::real, 'g', 'produce'::public.aisle, false, false, '200 g cherry tomatoes, halved', null, false),
   ('6b928449-d937-50d0-9855-245816f05993'::uuid, '2fc88e2c-e0c0-51e2-81c0-0c3f5ba3d231'::uuid, 2, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, crushed', null, false),
   ('dc7fc11c-de60-52af-a268-b521638bb3f3'::uuid, '2fc88e2c-e0c0-51e2-81c0-0c3f5ba3d231'::uuid, 3, 'chili flakes', 1::real, 'pinch', 'spices'::public.aisle, false, false, '1 pinch chili flakes', null, false),
@@ -82898,7 +82898,7 @@ from (values
   ('b8f207a7-95d9-5d79-992d-b578d96a8c35'::uuid, '49d2d3c2-cb42-51cc-aae0-6f92c0367527'::uuid, 5, 'olive oil', 3::real, 'tbsp', 'pantry'::public.aisle, true, false, '3 tbsp extra-virgin olive oil', null, false),
   ('fab095c0-ca2d-5898-b262-cdb7718a0aec'::uuid, '49d2d3c2-cb42-51cc-aae0-6f92c0367527'::uuid, 6, 'pecorino', 20::real, 'g', 'dairy_eggs'::public.aisle, false, false, '20 g Pecorino Romano, grated', null, true),
   ('f5106a46-20cb-5350-ab67-729ff5f9a6b8'::uuid, '49d2d3c2-cb42-51cc-aae0-6f92c0367527'::uuid, 7, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('cb480f0d-6e5e-5360-9d56-d201df270a1c'::uuid, '8f3780df-6eb6-5a74-abde-bacbe030507f'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, mezzi paccheri or penne', null, false),
+  ('cb480f0d-6e5e-5360-9d56-d201df270a1c'::uuid, '8f3780df-6eb6-5a74-abde-bacbe030507f'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, mezzi paccheri or penne', null, false),
   ('47f537fc-89f2-5a86-bc7e-9da85944eee7'::uuid, '8f3780df-6eb6-5a74-abde-bacbe030507f'::uuid, 1, 'broccoli', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g broccoli, friarielli (broccoli rabe), tough stalks removed', null, false),
   ('b120164a-c3e5-5d83-800e-387d14524a6e'::uuid, '8f3780df-6eb6-5a74-abde-bacbe030507f'::uuid, 2, 'sausage', 200::real, 'g', 'meat_fish'::public.aisle, false, false, '200 g sausage, casing removed', null, false),
   ('1e9aae79-af5c-567d-b5d1-a6ffe04132c7'::uuid, '8f3780df-6eb6-5a74-abde-bacbe030507f'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, crushed', null, false),
@@ -82906,7 +82906,7 @@ from (values
   ('f2c51ae3-46ee-53c9-a69c-5dfaa1a29087'::uuid, '8f3780df-6eb6-5a74-abde-bacbe030507f'::uuid, 5, 'olive oil', 4::real, 'tbsp', 'pantry'::public.aisle, true, false, '4 tbsp extra-virgin olive oil', null, false),
   ('4cba712a-0c3b-56c8-9c84-cadfb179fb59'::uuid, '8f3780df-6eb6-5a74-abde-bacbe030507f'::uuid, 6, 'pecorino', 20::real, 'g', 'dairy_eggs'::public.aisle, false, false, '20 g Pecorino Romano, grated', null, true),
   ('63a02759-ad0f-5778-b38b-7a3193940141'::uuid, '8f3780df-6eb6-5a74-abde-bacbe030507f'::uuid, 7, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('e1a9c9d0-504b-5e10-bc4d-f8e90b7eff80'::uuid, 'db325334-5129-52d5-ad0c-f92d7ce88be9'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, linguine', null, false),
+  ('e1a9c9d0-504b-5e10-bc4d-f8e90b7eff80'::uuid, 'db325334-5129-52d5-ad0c-f92d7ce88be9'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, linguine', null, false),
   ('d97a69df-c87d-50de-a324-0450ad8d4f56'::uuid, 'db325334-5129-52d5-ad0c-f92d7ce88be9'::uuid, 1, 'octopus', 500::real, 'g', 'meat_fish'::public.aisle, false, false, '500 g octopus, cleaned, in pieces', null, false),
   ('d5d8aaa3-1a1a-5177-8f83-efa0a6e09dd0'::uuid, 'db325334-5129-52d5-ad0c-f92d7ce88be9'::uuid, 2, 'canned tomatoes', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g canned tomatoes, peeled', null, false),
   ('1f7e724e-01e3-5f98-868f-7e652ce6b811'::uuid, 'db325334-5129-52d5-ad0c-f92d7ce88be9'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, crushed', null, false),
@@ -82923,7 +82923,7 @@ from (values
   ('4ad8666a-bddf-5971-89a4-177c6f01ee1b'::uuid, '135bf5b7-242a-5d80-8c77-d1c17980cdeb'::uuid, 4, 'olive oil', 3::real, 'tbsp', 'pantry'::public.aisle, true, false, '3 tbsp extra-virgin olive oil', null, false),
   ('ddeb17e3-c2a0-5900-ad16-146b31bcce48'::uuid, '135bf5b7-242a-5d80-8c77-d1c17980cdeb'::uuid, 5, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
   ('49997b35-097d-535a-89a9-d0691a4ea187'::uuid, '135bf5b7-242a-5d80-8c77-d1c17980cdeb'::uuid, 6, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('9edd4b43-b23d-5fc5-aead-80818348db4c'::uuid, '97376e52-e680-54e0-b5cf-88aaa6b5a023'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti', null, false),
+  ('9edd4b43-b23d-5fc5-aead-80818348db4c'::uuid, '97376e52-e680-54e0-b5cf-88aaa6b5a023'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti', null, false),
   ('3f1eebea-4be0-5096-b42c-490a9ee80126'::uuid, '97376e52-e680-54e0-b5cf-88aaa6b5a023'::uuid, 1, 'tomato', 400::real, 'g', 'produce'::public.aisle, false, false, '400 g tomato, very ripe, chopped', null, false),
   ('e9b5bfa3-7a52-5254-8061-8d34c07ba4f6'::uuid, '97376e52-e680-54e0-b5cf-88aaa6b5a023'::uuid, 2, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, finely chopped', null, false),
   ('ba4683c2-973e-5bc7-b3fc-fb0054fb05c9'::uuid, '97376e52-e680-54e0-b5cf-88aaa6b5a023'::uuid, 3, 'fresh basil', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g fresh basil, torn', null, false),
@@ -82931,7 +82931,7 @@ from (values
   ('9ec83a1a-a5b9-50ed-b03d-b81d03c1c88e'::uuid, '97376e52-e680-54e0-b5cf-88aaa6b5a023'::uuid, 5, 'pecorino', 40::real, 'g', 'dairy_eggs'::public.aisle, false, false, '40 g pecorino, Siciliano, grated', null, false),
   ('8dfe5536-ecf5-529a-afbf-9fc56e1456a0'::uuid, '97376e52-e680-54e0-b5cf-88aaa6b5a023'::uuid, 6, 'olive oil', 4::real, 'tbsp', 'pantry'::public.aisle, true, false, '4 tbsp extra-virgin olive oil', null, false),
   ('97f05890-7bc4-5521-b5f8-f286af21a393'::uuid, '97376e52-e680-54e0-b5cf-88aaa6b5a023'::uuid, 7, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('a2f6d591-3fd8-5607-b28f-b71c0f84b78a'::uuid, '1c8de0cd-6061-5d0f-b2ef-0a8f05f1d35a'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti', null, false),
+  ('a2f6d591-3fd8-5607-b28f-b71c0f84b78a'::uuid, '1c8de0cd-6061-5d0f-b2ef-0a8f05f1d35a'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti', null, false),
   ('b7621f70-33bb-57c8-a520-fe650d00d9e5'::uuid, '1c8de0cd-6061-5d0f-b2ef-0a8f05f1d35a'::uuid, 1, 'squid', 300::real, 'g', 'meat_fish'::public.aisle, false, false, '300 g squid, cuttlefish, cleaned, in strips', null, false),
   ('8f38731c-7f0d-5bb6-bc02-cf7a04c6ac6e'::uuid, '1c8de0cd-6061-5d0f-b2ef-0a8f05f1d35a'::uuid, 2, 'squid', 8::real, 'g', 'meat_fish'::public.aisle, false, false, '8 g squid ink, cuttlefish ink sachets', null, false),
   ('a7264e99-e7ca-5fe5-bffd-6a9a65fdedf7'::uuid, '1c8de0cd-6061-5d0f-b2ef-0a8f05f1d35a'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, crushed', null, false),
@@ -82941,7 +82941,7 @@ from (values
   ('6025006c-c12d-528b-b49e-d36d14c8ccc2'::uuid, '1c8de0cd-6061-5d0f-b2ef-0a8f05f1d35a'::uuid, 7, 'parsley', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g parsley, chopped', null, false),
   ('e8698b18-a499-50b6-998a-105893a595d7'::uuid, '1c8de0cd-6061-5d0f-b2ef-0a8f05f1d35a'::uuid, 8, 'olive oil', 4::real, 'tbsp', 'pantry'::public.aisle, true, false, '4 tbsp extra-virgin olive oil', null, false),
   ('d9774f3c-5868-535d-862a-1dd1e046d715'::uuid, '1c8de0cd-6061-5d0f-b2ef-0a8f05f1d35a'::uuid, 9, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('dd8e4f19-8f69-5557-a553-1fcbac95c1b4'::uuid, 'd2f8bb52-f3ca-574d-9367-794d54cf798d'::uuid, 0, 'pasta', 250::real, 'g', 'pantry'::public.aisle, false, false, '250 g pasta, fresh egg fettuccine', null, false),
+  ('dd8e4f19-8f69-5557-a553-1fcbac95c1b4'::uuid, 'd2f8bb52-f3ca-574d-9367-794d54cf798d'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, fresh egg fettuccine', null, false),
   ('88bbf342-5349-5baa-a167-a65c6bcc9218'::uuid, 'd2f8bb52-f3ca-574d-9367-794d54cf798d'::uuid, 1, 'artichoke', 3::real, 'piece', 'produce'::public.aisle, false, false, '3 artichoke, Roman or violet', null, false),
   ('2a8511c8-2562-5e88-95b4-9d4113ad84a6'::uuid, 'd2f8bb52-f3ca-574d-9367-794d54cf798d'::uuid, 2, 'lemon', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 lemon, for the water', null, false),
   ('defa93d2-8d98-56ae-950e-d9e7e369523f'::uuid, 'd2f8bb52-f3ca-574d-9367-794d54cf798d'::uuid, 3, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
@@ -82952,7 +82952,7 @@ from (values
   ('279f11bd-ff05-5f20-ba6c-ca18097bc232'::uuid, 'd2f8bb52-f3ca-574d-9367-794d54cf798d'::uuid, 8, 'olive oil', 4::real, 'tbsp', 'pantry'::public.aisle, true, false, '4 tbsp extra-virgin olive oil', null, false),
   ('d21d36b5-5d02-5bd0-9b46-5642eeea088c'::uuid, 'd2f8bb52-f3ca-574d-9367-794d54cf798d'::uuid, 9, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('b5c9a8d0-4721-5f7f-9f66-95a0064cc201'::uuid, 'd2f8bb52-f3ca-574d-9367-794d54cf798d'::uuid, 10, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('0ca15914-3cf7-59ec-8e32-bdcdfc282acc'::uuid, '6865ce3a-4224-5052-862c-47064801d119'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, orecchiette', null, false),
+  ('0ca15914-3cf7-59ec-8e32-bdcdfc282acc'::uuid, '6865ce3a-4224-5052-862c-47064801d119'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, orecchiette', null, false),
   ('329a3736-1eea-50bf-9889-4c5d3bab1c8a'::uuid, '6865ce3a-4224-5052-862c-47064801d119'::uuid, 1, 'beef steak', 250::real, 'g', 'meat_fish'::public.aisle, false, false, '250 g beef steak, in 4 thin slices', null, false),
   ('0414b4e2-f163-5750-a1d1-8232ec629014'::uuid, '6865ce3a-4224-5052-862c-47064801d119'::uuid, 2, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, finely chopped', null, false),
   ('1d9b0132-2978-5954-a4b5-eef3caf141aa'::uuid, '6865ce3a-4224-5052-862c-47064801d119'::uuid, 3, 'parsley', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g parsley, chopped', null, false),
@@ -82964,7 +82964,7 @@ from (values
   ('501ccac2-90fd-55b9-a683-93b202451399'::uuid, '6865ce3a-4224-5052-862c-47064801d119'::uuid, 9, 'olive oil', 3::real, 'tbsp', 'pantry'::public.aisle, true, false, '3 tbsp extra-virgin olive oil', null, false),
   ('f40d9479-03a2-543a-a571-4121c15d6f41'::uuid, '6865ce3a-4224-5052-862c-47064801d119'::uuid, 10, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('e7d6f828-a874-51be-b509-6e3ee6473bf8'::uuid, '6865ce3a-4224-5052-862c-47064801d119'::uuid, 11, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('4d8817eb-5715-51d1-a5c7-0f6028e4a77e'::uuid, '4dfbb95d-c037-5569-800f-00950b71f193'::uuid, 0, 'pasta', 250::real, 'g', 'pantry'::public.aisle, false, false, '250 g pasta, fresh spaghetti alla chitarra (or 200 g dried)', null, false),
+  ('4d8817eb-5715-51d1-a5c7-0f6028e4a77e'::uuid, '4dfbb95d-c037-5569-800f-00950b71f193'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, fresh spaghetti alla chitarra (or 200 g dried)', null, false),
   ('6ec3205a-403d-52c8-bb6d-62b7313ff10d'::uuid, '4dfbb95d-c037-5569-800f-00950b71f193'::uuid, 1, 'lamb', 300::real, 'g', 'meat_fish'::public.aisle, false, false, '300 g lamb, shoulder, in small cubes', null, false),
   ('7ca89127-73ff-5d65-8eb5-43fb3d8e725a'::uuid, '4dfbb95d-c037-5569-800f-00950b71f193'::uuid, 2, 'bell pepper', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 bell pepper, red, in strips', null, false),
   ('d2438800-012a-54d8-8fc9-9c2ffaf8fa19'::uuid, '4dfbb95d-c037-5569-800f-00950b71f193'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, crushed', null, false),
@@ -82976,7 +82976,7 @@ from (values
   ('9141d6ff-1205-515c-8b79-65adfce63a36'::uuid, '4dfbb95d-c037-5569-800f-00950b71f193'::uuid, 9, 'olive oil', 3::real, 'tbsp', 'pantry'::public.aisle, true, false, '3 tbsp extra-virgin olive oil', null, false),
   ('ff746617-e511-5d09-8dc5-26de3625f0e9'::uuid, '4dfbb95d-c037-5569-800f-00950b71f193'::uuid, 10, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('940f07c9-8ac8-5be2-aa9e-020e00de693b'::uuid, '4dfbb95d-c037-5569-800f-00950b71f193'::uuid, 11, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('5942a484-4b5d-5920-8dd9-8164d0479581'::uuid, 'f9a6976d-a7fc-5ddc-ab8a-df046e227d78'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, maccheroni alla chitarra or mezze maniche', null, false),
+  ('5942a484-4b5d-5920-8dd9-8164d0479581'::uuid, 'f9a6976d-a7fc-5ddc-ab8a-df046e227d78'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, maccheroni alla chitarra or mezze maniche', null, false),
   ('ee9c2164-b25a-5c55-b2ab-425554b16b72'::uuid, 'f9a6976d-a7fc-5ddc-ab8a-df046e227d78'::uuid, 1, 'eggplant', 150::real, 'g', 'produce'::public.aisle, false, false, '150 g eggplant, in small cubes', null, false),
   ('b8fc08f2-f20d-5d76-a946-854dd298faae'::uuid, 'f9a6976d-a7fc-5ddc-ab8a-df046e227d78'::uuid, 2, 'zucchini', 150::real, 'g', 'produce'::public.aisle, false, false, '150 g zucchini, in small cubes', null, false),
   ('e64055a3-3432-5ffb-9c93-a03c4b7b01a1'::uuid, 'f9a6976d-a7fc-5ddc-ab8a-df046e227d78'::uuid, 3, 'bell pepper', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 bell pepper, in small cubes', null, false),
@@ -82988,7 +82988,7 @@ from (values
   ('f4e671f4-9cdf-5ec2-acdf-226a48ef8d52'::uuid, 'f9a6976d-a7fc-5ddc-ab8a-df046e227d78'::uuid, 9, 'olive oil', 4::real, 'tbsp', 'pantry'::public.aisle, true, false, '4 tbsp extra-virgin olive oil', null, false),
   ('302bf3de-0b70-55a9-9ac9-202bd12f743d'::uuid, 'f9a6976d-a7fc-5ddc-ab8a-df046e227d78'::uuid, 10, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('4ac7f7f2-cdb3-5e9a-937a-b324c8242b5c'::uuid, 'f9a6976d-a7fc-5ddc-ab8a-df046e227d78'::uuid, 11, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('c84f0a34-cb6c-54b0-8b0d-294811f63e26'::uuid, 'e16409e7-056c-5b85-acec-cd1e44611540'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti', null, false),
+  ('c84f0a34-cb6c-54b0-8b0d-294811f63e26'::uuid, 'e16409e7-056c-5b85-acec-cd1e44611540'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti', null, false),
   ('95a14fe2-8966-5dfa-80b5-4d31bef9360e'::uuid, 'e16409e7-056c-5b85-acec-cd1e44611540'::uuid, 1, 'prawns', 400::real, 'g', 'meat_fish'::public.aisle, false, false, '400 g prawns, scampi (langoustines), shell on', null, false),
   ('7fe6ea9b-cbd7-517b-a3da-ec8b69bc25ac'::uuid, 'e16409e7-056c-5b85-acec-cd1e44611540'::uuid, 2, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, finely chopped', null, false),
   ('844d19ee-a8f5-5026-9f91-f995a4706a16'::uuid, 'e16409e7-056c-5b85-acec-cd1e44611540'::uuid, 3, 'white wine', 80::real, 'ml', 'drinks'::public.aisle, false, false, '80 ml white wine', null, false),
@@ -82998,7 +82998,7 @@ from (values
   ('645eb4f7-c8a9-547f-8621-5cbaef68e49d'::uuid, 'e16409e7-056c-5b85-acec-cd1e44611540'::uuid, 7, 'parsley', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g parsley, chopped', null, false),
   ('2aea5860-0893-5d10-9958-0f05d74762ac'::uuid, 'e16409e7-056c-5b85-acec-cd1e44611540'::uuid, 8, 'olive oil', 4::real, 'tbsp', 'pantry'::public.aisle, true, false, '4 tbsp extra-virgin olive oil', null, false),
   ('c9cdcdda-20ea-5917-b792-b766076858a0'::uuid, 'e16409e7-056c-5b85-acec-cd1e44611540'::uuid, 9, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('e8ca3728-d36c-560e-834f-e1f5fea4a1d6'::uuid, '7c918662-81e3-56fe-b6c8-b5eea6506ab3'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, penne', null, false),
+  ('e8ca3728-d36c-560e-834f-e1f5fea4a1d6'::uuid, '7c918662-81e3-56fe-b6c8-b5eea6506ab3'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, penne', null, false),
   ('7c571b03-7330-5531-bad8-0835aeb038f4'::uuid, '7c918662-81e3-56fe-b6c8-b5eea6506ab3'::uuid, 1, 'ground beef', 200::real, 'g', 'meat_fish'::public.aisle, false, false, '200 g ground beef', null, false),
   ('d53940e2-8f33-5f86-b6fb-d3c97a282434'::uuid, '7c918662-81e3-56fe-b6c8-b5eea6506ab3'::uuid, 2, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, finely chopped', null, false),
   ('7a67e3bb-59da-5ff5-b8b4-aaf47a6110d5'::uuid, '7c918662-81e3-56fe-b6c8-b5eea6506ab3'::uuid, 3, 'carrot', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 carrot, finely chopped', null, false),
@@ -83011,13 +83011,13 @@ from (values
   ('5a2970e5-2556-5505-b038-37ff9d266521'::uuid, '7c918662-81e3-56fe-b6c8-b5eea6506ab3'::uuid, 10, 'olive oil', 3::real, 'tbsp', 'pantry'::public.aisle, true, false, '3 tbsp extra-virgin olive oil', null, false),
   ('5c5ea1cc-fee9-53b9-bc70-c9222a1ec7cc'::uuid, '7c918662-81e3-56fe-b6c8-b5eea6506ab3'::uuid, 11, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('ace55de2-d0c1-5310-a39b-3574310942d8'::uuid, '7c918662-81e3-56fe-b6c8-b5eea6506ab3'::uuid, 12, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('e40ea3cc-fa84-5038-8847-ccae5a3292e5'::uuid, 'f3469f00-7480-5c75-993e-0fa0b61fa7b1'::uuid, 0, 'pasta', 250::real, 'g', 'pantry'::public.aisle, false, false, '250 g pasta, fresh egg tagliatelle', null, false),
+  ('e40ea3cc-fa84-5038-8847-ccae5a3292e5'::uuid, 'f3469f00-7480-5c75-993e-0fa0b61fa7b1'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, fresh egg tagliatelle', null, false),
   ('17ac487b-651c-53d4-88bd-001a994132cf'::uuid, 'f3469f00-7480-5c75-993e-0fa0b61fa7b1'::uuid, 1, 'prosciutto', 80::real, 'g', 'meat_fish'::public.aisle, false, false, '80 g prosciutto, Parma, in thin strips (fat included)', null, false),
   ('0e8dfef3-3f3e-5ed9-9e5c-a0e52e06293f'::uuid, 'f3469f00-7480-5c75-993e-0fa0b61fa7b1'::uuid, 2, 'butter', 40::real, 'g', 'dairy_eggs'::public.aisle, false, false, '40 g butter', null, false),
   ('51b1dce9-4278-5fbc-b5f7-57bb0841e442'::uuid, 'f3469f00-7480-5c75-993e-0fa0b61fa7b1'::uuid, 3, 'parmesan', 30::real, 'g', 'dairy_eggs'::public.aisle, false, false, '30 g parmigiano reggiano, grated', null, false),
   ('6af954fe-05cc-505c-b7e9-c4bafc8626c2'::uuid, 'f3469f00-7480-5c75-993e-0fa0b61fa7b1'::uuid, 4, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
   ('4a61226c-2ba8-5139-9d00-acfafa192ae2'::uuid, 'f3469f00-7480-5c75-993e-0fa0b61fa7b1'::uuid, 5, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('4a847fdf-e5f4-5bc5-8d94-37d9f03ba564'::uuid, 'a5f704f0-6dfc-53f1-971d-18fa06f2a9f5'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti', null, false),
+  ('4a847fdf-e5f4-5bc5-8d94-37d9f03ba564'::uuid, 'a5f704f0-6dfc-53f1-971d-18fa06f2a9f5'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti', null, false),
   ('78e74816-f1fa-5302-95bf-02b846c53a4e'::uuid, 'a5f704f0-6dfc-53f1-971d-18fa06f2a9f5'::uuid, 1, 'tuna', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g tuna, in olive oil, drained', null, false),
   ('b8edec67-4008-5137-9b19-06710f857a60'::uuid, 'a5f704f0-6dfc-53f1-971d-18fa06f2a9f5'::uuid, 2, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, finely chopped', null, false),
   ('5f0facd2-b25c-5f85-8ea5-ec82bc15052c'::uuid, 'a5f704f0-6dfc-53f1-971d-18fa06f2a9f5'::uuid, 3, 'passata', 300::real, 'g', 'pantry'::public.aisle, false, false, '300 g passata', null, false),
@@ -83055,7 +83055,7 @@ from (values
   ('b2fc53d2-bdb1-590d-8b0b-87a8baad43a9'::uuid, '77f440dc-72ee-52c6-b18e-a46ea3d8a08b'::uuid, 8, 'olive oil', 4::real, 'tbsp', 'pantry'::public.aisle, true, false, '4 tbsp extra-virgin olive oil', null, false),
   ('b6076ac7-02cf-5d00-9574-d2e44b4af782'::uuid, '77f440dc-72ee-52c6-b18e-a46ea3d8a08b'::uuid, 9, 'pecorino', 20::real, 'g', 'dairy_eggs'::public.aisle, false, false, '20 g pecorino sardo, grated, to serve', null, false),
   ('10cab796-6589-5be5-b2f0-39e4bcdf7e79'::uuid, '77f440dc-72ee-52c6-b18e-a46ea3d8a08b'::uuid, 10, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('896260f6-893c-56e1-9db1-76fb1840067a'::uuid, '945d7f39-d6a7-52b4-bb9e-f5b09c040923'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, trofie', null, false),
+  ('896260f6-893c-56e1-9db1-76fb1840067a'::uuid, '945d7f39-d6a7-52b4-bb9e-f5b09c040923'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, trofie', null, false),
   ('310dfc90-07e7-5a8d-abfa-d28f76d8c419'::uuid, '945d7f39-d6a7-52b4-bb9e-f5b09c040923'::uuid, 1, 'walnuts', 60::real, 'g', 'pantry'::public.aisle, false, false, '60 g walnuts, shelled', null, false),
   ('41fa2ce7-3430-53bb-bd8f-f4bfd9ec128c'::uuid, '945d7f39-d6a7-52b4-bb9e-f5b09c040923'::uuid, 2, 'bread', 20::real, 'g', 'bakery'::public.aisle, false, false, '20 g bread, crustless', null, false),
   ('c9566560-b8af-5037-be75-7d7ff3a97cdf'::uuid, '945d7f39-d6a7-52b4-bb9e-f5b09c040923'::uuid, 3, 'milk', 50::real, 'ml', 'dairy_eggs'::public.aisle, false, false, '50 ml milk', null, false),
@@ -83063,7 +83063,7 @@ from (values
   ('57bb6703-e92c-553e-afd7-f82f3ff32428'::uuid, '945d7f39-d6a7-52b4-bb9e-f5b09c040923'::uuid, 5, 'parmesan', 20::real, 'g', 'dairy_eggs'::public.aisle, false, false, '20 g parmigiano reggiano, grated', null, false),
   ('b8508632-15bf-5386-827d-0363d26fb15c'::uuid, '945d7f39-d6a7-52b4-bb9e-f5b09c040923'::uuid, 6, 'olive oil', 30::real, 'ml', 'pantry'::public.aisle, true, false, '30 ml extra-virgin olive oil, mild Ligurian', null, false),
   ('84c7ac49-16f8-57ae-b43a-a1a104a45d72'::uuid, '945d7f39-d6a7-52b4-bb9e-f5b09c040923'::uuid, 7, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('af5e1b11-6605-5627-83b0-2dda173e1176'::uuid, '4b0dc00d-110f-5d52-8f59-e96bef5a0f2f'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti or mezze maniche', null, false),
+  ('af5e1b11-6605-5627-83b0-2dda173e1176'::uuid, '4b0dc00d-110f-5d52-8f59-e96bef5a0f2f'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti or mezze maniche', null, false),
   ('ae8e2b06-f193-5ccb-8c3f-f2c3d2582416'::uuid, '4b0dc00d-110f-5d52-8f59-e96bef5a0f2f'::uuid, 1, 'zucchini', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 zucchini, in thin half-moons', null, false),
   ('f593be85-c7fb-552d-bf29-23b1c14865fa'::uuid, '4b0dc00d-110f-5d52-8f59-e96bef5a0f2f'::uuid, 2, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
   ('4e089ec7-4e8f-5249-a886-504a69a117ce'::uuid, '4b0dc00d-110f-5d52-8f59-e96bef5a0f2f'::uuid, 3, 'eggs', 2::real, 'piece', 'dairy_eggs'::public.aisle, false, false, '2 eggs', null, false),
@@ -83072,7 +83072,7 @@ from (values
   ('001c7f3d-b884-5eac-ae6d-d419df2cf05b'::uuid, '4b0dc00d-110f-5d52-8f59-e96bef5a0f2f'::uuid, 6, 'olive oil', 3::real, 'tbsp', 'pantry'::public.aisle, true, false, '3 tbsp extra-virgin olive oil', null, false),
   ('df1552ac-ac0a-55ad-9115-4880e7964d08'::uuid, '4b0dc00d-110f-5d52-8f59-e96bef5a0f2f'::uuid, 7, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('d53bc04c-e38b-5ace-9075-6b30196d0207'::uuid, '4b0dc00d-110f-5d52-8f59-e96bef5a0f2f'::uuid, 8, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('77c48e86-4dee-5a4f-bb3d-d269fafb1677'::uuid, '99ddb309-bdde-5005-a8ee-7dd00f1cdb4f'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, farfalle or ditali', null, false),
+  ('77c48e86-4dee-5a4f-bb3d-d269fafb1677'::uuid, '99ddb309-bdde-5005-a8ee-7dd00f1cdb4f'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, farfalle or ditali', null, false),
   ('7fb3628f-21dc-5793-b3cc-dc248b675c3a'::uuid, '99ddb309-bdde-5005-a8ee-7dd00f1cdb4f'::uuid, 1, 'frozen peas', 200::real, 'g', 'frozen'::public.aisle, false, false, '200 g frozen peas', null, false),
   ('d7e4a67b-bb0f-5d5d-9f89-e0bea8217533'::uuid, '99ddb309-bdde-5005-a8ee-7dd00f1cdb4f'::uuid, 2, 'ham', 100::real, 'g', 'meat_fish'::public.aisle, false, false, '100 g ham, in small cubes', null, false),
   ('24d303a9-45ab-5fae-b119-06c7cd76a067'::uuid, '99ddb309-bdde-5005-a8ee-7dd00f1cdb4f'::uuid, 3, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, finely chopped', null, false),
@@ -83081,7 +83081,7 @@ from (values
   ('19f92d03-cfb0-5370-b596-b09c3dabfb02'::uuid, '99ddb309-bdde-5005-a8ee-7dd00f1cdb4f'::uuid, 6, 'parmesan', 30::real, 'g', 'dairy_eggs'::public.aisle, false, false, '30 g parmesan, grated', null, false),
   ('463eb5b3-a546-5cab-a24d-130a5c628e5b'::uuid, '99ddb309-bdde-5005-a8ee-7dd00f1cdb4f'::uuid, 7, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('ef53f18e-120e-5040-ba6c-2335ecf48ea9'::uuid, '99ddb309-bdde-5005-a8ee-7dd00f1cdb4f'::uuid, 8, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('d3ef7822-7fb8-5e8b-bff3-03e5588fd382'::uuid, 'ee813104-191d-5939-ac7e-289239fa3e2a'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, rigatoni or penne', null, false),
+  ('d3ef7822-7fb8-5e8b-bff3-03e5588fd382'::uuid, 'ee813104-191d-5939-ac7e-289239fa3e2a'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, rigatoni or penne', null, false),
   ('6c3bbe7b-3df4-567a-b976-beea733d3e8e'::uuid, 'ee813104-191d-5939-ac7e-289239fa3e2a'::uuid, 1, 'passata', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g passata', null, false),
   ('0862403f-f401-5b25-8891-800f3c7eb1da'::uuid, 'ee813104-191d-5939-ac7e-289239fa3e2a'::uuid, 2, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
   ('6591a05b-6c9f-5307-8af1-52ace72bdc49'::uuid, 'ee813104-191d-5939-ac7e-289239fa3e2a'::uuid, 3, 'ricotta', 150::real, 'g', 'dairy_eggs'::public.aisle, false, false, '150 g ricotta', null, false),
@@ -83090,7 +83090,7 @@ from (values
   ('70a21c08-e73c-51bf-aed8-3100f35934b9'::uuid, 'ee813104-191d-5939-ac7e-289239fa3e2a'::uuid, 6, 'olive oil', 2::real, 'tbsp', 'pantry'::public.aisle, true, false, '2 tbsp extra-virgin olive oil', null, false),
   ('e01e47fd-48bd-5d78-89bc-9924544bcb90'::uuid, 'ee813104-191d-5939-ac7e-289239fa3e2a'::uuid, 7, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('fcc66bb1-2da7-54e3-985d-fe2da17c6e22'::uuid, 'ee813104-191d-5939-ac7e-289239fa3e2a'::uuid, 8, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('df578a62-1987-5397-b930-0b7a290eedc3'::uuid, '8927eeba-177b-5e65-841e-a794e4c0a62a'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, penne or casarecce', null, false),
+  ('df578a62-1987-5397-b930-0b7a290eedc3'::uuid, '8927eeba-177b-5e65-841e-a794e4c0a62a'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, penne or casarecce', null, false),
   ('bb853593-1164-54f3-b07a-ca9f1e257553'::uuid, '8927eeba-177b-5e65-841e-a794e4c0a62a'::uuid, 1, 'sausage', 200::real, 'g', 'meat_fish'::public.aisle, false, false, '200 g sausage, casing removed', null, false),
   ('2a1d8ae9-141c-596c-bf4d-1980264aa351'::uuid, '8927eeba-177b-5e65-841e-a794e4c0a62a'::uuid, 2, 'mushrooms', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g mushrooms, sliced', null, false),
   ('460634a9-264f-5d62-99d1-61903d4ef439'::uuid, '8927eeba-177b-5e65-841e-a794e4c0a62a'::uuid, 3, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
@@ -83100,7 +83100,7 @@ from (values
   ('af180844-d4a1-5570-9863-504057959524'::uuid, '8927eeba-177b-5e65-841e-a794e4c0a62a'::uuid, 7, 'parmesan', 20::real, 'g', 'dairy_eggs'::public.aisle, false, false, '20 g parmesan, grated', null, true),
   ('fcc276d7-c008-53fc-b44d-86df622522a9'::uuid, '8927eeba-177b-5e65-841e-a794e4c0a62a'::uuid, 8, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('527d89cd-585c-5a24-97b6-20b85eb4312c'::uuid, '8927eeba-177b-5e65-841e-a794e4c0a62a'::uuid, 9, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('153fb386-57e2-5462-8a78-54f954eee7c3'::uuid, '7f0fc990-57e8-56ac-86f5-0ac667871791'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, fusilli or penne', null, false),
+  ('153fb386-57e2-5462-8a78-54f954eee7c3'::uuid, '7f0fc990-57e8-56ac-86f5-0ac667871791'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, fusilli or penne', null, false),
   ('91d64334-022b-5852-ac66-464a04a455ab'::uuid, '7f0fc990-57e8-56ac-86f5-0ac667871791'::uuid, 1, 'zucchini', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 zucchini, in small cubes', null, false),
   ('64a66c35-8599-58e7-bd03-aa970261aaed'::uuid, '7f0fc990-57e8-56ac-86f5-0ac667871791'::uuid, 2, 'cherry tomatoes', 200::real, 'g', 'produce'::public.aisle, false, false, '200 g cherry tomatoes, halved', null, false),
   ('ac6cb73d-dd89-522e-af62-67af4c3dbd3b'::uuid, '7f0fc990-57e8-56ac-86f5-0ac667871791'::uuid, 3, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
@@ -83108,7 +83108,7 @@ from (values
   ('37b6dd04-f3e2-52bc-8485-d77d8b1ccce7'::uuid, '7f0fc990-57e8-56ac-86f5-0ac667871791'::uuid, 5, 'olive oil', 3::real, 'tbsp', 'pantry'::public.aisle, true, false, '3 tbsp extra-virgin olive oil', null, false),
   ('f6180b5b-92f8-5666-a600-c415b1bed2d2'::uuid, '7f0fc990-57e8-56ac-86f5-0ac667871791'::uuid, 6, 'parmesan', 20::real, 'g', 'dairy_eggs'::public.aisle, false, false, '20 g parmesan, grated', null, true),
   ('4c96d588-ce00-5705-98ae-6655bdf2cfc1'::uuid, '7f0fc990-57e8-56ac-86f5-0ac667871791'::uuid, 7, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('f09f409b-aef0-52c3-9a2f-c26bf7c50bf0'::uuid, '3cbe89ff-817f-5dc1-8864-f3150efb1672'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, trofie or fusilli', null, false),
+  ('f09f409b-aef0-52c3-9a2f-c26bf7c50bf0'::uuid, '3cbe89ff-817f-5dc1-8864-f3150efb1672'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, trofie or fusilli', null, false),
   ('f9d0825d-6685-5cba-8332-83a59b19dc77'::uuid, '3cbe89ff-817f-5dc1-8864-f3150efb1672'::uuid, 1, 'arugula', 60::real, 'g', 'produce'::public.aisle, false, false, '60 g arugula', null, false),
   ('0b92a78f-d69c-5c76-8df9-9706216dbaac'::uuid, '3cbe89ff-817f-5dc1-8864-f3150efb1672'::uuid, 2, 'almonds', 20::real, 'g', 'pantry'::public.aisle, false, false, '20 g almonds, or pine nuts', null, false),
   ('1d4f317b-ad20-52b7-aa48-5c5d56a607dc'::uuid, '3cbe89ff-817f-5dc1-8864-f3150efb1672'::uuid, 3, 'parmesan', 30::real, 'g', 'dairy_eggs'::public.aisle, false, false, '30 g parmesan, grated', null, false),
@@ -83116,7 +83116,7 @@ from (values
   ('260cfdf5-a818-5cc6-b01e-0f1831c9b222'::uuid, '3cbe89ff-817f-5dc1-8864-f3150efb1672'::uuid, 5, 'olive oil', 60::real, 'ml', 'pantry'::public.aisle, true, false, '60 ml extra-virgin olive oil', null, false),
   ('fdedd6dc-4f1c-5ce6-ad6f-5b51a983a6f2'::uuid, '3cbe89ff-817f-5dc1-8864-f3150efb1672'::uuid, 6, 'cherry tomatoes', 100::real, 'g', 'produce'::public.aisle, false, false, '100 g cherry tomatoes, quartered', null, true),
   ('a3ff2ca8-9243-5529-b8a9-bf470af06d49'::uuid, '3cbe89ff-817f-5dc1-8864-f3150efb1672'::uuid, 7, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('75cf4525-e6e6-5f68-b426-ec2e4ea02896'::uuid, '86c818a7-bc0f-536e-a82a-0a88ab2c9023'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, mezze maniche or penne', null, false),
+  ('75cf4525-e6e6-5f68-b426-ec2e4ea02896'::uuid, '86c818a7-bc0f-536e-a82a-0a88ab2c9023'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, mezze maniche or penne', null, false),
   ('0415899e-941b-523b-a4bd-5f018b3f2e68'::uuid, '86c818a7-bc0f-536e-a82a-0a88ab2c9023'::uuid, 1, 'eggplant', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 eggplant, in small cubes', null, false),
   ('37b128ee-8d0b-51f0-b642-540436220859'::uuid, '86c818a7-bc0f-536e-a82a-0a88ab2c9023'::uuid, 2, 'cherry tomatoes', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g cherry tomatoes, halved', null, false),
   ('ce102bd3-4d6f-5399-b1eb-a5e324ef2f0f'::uuid, '86c818a7-bc0f-536e-a82a-0a88ab2c9023'::uuid, 3, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
@@ -83124,7 +83124,7 @@ from (values
   ('84d145b5-7952-5ca8-88ad-15bb1a07371b'::uuid, '86c818a7-bc0f-536e-a82a-0a88ab2c9023'::uuid, 5, 'olive oil', 4::real, 'tbsp', 'pantry'::public.aisle, true, false, '4 tbsp extra-virgin olive oil', null, false),
   ('1b64ae80-7dc1-54c1-b805-43b86524cca1'::uuid, '86c818a7-bc0f-536e-a82a-0a88ab2c9023'::uuid, 6, 'ricotta', 30::real, 'g', 'dairy_eggs'::public.aisle, false, false, '30 g ricotta, or grated parmesan', null, true),
   ('27f8ebbe-7cb9-50b7-abd7-0c396fb16bc7'::uuid, '86c818a7-bc0f-536e-a82a-0a88ab2c9023'::uuid, 7, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('35665454-1205-5f7a-806c-755fa7236c87'::uuid, '6c42fa60-8724-5de1-a1ba-c33ad4f0893a'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, rigatoni or penne', null, false),
+  ('35665454-1205-5f7a-806c-755fa7236c87'::uuid, '6c42fa60-8724-5de1-a1ba-c33ad4f0893a'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, rigatoni or penne', null, false),
   ('31c9b9ec-9208-52f2-9fe7-476e9175c0c0'::uuid, '6c42fa60-8724-5de1-a1ba-c33ad4f0893a'::uuid, 1, 'ground beef', 200::real, 'g', 'meat_fish'::public.aisle, false, false, '200 g ground beef', null, false),
   ('b9aaaac0-cc9a-5a02-90bc-1c3590508b2d'::uuid, '6c42fa60-8724-5de1-a1ba-c33ad4f0893a'::uuid, 2, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, finely chopped', null, false),
   ('73d1a82a-8812-5a80-bb91-d60698f03060'::uuid, '6c42fa60-8724-5de1-a1ba-c33ad4f0893a'::uuid, 3, 'carrot', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 carrot, finely chopped', null, false),
@@ -83136,7 +83136,7 @@ from (values
   ('8094381d-54ff-5721-a5bb-ded818cc4929'::uuid, '6c42fa60-8724-5de1-a1ba-c33ad4f0893a'::uuid, 9, 'olive oil', 2::real, 'tbsp', 'pantry'::public.aisle, true, false, '2 tbsp extra-virgin olive oil', null, false),
   ('9bf478d5-511f-5fd3-98e6-fed60e54bae0'::uuid, '6c42fa60-8724-5de1-a1ba-c33ad4f0893a'::uuid, 10, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('46148303-c641-50b1-b592-046f33cd2815'::uuid, '6c42fa60-8724-5de1-a1ba-c33ad4f0893a'::uuid, 11, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('b0a2b8fb-db6d-5f0e-b70f-28a20f34883e'::uuid, '329c7e4f-434b-5636-9925-62c832fad816'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, mezze maniche or penne', null, false),
+  ('b0a2b8fb-db6d-5f0e-b70f-28a20f34883e'::uuid, '329c7e4f-434b-5636-9925-62c832fad816'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, mezze maniche or penne', null, false),
   ('6b3217f9-33cb-5c55-ba15-213e5f114a5a'::uuid, '329c7e4f-434b-5636-9925-62c832fad816'::uuid, 1, 'pumpkin', 350::real, 'g', 'produce'::public.aisle, false, false, '350 g pumpkin, peeled, in small cubes', null, false),
   ('84f196fb-9030-5a21-9738-3424dadfc951'::uuid, '329c7e4f-434b-5636-9925-62c832fad816'::uuid, 2, 'sausage', 200::real, 'g', 'meat_fish'::public.aisle, false, false, '200 g sausage, casing removed', null, false),
   ('fe22ff27-6ddb-5eb5-999e-0a332e432761'::uuid, '329c7e4f-434b-5636-9925-62c832fad816'::uuid, 3, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, finely chopped', null, false),
@@ -83145,7 +83145,7 @@ from (values
   ('a5441256-2100-500e-9151-28a136de0571'::uuid, '329c7e4f-434b-5636-9925-62c832fad816'::uuid, 6, 'parmesan', 30::real, 'g', 'dairy_eggs'::public.aisle, false, false, '30 g parmesan, grated', null, false),
   ('3a0d7085-f066-54fa-83f4-193f9ea047dc'::uuid, '329c7e4f-434b-5636-9925-62c832fad816'::uuid, 7, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('a73b4c7c-313b-5d38-b121-2413bfbd8eb8'::uuid, '329c7e4f-434b-5636-9925-62c832fad816'::uuid, 8, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('706f6e8a-62ab-5da5-85ca-5b56eec04d65'::uuid, '5c3c422a-5a04-561f-834d-2a5cde1dd678'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, tagliatelle or linguine', null, false),
+  ('706f6e8a-62ab-5da5-85ca-5b56eec04d65'::uuid, '5c3c422a-5a04-561f-834d-2a5cde1dd678'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, tagliatelle or linguine', null, false),
   ('87ce9342-6720-5d52-91f0-8f5e936ee519'::uuid, '5c3c422a-5a04-561f-834d-2a5cde1dd678'::uuid, 1, 'mushrooms', 350::real, 'g', 'produce'::public.aisle, false, false, '350 g mushrooms, sliced', null, false),
   ('8cb5cdf6-3dc9-5c28-ad74-00a70e83fe0b'::uuid, '5c3c422a-5a04-561f-834d-2a5cde1dd678'::uuid, 2, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, crushed', null, false),
   ('347370d9-b430-58b0-a4c6-08bb2c7eb1e7'::uuid, '5c3c422a-5a04-561f-834d-2a5cde1dd678'::uuid, 3, 'chili flakes', 1::real, 'pinch', 'spices'::public.aisle, false, false, '1 pinch chili flakes', null, false),
@@ -83154,7 +83154,7 @@ from (values
   ('4435bfbc-4bc2-50dc-8a82-4934eb107bcd'::uuid, '5c3c422a-5a04-561f-834d-2a5cde1dd678'::uuid, 6, 'parmesan', 20::real, 'g', 'dairy_eggs'::public.aisle, false, false, '20 g parmesan, grated', null, true),
   ('977cf869-9043-5e55-aa92-677ccbfa00bc'::uuid, '5c3c422a-5a04-561f-834d-2a5cde1dd678'::uuid, 7, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('098da3a2-55ee-5290-8d75-44c8a48f8828'::uuid, '5c3c422a-5a04-561f-834d-2a5cde1dd678'::uuid, 8, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('40cd8a04-9987-5776-b58b-efe1f8c001c2'::uuid, 'fcd55a10-413a-59b1-8c6e-06e89d45e301'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, rigatoni or penne', null, false),
+  ('40cd8a04-9987-5776-b58b-efe1f8c001c2'::uuid, 'fcd55a10-413a-59b1-8c6e-06e89d45e301'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, rigatoni or penne', null, false),
   ('02b1e3a4-6157-53c8-b934-eb3eda5018b7'::uuid, 'fcd55a10-413a-59b1-8c6e-06e89d45e301'::uuid, 1, 'sausage', 250::real, 'g', 'meat_fish'::public.aisle, false, false, '250 g sausage, casing removed', null, false),
   ('4672619f-ae93-55dc-b272-add7379c658c'::uuid, 'fcd55a10-413a-59b1-8c6e-06e89d45e301'::uuid, 2, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, finely chopped', null, false),
   ('6d9bb13d-6d5f-5635-83cf-5dcb5d6dee63'::uuid, 'fcd55a10-413a-59b1-8c6e-06e89d45e301'::uuid, 3, 'red wine', 80::real, 'ml', 'drinks'::public.aisle, false, false, '80 ml red wine', null, false),
@@ -83163,7 +83163,7 @@ from (values
   ('e1f78a0d-cc3b-5e23-9475-f6a8b9bca691'::uuid, 'fcd55a10-413a-59b1-8c6e-06e89d45e301'::uuid, 6, 'parmesan', 30::real, 'g', 'dairy_eggs'::public.aisle, false, false, '30 g parmesan, grated', null, false),
   ('b79ea06b-b4d3-5034-a05b-d5f49db3fd6c'::uuid, 'fcd55a10-413a-59b1-8c6e-06e89d45e301'::uuid, 7, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('aa9d2581-cf18-56e5-b2dd-3f98dce13464'::uuid, 'fcd55a10-413a-59b1-8c6e-06e89d45e301'::uuid, 8, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('11d6b8b6-7696-5e89-b056-e8443143020a'::uuid, '42383031-548f-5da1-8b41-557004473250'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, penne or fusilli', null, false),
+  ('11d6b8b6-7696-5e89-b056-e8443143020a'::uuid, '42383031-548f-5da1-8b41-557004473250'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, penne or fusilli', null, false),
   ('baeea9fd-fda4-53c7-ba4d-6c4467368930'::uuid, '42383031-548f-5da1-8b41-557004473250'::uuid, 1, 'spinach', 200::real, 'g', 'produce'::public.aisle, false, false, '200 g spinach', null, false),
   ('e6e5fc9b-2d83-51d2-8aa1-7abf5d840b43'::uuid, '42383031-548f-5da1-8b41-557004473250'::uuid, 2, 'ricotta', 150::real, 'g', 'dairy_eggs'::public.aisle, false, false, '150 g ricotta', null, false),
   ('b683709b-4d7e-51c6-b61a-72db53e0d366'::uuid, '42383031-548f-5da1-8b41-557004473250'::uuid, 3, 'parmesan', 30::real, 'g', 'dairy_eggs'::public.aisle, false, false, '30 g parmesan, grated', null, false),
@@ -83172,7 +83172,7 @@ from (values
   ('e4927b3c-2589-5590-82d1-4f8013c97028'::uuid, '42383031-548f-5da1-8b41-557004473250'::uuid, 6, 'olive oil', 2::real, 'tbsp', 'pantry'::public.aisle, true, false, '2 tbsp extra-virgin olive oil', null, false),
   ('1ea47885-d44b-5427-8b1c-9d9c74421334'::uuid, '42383031-548f-5da1-8b41-557004473250'::uuid, 7, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('14f0dc65-c00b-5a02-bbce-b1e11f7d0f79'::uuid, '42383031-548f-5da1-8b41-557004473250'::uuid, 8, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('9b92ec98-bad8-5e53-a622-a0abfcfbcc87'::uuid, '63363838-c35f-5194-8b3d-df25c888fdb8'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, rigatoni or mezze maniche', null, false),
+  ('9b92ec98-bad8-5e53-a622-a0abfcfbcc87'::uuid, '63363838-c35f-5194-8b3d-df25c888fdb8'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, rigatoni or mezze maniche', null, false),
   ('ba307fa0-2f9f-5ff9-8172-8efb3c6c430c'::uuid, '63363838-c35f-5194-8b3d-df25c888fdb8'::uuid, 1, 'passata', 400::real, 'g', 'pantry'::public.aisle, false, false, '400 g passata', null, false),
   ('dc68e634-73a0-5556-a52a-63a03eceb17c'::uuid, '63363838-c35f-5194-8b3d-df25c888fdb8'::uuid, 2, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
   ('ac17e03e-cdad-5744-ac5f-15c97840f702'::uuid, '63363838-c35f-5194-8b3d-df25c888fdb8'::uuid, 3, 'mozzarella', 125::real, 'g', 'dairy_eggs'::public.aisle, false, false, '125 g mozzarella, diced and drained', null, false),
@@ -83180,7 +83180,7 @@ from (values
   ('e56cf8a5-342a-5041-a34b-675f202b1530'::uuid, '63363838-c35f-5194-8b3d-df25c888fdb8'::uuid, 5, 'fresh basil', 5::real, 'g', 'produce'::public.aisle, false, false, '5 g fresh basil', null, false),
   ('5dacb140-9b32-5ff2-a002-725d0aa59dbd'::uuid, '63363838-c35f-5194-8b3d-df25c888fdb8'::uuid, 6, 'olive oil', 2::real, 'tbsp', 'pantry'::public.aisle, true, false, '2 tbsp extra-virgin olive oil', null, false),
   ('07531341-7cc9-5179-a6f9-7ca17cdc4bb5'::uuid, '63363838-c35f-5194-8b3d-df25c888fdb8'::uuid, 7, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('7c4e46a3-da7f-5fa3-bab5-bbff965d6ec5'::uuid, '9fe8a347-7290-556d-aca3-7bcee5510c31'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, penne or fusilli', null, false),
+  ('7c4e46a3-da7f-5fa3-bab5-bbff965d6ec5'::uuid, '9fe8a347-7290-556d-aca3-7bcee5510c31'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, penne or fusilli', null, false),
   ('ef1dc1a3-556f-5816-ae5a-26d1f3592fe5'::uuid, '9fe8a347-7290-556d-aca3-7bcee5510c31'::uuid, 1, 'bell pepper', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 bell pepper, red and yellow, in strips', null, false),
   ('17dbbd3e-38ad-5597-bbc5-db0e4729ea64'::uuid, '9fe8a347-7290-556d-aca3-7bcee5510c31'::uuid, 2, 'onion', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 onion, sliced', null, false),
   ('2973e33c-1e38-5fb3-b18c-9b9b88d26684'::uuid, '9fe8a347-7290-556d-aca3-7bcee5510c31'::uuid, 3, 'canned tomatoes', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g canned tomatoes, peeled', null, false),
@@ -83188,7 +83188,7 @@ from (values
   ('6b00d4e2-ea6a-5fec-b3de-6c7ca7427079'::uuid, '9fe8a347-7290-556d-aca3-7bcee5510c31'::uuid, 5, 'olive oil', 4::real, 'tbsp', 'pantry'::public.aisle, true, false, '4 tbsp extra-virgin olive oil', null, false),
   ('69afb026-13fc-58ec-a207-b2632ad3bf23'::uuid, '9fe8a347-7290-556d-aca3-7bcee5510c31'::uuid, 6, 'parmesan', 20::real, 'g', 'dairy_eggs'::public.aisle, false, false, '20 g parmesan, grated', null, true),
   ('ffc564c7-9e11-5271-80c5-1d123f25a873'::uuid, '9fe8a347-7290-556d-aca3-7bcee5510c31'::uuid, 7, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('ac6f0a7e-b536-5568-b809-86ff411f31c7'::uuid, '39b68fe8-b8cf-53fd-8af6-9e19e8decd39'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, linguine or spaghetti', null, false),
+  ('ac6f0a7e-b536-5568-b809-86ff411f31c7'::uuid, '39b68fe8-b8cf-53fd-8af6-9e19e8decd39'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, linguine or spaghetti', null, false),
   ('5e648f52-c722-530b-a5fa-c7fb3d210db2'::uuid, '39b68fe8-b8cf-53fd-8af6-9e19e8decd39'::uuid, 1, 'prawns', 200::real, 'g', 'meat_fish'::public.aisle, false, false, '200 g prawns, peeled', null, false),
   ('00e2d867-eb9d-5a24-ae76-4f1f8c543860'::uuid, '39b68fe8-b8cf-53fd-8af6-9e19e8decd39'::uuid, 2, 'zucchini', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 zucchini, in small cubes', null, false),
   ('0990743f-e49c-52ef-8a8a-3737b80a2ac3'::uuid, '39b68fe8-b8cf-53fd-8af6-9e19e8decd39'::uuid, 3, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
@@ -83198,7 +83198,7 @@ from (values
   ('f0ecb647-21e2-54fe-8dd4-537ab967499f'::uuid, '39b68fe8-b8cf-53fd-8af6-9e19e8decd39'::uuid, 7, 'parsley', 5::real, 'g', 'produce'::public.aisle, false, false, '5 g parsley, chopped', null, false),
   ('ef484cb3-8d81-5905-a5c1-e08bcfd6b0b9'::uuid, '39b68fe8-b8cf-53fd-8af6-9e19e8decd39'::uuid, 8, 'olive oil', 3::real, 'tbsp', 'pantry'::public.aisle, true, false, '3 tbsp extra-virgin olive oil', null, false),
   ('e749a658-fb46-59fc-8847-7b7b63f462d0'::uuid, '39b68fe8-b8cf-53fd-8af6-9e19e8decd39'::uuid, 9, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('8cb88152-8cb0-5e75-b52a-54d7e831899d'::uuid, 'f911da96-02eb-50fb-be68-be5e0cc2e39c'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti', null, false),
+  ('8cb88152-8cb0-5e75-b52a-54d7e831899d'::uuid, 'f911da96-02eb-50fb-be68-be5e0cc2e39c'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti', null, false),
   ('bc146e5c-18b4-5813-b329-72a4579569c8'::uuid, 'f911da96-02eb-50fb-be68-be5e0cc2e39c'::uuid, 1, 'mussels', 800::real, 'g', 'meat_fish'::public.aisle, false, false, '800 g mussels, in shell, cleaned', null, false),
   ('b074cecd-a14b-54f0-a25e-3a879ae1060b'::uuid, 'f911da96-02eb-50fb-be68-be5e0cc2e39c'::uuid, 2, 'cherry tomatoes', 150::real, 'g', 'produce'::public.aisle, false, false, '150 g cherry tomatoes, halved', null, false),
   ('530975ac-1313-5c97-9df3-f637deaacbce'::uuid, 'f911da96-02eb-50fb-be68-be5e0cc2e39c'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, crushed', null, false),
@@ -83207,7 +83207,7 @@ from (values
   ('a0e8e00d-7316-56ff-9599-cf94cc39aa99'::uuid, 'f911da96-02eb-50fb-be68-be5e0cc2e39c'::uuid, 6, 'olive oil', 4::real, 'tbsp', 'pantry'::public.aisle, true, false, '4 tbsp extra-virgin olive oil', null, false),
   ('6d4dea80-b1f3-58d4-bb1a-5aead01da79a'::uuid, 'f911da96-02eb-50fb-be68-be5e0cc2e39c'::uuid, 7, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
   ('7ed322b4-b81b-5d00-adac-1c04cbf5b6a5'::uuid, 'f911da96-02eb-50fb-be68-be5e0cc2e39c'::uuid, 8, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('7b9ec9dc-a53c-55c8-849b-cb0b929b131a'::uuid, '2872398b-8995-5f4d-a22c-41cb3d5b77b9'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, rigatoni or tagliatelle', null, false),
+  ('7b9ec9dc-a53c-55c8-849b-cb0b929b131a'::uuid, '2872398b-8995-5f4d-a22c-41cb3d5b77b9'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, rigatoni or tagliatelle', null, false),
   ('87d1b1c8-976f-586f-b0e6-f4a5e477e355'::uuid, '2872398b-8995-5f4d-a22c-41cb3d5b77b9'::uuid, 1, 'ground beef', 150::real, 'g', 'meat_fish'::public.aisle, false, false, '150 g ground beef', null, false),
   ('be4b60ef-a3c6-5d0b-845e-6814e2ffe27b'::uuid, '2872398b-8995-5f4d-a22c-41cb3d5b77b9'::uuid, 2, 'ground pork', 150::real, 'g', 'meat_fish'::public.aisle, false, false, '150 g ground pork', null, false),
   ('e142ff47-cbbc-503c-81e2-b4a056bfb0a5'::uuid, '2872398b-8995-5f4d-a22c-41cb3d5b77b9'::uuid, 3, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, finely chopped', null, false),
@@ -83220,7 +83220,7 @@ from (values
   ('a4c84d1d-0c86-53c4-8a08-4ded63df0268'::uuid, '2872398b-8995-5f4d-a22c-41cb3d5b77b9'::uuid, 10, 'parmesan', 30::real, 'g', 'dairy_eggs'::public.aisle, false, false, '30 g parmesan, grated', null, false),
   ('09b2ae39-8f13-5700-92fd-12941ba047d6'::uuid, '2872398b-8995-5f4d-a22c-41cb3d5b77b9'::uuid, 11, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('92203851-0a25-5e9f-9df4-d123ae91dbb7'::uuid, '2872398b-8995-5f4d-a22c-41cb3d5b77b9'::uuid, 12, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('895f8ce5-362d-5f2a-8ef2-5ae53074e2d7'::uuid, 'ea17d945-1957-5edc-9d1f-03c4e6a149de'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, penne or casarecce', null, false),
+  ('895f8ce5-362d-5f2a-8ef2-5ae53074e2d7'::uuid, 'ea17d945-1957-5edc-9d1f-03c4e6a149de'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, penne or casarecce', null, false),
   ('845a4c70-5d94-5cbb-831a-7080d81b6368'::uuid, 'ea17d945-1957-5edc-9d1f-03c4e6a149de'::uuid, 1, 'asparagus', 300::real, 'g', 'produce'::public.aisle, false, false, '300 g asparagus, woody ends snapped off', null, false),
   ('e13ecae2-acb9-5969-96f8-e0848c1c6160'::uuid, 'ea17d945-1957-5edc-9d1f-03c4e6a149de'::uuid, 2, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, finely chopped', null, false),
   ('be781de5-3c35-5f05-ba5a-98fdce26c3e2'::uuid, 'ea17d945-1957-5edc-9d1f-03c4e6a149de'::uuid, 3, 'butter', 20::real, 'g', 'dairy_eggs'::public.aisle, false, false, '20 g butter', null, false),
@@ -83229,7 +83229,7 @@ from (values
   ('ab8e619b-f864-5b5a-be3e-4c78eb7cae1f'::uuid, 'ea17d945-1957-5edc-9d1f-03c4e6a149de'::uuid, 6, 'lemon', 1::real, 'piece', 'produce'::public.aisle, false, false, '1 lemon, zest only', null, false),
   ('78c89008-2201-5518-87d7-5bd76d5d5482'::uuid, 'ea17d945-1957-5edc-9d1f-03c4e6a149de'::uuid, 7, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('d938acd2-b13f-5cb3-b258-6a907ee24b4e'::uuid, 'ea17d945-1957-5edc-9d1f-03c4e6a149de'::uuid, 8, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('209bc8f7-6bba-506c-949e-f34483bf5582'::uuid, '643a41c8-5a4d-58be-928e-d5225ec799b1'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, orecchiette or mezze maniche', null, false),
+  ('209bc8f7-6bba-506c-949e-f34483bf5582'::uuid, '643a41c8-5a4d-58be-928e-d5225ec799b1'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, orecchiette or mezze maniche', null, false),
   ('5d078592-d15a-5830-b586-1e0531266207'::uuid, '643a41c8-5a4d-58be-928e-d5225ec799b1'::uuid, 1, 'broad beans', 300::real, 'g', 'produce'::public.aisle, false, false, '300 g broad beans, frozen', null, false),
   ('fa857656-baa4-50ba-a091-b08c9c09a1be'::uuid, '643a41c8-5a4d-58be-928e-d5225ec799b1'::uuid, 2, 'onion', 0.5::real, 'piece', 'produce'::public.aisle, false, false, '0.5 onion, finely chopped', null, false),
   ('f1df9dbc-61cb-52af-8481-26aa2036cf4f'::uuid, '643a41c8-5a4d-58be-928e-d5225ec799b1'::uuid, 3, 'pecorino', 40::real, 'g', 'dairy_eggs'::public.aisle, false, false, '40 g Pecorino Romano, grated', null, false),
@@ -83237,26 +83237,26 @@ from (values
   ('5a3a6ed3-1532-5237-8280-8954aa3059dc'::uuid, '643a41c8-5a4d-58be-928e-d5225ec799b1'::uuid, 5, 'olive oil', 3::real, 'tbsp', 'pantry'::public.aisle, true, false, '3 tbsp extra-virgin olive oil', null, false),
   ('07faf812-1a03-5907-bc3a-5a11460558c2'::uuid, '643a41c8-5a4d-58be-928e-d5225ec799b1'::uuid, 6, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('c541e81b-9828-5f58-b3ec-adaf592f2e4a'::uuid, '643a41c8-5a4d-58be-928e-d5225ec799b1'::uuid, 7, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('2715fade-6627-547d-a2c9-5664055b4059'::uuid, '892c2f23-7bbf-54e2-aa81-36bf65e79ccd'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, penne or trofie', null, false),
+  ('2715fade-6627-547d-a2c9-5664055b4059'::uuid, '892c2f23-7bbf-54e2-aa81-36bf65e79ccd'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, penne or trofie', null, false),
   ('1073d5d1-37a3-5adb-970b-93c231bc2694'::uuid, '892c2f23-7bbf-54e2-aa81-36bf65e79ccd'::uuid, 1, 'kale', 150::real, 'g', 'produce'::public.aisle, false, false, '150 g kale, cavolo nero or curly kale, stems removed', null, false),
   ('130d5ec8-7d83-5341-a0a1-af9fff0e2e4f'::uuid, '892c2f23-7bbf-54e2-aa81-36bf65e79ccd'::uuid, 2, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic', null, false),
   ('bff540d7-68fe-5272-8881-5e3ba2e1624d'::uuid, '892c2f23-7bbf-54e2-aa81-36bf65e79ccd'::uuid, 3, 'walnuts', 20::real, 'g', 'pantry'::public.aisle, false, false, '20 g walnuts, or almonds', null, false),
   ('38235bec-4db1-5e0f-8c91-2c91dab18a52'::uuid, '892c2f23-7bbf-54e2-aa81-36bf65e79ccd'::uuid, 4, 'parmesan', 30::real, 'g', 'dairy_eggs'::public.aisle, false, false, '30 g parmesan, grated', null, false),
   ('e6cb51d8-574b-5dbd-9b54-14f1e1cfc91d'::uuid, '892c2f23-7bbf-54e2-aa81-36bf65e79ccd'::uuid, 5, 'olive oil', 60::real, 'ml', 'pantry'::public.aisle, true, false, '60 ml extra-virgin olive oil', null, false),
   ('02dbb2b6-cddd-514c-9615-e1a0773bec39'::uuid, '892c2f23-7bbf-54e2-aa81-36bf65e79ccd'::uuid, 6, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('40e13d6a-0d67-5764-8976-a933c414f0e3'::uuid, '558c1f9f-b9cd-5fd5-bfcd-6e365ad155c2'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, penne or gnocchetti', null, false),
+  ('40e13d6a-0d67-5764-8976-a933c414f0e3'::uuid, '558c1f9f-b9cd-5fd5-bfcd-6e365ad155c2'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, penne or gnocchetti', null, false),
   ('cf45a1f0-64dd-513d-a4e8-20582f7b26e5'::uuid, '558c1f9f-b9cd-5fd5-bfcd-6e365ad155c2'::uuid, 1, 'blue cheese', 100::real, 'g', 'dairy_eggs'::public.aisle, false, false, '100 g gorgonzola, dolce', null, false),
   ('4417c154-c09e-5aa8-87a0-0d5b960ecd33'::uuid, '558c1f9f-b9cd-5fd5-bfcd-6e365ad155c2'::uuid, 2, 'milk', 60::real, 'ml', 'dairy_eggs'::public.aisle, false, false, '60 ml milk', null, false),
   ('a58520a8-b3de-5708-9166-efa8ee4c938e'::uuid, '558c1f9f-b9cd-5fd5-bfcd-6e365ad155c2'::uuid, 3, 'walnuts', 30::real, 'g', 'pantry'::public.aisle, false, false, '30 g walnuts, roughly chopped', null, false),
   ('eb1c3e87-b60c-55b1-a824-c400319e6330'::uuid, '558c1f9f-b9cd-5fd5-bfcd-6e365ad155c2'::uuid, 4, 'parmesan', 15::real, 'g', 'dairy_eggs'::public.aisle, false, false, '15 g parmesan, grated', null, false),
   ('b4ea2202-ed0d-55aa-be59-918f72e338a2'::uuid, '558c1f9f-b9cd-5fd5-bfcd-6e365ad155c2'::uuid, 5, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
   ('6264fae8-5f04-5ae5-b509-8ad49064222c'::uuid, '558c1f9f-b9cd-5fd5-bfcd-6e365ad155c2'::uuid, 6, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('caa582a2-23a7-5bdb-b116-c1be912fa203'::uuid, '3bbd7aa8-ab21-5c6a-88db-70373e72e8c0'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, tagliatelle or spaghetti', null, false),
+  ('caa582a2-23a7-5bdb-b116-c1be912fa203'::uuid, '3bbd7aa8-ab21-5c6a-88db-70373e72e8c0'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, tagliatelle or spaghetti', null, false),
   ('0b1027a7-31c0-5da8-b76c-1613fe9b70db'::uuid, '3bbd7aa8-ab21-5c6a-88db-70373e72e8c0'::uuid, 1, 'butter', 40::real, 'g', 'dairy_eggs'::public.aisle, false, false, '40 g butter, cold, in cubes', null, false),
   ('aeb7cde9-df9f-5cf5-8de8-17faeb2ad83d'::uuid, '3bbd7aa8-ab21-5c6a-88db-70373e72e8c0'::uuid, 2, 'parmesan', 50::real, 'g', 'dairy_eggs'::public.aisle, false, false, '50 g parmesan, finely grated', null, false),
   ('d27a1994-7155-5d41-bb9e-e99dc07598bd'::uuid, '3bbd7aa8-ab21-5c6a-88db-70373e72e8c0'::uuid, 3, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
   ('8f7784e7-a04c-55bd-b6b0-012e03099662'::uuid, '3bbd7aa8-ab21-5c6a-88db-70373e72e8c0'::uuid, 4, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('9153f8e7-3d99-5b78-9ee1-612ffd4eb7e3'::uuid, 'f53c2940-8547-5eed-9f70-a680aebe98f2'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, fusilli or penne', null, false),
+  ('9153f8e7-3d99-5b78-9ee1-612ffd4eb7e3'::uuid, 'f53c2940-8547-5eed-9f70-a680aebe98f2'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, fusilli or penne', null, false),
   ('1f93950b-e4c4-5492-8e3c-edc27f1b4eac'::uuid, 'f53c2940-8547-5eed-9f70-a680aebe98f2'::uuid, 1, 'cherry tomatoes', 300::real, 'g', 'produce'::public.aisle, false, false, '300 g cherry tomatoes, quartered', null, false),
   ('ad36d4c9-d86a-5314-9373-a92ca77c7ca2'::uuid, 'f53c2940-8547-5eed-9f70-a680aebe98f2'::uuid, 2, 'mozzarella', 125::real, 'g', 'dairy_eggs'::public.aisle, false, false, '125 g mozzarella, diced and drained', null, false),
   ('0db0c494-3eba-5b14-b6ad-1dd50fbf8e7b'::uuid, 'f53c2940-8547-5eed-9f70-a680aebe98f2'::uuid, 3, 'olives', 30::real, 'g', 'pantry'::public.aisle, false, false, '30 g olives, black, pitted, halved', null, false),
@@ -83264,7 +83264,7 @@ from (values
   ('9584c240-c1fd-518f-9331-48f6f31fd8a4'::uuid, 'f53c2940-8547-5eed-9f70-a680aebe98f2'::uuid, 5, 'dried oregano', 1::real, 'pinch', 'spices'::public.aisle, false, false, '1 pinch dried oregano', null, false),
   ('4c4677b5-6bbd-577e-a7b9-07db61dd6842'::uuid, 'f53c2940-8547-5eed-9f70-a680aebe98f2'::uuid, 6, 'olive oil', 4::real, 'tbsp', 'pantry'::public.aisle, true, false, '4 tbsp extra-virgin olive oil', null, false),
   ('50c924f1-ca68-54aa-89b6-968dcfe3ea9b'::uuid, 'f53c2940-8547-5eed-9f70-a680aebe98f2'::uuid, 7, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('e36cf9e8-c5b3-51f1-a75a-d1fb3e181c5a'::uuid, 'b129ce35-efc9-5c75-badb-c014485c1c47'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti or penne', null, false),
+  ('e36cf9e8-c5b3-51f1-a75a-d1fb3e181c5a'::uuid, 'b129ce35-efc9-5c75-badb-c014485c1c47'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti or penne', null, false),
   ('7aa23020-6a6e-5a68-9324-c6707686dd55'::uuid, 'b129ce35-efc9-5c75-badb-c014485c1c47'::uuid, 1, 'mackerel', 150::real, 'g', 'meat_fish'::public.aisle, false, false, '150 g mackerel, canned in olive oil, drained', null, false),
   ('eafd9d86-3ccb-519f-a74f-6ee26be82a62'::uuid, 'b129ce35-efc9-5c75-badb-c014485c1c47'::uuid, 2, 'cherry tomatoes', 200::real, 'g', 'produce'::public.aisle, false, false, '200 g cherry tomatoes, halved', null, false),
   ('0832da2c-bdef-5c12-97aa-265533fe62c9'::uuid, 'b129ce35-efc9-5c75-badb-c014485c1c47'::uuid, 3, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
@@ -83273,7 +83273,7 @@ from (values
   ('43771581-9602-5a7d-9948-9d42e6be289c'::uuid, 'b129ce35-efc9-5c75-badb-c014485c1c47'::uuid, 6, 'parsley', 5::real, 'g', 'produce'::public.aisle, false, false, '5 g parsley, chopped', null, false),
   ('ad183380-c6db-5d79-bcb8-5da72cabf6ae'::uuid, 'b129ce35-efc9-5c75-badb-c014485c1c47'::uuid, 7, 'olive oil', 2::real, 'tbsp', 'pantry'::public.aisle, true, false, '2 tbsp extra-virgin olive oil', null, false),
   ('39b9acd5-4561-53fe-b124-518854e68b3b'::uuid, 'b129ce35-efc9-5c75-badb-c014485c1c47'::uuid, 8, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('8fdee17f-7a16-5570-9604-a480751dd877'::uuid, '521b35da-9379-505a-8584-b5f5862f7e81'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, spaghetti or mezzi paccheri', null, false),
+  ('8fdee17f-7a16-5570-9604-a480751dd877'::uuid, '521b35da-9379-505a-8584-b5f5862f7e81'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, spaghetti or mezzi paccheri', null, false),
   ('b06fd2f5-69d0-5ef9-a6b7-32849792cdf5'::uuid, '521b35da-9379-505a-8584-b5f5862f7e81'::uuid, 1, 'squid', 300::real, 'g', 'meat_fish'::public.aisle, false, false, '300 g squid, rings', null, false),
   ('f734a690-a3fb-5009-9422-a78729498618'::uuid, '521b35da-9379-505a-8584-b5f5862f7e81'::uuid, 2, 'cherry tomatoes', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g cherry tomatoes, halved', null, false),
   ('8049223f-25aa-5419-99a7-f1dd3901906e'::uuid, '521b35da-9379-505a-8584-b5f5862f7e81'::uuid, 3, 'garlic', 2::real, 'clove', 'produce'::public.aisle, false, false, '2 cloves garlic, crushed', null, false),
@@ -83282,7 +83282,7 @@ from (values
   ('a48c95a4-23a3-5284-ac22-5c08a63f7c44'::uuid, '521b35da-9379-505a-8584-b5f5862f7e81'::uuid, 6, 'parsley', 10::real, 'g', 'produce'::public.aisle, false, false, '10 g parsley, chopped', null, false),
   ('b21f93e2-09fc-571f-aa2e-319c39601351'::uuid, '521b35da-9379-505a-8584-b5f5862f7e81'::uuid, 7, 'olive oil', 3::real, 'tbsp', 'pantry'::public.aisle, true, false, '3 tbsp extra-virgin olive oil', null, false),
   ('2ee1a313-ea85-5bfb-b65a-a97ad919de02'::uuid, '521b35da-9379-505a-8584-b5f5862f7e81'::uuid, 8, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
-  ('e4f88de5-5c8d-5e3c-947e-a67287f2dfb1'::uuid, 'ae3bb047-cf37-550e-a07b-ad924dfa9800'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, penne or fusilli', null, false),
+  ('e4f88de5-5c8d-5e3c-947e-a67287f2dfb1'::uuid, 'ae3bb047-cf37-550e-a07b-ad924dfa9800'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, penne or fusilli', null, false),
   ('e6a04118-e6dd-5582-8279-b699df3285e4'::uuid, 'ae3bb047-cf37-550e-a07b-ad924dfa9800'::uuid, 1, 'leek', 2::real, 'piece', 'produce'::public.aisle, false, false, '2 leek, white and light green parts, sliced', null, false),
   ('6b385242-90ef-5650-b8be-7efcb5ff08f8'::uuid, 'ae3bb047-cf37-550e-a07b-ad924dfa9800'::uuid, 2, 'bacon', 80::real, 'g', 'meat_fish'::public.aisle, false, false, '80 g pancetta, diced', null, false),
   ('7743e480-6dcd-5119-b77c-f4e0c341b576'::uuid, 'ae3bb047-cf37-550e-a07b-ad924dfa9800'::uuid, 3, 'white wine', 50::real, 'ml', 'drinks'::public.aisle, false, false, '50 ml white wine', null, false),
@@ -83290,7 +83290,7 @@ from (values
   ('9dbd6429-1173-5653-a4f0-5a1434c4cc56'::uuid, 'ae3bb047-cf37-550e-a07b-ad924dfa9800'::uuid, 5, 'parmesan', 30::real, 'g', 'dairy_eggs'::public.aisle, false, false, '30 g parmesan, grated', null, false),
   ('17f7b6e7-6c91-5faa-bbf7-2e67a7278a94'::uuid, 'ae3bb047-cf37-550e-a07b-ad924dfa9800'::uuid, 6, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('c2edcf95-7dae-559a-92c5-7f56281f868b'::uuid, 'ae3bb047-cf37-550e-a07b-ad924dfa9800'::uuid, 7, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('12eba553-03b0-5590-85d8-99887505eebf'::uuid, 'b432b647-50fe-5ab1-b12b-8d13453d34f1'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, ditali or penne', null, false),
+  ('12eba553-03b0-5590-85d8-99887505eebf'::uuid, 'b432b647-50fe-5ab1-b12b-8d13453d34f1'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, ditali or penne', null, false),
   ('3b265a27-b57f-5845-834b-ff0dbaf3be7a'::uuid, 'b432b647-50fe-5ab1-b12b-8d13453d34f1'::uuid, 1, 'green beans', 250::real, 'g', 'produce'::public.aisle, false, false, '250 g green beans, in short lengths', null, false),
   ('2e25b1eb-f7a1-5f25-ac77-b9fe367ed022'::uuid, 'b432b647-50fe-5ab1-b12b-8d13453d34f1'::uuid, 2, 'canned tomatoes', 300::real, 'g', 'pantry'::public.aisle, false, false, '300 g canned tomatoes, peeled', null, false),
   ('680d697d-9546-5ee1-b9a3-49e90c24ab47'::uuid, 'b432b647-50fe-5ab1-b12b-8d13453d34f1'::uuid, 3, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
@@ -83317,7 +83317,7 @@ where i.recipe_id = r.id and r.household_id is null and r.id in ('2104aa13-6d1e-
 insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)
 select v.id, v.recipe_id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional
 from (values
-  ('714b3f78-ea89-53a0-859c-646888a48c66'::uuid, '2104aa13-6d1e-50ec-b862-fade801c98a6'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, penne or orecchiette', null, false),
+  ('714b3f78-ea89-53a0-859c-646888a48c66'::uuid, '2104aa13-6d1e-50ec-b862-fade801c98a6'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, penne or orecchiette', null, false),
   ('8ac06e88-2eb2-5ba5-8531-7114fca2a6ac'::uuid, '2104aa13-6d1e-50ec-b862-fade801c98a6'::uuid, 1, 'cabbage', 300::real, 'g', 'produce'::public.aisle, false, false, '300 g cabbage, savoy, in thin strips', null, false),
   ('241671f3-ed5f-5342-b571-b3f43986d474'::uuid, '2104aa13-6d1e-50ec-b862-fade801c98a6'::uuid, 2, 'sausage', 200::real, 'g', 'meat_fish'::public.aisle, false, false, '200 g sausage, casing removed', null, false),
   ('83b85abf-1e6e-5f5c-91e1-0095a1d0a664'::uuid, '2104aa13-6d1e-50ec-b862-fade801c98a6'::uuid, 3, 'garlic', 1::real, 'clove', 'produce'::public.aisle, false, false, '1 clove garlic, crushed', null, false),
@@ -83336,7 +83336,7 @@ from (values
   ('a9047428-48b2-55f0-a4fd-6bc2d984f85d'::uuid, '506fdf04-e04e-5927-8f3a-931f04d51bbe'::uuid, 7, 'olive oil', 3::real, 'tbsp', 'pantry'::public.aisle, true, false, '3 tbsp extra-virgin olive oil', null, false),
   ('26719cb8-08d1-59ae-84cf-916b0d529c6c'::uuid, '506fdf04-e04e-5927-8f3a-931f04d51bbe'::uuid, 8, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false),
   ('96337406-8be3-5be9-bf13-9c6922436455'::uuid, '506fdf04-e04e-5927-8f3a-931f04d51bbe'::uuid, 9, 'black pepper', null::real, null, 'spices'::public.aisle, true, false, 'black pepper', null, false),
-  ('9bf695e4-fecb-5842-a813-bf27bb49898d'::uuid, '09ce266c-5c71-5670-bf15-0c8f4bd87194'::uuid, 0, 'pasta', 200::real, 'g', 'pantry'::public.aisle, false, false, '200 g pasta, penne or rigatoni', null, false),
+  ('9bf695e4-fecb-5842-a813-bf27bb49898d'::uuid, '09ce266c-5c71-5670-bf15-0c8f4bd87194'::uuid, 0, 'pasta', 160::real, 'g', 'pantry'::public.aisle, false, false, '160 g pasta, penne or rigatoni', null, false),
   ('95a00c23-c870-5ed5-aef4-8d69b633add3'::uuid, '09ce266c-5c71-5670-bf15-0c8f4bd87194'::uuid, 1, 'blue cheese', 50::real, 'g', 'dairy_eggs'::public.aisle, false, false, '50 g gorgonzola, dolce', null, false),
   ('7b92f6e9-fce2-59d6-a8fd-8fcd53dc4d33'::uuid, '09ce266c-5c71-5670-bf15-0c8f4bd87194'::uuid, 2, 'fontina', 50::real, 'g', 'dairy_eggs'::public.aisle, false, false, '50 g fontina, diced', null, false),
   ('aae1169a-834c-5a97-b791-44ae36cfa918'::uuid, '09ce266c-5c71-5670-bf15-0c8f4bd87194'::uuid, 3, 'emmental', 40::real, 'g', 'dairy_eggs'::public.aisle, false, false, '40 g emmental, diced', null, false),

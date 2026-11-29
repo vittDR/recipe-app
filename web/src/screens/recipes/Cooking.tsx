@@ -6,6 +6,7 @@ import { useI18n } from '../../i18n/index.tsx';
 import { recipeTitle, recipeSteps } from '../../lib/recipeText.ts';
 import { useCatalog, useLive, useWakeLock } from '../../lib/hooks.ts';
 import { groupIngredients, INGREDIENT_SELECT, ingredientName } from '../../lib/products.ts';
+import { fetchPortion, scaleLines, type Portion } from '../../lib/portion.ts';
 import { must, supabase } from '../../lib/supabase.ts';
 import type { Recipe, RecipeIngredient } from '../../lib/types.ts';
 import { useAmount } from '../../lib/units.ts';
@@ -19,16 +20,20 @@ export function CookingScreen() {
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
   useWakeLock(true);
-  const { data } = useLive<{ recipe: Recipe; ingredients: RecipeIngredient[] }>(`cooking:${id}`, async () => {
+  const { data } = useLive<{ recipe: Recipe; ingredients: RecipeIngredient[]; portion: Portion | null }>(`cooking:${id}`, async () => {
     const [r, i] = await Promise.all([
       supabase.from('recipes').select('*').eq('id', id!).single(),
       supabase.from('recipe_ingredients').select(INGREDIENT_SELECT).eq('recipe_id', id!).order('position'),
     ]);
-    return { recipe: must(r) as Recipe, ingredients: must(i) as RecipeIngredient[] };
+    const recipe = must(r) as Recipe;
+    const lines = must(i) as RecipeIngredient[];
+    return { recipe, ingredients: lines, portion: await fetchPortion(recipe, lines) };
   });
 
   if (!data) return <Spinner />;
-  const { recipe, ingredients } = data;
+  const { recipe, portion } = data;
+  // What goes in the pot: everyone at the table, as on the recipe page.
+  const ingredients = scaleLines(data.ingredients, recipe.servings, portion && { factors: portion.pot_factors, servings: portion.pot_servings }, catalog);
   const steps = recipeSteps(recipe, locale);
   const total = steps.length;
 

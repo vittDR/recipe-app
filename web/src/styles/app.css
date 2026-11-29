@@ -1861,9 +1861,50 @@ button.grocery-row__amount {
 }
 
 .week-strip {
+  position: relative;
+  /* The weeks slide in and out past the card's edges. */
+  overflow: hidden;
+  padding: var(--space-4) var(--space-5);
+  /* One week's width plus the card's side padding: how far a week slides. */
+  --week-shift: calc(100% + 2 * var(--space-5));
+}
+
+/* Swipes across move the weeks; the page still scrolls up and down. */
+.week-strip--swipe {
+  touch-action: pan-y;
+}
+
+.week-strip__track {
   display: flex;
   justify-content: space-between;
-  padding: var(--space-4) var(--space-5);
+}
+
+.week-strip__track--out {
+  position: absolute;
+  inset: var(--space-4) var(--space-5);
+  pointer-events: none;
+  animation: week-strip-out 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.week-strip__track--in {
+  animation: week-strip-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* --dir 1: a later week comes in from the right; -1: an earlier one from the left.
+   Both start where the finger left the dates (--from). */
+@keyframes week-strip-in {
+  from {
+    transform: translateX(calc(var(--dir) * var(--week-shift) + var(--from)));
+  }
+}
+
+@keyframes week-strip-out {
+  from {
+    transform: translateX(var(--from));
+  }
+  to {
+    transform: translateX(calc(var(--dir) * -1 * var(--week-shift)));
+  }
 }
 
 .week-strip__day {

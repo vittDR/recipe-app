@@ -322,7 +322,6 @@ export const en = {
     cook: 'Cooking {n} min',
     noCook: 'No cooking',
     optional: 'Optional',
-    yourMacros: 'Your plate',
     about: 'About this dish',
     estimated: 'Macros estimated',
     guessed: 'Amount guessed, check it',

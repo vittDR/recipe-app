@@ -99,7 +99,7 @@ export function UsScreen({ view = 'main' }: { view?: 'main' | 'preferences' | 'a
         const byId = new Map(recipes.map((x) => [x.id, x]));
         const fitsNow = (id: string) => {
           const x = byId.get(id);
-          const split = x && splitPot(macrosOf(x, classes.get(id)?.nutrition), [targetsOf(userId!, goals)]);
+          const split = x && splitPot(macrosOf(x, classes.get(id)?.nutrition, classes.get(id)?.parts), [targetsOf(userId!, goals)]);
           return split ? split.plates[0].fits : null;
         };
         const mySignals = signalsFor(userId!, rows, (id) => features.get(id), fitsNow);

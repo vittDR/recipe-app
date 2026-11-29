@@ -11,16 +11,10 @@ import { visibleTags } from '../../lib/classes.ts';
 import { dietClassOf } from '@logic/ingredients.ts';
 import { todayIn, useCatalog, useLive, useSave } from '../../lib/hooks.ts';
 import { INGREDIENT_SELECT } from '../../lib/products.ts';
+import { fetchPortion, scaleLines, type Portion } from '../../lib/portion.ts';
 import { useSession } from '../../lib/session.tsx';
 import { must, supabase } from '../../lib/supabase.ts';
 import type { HouseholdRecipe, Recipe, RecipeIngredient } from '../../lib/types.ts';
-
-interface Portion {
-  kcal: number;
-  protein_g: number;
-  servings: number;
-  fits: boolean;
-}
 
 interface RecipeData {
   recipe: Recipe;
@@ -44,31 +38,37 @@ export function RecipeScreen() {
   const [sheet, setSheet] = useState(false);
   const today = todayIn(household!.timezone);
   const { data, reload, set } = useLive<RecipeData>(`recipe:${id}`, async () => {
-    const [r, ings, p, cooked, mark] = await Promise.all([
+    const [r, ings, cooked, mark] = await Promise.all([
       supabase.from('recipes').select('*').eq('id', id!).single(),
       supabase.from('recipe_ingredients').select(INGREDIENT_SELECT).eq('recipe_id', id!).order('position'),
-      supabase.rpc('my_portion', { p_recipe: id }),
       // Cooked, or planned for an evening that's past: eaten all the same.
       supabase.from('meals').select('id', { count: 'exact', head: true })
         .eq('household_id', household!.id).eq('recipe_id', id!).neq('status', 'skipped')
         .or(`status.eq.cooked,for_date.lt.${today}`),
       supabase.from('household_recipes').select(HOUSEHOLD_RECIPE).eq('household_id', household!.id).eq('recipe_id', id!).maybeSingle(),
     ]);
+    const recipe = must(r) as Recipe;
     const ingredients = must(ings) as RecipeIngredient[];
-    const proposals = await loadProposals(household!.id, ingredients);
+    // Everyone in the household at the table, each plate scaled part by part.
+    const [proposals, portion] = await Promise.all([loadProposals(household!.id, ingredients), fetchPortion(recipe, ingredients)]);
     return {
-      recipe: must(r) as Recipe,
+      recipe,
       ingredients,
-      portion: ((p.data ?? []) as Portion[])[0] ?? null,
+      portion,
       atHome: new Set(proposals.filter((x) => !x.add).map((x) => x.ingredient.id)),
       cooked: cooked.count ?? 0,
       mark: (mark.data as HouseholdRecipe | null) ?? null,
     };
   }, [{ table: 'household_recipes', filter: `household_id=eq.${household!.id}` }]);
-  const listMeals = useMemo(() => (data ? [{ recipe: data.recipe, ingredients: data.ingredients }] : []), [data]);
+  const listMeals = useMemo(() => (data
+    ? [{ recipe: data.recipe, ingredients: data.ingredients, potServings: data.portion?.pot_servings, potFactors: data.portion?.pot_factors }]
+    : []), [data]);
 
   if (!data) return <Screen back><Spinner /></Screen>;
   const { recipe, ingredients, portion } = data;
+  // What goes in the pot: everyone at the table, each plate scaled part by part.
+  const pot = portion && { factors: portion.pot_factors, servings: portion.pot_servings };
+  const potLines = scaleLines(ingredients, recipe.servings, pot, catalog);
 
   const own = recipe.household_id === household!.id;
   const favorite = !!data.mark?.favorite;
@@ -101,7 +101,7 @@ export function RecipeScreen() {
         </span>
       </div>
       <div className="recipe-sheet">
-        <RecipeBody recipe={recipe} ingredients={ingredients} atHome={data.atHome}
+        <RecipeBody recipe={recipe} ingredients={potLines} portions={portion?.pot_servings ?? recipe.servings} atHome={data.atHome}
           plate={portion && { kcal: portion.kcal, protein_g: portion.protein_g }}
           overline={overline || undefined}
           ingredientsAction={(
@@ -114,11 +114,7 @@ export function RecipeScreen() {
                 {(recipe.collection === 'original' || recipe.collection === 'web') && <Tag>{t(`collection.${recipe.collection}One`)}</Tag>}
               </div>
             )}
-            <span className="t-callout muted">
-              {tn('recipe.servings', recipe.servings)}
-              {portion && portion.servings !== 1 && ` · ${t('recipe.yourMacros')} ${tn('recipe.servings', portion.servings)}`}
-              {recipe.macros_estimated && ` · ${t('recipe.estimated')}`}
-            </span>
+            {recipe.macros_estimated && <span className="t-callout muted">{t('recipe.estimated')}</span>}
             {recipe.source_url && (
               <span className="t-callout muted">
                 {t('recipe.source')} : <a href={recipe.source_url} target="_blank" rel="noreferrer">{recipe.source_name ?? new URL(recipe.source_url).hostname}</a>

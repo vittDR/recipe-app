@@ -320,7 +320,6 @@ export const fr: Dictionary = {
     cook: 'Cuisson {n} min',
     noCook: 'Sans cuisson',
     optional: 'Facultatif',
-    yourMacros: 'Votre assiette',
     about: 'Le plat',
     estimated: 'Macros estimées',
     guessed: 'Quantité devinée, à vérifier',

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { combineProposals, scaleQuantity } from '@logic/groceries.ts';
+import { combineProposals } from '@logic/groceries.ts';
 import { filtersForDiet } from '@logic/deckFilters.ts';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { AddToListSheet, loadProposalsMany, type MealForList } from '../components/AddToListSheet.tsx';
@@ -20,8 +20,9 @@ import { householdDefaults, loadLastSettings, saveLastSettings, type LastSetting
 import { myPlate } from '../lib/portion.ts';
 import { recipeTitle } from '../lib/recipeText.ts';
 import { addDays, daysBetween, isDate, weekOf } from '../lib/dates.ts';
-import { isoWeekday, todayIn, useLive, useSave } from '../lib/hooks.ts';
+import { isoWeekday, loadCatalog, todayIn, useLive, useSave } from '../lib/hooks.ts';
 import { comingDays, cooksOn, eveningPath, useEveningName } from '../lib/plan.ts';
+import { fetchPortion, potQuantity } from '../lib/portion.ts';
 import { INGREDIENT_SELECT } from '../lib/products.ts';
 import { useSession } from '../lib/session.tsx';
 import { callFunction, must, supabase } from '../lib/supabase.ts';
@@ -232,20 +233,25 @@ export function TonightScreen() {
     async () => {
       const ingredients = must(await supabase.from('recipe_ingredients').select(INGREDIENT_SELECT)
         .in('recipe_id', unlisted.map((m) => m.recipe_id)).order('position')) as RecipeIngredient[];
-      // One pot: the servings of everyone eating, as on the match screen.
-      const pots = await Promise.all(unlisted.map((m) => supabase.rpc('my_portion', {
-        p_recipe: m.recipe_id, p_eaters: m.deck?.who_eating ?? members.map((x) => x.user_id), p_extra: m.deck?.extra_eaters ?? null,
-      })));
+      // One pot: everyone eating, each plate scaled part by part, as on the match screen.
+      const linesOf = (m: (typeof unlisted)[number]) => ingredients.filter((i) => i.recipe_id === m.recipe_id);
+      const [pots, catalog] = await Promise.all([
+        Promise.all(unlisted.map((m) => fetchPortion(m.recipe as Recipe, linesOf(m), {
+          eaters: m.deck?.who_eating ?? members.map((x) => x.user_id), extra: m.deck?.extra_eaters ?? null,
+        }))),
+        loadCatalog().catch(() => null),
+      ]);
       const lists: MealForList[] = unlisted.map((m, k) => ({
         recipe: m.recipe as Recipe,
-        ingredients: ingredients.filter((i) => i.recipe_id === m.recipe_id),
-        potServings: ((pots[k].data ?? []) as { pot_servings: number }[])[0]?.pot_servings ?? null,
+        ingredients: linesOf(m),
+        potServings: pots[k]?.pot_servings ?? null,
+        potFactors: pots[k]?.pot_factors ?? null,
         mealId: m.id,
         day: shortDays[isoWeekday(m.for_date) - 1],
       }));
       // Counted as the sheet shows them: one line per product, whatever the number of meals.
       const lines = combineProposals(await loadProposalsMany(household!.id, lists.map((l) => l.ingredients)),
-        (k, i) => scaleQuantity(i.quantity, lists[k].recipe.servings, lists[k].potServings ?? lists[k].recipe.servings));
+        (k, i) => potQuantity(i, lists[k].recipe.servings, { factors: lists[k].potFactors, servings: lists[k].potServings }, catalog));
       return { meals: lists, total: lines.length, toBuy: lines.filter((l) => l.add).length };
     },
   );

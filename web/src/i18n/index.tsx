@@ -93,9 +93,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       const s = lookup(dict, key) ?? lookup(en, key);
       return typeof s === 'string' ? interpolate(s, vars) : key;
     };
+    // Counts in the language's own digits: "2,5 portions".
+    const countFmt = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
     const tn = (key: PluralKey, count: number, vars?: Vars) => {
       const form = plural.select(count) === 'one' ? 'one' : 'other';
-      return t(`${key}_${form}` as MessageKey, { count, ...vars });
+      return t(`${key}_${form}` as MessageKey, { count: countFmt.format(count), ...vars });
     };
     const list = (key: ListKey) => lookup(dict, key) as readonly string[];
     const timeFmt = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
