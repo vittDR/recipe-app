@@ -1,10 +1,10 @@
 // Your plate and the pot, part by part (logic/portions.ts planPlate, mirrored
 // by my_portion() in SQL). The parts are worked out here from the recipe's
 // lines, so a stale stored classification never decides a plate.
-import { plateParts, platePartOf, traitsOf, type PlatePart } from '@logic/classify.ts';
+import { PLATE_PARTS, plateParts, platePartOf, traitsOf, type PartMacros, type PlatePart, type PlateParts } from '@logic/classify.ts';
 import { scaleQuantity } from '@logic/groceries.ts';
 import { gramsOf, type Catalog, type CatalogEntry } from '@logic/ingredients.ts';
-import { macrosOf, plateServings, splitPot, targetsOf, type PartFactors } from '@logic/portions.ts';
+import { macrosOf as recipeMacros, plateServings, splitPot, targetsOf, type PartFactors } from '@logic/portions.ts';
 import { loadCatalog } from './hooks.ts';
 import { supabase } from './supabase.ts';
 import type { Member, MemberGoals, Recipe, RecipeIngredient } from './types.ts';
@@ -125,7 +125,7 @@ export async function fetchTablePlates(
     : null;
   const byUser = new Map(((goals.data ?? []) as MemberGoals[]).map((g) => [g.user_id, g]));
   const ordered = [...members].sort((a, b) => Number(b.user_id === userId) - Number(a.user_id === userId));
-  const split = splitPot(macrosOf(recipe, null, parts), ordered.map((m) => targetsOf(m.user_id, byUser.get(m.user_id))));
+  const split = splitPot(recipeMacros(recipe, null, parts), ordered.map((m) => targetsOf(m.user_id, byUser.get(m.user_id))));
   if (!split) return null;
   const plates: TablePlate[] = split.plates.map((p, k) => ({
     id: p.userId, name: ordered[k].profile?.first_name ?? '', color: ordered[k].profile?.color ?? null, member: true,
@@ -252,4 +252,40 @@ export function shareFraction(share: number): string {
     return `1/${d}`;
   }
   return FRACTIONS.reduce((best, f) => (Math.abs(f[0] - share) < Math.abs(best[0] - share) ? f : best))[1];
+}
+
+/** A plate's full macros; null where unknown. */
+export interface Macros {
+  kcal: number | null;
+  protein_g: number | null;
+  carbs_g: number | null;
+  fat_g: number | null;
+  fibre_g: number | null;
+}
+
+/** Each part of a serving times its factor, summed; null when no ingredient could be read. */
+function partsTotal(parts: PlateParts | null, factors: PartFactors, key: keyof PartMacros): number | null {
+  if (!parts || PLATE_PARTS.every((p) => parts[p].kcal === 0)) return null;
+  return PLATE_PARTS.reduce((sum, p) => sum + parts[p][key] * factors[p], 0);
+}
+
+const uniform = (n: number): PartFactors => ({ protein: n, starch: n, veg: n, rest: n });
+
+/** Macros for a plate made of these factors of each part of a serving. */
+export function macrosOf(
+  recipe: Pick<Recipe, 'kcal_per_serving' | 'protein_g_per_serving'>,
+  parts: PlateParts | null,
+  factors: PartFactors | null,
+  servings: number,
+  /** Known kcal and protein for this plate (my_portion()), else the stored per-serving ones times servings. */
+  plate?: { kcal: number; protein_g: number } | null,
+): Macros {
+  const f = factors ?? uniform(servings);
+  return {
+    kcal: plate?.kcal ?? (recipe.kcal_per_serving != null ? recipe.kcal_per_serving * servings : null),
+    protein_g: plate?.protein_g ?? (recipe.protein_g_per_serving != null ? recipe.protein_g_per_serving * servings : null),
+    carbs_g: partsTotal(parts, f, 'carbs_g'),
+    fat_g: partsTotal(parts, f, 'fat_g'),
+    fibre_g: partsTotal(parts, f, 'fiber_g'),
+  };
 }
