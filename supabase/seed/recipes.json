@@ -14076,7 +14076,7 @@
     "title": "Pasta e ceci",
     "language": "en",
     "servings": 2,
-    "prep_min": 10,
+    "prep_min": 15,
     "cook_min": 25,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -14146,13 +14146,22 @@
       {
         "id": "b91ed0a4-6065-49df-a42e-1b7f7475d718",
         "text": "black pepper"
+      },
+      {
+        "id": "9d4c7650-464f-5b53-9262-fde1dfdb8afa",
+        "text": "100 g lettuce"
+      },
+      {
+        "id": "878ccc3e-1c29-5ca5-9500-aafe8e727dce",
+        "text": "200 g cherry tomatoes"
       }
     ],
     "steps": [
       "Gently fry the onion in 2 tbsp olive oil for 5 min. Add garlic, rosemary and chilli for 1 min, then stir in the tomato paste.",
       "Add the chickpeas and stock and simmer 10 min. Remove the rosemary and mash or blend about a third of the chickpeas to thicken.",
       "Add the pasta and cook in the soup, stirring often, until al dente (add a splash of water if it gets too thick).",
-      "Season, then serve with Parmesan, black pepper and a drizzle of olive oil."
+      "Season, then serve with Parmesan, black pepper and a drizzle of olive oil.",
+      "Serve with a salad of the lettuce and cherry tomatoes, dressed with a little olive oil and salt."
     ],
     "translations": {
       "fr": {
@@ -14161,7 +14170,8 @@
           "Faire revenir doucement l'oignon dans 2 c. à soupe d'huile d'olive pendant 5 min. Ajouter l'ail, le romarin et le piment pendant 1 min, puis incorporer le concentré de tomate.",
           "Ajouter les pois chiches et le bouillon et laisser mijoter 10 min. Retirer le romarin et écraser ou mixer environ un tiers des pois chiches pour épaissir.",
           "Ajouter les pâtes et les cuire dans la soupe, en remuant souvent, jusqu'à ce qu'elles soient al dente (ajouter un peu d'eau si cela devient trop épais).",
-          "Assaisonner, puis servir avec le parmesan, du poivre noir et un filet d'huile d'olive."
+          "Assaisonner, puis servir avec le parmesan, du poivre noir et un filet d'huile d'olive.",
+          "Servir avec une salade de laitue et de tomates cerises, assaisonnée d'un filet d'huile d'olive et de sel."
         ]
       },
       "it": {
@@ -14170,7 +14180,8 @@
           "Soffriggere dolcemente la cipolla in 2 cucchiai d'olio d'oliva per 5 min. Aggiungere aglio, rosmarino e peperoncino per 1 min, poi incorporare il concentrato di pomodoro.",
           "Unire i ceci e il brodo e cuocere a fuoco lento 10 min. Togliere il rosmarino e schiacciare o frullare circa un terzo dei ceci per addensare.",
           "Aggiungere la pasta e cuocerla nella minestra, mescolando spesso, finché è al dente (aggiungere un goccio d'acqua se diventa troppo densa).",
-          "Regolare di sale, poi servire con il parmigiano, pepe nero e un filo d'olio d'oliva."
+          "Regolare di sale, poi servire con il parmigiano, pepe nero e un filo d'olio d'oliva.",
+          "Servire con un'insalata di lattuga e pomodorini, condita con un filo d'olio e sale."
         ]
       }
     }
@@ -14698,7 +14709,7 @@
       },
       {
         "id": "4f24032e-d9ce-4ddd-9dcd-e78483aa5922",
-        "text": "160 g short-grain rice"
+        "text": "140 g short-grain rice"
       },
       {
         "id": "90ce6499-78c3-434c-bde6-dd5e7db08174",
@@ -15025,7 +15036,7 @@
       },
       {
         "id": "370f7862-fc97-4472-aca7-826e5488eff7",
-        "text": "500 g potato, floury, peeled"
+        "text": "400 g potato, floury, peeled"
       },
       {
         "id": "0153a29d-8e4b-4659-a059-a54de4250003",
@@ -15928,9 +15939,9 @@
     "title": "Galette complète",
     "language": "en",
     "servings": 2,
-    "prep_min": 10,
+    "prep_min": 15,
     "cook_min": 25,
-    "total_min": 100,
+    "total_min": 105,
     "source_type": "seed",
     "ai_generated_recipe": true,
     "source_name": "Claude",
@@ -15980,6 +15991,14 @@
       {
         "id": "b82caee6-1d37-4248-9075-1a121e12fa3b",
         "text": "black pepper"
+      },
+      {
+        "id": "398b09a7-501c-51e1-b912-b7711222e564",
+        "text": "100 g lettuce"
+      },
+      {
+        "id": "d4ba4fc5-0b25-56db-8b10-464f8778b1ba",
+        "text": "200 g cherry tomatoes"
       }
     ],
     "steps": [
@@ -15988,7 +16007,8 @@
       "Pour in a small ladle of batter (about 70 ml) and swirl it thin. Cook 1.5–2 min, until the edges lift and crisp, then turn and cook 30 s. Stack and repeat to make 4 galettes.",
       "Return one galette to the buttered pan over medium heat. Scatter a quarter of the emmental in the centre, crack an egg on top and gently spread the white with a spatula, keeping the yolk whole.",
       "Lay a slice of ham around the yolk and cook 3–4 min, covering the pan for a minute, until the white is set and the base is crisp.",
-      "Fold the four edges in to make a square, leaving the yolk showing. Slide onto a plate, season with pepper and chives, and repeat with the rest."
+      "Fold the four edges in to make a square, leaving the yolk showing. Slide onto a plate, season with pepper and chives, and repeat with the rest.",
+      "Serve with a salad of the lettuce and cherry tomatoes, dressed with a little olive oil and salt."
     ],
     "translations": {
       "fr": {
@@ -15999,7 +16019,8 @@
           "Verser une petite louche de pâte (environ 70 ml) et l'étaler finement en inclinant la poêle. Cuire 1 min 30 à 2 min, jusqu'à ce que les bords se décollent et croustillent, puis retourner et cuire 30 s. Empiler et recommencer pour obtenir 4 galettes.",
           "Remettre une galette dans la poêle beurrée à feu moyen. Parsemer un quart de l'emmental au centre, casser un œuf dessus et étaler doucement le blanc à la spatule sans crever le jaune.",
           "Disposer une tranche de jambon autour du jaune et cuire 3 à 4 min, en couvrant 1 min, jusqu'à ce que le blanc soit pris et le dessous croustillant.",
-          "Replier les quatre bords pour former un carré en laissant le jaune apparent. Glisser sur une assiette, poivrer, parsemer de ciboulette et recommencer avec le reste."
+          "Replier les quatre bords pour former un carré en laissant le jaune apparent. Glisser sur une assiette, poivrer, parsemer de ciboulette et recommencer avec le reste.",
+          "Servir avec une salade de laitue et de tomates cerises, assaisonnée d'un filet d'huile d'olive et de sel."
         ]
       },
       "it": {
@@ -16010,7 +16031,8 @@
           "Versare un piccolo mestolo di pastella (circa 70 ml) e stenderla sottile ruotando la padella. Cuocere 1,5-2 min, finché i bordi si staccano e diventano croccanti, poi girare e cuocere 30 s. Impilare e ripetere fino a ottenere 4 galette.",
           "Rimettere una galette nella padella imburrata a fuoco medio. Distribuire un quarto dell'emmental al centro, rompervi sopra un uovo e allargare delicatamente l'albume con una spatola senza rompere il tuorlo.",
           "Disporre una fetta di prosciutto intorno al tuorlo e cuocere 3-4 min, coprendo per 1 min, finché l'albume è rappreso e il fondo è croccante.",
-          "Ripiegare i quattro bordi formando un quadrato e lasciando visibile il tuorlo. Far scivolare su un piatto, pepare, cospargere di erba cipollina e ripetere con il resto."
+          "Ripiegare i quattro bordi formando un quadrato e lasciando visibile il tuorlo. Far scivolare su un piatto, pepare, cospargere di erba cipollina e ripetere con il resto.",
+          "Servire con un'insalata di lattuga e pomodorini, condita con un filo d'olio e sale."
         ]
       }
     }
@@ -16402,7 +16424,7 @@
     "ingredients": [
       {
         "id": "3b47c1a0-2069-4252-b6db-fe5ba3ab0d89",
-        "text": "450 g potato, waxy"
+        "text": "400 g potato, waxy"
       },
       {
         "id": "06ae8bcb-ec2b-4713-90d3-12d42662c3a7",
@@ -16855,7 +16877,7 @@
     "ingredients": [
       {
         "id": "b6e447b8-d6f1-427b-9baa-ce6d3cc8aa91",
-        "text": "600 g potato, floury, peeled, in chunks"
+        "text": "400 g potato, floury, peeled, in chunks"
       },
       {
         "id": "ef17377e-d53b-4631-a0b4-7c1ce90b1123",
@@ -17301,7 +17323,7 @@
     "title": "Lemon, pea and ricotta pasta",
     "language": "en",
     "servings": 2,
-    "prep_min": 10,
+    "prep_min": 15,
     "cook_min": 12,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -17324,7 +17346,7 @@
     "ingredients": [
       {
         "id": "339210b7-2347-49a1-b3d1-36b927394c33",
-        "text": "180 g pasta, short shape such as penne or fusilli"
+        "text": "160 g pasta, short shape such as penne or fusilli"
       },
       {
         "id": "bb921b05-ab25-42f3-8c08-6251f6d22015",
@@ -17367,6 +17389,14 @@
       {
         "id": "705524bc-d1df-450c-8b7e-fe9d53f22c12",
         "text": "black pepper"
+      },
+      {
+        "id": "3c883cd0-4718-527e-8bec-1a4e2f80b57b",
+        "text": "100 g lettuce"
+      },
+      {
+        "id": "3967e686-4ed3-5249-a6dc-c7ede0a075d2",
+        "text": "200 g cherry tomatoes"
       }
     ],
     "steps": [
@@ -17375,7 +17405,8 @@
       "Add the peas to the pasta for the last 3 min of cooking.",
       "Scoop out a mug of the cooking water, then drain the pasta and peas.",
       "Tip them into the bowl and toss with the ricotta, adding cooking water a splash at a time until the sauce is creamy and coats the pasta.",
-      "Taste, add the rest of the lemon juice if you like, and serve topped with the remaining parmesan, the parsley and a pinch of chili flakes."
+      "Taste, add the rest of the lemon juice if you like, and serve topped with the remaining parmesan, the parsley and a pinch of chili flakes.",
+      "Serve with a salad of the lettuce and cherry tomatoes, dressed with a little olive oil and salt."
     ],
     "translations": {
       "fr": {
@@ -17386,7 +17417,8 @@
           "Ajouter les petits pois aux pâtes pendant les 3 dernières minutes de cuisson.",
           "Prélever un bol d'eau de cuisson, puis égoutter les pâtes et les petits pois.",
           "Les verser dans le saladier et mélanger avec la ricotta en ajoutant l'eau de cuisson petit à petit jusqu'à obtenir une sauce crémeuse qui enrobe les pâtes.",
-          "Goûter, ajouter le reste du jus de citron si on le souhaite et servir avec le reste du parmesan, le persil et une pincée de piment."
+          "Goûter, ajouter le reste du jus de citron si on le souhaite et servir avec le reste du parmesan, le persil et une pincée de piment.",
+          "Servir avec une salade de laitue et de tomates cerises, assaisonnée d'un filet d'huile d'olive et de sel."
         ]
       },
       "it": {
@@ -17397,7 +17429,8 @@
           "Aggiungere i piselli alla pasta negli ultimi 3 min di cottura.",
           "Tenere da parte una tazza di acqua di cottura, poi scolare pasta e piselli.",
           "Versarli nella ciotola e mescolare con la ricotta, aggiungendo acqua di cottura poco alla volta finché la crema è morbida e avvolge la pasta.",
-          "Assaggiare, unire il resto del succo di limone a piacere e servire con il parmigiano rimasto, il prezzemolo e un pizzico di peperoncino."
+          "Assaggiare, unire il resto del succo di limone a piacere e servire con il parmigiano rimasto, il prezzemolo e un pizzico di peperoncino.",
+          "Servire con un'insalata di lattuga e pomodorini, condita con un filo d'olio e sale."
         ]
       }
     }
@@ -17936,7 +17969,7 @@
     "ingredients": [
       {
         "id": "40c60f67-d381-4a14-9379-8292143c8229",
-        "text": "450 g gnocchi"
+        "text": "350 g gnocchi"
       },
       {
         "id": "7cd30188-ff98-4a1a-b702-533ed35b54b2",
@@ -18048,7 +18081,7 @@
     "ingredients": [
       {
         "id": "037bf95d-1dc1-4db1-8f02-f1f36bde5707",
-        "text": "160 g barley, pearl"
+        "text": "130 g barley, pearl"
       },
       {
         "id": "a32d48e9-5e9a-4797-8f65-e6ef3ed7dcb2",
@@ -18163,7 +18196,7 @@
     "ingredients": [
       {
         "id": "a1549a4d-abc7-454f-afdc-f4eb718608da",
-        "text": "180 g pasta, linguine"
+        "text": "160 g pasta, linguine"
       },
       {
         "id": "bfe714aa-85e5-4d97-951d-daa3abc67014",
@@ -18490,7 +18523,7 @@
     "ingredients": [
       {
         "id": "21326e01-f407-4b35-99fa-4c21edd0e233",
-        "text": "160 g rice, carnaroli or arborio"
+        "text": "140 g rice, carnaroli or arborio"
       },
       {
         "id": "4655c131-963e-4bf8-aff3-dfeda4451f07",
@@ -18800,7 +18833,7 @@
     "title": "Sardine, lemon and breadcrumb spaghetti",
     "language": "en",
     "servings": 2,
-    "prep_min": 10,
+    "prep_min": 15,
     "cook_min": 12,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -18823,7 +18856,7 @@
     "ingredients": [
       {
         "id": "ce7b7225-2dbd-4a13-83d4-cb816ba090e9",
-        "text": "180 g pasta, spaghetti"
+        "text": "160 g pasta, spaghetti"
       },
       {
         "id": "7fe7431e-21cf-4985-bfb0-f7d778627172",
@@ -18864,6 +18897,14 @@
       {
         "id": "408e494a-d2af-48b1-9d77-0e603358139a",
         "text": "black pepper"
+      },
+      {
+        "id": "85809474-b6b1-5f70-9bd9-ca7eef100b93",
+        "text": "100 g lettuce"
+      },
+      {
+        "id": "7f24cbef-215b-5f55-b864-e1e5d5f740ca",
+        "text": "200 g cherry tomatoes"
       }
     ],
     "steps": [
@@ -18872,7 +18913,8 @@
       "Wipe the pan, add the remaining oil, the garlic, capers and a pinch of chili flakes and cook gently for 1–2 min, without browning the garlic.",
       "Add the sardines and break them into chunks with a spoon; warm through for 1 min.",
       "Add the drained spaghetti with a splash of cooking water, the lemon juice and most of the parsley and toss until glossy.",
-      "Serve topped with the crisp breadcrumbs, the rest of the parsley and black pepper."
+      "Serve topped with the crisp breadcrumbs, the rest of the parsley and black pepper.",
+      "Serve with a salad of the lettuce and cherry tomatoes, dressed with a little olive oil and salt."
     ],
     "translations": {
       "fr": {
@@ -18883,7 +18925,8 @@
           "Essuyer la poêle, ajouter le reste d'huile, l'ail, les câpres et une pincée de piment et cuire doucement 1 à 2 min sans colorer l'ail.",
           "Ajouter les sardines et les briser en morceaux à la cuillère ; réchauffer 1 min.",
           "Ajouter les spaghetti égouttés avec un peu d'eau de cuisson, le jus de citron et la majeure partie du persil, et mélanger jusqu'à ce qu'ils soient brillants.",
-          "Servir parsemé de chapelure croustillante, du reste de persil et de poivre."
+          "Servir parsemé de chapelure croustillante, du reste de persil et de poivre.",
+          "Servir avec une salade de laitue et de tomates cerises, assaisonnée d'un filet d'huile d'olive et de sel."
         ]
       },
       "it": {
@@ -18894,7 +18937,8 @@
           "Pulire la padella, aggiungere l'olio rimasto, l'aglio, i capperi e un pizzico di peperoncino e cuocere dolcemente 1-2 min senza far colorire l'aglio.",
           "Aggiungere le sarde e spezzettarle con un cucchiaio; scaldarle 1 min.",
           "Unire gli spaghetti scolati con un po' di acqua di cottura, il succo di limone e quasi tutto il prezzemolo e saltare finché sono lucidi.",
-          "Servire con il pangrattato croccante, il prezzemolo rimasto e pepe nero."
+          "Servire con il pangrattato croccante, il prezzemolo rimasto e pepe nero.",
+          "Servire con un'insalata di lattuga e pomodorini, condita con un filo d'olio e sale."
         ]
       }
     }
@@ -19050,7 +19094,7 @@
     "ingredients": [
       {
         "id": "650bdba5-f27c-490b-9125-61d9ad108144",
-        "text": "160 g rice, carnaroli or arborio"
+        "text": "140 g rice, carnaroli or arborio"
       },
       {
         "id": "0b120e5d-248a-4a01-9ed6-e7fa85a9f9aa",
@@ -19168,7 +19212,7 @@
     "ingredients": [
       {
         "id": "ccb77b23-a42d-4054-a0dc-3430be5bf4f4",
-        "text": "160 g rice, carnaroli or arborio"
+        "text": "140 g rice, carnaroli or arborio"
       },
       {
         "id": "61db8879-2e33-42f9-92bb-dabeec4f4271",
@@ -19398,7 +19442,7 @@
     "ingredients": [
       {
         "id": "f98c5bc3-fca1-4f4c-b019-8d2826c59680",
-        "text": "400 g gnocchi"
+        "text": "350 g gnocchi"
       },
       {
         "id": "b2d33593-ee96-4b91-be98-1fc65c4c73e6",
@@ -19509,7 +19553,7 @@
     "ingredients": [
       {
         "id": "ba29d18f-288e-480f-8c2b-6bb356850627",
-        "text": "180 g pasta, spaghetti"
+        "text": "160 g pasta, spaghetti"
       },
       {
         "id": "1c4c2976-871a-44d1-8aab-81940ed214d0",
@@ -19808,9 +19852,9 @@
     "title": "Ricotta and lemon ravioli with peas",
     "language": "en",
     "servings": 2,
-    "prep_min": 45,
+    "prep_min": 50,
     "cook_min": 10,
-    "total_min": 85,
+    "total_min": 90,
     "source_type": "seed",
     "ai_generated_recipe": true,
     "source_name": "Claude",
@@ -19875,6 +19919,14 @@
       {
         "id": "c037e8f0-1ffa-4678-9fec-573cb4cb7dde",
         "text": "black pepper"
+      },
+      {
+        "id": "19da0ed1-33c5-5678-b3e6-58dc6b896307",
+        "text": "100 g lettuce"
+      },
+      {
+        "id": "efafac4b-8fe2-540f-9657-8f6839389fd2",
+        "text": "200 g cherry tomatoes"
       }
     ],
     "steps": [
@@ -19885,7 +19937,8 @@
       "Cut out the ravioli, press the edges well to seal and lay them on a floured tray.",
       "Cook the ravioli in a large pot of salted, gently boiling water for 3-4 min, adding the peas for the last 2 min.",
       "Meanwhile, melt the butter in a large pan over low heat with a squeeze of lemon juice.",
-      "Lift the ravioli and peas into the pan with a slotted spoon, add a small ladle of cooking water and toss gently for 1 min until glossy. Serve with mint, pepper and extra parmesan."
+      "Lift the ravioli and peas into the pan with a slotted spoon, add a small ladle of cooking water and toss gently for 1 min until glossy. Serve with mint, pepper and extra parmesan.",
+      "Serve with a salad of the lettuce and cherry tomatoes, dressed with a little olive oil and salt."
     ],
     "translations": {
       "fr": {
@@ -19898,7 +19951,8 @@
           "Découper les raviolis, bien presser les bords pour les souder et les poser sur un plateau fariné.",
           "Cuire les raviolis dans une grande casserole d'eau salée à petite ébullition 3 à 4 min, en ajoutant les petits pois les 2 dernières minutes.",
           "Pendant ce temps, faire fondre le beurre à feu doux dans une grande poêle avec un filet de jus de citron.",
-          "Transférer les raviolis et les petits pois dans la poêle à l'écumoire, ajouter une petite louche d'eau de cuisson et mélanger délicatement 1 min jusqu'à ce que ce soit brillant. Servir avec la menthe, du poivre et du parmesan."
+          "Transférer les raviolis et les petits pois dans la poêle à l'écumoire, ajouter une petite louche d'eau de cuisson et mélanger délicatement 1 min jusqu'à ce que ce soit brillant. Servir avec la menthe, du poivre et du parmesan.",
+          "Servir avec une salade de laitue et de tomates cerises, assaisonnée d'un filet d'huile d'olive et de sel."
         ]
       },
       "it": {
@@ -19911,7 +19965,8 @@
           "Ritagliare i ravioli, premere bene i bordi per sigillarli e disporli su un vassoio infarinato.",
           "Cuocere i ravioli in una pentola grande di acqua salata a leggero bollore per 3-4 min, aggiungendo i piselli negli ultimi 2 min.",
           "Nel frattempo, sciogliere il burro a fuoco basso in una padella grande con una spruzzata di succo di limone.",
-          "Trasferire ravioli e piselli nella padella con una schiumarola, aggiungere un mestolino di acqua di cottura e saltare delicatamente 1 min finché è lucido. Servire con la menta, pepe e altro parmigiano."
+          "Trasferire ravioli e piselli nella padella con una schiumarola, aggiungere un mestolino di acqua di cottura e saltare delicatamente 1 min finché è lucido. Servire con la menta, pepe e altro parmigiano.",
+          "Servire con un'insalata di lattuga e pomodorini, condita con un filo d'olio e sale."
         ]
       }
     }
@@ -19942,7 +19997,7 @@
     "ingredients": [
       {
         "id": "625b9151-a429-46ff-8efb-cba6d644df02",
-        "text": "180 g pasta, orecchiette"
+        "text": "160 g pasta, orecchiette"
       },
       {
         "id": "1510b516-44cd-4982-b63e-93fe18abffbc",
@@ -20817,7 +20872,7 @@
     "ingredients": [
       {
         "id": "ef9ace56-012e-4145-8010-3f4bb0678c41",
-        "text": "160 g rice, bomba or round"
+        "text": "140 g rice, bomba or round"
       },
       {
         "id": "775547b9-4e72-4996-a715-de2fc152e8dd",
@@ -20950,7 +21005,7 @@
       },
       {
         "id": "1714e393-ccc5-4c1f-b732-72c0f575bf5e",
-        "text": "160 g rice, round or bomba"
+        "text": "140 g rice, round or bomba"
       },
       {
         "id": "a6109fb0-03b9-42f6-9c2c-00d7974ae1a1",
@@ -21047,7 +21102,7 @@
     "title": "Pollo al ajillo",
     "language": "en",
     "servings": 2,
-    "prep_min": 10,
+    "prep_min": 15,
     "cook_min": 30,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -21062,7 +21117,7 @@
     ],
     "difficulty": "medium",
     "equipment": {
-      "pots": 2,
+      "pots": 3,
       "oven": true,
       "special": []
     },
@@ -21115,6 +21170,10 @@
       {
         "id": "3bb44828-a645-4ba7-bb2d-5b7dc2b7df9c",
         "text": "black pepper"
+      },
+      {
+        "id": "6ca67ceb-45dc-5cd6-86d5-8c072f2fc1ff",
+        "text": "300 g green beans"
       }
     ],
     "steps": [
@@ -21123,7 +21182,8 @@
       "Season the chicken, dust it lightly with flour and brown it in the garlic oil over high heat for 8 min, turning, until golden all over.",
       "Pour off excess oil, squeeze over the lemon and return the garlic. Add the sherry and bay leaf and let it bubble for 2 min.",
       "Add the stock and simmer briskly for 10-12 min, turning the chicken, until it is cooked through and the sauce has reduced and coats it.",
-      "Scrape up the bottom of the pan, scatter with parsley and serve with the potatoes."
+      "Scrape up the bottom of the pan, scatter with parsley and serve with the potatoes.",
+      "Serve with the green beans, boiled in salted water for 6–8 minutes."
     ],
     "translations": {
       "fr": {
@@ -21134,7 +21194,8 @@
           "Assaisonner le poulet, le fariner légèrement et le faire dorer dans l'huile à l'ail à feu vif 8 min en le retournant, jusqu'à ce qu'il soit doré de tous côtés.",
           "Retirer l'excès d'huile, presser le citron dessus et remettre l'ail. Ajouter le xérès et le laurier et laisser bouillonner 2 min.",
           "Ajouter le bouillon et laisser frémir vivement 10 à 12 min en retournant le poulet, jusqu'à ce qu'il soit cuit à cœur et que la sauce ait réduit et le nappe.",
-          "Gratter le fond de la poêle, parsemer de persil et servir avec les pommes de terre."
+          "Gratter le fond de la poêle, parsemer de persil et servir avec les pommes de terre.",
+          "Servir avec les haricots verts, cuits 6 à 8 min à l'eau bouillante salée."
         ]
       },
       "it": {
@@ -21145,7 +21206,8 @@
           "Condire il pollo, infarinarlo leggermente e rosolarlo nell'olio all'aglio a fuoco vivo per 8 min, girandolo, finché è dorato da tutti i lati.",
           "Eliminare l'olio in eccesso, spremere sopra il limone e rimettere l'aglio. Aggiungere lo sherry e l'alloro e lasciar sobbollire 2 min.",
           "Aggiungere il brodo e cuocere a fuoco vivace 10-12 min, girando il pollo, finché è cotto all'interno e il sugo si è ridotto e lo vela.",
-          "Raschiare il fondo della padella, completare con il prezzemolo e servire con le patate."
+          "Raschiare il fondo della padella, completare con il prezzemolo e servire con le patate.",
+          "Servire con i fagiolini, lessati 6–8 minuti in acqua bollente salata."
         ]
       }
     }
@@ -21264,9 +21326,9 @@
     "title": "Bacalhau à Brás",
     "language": "en",
     "servings": 2,
-    "prep_min": 20,
+    "prep_min": 25,
     "cook_min": 30,
-    "total_min": 1500,
+    "total_min": 1505,
     "source_type": "seed",
     "ai_generated_recipe": true,
     "source_name": "Claude",
@@ -21280,7 +21342,7 @@
     ],
     "difficulty": "medium",
     "equipment": {
-      "pots": 2,
+      "pots": 3,
       "oven": true,
       "special": []
     },
@@ -21326,6 +21388,10 @@
       {
         "id": "fc002f67-d8e3-48df-848a-10b88c877cde",
         "text": "salt"
+      },
+      {
+        "id": "0b5470b2-4f20-5346-9817-5ac4363cc064",
+        "text": "300 g green beans"
       }
     ],
     "steps": [
@@ -21336,7 +21402,8 @@
       "While the potatoes bake, cook the onion and garlic in the remaining oil in a large frying pan over medium-low heat for 10 min until soft and golden.",
       "Add the cod and cook 3-4 min, stirring, until it soaks up the oil. Stir in the potatoes.",
       "Beat the eggs with pepper, pour them over on low heat and stir for 1-2 min; take off the heat while still creamy, before they set.",
-      "Serve at once topped with parsley and black olives."
+      "Serve at once topped with parsley and black olives.",
+      "Serve with the green beans, boiled in salted water for 6–8 minutes."
     ],
     "translations": {
       "fr": {
@@ -21349,7 +21416,8 @@
           "Pendant la cuisson des pommes de terre, faire revenir l'oignon et l'ail dans le reste d'huile dans une grande poêle à feu moyen-doux 10 min jusqu'à ce qu'ils soient tendres et dorés.",
           "Ajouter la morue et cuire 3 à 4 min en remuant, jusqu'à ce qu'elle absorbe l'huile. Incorporer les pommes de terre.",
           "Battre les œufs avec du poivre, les verser à feu doux et remuer 1 à 2 min ; retirer du feu tant que c'est encore crémeux, avant qu'ils ne prennent.",
-          "Servir aussitôt, garni de persil et d'olives noires."
+          "Servir aussitôt, garni de persil et d'olives noires.",
+          "Servir avec les haricots verts, cuits 6 à 8 min à l'eau bouillante salée."
         ]
       },
       "it": {
@@ -21362,7 +21430,8 @@
           "Mentre le patate cuociono, cuocere la cipolla e l'aglio nell'olio rimasto in una padella grande a fuoco medio-basso per 10 min finché sono morbidi e dorati.",
           "Aggiungere il baccalà e cuocere 3-4 min, mescolando, finché assorbe l'olio. Unire le patate.",
           "Sbattere le uova con il pepe, versarle a fuoco basso e mescolare 1-2 min; togliere dal fuoco quando sono ancora cremose, prima che si rapprendano.",
-          "Servire subito con prezzemolo e olive nere."
+          "Servire subito con prezzemolo e olive nere.",
+          "Servire con i fagiolini, lessati 6–8 minuti in acqua bollente salata."
         ]
       }
     }
@@ -23367,7 +23436,7 @@
       },
       {
         "id": "43610e07-c6b0-45a4-bc31-d37bbdd724e2",
-        "text": "500 g potato, waxy, in large chunks"
+        "text": "400 g potato, waxy, in large chunks"
       },
       {
         "id": "4f8d1a6e-7ad7-402c-8c8f-60c382d1bcff",
@@ -23512,7 +23581,7 @@
       },
       {
         "id": "0d48cab4-c410-4077-a97b-ee6d3c95f3b3",
-        "text": "500 g potato, floury"
+        "text": "400 g potato, floury"
       },
       {
         "id": "befcac40-5c2d-460f-95cb-8c96f8a91f1b",
@@ -24059,9 +24128,9 @@
     "title": "Shish tawook with garlic sauce",
     "language": "en",
     "servings": 2,
-    "prep_min": 20,
+    "prep_min": 25,
     "cook_min": 12,
-    "total_min": 155,
+    "total_min": 160,
     "source_type": "seed",
     "ai_generated_recipe": true,
     "source_name": "Claude",
@@ -24155,6 +24224,14 @@
       {
         "id": "8e78f7e7-20f3-49b5-af36-135d1112bf75",
         "text": "black pepper"
+      },
+      {
+        "id": "091feb49-b67e-5737-acfe-850c4786916a",
+        "text": "200 g cucumber"
+      },
+      {
+        "id": "ba5a059d-14a8-5824-90dc-5766e5262742",
+        "text": "200 g tomatoes"
       }
     ],
     "steps": [
@@ -24163,7 +24240,8 @@
       "Thread the chicken onto skewers, alternating with the pepper and onion if using.",
       "Heat a griddle pan over medium-high heat, brush it with oil and cook the skewers 10-12 min, turning every 3 min, until charred at the edges and cooked through.",
       "Rest 5 min under foil while you warm the pitas in the pan.",
-      "Serve the skewers with the pitas, garlic sauce, tomato, gherkins and the rest of the lemon in wedges."
+      "Serve the skewers with the pitas, garlic sauce, tomato, gherkins and the rest of the lemon in wedges.",
+      "Serve with a salad of diced cucumber and tomato, seasoned with salt."
     ],
     "translations": {
       "fr": {
@@ -24174,7 +24252,8 @@
           "Enfiler le poulet sur des brochettes, en alternant avec le poivron et l'oignon si on en met.",
           "Faire chauffer une poêle-gril à feu moyen-vif, la huiler et cuire les brochettes 10 à 12 min en les tournant toutes les 3 min, jusqu'à ce qu'elles soient grillées sur les bords et cuites à cœur.",
           "Laisser reposer 5 min sous une feuille d'aluminium pendant que les pitas chauffent dans la poêle.",
-          "Servir les brochettes avec les pitas, la sauce à l'ail, la tomate, les cornichons et le reste du citron en quartiers."
+          "Servir les brochettes avec les pitas, la sauce à l'ail, la tomate, les cornichons et le reste du citron en quartiers.",
+          "Servir avec une salade de concombre et de tomates en dés, salée."
         ]
       },
       "it": {
@@ -24185,7 +24264,8 @@
           "Infilzare il pollo sugli spiedini, alternandolo con peperone e cipolla se si usano.",
           "Scaldare una bistecchiera a fuoco medio-alto, ungerla e cuocere gli spiedini 10-12 min, girandoli ogni 3 min, finché sono abbrustoliti ai bordi e cotti all'interno.",
           "Lasciare riposare 5 min sotto un foglio di alluminio mentre si scaldano le pita nella bistecchiera.",
-          "Servire gli spiedini con le pita, la salsa all'aglio, il pomodoro, i cetriolini e il resto del limone a spicchi."
+          "Servire gli spiedini con le pita, la salsa all'aglio, il pomodoro, i cetriolini e il resto del limone a spicchi.",
+          "Servire con un'insalata di cetriolo e pomodori a dadini, salata."
         ]
       }
     }
@@ -24705,7 +24785,7 @@
     "title": "Tajine d'agneau aux pruneaux",
     "language": "en",
     "servings": 2,
-    "prep_min": 15,
+    "prep_min": 20,
     "cook_min": 110,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -24783,6 +24863,14 @@
         "id": "c5990989-a08d-445c-9666-be050faf8879",
         "text": "100 g bread, to serve",
         "optional": true
+      },
+      {
+        "id": "946a30f4-569f-5a44-8832-0e13d6981065",
+        "text": "200 g cucumber"
+      },
+      {
+        "id": "71cbe153-c6ea-5256-9366-dfea55811e0a",
+        "text": "200 g tomatoes"
       }
     ],
     "steps": [
@@ -24792,7 +24880,8 @@
       "Add the prunes and cook 20 min more, covered.",
       "Stir the honey with the ground cinnamon into the sauce and simmer uncovered 15 min, until it turns thick and glossy.",
       "Meanwhile toast the almonds in a dry frying pan over medium heat, 3-4 min, shaking, until golden.",
-      "Serve the tagine scattered with almonds and sesame seeds, with bread to mop up the sauce."
+      "Serve the tagine scattered with almonds and sesame seeds, with bread to mop up the sauce.",
+      "Serve with a salad of diced cucumber and tomato, seasoned with salt."
     ],
     "translations": {
       "fr": {
@@ -24804,7 +24893,8 @@
           "Ajouter les pruneaux et cuire encore 20 min à couvert.",
           "Mélanger le miel et la cannelle moulue à la sauce et laisser mijoter 15 min à découvert, jusqu'à ce qu'elle soit épaisse et brillante.",
           "Pendant ce temps, faire griller les amandes à sec dans une poêle à feu moyen, 3 à 4 min en remuant, jusqu'à ce qu'elles soient dorées.",
-          "Servir le tajine parsemé d'amandes et de graines de sésame, avec du pain pour saucer."
+          "Servir le tajine parsemé d'amandes et de graines de sésame, avec du pain pour saucer.",
+          "Servir avec une salade de concombre et de tomates en dés, salée."
         ]
       },
       "it": {
@@ -24816,7 +24906,8 @@
           "Aggiungere le prugne e cuocere ancora 20 min, coperto.",
           "Mescolare il miele e la cannella in polvere nel sugo e cuocere scoperto 15 min, finché è denso e lucido.",
           "Nel frattempo tostare le mandorle in una padella asciutta a fuoco medio, 3-4 min scuotendo, finché sono dorate.",
-          "Servire il tajine cosparso di mandorle e semi di sesamo, con pane per fare la scarpetta."
+          "Servire il tajine cosparso di mandorle e semi di sesamo, con pane per fare la scarpetta.",
+          "Servire con un'insalata di cetriolo e pomodori a dadini, salata."
         ]
       }
     }
@@ -27433,7 +27524,7 @@
     "ingredients": [
       {
         "id": "f95de221-b989-4063-abf1-03ec41fdbb16",
-        "text": "180 g basmati rice"
+        "text": "140 g basmati rice"
       },
       {
         "id": "8f208e6e-e07b-40c9-8d7a-64442df5f921",
@@ -28824,9 +28915,9 @@
     "title": "Crispy tofu with orange ginger sauce and rice",
     "language": "en",
     "servings": 2,
-    "prep_min": 15,
+    "prep_min": 20,
     "cook_min": 25,
-    "total_min": 55,
+    "total_min": 60,
     "source_type": "seed",
     "ai_generated_recipe": true,
     "source_name": "Claude",
@@ -28841,7 +28932,7 @@
     ],
     "difficulty": "easy",
     "equipment": {
-      "pots": 2,
+      "pots": 3,
       "oven": false,
       "special": []
     },
@@ -28899,6 +28990,10 @@
         "id": "1785ab95-8b4d-431c-b9a1-34315c7bd83b",
         "text": "1 tsp sesame seeds",
         "optional": true
+      },
+      {
+        "id": "0f886776-23c9-513f-bb02-0716f05fa3d0",
+        "text": "300 g bok choy"
       }
     ],
     "steps": [
@@ -28908,7 +29003,8 @@
       "Pan-fry the tofu in the oil over medium-high heat 8-10 min, turning, until crisp and golden on all sides. Set aside on a rack.",
       "Whisk the orange juice and zest, the rest of the soy sauce, the vinegar, sugar, chili flakes and 3 tsp cornstarch.",
       "In the same pan, cook the ginger and garlic 30 s, pour in the sauce and simmer 2-3 min, stirring, until thick and glossy.",
-      "Off the heat, toss the tofu in the sauce and serve over the rice with spring onion and sesame seeds."
+      "Off the heat, toss the tofu in the sauce and serve over the rice with spring onion and sesame seeds.",
+      "Serve with the bok choy, halved and stir-fried in a little oil for 2–3 minutes, seasoned with salt."
     ],
     "translations": {
       "fr": {
@@ -28920,7 +29016,8 @@
           "Faire dorer le tofu dans l'huile à feu moyen-vif 8 à 10 min, en le retournant, jusqu'à ce qu'il soit croustillant sur toutes les faces. Réserver sur une grille.",
           "Fouetter le jus et le zeste d'orange, le reste de la sauce soja, le vinaigre, le sucre, le piment et 3 c. à café de fécule.",
           "Dans la même poêle, faire revenir le gingembre et l'ail 30 s, verser la sauce et laisser frémir 2 à 3 min en remuant, jusqu'à ce qu'elle soit épaisse et brillante.",
-          "Hors du feu, enrober le tofu de sauce et servir sur le riz avec l'oignon nouveau et les graines de sésame."
+          "Hors du feu, enrober le tofu de sauce et servir sur le riz avec l'oignon nouveau et les graines de sésame.",
+          "Servir avec le pak-choï, coupé en deux et sauté 2 à 3 min dans un peu d'huile, salé."
         ]
       },
       "it": {
@@ -28932,7 +29029,8 @@
           "Rosolare il tofu nell'olio a fuoco medio-alto 8-10 min, girandolo, finché è croccante e dorato su tutti i lati. Tenerlo da parte su una griglia.",
           "Sbattere succo e scorza d'arancia, il resto della salsa di soia, aceto, zucchero, peperoncino e 3 cucchiaini di amido.",
           "Nella stessa padella, cuocere zenzero e aglio 30 s, versare la salsa e cuocere 2-3 min mescolando, finché è densa e lucida.",
-          "Fuori dal fuoco, ripassare il tofu nella salsa e servirlo sul riso con cipollotto e semi di sesamo."
+          "Fuori dal fuoco, ripassare il tofu nella salsa e servirlo sul riso con cipollotto e semi di sesamo.",
+          "Servire con il pak choi, tagliato a metà e saltato 2–3 minuti in poco olio, salato."
         ]
       }
     }
@@ -28942,7 +29040,7 @@
     "title": "Mapo tofu",
     "language": "en",
     "servings": 2,
-    "prep_min": 15,
+    "prep_min": 20,
     "cook_min": 25,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -28958,7 +29056,7 @@
     ],
     "difficulty": "medium",
     "equipment": {
-      "pots": 2,
+      "pots": 3,
       "oven": false,
       "special": []
     },
@@ -29038,6 +29136,10 @@
       {
         "id": "a75eb050-ab7e-42ca-834f-0c7f5d81e772",
         "text": "salt"
+      },
+      {
+        "id": "d8f78096-eec4-525e-8417-b72daeb327c9",
+        "text": "300 g bok choy"
       }
     ],
     "steps": [
@@ -29048,7 +29150,8 @@
       "Lower the heat, add the rest of the oil, the garlic and ginger for 90 s, then the black beans and doubanjiang for 2-3 min, stirring constantly, and the chili powder and paprika for 30 s until the oil turns red.",
       "Pour in the stock and the rest of the soy sauce, bring to a bubble and slide in the tofu. Simmer 8-10 min, nudging the tofu with the back of a spatula rather than stirring.",
       "Add the beef, sugar and half the Sichuan pepper. Pour the cornstarch mixed with 3 tbsp water over the top and stir gently until glossy and thickened.",
-      "Stir in the spring onion and sesame oil, sprinkle with the rest of the Sichuan pepper and serve over the rice."
+      "Stir in the spring onion and sesame oil, sprinkle with the rest of the Sichuan pepper and serve over the rice.",
+      "Serve with the bok choy, halved and stir-fried in a little oil for 2–3 minutes, seasoned with salt."
     ],
     "translations": {
       "fr": {
@@ -29061,7 +29164,8 @@
           "Baisser le feu, ajouter le reste de l'huile, l'ail et le gingembre 1 min 30, puis les haricots noirs fermentés et le doubanjiang 2 à 3 min en remuant sans cesse, et le piment en poudre et le paprika 30 s, jusqu'à ce que l'huile devienne rouge.",
           "Verser le bouillon et le reste de la sauce soja, porter à frémissement et y glisser le tofu. Laisser mijoter 8 à 10 min en poussant le tofu avec le dos d'une spatule plutôt que de remuer.",
           "Ajouter le bœuf, le sucre et la moitié du poivre du Sichuan. Verser la fécule délayée dans 3 c. à soupe d'eau en surface et remuer délicatement jusqu'à ce que la sauce soit brillante et épaisse.",
-          "Incorporer l'oignon nouveau et l'huile de sésame, saupoudrer du reste de poivre du Sichuan et servir sur le riz."
+          "Incorporer l'oignon nouveau et l'huile de sésame, saupoudrer du reste de poivre du Sichuan et servir sur le riz.",
+          "Servir avec le pak-choï, coupé en deux et sauté 2 à 3 min dans un peu d'huile, salé."
         ]
       },
       "it": {
@@ -29074,7 +29178,8 @@
           "Abbassare il fuoco, aggiungere il resto dell'olio, aglio e zenzero per 90 s, poi i fagioli neri fermentati e il doubanjiang per 2-3 min mescolando di continuo, e peperoncino in polvere e paprika per 30 s, finché l'olio diventa rosso.",
           "Versare il brodo e il resto della salsa di soia, portare a bollore e unire il tofu. Cuocere 8-10 min spingendo il tofu con il dorso di una spatola invece di mescolare.",
           "Aggiungere il manzo, lo zucchero e metà del pepe di Sichuan. Versare sopra l'amido stemperato in 3 cucchiai di acqua e mescolare delicatamente finché la salsa è lucida e densa.",
-          "Unire cipollotto e olio di sesamo, cospargere con il resto del pepe di Sichuan e servire sul riso."
+          "Unire cipollotto e olio di sesamo, cospargere con il resto del pepe di Sichuan e servire sul riso.",
+          "Servire con il pak choi, tagliato a metà e saltato 2–3 minuti in poco olio, salato."
         ]
       }
     }
@@ -29845,7 +29950,7 @@
       },
       {
         "id": "51eab6d3-497a-4290-b363-7820aa414172",
-        "text": "400 g udon noodles, precooked"
+        "text": "350 g udon noodles, precooked"
       },
       {
         "id": "c4d662ee-6c62-474a-8f02-975791c52403",
@@ -30638,7 +30743,7 @@
     "title": "Saba shioyaki",
     "language": "en",
     "servings": 2,
-    "prep_min": 5,
+    "prep_min": 10,
     "cook_min": 18,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -30655,7 +30760,7 @@
     ],
     "difficulty": "easy",
     "equipment": {
-      "pots": 2,
+      "pots": 3,
       "oven": false,
       "special": []
     },
@@ -30706,6 +30811,10 @@
         "id": "b49a5c0b-5cf5-4a5d-b74e-578cb143e1c1",
         "text": "soy sauce",
         "optional": true
+      },
+      {
+        "id": "0cfb29b6-3df7-5bf7-be52-97e2bbd56c74",
+        "text": "300 g bok choy"
       }
     ],
     "steps": [
@@ -30714,7 +30823,8 @@
       "Toss the cucumber with a pinch of salt, wait 5 min, squeeze it and dress with the vinegar and sugar.",
       "Line a frying pan with foil, brush it with the oil and heat over medium heat.",
       "Cook the mackerel skin side down 4-5 min until crisp and browned, then turn and cook 3-4 min more until opaque through.",
-      "Serve the fish with the rice, the cucumber salad sprinkled with sesame, lemon wedges and grated daikon with a drop of soy sauce."
+      "Serve the fish with the rice, the cucumber salad sprinkled with sesame, lemon wedges and grated daikon with a drop of soy sauce.",
+      "Serve with the bok choy, halved and stir-fried in a little oil for 2–3 minutes, seasoned with salt."
     ],
     "translations": {
       "fr": {
@@ -30725,7 +30835,8 @@
           "Mélanger le concombre avec une pincée de sel, attendre 5 min, le presser puis l'assaisonner avec le vinaigre et le sucre.",
           "Tapisser une poêle de papier aluminium, le badigeonner d'huile et chauffer à feu moyen.",
           "Cuire le maquereau côté peau 4 à 5 min jusqu'à ce qu'elle soit croustillante et dorée, puis le retourner et cuire encore 3 à 4 min jusqu'à ce qu'il soit opaque à cœur.",
-          "Servir le poisson avec le riz, la salade de concombre parsemée de sésame, les quartiers de citron et le daikon râpé arrosé d'une goutte de sauce soja."
+          "Servir le poisson avec le riz, la salade de concombre parsemée de sésame, les quartiers de citron et le daikon râpé arrosé d'une goutte de sauce soja.",
+          "Servir avec le pak-choï, coupé en deux et sauté 2 à 3 min dans un peu d'huile, salé."
         ]
       },
       "it": {
@@ -30736,7 +30847,8 @@
           "Mescolare il cetriolo con un pizzico di sale, attendere 5 min, strizzarlo e condirlo con l'aceto e lo zucchero.",
           "Foderare una padella con carta stagnola, spennellarla d'olio e scaldarla a fuoco medio.",
           "Cuocere lo sgombro dal lato della pelle 4-5 min finché è croccante e dorata, poi girarlo e cuocere altri 3-4 min finché è opaco all'interno.",
-          "Servire il pesce con il riso, l'insalata di cetriolo cosparsa di sesamo, spicchi di limone e il daikon grattugiato con una goccia di salsa di soia."
+          "Servire il pesce con il riso, l'insalata di cetriolo cosparsa di sesamo, spicchi di limone e il daikon grattugiato con una goccia di salsa di soia.",
+          "Servire con il pak choi, tagliato a metà e saltato 2–3 minuti in poco olio, salato."
         ]
       }
     }
@@ -30923,7 +31035,7 @@
       },
       {
         "id": "d02db7b5-d670-43be-95f9-b3a8c56f22ed",
-        "text": "180 g soba noodles"
+        "text": "140 g soba noodles"
       },
       {
         "id": "125af089-54db-4324-8dbf-bd3f141ddbcc",
@@ -31477,7 +31589,7 @@
     "title": "Massaman beef curry",
     "language": "en",
     "servings": 2,
-    "prep_min": 15,
+    "prep_min": 20,
     "cook_min": 140,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -31494,7 +31606,7 @@
     ],
     "difficulty": "medium",
     "equipment": {
-      "pots": 2,
+      "pots": 3,
       "oven": true,
       "special": []
     },
@@ -31563,6 +31675,10 @@
         "id": "42998aac-1ed8-4f49-b3d4-c26712d62a4c",
         "text": "5 g fresh coriander",
         "optional": true
+      },
+      {
+        "id": "23345d96-8d84-5782-adc9-29748398d105",
+        "text": "300 g bok choy"
       }
     ],
     "steps": [
@@ -31572,7 +31688,8 @@
       "Stir in the potatoes, peanuts, the rest of the coconut milk, the fish sauce and sugar, and return to the oven uncovered for 50-60 min, until the beef is tender and the potatoes cooked.",
       "About 20 min before the end, rinse the rice and simmer it covered in 300 ml water for 12 min; rest 5 min off the heat.",
       "Season the curry with the juice of half the lime and more fish sauce or sugar to balance sweet, salty and sour.",
-      "Serve with the rice, coriander and the rest of the lime in wedges."
+      "Serve with the rice, coriander and the rest of the lime in wedges.",
+      "Serve with the bok choy, halved and stir-fried in a little oil for 2–3 minutes, seasoned with salt."
     ],
     "translations": {
       "fr": {
@@ -31584,7 +31701,8 @@
           "Ajouter les pommes de terre, les cacahuètes, le reste du lait de coco, la sauce de poisson et le sucre, et remettre au four sans couvercle 50 à 60 min, jusqu'à ce que le bœuf soit tendre et les pommes de terre cuites.",
           "Environ 20 min avant la fin, rincer le riz et le cuire à couvert dans 300 ml d'eau à feu doux 12 min ; laisser reposer 5 min hors du feu.",
           "Assaisonner le curry avec le jus d'un demi-citron vert, et un peu de sauce de poisson ou de sucre pour équilibrer le sucré, le salé et l'acide.",
-          "Servir avec le riz, la coriandre et le reste du citron vert en quartiers."
+          "Servir avec le riz, la coriandre et le reste du citron vert en quartiers.",
+          "Servir avec le pak-choï, coupé en deux et sauté 2 à 3 min dans un peu d'huile, salé."
         ]
       },
       "it": {
@@ -31596,7 +31714,8 @@
           "Unire patate, arachidi, il resto del latte di cocco, la salsa di pesce e lo zucchero e rimettere in forno scoperto per 50-60 min, finché il manzo è tenero e le patate cotte.",
           "Circa 20 min prima della fine sciacquare il riso e cuocerlo coperto in 300 ml d'acqua a fuoco basso per 12 min; lasciarlo riposare 5 min fuori dal fuoco.",
           "Condire il curry con il succo di mezzo lime e altra salsa di pesce o zucchero per bilanciare dolce, salato e acido.",
-          "Servire con il riso, il coriandolo e il resto del lime a spicchi."
+          "Servire con il riso, il coriandolo e il resto del lime a spicchi.",
+          "Servire con il pak choi, tagliato a metà e saltato 2–3 minuti in poco olio, salato."
         ]
       }
     }
@@ -32374,7 +32493,7 @@
     "title": "Gochujang tofu with sesame rice and cucumber",
     "language": "en",
     "servings": 2,
-    "prep_min": 15,
+    "prep_min": 20,
     "cook_min": 20,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -32390,7 +32509,7 @@
     ],
     "difficulty": "easy",
     "equipment": {
-      "pots": 2,
+      "pots": 3,
       "oven": false,
       "special": []
     },
@@ -32459,6 +32578,10 @@
       {
         "id": "d5dd36c8-eb07-4083-ada9-88e44773c33c",
         "text": "salt"
+      },
+      {
+        "id": "28e658b6-10ee-5ada-b1c0-fb0350aec125",
+        "text": "300 g bok choy"
       }
     ],
     "steps": [
@@ -32468,7 +32591,8 @@
       "Pat the tofu dry and toss it in the cornstarch. Fry it in the vegetable oil over medium-high heat for 8-10 min, turning, until crisp and golden on all sides.",
       "Lower the heat, pour in the sauce and toss 1-2 min until it bubbles and coats the tofu in a sticky glaze.",
       "Fork the remaining sesame oil and the sesame seeds through the rice.",
-      "Serve the rice topped with the tofu and the drained cucumber, scattered with spring onion."
+      "Serve the rice topped with the tofu and the drained cucumber, scattered with spring onion.",
+      "Serve with the bok choy, halved and stir-fried in a little oil for 2–3 minutes, seasoned with salt."
     ],
     "translations": {
       "fr": {
@@ -32480,7 +32604,8 @@
           "Sécher le tofu et l'enrober de fécule. Le faire dorer dans l'huile végétale à feu moyen-vif 8 à 10 min en le retournant, jusqu'à ce qu'il soit croustillant de tous côtés.",
           "Baisser le feu, verser la sauce et mélanger 1 à 2 min jusqu'à ce qu'elle bouillonne et enrobe le tofu d'un glaçage collant.",
           "Mélanger à la fourchette le reste d'huile de sésame et les graines de sésame dans le riz.",
-          "Servir le riz garni de tofu et de concombre égoutté, parsemé d'oignon nouveau."
+          "Servir le riz garni de tofu et de concombre égoutté, parsemé d'oignon nouveau.",
+          "Servir avec le pak-choï, coupé en deux et sauté 2 à 3 min dans un peu d'huile, salé."
         ]
       },
       "it": {
@@ -32492,7 +32617,8 @@
           "Asciugare il tofu e passarlo nell'amido. Rosolarlo nell'olio di semi a fuoco medio-alto per 8-10 min, girandolo, finché è croccante e dorato su tutti i lati.",
           "Abbassare il fuoco, versare la salsa e mescolare 1-2 min finché sobbolle e avvolge il tofu in una glassa appiccicosa.",
           "Incorporare con una forchetta l'olio di sesamo rimasto e i semi di sesamo nel riso.",
-          "Servire il riso con sopra il tofu e il cetriolo scolato, cosparso di cipollotto."
+          "Servire il riso con sopra il tofu e il cetriolo scolato, cosparso di cipollotto.",
+          "Servire con il pak choi, tagliato a metà e saltato 2–3 minuti in poco olio, salato."
         ]
       }
     }
@@ -34404,7 +34530,7 @@
     "title": "Carnitas tacos",
     "language": "en",
     "servings": 2,
-    "prep_min": 15,
+    "prep_min": 20,
     "cook_min": 140,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -34482,6 +34608,14 @@
       {
         "id": "bdb6bd5b-243e-4405-940d-5b5ef17ba819",
         "text": "black pepper"
+      },
+      {
+        "id": "7721065e-02ab-5f7a-9cec-c291a5950948",
+        "text": "200 g cucumber"
+      },
+      {
+        "id": "7999879d-67b7-557a-ace8-f6ab366ab8e3",
+        "text": "200 g tomatoes"
       }
     ],
     "steps": [
@@ -34491,7 +34625,8 @@
       "Lift the pork onto a lined tray. Boil the cooking liquid hard, uncovered, for 8-10 min until reduced to a few syrupy spoonfuls.",
       "Pull the pork into large shreds, toss with the reduced liquid and spread out on the tray.",
       "Switch the oven to its grill setting and grill the pork 10-15 cm from the element for 5-8 min, turning once, until crisp at the edges. Watch it closely.",
-      "Warm the tortillas in a dry pan and fill with the carnitas, diced onion, avocado and coriander. Serve with lime wedges and hot sauce."
+      "Warm the tortillas in a dry pan and fill with the carnitas, diced onion, avocado and coriander. Serve with lime wedges and hot sauce.",
+      "Serve with a salad of diced cucumber and tomato, seasoned with salt."
     ],
     "translations": {
       "fr": {
@@ -34503,7 +34638,8 @@
           "Sortir le porc sur une plaque chemisée. Faire bouillir le jus de cuisson à découvert 8 à 10 min jusqu'à ce qu'il soit réduit à quelques cuillerées sirupeuses.",
           "Effilocher le porc en gros morceaux, le mélanger avec le jus réduit et l'étaler sur la plaque.",
           "Passer le four en position gril et griller le porc à 10-15 cm de la résistance 5 à 8 min en le retournant une fois, jusqu'à ce qu'il soit croustillant sur les bords. Surveiller de près.",
-          "Réchauffer les tortillas dans une poêle sèche et les garnir de carnitas, d'oignon haché, d'avocat et de coriandre. Servir avec des quartiers de citron vert et de la sauce piquante."
+          "Réchauffer les tortillas dans une poêle sèche et les garnir de carnitas, d'oignon haché, d'avocat et de coriandre. Servir avec des quartiers de citron vert et de la sauce piquante.",
+          "Servir avec une salade de concombre et de tomates en dés, salée."
         ]
       },
       "it": {
@@ -34515,7 +34651,8 @@
           "Trasferire il maiale su una teglia foderata. Far bollire vivacemente il liquido di cottura, scoperto, per 8-10 min finché si riduce a pochi cucchiai sciropposi.",
           "Sfilacciare il maiale a pezzi grossi, condirlo con il liquido ridotto e stenderlo sulla teglia.",
           "Passare il forno in modalità grill e grigliare il maiale a 10-15 cm dalla resistenza per 5-8 min, girandolo una volta, finché è croccante ai bordi. Sorvegliarlo da vicino.",
-          "Scaldare le tortillas in una padella asciutta e farcirle con le carnitas, la cipolla tritata, l'avocado e il coriandolo. Servire con spicchi di lime e salsa piccante."
+          "Scaldare le tortillas in una padella asciutta e farcirle con le carnitas, la cipolla tritata, l'avocado e il coriandolo. Servire con spicchi di lime e salsa piccante.",
+          "Servire con un'insalata di cetriolo e pomodori a dadini, salata."
         ]
       }
     }
@@ -34657,9 +34794,9 @@
     "title": "Ceviche with sweet potato",
     "language": "en",
     "servings": 2,
-    "prep_min": 25,
+    "prep_min": 30,
     "cook_min": 15,
-    "total_min": 50,
+    "total_min": 55,
     "source_type": "seed",
     "ai_generated_recipe": true,
     "source_name": "Claude",
@@ -34724,6 +34861,14 @@
       {
         "id": "a291a0f3-7633-4c04-b064-f8e77f7dc06b",
         "text": "salt"
+      },
+      {
+        "id": "3282c234-46d5-59c5-95c9-3efdb50e8a70",
+        "text": "200 g cucumber"
+      },
+      {
+        "id": "35e24100-68e7-5f40-a15b-430966a420bf",
+        "text": "200 g tomatoes"
       }
     ],
     "steps": [
@@ -34733,7 +34878,8 @@
       "Cut the fish into 2 cm cubes and put it in a chilled bowl. Season with a pinch of salt and stir in the ají amarillo paste.",
       "Pour the leche de tigre over the fish and toss. Leave 3-5 min, just until the outside of the cubes turns opaque.",
       "Fold in the onion and the coriander leaves. Taste and add salt or lime.",
-      "Serve straight away with its juices, the cold sweet potato and the corn on the side."
+      "Serve straight away with its juices, the cold sweet potato and the corn on the side.",
+      "Serve with a salad of diced cucumber and tomato, seasoned with salt."
     ],
     "translations": {
       "fr": {
@@ -34745,7 +34891,8 @@
           "Couper le poisson en cubes de 2 cm et le mettre dans un saladier froid. Saler légèrement et ajouter la pâte d'ají amarillo.",
           "Verser le leche de tigre sur le poisson et mélanger. Laisser 3 à 5 min, jusqu'à ce que l'extérieur des cubes devienne opaque.",
           "Incorporer l'oignon et les feuilles de coriandre. Goûter et rectifier en sel ou en citron vert.",
-          "Servir aussitôt avec le jus, la patate douce froide et le maïs à côté."
+          "Servir aussitôt avec le jus, la patate douce froide et le maïs à côté.",
+          "Servir avec une salade de concombre et de tomates en dés, salée."
         ]
       },
       "it": {
@@ -34757,7 +34904,8 @@
           "Tagliare il pesce a cubetti di 2 cm e metterlo in una ciotola fredda. Salare leggermente e unire la pasta di ají amarillo.",
           "Versare la leche de tigre sul pesce e mescolare. Lasciare 3-5 min, finché l'esterno dei cubetti diventa opaco.",
           "Unire la cipolla e le foglie di coriandolo. Assaggiare e regolare di sale o lime.",
-          "Servire subito con il suo succo, la patata dolce fredda e il mais a parte."
+          "Servire subito con il suo succo, la patata dolce fredda e il mais a parte.",
+          "Servire con un'insalata di cetriolo e pomodori a dadini, salata."
         ]
       }
     }
@@ -34795,7 +34943,7 @@
       },
       {
         "id": "52c3a421-ae0f-4071-8515-1420fd71d559",
-        "text": "500 g potato, small new potatoes, halved"
+        "text": "400 g potato, small new potatoes, halved"
       },
       {
         "id": "d20b7c08-c28a-4700-a4b7-38391ff9f5e6",
@@ -35336,7 +35484,7 @@
     "title": "Cod and potato fish pie",
     "language": "en",
     "servings": 2,
-    "prep_min": 20,
+    "prep_min": 25,
     "cook_min": 50,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -35370,7 +35518,7 @@
       },
       {
         "id": "91cf024e-b450-4794-a5e2-a5ec79644f0d",
-        "text": "600 g potato, floury, in chunks"
+        "text": "400 g potato, floury, in chunks"
       },
       {
         "id": "b77a75e8-8bb9-4f27-8b85-b03b85a0c0c9",
@@ -35408,6 +35556,14 @@
       {
         "id": "f35e70f4-a283-446f-be52-1b8f210acfb1",
         "text": "black pepper"
+      },
+      {
+        "id": "0d18093e-f757-5514-a3b9-edfb964d7444",
+        "text": "100 g lettuce"
+      },
+      {
+        "id": "598f77bd-d97a-5116-b496-92494f58578a",
+        "text": "200 g cherry tomatoes"
       }
     ],
     "steps": [
@@ -35417,7 +35573,8 @@
       "Flake the fish into large chunks in a baking dish, scatter over the prawns and pour the sauce over.",
       "Drain the potatoes and mash them with the remaining butter and milk. Season.",
       "Spread the mash over the filling, rough it up with a fork and scatter over the cheddar.",
-      "Bake 25-30 min until golden and bubbling at the edges."
+      "Bake 25-30 min until golden and bubbling at the edges.",
+      "Serve with a salad of the lettuce and cherry tomatoes, dressed with a little olive oil and salt."
     ],
     "translations": {
       "fr": {
@@ -35429,7 +35586,8 @@
           "Effeuiller le poisson en gros morceaux dans un plat à four, répartir les crevettes et napper de sauce.",
           "Égoutter les pommes de terre et les écraser en purée avec le reste du beurre et du lait. Assaisonner.",
           "Étaler la purée sur la garniture, la strier à la fourchette et parsemer de cheddar.",
-          "Enfourner 25 à 30 min, jusqu'à ce que ce soit doré et que ça bouillonne sur les bords."
+          "Enfourner 25 à 30 min, jusqu'à ce que ce soit doré et que ça bouillonne sur les bords.",
+          "Servir avec une salade de laitue et de tomates cerises, assaisonnée d'un filet d'huile d'olive et de sel."
         ]
       },
       "it": {
@@ -35441,7 +35599,8 @@
           "Sfaldare il pesce a grossi pezzi in una pirofila, distribuire i gamberi e versare sopra la salsa.",
           "Scolare le patate e schiacciarle con il burro e il latte rimasti. Regolare di sale.",
           "Stendere il purè sul ripieno, rigarlo con una forchetta e cospargere di cheddar.",
-          "Infornare 25-30 min, finché è dorato e bolle ai bordi."
+          "Infornare 25-30 min, finché è dorato e bolle ai bordi.",
+          "Servire con un'insalata di lattuga e pomodorini, condita con un filo d'olio e sale."
         ]
       }
     }
@@ -35799,7 +35958,7 @@
     "ingredients": [
       {
         "id": "c95f5166-43d4-4901-bb56-84fe083a716a",
-        "text": "600 g potato, 2 large baking potatoes"
+        "text": "400 g potato, 2 large baking potatoes"
       },
       {
         "id": "1b6e3994-9588-4ff9-bd6c-59533bfaf592",
@@ -36395,7 +36554,7 @@
       },
       {
         "id": "25903956-4373-482d-ab57-72901cf01cc0",
-        "text": "600 g potato, floury, in chunks"
+        "text": "400 g potato, floury, in chunks"
       },
       {
         "id": "bc8ec4d2-79d7-4923-98c6-60df07e4a1b5",
@@ -36452,7 +36611,7 @@
     "title": "Chicken Caesar-style wraps",
     "language": "en",
     "servings": 2,
-    "prep_min": 10,
+    "prep_min": 15,
     "cook_min": 12,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -36527,6 +36686,14 @@
       {
         "id": "8c6f7760-61f8-4c1b-80b6-b28456c425ee",
         "text": "2 anchovies, fillets in oil, finely chopped"
+      },
+      {
+        "id": "4a63a329-6bfe-5c3f-8463-665a7230e036",
+        "text": "200 g cucumber"
+      },
+      {
+        "id": "f9bd4df8-d0ae-52b3-8bea-1bef83b0df88",
+        "text": "200 g tomatoes"
       }
     ],
     "steps": [
@@ -36534,7 +36701,8 @@
       "Cook it in a hot frying pan for 4-5 min per side until cooked through. Rest 3 min, then slice.",
       "Whisk the yogurt, mayonnaise, garlic, anchovies, mustard, worcestershire sauce, lemon juice, half the parmesan and plenty of pepper to make the dressing.",
       "Wipe the pan and warm the tortillas in it for 20 s per side.",
-      "Toss the lettuce with most of the dressing. Fill each tortilla with lettuce, chicken, the rest of the dressing and parmesan, roll up tightly and cut in half."
+      "Toss the lettuce with most of the dressing. Fill each tortilla with lettuce, chicken, the rest of the dressing and parmesan, roll up tightly and cut in half.",
+      "Serve with a salad of diced cucumber and tomato, seasoned with salt."
     ],
     "translations": {
       "fr": {
@@ -36544,7 +36712,8 @@
           "Le cuire dans une poêle chaude 4 à 5 min de chaque côté, jusqu'à ce qu'il soit cuit à cœur. Laisser reposer 3 min, puis trancher.",
           "Fouetter le yaourt, la mayonnaise, l'ail, les anchois, la moutarde, la sauce Worcestershire, le jus de citron, la moitié du parmesan et beaucoup de poivre pour la sauce.",
           "Essuyer la poêle et y réchauffer les tortillas 20 s de chaque côté.",
-          "Mélanger la salade avec presque toute la sauce. Garnir chaque tortilla de salade, de poulet, du reste de la sauce et du parmesan, rouler serré et couper en deux."
+          "Mélanger la salade avec presque toute la sauce. Garnir chaque tortilla de salade, de poulet, du reste de la sauce et du parmesan, rouler serré et couper en deux.",
+          "Servir avec une salade de concombre et de tomates en dés, salée."
         ]
       },
       "it": {
@@ -36554,7 +36723,8 @@
           "Cuocerlo in una padella calda per 4-5 min per lato, finché è cotto all'interno. Lasciarlo riposare 3 min, poi affettarlo.",
           "Sbattere lo yogurt, la maionese, l'aglio, le acciughe, la senape, la salsa Worcestershire, il succo di limone, metà del parmigiano e abbondante pepe per la salsa.",
           "Pulire la padella e scaldarvi le tortillas 20 s per lato.",
-          "Condire la lattuga con quasi tutta la salsa. Farcire ogni tortilla con lattuga, pollo, la salsa e il parmigiano rimasti, arrotolare stretto e tagliare a metà."
+          "Condire la lattuga con quasi tutta la salsa. Farcire ogni tortilla con lattuga, pollo, la salsa e il parmigiano rimasti, arrotolare stretto e tagliare a metà.",
+          "Servire con un'insalata di cetriolo e pomodori a dadini, salata."
         ]
       }
     }
@@ -36724,7 +36894,7 @@
       },
       {
         "id": "8fb0ecd8-247c-47b7-b666-6ae0b008f0af",
-        "text": "450 g potato, in slim wedges"
+        "text": "400 g potato, in slim wedges"
       },
       {
         "id": "9fbf3bd7-d8a8-4f1f-a96c-a72100dfc974",
@@ -37224,7 +37394,7 @@
       },
       {
         "id": "f5a54fba-160a-4dfc-87b7-b5d362304a89",
-        "text": "450 g potato, waxy or new, halved"
+        "text": "400 g potato, waxy or new, halved"
       },
       {
         "id": "6b2aa77d-e84c-4b03-a386-8d0df2901e2e",
@@ -38332,7 +38502,7 @@
     "title": "Chkmeruli",
     "language": "en",
     "servings": 2,
-    "prep_min": 5,
+    "prep_min": 10,
     "cook_min": 20,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -38400,6 +38570,14 @@
       {
         "id": "4dea2934-4532-42f9-a64a-4d88c4916788",
         "text": "black pepper"
+      },
+      {
+        "id": "0a15e7e7-c615-5ca3-a5cb-dd7c8ab918c3",
+        "text": "200 g cucumber"
+      },
+      {
+        "id": "1dd33a8a-f567-5ce1-b0b5-87f6aa053523",
+        "text": "200 g tomatoes"
       }
     ],
     "steps": [
@@ -38407,7 +38585,8 @@
       "Cook 8-10 min until the skin is deep golden and crisp, then turn and cook 4-5 min more until cooked through. Pour off most of the fat.",
       "Lower the heat, add the garlic paste around the chicken and stir it in the fat for 30-60 s without letting it brown.",
       "Pour in the milk and cream, add the ground coriander and chili, and simmer 4-5 min, spooning the sauce over the chicken, until slightly thickened.",
-      "Stir in the parsley, scatter with coriander and serve straight from the pan with bread to mop up the sauce."
+      "Stir in the parsley, scatter with coriander and serve straight from the pan with bread to mop up the sauce.",
+      "Serve with a salad of diced cucumber and tomato, seasoned with salt."
     ],
     "translations": {
       "fr": {
@@ -38417,7 +38596,8 @@
           "Cuire 8 à 10 min jusqu'à ce que la peau soit bien dorée et croustillante, puis retourner et cuire encore 4 à 5 min jusqu'à cuisson à cœur. Retirer l'essentiel du gras.",
           "Baisser le feu, ajouter la pâte d'ail autour du poulet et la remuer dans le gras 30 à 60 s sans la laisser colorer.",
           "Verser le lait et la crème, ajouter la coriandre moulue et le piment et laisser mijoter 4 à 5 min en arrosant le poulet de sauce, jusqu'à ce qu'elle épaississe légèrement.",
-          "Incorporer le persil, parsemer de coriandre et servir directement dans la poêle avec du pain pour saucer."
+          "Incorporer le persil, parsemer de coriandre et servir directement dans la poêle avec du pain pour saucer.",
+          "Servir avec une salade de concombre et de tomates en dés, salée."
         ]
       },
       "it": {
@@ -38427,7 +38607,8 @@
           "Cuocere 8-10 min finché la pelle è ben dorata e croccante, poi girare e cuocere altri 4-5 min finché è cotto all'interno. Eliminare quasi tutto il grasso.",
           "Abbassare il fuoco, aggiungere la pasta d'aglio intorno al pollo e mescolarla nel grasso per 30-60 s senza farla colorire.",
           "Versare il latte e la panna, aggiungere il coriandolo in polvere e il peperoncino e cuocere 4-5 min, irrorando il pollo con la salsa, finché si addensa leggermente.",
-          "Unire il prezzemolo, cospargere di coriandolo e servire direttamente nella padella con pane per fare la scarpetta."
+          "Unire il prezzemolo, cospargere di coriandolo e servire direttamente nella padella con pane per fare la scarpetta.",
+          "Servire con un'insalata di cetriolo e pomodori a dadini, salata."
         ]
       }
     }
@@ -38890,7 +39071,7 @@
       },
       {
         "id": "4d95ed8d-2fc3-4acd-8875-dd7c49470d9f",
-        "text": "450 g potato, small, waxy"
+        "text": "400 g potato, small, waxy"
       },
       {
         "id": "1e4b49b2-7c9d-4fea-933d-010100fef5c7",
@@ -39837,7 +40018,7 @@
     "ingredients": [
       {
         "id": "78e69d89-2879-44ea-af4e-5f57bc7ab884",
-        "text": "160 g rice, carnaroli or vialone nano"
+        "text": "140 g rice, carnaroli or vialone nano"
       },
       {
         "id": "28d1aafc-4418-4445-b4dd-efe09ca625ab",
@@ -40897,7 +41078,7 @@
     "title": "Méchoui-style slow-roast lamb shoulder",
     "language": "en",
     "servings": 2,
-    "prep_min": 15,
+    "prep_min": 20,
     "cook_min": 210,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -40973,6 +41154,14 @@
         "id": "c5d27c7a-a4f2-48bd-81c2-d6848c3a8d4c",
         "text": "1 tbsp olive oil",
         "optional": true
+      },
+      {
+        "id": "ad94d6f8-7865-5866-8591-f6987dcd815a",
+        "text": "200 g cucumber"
+      },
+      {
+        "id": "0cb35523-8ce9-5bd8-bc4b-563b941bfad8",
+        "text": "200 g tomatoes"
       }
     ],
     "steps": [
@@ -40981,7 +41170,8 @@
       "Uncover, raise the oven to 210°C and roast 25-30 min more, basting twice, until deep brown and the meat pulls easily from the bone.",
       "Rest 10 min under loose foil.",
       "Meanwhile mix 1 tsp cumin with 1 tsp salt for dipping, and toss the tomato, onion and parsley with the oil and a pinch of salt if making the salad.",
-      "Pull the meat off the bone with two forks, moisten with the pan juices and serve with the cumin salt, bread and salad."
+      "Pull the meat off the bone with two forks, moisten with the pan juices and serve with the cumin salt, bread and salad.",
+      "Serve with a salad of diced cucumber and tomato, seasoned with salt."
     ],
     "translations": {
       "fr": {
@@ -40992,7 +41182,8 @@
           "Découvrir, monter le four à 210 °C et rôtir encore 25 à 30 min en arrosant deux fois, jusqu'à ce que la viande soit bien brune et se détache facilement de l'os.",
           "Laisser reposer 10 min sous une feuille d'aluminium posée sans serrer.",
           "Pendant ce temps, mélanger 1 c. à café de cumin et 1 c. à café de sel pour tremper la viande, et mélanger la tomate, l'oignon et le persil avec l'huile et une pincée de sel si on fait la salade.",
-          "Effilocher la viande avec deux fourchettes, l'arroser du jus de cuisson et servir avec le sel au cumin, le pain et la salade."
+          "Effilocher la viande avec deux fourchettes, l'arroser du jus de cuisson et servir avec le sel au cumin, le pain et la salade.",
+          "Servir avec une salade de concombre et de tomates en dés, salée."
         ]
       },
       "it": {
@@ -41003,7 +41194,8 @@
           "Scoprire, alzare il forno a 210°C e arrostire ancora 25-30 min irrorando due volte, finché è ben bruno e la carne si stacca facilmente dall'osso.",
           "Far riposare 10 min sotto un foglio di alluminio appoggiato.",
           "Nel frattempo mescolare 1 cucchiaino di cumino con 1 cucchiaino di sale per intingere, e condire pomodoro, cipolla e prezzemolo con l'olio e un pizzico di sale se si fa l'insalata.",
-          "Sfilacciare la carne con due forchette, bagnarla con il fondo di cottura e servire con il sale al cumino, il pane e l'insalata."
+          "Sfilacciare la carne con due forchette, bagnarla con il fondo di cottura e servire con il sale al cumino, il pane e l'insalata.",
+          "Servire con un'insalata di cetriolo e pomodori a dadini, salata."
         ]
       }
     }
@@ -41013,7 +41205,7 @@
     "title": "Lablabi",
     "language": "en",
     "servings": 2,
-    "prep_min": 10,
+    "prep_min": 15,
     "cook_min": 20,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -41087,6 +41279,14 @@
       {
         "id": "9ff0fe3e-75b6-4abb-bb79-fc4cea7f00c3",
         "text": "salt"
+      },
+      {
+        "id": "3906604b-a725-57d2-814e-26ed90bbcf3b",
+        "text": "200 g cucumber"
+      },
+      {
+        "id": "37908dfb-d8f0-5573-a291-cbe8bb0c93d7",
+        "text": "200 g tomatoes"
       }
     ],
     "steps": [
@@ -41095,7 +41295,8 @@
       "Meanwhile lower the eggs into boiling water for 6 min, cool them in cold water and peel.",
       "Put the torn bread into 2 deep bowls.",
       "Ladle the chickpeas and broth over the bread and let it soak 1 min.",
-      "Top each bowl with an egg broken open, the capers, the tuna and parsley if using, the remaining cumin, a squeeze of lemon and the rest of the oil, with extra harissa to stir in."
+      "Top each bowl with an egg broken open, the capers, the tuna and parsley if using, the remaining cumin, a squeeze of lemon and the rest of the oil, with extra harissa to stir in.",
+      "Serve with a salad of diced cucumber and tomato, seasoned with salt."
     ],
     "translations": {
       "fr": {
@@ -41106,7 +41307,8 @@
           "Pendant ce temps, plonger les œufs 6 min dans l'eau bouillante, les refroidir à l'eau froide et les écaler.",
           "Répartir le pain déchiré dans 2 bols creux.",
           "Verser les pois chiches et le bouillon à la louche sur le pain et laisser imbiber 1 min.",
-          "Garnir chaque bol d'un œuf ouvert, des câpres, du thon et du persil si on en met, du reste de cumin, d'un filet de citron et du reste d'huile, avec de la harissa en plus à mélanger."
+          "Garnir chaque bol d'un œuf ouvert, des câpres, du thon et du persil si on en met, du reste de cumin, d'un filet de citron et du reste d'huile, avec de la harissa en plus à mélanger.",
+          "Servir avec une salade de concombre et de tomates en dés, salée."
         ]
       },
       "it": {
@@ -41117,7 +41319,8 @@
           "Nel frattempo calare le uova in acqua bollente per 6 min, raffreddarle in acqua fredda e sgusciarle.",
           "Mettere il pane spezzettato in 2 ciotole fonde.",
           "Versare con il mestolo ceci e brodo sul pane e lasciarlo inzuppare 1 min.",
-          "Completare ogni ciotola con un uovo aperto, i capperi, il tonno e il prezzemolo se si usano, il cumino rimasto, una spruzzata di limone e il resto dell'olio, con altra harissa da mescolare."
+          "Completare ogni ciotola con un uovo aperto, i capperi, il tonno e il prezzemolo se si usano, il cumino rimasto, una spruzzata di limone e il resto dell'olio, con altra harissa da mescolare.",
+          "Servire con un'insalata di cetriolo e pomodori a dadini, salata."
         ]
       }
     }
@@ -41537,7 +41740,7 @@
     "title": "Moong dal khichdi with fried eggs",
     "language": "en",
     "servings": 2,
-    "prep_min": 10,
+    "prep_min": 15,
     "cook_min": 25,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -41611,6 +41814,14 @@
       {
         "id": "a52d5b75-7ea2-4f4c-abe9-88473367bc45",
         "text": "salt"
+      },
+      {
+        "id": "ca8d85b8-911f-58b6-a633-51909f39b24d",
+        "text": "200 g cucumber"
+      },
+      {
+        "id": "6b52a1cf-5980-53b7-becf-ab720a1675df",
+        "text": "200 g tomatoes"
       }
     ],
     "steps": [
@@ -41618,7 +41829,8 @@
       "Heat 20 g ghee in a heavy pot over medium heat, add the cumin seeds and let them sizzle 30 s, then add the ginger and chilli for 30 s and the tomato for 2 min; stir in the turmeric.",
       "Add the dal and rice and stir 1 min, then pour in 900 ml water with 1 tsp salt. Bring to the boil, cover and simmer on low 20-25 min, stirring now and then, until both are soft and the khichdi is like a thick porridge; add hot water for a looser one.",
       "Fry the eggs in the remaining ghee in a pan for about 3 min, until the edges are crisp, and sprinkle with the chili powder and a pinch of salt.",
-      "Serve the khichdi topped with the eggs, with yogurt and coriander."
+      "Serve the khichdi topped with the eggs, with yogurt and coriander.",
+      "Serve with a salad of diced cucumber and tomato, seasoned with salt."
     ],
     "translations": {
       "fr": {
@@ -41628,7 +41840,8 @@
           "Chauffer 20 g de ghee dans une casserole à fond épais à feu moyen, ajouter le cumin et le laisser grésiller 30 s, puis ajouter le gingembre et le piment 30 s et la tomate 2 min ; incorporer le curcuma.",
           "Ajouter le dal et le riz et remuer 1 min, puis verser 900 ml d'eau avec 1 c. à café de sel. Porter à ébullition, couvrir et laisser mijoter à feu doux 20 à 25 min en remuant de temps en temps, jusqu'à ce que tout soit tendre et que le khichdi ait la texture d'un porridge épais ; ajouter de l'eau chaude pour le détendre.",
           "Faire frire les œufs dans le reste de ghee dans une poêle environ 3 min, jusqu'à ce que les bords soient croustillants, et saupoudrer de piment et d'une pincée de sel.",
-          "Servir le khichdi surmonté des œufs, avec du yaourt et de la coriandre."
+          "Servir le khichdi surmonté des œufs, avec du yaourt et de la coriandre.",
+          "Servir avec une salade de concombre et de tomates en dés, salée."
         ]
       },
       "it": {
@@ -41638,7 +41851,8 @@
           "Scaldare 20 g di ghee in una pentola dal fondo spesso a fuoco medio, aggiungere il cumino e farlo sfrigolare 30 s, poi unire zenzero e peperoncino per 30 s e il pomodoro per 2 min; aggiungere la curcuma.",
           "Unire dal e riso e mescolare 1 min, poi versare 900 ml d'acqua con 1 cucchiaino di sale. Portare a bollore, coprire e cuocere a fuoco basso 20-25 min mescolando ogni tanto, finché tutto è morbido e il khichdi ha la consistenza di un porridge denso; aggiungere acqua calda per renderlo più morbido.",
           "Friggere le uova nel ghee rimasto in una padella per circa 3 min, finché i bordi sono croccanti, e cospargerle di peperoncino e un pizzico di sale.",
-          "Servire il khichdi con sopra le uova, con yogurt e coriandolo."
+          "Servire il khichdi con sopra le uova, con yogurt e coriandolo.",
+          "Servire con un'insalata di cetriolo e pomodori a dadini, salata."
         ]
       }
     }
@@ -41670,7 +41884,7 @@
     "ingredients": [
       {
         "id": "842356a1-86fc-4062-b026-cdd11a18501c",
-        "text": "500 g potato, small new potatoes, halved"
+        "text": "400 g potato, small new potatoes, halved"
       },
       {
         "id": "e06352d6-a2ef-4eee-902d-5a452aec95c3",
@@ -42562,7 +42776,7 @@
       },
       {
         "id": "fbf24a32-6649-4bb7-98c3-7cf3ace0dc94",
-        "text": "160 g noodles, flat rice noodles (bánh phở)"
+        "text": "140 g noodles, flat rice noodles (bánh phở)"
       },
       {
         "id": "69216ba5-97f3-4a49-9d19-25c4f7ea1d2e",
@@ -42914,7 +43128,7 @@
     "title": "Haemul pajeon (seafood pancake)",
     "language": "en",
     "servings": 2,
-    "prep_min": 15,
+    "prep_min": 20,
     "cook_min": 15,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -42928,7 +43142,7 @@
     ],
     "difficulty": "medium",
     "equipment": {
-      "pots": 1,
+      "pots": 2,
       "oven": false,
       "special": []
     },
@@ -42986,6 +43200,10 @@
         "id": "b0d00f67-153b-4bc3-a9be-1597a3d5e07a",
         "text": "1 tsp sesame seeds",
         "optional": true
+      },
+      {
+        "id": "247d8931-8ef0-57bf-8377-371f1001bf28",
+        "text": "300 g bok choy"
       }
     ],
     "steps": [
@@ -42995,7 +43213,8 @@
       "Drizzle half the beaten egg over the top and cook 3-4 min until the underside is crisp and golden.",
       "Flip the pancake, add a little more oil around the edge, press it down and cook 3 min until the seafood is cooked and the second side crisp.",
       "Slide it out and make the second pancake the same way.",
-      "Cut into squares and serve straight away with the dipping sauce."
+      "Cut into squares and serve straight away with the dipping sauce.",
+      "Serve with the bok choy, halved and stir-fried in a little oil for 2–3 minutes, seasoned with salt."
     ],
     "translations": {
       "fr": {
@@ -43007,7 +43226,8 @@
           "Arroser de la moitié de l'œuf battu et cuire 3 à 4 min jusqu'à ce que le dessous soit croustillant et doré.",
           "Retourner la galette, ajouter un peu d'huile sur le pourtour, l'aplatir et cuire 3 min jusqu'à ce que les fruits de mer soient cuits et la deuxième face croustillante.",
           "La faire glisser hors de la poêle et préparer la deuxième galette de la même façon.",
-          "Couper en carrés et servir aussitôt avec la sauce."
+          "Couper en carrés et servir aussitôt avec la sauce.",
+          "Servir avec le pak-choï, coupé en deux et sauté 2 à 3 min dans un peu d'huile, salé."
         ]
       },
       "it": {
@@ -43019,7 +43239,8 @@
           "Versare a filo metà dell'uovo sbattuto sopra e cuocere 3-4 min finché il fondo è croccante e dorato.",
           "Girare la frittella, aggiungere un po' d'olio lungo il bordo, premerla e cuocere 3 min finché i frutti di mare sono cotti e il secondo lato è croccante.",
           "Farla scivolare fuori dalla padella e preparare la seconda frittella allo stesso modo.",
-          "Tagliare a quadrotti e servire subito con la salsa."
+          "Tagliare a quadrotti e servire subito con la salsa.",
+          "Servire con il pak choi, tagliato a metà e saltato 2–3 minuti in poco olio, salato."
         ]
       }
     }
@@ -43521,7 +43742,7 @@
     "title": "Fesenjan",
     "language": "en",
     "servings": 2,
-    "prep_min": 15,
+    "prep_min": 20,
     "cook_min": 80,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -43602,6 +43823,14 @@
       {
         "id": "7a9175f2-0fdf-4d04-8504-50c3706cde61",
         "text": "black pepper"
+      },
+      {
+        "id": "7f5e06dd-e1fb-5e4e-a4cd-461f1ca2274f",
+        "text": "200 g cucumber"
+      },
+      {
+        "id": "6c152b05-f2ec-5494-b900-7dee5d900bc4",
+        "text": "200 g tomatoes"
       }
     ],
     "steps": [
@@ -43610,7 +43839,8 @@
       "Add the ground walnuts and stock to the pot, bring to a simmer, cover and cook on low heat 30 min, stirring often so it does not catch, until the sauce darkens and a little oil rises.",
       "Stir in the pomegranate molasses, cinnamon, sugar, salt and pepper, return the chicken and simmer covered 30-40 min, until the chicken is tender and the sauce thick and dark brown. Taste and balance sour and sweet with more molasses or sugar.",
       "Meanwhile, rinse the rice and simmer it covered in 1.5 times its volume of salted water, with the saffron, for 12 min; rest 5 min off the heat.",
-      "Serve the fesenjan over the rice, scattered with parsley."
+      "Serve the fesenjan over the rice, scattered with parsley.",
+      "Serve with a salad of diced cucumber and tomato, seasoned with salt."
     ],
     "translations": {
       "fr": {
@@ -43621,7 +43851,8 @@
           "Ajouter les noix moulues et le bouillon dans la cocotte, porter à frémissement, couvrir et cuire à feu doux 30 min en remuant souvent pour que rien n'attache, jusqu'à ce que la sauce fonce et qu'un peu d'huile remonte.",
           "Incorporer la mélasse de grenade, la cannelle, le sucre, du sel et du poivre, remettre le poulet et laisser mijoter à couvert 30 à 40 min, jusqu'à ce que le poulet soit tendre et la sauce épaisse et brun foncé. Goûter et équilibrer l'acidité et le sucre avec un peu plus de mélasse ou de sucre.",
           "Pendant ce temps, rincer le riz et le cuire à couvert dans 1,5 fois son volume d'eau salée avec le safran 12 min ; le laisser reposer 5 min hors du feu.",
-          "Servir le fesenjan sur le riz, parsemé de persil."
+          "Servir le fesenjan sur le riz, parsemé de persil.",
+          "Servir avec une salade de concombre et de tomates en dés, salée."
         ]
       },
       "it": {
@@ -43632,7 +43863,8 @@
           "Aggiungere le noci tritate e il brodo, portare a sobbollire, coprire e cuocere a fuoco basso 30 min, mescolando spesso perché non attacchi, finché la salsa si scurisce e affiora un po' d'olio.",
           "Unire la melassa di melograno, la cannella, lo zucchero, sale e pepe, rimettere il pollo e cuocere coperto 30-40 min, finché il pollo è tenero e la salsa densa e marrone scuro. Assaggiare e bilanciare acido e dolce con altra melassa o zucchero.",
           "Nel frattempo sciacquare il riso e cuocerlo coperto in 1,5 volte il suo volume d'acqua salata con lo zafferano per 12 min; lasciarlo riposare 5 min fuori dal fuoco.",
-          "Servire il fesenjan sul riso, cosparso di prezzemolo."
+          "Servire il fesenjan sul riso, cosparso di prezzemolo.",
+          "Servire con un'insalata di cetriolo e pomodori a dadini, salata."
         ]
       }
     }
@@ -44154,7 +44386,7 @@
     "ingredients": [
       {
         "id": "d95d61c6-ad71-4e1c-8f2b-ec7955f09556",
-        "text": "500 g potato, small new potatoes, scrubbed"
+        "text": "400 g potato, small new potatoes, scrubbed"
       },
       {
         "id": "3bab4d0a-ac02-40cc-a58e-8142757fa829",
@@ -44519,7 +44751,7 @@
       },
       {
         "id": "1ebf0cac-e22d-5daa-bc6f-c28f5211e1eb",
-        "text": "500 g potato, new potatoes, halved"
+        "text": "400 g potato, new potatoes, halved"
       },
       {
         "id": "07345599-bfcd-5376-828e-bfdfe54f618c",
@@ -44929,7 +45161,7 @@
     "title": "Air-fryer chicken thighs with tahini-lemon sauce, quinoa and kale",
     "language": "en",
     "servings": 2,
-    "prep_min": 10,
+    "prep_min": 15,
     "cook_min": 18,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -44999,6 +45231,14 @@
       {
         "id": "3cbb5b20-0024-5d0c-a145-7a42eab4aedd",
         "text": "black pepper"
+      },
+      {
+        "id": "fe84a01c-6dfb-5d44-aac4-90ac206ac157",
+        "text": "200 g cucumber"
+      },
+      {
+        "id": "129d3e46-957c-5481-b869-e205227c2247",
+        "text": "200 g tomatoes"
       }
     ],
     "steps": [
@@ -45007,7 +45247,8 @@
       "Air-fry the chicken at 200°C for 12–14 min, turning halfway, until browned and 75°C inside.",
       "Whisk the tahini with half the lemon juice, 1 grated garlic clove, a pinch of salt and 3–4 tbsp cold water until smooth and pourable.",
       "Heat the rest of the oil in a frying pan, add the second garlic clove, sliced, and the kale with a splash of water and cook 3–4 min until tender.",
-      "Fold the kale and the rest of the lemon juice into the quinoa, top with the sliced chicken, the tahini sauce and the parsley."
+      "Fold the kale and the rest of the lemon juice into the quinoa, top with the sliced chicken, the tahini sauce and the parsley.",
+      "Serve with a salad of diced cucumber and tomato, seasoned with salt."
     ],
     "translations": {
       "fr": {
@@ -45018,7 +45259,8 @@
           "Cuire le poulet au air fryer à 200 °C pendant 12 à 14 min en le retournant à mi-cuisson, jusqu'à ce qu'il soit doré et à 75 °C à cœur.",
           "Fouetter le tahini avec la moitié du jus de citron, 1 gousse d'ail râpée, une pincée de sel et 3 à 4 c. à soupe d'eau froide jusqu'à obtenir une sauce lisse et fluide.",
           "Chauffer le reste de l'huile dans une poêle, ajouter la seconde gousse d'ail émincée et le chou kale avec un peu d'eau et cuire 3 à 4 min jusqu'à ce qu'il soit tendre.",
-          "Incorporer le chou kale et le reste du jus de citron au quinoa, garnir du poulet tranché, de la sauce tahini et du persil."
+          "Incorporer le chou kale et le reste du jus de citron au quinoa, garnir du poulet tranché, de la sauce tahini et du persil.",
+          "Servir avec une salade de concombre et de tomates en dés, salée."
         ]
       },
       "it": {
@@ -45029,7 +45271,8 @@
           "Cuocere il pollo in friggitrice ad aria a 200 °C per 12–14 min, girandolo a metà, finché è dorato e a 75 °C al cuore.",
           "Sbattere la tahina con metà del succo di limone, 1 spicchio d'aglio grattugiato, un pizzico di sale e 3–4 cucchiai d'acqua fredda fino a ottenere una salsa liscia e fluida.",
           "Scaldare il resto dell'olio in una padella, aggiungere il secondo spicchio d'aglio a fettine e il cavolo con un goccio d'acqua e cuocere 3–4 min finché è tenero.",
-          "Unire il cavolo e il resto del succo di limone alla quinoa, completare con il pollo affettato, la salsa tahina e il prezzemolo."
+          "Unire il cavolo e il resto del succo di limone alla quinoa, completare con il pollo affettato, la salsa tahina e il prezzemolo.",
+          "Servire con un'insalata di cetriolo e pomodori a dadini, salata."
         ]
       }
     }
@@ -45289,7 +45532,7 @@
       },
       {
         "id": "abf7488b-0de3-5b7c-98d3-42bb68f47b8d",
-        "text": "500 g potato, new potatoes, halved"
+        "text": "400 g potato, new potatoes, halved"
       },
       {
         "id": "8fa94419-a55f-5bad-b44b-ba7f1a0d1649",
@@ -45406,7 +45649,7 @@
       },
       {
         "id": "e108d9b1-3202-53f9-90ca-465d5c939f7b",
-        "text": "500 g potato, in wedges"
+        "text": "400 g potato, in wedges"
       },
       {
         "id": "afe5ba7d-f4fd-5da1-bb5d-a4dba941f592",
@@ -45788,7 +46031,7 @@
     "ingredients": [
       {
         "id": "d5ba3e8d-6e75-5819-b1d1-9c987e0e7209",
-        "text": "500 g potato, in chunks"
+        "text": "400 g potato, in chunks"
       },
       {
         "id": "01548aae-0220-5722-bbb5-0054924f4b1d",
@@ -46039,7 +46282,7 @@
       },
       {
         "id": "337401b8-0b46-50ce-aba5-ebd9662cb494",
-        "text": "500 g potato, in 3 cm cubes"
+        "text": "400 g potato, in 3 cm cubes"
       },
       {
         "id": "d858d17e-98a8-56f7-a0ea-809c404df1a3",
@@ -46513,7 +46756,7 @@
       },
       {
         "id": "1ea725bc-ab50-55ae-8b35-79e0a68ef4c0",
-        "text": "400 g udon noodles, precooked"
+        "text": "350 g udon noodles, precooked"
       },
       {
         "id": "45ee0e4e-fd9b-50cd-8dee-8a2448a61fc4",
@@ -46618,7 +46861,7 @@
       },
       {
         "id": "8dfa2cfb-4c39-5cb0-97e5-d8b60d6fdc05",
-        "text": "450 g potato, in chunks"
+        "text": "400 g potato, in chunks"
       },
       {
         "id": "8a375497-e8cd-59ab-a427-a327e641e2a4",
@@ -47795,7 +48038,7 @@
       },
       {
         "id": "69f391ed-6917-4be3-ae18-16afe67e9d56",
-        "text": "500 g potato, waxy, in chunks"
+        "text": "400 g potato, waxy, in chunks"
       },
       {
         "id": "440685c0-94fc-4d0e-87c2-824b83e28a0a",
@@ -47922,7 +48165,7 @@
       },
       {
         "id": "26a045cb-7685-40a2-a1b1-a9bbf20d96a5",
-        "text": "150 g couscous"
+        "text": "130 g couscous"
       },
       {
         "id": "06c92227-b1fe-4455-89c7-63264afa16c7",
@@ -48042,7 +48285,7 @@
       },
       {
         "id": "ee8ba57f-cd01-4415-8cc5-04070002abe5",
-        "text": "160 g rice"
+        "text": "140 g rice"
       },
       {
         "id": "ec273fd6-ed21-4424-8937-87b6b9bfdbe5",
@@ -48243,7 +48486,7 @@
       },
       {
         "id": "df77f025-5ef5-4a52-ba56-4f37a83fd7a8",
-        "text": "500 g potato, new potatoes, halved"
+        "text": "400 g potato, new potatoes, halved"
       },
       {
         "id": "9a6fa2f3-e777-45aa-b501-2e54300ec1d6",
@@ -48480,7 +48723,7 @@
       },
       {
         "id": "d2529511-6b24-4109-bc2e-921e19e63027",
-        "text": "160 g noodles, medium egg noodles"
+        "text": "140 g noodles, medium egg noodles"
       },
       {
         "id": "82bca722-edc2-4d4a-97f3-aa317eee821f",
@@ -49781,7 +50024,7 @@
     "title": "Gochujang egg fried rice with edamame",
     "language": "en",
     "servings": 2,
-    "prep_min": 10,
+    "prep_min": 15,
     "cook_min": 25,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -49798,7 +50041,7 @@
     ],
     "difficulty": "easy",
     "equipment": {
-      "pots": 2,
+      "pots": 3,
       "oven": false,
       "special": []
     },
@@ -49855,6 +50098,10 @@
       {
         "id": "3c493bb6-055a-4bdc-9039-ac0be2fc1c74",
         "text": "salt"
+      },
+      {
+        "id": "c1428bb3-a9a9-510f-a3cc-3d6d737f86f1",
+        "text": "300 g bok choy"
       }
     ],
     "steps": [
@@ -49864,7 +50111,8 @@
       "Add the rest of the oil and turn the heat to high. Stir-fry the carrot, edamame, garlic and white spring onion 2-3 min.",
       "Add the rice and stir-fry 3-4 min, pressing it against the pan, until hot and lightly toasted. Stir in the sauce until every grain is coated, then fold the scrambled eggs back in.",
       "Meanwhile, fry the remaining 2 eggs in a little oil in a frying pan until the whites are set and the yolks still runny.",
-      "Serve the fried rice topped with a fried egg, the green spring onion and sesame seeds."
+      "Serve the fried rice topped with a fried egg, the green spring onion and sesame seeds.",
+      "Serve with the bok choy, halved and stir-fried in a little oil for 2–3 minutes, seasoned with salt."
     ],
     "translations": {
       "fr": {
@@ -49876,7 +50124,8 @@
           "Ajouter le reste d'huile et monter le feu. Faire sauter la carotte, les edamames, l'ail et le blanc des oignons nouveaux 2 à 3 min.",
           "Ajouter le riz et faire sauter 3 à 4 min en l'écrasant contre la poêle, jusqu'à ce qu'il soit chaud et légèrement grillé. Incorporer la sauce jusqu'à ce que chaque grain soit enrobé, puis remettre les œufs brouillés.",
           "Pendant ce temps, cuire les 2 œufs restants au plat dans un peu d'huile dans une poêle, jusqu'à ce que les blancs soient pris et les jaunes encore coulants.",
-          "Servir le riz sauté surmonté d'un œuf au plat, du vert des oignons nouveaux et de sésame."
+          "Servir le riz sauté surmonté d'un œuf au plat, du vert des oignons nouveaux et de sésame.",
+          "Servir avec le pak-choï, coupé en deux et sauté 2 à 3 min dans un peu d'huile, salé."
         ]
       },
       "it": {
@@ -49888,7 +50137,8 @@
           "Aggiungere il resto dell'olio e alzare il fuoco. Saltare carota, edamame, aglio e parte bianca dei cipollotti 2-3 min.",
           "Aggiungere il riso e saltare 3-4 min, premendolo contro la padella, finché è caldo e leggermente tostato. Unire la salsa finché ogni chicco è condito, poi rimettere le uova strapazzate.",
           "Intanto friggere le 2 uova rimaste in poco olio in una padella, finché gli albumi sono rappresi e i tuorli ancora morbidi.",
-          "Servire il riso saltato con sopra un uovo all'occhio di bue, la parte verde dei cipollotti e il sesamo."
+          "Servire il riso saltato con sopra un uovo all'occhio di bue, la parte verde dei cipollotti e il sesamo.",
+          "Servire con il pak choi, tagliato a metà e saltato 2–3 minuti in poco olio, salato."
         ]
       }
     }
@@ -50024,7 +50274,7 @@
     "title": "Puy lentils with salsa verde, soft eggs and new potatoes",
     "language": "en",
     "servings": 2,
-    "prep_min": 15,
+    "prep_min": 20,
     "cook_min": 25,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -50039,7 +50289,7 @@
     ],
     "difficulty": "easy",
     "equipment": {
-      "pots": 2,
+      "pots": 3,
       "oven": false,
       "special": []
     },
@@ -50103,6 +50353,10 @@
       {
         "id": "fb4d41bd-c617-4d9c-9791-67bd726da6e4",
         "text": "black pepper"
+      },
+      {
+        "id": "9bb8034e-8e7a-55cc-af26-f21fc8853b7d",
+        "text": "300 g green beans"
       }
     ],
     "steps": [
@@ -50111,7 +50365,8 @@
       "Lower the eggs into the potato water for the last 6.5 min, then lift them into cold water, peel and halve.",
       "For the salsa verde, mix the parsley, basil, capers, garlic, mustard, 1 tbsp of the vinegar and 2 tbsp of the oil with a pinch of salt and pepper.",
       "Toss the warm lentils with the shallot, the rest of the vinegar and oil and half the salsa verde. Drain the potatoes.",
-      "Serve the lentils with the potatoes and rocket, topped with the soft eggs and the rest of the salsa verde."
+      "Serve the lentils with the potatoes and rocket, topped with the soft eggs and the rest of the salsa verde.",
+      "Serve with the green beans, boiled in salted water for 6–8 minutes."
     ],
     "translations": {
       "fr": {
@@ -50122,7 +50377,8 @@
           "Plonger les œufs dans l'eau des pommes de terre pour les 6 min 30 dernières, puis les passer dans l'eau froide, les écaler et les couper en deux.",
           "Pour la sauce verte, mélanger le persil, le basilic, les câpres, l'ail, la moutarde, 1 c. à soupe de vinaigre et 2 c. à soupe d'huile avec une pincée de sel et de poivre.",
           "Mélanger les lentilles tièdes avec l'échalote, le reste du vinaigre et de l'huile et la moitié de la sauce verte. Égoutter les pommes de terre.",
-          "Servir les lentilles avec les pommes de terre et la roquette, garnies des œufs mollets et du reste de sauce verte."
+          "Servir les lentilles avec les pommes de terre et la roquette, garnies des œufs mollets et du reste de sauce verte.",
+          "Servir avec les haricots verts, cuits 6 à 8 min à l'eau bouillante salée."
         ]
       },
       "it": {
@@ -50133,7 +50389,8 @@
           "Calare le uova nell'acqua delle patate negli ultimi 6 min e mezzo, poi passarle in acqua fredda, sgusciarle e tagliarle a metà.",
           "Per la salsa verde, mescolare prezzemolo, basilico, capperi, aglio, senape, 1 cucchiaio di aceto e 2 cucchiai d'olio con un pizzico di sale e pepe.",
           "Condire le lenticchie tiepide con lo scalogno, il resto dell'aceto e dell'olio e metà della salsa verde. Scolare le patate.",
-          "Servire le lenticchie con le patate e la rucola, con sopra le uova morbide e il resto della salsa verde."
+          "Servire le lenticchie con le patate e la rucola, con sopra le uova morbide e il resto della salsa verde.",
+          "Servire con i fagiolini, lessati 6–8 minuti in acqua bollente salata."
         ]
       }
     }
@@ -50795,7 +51052,7 @@
       },
       {
         "id": "3d4a2cf8-f5ab-536f-83bc-1cd420d2600d",
-        "text": "450 g potato, new, halved"
+        "text": "400 g potato, new, halved"
       },
       {
         "id": "54bbc951-df20-5dff-a147-1ee61520c307",
@@ -51464,7 +51721,7 @@
     "ingredients": [
       {
         "id": "35c436c9-0121-545b-b595-e25625726281",
-        "text": "450 g potato, in thick batons"
+        "text": "400 g potato, in thick batons"
       },
       {
         "id": "5b742a32-8747-5c2c-803a-3a7587288b59",
@@ -51944,7 +52201,7 @@
     "ingredients": [
       {
         "id": "82147016-50b0-5ff0-af15-d79b9efd7e9e",
-        "text": "180 g noodles, wheat or egg noodles"
+        "text": "140 g noodles, wheat or egg noodles"
       },
       {
         "id": "3e8fba17-2ab1-581e-8b5d-c466376df0e2",
@@ -52304,7 +52561,7 @@
     "ingredients": [
       {
         "id": "80f68814-4a92-5e62-8406-bac2bf7d479c",
-        "text": "500 g potato, new"
+        "text": "400 g potato, new"
       },
       {
         "id": "4d81c7fe-5d52-5aec-8b76-55d7ba80850b",
@@ -53551,7 +53808,7 @@
       },
       {
         "id": "95af50a0-dc94-4bbf-b023-54eaceafaf3d",
-        "text": "450 g potato, small, halved"
+        "text": "400 g potato, small, halved"
       },
       {
         "id": "14d8d64b-b797-4672-a9e1-cad382a6260f",
@@ -53795,7 +54052,7 @@
       },
       {
         "id": "d7b240d5-4b76-4cdf-bff9-ff3e73add66a",
-        "text": "180 g noodles, somyeon (thin wheat noodles)"
+        "text": "140 g noodles, somyeon (thin wheat noodles)"
       },
       {
         "id": "fb3bdbf5-d5e1-494d-886c-2e4b6e64292a",
@@ -54291,7 +54548,7 @@
       },
       {
         "id": "eab87aed-a80a-4c30-b13e-01ffa407bf71",
-        "text": "180 g noodles, wheat noodles"
+        "text": "140 g noodles, wheat noodles"
       },
       {
         "id": "6154b71b-7bea-4996-94b5-530237095be5",
@@ -54699,7 +54956,7 @@
       },
       {
         "id": "4f7961d2-08bf-47c3-b353-2a73870adc5e",
-        "text": "150 g bulgur, coarse"
+        "text": "130 g bulgur, coarse"
       },
       {
         "id": "7fb79df2-f6cc-4337-8c12-9c1317a81602",
@@ -55313,7 +55570,7 @@
       },
       {
         "id": "3a01531d-4a72-49b2-9840-b6511e8f4885",
-        "text": "500 g potato, new, halved"
+        "text": "400 g potato, new, halved"
       },
       {
         "id": "38a82b9d-bf58-49ba-8df9-dab2df0cb613",
@@ -55545,7 +55802,7 @@
       },
       {
         "id": "d57e5124-3d16-45ac-9a75-67e7cf51c099",
-        "text": "400 g udon noodles, 2 packs precooked"
+        "text": "350 g udon noodles, 2 packs precooked"
       },
       {
         "id": "3fb39320-b94c-4b10-87c2-aa0221e62e99",
@@ -57050,7 +57307,7 @@
     "ingredients": [
       {
         "id": "7e681f01-8e49-4226-b9fb-a7b4d26e2dd0",
-        "text": "160 g rice, jasmine"
+        "text": "140 g rice, jasmine"
       },
       {
         "id": "86ae83fb-c2ab-4669-91e7-40a27864447c",
@@ -57269,7 +57526,7 @@
     "ingredients": [
       {
         "id": "0ea54d83-d26d-4a09-ac25-33f168039445",
-        "text": "160 g rice, jasmine"
+        "text": "140 g rice, jasmine"
       },
       {
         "id": "1e6e90f9-526a-407f-a545-486ae619c1e9",
@@ -57596,7 +57853,7 @@
     "ingredients": [
       {
         "id": "3dadbf18-25ff-4314-885f-498fed5d2af9",
-        "text": "150 g bulgur"
+        "text": "130 g bulgur"
       },
       {
         "id": "7ecd0927-2986-49de-bbe1-36f2d740de1c",
@@ -57975,7 +58232,7 @@
     "ingredients": [
       {
         "id": "23f48922-cd57-47b1-b782-3d88a9fdfb20",
-        "text": "180 g pasta, penne"
+        "text": "160 g pasta, penne"
       },
       {
         "id": "2229cb05-7e13-4cbe-80dc-c9e899eea4c4",
@@ -58079,7 +58336,7 @@
     "ingredients": [
       {
         "id": "632561e3-b172-4c40-9c26-5217a61a8edc",
-        "text": "450 g potato, in 2 cm cubes"
+        "text": "400 g potato, in 2 cm cubes"
       },
       {
         "id": "cf49de4c-ff2b-4436-8161-17f6c0e24b83",
@@ -58296,7 +58553,7 @@
     "ingredients": [
       {
         "id": "6c01ff36-cd96-444e-9d8b-b7b171d2ff12",
-        "text": "160 g rice, short-grain"
+        "text": "140 g rice, short-grain"
       },
       {
         "id": "2979cf9a-b93e-40c2-ba31-f51db4db0d72",
@@ -58530,7 +58787,7 @@
     "ingredients": [
       {
         "id": "de155605-7dd7-47d5-9175-94ce8fdb5c4b",
-        "text": "500 g potato, small new potatoes, halved"
+        "text": "400 g potato, small new potatoes, halved"
       },
       {
         "id": "5c944d29-6167-4cf4-8c3a-fcfafcf4add5",
@@ -61068,7 +61325,7 @@
       },
       {
         "id": "8c2ffd79-6ac4-560f-8a41-3e5dd0dc6496",
-        "text": "500 g potato, in 2 cm chunks"
+        "text": "400 g potato, in 2 cm chunks"
       },
       {
         "id": "704cc6d2-d921-5615-9199-928c13d8034b",
@@ -61393,7 +61650,7 @@
       },
       {
         "id": "7b6f9d2c-672e-5159-945d-0b61d6dafbab",
-        "text": "150 g bulgur, coarse"
+        "text": "130 g bulgur, coarse"
       },
       {
         "id": "3240f0b8-055d-5a98-8c01-b1674cd1317e",
@@ -61844,7 +62101,7 @@
     "ingredients": [
       {
         "id": "1df7fa4a-6337-5b71-8438-386495d2b31a",
-        "text": "150 g quinoa, rinsed"
+        "text": "130 g quinoa, rinsed"
       },
       {
         "id": "03cf4dc6-e7d5-5523-9231-4f26c70f0342",
@@ -61960,7 +62217,7 @@
       },
       {
         "id": "4d52b4fd-8617-5df5-9c16-9be92b13921c",
-        "text": "500 g potato, waxy, in chunks"
+        "text": "400 g potato, waxy, in chunks"
       },
       {
         "id": "54ecb007-64c5-5729-bace-59984961ef80",
@@ -62353,7 +62610,7 @@
       },
       {
         "id": "eb724137-f2f6-5a60-879b-8fae47179a7e",
-        "text": "500 g potato, in wedges"
+        "text": "400 g potato, in wedges"
       },
       {
         "id": "a034b989-9d56-51c7-8584-3aea33ef1dba",
@@ -62475,7 +62732,7 @@
       },
       {
         "id": "6b3631f9-ec9d-5d17-8fb8-f39bf9e6cccc",
-        "text": "450 g potato, in 2 cm cubes"
+        "text": "400 g potato, in 2 cm cubes"
       },
       {
         "id": "2ebe5b38-da77-5fd2-b485-93ff2c0cb0e1",
@@ -63175,7 +63432,7 @@
       },
       {
         "id": "811a88ac-c590-5182-92b6-7f44435636a1",
-        "text": "500 g potato, in wedges"
+        "text": "400 g potato, in wedges"
       },
       {
         "id": "a2f9ac1f-ca01-52e2-8b8e-42f4b49b6045",
@@ -63462,7 +63719,7 @@
       },
       {
         "id": "d864965c-ff7f-5732-9b23-e0ae17febbff",
-        "text": "500 g potato, new potatoes, halved"
+        "text": "400 g potato, new potatoes, halved"
       },
       {
         "id": "c11a1a78-6cfb-53df-a3f2-e6ba007325fc",
@@ -64342,7 +64599,7 @@
       },
       {
         "id": "8bb3c963-bf44-4522-97a6-9dfcdf7f82bb",
-        "text": "400 g udon noodles, fresh kalguksu or udon noodles"
+        "text": "350 g udon noodles, fresh kalguksu or udon noodles"
       },
       {
         "id": "56cf13ee-e442-4361-b2f1-ec44b24ab951",
@@ -66326,7 +66583,7 @@
     "ingredients": [
       {
         "id": "a948f837-ff95-48f1-87e9-5402fd66c28e",
-        "text": "450 g potato, in 2 cm cubes"
+        "text": "400 g potato, in 2 cm cubes"
       },
       {
         "id": "807823b2-afc5-4cb4-a6c7-037b3d25a631",
@@ -69271,7 +69528,7 @@
       },
       {
         "id": "74fa71a2-2f77-4237-beda-0def3f32ffd8",
-        "text": "400 g udon noodles"
+        "text": "350 g udon noodles"
       },
       {
         "id": "e2bf0cc6-0582-4539-8d3c-349466c81767",
@@ -69600,7 +69857,7 @@
       },
       {
         "id": "0395a7d2-279a-41fa-95a1-b472e3432e60",
-        "text": "400 g udon noodles"
+        "text": "350 g udon noodles"
       },
       {
         "id": "aa3a5c05-1ee2-4868-9e31-d601cbfdd626",
@@ -70122,7 +70379,7 @@
     "ingredients": [
       {
         "id": "7f8c87ce-65f4-4f7d-8a9e-2f8a8c665ad4",
-        "text": "400 g gnocchi, fresh"
+        "text": "350 g gnocchi, fresh"
       },
       {
         "id": "9b0ff26c-b818-4eb6-9c0e-a358e4d944db",
@@ -70450,7 +70707,7 @@
     "ingredients": [
       {
         "id": "019606e1-54db-43f8-ac36-445bb8e9f2ef",
-        "text": "400 g gnocchi, fresh"
+        "text": "350 g gnocchi, fresh"
       },
       {
         "id": "a3414878-b08c-4542-8fc5-dcc295afd7d7",
@@ -70750,7 +71007,7 @@
       },
       {
         "id": "f3d2af54-9c27-47a9-bf77-e0eeeb164fca",
-        "text": "450 g potato, baby potatoes, halved"
+        "text": "400 g potato, baby potatoes, halved"
       },
       {
         "id": "794f1de6-e4ba-46bc-a1f6-77c3fbe6c7eb",
@@ -70991,7 +71248,7 @@
       },
       {
         "id": "d8fcb893-3b09-4706-b610-d9ab529bbc36",
-        "text": "450 g potato, in 2 cm cubes"
+        "text": "400 g potato, in 2 cm cubes"
       },
       {
         "id": "953e5657-335a-4613-8f45-260cc058cfb1",
@@ -71223,7 +71480,7 @@
       },
       {
         "id": "5392628b-6c09-4088-a29f-a01299c2379c",
-        "text": "500 g potato, peeled and in chunks"
+        "text": "400 g potato, peeled and in chunks"
       },
       {
         "id": "d24d7973-d418-4219-9ea6-e256aadb20e5",
@@ -71446,7 +71703,7 @@
     "ingredients": [
       {
         "id": "a3495a3c-64cf-4226-aff5-8d1c6405698a",
-        "text": "500 g sweet potato, 2 medium, halved lengthways"
+        "text": "400 g sweet potato, 2 medium, halved lengthways"
       },
       {
         "id": "acd219bc-2622-4331-bb8a-7e09ba3235d8",
@@ -84743,7 +85000,7 @@
     "ingredients": [
       {
         "id": "a2e6fcad-3c13-5293-950e-72e5610cdb00",
-        "text": "450 g potato, in 2.5 cm cubes"
+        "text": "400 g potato, in 2.5 cm cubes"
       },
       {
         "id": "9ce6ed24-3164-539c-ab18-bc8d043632c4",
@@ -85880,7 +86137,7 @@
     "ingredients": [
       {
         "id": "209d39cf-4c5a-53cd-9477-3fbb0b3f907f",
-        "text": "450 g potato, small, unpeeled"
+        "text": "400 g potato, small, unpeeled"
       },
       {
         "id": "d5c9695b-d399-5e9b-bc65-cb178737d853",
@@ -90141,7 +90398,7 @@
     "ingredients": [
       {
         "id": "b1336629-3078-4349-9828-c6cfbd81ccd8",
-        "text": "450 g potato, small, halved"
+        "text": "400 g potato, small, halved"
       },
       {
         "id": "00615aec-4b19-433f-9191-da43b891f2e3",
@@ -90588,7 +90845,7 @@
       },
       {
         "id": "9babc350-cd04-4187-ae72-30ad3a763aae",
-        "text": "450 g potato, peeled, in 2 cm cubes"
+        "text": "400 g potato, peeled, in 2 cm cubes"
       },
       {
         "id": "937650b6-d5ef-493d-a1a9-02a43724ab31",
@@ -92401,7 +92658,7 @@
       },
       {
         "id": "1fc75fb9-84c9-5888-b172-fb0cf235f735",
-        "text": "400 g udon noodles, precooked"
+        "text": "350 g udon noodles, precooked"
       },
       {
         "id": "1b7a1eed-5c5a-5da2-9e39-fac68084a345",
@@ -93929,7 +94186,7 @@
     "ingredients": [
       {
         "id": "0660417b-3b10-5d98-8a45-8e0ec6907651",
-        "text": "450 g potato, baby, halved"
+        "text": "400 g potato, baby, halved"
       },
       {
         "id": "632b2c5d-1fbc-56e2-9c74-e13bd36a312e",
@@ -97713,7 +97970,7 @@
     "title": "Spaghetti alla carbonara",
     "language": "en",
     "servings": 2,
-    "prep_min": 5,
+    "prep_min": 10,
     "cook_min": 15,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -97734,7 +97991,7 @@
     "ingredients": [
       {
         "id": "17d36c1f-ffd3-5a43-91f9-5af5b5978c42",
-        "text": "200 g pasta, spaghetti"
+        "text": "160 g pasta, spaghetti"
       },
       {
         "id": "94df323e-3656-5f33-95bb-8f940d2d8a5e",
@@ -97759,6 +98016,14 @@
       {
         "id": "930355b9-9b83-51c2-959c-ae1814bf59c4",
         "text": "salt"
+      },
+      {
+        "id": "c33d1278-ecef-5185-a2b0-b315b3da9cf8",
+        "text": "100 g lettuce"
+      },
+      {
+        "id": "7ee0408f-66e4-5600-a56b-b659fdfb8f4f",
+        "text": "200 g cherry tomatoes"
       }
     ],
     "steps": [
@@ -97767,7 +98032,8 @@
       "Beat the yolks, the whole egg, the Pecorino and plenty of black pepper into a thick cream, then loosen it with 1–2 tbsp of the pasta water.",
       "Cook the spaghetti until 1 min short of al dente and lift it straight into the guanciale pan.",
       "Off the heat, pour in the egg cream and toss quickly, adding splashes of cooking water until the sauce is silky and coats every strand without scrambling.",
-      "Serve at once with more Pecorino and pepper."
+      "Serve at once with more Pecorino and pepper.",
+      "Serve with a salad of the lettuce and cherry tomatoes, dressed with a little olive oil and salt."
     ],
     "translations": {
       "fr": {
@@ -97778,7 +98044,8 @@
           "Battre les jaunes, l'œuf entier, le pecorino et beaucoup de poivre noir en une crème épaisse, puis la détendre avec 1 à 2 c. à soupe d'eau de cuisson.",
           "Cuire les spaghetti jusqu'à 1 min avant al dente et les transférer directement dans la poêle du guanciale.",
           "Hors du feu, verser la crème aux œufs et mélanger vivement en ajoutant un peu d'eau de cuisson jusqu'à obtenir une sauce soyeuse qui nappe chaque spaghetti sans cuire les œufs.",
-          "Servir aussitôt avec encore du pecorino et du poivre."
+          "Servir aussitôt avec encore du pecorino et du poivre.",
+          "Servir avec une salade de laitue et de tomates cerises, assaisonnée d'un filet d'huile d'olive et de sel."
         ]
       },
       "it": {
@@ -97789,7 +98056,8 @@
           "Sbattere i tuorli, l'uovo intero, il pecorino e abbondante pepe nero fino a ottenere una crema densa, poi allungarla con 1–2 cucchiai di acqua di cottura.",
           "Cuocere gli spaghetti fino a 1 min prima del dente e trasferirli direttamente nella padella del guanciale.",
           "Fuori dal fuoco, versare la crema di uova e mantecare velocemente, aggiungendo acqua di cottura finché la salsa è cremosa e avvolge ogni spaghetto senza rapprendersi.",
-          "Servire subito con altro pecorino e pepe."
+          "Servire subito con altro pecorino e pepe.",
+          "Servire con un'insalata di lattuga e pomodorini, condita con un filo d'olio e sale."
         ]
       }
     }
@@ -97819,7 +98087,7 @@
     "ingredients": [
       {
         "id": "042decbc-c657-55d6-bac3-bfe4829e3bb1",
-        "text": "200 g pasta, bucatini"
+        "text": "160 g pasta, bucatini"
       },
       {
         "id": "826822f7-8d8b-5205-bdf0-4e329a05d5d0",
@@ -97884,7 +98152,7 @@
     "title": "Tonnarelli cacio e pepe",
     "language": "en",
     "servings": 2,
-    "prep_min": 5,
+    "prep_min": 10,
     "cook_min": 12,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -97906,7 +98174,7 @@
     "ingredients": [
       {
         "id": "ef333570-4f28-5907-be8e-69948b6644d4",
-        "text": "250 g pasta, fresh tonnarelli (or 200 g dried spaghetti)"
+        "text": "160 g pasta, fresh tonnarelli (or 200 g dried spaghetti)"
       },
       {
         "id": "d9347d9d-f6da-581b-932a-c5c238265893",
@@ -97919,6 +98187,14 @@
       {
         "id": "b4136243-aaa4-5cc4-bb3a-91e201f14d0b",
         "text": "salt"
+      },
+      {
+        "id": "2dedcbab-acaa-54ca-b53f-18a18eac2339",
+        "text": "100 g lettuce"
+      },
+      {
+        "id": "08c16d9e-14b5-5ce9-9f09-35f9c0e7001f",
+        "text": "200 g cherry tomatoes"
       }
     ],
     "steps": [
@@ -97927,7 +98203,8 @@
       "Ladle about 100 ml of the cooking water into the pepper pan and let it simmer.",
       "In a bowl, mix the Pecorino with a few spoonfuls of the warm (not boiling) cooking water into a smooth, thick paste.",
       "Drain the pasta 1 min short of al dente into the pepper pan and toss over low heat for 1 min, then take the pan off the heat.",
-      "Add the Pecorino cream and toss hard, adding cooking water a spoonful at a time until creamy. Serve at once."
+      "Add the Pecorino cream and toss hard, adding cooking water a spoonful at a time until creamy. Serve at once.",
+      "Serve with a salad of the lettuce and cherry tomatoes, dressed with a little olive oil and salt."
     ],
     "translations": {
       "fr": {
@@ -97938,7 +98215,8 @@
           "Verser environ 100 ml d'eau de cuisson dans la poêle du poivre et laisser frémir.",
           "Dans un bol, mélanger le pecorino avec quelques cuillerées d'eau de cuisson chaude (pas bouillante) pour obtenir une pâte lisse et épaisse.",
           "Égoutter les pâtes 1 min avant al dente dans la poêle du poivre et les faire sauter 1 min à feu doux, puis retirer la poêle du feu.",
-          "Ajouter la crème de pecorino et mélanger vigoureusement en ajoutant de l'eau de cuisson cuillère par cuillère jusqu'à ce que ce soit crémeux. Servir aussitôt."
+          "Ajouter la crème de pecorino et mélanger vigoureusement en ajoutant de l'eau de cuisson cuillère par cuillère jusqu'à ce que ce soit crémeux. Servir aussitôt.",
+          "Servir avec une salade de laitue et de tomates cerises, assaisonnée d'un filet d'huile d'olive et de sel."
         ]
       },
       "it": {
@@ -97949,7 +98227,8 @@
           "Versare circa 100 ml di acqua di cottura nella padella del pepe e lasciar sobbollire.",
           "In una ciotola, lavorare il pecorino con qualche cucchiaio di acqua di cottura calda (non bollente) fino a ottenere una crema liscia e densa.",
           "Scolare la pasta 1 min prima del dente nella padella del pepe e saltarla 1 min a fuoco basso, poi togliere la padella dal fuoco.",
-          "Aggiungere la crema di pecorino e mantecare energicamente, unendo acqua di cottura un cucchiaio alla volta finché è cremosa. Servire subito."
+          "Aggiungere la crema di pecorino e mantecare energicamente, unendo acqua di cottura un cucchiaio alla volta finché è cremosa. Servire subito.",
+          "Servire con un'insalata di lattuga e pomodorini, condita con un filo d'olio e sale."
         ]
       }
     }
@@ -97959,7 +98238,7 @@
     "title": "Rigatoni alla gricia",
     "language": "en",
     "servings": 2,
-    "prep_min": 5,
+    "prep_min": 10,
     "cook_min": 15,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -97980,7 +98259,7 @@
     "ingredients": [
       {
         "id": "9ee15887-75d1-5593-abbb-4a2a4ea6ba43",
-        "text": "200 g pasta, rigatoni"
+        "text": "160 g pasta, rigatoni"
       },
       {
         "id": "377619f1-edc4-5ea2-9454-46e955ebe325",
@@ -97997,6 +98276,14 @@
       {
         "id": "165d04d3-8e50-5fde-b061-2d036dac36c9",
         "text": "salt"
+      },
+      {
+        "id": "0e2ade4d-c2f5-58b5-bc0c-b68d757b6f6e",
+        "text": "100 g lettuce"
+      },
+      {
+        "id": "00f42758-4ebc-515c-8567-436ad1c13f8f",
+        "text": "200 g cherry tomatoes"
       }
     ],
     "steps": [
@@ -98004,7 +98291,8 @@
       "Cook the rigatoni in lightly salted water until 1 min short of al dente.",
       "Move the rigatoni into the guanciale pan with a ladle of cooking water and toss over the heat for 1 min.",
       "Off the heat, add the Pecorino and plenty of pepper and toss, adding cooking water until the sauce is creamy.",
-      "Serve with more pepper."
+      "Serve with more pepper.",
+      "Serve with a salad of the lettuce and cherry tomatoes, dressed with a little olive oil and salt."
     ],
     "translations": {
       "fr": {
@@ -98014,7 +98302,8 @@
           "Cuire les rigatoni dans l'eau légèrement salée jusqu'à 1 min avant al dente.",
           "Transférer les rigatoni dans la poêle du guanciale avec une louche d'eau de cuisson et les faire sauter 1 min sur le feu.",
           "Hors du feu, ajouter le pecorino et beaucoup de poivre et mélanger en ajoutant de l'eau de cuisson jusqu'à ce que la sauce soit crémeuse.",
-          "Servir avec encore du poivre."
+          "Servir avec encore du poivre.",
+          "Servir avec une salade de laitue et de tomates cerises, assaisonnée d'un filet d'huile d'olive et de sel."
         ]
       },
       "it": {
@@ -98024,7 +98313,8 @@
           "Cuocere i rigatoni in acqua poco salata fino a 1 min prima del dente.",
           "Trasferire i rigatoni nella padella del guanciale con un mestolo di acqua di cottura e saltarli 1 min sul fuoco.",
           "Fuori dal fuoco, aggiungere il pecorino e abbondante pepe e mantecare, unendo acqua di cottura finché il condimento è cremoso.",
-          "Servire con altro pepe."
+          "Servire con altro pepe.",
+          "Servire con un'insalata di lattuga e pomodorini, condita con un filo d'olio e sale."
         ]
       }
     }
@@ -98056,7 +98346,7 @@
     "ingredients": [
       {
         "id": "99f76cc5-1117-57e3-8064-7c3d931d280d",
-        "text": "200 g pasta, penne rigate"
+        "text": "160 g pasta, penne rigate"
       },
       {
         "id": "7225b86c-396b-5717-9cc6-ede9cb6e1ca7",
@@ -98119,7 +98409,7 @@
     "title": "Spaghetti aglio, olio e peperoncino",
     "language": "en",
     "servings": 2,
-    "prep_min": 5,
+    "prep_min": 10,
     "cook_min": 12,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -98142,7 +98432,7 @@
     "ingredients": [
       {
         "id": "9fb6f78d-85fe-5bea-8a8a-3d7be0142a7b",
-        "text": "200 g pasta, spaghetti"
+        "text": "160 g pasta, spaghetti"
       },
       {
         "id": "444afeed-a02d-5e81-900e-130a140cebd9",
@@ -98163,6 +98453,14 @@
       {
         "id": "3ad8c183-2992-538a-9622-1b9d34ec1264",
         "text": "salt"
+      },
+      {
+        "id": "1c15c90a-20d0-5243-be40-629e8f6a1b32",
+        "text": "100 g lettuce"
+      },
+      {
+        "id": "0eff2e39-3299-569e-92d6-75af6ba70454",
+        "text": "200 g cherry tomatoes"
       }
     ],
     "steps": [
@@ -98170,7 +98468,8 @@
       "Meanwhile, put the oil, garlic and chilli in a cold pan and warm them over low heat until the garlic is pale gold, about 4 min.",
       "Add a ladle of cooking water to the pan to stop the garlic cooking.",
       "Drain the spaghetti 1 min short of al dente into the pan and toss over medium heat until the oil and water turn into a light, glossy sauce.",
-      "Stir in the parsley and serve."
+      "Stir in the parsley and serve.",
+      "Serve with a salad of the lettuce and cherry tomatoes, dressed with a little olive oil and salt."
     ],
     "translations": {
       "fr": {
@@ -98180,7 +98479,8 @@
           "Pendant ce temps, mettre l'huile, l'ail et le piment dans une poêle froide et chauffer à feu doux jusqu'à ce que l'ail soit doré pâle, environ 4 min.",
           "Ajouter une louche d'eau de cuisson dans la poêle pour arrêter la cuisson de l'ail.",
           "Égoutter les spaghetti 1 min avant al dente dans la poêle et les faire sauter à feu moyen jusqu'à ce que l'huile et l'eau forment une sauce légère et brillante.",
-          "Incorporer le persil et servir."
+          "Incorporer le persil et servir.",
+          "Servir avec une salade de laitue et de tomates cerises, assaisonnée d'un filet d'huile d'olive et de sel."
         ]
       },
       "it": {
@@ -98190,7 +98490,8 @@
           "Nel frattempo, mettere olio, aglio e peperoncino in una padella fredda e scaldare a fuoco basso finché l'aglio è appena dorato, circa 4 min.",
           "Aggiungere un mestolo di acqua di cottura in padella per fermare la cottura dell'aglio.",
           "Scolare gli spaghetti 1 min prima del dente in padella e saltarli a fuoco medio finché olio e acqua formano un'emulsione leggera e lucida.",
-          "Unire il prezzemolo e servire."
+          "Unire il prezzemolo e servire.",
+          "Servire con un'insalata di lattuga e pomodorini, condita con un filo d'olio e sale."
         ]
       }
     }
@@ -98221,7 +98522,7 @@
     "ingredients": [
       {
         "id": "6e1e02fb-9e16-5f70-9eff-eea387ef28bb",
-        "text": "200 g pasta, spaghetti"
+        "text": "160 g pasta, spaghetti"
       },
       {
         "id": "34cddf9a-8f24-57bb-a13f-071121bc9378",
@@ -98438,7 +98739,7 @@
     "ingredients": [
       {
         "id": "1624f31a-67db-565c-9be6-f00362826c6d",
-        "text": "200 g pasta, spaghetti"
+        "text": "160 g pasta, spaghetti"
       },
       {
         "id": "c16a25fc-2dad-5d33-b5e9-2e0fdcc333e4",
@@ -98534,7 +98835,7 @@
     "ingredients": [
       {
         "id": "27606945-6805-5ec8-8695-06276445a1aa",
-        "text": "200 g pasta, ziti, broken by hand"
+        "text": "160 g pasta, ziti, broken by hand"
       },
       {
         "id": "f25036b2-0e92-57b6-9630-7bbd784018e5",
@@ -98638,7 +98939,7 @@
     "ingredients": [
       {
         "id": "e9def3a9-5807-5a8e-981b-5cf4e8fc7027",
-        "text": "200 g pasta, linguine"
+        "text": "160 g pasta, linguine"
       },
       {
         "id": "45a6dd06-8ba2-569b-9869-fbf11d8ed38c",
@@ -98844,7 +99145,7 @@
     "ingredients": [
       {
         "id": "e438a35e-7ff1-59f7-98c1-f2db29aecd62",
-        "text": "200 g pasta, spaghetti"
+        "text": "160 g pasta, spaghetti"
       },
       {
         "id": "8d684837-4fbb-5b4e-977a-793c2642d0f7",
@@ -99006,7 +99307,7 @@
     "title": "Spaghetti al limone",
     "language": "en",
     "servings": 2,
-    "prep_min": 5,
+    "prep_min": 10,
     "cook_min": 12,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -99028,7 +99329,7 @@
     "ingredients": [
       {
         "id": "335fef85-bb43-5221-bf83-e5f1446fe297",
-        "text": "200 g pasta, spaghetti"
+        "text": "160 g pasta, spaghetti"
       },
       {
         "id": "aa88e4fa-60ac-5ced-8f8e-52532a1bb3ec",
@@ -99054,6 +99355,14 @@
       {
         "id": "c6dda5de-8234-5f99-9865-f4fc8eb01996",
         "text": "salt"
+      },
+      {
+        "id": "4143040a-6489-5f73-bd5e-674cc7d663a0",
+        "text": "100 g lettuce"
+      },
+      {
+        "id": "f3a24e2c-7d55-57c6-85bf-e44e2ee6b335",
+        "text": "200 g cherry tomatoes"
       }
     ],
     "steps": [
@@ -99062,7 +99371,8 @@
       "Cook the spaghetti in salted water until 1 min short of al dente and move them into the pan with a ladle of cooking water.",
       "Add the lemon juice and toss over low heat for 1 min.",
       "Off the heat, add the Parmigiano and toss until creamy, adding cooking water if needed.",
-      "Serve with the rest of the zest, black pepper and basil."
+      "Serve with the rest of the zest, black pepper and basil.",
+      "Serve with a salad of the lettuce and cherry tomatoes, dressed with a little olive oil and salt."
     ],
     "translations": {
       "fr": {
@@ -99073,7 +99383,8 @@
           "Cuire les spaghetti dans l'eau salée jusqu'à 1 min avant al dente et les transférer dans la poêle avec une louche d'eau de cuisson.",
           "Ajouter le jus de citron et faire sauter 1 min à feu doux.",
           "Hors du feu, ajouter le parmesan et mélanger jusqu'à ce que ce soit crémeux, avec de l'eau de cuisson si besoin.",
-          "Servir avec le reste du zeste, du poivre noir et du basilic."
+          "Servir avec le reste du zeste, du poivre noir et du basilic.",
+          "Servir avec une salade de laitue et de tomates cerises, assaisonnée d'un filet d'huile d'olive et de sel."
         ]
       },
       "it": {
@@ -99084,7 +99395,8 @@
           "Cuocere gli spaghetti in acqua salata fino a 1 min prima del dente e trasferirli in padella con un mestolo di acqua di cottura.",
           "Aggiungere il succo di limone e saltare 1 min a fuoco basso.",
           "Fuori dal fuoco, aggiungere il parmigiano e mantecare finché è cremoso, con acqua di cottura se serve.",
-          "Servire con il resto della scorza, pepe nero e basilico."
+          "Servire con il resto della scorza, pepe nero e basilico.",
+          "Servire con un'insalata di lattuga e pomodorini, condita con un filo d'olio e sale."
         ]
       }
     }
@@ -99116,7 +99428,7 @@
     "ingredients": [
       {
         "id": "3d4b7279-d876-58ad-a672-c90670ce5f4a",
-        "text": "200 g pasta, maccheroni or rigatoni"
+        "text": "160 g pasta, maccheroni or rigatoni"
       },
       {
         "id": "0720bdb6-899a-599d-9cef-869b0d35aae8",
@@ -99210,7 +99522,7 @@
     "ingredients": [
       {
         "id": "9e863d64-6c83-5cbb-a963-a4383a659fc1",
-        "text": "200 g pasta, busiate"
+        "text": "160 g pasta, busiate"
       },
       {
         "id": "09b38c30-f6ed-5f81-b97a-127a530f040e",
@@ -99301,7 +99613,7 @@
     "ingredients": [
       {
         "id": "e06854a6-a2ab-5d73-b352-f575dd0ba09f",
-        "text": "200 g pasta, maccheroni or mezze maniche"
+        "text": "160 g pasta, maccheroni or mezze maniche"
       },
       {
         "id": "5b80e442-340c-5107-afab-d8a785e1b169",
@@ -99379,7 +99691,7 @@
     "title": "Pasta ca' muddica",
     "language": "en",
     "servings": 2,
-    "prep_min": 5,
+    "prep_min": 10,
     "cook_min": 15,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -99401,7 +99713,7 @@
     "ingredients": [
       {
         "id": "be880d37-c246-5212-af1a-ddb3e1322c15",
-        "text": "200 g pasta, spaghetti"
+        "text": "160 g pasta, spaghetti"
       },
       {
         "id": "c6d210bd-adb1-573f-9cd1-bfdd6079d1b1",
@@ -99431,6 +99743,14 @@
       {
         "id": "9bfecbc5-ad25-5865-9e8d-7db9fca3e806",
         "text": "salt"
+      },
+      {
+        "id": "05caf515-a2d2-5f65-828a-7ec7d1bc9485",
+        "text": "100 g lettuce"
+      },
+      {
+        "id": "4d917b75-b834-5462-897b-92f1d7748abc",
+        "text": "200 g cherry tomatoes"
       }
     ],
     "steps": [
@@ -99438,7 +99758,8 @@
       "Gently fry the garlic and chilli in the rest of the oil for 1 min, then add the anchovies and stir until they melt. Remove the garlic.",
       "Cook the spaghetti in lightly salted water until al dente.",
       "Toss the spaghetti in the anchovy oil with a splash of cooking water.",
-      "Serve topped with the toasted breadcrumbs (and parsley)."
+      "Serve topped with the toasted breadcrumbs (and parsley).",
+      "Serve with a salad of the lettuce and cherry tomatoes, dressed with a little olive oil and salt."
     ],
     "translations": {
       "fr": {
@@ -99448,7 +99769,8 @@
           "Faire revenir doucement l'ail et le piment dans le reste de l'huile 1 min, puis ajouter les anchois et remuer jusqu'à ce qu'ils fondent. Retirer l'ail.",
           "Cuire les spaghetti dans l'eau légèrement salée jusqu'à al dente.",
           "Faire sauter les spaghetti dans l'huile aux anchois avec un peu d'eau de cuisson.",
-          "Servir parsemé de chapelure dorée (et de persil)."
+          "Servir parsemé de chapelure dorée (et de persil).",
+          "Servir avec une salade de laitue et de tomates cerises, assaisonnée d'un filet d'huile d'olive et de sel."
         ]
       },
       "it": {
@@ -99458,7 +99780,8 @@
           "Soffriggere dolcemente aglio e peperoncino nel resto dell'olio per 1 min, poi aggiungere le acciughe e mescolare finché si sciolgono. Togliere l'aglio.",
           "Cuocere gli spaghetti in acqua poco salata fino al dente.",
           "Saltare gli spaghetti nell'olio alle acciughe con un goccio di acqua di cottura.",
-          "Servire con la muddica tostata (e il prezzemolo)."
+          "Servire con la muddica tostata (e il prezzemolo).",
+          "Servire con un'insalata di lattuga e pomodorini, condita con un filo d'olio e sale."
         ]
       }
     }
@@ -99489,7 +99812,7 @@
     "ingredients": [
       {
         "id": "4c2b097f-c493-5126-bfe9-a1d8f598366a",
-        "text": "200 g pasta, bucatini"
+        "text": "160 g pasta, bucatini"
       },
       {
         "id": "daad6985-3941-5b52-870d-1195138a8db2",
@@ -99592,7 +99915,7 @@
     "ingredients": [
       {
         "id": "e6661be1-2ea2-5556-81e8-b330a08527a9",
-        "text": "200 g pasta, orecchiette"
+        "text": "160 g pasta, orecchiette"
       },
       {
         "id": "160663a1-2c85-59cb-94e6-a82045a18afe",
@@ -99682,7 +100005,7 @@
     "ingredients": [
       {
         "id": "8bae4ef4-b1fd-5673-8f84-ef2f60ea71f8",
-        "text": "200 g pasta, spaghetti"
+        "text": "160 g pasta, spaghetti"
       },
       {
         "id": "fa07300a-a2fd-5b00-8567-560e025c7089",
@@ -99770,7 +100093,7 @@
     "ingredients": [
       {
         "id": "f92c523b-ccfa-5b40-8017-2ce01fec179e",
-        "text": "200 g pasta, cavatelli"
+        "text": "160 g pasta, cavatelli"
       },
       {
         "id": "73331995-0cf5-5567-ab06-479de6b4042a",
@@ -99868,7 +100191,7 @@
       },
       {
         "id": "81d9d852-39e0-518c-bdb5-2b3735bab48a",
-        "text": "200 g pasta, tria or fresh semolina tagliatelle"
+        "text": "160 g pasta, tria or fresh semolina tagliatelle"
       },
       {
         "id": "bf931116-b1f7-5519-8a91-b1bf5b54f727",
@@ -99945,7 +100268,7 @@
     "title": "Maccheroni alla pastora",
     "language": "en",
     "servings": 2,
-    "prep_min": 5,
+    "prep_min": 10,
     "cook_min": 15,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -99966,7 +100289,7 @@
     "ingredients": [
       {
         "id": "14d3de9d-b347-5028-85bc-8e81d05eeb0a",
-        "text": "200 g pasta, maccheroni or rigatoni"
+        "text": "160 g pasta, maccheroni or rigatoni"
       },
       {
         "id": "76aca679-df46-59cb-941e-0303779f8ad7",
@@ -99991,6 +100314,14 @@
       {
         "id": "321d0bdb-5877-5908-828c-02577b2e5bef",
         "text": "salt"
+      },
+      {
+        "id": "0628b0d1-3853-5d39-968d-1e2ee2c29afc",
+        "text": "100 g lettuce"
+      },
+      {
+        "id": "1c93da19-5efe-5334-bdd0-35b467cafd1e",
+        "text": "200 g cherry tomatoes"
       }
     ],
     "steps": [
@@ -99998,7 +100329,8 @@
       "In a large bowl, work the ricotta with the Pecorino, plenty of pepper and a few spoonfuls of hot pasta water into a smooth cream.",
       "Cook the pasta in salted water until al dente.",
       "Toss the pasta with the ricotta cream and the sausage, adding cooking water until creamy.",
-      "Serve with more pepper."
+      "Serve with more pepper.",
+      "Serve with a salad of the lettuce and cherry tomatoes, dressed with a little olive oil and salt."
     ],
     "translations": {
       "fr": {
@@ -100008,7 +100340,8 @@
           "Dans un grand saladier, travailler la ricotta avec le pecorino, beaucoup de poivre et quelques cuillerées d'eau de cuisson chaude jusqu'à obtenir une crème lisse.",
           "Cuire les pâtes dans l'eau salée jusqu'à al dente.",
           "Mélanger les pâtes avec la crème de ricotta et la saucisse en ajoutant de l'eau de cuisson jusqu'à ce que ce soit crémeux.",
-          "Servir avec encore du poivre."
+          "Servir avec encore du poivre.",
+          "Servir avec une salade de laitue et de tomates cerises, assaisonnée d'un filet d'huile d'olive et de sel."
         ]
       },
       "it": {
@@ -100018,7 +100351,8 @@
           "In una ciotola larga, lavorare la ricotta con il pecorino, abbondante pepe e qualche cucchiaio di acqua di cottura calda fino a ottenere una crema liscia.",
           "Cuocere la pasta in acqua salata fino al dente.",
           "Condire la pasta con la crema di ricotta e la salsiccia, aggiungendo acqua di cottura finché è cremosa.",
-          "Servire con altro pepe."
+          "Servire con altro pepe.",
+          "Servire con un'insalata di lattuga e pomodorini, condita con un filo d'olio e sale."
         ]
       }
     }
@@ -100049,7 +100383,7 @@
     "ingredients": [
       {
         "id": "dfb64c8e-d5f5-522e-ad21-46edf12079ba",
-        "text": "200 g pasta, malloreddus (gnocchetti sardi)"
+        "text": "160 g pasta, malloreddus (gnocchetti sardi)"
       },
       {
         "id": "195ff352-f586-59ce-8bd7-94327d16f5de",
@@ -100239,7 +100573,7 @@
     "ingredients": [
       {
         "id": "1ee7f280-fc01-5fcb-b64b-9539a86bc2d9",
-        "text": "220 g pasta, pici"
+        "text": "160 g pasta, pici"
       },
       {
         "id": "b58e9f9f-a1de-5d3e-aae4-7778ed6f04a9",
@@ -100302,7 +100636,7 @@
     "title": "Pici alle briciole",
     "language": "en",
     "servings": 2,
-    "prep_min": 5,
+    "prep_min": 10,
     "cook_min": 20,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -100324,7 +100658,7 @@
     "ingredients": [
       {
         "id": "93c6ad89-1f73-5003-9430-9798ad321334",
-        "text": "220 g pasta, pici"
+        "text": "160 g pasta, pici"
       },
       {
         "id": "35e247f5-361e-5e58-9b5e-ef91818707e4",
@@ -100346,6 +100680,14 @@
       {
         "id": "42892a1f-8c95-5a1a-9884-5fdfe0edf33f",
         "text": "salt"
+      },
+      {
+        "id": "ee782b4b-3775-53a1-bc02-00679d768804",
+        "text": "100 g lettuce"
+      },
+      {
+        "id": "f5290343-03a7-5d41-b71d-1874ab192575",
+        "text": "200 g cherry tomatoes"
       }
     ],
     "steps": [
@@ -100353,7 +100695,8 @@
       "Add the breadcrumbs and toast them, stirring, until crisp and golden, about 4 min. Salt lightly.",
       "Cook the pici in salted water until al dente.",
       "Toss the pici with the remaining oil and a splash of cooking water, then add the breadcrumbs and toss again.",
-      "Serve at once, while the crumbs are still crunchy."
+      "Serve at once, while the crumbs are still crunchy.",
+      "Serve with a salad of the lettuce and cherry tomatoes, dressed with a little olive oil and salt."
     ],
     "translations": {
       "fr": {
@@ -100363,7 +100706,8 @@
           "Ajouter la chapelure et la faire dorer en remuant jusqu'à ce qu'elle soit croustillante, environ 4 min. Saler légèrement.",
           "Cuire les pici dans l'eau salée jusqu'à al dente.",
           "Mélanger les pici avec le reste de l'huile et un peu d'eau de cuisson, puis ajouter la chapelure et mélanger encore.",
-          "Servir aussitôt, tant que la chapelure est croquante."
+          "Servir aussitôt, tant que la chapelure est croquante.",
+          "Servir avec une salade de laitue et de tomates cerises, assaisonnée d'un filet d'huile d'olive et de sel."
         ]
       },
       "it": {
@@ -100373,7 +100717,8 @@
           "Aggiungere le briciole e tostarle mescolando finché sono croccanti e dorate, circa 4 min. Salare poco.",
           "Cuocere i pici in acqua salata fino al dente.",
           "Condire i pici con l'olio rimasto e un goccio di acqua di cottura, poi aggiungere le briciole e mescolare di nuovo.",
-          "Servire subito, finché le briciole sono croccanti."
+          "Servire subito, finché le briciole sono croccanti.",
+          "Servire con un'insalata di lattuga e pomodorini, condita con un filo d'olio e sale."
         ]
       }
     }
@@ -100405,7 +100750,7 @@
     "ingredients": [
       {
         "id": "0bc9e1bd-98f4-5202-87f8-cbe92a0d2589",
-        "text": "200 g pasta, strangozzi"
+        "text": "160 g pasta, strangozzi"
       },
       {
         "id": "fdbaf5bc-7129-5895-89c6-9ba4a89aed85",
@@ -100490,7 +100835,7 @@
     "ingredients": [
       {
         "id": "a5da1f70-11a4-5d3f-bd3e-34f83833fca8",
-        "text": "250 g pasta, fresh egg pappardelle"
+        "text": "160 g pasta, fresh egg pappardelle"
       },
       {
         "id": "50b8d0c1-3067-5201-a8d0-d00369db550c",
@@ -100611,7 +100956,7 @@
     "ingredients": [
       {
         "id": "2ddb8f3f-eaae-5595-9a0e-19ef9b8194e5",
-        "text": "250 g pasta, fresh egg tagliatelle"
+        "text": "160 g pasta, fresh egg tagliatelle"
       },
       {
         "id": "09a50667-5bb2-56f4-89e3-faa49a5b4305",
@@ -100731,7 +101076,7 @@
     "ingredients": [
       {
         "id": "d3a122a2-5c90-5cd0-9777-4ad80ed9fb87",
-        "text": "250 g pasta, fresh egg tagliatelle"
+        "text": "160 g pasta, fresh egg tagliatelle"
       },
       {
         "id": "694a618f-2f01-5db0-84d0-d55757e8cd2e",
@@ -100819,7 +101164,7 @@
     "ingredients": [
       {
         "id": "540689eb-2eee-566c-9690-d7693e9e7b25",
-        "text": "200 g pasta, gramigna"
+        "text": "160 g pasta, gramigna"
       },
       {
         "id": "940341b0-25f4-55ec-897f-8817e369d844",
@@ -100889,7 +101234,7 @@
     "title": "Trofie al pesto genovese con patate e fagiolini",
     "language": "en",
     "servings": 2,
-    "prep_min": 20,
+    "prep_min": 25,
     "cook_min": 15,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -100912,7 +101257,7 @@
     "ingredients": [
       {
         "id": "a3df2062-af7d-50d5-84e3-6b30c91ec96c",
-        "text": "200 g pasta, trofie"
+        "text": "160 g pasta, trofie"
       },
       {
         "id": "277fbf1e-3584-5c03-ae2b-6ca4f46b162d",
@@ -100949,6 +101294,14 @@
       {
         "id": "fb7ffb91-7ae0-54a5-9e9b-4bd79039bad0",
         "text": "1 pinch salt, coarse"
+      },
+      {
+        "id": "b2b383b0-33f3-557d-8347-1e04fa6b4e3f",
+        "text": "100 g lettuce"
+      },
+      {
+        "id": "eed391b3-f9f6-5e09-a1b1-8c0a0a39dbe2",
+        "text": "200 g cherry tomatoes"
       }
     ],
     "steps": [
@@ -100957,7 +101310,8 @@
       "Stir in both cheeses, then add the oil slowly.",
       "Put the potato in boiling salted water, add the green beans after 5 min, then the trofie, and cook until the pasta is al dente.",
       "Thin the pesto with 2–3 tbsp of the cooking water in a large bowl.",
-      "Drain everything and toss it with the pesto, off the heat, then serve."
+      "Drain everything and toss it with the pesto, off the heat, then serve.",
+      "Serve with a salad of the lettuce and cherry tomatoes, dressed with a little olive oil and salt."
     ],
     "translations": {
       "fr": {
@@ -100968,7 +101322,8 @@
           "Incorporer les deux fromages, puis ajouter l'huile lentement.",
           "Mettre la pomme de terre dans l'eau bouillante salée, ajouter les haricots verts après 5 min, puis les trofie, et cuire jusqu'à ce que les pâtes soient al dente.",
           "Détendre le pesto avec 2 à 3 c. à soupe d'eau de cuisson dans un grand saladier.",
-          "Tout égoutter et mélanger au pesto, hors du feu, puis servir."
+          "Tout égoutter et mélanger au pesto, hors du feu, puis servir.",
+          "Servir avec une salade de laitue et de tomates cerises, assaisonnée d'un filet d'huile d'olive et de sel."
         ]
       },
       "it": {
@@ -100979,7 +101334,8 @@
           "Unire i due formaggi, poi aggiungere l'olio a filo.",
           "Mettere la patata in acqua salata bollente, aggiungere i fagiolini dopo 5 min, poi le trofie, e cuocere finché la pasta è al dente.",
           "Allungare il pesto con 2–3 cucchiai di acqua di cottura in una ciotola larga.",
-          "Scolare tutto e condire con il pesto, fuori dal fuoco, poi servire."
+          "Scolare tutto e condire con il pesto, fuori dal fuoco, poi servire.",
+          "Servire con un'insalata di lattuga e pomodorini, condita con un filo d'olio e sale."
         ]
       }
     }
@@ -101010,7 +101366,7 @@
     "ingredients": [
       {
         "id": "cdebbe26-483d-518e-9960-a437a0b30260",
-        "text": "200 g pasta, whole-wheat bigoli"
+        "text": "160 g pasta, whole-wheat bigoli"
       },
       {
         "id": "7b010f9c-bb0f-5c8f-bf12-58ce6b037c4d",
@@ -101095,7 +101451,7 @@
     "ingredients": [
       {
         "id": "4069ee38-e14a-599d-87b9-f71711d3ef88",
-        "text": "200 g pasta, dried pizzoccheri"
+        "text": "160 g pasta, dried pizzoccheri"
       },
       {
         "id": "86aca3b4-be6f-5f98-bf24-3331701270b4",
@@ -101169,7 +101525,7 @@
     "title": "Tajarin burro e salvia",
     "language": "en",
     "servings": 2,
-    "prep_min": 5,
+    "prep_min": 10,
     "cook_min": 8,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -101190,7 +101546,7 @@
     "ingredients": [
       {
         "id": "6b73c1aa-74d2-5d80-a427-d9eda4c3db43",
-        "text": "250 g pasta, fresh egg tajarin"
+        "text": "160 g pasta, fresh egg tajarin"
       },
       {
         "id": "5d050bc7-0dda-5731-b411-64e5aa41c15a",
@@ -101211,6 +101567,14 @@
       {
         "id": "d197c891-b230-5786-8515-6d7ce0484d6d",
         "text": "black pepper"
+      },
+      {
+        "id": "2a73c6bb-9333-54e6-9f39-d9ba2a486ccf",
+        "text": "100 g lettuce"
+      },
+      {
+        "id": "a8c2e491-a0f3-5e14-9fbd-dbbb9f82c93a",
+        "text": "200 g cherry tomatoes"
       }
     ],
     "steps": [
@@ -101218,7 +101582,8 @@
       "Cook the tajarin in salted water for 1–2 min.",
       "Lift them into the butter pan with a ladle of cooking water and toss for 30 seconds.",
       "Off the heat, add the Parmigiano and toss until glossy.",
-      "Serve with pepper."
+      "Serve with pepper.",
+      "Serve with a salad of the lettuce and cherry tomatoes, dressed with a little olive oil and salt."
     ],
     "translations": {
       "fr": {
@@ -101228,7 +101593,8 @@
           "Cuire les tajarin dans l'eau salée 1 à 2 min.",
           "Les transférer dans la poêle au beurre avec une louche d'eau de cuisson et mélanger 30 secondes.",
           "Hors du feu, ajouter le parmesan et mélanger jusqu'à ce que ce soit brillant.",
-          "Servir poivré."
+          "Servir poivré.",
+          "Servir avec une salade de laitue et de tomates cerises, assaisonnée d'un filet d'huile d'olive et de sel."
         ]
       },
       "it": {
@@ -101238,7 +101604,8 @@
           "Cuocere i tajarin in acqua salata per 1–2 min.",
           "Trasferirli nella padella del burro con un mestolo di acqua di cottura e saltarli 30 secondi.",
           "Fuori dal fuoco, aggiungere il parmigiano e mantecare finché sono lucidi.",
-          "Servire con pepe."
+          "Servire con pepe.",
+          "Servire con un'insalata di lattuga e pomodorini, condita con un filo d'olio e sale."
         ]
       }
     }
@@ -101269,7 +101636,7 @@
     "ingredients": [
       {
         "id": "41e92e9d-87ec-5c7c-b0fa-91156fee2b2d",
-        "text": "250 g pasta, fresh spaghetti alla chitarra (or 200 g dried)"
+        "text": "160 g pasta, fresh spaghetti alla chitarra (or 200 g dried)"
       },
       {
         "id": "a9c6200f-e3a6-56b4-8408-0def8daeecdf",
@@ -101374,7 +101741,7 @@
     "ingredients": [
       {
         "id": "dfbbd5c0-3ca9-5dd0-9aa8-c3b03f6b2c13",
-        "text": "200 g pasta, paccheri or ziti"
+        "text": "160 g pasta, paccheri or ziti"
       },
       {
         "id": "6dec5c27-80a3-5e42-9478-25c853776f71",
@@ -101478,7 +101845,7 @@
     "ingredients": [
       {
         "id": "631dd68c-2ddc-5955-81cc-4db6fed749fe",
-        "text": "200 g pasta, spaghetti"
+        "text": "160 g pasta, spaghetti"
       },
       {
         "id": "c8573559-8b9f-5673-9874-d8b72ee95e71",
@@ -101571,7 +101938,7 @@
     "ingredients": [
       {
         "id": "a3b02b18-7285-5068-bc33-2234026afdcb",
-        "text": "200 g pasta, vermicelli or spaghetti"
+        "text": "160 g pasta, vermicelli or spaghetti"
       },
       {
         "id": "0d2be3e7-db27-5e1a-acc5-86a37870e741",
@@ -101746,7 +102113,7 @@
     "ingredients": [
       {
         "id": "cb480f0d-6e5e-5360-9d56-d201df270a1c",
-        "text": "200 g pasta, mezzi paccheri or penne"
+        "text": "160 g pasta, mezzi paccheri or penne"
       },
       {
         "id": "47f537fc-89f2-5a86-bc7e-9da85944eee7",
@@ -101835,7 +102202,7 @@
     "ingredients": [
       {
         "id": "e1a9c9d0-504b-5e10-bc4d-f8e90b7eff80",
-        "text": "200 g pasta, linguine"
+        "text": "160 g pasta, linguine"
       },
       {
         "id": "d97a69df-c87d-50de-a324-0450ad8d4f56",
@@ -101909,7 +102276,7 @@
     "title": "Frittata di maccheroni",
     "language": "en",
     "servings": 2,
-    "prep_min": 10,
+    "prep_min": 15,
     "cook_min": 25,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -101957,6 +102324,14 @@
       {
         "id": "49997b35-097d-535a-89a9-d0691a4ea187",
         "text": "salt"
+      },
+      {
+        "id": "b2f1e54e-16be-5ceb-a0f6-e81a0a630761",
+        "text": "100 g lettuce"
+      },
+      {
+        "id": "6bd32166-5032-5b23-9c10-391b417f4505",
+        "text": "200 g cherry tomatoes"
       }
     ],
     "steps": [
@@ -101965,7 +102340,8 @@
       "Heat the oil in a 22–24 cm non-stick pan, pour in the spaghetti and press them flat.",
       "Cook over medium-low heat for 8–10 min until a golden crust forms underneath.",
       "Turn the frittata over with a plate and cook the other side for 6–8 min until golden and set.",
-      "Serve hot, warm or at room temperature, in wedges."
+      "Serve hot, warm or at room temperature, in wedges.",
+      "Serve with a salad of the lettuce and cherry tomatoes, dressed with a little olive oil and salt."
     ],
     "translations": {
       "fr": {
@@ -101976,7 +102352,8 @@
           "Chauffer l'huile dans une poêle antiadhésive de 22 à 24 cm, verser les spaghetti et les tasser.",
           "Cuire à feu moyen-doux 8 à 10 min jusqu'à ce qu'une croûte dorée se forme dessous.",
           "Retourner la frittata à l'aide d'une assiette et cuire l'autre face 6 à 8 min jusqu'à ce qu'elle soit dorée et prise.",
-          "Servir chaud, tiède ou à température ambiante, en parts."
+          "Servir chaud, tiède ou à température ambiante, en parts.",
+          "Servir avec une salade de laitue et de tomates cerises, assaisonnée d'un filet d'huile d'olive et de sel."
         ]
       },
       "it": {
@@ -101987,7 +102364,8 @@
           "Scaldare l'olio in una padella antiaderente da 22–24 cm, versare gli spaghetti e pressarli.",
           "Cuocere a fuoco medio-basso per 8–10 min finché si forma una crosta dorata sotto.",
           "Girare la frittata aiutandosi con un piatto e cuocere l'altro lato per 6–8 min finché è dorata e rappresa.",
-          "Servire calda, tiepida o a temperatura ambiente, a spicchi."
+          "Servire calda, tiepida o a temperatura ambiente, a spicchi.",
+          "Servire con un'insalata di lattuga e pomodorini, condita con un filo d'olio e sale."
         ]
       }
     }
@@ -102020,7 +102398,7 @@
     "ingredients": [
       {
         "id": "9edd4b43-b23d-5fc5-aead-80818348db4c",
-        "text": "200 g pasta, spaghetti"
+        "text": "160 g pasta, spaghetti"
       },
       {
         "id": "3f1eebea-4be0-5096-b42c-490a9ee80126",
@@ -102083,7 +102461,7 @@
     "title": "Spaghetti al nero di seppia",
     "language": "en",
     "servings": 2,
-    "prep_min": 20,
+    "prep_min": 25,
     "cook_min": 30,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -102104,7 +102482,7 @@
     "ingredients": [
       {
         "id": "a2f6d591-3fd8-5607-b28f-b71c0f84b78a",
-        "text": "200 g pasta, spaghetti"
+        "text": "160 g pasta, spaghetti"
       },
       {
         "id": "b7621f70-33bb-57c8-a520-fe650d00d9e5",
@@ -102142,6 +102520,14 @@
       {
         "id": "d9774f3c-5868-535d-862a-1dd1e046d715",
         "text": "salt"
+      },
+      {
+        "id": "7b29d3d9-d266-53e0-94fd-49bd410de704",
+        "text": "100 g lettuce"
+      },
+      {
+        "id": "9de05864-485e-58ad-8e50-98f663f66854",
+        "text": "200 g cherry tomatoes"
       }
     ],
     "steps": [
@@ -102150,7 +102536,8 @@
       "Cover and simmer for 20 min until the cuttlefish is tender, adding water if it dries.",
       "Stir in the ink with a few spoonfuls of water and cook for 2 min. Remove the garlic and check the salt.",
       "Cook the spaghetti in salted water until 1 min short of al dente and finish them in the black sauce with a splash of cooking water.",
-      "Serve with parsley."
+      "Serve with parsley.",
+      "Serve with a salad of the lettuce and cherry tomatoes, dressed with a little olive oil and salt."
     ],
     "translations": {
       "fr": {
@@ -102161,7 +102548,8 @@
           "Couvrir et laisser mijoter 20 min jusqu'à ce que la seiche soit tendre, en ajoutant de l'eau si ça sèche.",
           "Incorporer l'encre avec quelques cuillerées d'eau et cuire 2 min. Retirer l'ail et rectifier le sel.",
           "Cuire les spaghetti dans l'eau salée jusqu'à 1 min avant al dente et finir la cuisson dans la sauce noire avec un peu d'eau de cuisson.",
-          "Servir avec le persil."
+          "Servir avec le persil.",
+          "Servir avec une salade de laitue et de tomates cerises, assaisonnée d'un filet d'huile d'olive et de sel."
         ]
       },
       "it": {
@@ -102172,7 +102560,8 @@
           "Coprire e cuocere 20 min finché le seppie sono tenere, aggiungendo acqua se si asciuga.",
           "Unire il nero con qualche cucchiaio d'acqua e cuocere 2 min. Togliere l'aglio e regolare di sale.",
           "Cuocere gli spaghetti in acqua salata fino a 1 min prima del dente e terminare la cottura nel sugo nero con un goccio di acqua di cottura.",
-          "Servire con il prezzemolo."
+          "Servire con il prezzemolo.",
+          "Servire con un'insalata di lattuga e pomodorini, condita con un filo d'olio e sale."
         ]
       }
     }
@@ -102203,7 +102592,7 @@
     "ingredients": [
       {
         "id": "dd8e4f19-8f69-5557-a553-1fcbac95c1b4",
-        "text": "250 g pasta, fresh egg fettuccine"
+        "text": "160 g pasta, fresh egg fettuccine"
       },
       {
         "id": "88bbf342-5349-5baa-a167-a65c6bcc9218",
@@ -102305,7 +102694,7 @@
     "ingredients": [
       {
         "id": "0ca15914-3cf7-59ec-8e32-bdcdfc282acc",
-        "text": "200 g pasta, orecchiette"
+        "text": "160 g pasta, orecchiette"
       },
       {
         "id": "329a3736-1eea-50bf-9889-4c5d3bab1c8a",
@@ -102411,7 +102800,7 @@
     "ingredients": [
       {
         "id": "4d8817eb-5715-51d1-a5c7-0f6028e4a77e",
-        "text": "250 g pasta, fresh spaghetti alla chitarra (or 200 g dried)"
+        "text": "160 g pasta, fresh spaghetti alla chitarra (or 200 g dried)"
       },
       {
         "id": "6ec3205a-403d-52c8-bb6d-62b7313ff10d",
@@ -102517,7 +102906,7 @@
     "ingredients": [
       {
         "id": "5942a484-4b5d-5920-8dd9-8164d0479581",
-        "text": "200 g pasta, maccheroni alla chitarra or mezze maniche"
+        "text": "160 g pasta, maccheroni alla chitarra or mezze maniche"
       },
       {
         "id": "ee9c2164-b25a-5c55-b2ab-425554b16b72",
@@ -102620,7 +103009,7 @@
     "ingredients": [
       {
         "id": "c84f0a34-cb6c-54b0-8b0d-294811f63e26",
-        "text": "200 g pasta, spaghetti"
+        "text": "160 g pasta, spaghetti"
       },
       {
         "id": "95a14fe2-8966-5dfa-80b5-4d31bef9360e",
@@ -102718,7 +103107,7 @@
     "ingredients": [
       {
         "id": "e8ca3728-d36c-560e-834f-e1f5fea4a1d6",
-        "text": "200 g pasta, penne"
+        "text": "160 g pasta, penne"
       },
       {
         "id": "7c571b03-7330-5531-bad8-0835aeb038f4",
@@ -102807,7 +103196,7 @@
     "title": "Tagliatelle al prosciutto",
     "language": "en",
     "servings": 2,
-    "prep_min": 5,
+    "prep_min": 10,
     "cook_min": 8,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -102827,7 +103216,7 @@
     "ingredients": [
       {
         "id": "e40ea3cc-fa84-5038-8847-ccae5a3292e5",
-        "text": "250 g pasta, fresh egg tagliatelle"
+        "text": "160 g pasta, fresh egg tagliatelle"
       },
       {
         "id": "17ac487b-651c-53d4-88bd-001a994132cf",
@@ -102848,6 +103237,14 @@
       {
         "id": "4a61226c-2ba8-5139-9d00-acfafa192ae2",
         "text": "salt"
+      },
+      {
+        "id": "2bd7c87f-6941-578c-9166-f2680eb97d17",
+        "text": "100 g lettuce"
+      },
+      {
+        "id": "a5145c85-29db-52e0-8ae7-93f1c9522c1a",
+        "text": "200 g cherry tomatoes"
       }
     ],
     "steps": [
@@ -102855,7 +103252,8 @@
       "Cook the tagliatelle in salted water for 2–3 min.",
       "Lift them into the pan with a ladle of cooking water and toss for 30 seconds.",
       "Off the heat, add the Parmigiano and toss until glossy.",
-      "Serve with pepper."
+      "Serve with pepper.",
+      "Serve with a salad of the lettuce and cherry tomatoes, dressed with a little olive oil and salt."
     ],
     "translations": {
       "fr": {
@@ -102865,7 +103263,8 @@
           "Cuire les tagliatelle dans l'eau salée 2 à 3 min.",
           "Les transférer dans la poêle avec une louche d'eau de cuisson et mélanger 30 secondes.",
           "Hors du feu, ajouter le parmesan et mélanger jusqu'à ce que ce soit brillant.",
-          "Servir poivré."
+          "Servir poivré.",
+          "Servir avec une salade de laitue et de tomates cerises, assaisonnée d'un filet d'huile d'olive et de sel."
         ]
       },
       "it": {
@@ -102875,7 +103274,8 @@
           "Cuocere le tagliatelle in acqua salata per 2–3 min.",
           "Trasferirle in padella con un mestolo di acqua di cottura e saltarle 30 secondi.",
           "Fuori dal fuoco, aggiungere il parmigiano e mantecare finché sono lucide.",
-          "Servire con pepe."
+          "Servire con pepe.",
+          "Servire con un'insalata di lattuga e pomodorini, condita con un filo d'olio e sale."
         ]
       }
     }
@@ -102907,7 +103307,7 @@
     "ingredients": [
       {
         "id": "4a847fdf-e5f4-5bc5-8d94-37d9f03ba564",
-        "text": "200 g pasta, spaghetti"
+        "text": "160 g pasta, spaghetti"
       },
       {
         "id": "78e74816-f1fa-5302-95bf-02b846c53a4e",
@@ -103082,9 +103482,9 @@
     "title": "Passatelli in brodo",
     "language": "en",
     "servings": 2,
-    "prep_min": 15,
+    "prep_min": 20,
     "cook_min": 10,
-    "total_min": 55,
+    "total_min": 60,
     "source_type": "seed",
     "ai_generated_recipe": true,
     "source_name": "Claude",
@@ -103131,6 +103531,14 @@
       {
         "id": "ea79b6e0-18c2-598d-aac7-3e74183d350e",
         "text": "salt"
+      },
+      {
+        "id": "be39e5a7-e65c-52df-b218-801bdce90947",
+        "text": "100 g lettuce"
+      },
+      {
+        "id": "e99be90c-aabd-5b26-9c26-a61f5fa32f58",
+        "text": "200 g cherry tomatoes"
       }
     ],
     "steps": [
@@ -103138,7 +103546,8 @@
       "Bring the stock to a gentle boil.",
       "Push the dough through a potato ricer with large holes (or a passatelli iron) straight over the pot, cutting the strands about 4 cm long with a knife.",
       "Simmer for 1–2 min, until the passatelli float.",
-      "Rest off the heat for 1 min and serve in the stock."
+      "Rest off the heat for 1 min and serve in the stock.",
+      "Serve with a salad of the lettuce and cherry tomatoes, dressed with a little olive oil and salt."
     ],
     "translations": {
       "fr": {
@@ -103148,7 +103557,8 @@
           "Porter le bouillon à légère ébullition.",
           "Presser la pâte dans un presse-purée à gros trous (ou un fer à passatelli) directement au-dessus de la casserole, en coupant les brins d'environ 4 cm au couteau.",
           "Laisser frémir 1 à 2 min, jusqu'à ce que les passatelli remontent à la surface.",
-          "Laisser reposer 1 min hors du feu et servir dans le bouillon."
+          "Laisser reposer 1 min hors du feu et servir dans le bouillon.",
+          "Servir avec une salade de laitue et de tomates cerises, assaisonnée d'un filet d'huile d'olive et de sel."
         ]
       },
       "it": {
@@ -103158,7 +103568,8 @@
           "Portare il brodo a un bollore leggero.",
           "Passare l'impasto in uno schiacciapatate a fori larghi (o con il ferro per passatelli) direttamente sopra la pentola, tagliando i passatelli lunghi circa 4 cm con un coltello.",
           "Cuocere 1–2 min, finché i passatelli vengono a galla.",
-          "Lasciar riposare 1 min fuori dal fuoco e servire nel brodo."
+          "Lasciar riposare 1 min fuori dal fuoco e servire nel brodo.",
+          "Servire con un'insalata di lattuga e pomodorini, condita con un filo d'olio e sale."
         ]
       }
     }
@@ -103273,7 +103684,7 @@
     "title": "Trofie al sugo di noci",
     "language": "en",
     "servings": 2,
-    "prep_min": 15,
+    "prep_min": 20,
     "cook_min": 12,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -103296,7 +103707,7 @@
     "ingredients": [
       {
         "id": "896260f6-893c-56e1-9db1-76fb1840067a",
-        "text": "200 g pasta, trofie"
+        "text": "160 g pasta, trofie"
       },
       {
         "id": "310dfc90-07e7-5a8d-abfa-d28f76d8c419",
@@ -103325,6 +103736,14 @@
       {
         "id": "84c7ac49-16f8-57ae-b43a-a1a104a45d72",
         "text": "salt"
+      },
+      {
+        "id": "2f6933b3-9166-51ad-8f83-d78e0e3af383",
+        "text": "100 g lettuce"
+      },
+      {
+        "id": "61243811-c962-55c2-b440-9896d969417a",
+        "text": "200 g cherry tomatoes"
       }
     ],
     "steps": [
@@ -103332,7 +103751,8 @@
       "Blanch the walnuts in boiling water for 1 min and rub off as much of the skins as you can.",
       "Pound the garlic with a pinch of salt in a mortar, then the walnuts and the bread, into a smooth paste.",
       "Stir in the Parmigiano, then the oil a little at a time, and thin with a spoonful of the soaking milk if needed.",
-      "Cook the trofie in salted water until al dente and toss them with the sauce in a bowl, off the heat, adding cooking water until creamy. Serve."
+      "Cook the trofie in salted water until al dente and toss them with the sauce in a bowl, off the heat, adding cooking water until creamy. Serve.",
+      "Serve with a salad of the lettuce and cherry tomatoes, dressed with a little olive oil and salt."
     ],
     "translations": {
       "fr": {
@@ -103342,7 +103762,8 @@
           "Blanchir les noix 1 min dans l'eau bouillante et frotter pour retirer le plus de peau possible.",
           "Piler l'ail avec une pincée de sel au mortier, puis les noix et le pain, jusqu'à obtenir une pâte lisse.",
           "Incorporer le parmesan, puis l'huile peu à peu, et détendre avec une cuillerée de lait de trempage si besoin.",
-          "Cuire les trofie dans l'eau salée jusqu'à al dente et les mélanger à la sauce dans un saladier, hors du feu, en ajoutant de l'eau de cuisson jusqu'à ce que ce soit crémeux. Servir."
+          "Cuire les trofie dans l'eau salée jusqu'à al dente et les mélanger à la sauce dans un saladier, hors du feu, en ajoutant de l'eau de cuisson jusqu'à ce que ce soit crémeux. Servir.",
+          "Servir avec une salade de laitue et de tomates cerises, assaisonnée d'un filet d'huile d'olive et de sel."
         ]
       },
       "it": {
@@ -103352,7 +103773,8 @@
           "Sbollentare le noci 1 min e strofinarle per togliere quanta più pellicina possibile.",
           "Pestare l'aglio con un pizzico di sale nel mortaio, poi le noci e il pane, fino a ottenere una crema liscia.",
           "Unire il parmigiano, poi l'olio poco alla volta, e allungare con un cucchiaio del latte dell'ammollo se serve.",
-          "Cuocere le trofie in acqua salata fino al dente e condirle con la salsa in una ciotola, fuori dal fuoco, aggiungendo acqua di cottura finché è cremosa. Servire."
+          "Cuocere le trofie in acqua salata fino al dente e condirle con la salsa in una ciotola, fuori dal fuoco, aggiungendo acqua di cottura finché è cremosa. Servire.",
+          "Servire con un'insalata di lattuga e pomodorini, condita con un filo d'olio e sale."
         ]
       }
     }
@@ -103385,7 +103807,7 @@
     "ingredients": [
       {
         "id": "af5e1b11-6605-5627-83b0-2dda173e1176",
-        "text": "200 g pasta, spaghetti or mezze maniche"
+        "text": "160 g pasta, spaghetti or mezze maniche"
       },
       {
         "id": "ae8e2b06-f193-5ccb-8c3f-f2c3d2582416",
@@ -103477,7 +103899,7 @@
     "ingredients": [
       {
         "id": "77c48e86-4dee-5a4f-bb3d-d269fafb1677",
-        "text": "200 g pasta, farfalle or ditali"
+        "text": "160 g pasta, farfalle or ditali"
       },
       {
         "id": "7fb3628f-21dc-5793-b3cc-dc248b675c3a",
@@ -103569,7 +103991,7 @@
     "ingredients": [
       {
         "id": "d3ef7822-7fb8-5e8b-bff3-03e5588fd382",
-        "text": "200 g pasta, rigatoni or penne"
+        "text": "160 g pasta, rigatoni or penne"
       },
       {
         "id": "6c3bbe7b-3df4-567a-b976-beea733d3e8e",
@@ -103657,7 +104079,7 @@
     "ingredients": [
       {
         "id": "df578a62-1987-5397-b930-0b7a290eedc3",
-        "text": "200 g pasta, penne or casarecce"
+        "text": "160 g pasta, penne or casarecce"
       },
       {
         "id": "bb853593-1164-54f3-b07a-ca9f1e257553",
@@ -103754,7 +104176,7 @@
     "ingredients": [
       {
         "id": "153fb386-57e2-5462-8a78-54f954eee7c3",
-        "text": "200 g pasta, fusilli or penne"
+        "text": "160 g pasta, fusilli or penne"
       },
       {
         "id": "91d64334-022b-5852-ac66-464a04a455ab",
@@ -103818,7 +104240,7 @@
     "title": "Pasta al pesto di rucola",
     "language": "en",
     "servings": 2,
-    "prep_min": 10,
+    "prep_min": 15,
     "cook_min": 12,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -103842,7 +104264,7 @@
     "ingredients": [
       {
         "id": "f09f409b-aef0-52c3-9a2f-c26bf7c50bf0",
-        "text": "200 g pasta, trofie or fusilli"
+        "text": "160 g pasta, trofie or fusilli"
       },
       {
         "id": "f9d0825d-6685-5cba-8332-83a59b19dc77",
@@ -103872,13 +104294,22 @@
       {
         "id": "a3ff2ca8-9243-5529-b8a9-bf470af06d49",
         "text": "salt"
+      },
+      {
+        "id": "d3060488-0b57-5023-a731-85f9b97c5a25",
+        "text": "100 g lettuce"
+      },
+      {
+        "id": "5efc17d5-4d23-50df-abfd-ab49dc8ecc78",
+        "text": "200 g cherry tomatoes"
       }
     ],
     "steps": [
       "Blend the arugula, almonds, parmesan, garlic, oil and a pinch of salt into a coarse pesto, pulsing so it doesn't heat up.",
       "Cook the pasta in salted water until al dente.",
       "Loosen the pesto with 2–3 tbsp of the cooking water in a large bowl.",
-      "Drain the pasta and toss it with the pesto off the heat (and the cherry tomatoes). Serve."
+      "Drain the pasta and toss it with the pesto off the heat (and the cherry tomatoes). Serve.",
+      "Serve with a salad of the lettuce and cherry tomatoes, dressed with a little olive oil and salt."
     ],
     "translations": {
       "fr": {
@@ -103887,7 +104318,8 @@
           "Mixer la roquette, les amandes, le parmesan, l'ail, l'huile et une pincée de sel en un pesto grossier, par impulsions pour qu'il ne chauffe pas.",
           "Cuire les pâtes dans l'eau salée jusqu'à al dente.",
           "Détendre le pesto avec 2 à 3 c. à soupe d'eau de cuisson dans un grand saladier.",
-          "Égoutter les pâtes et les mélanger au pesto hors du feu (avec les tomates cerises). Servir."
+          "Égoutter les pâtes et les mélanger au pesto hors du feu (avec les tomates cerises). Servir.",
+          "Servir avec une salade de laitue et de tomates cerises, assaisonnée d'un filet d'huile d'olive et de sel."
         ]
       },
       "it": {
@@ -103896,7 +104328,8 @@
           "Frullare rucola, mandorle, parmigiano, aglio, olio e un pizzico di sale fino a ottenere un pesto grossolano, a impulsi perché non si scaldi.",
           "Cuocere la pasta in acqua salata fino al dente.",
           "Allungare il pesto con 2–3 cucchiai di acqua di cottura in una ciotola larga.",
-          "Scolare la pasta e condirla con il pesto fuori dal fuoco (e i pomodorini). Servire."
+          "Scolare la pasta e condirla con il pesto fuori dal fuoco (e i pomodorini). Servire.",
+          "Servire con un'insalata di lattuga e pomodorini, condita con un filo d'olio e sale."
         ]
       }
     }
@@ -103928,7 +104361,7 @@
     "ingredients": [
       {
         "id": "75cf4525-e6e6-5f68-b426-ec2e4ea02896",
-        "text": "200 g pasta, mezze maniche or penne"
+        "text": "160 g pasta, mezze maniche or penne"
       },
       {
         "id": "0415899e-941b-523b-a4bd-5f018b3f2e68",
@@ -104015,7 +104448,7 @@
     "ingredients": [
       {
         "id": "35665454-1205-5f7a-806c-755fa7236c87",
-        "text": "200 g pasta, rigatoni or penne"
+        "text": "160 g pasta, rigatoni or penne"
       },
       {
         "id": "31c9b9ec-9208-52f2-9fe7-476e9175c0c0",
@@ -104121,7 +104554,7 @@
     "ingredients": [
       {
         "id": "b0a2b8fb-db6d-5f0e-b70f-28a20f34883e",
-        "text": "200 g pasta, mezze maniche or penne"
+        "text": "160 g pasta, mezze maniche or penne"
       },
       {
         "id": "6b3217f9-33cb-5c55-ba15-213e5f114a5a",
@@ -104210,7 +104643,7 @@
     "ingredients": [
       {
         "id": "706f6e8a-62ab-5da5-85ca-5b56eec04d65",
-        "text": "200 g pasta, tagliatelle or linguine"
+        "text": "160 g pasta, tagliatelle or linguine"
       },
       {
         "id": "87ce9342-6720-5d52-91f0-8f5e936ee519",
@@ -104299,7 +104732,7 @@
     "ingredients": [
       {
         "id": "40cd8a04-9987-5776-b58b-efe1f8c001c2",
-        "text": "200 g pasta, rigatoni or penne"
+        "text": "160 g pasta, rigatoni or penne"
       },
       {
         "id": "02b1e3a4-6157-53c8-b934-eb3eda5018b7",
@@ -104391,7 +104824,7 @@
     "ingredients": [
       {
         "id": "11d6b8b6-7696-5e89-b056-e8443143020a",
-        "text": "200 g pasta, penne or fusilli"
+        "text": "160 g pasta, penne or fusilli"
       },
       {
         "id": "baeea9fd-fda4-53c7-ba4d-6c4467368930",
@@ -104480,7 +104913,7 @@
     "ingredients": [
       {
         "id": "9b92ec98-bad8-5e53-a622-a0abfcfbcc87",
-        "text": "200 g pasta, rigatoni or mezze maniche"
+        "text": "160 g pasta, rigatoni or mezze maniche"
       },
       {
         "id": "ba307fa0-2f9f-5ff9-8172-8efb3c6c430c",
@@ -104565,7 +104998,7 @@
     "ingredients": [
       {
         "id": "7c4e46a3-da7f-5fa3-bab5-bbff965d6ec5",
-        "text": "200 g pasta, penne or fusilli"
+        "text": "160 g pasta, penne or fusilli"
       },
       {
         "id": "ef1dc1a3-556f-5816-ae5a-26d1f3592fe5",
@@ -104654,7 +105087,7 @@
     "ingredients": [
       {
         "id": "ac6f0a7e-b536-5568-b809-86ff411f31c7",
-        "text": "200 g pasta, linguine or spaghetti"
+        "text": "160 g pasta, linguine or spaghetti"
       },
       {
         "id": "5e648f52-c722-530b-a5fa-c7fb3d210db2",
@@ -104746,7 +105179,7 @@
     "ingredients": [
       {
         "id": "8cb88152-8cb0-5e75-b52a-54d7e831899d",
-        "text": "200 g pasta, spaghetti"
+        "text": "160 g pasta, spaghetti"
       },
       {
         "id": "bc146e5c-18b4-5813-b329-72a4579569c8",
@@ -104837,7 +105270,7 @@
     "ingredients": [
       {
         "id": "7b9ec9dc-a53c-55c8-849b-cb0b929b131a",
-        "text": "200 g pasta, rigatoni or tagliatelle"
+        "text": "160 g pasta, rigatoni or tagliatelle"
       },
       {
         "id": "87d1b1c8-976f-586f-b0e6-f4a5e477e355",
@@ -104948,7 +105381,7 @@
     "ingredients": [
       {
         "id": "895f8ce5-362d-5f2a-8ef2-5ae53074e2d7",
-        "text": "200 g pasta, penne or casarecce"
+        "text": "160 g pasta, penne or casarecce"
       },
       {
         "id": "845a4c70-5d94-5cbb-831a-7080d81b6368",
@@ -105040,7 +105473,7 @@
     "ingredients": [
       {
         "id": "209bc8f7-6bba-506c-949e-f34483bf5582",
-        "text": "200 g pasta, orecchiette or mezze maniche"
+        "text": "160 g pasta, orecchiette or mezze maniche"
       },
       {
         "id": "5d078592-d15a-5830-b586-1e0531266207",
@@ -105103,7 +105536,7 @@
     "title": "Pasta al pesto di cavolo nero",
     "language": "en",
     "servings": 2,
-    "prep_min": 10,
+    "prep_min": 15,
     "cook_min": 15,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -105127,7 +105560,7 @@
     "ingredients": [
       {
         "id": "2715fade-6627-547d-a2c9-5664055b4059",
-        "text": "200 g pasta, penne or trofie"
+        "text": "160 g pasta, penne or trofie"
       },
       {
         "id": "1073d5d1-37a3-5adb-970b-93c231bc2694",
@@ -105152,13 +105585,22 @@
       {
         "id": "02dbb2b6-cddd-514c-9615-e1a0773bec39",
         "text": "salt"
+      },
+      {
+        "id": "164923d5-44d3-5841-bd1f-e4f561407898",
+        "text": "100 g lettuce"
+      },
+      {
+        "id": "5bda904a-af13-5210-934f-d88a2f1aee36",
+        "text": "200 g cherry tomatoes"
       }
     ],
     "steps": [
       "Blanch the kale and garlic in the boiling salted pasta water for 4 min, then lift them out with a slotted spoon.",
       "Blend the kale, garlic, walnuts, parmesan, oil and a ladle of the water into a smooth pesto. Season.",
       "Cook the pasta in the same water until al dente.",
-      "Toss the pasta with the pesto off the heat, adding cooking water until creamy. Serve."
+      "Toss the pasta with the pesto off the heat, adding cooking water until creamy. Serve.",
+      "Serve with a salad of the lettuce and cherry tomatoes, dressed with a little olive oil and salt."
     ],
     "translations": {
       "fr": {
@@ -105167,7 +105609,8 @@
           "Blanchir le chou et l'ail 4 min dans l'eau salée bouillante des pâtes, puis les retirer à l'écumoire.",
           "Mixer le chou, l'ail, les noix, le parmesan, l'huile et une louche d'eau en un pesto lisse. Assaisonner.",
           "Cuire les pâtes dans la même eau jusqu'à al dente.",
-          "Mélanger les pâtes au pesto hors du feu en ajoutant de l'eau de cuisson jusqu'à ce que ce soit crémeux. Servir."
+          "Mélanger les pâtes au pesto hors du feu en ajoutant de l'eau de cuisson jusqu'à ce que ce soit crémeux. Servir.",
+          "Servir avec une salade de laitue et de tomates cerises, assaisonnée d'un filet d'huile d'olive et de sel."
         ]
       },
       "it": {
@@ -105176,7 +105619,8 @@
           "Sbollentare il cavolo nero e l'aglio per 4 min nell'acqua salata bollente della pasta, poi scolarli con una schiumarola.",
           "Frullare cavolo, aglio, noci, parmigiano, olio e un mestolo d'acqua fino a ottenere un pesto liscio. Regolare di sale.",
           "Cuocere la pasta nella stessa acqua fino al dente.",
-          "Condire la pasta con il pesto fuori dal fuoco, aggiungendo acqua di cottura finché è cremosa. Servire."
+          "Condire la pasta con il pesto fuori dal fuoco, aggiungendo acqua di cottura finché è cremosa. Servire.",
+          "Servire con un'insalata di lattuga e pomodorini, condita con un filo d'olio e sale."
         ]
       }
     }
@@ -105186,7 +105630,7 @@
     "title": "Pasta gorgonzola e noci",
     "language": "en",
     "servings": 2,
-    "prep_min": 5,
+    "prep_min": 10,
     "cook_min": 12,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -105209,7 +105653,7 @@
     "ingredients": [
       {
         "id": "40e13d6a-0d67-5764-8976-a933c414f0e3",
-        "text": "200 g pasta, penne or gnocchetti"
+        "text": "160 g pasta, penne or gnocchetti"
       },
       {
         "id": "cf45a1f0-64dd-513d-a4e8-20582f7b26e5",
@@ -105234,6 +105678,14 @@
       {
         "id": "6264fae8-5f04-5ae5-b509-8ad49064222c",
         "text": "salt"
+      },
+      {
+        "id": "19737e9e-75df-5665-b7c1-ab718c899f56",
+        "text": "100 g lettuce"
+      },
+      {
+        "id": "3a87e6f0-8ea6-511f-9b83-fbb65b5b5a4c",
+        "text": "200 g cherry tomatoes"
       }
     ],
     "steps": [
@@ -105241,7 +105693,8 @@
       "Toast the walnuts in a dry pan for 2 min.",
       "Cook the pasta in salted water until al dente and move it into the gorgonzola pan with a splash of cooking water.",
       "Toss over low heat for 1 min, add the parmesan and toss until creamy.",
-      "Serve topped with the walnuts and pepper."
+      "Serve topped with the walnuts and pepper.",
+      "Serve with a salad of the lettuce and cherry tomatoes, dressed with a little olive oil and salt."
     ],
     "translations": {
       "fr": {
@@ -105251,7 +105704,8 @@
           "Faire griller les noix 2 min dans une poêle sans matière grasse.",
           "Cuire les pâtes dans l'eau salée jusqu'à al dente et les transférer dans la poêle au gorgonzola avec un peu d'eau de cuisson.",
           "Mélanger 1 min à feu doux, ajouter le parmesan et mélanger jusqu'à ce que ce soit crémeux.",
-          "Servir parsemé de noix et de poivre."
+          "Servir parsemé de noix et de poivre.",
+          "Servir avec une salade de laitue et de tomates cerises, assaisonnée d'un filet d'huile d'olive et de sel."
         ]
       },
       "it": {
@@ -105261,7 +105715,8 @@
           "Tostare le noci in una padella senza grassi per 2 min.",
           "Cuocere la pasta in acqua salata fino al dente e trasferirla nella padella del gorgonzola con un goccio di acqua di cottura.",
           "Mantecare 1 min a fuoco basso, aggiungere il parmigiano e mescolare finché è cremosa.",
-          "Servire con le noci e pepe."
+          "Servire con le noci e pepe.",
+          "Servire con un'insalata di lattuga e pomodorini, condita con un filo d'olio e sale."
         ]
       }
     }
@@ -105271,7 +105726,7 @@
     "title": "Pasta burro e parmigiano",
     "language": "en",
     "servings": 2,
-    "prep_min": 2,
+    "prep_min": 7,
     "cook_min": 12,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -105294,7 +105749,7 @@
     "ingredients": [
       {
         "id": "caa582a2-23a7-5bdb-b116-c1be912fa203",
-        "text": "200 g pasta, tagliatelle or spaghetti"
+        "text": "160 g pasta, tagliatelle or spaghetti"
       },
       {
         "id": "0b1027a7-31c0-5da8-b76c-1613fe9b70db",
@@ -105311,13 +105766,22 @@
       {
         "id": "8f7784e7-a04c-55bd-b6b0-012e03099662",
         "text": "salt"
+      },
+      {
+        "id": "c7385e3d-4540-501e-b82a-2d5e383b2677",
+        "text": "100 g lettuce"
+      },
+      {
+        "id": "8fa6388d-0e28-54b6-9b18-79c0fbc451e9",
+        "text": "200 g cherry tomatoes"
       }
     ],
     "steps": [
       "Cook the pasta in salted water until al dente.",
       "Put the butter in a warm pan and lift the pasta into it with a ladle of cooking water.",
       "Toss off the heat until the butter melts, then add the parmesan a little at a time, tossing and adding splashes of water until silky.",
-      "Serve with pepper."
+      "Serve with pepper.",
+      "Serve with a salad of the lettuce and cherry tomatoes, dressed with a little olive oil and salt."
     ],
     "translations": {
       "fr": {
@@ -105326,7 +105790,8 @@
           "Cuire les pâtes dans l'eau salée jusqu'à al dente.",
           "Mettre le beurre dans une poêle chaude et y transférer les pâtes avec une louche d'eau de cuisson.",
           "Mélanger hors du feu jusqu'à ce que le beurre fonde, puis ajouter le parmesan peu à peu, en mélangeant et en ajoutant un peu d'eau jusqu'à ce que ce soit soyeux.",
-          "Servir poivré."
+          "Servir poivré.",
+          "Servir avec une salade de laitue et de tomates cerises, assaisonnée d'un filet d'huile d'olive et de sel."
         ]
       },
       "it": {
@@ -105335,7 +105800,8 @@
           "Cuocere la pasta in acqua salata fino al dente.",
           "Mettere il burro in una padella calda e trasferirvi la pasta con un mestolo di acqua di cottura.",
           "Mantecare fuori dal fuoco finché il burro si scioglie, poi aggiungere il parmigiano poco alla volta, mescolando e unendo acqua finché è vellutata.",
-          "Servire con pepe."
+          "Servire con pepe.",
+          "Servire con un'insalata di lattuga e pomodorini, condita con un filo d'olio e sale."
         ]
       }
     }
@@ -105368,7 +105834,7 @@
     "ingredients": [
       {
         "id": "9153f8e7-3d99-5b78-9ee1-612ffd4eb7e3",
-        "text": "200 g pasta, fusilli or penne"
+        "text": "160 g pasta, fusilli or penne"
       },
       {
         "id": "1f93950b-e4c4-5492-8e3c-edc27f1b4eac",
@@ -105453,7 +105919,7 @@
     "ingredients": [
       {
         "id": "e36cf9e8-c5b3-51f1-a75a-d1fb3e181c5a",
-        "text": "200 g pasta, spaghetti or penne"
+        "text": "160 g pasta, spaghetti or penne"
       },
       {
         "id": "7aa23020-6a6e-5a68-9324-c6707686dd55",
@@ -105541,7 +106007,7 @@
     "ingredients": [
       {
         "id": "8fdee17f-7a16-5570-9604-a480751dd877",
-        "text": "200 g pasta, spaghetti or mezzi paccheri"
+        "text": "160 g pasta, spaghetti or mezzi paccheri"
       },
       {
         "id": "b06fd2f5-69d0-5ef9-a6b7-32849792cdf5",
@@ -105632,7 +106098,7 @@
     "ingredients": [
       {
         "id": "e4f88de5-5c8d-5e3c-947e-a67287f2dfb1",
-        "text": "200 g pasta, penne or fusilli"
+        "text": "160 g pasta, penne or fusilli"
       },
       {
         "id": "e6a04118-e6dd-5582-8279-b699df3285e4",
@@ -105717,7 +106183,7 @@
     "ingredients": [
       {
         "id": "12eba553-03b0-5590-85d8-99887505eebf",
-        "text": "200 g pasta, ditali or penne"
+        "text": "160 g pasta, ditali or penne"
       },
       {
         "id": "3b265a27-b57f-5845-834b-ff0dbaf3be7a",
@@ -105803,7 +106269,7 @@
     "ingredients": [
       {
         "id": "714b3f78-ea89-53a0-859c-646888a48c66",
-        "text": "200 g pasta, penne or orecchiette"
+        "text": "160 g pasta, penne or orecchiette"
       },
       {
         "id": "8ac06e88-2eb2-5ba5-8531-7114fca2a6ac",
@@ -105965,7 +106431,7 @@
     "title": "Pasta ai quattro formaggi",
     "language": "en",
     "servings": 2,
-    "prep_min": 5,
+    "prep_min": 10,
     "cook_min": 15,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -105988,7 +106454,7 @@
     "ingredients": [
       {
         "id": "9bf695e4-fecb-5842-a813-bf27bb49898d",
-        "text": "200 g pasta, penne or rigatoni"
+        "text": "160 g pasta, penne or rigatoni"
       },
       {
         "id": "95a00c23-c870-5ed5-aef4-8d69b633add3",
@@ -106021,6 +106487,14 @@
       {
         "id": "13046dc7-613d-53d5-a397-892ff08f22d4",
         "text": "salt"
+      },
+      {
+        "id": "f3fc53b9-cbeb-5d83-afa3-8549d9ec16ce",
+        "text": "100 g lettuce"
+      },
+      {
+        "id": "81ac34ee-567a-5e02-993d-2824f347c121",
+        "text": "200 g cherry tomatoes"
       }
     ],
     "steps": [
@@ -106028,7 +106502,8 @@
       "Add the gorgonzola, fontina and emmental and stir until melted and smooth, without letting it boil.",
       "Cook the pasta in salted water until al dente and move it into the cheese pan with a splash of cooking water.",
       "Add the parmesan and toss over low heat for 1 min until creamy.",
-      "Serve with pepper."
+      "Serve with pepper.",
+      "Serve with a salad of the lettuce and cherry tomatoes, dressed with a little olive oil and salt."
     ],
     "translations": {
       "fr": {
@@ -106038,7 +106513,8 @@
           "Ajouter le gorgonzola, la fontina et l'emmental et remuer jusqu'à ce qu'ils soient fondus et lisses, sans faire bouillir.",
           "Cuire les pâtes dans l'eau salée jusqu'à al dente et les transférer dans la poêle aux fromages avec un peu d'eau de cuisson.",
           "Ajouter le parmesan et mélanger 1 min à feu doux jusqu'à ce que ce soit crémeux.",
-          "Servir poivré."
+          "Servir poivré.",
+          "Servir avec une salade de laitue et de tomates cerises, assaisonnée d'un filet d'huile d'olive et de sel."
         ]
       },
       "it": {
@@ -106048,7 +106524,8 @@
           "Aggiungere gorgonzola, fontina ed emmental e mescolare finché sono sciolti e lisci, senza far bollire.",
           "Cuocere la pasta in acqua salata fino al dente e trasferirla nella padella dei formaggi con un goccio di acqua di cottura.",
           "Aggiungere il parmigiano e mantecare 1 min a fuoco basso finché è cremosa.",
-          "Servire con pepe."
+          "Servire con pepe.",
+          "Servire con un'insalata di lattuga e pomodorini, condita con un filo d'olio e sale."
         ]
       }
     }
