@@ -21047,7 +21047,7 @@
     "title": "Pollo al ajillo",
     "language": "en",
     "servings": 2,
-    "prep_min": 15,
+    "prep_min": 10,
     "cook_min": 30,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -21062,7 +21062,7 @@
     ],
     "difficulty": "medium",
     "equipment": {
-      "pots": 3,
+      "pots": 2,
       "oven": true,
       "special": []
     },
@@ -21115,10 +21115,6 @@
       {
         "id": "3bb44828-a645-4ba7-bb2d-5b7dc2b7df9c",
         "text": "black pepper"
-      },
-      {
-        "id": "6ca67ceb-45dc-5cd6-86d5-8c072f2fc1ff",
-        "text": "300 g green beans"
       }
     ],
     "steps": [
@@ -21127,8 +21123,7 @@
       "Season the chicken, dust it lightly with flour and brown it in the garlic oil over high heat for 8 min, turning, until golden all over.",
       "Pour off excess oil, squeeze over the lemon and return the garlic. Add the sherry and bay leaf and let it bubble for 2 min.",
       "Add the stock and simmer briskly for 10-12 min, turning the chicken, until it is cooked through and the sauce has reduced and coats it.",
-      "Scrape up the bottom of the pan, scatter with parsley and serve with the potatoes.",
-      "Serve with the green beans, boiled in salted water for 6–8 minutes."
+      "Scrape up the bottom of the pan, scatter with parsley and serve with the potatoes."
     ],
     "translations": {
       "fr": {
@@ -21139,8 +21134,7 @@
           "Assaisonner le poulet, le fariner légèrement et le faire dorer dans l'huile à l'ail à feu vif 8 min en le retournant, jusqu'à ce qu'il soit doré de tous côtés.",
           "Retirer l'excès d'huile, presser le citron dessus et remettre l'ail. Ajouter le xérès et le laurier et laisser bouillonner 2 min.",
           "Ajouter le bouillon et laisser frémir vivement 10 à 12 min en retournant le poulet, jusqu'à ce qu'il soit cuit à cœur et que la sauce ait réduit et le nappe.",
-          "Gratter le fond de la poêle, parsemer de persil et servir avec les pommes de terre.",
-          "Servir avec les haricots verts, cuits 6 à 8 min à l'eau bouillante salée."
+          "Gratter le fond de la poêle, parsemer de persil et servir avec les pommes de terre."
         ]
       },
       "it": {
@@ -21151,8 +21145,7 @@
           "Condire il pollo, infarinarlo leggermente e rosolarlo nell'olio all'aglio a fuoco vivo per 8 min, girandolo, finché è dorato da tutti i lati.",
           "Eliminare l'olio in eccesso, spremere sopra il limone e rimettere l'aglio. Aggiungere lo sherry e l'alloro e lasciar sobbollire 2 min.",
           "Aggiungere il brodo e cuocere a fuoco vivace 10-12 min, girando il pollo, finché è cotto all'interno e il sugo si è ridotto e lo vela.",
-          "Raschiare il fondo della padella, completare con il prezzemolo e servire con le patate.",
-          "Servire con i fagiolini, lessati 6–8 minuti in acqua bollente salata."
+          "Raschiare il fondo della padella, completare con il prezzemolo e servire con le patate."
         ]
       }
     }
@@ -21271,9 +21264,9 @@
     "title": "Bacalhau à Brás",
     "language": "en",
     "servings": 2,
-    "prep_min": 25,
+    "prep_min": 20,
     "cook_min": 30,
-    "total_min": 1505,
+    "total_min": 1500,
     "source_type": "seed",
     "ai_generated_recipe": true,
     "source_name": "Claude",
@@ -21287,7 +21280,7 @@
     ],
     "difficulty": "medium",
     "equipment": {
-      "pots": 3,
+      "pots": 2,
       "oven": true,
       "special": []
     },
@@ -21333,10 +21326,6 @@
       {
         "id": "fc002f67-d8e3-48df-848a-10b88c877cde",
         "text": "salt"
-      },
-      {
-        "id": "0b5470b2-4f20-5346-9817-5ac4363cc064",
-        "text": "300 g green beans"
       }
     ],
     "steps": [
@@ -21347,8 +21336,7 @@
       "While the potatoes bake, cook the onion and garlic in the remaining oil in a large frying pan over medium-low heat for 10 min until soft and golden.",
       "Add the cod and cook 3-4 min, stirring, until it soaks up the oil. Stir in the potatoes.",
       "Beat the eggs with pepper, pour them over on low heat and stir for 1-2 min; take off the heat while still creamy, before they set.",
-      "Serve at once topped with parsley and black olives.",
-      "Serve with the green beans, boiled in salted water for 6–8 minutes."
+      "Serve at once topped with parsley and black olives."
     ],
     "translations": {
       "fr": {
@@ -21361,8 +21349,7 @@
           "Pendant la cuisson des pommes de terre, faire revenir l'oignon et l'ail dans le reste d'huile dans une grande poêle à feu moyen-doux 10 min jusqu'à ce qu'ils soient tendres et dorés.",
           "Ajouter la morue et cuire 3 à 4 min en remuant, jusqu'à ce qu'elle absorbe l'huile. Incorporer les pommes de terre.",
           "Battre les œufs avec du poivre, les verser à feu doux et remuer 1 à 2 min ; retirer du feu tant que c'est encore crémeux, avant qu'ils ne prennent.",
-          "Servir aussitôt, garni de persil et d'olives noires.",
-          "Servir avec les haricots verts, cuits 6 à 8 min à l'eau bouillante salée."
+          "Servir aussitôt, garni de persil et d'olives noires."
         ]
       },
       "it": {
@@ -21375,8 +21362,7 @@
           "Mentre le patate cuociono, cuocere la cipolla e l'aglio nell'olio rimasto in una padella grande a fuoco medio-basso per 10 min finché sono morbidi e dorati.",
           "Aggiungere il baccalà e cuocere 3-4 min, mescolando, finché assorbe l'olio. Unire le patate.",
           "Sbattere le uova con il pepe, versarle a fuoco basso e mescolare 1-2 min; togliere dal fuoco quando sono ancora cremose, prima che si rapprendano.",
-          "Servire subito con prezzemolo e olive nere.",
-          "Servire con i fagiolini, lessati 6–8 minuti in acqua bollente salata."
+          "Servire subito con prezzemolo e olive nere."
         ]
       }
     }
@@ -24073,9 +24059,9 @@
     "title": "Shish tawook with garlic sauce",
     "language": "en",
     "servings": 2,
-    "prep_min": 25,
+    "prep_min": 20,
     "cook_min": 12,
-    "total_min": 160,
+    "total_min": 155,
     "source_type": "seed",
     "ai_generated_recipe": true,
     "source_name": "Claude",
@@ -24169,14 +24155,6 @@
       {
         "id": "8e78f7e7-20f3-49b5-af36-135d1112bf75",
         "text": "black pepper"
-      },
-      {
-        "id": "091feb49-b67e-5737-acfe-850c4786916a",
-        "text": "200 g cucumber"
-      },
-      {
-        "id": "ba5a059d-14a8-5824-90dc-5766e5262742",
-        "text": "200 g tomatoes"
       }
     ],
     "steps": [
@@ -24185,8 +24163,7 @@
       "Thread the chicken onto skewers, alternating with the pepper and onion if using.",
       "Heat a griddle pan over medium-high heat, brush it with oil and cook the skewers 10-12 min, turning every 3 min, until charred at the edges and cooked through.",
       "Rest 5 min under foil while you warm the pitas in the pan.",
-      "Serve the skewers with the pitas, garlic sauce, tomato, gherkins and the rest of the lemon in wedges.",
-      "Serve with a salad of diced cucumber and tomato, seasoned with salt."
+      "Serve the skewers with the pitas, garlic sauce, tomato, gherkins and the rest of the lemon in wedges."
     ],
     "translations": {
       "fr": {
@@ -24197,8 +24174,7 @@
           "Enfiler le poulet sur des brochettes, en alternant avec le poivron et l'oignon si on en met.",
           "Faire chauffer une poêle-gril à feu moyen-vif, la huiler et cuire les brochettes 10 à 12 min en les tournant toutes les 3 min, jusqu'à ce qu'elles soient grillées sur les bords et cuites à cœur.",
           "Laisser reposer 5 min sous une feuille d'aluminium pendant que les pitas chauffent dans la poêle.",
-          "Servir les brochettes avec les pitas, la sauce à l'ail, la tomate, les cornichons et le reste du citron en quartiers.",
-          "Servir avec une salade de concombre et de tomates en dés, salée."
+          "Servir les brochettes avec les pitas, la sauce à l'ail, la tomate, les cornichons et le reste du citron en quartiers."
         ]
       },
       "it": {
@@ -24209,8 +24185,7 @@
           "Infilzare il pollo sugli spiedini, alternandolo con peperone e cipolla se si usano.",
           "Scaldare una bistecchiera a fuoco medio-alto, ungerla e cuocere gli spiedini 10-12 min, girandoli ogni 3 min, finché sono abbrustoliti ai bordi e cotti all'interno.",
           "Lasciare riposare 5 min sotto un foglio di alluminio mentre si scaldano le pita nella bistecchiera.",
-          "Servire gli spiedini con le pita, la salsa all'aglio, il pomodoro, i cetriolini e il resto del limone a spicchi.",
-          "Servire con un'insalata di cetriolo e pomodori a dadini, salata."
+          "Servire gli spiedini con le pita, la salsa all'aglio, il pomodoro, i cetriolini e il resto del limone a spicchi."
         ]
       }
     }
@@ -24730,7 +24705,7 @@
     "title": "Tajine d'agneau aux pruneaux",
     "language": "en",
     "servings": 2,
-    "prep_min": 20,
+    "prep_min": 15,
     "cook_min": 110,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -24808,14 +24783,6 @@
         "id": "c5990989-a08d-445c-9666-be050faf8879",
         "text": "100 g bread, to serve",
         "optional": true
-      },
-      {
-        "id": "946a30f4-569f-5a44-8832-0e13d6981065",
-        "text": "200 g cucumber"
-      },
-      {
-        "id": "71cbe153-c6ea-5256-9366-dfea55811e0a",
-        "text": "200 g tomatoes"
       }
     ],
     "steps": [
@@ -24825,8 +24792,7 @@
       "Add the prunes and cook 20 min more, covered.",
       "Stir the honey with the ground cinnamon into the sauce and simmer uncovered 15 min, until it turns thick and glossy.",
       "Meanwhile toast the almonds in a dry frying pan over medium heat, 3-4 min, shaking, until golden.",
-      "Serve the tagine scattered with almonds and sesame seeds, with bread to mop up the sauce.",
-      "Serve with a salad of diced cucumber and tomato, seasoned with salt."
+      "Serve the tagine scattered with almonds and sesame seeds, with bread to mop up the sauce."
     ],
     "translations": {
       "fr": {
@@ -24838,8 +24804,7 @@
           "Ajouter les pruneaux et cuire encore 20 min à couvert.",
           "Mélanger le miel et la cannelle moulue à la sauce et laisser mijoter 15 min à découvert, jusqu'à ce qu'elle soit épaisse et brillante.",
           "Pendant ce temps, faire griller les amandes à sec dans une poêle à feu moyen, 3 à 4 min en remuant, jusqu'à ce qu'elles soient dorées.",
-          "Servir le tajine parsemé d'amandes et de graines de sésame, avec du pain pour saucer.",
-          "Servir avec une salade de concombre et de tomates en dés, salée."
+          "Servir le tajine parsemé d'amandes et de graines de sésame, avec du pain pour saucer."
         ]
       },
       "it": {
@@ -24851,8 +24816,7 @@
           "Aggiungere le prugne e cuocere ancora 20 min, coperto.",
           "Mescolare il miele e la cannella in polvere nel sugo e cuocere scoperto 15 min, finché è denso e lucido.",
           "Nel frattempo tostare le mandorle in una padella asciutta a fuoco medio, 3-4 min scuotendo, finché sono dorate.",
-          "Servire il tajine cosparso di mandorle e semi di sesamo, con pane per fare la scarpetta.",
-          "Servire con un'insalata di cetriolo e pomodori a dadini, salata."
+          "Servire il tajine cosparso di mandorle e semi di sesamo, con pane per fare la scarpetta."
         ]
       }
     }
@@ -28860,9 +28824,9 @@
     "title": "Crispy tofu with orange ginger sauce and rice",
     "language": "en",
     "servings": 2,
-    "prep_min": 20,
+    "prep_min": 15,
     "cook_min": 25,
-    "total_min": 60,
+    "total_min": 55,
     "source_type": "seed",
     "ai_generated_recipe": true,
     "source_name": "Claude",
@@ -28877,7 +28841,7 @@
     ],
     "difficulty": "easy",
     "equipment": {
-      "pots": 3,
+      "pots": 2,
       "oven": false,
       "special": []
     },
@@ -28935,10 +28899,6 @@
         "id": "1785ab95-8b4d-431c-b9a1-34315c7bd83b",
         "text": "1 tsp sesame seeds",
         "optional": true
-      },
-      {
-        "id": "0f886776-23c9-513f-bb02-0716f05fa3d0",
-        "text": "300 g bok choy"
       }
     ],
     "steps": [
@@ -28948,8 +28908,7 @@
       "Pan-fry the tofu in the oil over medium-high heat 8-10 min, turning, until crisp and golden on all sides. Set aside on a rack.",
       "Whisk the orange juice and zest, the rest of the soy sauce, the vinegar, sugar, chili flakes and 3 tsp cornstarch.",
       "In the same pan, cook the ginger and garlic 30 s, pour in the sauce and simmer 2-3 min, stirring, until thick and glossy.",
-      "Off the heat, toss the tofu in the sauce and serve over the rice with spring onion and sesame seeds.",
-      "Serve with the bok choy, halved and stir-fried in a little oil for 2–3 minutes, seasoned with salt."
+      "Off the heat, toss the tofu in the sauce and serve over the rice with spring onion and sesame seeds."
     ],
     "translations": {
       "fr": {
@@ -28961,8 +28920,7 @@
           "Faire dorer le tofu dans l'huile à feu moyen-vif 8 à 10 min, en le retournant, jusqu'à ce qu'il soit croustillant sur toutes les faces. Réserver sur une grille.",
           "Fouetter le jus et le zeste d'orange, le reste de la sauce soja, le vinaigre, le sucre, le piment et 3 c. à café de fécule.",
           "Dans la même poêle, faire revenir le gingembre et l'ail 30 s, verser la sauce et laisser frémir 2 à 3 min en remuant, jusqu'à ce qu'elle soit épaisse et brillante.",
-          "Hors du feu, enrober le tofu de sauce et servir sur le riz avec l'oignon nouveau et les graines de sésame.",
-          "Servir avec le pak-choï, coupé en deux et sauté 2 à 3 min dans un peu d'huile, salé."
+          "Hors du feu, enrober le tofu de sauce et servir sur le riz avec l'oignon nouveau et les graines de sésame."
         ]
       },
       "it": {
@@ -28974,8 +28932,7 @@
           "Rosolare il tofu nell'olio a fuoco medio-alto 8-10 min, girandolo, finché è croccante e dorato su tutti i lati. Tenerlo da parte su una griglia.",
           "Sbattere succo e scorza d'arancia, il resto della salsa di soia, aceto, zucchero, peperoncino e 3 cucchiaini di amido.",
           "Nella stessa padella, cuocere zenzero e aglio 30 s, versare la salsa e cuocere 2-3 min mescolando, finché è densa e lucida.",
-          "Fuori dal fuoco, ripassare il tofu nella salsa e servirlo sul riso con cipollotto e semi di sesamo.",
-          "Servire con il pak choi, tagliato a metà e saltato 2–3 minuti in poco olio, salato."
+          "Fuori dal fuoco, ripassare il tofu nella salsa e servirlo sul riso con cipollotto e semi di sesamo."
         ]
       }
     }
@@ -28985,7 +28942,7 @@
     "title": "Mapo tofu",
     "language": "en",
     "servings": 2,
-    "prep_min": 20,
+    "prep_min": 15,
     "cook_min": 25,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -29001,7 +28958,7 @@
     ],
     "difficulty": "medium",
     "equipment": {
-      "pots": 3,
+      "pots": 2,
       "oven": false,
       "special": []
     },
@@ -29081,10 +29038,6 @@
       {
         "id": "a75eb050-ab7e-42ca-834f-0c7f5d81e772",
         "text": "salt"
-      },
-      {
-        "id": "d8f78096-eec4-525e-8417-b72daeb327c9",
-        "text": "300 g bok choy"
       }
     ],
     "steps": [
@@ -29095,8 +29048,7 @@
       "Lower the heat, add the rest of the oil, the garlic and ginger for 90 s, then the black beans and doubanjiang for 2-3 min, stirring constantly, and the chili powder and paprika for 30 s until the oil turns red.",
       "Pour in the stock and the rest of the soy sauce, bring to a bubble and slide in the tofu. Simmer 8-10 min, nudging the tofu with the back of a spatula rather than stirring.",
       "Add the beef, sugar and half the Sichuan pepper. Pour the cornstarch mixed with 3 tbsp water over the top and stir gently until glossy and thickened.",
-      "Stir in the spring onion and sesame oil, sprinkle with the rest of the Sichuan pepper and serve over the rice.",
-      "Serve with the bok choy, halved and stir-fried in a little oil for 2–3 minutes, seasoned with salt."
+      "Stir in the spring onion and sesame oil, sprinkle with the rest of the Sichuan pepper and serve over the rice."
     ],
     "translations": {
       "fr": {
@@ -29109,8 +29061,7 @@
           "Baisser le feu, ajouter le reste de l'huile, l'ail et le gingembre 1 min 30, puis les haricots noirs fermentés et le doubanjiang 2 à 3 min en remuant sans cesse, et le piment en poudre et le paprika 30 s, jusqu'à ce que l'huile devienne rouge.",
           "Verser le bouillon et le reste de la sauce soja, porter à frémissement et y glisser le tofu. Laisser mijoter 8 à 10 min en poussant le tofu avec le dos d'une spatule plutôt que de remuer.",
           "Ajouter le bœuf, le sucre et la moitié du poivre du Sichuan. Verser la fécule délayée dans 3 c. à soupe d'eau en surface et remuer délicatement jusqu'à ce que la sauce soit brillante et épaisse.",
-          "Incorporer l'oignon nouveau et l'huile de sésame, saupoudrer du reste de poivre du Sichuan et servir sur le riz.",
-          "Servir avec le pak-choï, coupé en deux et sauté 2 à 3 min dans un peu d'huile, salé."
+          "Incorporer l'oignon nouveau et l'huile de sésame, saupoudrer du reste de poivre du Sichuan et servir sur le riz."
         ]
       },
       "it": {
@@ -29123,8 +29074,7 @@
           "Abbassare il fuoco, aggiungere il resto dell'olio, aglio e zenzero per 90 s, poi i fagioli neri fermentati e il doubanjiang per 2-3 min mescolando di continuo, e peperoncino in polvere e paprika per 30 s, finché l'olio diventa rosso.",
           "Versare il brodo e il resto della salsa di soia, portare a bollore e unire il tofu. Cuocere 8-10 min spingendo il tofu con il dorso di una spatola invece di mescolare.",
           "Aggiungere il manzo, lo zucchero e metà del pepe di Sichuan. Versare sopra l'amido stemperato in 3 cucchiai di acqua e mescolare delicatamente finché la salsa è lucida e densa.",
-          "Unire cipollotto e olio di sesamo, cospargere con il resto del pepe di Sichuan e servire sul riso.",
-          "Servire con il pak choi, tagliato a metà e saltato 2–3 minuti in poco olio, salato."
+          "Unire cipollotto e olio di sesamo, cospargere con il resto del pepe di Sichuan e servire sul riso."
         ]
       }
     }
@@ -30688,7 +30638,7 @@
     "title": "Saba shioyaki",
     "language": "en",
     "servings": 2,
-    "prep_min": 10,
+    "prep_min": 5,
     "cook_min": 18,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -30705,7 +30655,7 @@
     ],
     "difficulty": "easy",
     "equipment": {
-      "pots": 3,
+      "pots": 2,
       "oven": false,
       "special": []
     },
@@ -30756,10 +30706,6 @@
         "id": "b49a5c0b-5cf5-4a5d-b74e-578cb143e1c1",
         "text": "soy sauce",
         "optional": true
-      },
-      {
-        "id": "0cfb29b6-3df7-5bf7-be52-97e2bbd56c74",
-        "text": "300 g bok choy"
       }
     ],
     "steps": [
@@ -30768,8 +30714,7 @@
       "Toss the cucumber with a pinch of salt, wait 5 min, squeeze it and dress with the vinegar and sugar.",
       "Line a frying pan with foil, brush it with the oil and heat over medium heat.",
       "Cook the mackerel skin side down 4-5 min until crisp and browned, then turn and cook 3-4 min more until opaque through.",
-      "Serve the fish with the rice, the cucumber salad sprinkled with sesame, lemon wedges and grated daikon with a drop of soy sauce.",
-      "Serve with the bok choy, halved and stir-fried in a little oil for 2–3 minutes, seasoned with salt."
+      "Serve the fish with the rice, the cucumber salad sprinkled with sesame, lemon wedges and grated daikon with a drop of soy sauce."
     ],
     "translations": {
       "fr": {
@@ -30780,8 +30725,7 @@
           "Mélanger le concombre avec une pincée de sel, attendre 5 min, le presser puis l'assaisonner avec le vinaigre et le sucre.",
           "Tapisser une poêle de papier aluminium, le badigeonner d'huile et chauffer à feu moyen.",
           "Cuire le maquereau côté peau 4 à 5 min jusqu'à ce qu'elle soit croustillante et dorée, puis le retourner et cuire encore 3 à 4 min jusqu'à ce qu'il soit opaque à cœur.",
-          "Servir le poisson avec le riz, la salade de concombre parsemée de sésame, les quartiers de citron et le daikon râpé arrosé d'une goutte de sauce soja.",
-          "Servir avec le pak-choï, coupé en deux et sauté 2 à 3 min dans un peu d'huile, salé."
+          "Servir le poisson avec le riz, la salade de concombre parsemée de sésame, les quartiers de citron et le daikon râpé arrosé d'une goutte de sauce soja."
         ]
       },
       "it": {
@@ -30792,8 +30736,7 @@
           "Mescolare il cetriolo con un pizzico di sale, attendere 5 min, strizzarlo e condirlo con l'aceto e lo zucchero.",
           "Foderare una padella con carta stagnola, spennellarla d'olio e scaldarla a fuoco medio.",
           "Cuocere lo sgombro dal lato della pelle 4-5 min finché è croccante e dorata, poi girarlo e cuocere altri 3-4 min finché è opaco all'interno.",
-          "Servire il pesce con il riso, l'insalata di cetriolo cosparsa di sesamo, spicchi di limone e il daikon grattugiato con una goccia di salsa di soia.",
-          "Servire con il pak choi, tagliato a metà e saltato 2–3 minuti in poco olio, salato."
+          "Servire il pesce con il riso, l'insalata di cetriolo cosparsa di sesamo, spicchi di limone e il daikon grattugiato con una goccia di salsa di soia."
         ]
       }
     }
@@ -31534,7 +31477,7 @@
     "title": "Massaman beef curry",
     "language": "en",
     "servings": 2,
-    "prep_min": 20,
+    "prep_min": 15,
     "cook_min": 140,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -31551,7 +31494,7 @@
     ],
     "difficulty": "medium",
     "equipment": {
-      "pots": 3,
+      "pots": 2,
       "oven": true,
       "special": []
     },
@@ -31620,10 +31563,6 @@
         "id": "42998aac-1ed8-4f49-b3d4-c26712d62a4c",
         "text": "5 g fresh coriander",
         "optional": true
-      },
-      {
-        "id": "23345d96-8d84-5782-adc9-29748398d105",
-        "text": "300 g bok choy"
       }
     ],
     "steps": [
@@ -31633,8 +31572,7 @@
       "Stir in the potatoes, peanuts, the rest of the coconut milk, the fish sauce and sugar, and return to the oven uncovered for 50-60 min, until the beef is tender and the potatoes cooked.",
       "About 20 min before the end, rinse the rice and simmer it covered in 300 ml water for 12 min; rest 5 min off the heat.",
       "Season the curry with the juice of half the lime and more fish sauce or sugar to balance sweet, salty and sour.",
-      "Serve with the rice, coriander and the rest of the lime in wedges.",
-      "Serve with the bok choy, halved and stir-fried in a little oil for 2–3 minutes, seasoned with salt."
+      "Serve with the rice, coriander and the rest of the lime in wedges."
     ],
     "translations": {
       "fr": {
@@ -31646,8 +31584,7 @@
           "Ajouter les pommes de terre, les cacahuètes, le reste du lait de coco, la sauce de poisson et le sucre, et remettre au four sans couvercle 50 à 60 min, jusqu'à ce que le bœuf soit tendre et les pommes de terre cuites.",
           "Environ 20 min avant la fin, rincer le riz et le cuire à couvert dans 300 ml d'eau à feu doux 12 min ; laisser reposer 5 min hors du feu.",
           "Assaisonner le curry avec le jus d'un demi-citron vert, et un peu de sauce de poisson ou de sucre pour équilibrer le sucré, le salé et l'acide.",
-          "Servir avec le riz, la coriandre et le reste du citron vert en quartiers.",
-          "Servir avec le pak-choï, coupé en deux et sauté 2 à 3 min dans un peu d'huile, salé."
+          "Servir avec le riz, la coriandre et le reste du citron vert en quartiers."
         ]
       },
       "it": {
@@ -31659,8 +31596,7 @@
           "Unire patate, arachidi, il resto del latte di cocco, la salsa di pesce e lo zucchero e rimettere in forno scoperto per 50-60 min, finché il manzo è tenero e le patate cotte.",
           "Circa 20 min prima della fine sciacquare il riso e cuocerlo coperto in 300 ml d'acqua a fuoco basso per 12 min; lasciarlo riposare 5 min fuori dal fuoco.",
           "Condire il curry con il succo di mezzo lime e altra salsa di pesce o zucchero per bilanciare dolce, salato e acido.",
-          "Servire con il riso, il coriandolo e il resto del lime a spicchi.",
-          "Servire con il pak choi, tagliato a metà e saltato 2–3 minuti in poco olio, salato."
+          "Servire con il riso, il coriandolo e il resto del lime a spicchi."
         ]
       }
     }
@@ -32438,7 +32374,7 @@
     "title": "Gochujang tofu with sesame rice and cucumber",
     "language": "en",
     "servings": 2,
-    "prep_min": 20,
+    "prep_min": 15,
     "cook_min": 20,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -32454,7 +32390,7 @@
     ],
     "difficulty": "easy",
     "equipment": {
-      "pots": 3,
+      "pots": 2,
       "oven": false,
       "special": []
     },
@@ -32523,10 +32459,6 @@
       {
         "id": "d5dd36c8-eb07-4083-ada9-88e44773c33c",
         "text": "salt"
-      },
-      {
-        "id": "28e658b6-10ee-5ada-b1c0-fb0350aec125",
-        "text": "300 g bok choy"
       }
     ],
     "steps": [
@@ -32536,8 +32468,7 @@
       "Pat the tofu dry and toss it in the cornstarch. Fry it in the vegetable oil over medium-high heat for 8-10 min, turning, until crisp and golden on all sides.",
       "Lower the heat, pour in the sauce and toss 1-2 min until it bubbles and coats the tofu in a sticky glaze.",
       "Fork the remaining sesame oil and the sesame seeds through the rice.",
-      "Serve the rice topped with the tofu and the drained cucumber, scattered with spring onion.",
-      "Serve with the bok choy, halved and stir-fried in a little oil for 2–3 minutes, seasoned with salt."
+      "Serve the rice topped with the tofu and the drained cucumber, scattered with spring onion."
     ],
     "translations": {
       "fr": {
@@ -32549,8 +32480,7 @@
           "Sécher le tofu et l'enrober de fécule. Le faire dorer dans l'huile végétale à feu moyen-vif 8 à 10 min en le retournant, jusqu'à ce qu'il soit croustillant de tous côtés.",
           "Baisser le feu, verser la sauce et mélanger 1 à 2 min jusqu'à ce qu'elle bouillonne et enrobe le tofu d'un glaçage collant.",
           "Mélanger à la fourchette le reste d'huile de sésame et les graines de sésame dans le riz.",
-          "Servir le riz garni de tofu et de concombre égoutté, parsemé d'oignon nouveau.",
-          "Servir avec le pak-choï, coupé en deux et sauté 2 à 3 min dans un peu d'huile, salé."
+          "Servir le riz garni de tofu et de concombre égoutté, parsemé d'oignon nouveau."
         ]
       },
       "it": {
@@ -32562,8 +32492,7 @@
           "Asciugare il tofu e passarlo nell'amido. Rosolarlo nell'olio di semi a fuoco medio-alto per 8-10 min, girandolo, finché è croccante e dorato su tutti i lati.",
           "Abbassare il fuoco, versare la salsa e mescolare 1-2 min finché sobbolle e avvolge il tofu in una glassa appiccicosa.",
           "Incorporare con una forchetta l'olio di sesamo rimasto e i semi di sesamo nel riso.",
-          "Servire il riso con sopra il tofu e il cetriolo scolato, cosparso di cipollotto.",
-          "Servire con il pak choi, tagliato a metà e saltato 2–3 minuti in poco olio, salato."
+          "Servire il riso con sopra il tofu e il cetriolo scolato, cosparso di cipollotto."
         ]
       }
     }
@@ -38403,7 +38332,7 @@
     "title": "Chkmeruli",
     "language": "en",
     "servings": 2,
-    "prep_min": 10,
+    "prep_min": 5,
     "cook_min": 20,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -38471,14 +38400,6 @@
       {
         "id": "4dea2934-4532-42f9-a64a-4d88c4916788",
         "text": "black pepper"
-      },
-      {
-        "id": "0a15e7e7-c615-5ca3-a5cb-dd7c8ab918c3",
-        "text": "200 g cucumber"
-      },
-      {
-        "id": "1dd33a8a-f567-5ce1-b0b5-87f6aa053523",
-        "text": "200 g tomatoes"
       }
     ],
     "steps": [
@@ -38486,8 +38407,7 @@
       "Cook 8-10 min until the skin is deep golden and crisp, then turn and cook 4-5 min more until cooked through. Pour off most of the fat.",
       "Lower the heat, add the garlic paste around the chicken and stir it in the fat for 30-60 s without letting it brown.",
       "Pour in the milk and cream, add the ground coriander and chili, and simmer 4-5 min, spooning the sauce over the chicken, until slightly thickened.",
-      "Stir in the parsley, scatter with coriander and serve straight from the pan with bread to mop up the sauce.",
-      "Serve with a salad of diced cucumber and tomato, seasoned with salt."
+      "Stir in the parsley, scatter with coriander and serve straight from the pan with bread to mop up the sauce."
     ],
     "translations": {
       "fr": {
@@ -38497,8 +38417,7 @@
           "Cuire 8 à 10 min jusqu'à ce que la peau soit bien dorée et croustillante, puis retourner et cuire encore 4 à 5 min jusqu'à cuisson à cœur. Retirer l'essentiel du gras.",
           "Baisser le feu, ajouter la pâte d'ail autour du poulet et la remuer dans le gras 30 à 60 s sans la laisser colorer.",
           "Verser le lait et la crème, ajouter la coriandre moulue et le piment et laisser mijoter 4 à 5 min en arrosant le poulet de sauce, jusqu'à ce qu'elle épaississe légèrement.",
-          "Incorporer le persil, parsemer de coriandre et servir directement dans la poêle avec du pain pour saucer.",
-          "Servir avec une salade de concombre et de tomates en dés, salée."
+          "Incorporer le persil, parsemer de coriandre et servir directement dans la poêle avec du pain pour saucer."
         ]
       },
       "it": {
@@ -38508,8 +38427,7 @@
           "Cuocere 8-10 min finché la pelle è ben dorata e croccante, poi girare e cuocere altri 4-5 min finché è cotto all'interno. Eliminare quasi tutto il grasso.",
           "Abbassare il fuoco, aggiungere la pasta d'aglio intorno al pollo e mescolarla nel grasso per 30-60 s senza farla colorire.",
           "Versare il latte e la panna, aggiungere il coriandolo in polvere e il peperoncino e cuocere 4-5 min, irrorando il pollo con la salsa, finché si addensa leggermente.",
-          "Unire il prezzemolo, cospargere di coriandolo e servire direttamente nella padella con pane per fare la scarpetta.",
-          "Servire con un'insalata di cetriolo e pomodori a dadini, salata."
+          "Unire il prezzemolo, cospargere di coriandolo e servire direttamente nella padella con pane per fare la scarpetta."
         ]
       }
     }
@@ -40979,7 +40897,7 @@
     "title": "Méchoui-style slow-roast lamb shoulder",
     "language": "en",
     "servings": 2,
-    "prep_min": 20,
+    "prep_min": 15,
     "cook_min": 210,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -41055,14 +40973,6 @@
         "id": "c5d27c7a-a4f2-48bd-81c2-d6848c3a8d4c",
         "text": "1 tbsp olive oil",
         "optional": true
-      },
-      {
-        "id": "ad94d6f8-7865-5866-8591-f6987dcd815a",
-        "text": "200 g cucumber"
-      },
-      {
-        "id": "0cb35523-8ce9-5bd8-bc4b-563b941bfad8",
-        "text": "200 g tomatoes"
       }
     ],
     "steps": [
@@ -41071,8 +40981,7 @@
       "Uncover, raise the oven to 210°C and roast 25-30 min more, basting twice, until deep brown and the meat pulls easily from the bone.",
       "Rest 10 min under loose foil.",
       "Meanwhile mix 1 tsp cumin with 1 tsp salt for dipping, and toss the tomato, onion and parsley with the oil and a pinch of salt if making the salad.",
-      "Pull the meat off the bone with two forks, moisten with the pan juices and serve with the cumin salt, bread and salad.",
-      "Serve with a salad of diced cucumber and tomato, seasoned with salt."
+      "Pull the meat off the bone with two forks, moisten with the pan juices and serve with the cumin salt, bread and salad."
     ],
     "translations": {
       "fr": {
@@ -41083,8 +40992,7 @@
           "Découvrir, monter le four à 210 °C et rôtir encore 25 à 30 min en arrosant deux fois, jusqu'à ce que la viande soit bien brune et se détache facilement de l'os.",
           "Laisser reposer 10 min sous une feuille d'aluminium posée sans serrer.",
           "Pendant ce temps, mélanger 1 c. à café de cumin et 1 c. à café de sel pour tremper la viande, et mélanger la tomate, l'oignon et le persil avec l'huile et une pincée de sel si on fait la salade.",
-          "Effilocher la viande avec deux fourchettes, l'arroser du jus de cuisson et servir avec le sel au cumin, le pain et la salade.",
-          "Servir avec une salade de concombre et de tomates en dés, salée."
+          "Effilocher la viande avec deux fourchettes, l'arroser du jus de cuisson et servir avec le sel au cumin, le pain et la salade."
         ]
       },
       "it": {
@@ -41095,8 +41003,7 @@
           "Scoprire, alzare il forno a 210°C e arrostire ancora 25-30 min irrorando due volte, finché è ben bruno e la carne si stacca facilmente dall'osso.",
           "Far riposare 10 min sotto un foglio di alluminio appoggiato.",
           "Nel frattempo mescolare 1 cucchiaino di cumino con 1 cucchiaino di sale per intingere, e condire pomodoro, cipolla e prezzemolo con l'olio e un pizzico di sale se si fa l'insalata.",
-          "Sfilacciare la carne con due forchette, bagnarla con il fondo di cottura e servire con il sale al cumino, il pane e l'insalata.",
-          "Servire con un'insalata di cetriolo e pomodori a dadini, salata."
+          "Sfilacciare la carne con due forchette, bagnarla con il fondo di cottura e servire con il sale al cumino, il pane e l'insalata."
         ]
       }
     }
@@ -43614,7 +43521,7 @@
     "title": "Fesenjan",
     "language": "en",
     "servings": 2,
-    "prep_min": 20,
+    "prep_min": 15,
     "cook_min": 80,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -43695,14 +43602,6 @@
       {
         "id": "7a9175f2-0fdf-4d04-8504-50c3706cde61",
         "text": "black pepper"
-      },
-      {
-        "id": "7f5e06dd-e1fb-5e4e-a4cd-461f1ca2274f",
-        "text": "200 g cucumber"
-      },
-      {
-        "id": "6c152b05-f2ec-5494-b900-7dee5d900bc4",
-        "text": "200 g tomatoes"
       }
     ],
     "steps": [
@@ -43711,8 +43610,7 @@
       "Add the ground walnuts and stock to the pot, bring to a simmer, cover and cook on low heat 30 min, stirring often so it does not catch, until the sauce darkens and a little oil rises.",
       "Stir in the pomegranate molasses, cinnamon, sugar, salt and pepper, return the chicken and simmer covered 30-40 min, until the chicken is tender and the sauce thick and dark brown. Taste and balance sour and sweet with more molasses or sugar.",
       "Meanwhile, rinse the rice and simmer it covered in 1.5 times its volume of salted water, with the saffron, for 12 min; rest 5 min off the heat.",
-      "Serve the fesenjan over the rice, scattered with parsley.",
-      "Serve with a salad of diced cucumber and tomato, seasoned with salt."
+      "Serve the fesenjan over the rice, scattered with parsley."
     ],
     "translations": {
       "fr": {
@@ -43723,8 +43621,7 @@
           "Ajouter les noix moulues et le bouillon dans la cocotte, porter à frémissement, couvrir et cuire à feu doux 30 min en remuant souvent pour que rien n'attache, jusqu'à ce que la sauce fonce et qu'un peu d'huile remonte.",
           "Incorporer la mélasse de grenade, la cannelle, le sucre, du sel et du poivre, remettre le poulet et laisser mijoter à couvert 30 à 40 min, jusqu'à ce que le poulet soit tendre et la sauce épaisse et brun foncé. Goûter et équilibrer l'acidité et le sucre avec un peu plus de mélasse ou de sucre.",
           "Pendant ce temps, rincer le riz et le cuire à couvert dans 1,5 fois son volume d'eau salée avec le safran 12 min ; le laisser reposer 5 min hors du feu.",
-          "Servir le fesenjan sur le riz, parsemé de persil.",
-          "Servir avec une salade de concombre et de tomates en dés, salée."
+          "Servir le fesenjan sur le riz, parsemé de persil."
         ]
       },
       "it": {
@@ -43735,8 +43632,7 @@
           "Aggiungere le noci tritate e il brodo, portare a sobbollire, coprire e cuocere a fuoco basso 30 min, mescolando spesso perché non attacchi, finché la salsa si scurisce e affiora un po' d'olio.",
           "Unire la melassa di melograno, la cannella, lo zucchero, sale e pepe, rimettere il pollo e cuocere coperto 30-40 min, finché il pollo è tenero e la salsa densa e marrone scuro. Assaggiare e bilanciare acido e dolce con altra melassa o zucchero.",
           "Nel frattempo sciacquare il riso e cuocerlo coperto in 1,5 volte il suo volume d'acqua salata con lo zafferano per 12 min; lasciarlo riposare 5 min fuori dal fuoco.",
-          "Servire il fesenjan sul riso, cosparso di prezzemolo.",
-          "Servire con un'insalata di cetriolo e pomodori a dadini, salata."
+          "Servire il fesenjan sul riso, cosparso di prezzemolo."
         ]
       }
     }
@@ -45033,7 +44929,7 @@
     "title": "Air-fryer chicken thighs with tahini-lemon sauce, quinoa and kale",
     "language": "en",
     "servings": 2,
-    "prep_min": 15,
+    "prep_min": 10,
     "cook_min": 18,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -45103,14 +44999,6 @@
       {
         "id": "3cbb5b20-0024-5d0c-a145-7a42eab4aedd",
         "text": "black pepper"
-      },
-      {
-        "id": "fe84a01c-6dfb-5d44-aac4-90ac206ac157",
-        "text": "200 g cucumber"
-      },
-      {
-        "id": "129d3e46-957c-5481-b869-e205227c2247",
-        "text": "200 g tomatoes"
       }
     ],
     "steps": [
@@ -45119,8 +45007,7 @@
       "Air-fry the chicken at 200°C for 12–14 min, turning halfway, until browned and 75°C inside.",
       "Whisk the tahini with half the lemon juice, 1 grated garlic clove, a pinch of salt and 3–4 tbsp cold water until smooth and pourable.",
       "Heat the rest of the oil in a frying pan, add the second garlic clove, sliced, and the kale with a splash of water and cook 3–4 min until tender.",
-      "Fold the kale and the rest of the lemon juice into the quinoa, top with the sliced chicken, the tahini sauce and the parsley.",
-      "Serve with a salad of diced cucumber and tomato, seasoned with salt."
+      "Fold the kale and the rest of the lemon juice into the quinoa, top with the sliced chicken, the tahini sauce and the parsley."
     ],
     "translations": {
       "fr": {
@@ -45131,8 +45018,7 @@
           "Cuire le poulet au air fryer à 200 °C pendant 12 à 14 min en le retournant à mi-cuisson, jusqu'à ce qu'il soit doré et à 75 °C à cœur.",
           "Fouetter le tahini avec la moitié du jus de citron, 1 gousse d'ail râpée, une pincée de sel et 3 à 4 c. à soupe d'eau froide jusqu'à obtenir une sauce lisse et fluide.",
           "Chauffer le reste de l'huile dans une poêle, ajouter la seconde gousse d'ail émincée et le chou kale avec un peu d'eau et cuire 3 à 4 min jusqu'à ce qu'il soit tendre.",
-          "Incorporer le chou kale et le reste du jus de citron au quinoa, garnir du poulet tranché, de la sauce tahini et du persil.",
-          "Servir avec une salade de concombre et de tomates en dés, salée."
+          "Incorporer le chou kale et le reste du jus de citron au quinoa, garnir du poulet tranché, de la sauce tahini et du persil."
         ]
       },
       "it": {
@@ -45143,8 +45029,7 @@
           "Cuocere il pollo in friggitrice ad aria a 200 °C per 12–14 min, girandolo a metà, finché è dorato e a 75 °C al cuore.",
           "Sbattere la tahina con metà del succo di limone, 1 spicchio d'aglio grattugiato, un pizzico di sale e 3–4 cucchiai d'acqua fredda fino a ottenere una salsa liscia e fluida.",
           "Scaldare il resto dell'olio in una padella, aggiungere il secondo spicchio d'aglio a fettine e il cavolo con un goccio d'acqua e cuocere 3–4 min finché è tenero.",
-          "Unire il cavolo e il resto del succo di limone alla quinoa, completare con il pollo affettato, la salsa tahina e il prezzemolo.",
-          "Servire con un'insalata di cetriolo e pomodori a dadini, salata."
+          "Unire il cavolo e il resto del succo di limone alla quinoa, completare con il pollo affettato, la salsa tahina e il prezzemolo."
         ]
       }
     }
@@ -50139,7 +50024,7 @@
     "title": "Puy lentils with salsa verde, soft eggs and new potatoes",
     "language": "en",
     "servings": 2,
-    "prep_min": 20,
+    "prep_min": 15,
     "cook_min": 25,
     "source_type": "seed",
     "ai_generated_recipe": true,
@@ -50154,7 +50039,7 @@
     ],
     "difficulty": "easy",
     "equipment": {
-      "pots": 3,
+      "pots": 2,
       "oven": false,
       "special": []
     },
@@ -50218,10 +50103,6 @@
       {
         "id": "fb4d41bd-c617-4d9c-9791-67bd726da6e4",
         "text": "black pepper"
-      },
-      {
-        "id": "9bb8034e-8e7a-55cc-af26-f21fc8853b7d",
-        "text": "300 g green beans"
       }
     ],
     "steps": [
@@ -50230,8 +50111,7 @@
       "Lower the eggs into the potato water for the last 6.5 min, then lift them into cold water, peel and halve.",
       "For the salsa verde, mix the parsley, basil, capers, garlic, mustard, 1 tbsp of the vinegar and 2 tbsp of the oil with a pinch of salt and pepper.",
       "Toss the warm lentils with the shallot, the rest of the vinegar and oil and half the salsa verde. Drain the potatoes.",
-      "Serve the lentils with the potatoes and rocket, topped with the soft eggs and the rest of the salsa verde.",
-      "Serve with the green beans, boiled in salted water for 6–8 minutes."
+      "Serve the lentils with the potatoes and rocket, topped with the soft eggs and the rest of the salsa verde."
     ],
     "translations": {
       "fr": {
@@ -50242,8 +50122,7 @@
           "Plonger les œufs dans l'eau des pommes de terre pour les 6 min 30 dernières, puis les passer dans l'eau froide, les écaler et les couper en deux.",
           "Pour la sauce verte, mélanger le persil, le basilic, les câpres, l'ail, la moutarde, 1 c. à soupe de vinaigre et 2 c. à soupe d'huile avec une pincée de sel et de poivre.",
           "Mélanger les lentilles tièdes avec l'échalote, le reste du vinaigre et de l'huile et la moitié de la sauce verte. Égoutter les pommes de terre.",
-          "Servir les lentilles avec les pommes de terre et la roquette, garnies des œufs mollets et du reste de sauce verte.",
-          "Servir avec les haricots verts, cuits 6 à 8 min à l'eau bouillante salée."
+          "Servir les lentilles avec les pommes de terre et la roquette, garnies des œufs mollets et du reste de sauce verte."
         ]
       },
       "it": {
@@ -50254,8 +50133,7 @@
           "Calare le uova nell'acqua delle patate negli ultimi 6 min e mezzo, poi passarle in acqua fredda, sgusciarle e tagliarle a metà.",
           "Per la salsa verde, mescolare prezzemolo, basilico, capperi, aglio, senape, 1 cucchiaio di aceto e 2 cucchiai d'olio con un pizzico di sale e pepe.",
           "Condire le lenticchie tiepide con lo scalogno, il resto dell'aceto e dell'olio e metà della salsa verde. Scolare le patate.",
-          "Servire le lenticchie con le patate e la rucola, con sopra le uova morbide e il resto della salsa verde.",
-          "Servire con i fagiolini, lessati 6–8 minuti in acqua bollente salata."
+          "Servire le lenticchie con le patate e la rucola, con sopra le uova morbide e il resto della salsa verde."
         ]
       }
     }
