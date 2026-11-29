@@ -313,7 +313,7 @@ export const fr: Dictionary = {
     split: 'Préparation {prep} min · cuisson {cook} min',
     splitOpen: 'Répartition',
     splitTitle: 'Qui mange quoi',
-    splitSubtitle: 'La viande, les féculents et les légumes de chaque assiette. Sauces et assaisonnements restent dans la casserole.',
+    splitSubtitle: 'La viande, les féculents et les légumes de chaque assiette. Sauces et assaisonnements à partager.',
     ingredients: 'Ingrédients',
     steps: 'Étapes',
     servings_one: '{count} portion',

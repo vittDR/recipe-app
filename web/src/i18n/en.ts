@@ -315,7 +315,7 @@ export const en = {
     split: 'Prep {prep} min · cooking {cook} min',
     splitOpen: 'Breakdown',
     splitTitle: 'Who eats what',
-    splitSubtitle: 'The protein, starch and vegetables on each plate. Sauces and seasonings stay in the pot.',
+    splitSubtitle: 'The protein, starch and vegetables on each plate. Sauces and seasonings to share.',
     ingredients: 'Ingredients',
     steps: 'Steps',
     servings_one: '{count} serving',

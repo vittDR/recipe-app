@@ -381,7 +381,7 @@ export function parseTrait(t: string): Trait {
   return { kind, value, amount: at ? Number(at) : null };
 }
 
-const traitsOf = (e?: CatalogEntry) => (e?.traits ?? []).map(parseTrait);
+export const traitsOf = (e?: CatalogEntry) => (e?.traits ?? []).map(parseTrait);
 
 function level(points: number, steps: number[]): number {
   let l = 0;

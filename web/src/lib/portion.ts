@@ -1,7 +1,7 @@
 // Your plate and the pot, part by part (logic/portions.ts planPlate, mirrored
 // by my_portion() in SQL). The parts are worked out here from the recipe's
 // lines, so a stale stored classification never decides a plate.
-import { plateParts, platePartOf, type PlatePart } from '@logic/classify.ts';
+import { plateParts, platePartOf, traitsOf, type PlatePart } from '@logic/classify.ts';
 import { scaleQuantity } from '@logic/groceries.ts';
 import { gramsOf, type Catalog } from '@logic/ingredients.ts';
 import { macrosOf, plateServings, splitPot, targetsOf, type PartFactors } from '@logic/portions.ts';
@@ -146,8 +146,10 @@ export const CORE_MIN_G_PER_SERVING = 25;
 
 /**
  * The lines worth splitting between plates: the protein, the starch and the
- * vegetables. Sauces, fats, seasonings, staples, aromatics and herbs (too
- * little to count, CORE_MIN_G_PER_SERVING) and optional lines stay in the pot.
+ * vegetables, as they're served. What goes into a sauce (stock, cream, yogurt,
+ * cheese, passata: any line with a sauce trait), fats, seasonings, staples,
+ * aromatics and herbs (too little to count, CORE_MIN_G_PER_SERVING) and
+ * optional lines stay in the pot.
  */
 export function coreLines(ingredients: RecipeIngredient[], recipeServings: number, catalog: Catalog | null): RecipeIngredient[] {
   const servings = recipeServings > 0 ? recipeServings : 1;
@@ -155,6 +157,7 @@ export function coreLines(ingredients: RecipeIngredient[], recipeServings: numbe
     if (i.optional || i.is_staple || i.quantity === null) return false;
     const entry = catalog?.find(i.name);
     if (entry?.is_staple || entry?.seasoning) return false;
+    if (traitsOf(entry).some((t) => t.kind === 'sauce')) return false;
     if (partOf(i, catalog) === 'rest') return false;
     const grams = gramsOf(i, entry);
     return grams === null || grams / servings >= CORE_MIN_G_PER_SERVING;
