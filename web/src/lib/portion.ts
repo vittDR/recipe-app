@@ -1,13 +1,13 @@
 // Your plate and the pot, part by part (logic/portions.ts planPlate, mirrored
 // by my_portion() in SQL). The parts are worked out here from the recipe's
 // lines, so a stale stored classification never decides a plate.
-import { PLATE_PARTS, plateParts, platePartOf, type PartMacros, type PlatePart, type PlateParts } from '@logic/classify.ts';
+import { PLATE_PARTS, plateParts, platePartOf, traitsOf, type PartMacros, type PlatePart, type PlateParts } from '@logic/classify.ts';
 import { scaleQuantity } from '@logic/groceries.ts';
-import type { Catalog } from '@logic/ingredients.ts';
-import { plateServings, type PartFactors } from '@logic/portions.ts';
+import { gramsOf, type Catalog, type CatalogEntry } from '@logic/ingredients.ts';
+import { macrosOf as recipeMacros, plateServings, splitPot, targetsOf, type PartFactors } from '@logic/portions.ts';
 import { loadCatalog } from './hooks.ts';
 import { supabase } from './supabase.ts';
-import type { MemberGoals, Recipe, RecipeIngredient } from './types.ts';
+import type { Member, MemberGoals, Recipe, RecipeIngredient } from './types.ts';
 
 export interface Portion {
   kcal: number;
@@ -84,6 +84,174 @@ export function myPlate(
   if (!recipe.kcal_per_serving || recipe.kcal_per_serving <= 0) return null;
   const n = plateServings({ dinnerKcal: goals?.dinner_kcal ?? null, servings: goals?.servings ?? null });
   return { kcal: recipe.kcal_per_serving * n, protein_g: (recipe.protein_g_per_serving ?? 0) * n };
+}
+
+/** One person's plate at the table: how much of each part, and its kcal and protein. */
+export interface TablePlate {
+  id: string;
+  name: string;
+  color: string | null;
+  /** A household member (with goals) or an extra eater (a fixed portion). */
+  member: boolean;
+  servings: number;
+  kcal: number;
+  protein_g: number;
+  factors: PartFactors;
+}
+
+/**
+ * Everyone's plate at the table, the caller first: members scaled part by
+ * part to their goals (logic/portions.ts, as my_portion() does), extra eaters
+ * at their portion of every part. Their sum is the pot. Null when the recipe
+ * has no calories to work from.
+ */
+export async function fetchTablePlates(
+  recipe: Pick<Recipe, 'servings' | 'kcal_per_serving' | 'protein_g_per_serving'>,
+  ingredients: RecipeIngredient[],
+  members: Member[],
+  userId: string,
+  householdId: string,
+): Promise<TablePlate[] | null> {
+  const kcal = recipe.kcal_per_serving ?? 0;
+  if (kcal <= 0) return null;
+  const ids = members.map((m) => m.user_id);
+  const [catalog, goals, extra] = await Promise.all([
+    loadCatalog().catch(() => null),
+    supabase.from('member_goals').select('*').in('user_id', ids),
+    supabase.from('household_eaters').select('id, name, portion').eq('household_id', householdId).order('created_at'),
+  ]);
+  const parts = catalog
+    ? plateParts(ingredients.map((i) => ({ quantity: i.quantity, unit: i.unit, catalog: catalog.find(i.name) })), recipe.servings)
+    : null;
+  const byUser = new Map(((goals.data ?? []) as MemberGoals[]).map((g) => [g.user_id, g]));
+  const ordered = [...members].sort((a, b) => Number(b.user_id === userId) - Number(a.user_id === userId));
+  const split = splitPot(recipeMacros(recipe, null, parts), ordered.map((m) => targetsOf(m.user_id, byUser.get(m.user_id))));
+  if (!split) return null;
+  const plates: TablePlate[] = split.plates.map((p, k) => ({
+    id: p.userId, name: ordered[k].profile?.first_name ?? '', color: ordered[k].profile?.color ?? null, member: true,
+    servings: p.servings, kcal: p.kcal, protein_g: p.proteinG, factors: p.factors,
+  }));
+  for (const e of (extra.data ?? []) as { id: string; name: string; portion: number }[]) {
+    plates.push({
+      id: e.id, name: e.name, color: null, member: false, servings: e.portion,
+      kcal: kcal * e.portion, protein_g: (recipe.protein_g_per_serving ?? 0) * e.portion,
+      factors: { protein: e.portion, starch: e.portion, veg: e.portion, rest: e.portion },
+    });
+  }
+  return plates;
+}
+
+/** Below this many grams per serving, a line flavours the dish (a shallot, chives) rather than fills the plate. */
+export const CORE_MIN_G_PER_SERVING = 25;
+
+/**
+ * The lines worth splitting between plates: the protein, the starch and the
+ * vegetables, as they're served. What goes into a sauce (stock, cream, yogurt,
+ * cheese, passata: any line with a sauce trait), fats, seasonings, staples,
+ * aromatics and herbs (too little to count, CORE_MIN_G_PER_SERVING) and
+ * optional lines stay in the pot.
+ */
+export function coreLines(ingredients: RecipeIngredient[], recipeServings: number, catalog: Catalog | null): RecipeIngredient[] {
+  const servings = recipeServings > 0 ? recipeServings : 1;
+  return ingredients.filter((i) => {
+    if (i.optional || i.is_staple || i.quantity === null) return false;
+    const entry = catalog?.find(i.name);
+    if (entry?.is_staple || entry?.seasoning) return false;
+    if (traitsOf(entry).some((t) => t.kind === 'sauce')) return false;
+    if (partOf(i, catalog) === 'rest') return false;
+    const grams = gramsOf(i, entry);
+    return grams === null || grams / servings >= CORE_MIN_G_PER_SERVING;
+  });
+}
+
+/**
+ * Weight once cooked per gram as bought, roughly: dry starches and pulses take
+ * up water, meat and fish, mushrooms and leaves lose some, liquids (stock, milk, coconut milk) reduce;
+ * everything else is taken as it is.
+ */
+export const COOKED_YIELD: Record<string, number> = {
+  rice: 2.6, pasta: 2.2, couscous: 2.3, bulgur: 2.5, quinoa: 2.7, barley: 2.8, farro: 2.5, polenta: 4,
+  'green lentils': 2.4, 'red lentils': 2.2, 'moong dal': 2.5, 'dried chickpeas': 2.3,
+  noodles: 2, 'soba noodles': 2.2, 'glass noodles': 2.5,
+  // Leaves wilt and mushrooms give up their water.
+  spinach: 0.3, kale: 0.5, mushrooms: 0.6,
+};
+const SHRINKS = new Set(['beef', 'veal', 'pork', 'lamb', 'game', 'offal', 'poultry', 'fish', 'shellfish']);
+/** Meat and fish weigh about this much once cooked. */
+export const MEAT_YIELD = 0.75;
+/** What's left of a liquid once it has simmered. */
+export const LIQUID_YIELD = 0.6;
+
+function cookedYield(entry: CatalogEntry | undefined): number {
+  if (!entry) return 1;
+  if (COOKED_YIELD[entry.name]) return COOKED_YIELD[entry.name];
+  const traits = traitsOf(entry);
+  if (traits.some((t) => t.kind === 'protein' && SHRINKS.has(t.value))) return MEAT_YIELD;
+  return traits.some((t) => t.kind === 'liquid') ? LIQUID_YIELD : 1;
+}
+
+/** One person's share of one part of the dish. */
+export interface PartShare {
+  /** Index into Recipe.components. */
+  index: number;
+  /** 0..1 of the part as cooked. */
+  share: number;
+  /** About how many grams that is, once cooked; null when the part can't be weighed. */
+  grams: number | null;
+}
+
+/**
+ * Each person's share of each part of the dish as served: their lines of the
+ * part (sized to their plate, as the pot is) over everyone's, by weight. The
+ * part's cooked weight is its lines' weight times their COOKED_YIELD. Parts
+ * nobody's lines can be weighed in go by servings. Null when the recipe has
+ * no parts.
+ */
+export function componentShares(
+  recipe: Pick<Recipe, 'servings' | 'components'>,
+  ingredients: RecipeIngredient[],
+  plates: TablePlate[],
+  catalog: Catalog | null,
+): Map<string, PartShare[]> | null {
+  const parts = recipe.components ?? [];
+  if (!parts.length || !ingredients.some((i) => i.component != null && i.component < parts.length)) return null;
+  // Grams as bought and once cooked, per plate and part.
+  const weigh = (p: TablePlate, k: number) => {
+    let raw = 0;
+    let cooked = 0;
+    for (const i of ingredients) {
+      if (i.component !== k) continue;
+      const entry = catalog?.find(i.name);
+      const g = gramsOf({ quantity: potQuantity(i, recipe.servings, { factors: p.factors, servings: p.servings }, catalog), unit: i.unit }, entry);
+      if (g === null) continue;
+      raw += g;
+      cooked += g * cookedYield(entry);
+    }
+    return { raw, cooked };
+  };
+  const totalServings = plates.reduce((n, p) => n + p.servings, 0) || 1;
+  const weights = plates.map((p) => parts.map((_, k) => weigh(p, k)));
+  const result = new Map<string, PartShare[]>();
+  plates.forEach((p, n) => {
+    result.set(p.id, parts.map((_, k) => {
+      const total = weights.reduce((sum, w) => sum + w[k].raw, 0);
+      if (total <= 0) return { index: k, share: p.servings / totalServings, grams: null };
+      return { index: k, share: weights[n][k].raw / total, grams: weights[n][k].cooked };
+    }));
+  });
+  return result;
+}
+
+const FRACTIONS: [number, string][] = [
+  [1 / 5, '⅕'], [1 / 4, '¼'], [1 / 3, '⅓'], [2 / 5, '⅖'], [1 / 2, '½'], [3 / 5, '⅗'], [2 / 3, '⅔'], [3 / 4, '¾'], [4 / 5, '⅘'], [1, '1'],
+];
+/** A share as the nearest simple fraction (⅔, ½…); below ⅕, the nearest of ⅙ to ⅒. */
+export function shareFraction(share: number): string {
+  if (share < 0.18) {
+    const d = Math.min(10, Math.max(6, Math.round(1 / Math.max(share, 0.01))));
+    return `1/${d}`;
+  }
+  return FRACTIONS.reduce((best, f) => (Math.abs(f[0] - share) < Math.abs(best[0] - share) ? f : best))[1];
 }
 
 /** A plate's full macros; null where unknown. */

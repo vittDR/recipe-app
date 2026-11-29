@@ -5309,6 +5309,38 @@ body:has(.moment) .tabbar {
   }
 }
 
+/* Who eats what (PortionSplit). */
+.portion-split {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.portion-split__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.portion-split__who {
+  min-width: 0;
+}
+
+.portion-split__share {
+  flex: none;
+  min-width: 32px;
+  text-align: center;
+  font: var(--t-headline);
+  font-weight: 600;
+}
+
+.portion-split__grams {
+  flex: none;
+  width: 72px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 /* ---------- About this dish: macros, tags, source (the "i" on the photo, or kcal and protein) ---------- */
 
 .facts__macros {

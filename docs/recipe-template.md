@@ -28,15 +28,15 @@ The catalogue is a JSON list of these objects. Copy this one and replace the val
     "difficulty": "easy",
     "equipment": { "pots": 2, "oven": false, "special": [] },
     "ingredients": [
-      { "id": "0c3e7a52-1b9d-4f60-8e2a-7d4b9c1f6e38", "text": "350 g chicken thigh, diced", "original_text": "700 g chicken thigh, diced" },
-      { "text": "2 tbsp red curry paste", "original_text": "4 tbsp red curry paste" },
-      { "text": "400 ml coconut milk", "original_text": "800 ml coconut milk" },
-      { "text": "1 bell pepper, sliced", "original_text": "2 bell pepper, sliced" },
-      { "text": "100 g spinach", "original_text": "200 g spinach" },
-      { "text": "150 g rice", "original_text": "300 g rice" },
+      { "id": "0c3e7a52-1b9d-4f60-8e2a-7d4b9c1f6e38", "text": "350 g chicken thigh, diced", "original_text": "700 g chicken thigh, diced", "component": 0 },
+      { "text": "2 tbsp red curry paste", "original_text": "4 tbsp red curry paste", "component": 0 },
+      { "text": "400 ml coconut milk", "original_text": "800 ml coconut milk", "component": 0 },
+      { "text": "1 bell pepper, sliced", "original_text": "2 bell pepper, sliced", "component": 0 },
+      { "text": "100 g spinach", "original_text": "200 g spinach", "component": 0 },
+      { "text": "150 g rice", "original_text": "300 g rice", "component": 1 },
       { "text": "1 lime", "original_text": "2 lime", "guessed": false },
-      { "text": "10 g fresh coriander, chopped", "original_text": "20 g fresh coriander, chopped", "optional": true },
-      { "text": "olive oil", "original_text": "olive oil" }
+      { "text": "10 g fresh coriander, chopped", "original_text": "20 g fresh coriander, chopped", "optional": true, "component": 0 },
+      { "text": "olive oil", "original_text": "olive oil", "component": 0 }
     ],
     "steps": [
       "Fry the curry paste in a little oil for 1 min.",
@@ -63,7 +63,11 @@ The catalogue is a JSON list of these objects. Copy this one and replace the val
           "Servire con riso e spicchi di lime."
         ]
       }
-    }
+    },
+    "components": [
+      { "en": "Red chicken curry", "fr": "Curry rouge de poulet", "it": "Curry rosso di pollo" },
+      { "en": "Rice", "fr": "Riz", "it": "Riso" }
+    ]
   }
 ]
 ```
@@ -88,6 +92,7 @@ Each field is one of three kinds:
 | `total_min` | You | only with waiting time | Whole minutes start to plate. **Leave it out** and it's `prep_min + cook_min`. Write it only when the recipe also waits: marinating, soaking, rising, resting. It must then be more than prep + cook. | "Quick" mood (≤ 25 min), "fancy" mood (≥ 45 min), and the max-minutes filter. A recipe with no times at all never passes a time filter's boost. |
 | `ingredients` | You | **yes**, at least 1 | List of `{ "text": "...", "guessed": false }`. See below. | Everything computed below |
 | `translations` | You | **yes** for seed recipes | `{ "<lang>": { "title": "…", "steps": ["…"] } }` for each of `en`, `fr`, `it` except the recipe's own `language`. Same number of steps, in the same order, with the same quantities, times and temperatures. French and Italian steps use the infinitive ("Faire revenir…", "Rosolare…"), English the imperative. | The title and steps in the reader's language, everywhere in the app. Ingredient names are translated by the catalogue. |
+| `components` | You | **yes** for seed recipes | The parts of the dish as served, main first, each named in `en`, `fr` and `it`: `[{ "en": "Red chicken curry", "fr": "Curry rouge de poulet", "it": "Curry rosso di pollo" }, { "en": "Rice", "fr": "Riz", "it": "Riso" }]`. A part is what's portioned on its own once cooked: everything mixed before serving (a curry, pasta in its sauce, a soup) is one part; rice or a salad on the side is another. Each line says which part it ends up in with `"component": <index>`; leave it out for salt, pepper and cooking water. | Who eats what on the recipe page: each person's share of every part, with its cooked weight. |
 | `steps` | You | yes | List of strings, one action per step, in order | Cooking mode, one step per screen |
 | `tags` | You | recommended | Up to 12, lowercase. See the tag list below. | Mood matching, "never"/"love" taste rules, learned patterns |
 | `difficulty` | You | **yes** for seed recipes | `"easy"`, `"medium"` or `"hard"`. Easy = basic techniques, forgiving. Medium = several components or timing to juggle (sear then braise, a sauce, marinating). Hard = delicate technique (dough, deep-frying, emulsions, many components); use it sparingly. | "Easy" filter, recipe tile and detail |

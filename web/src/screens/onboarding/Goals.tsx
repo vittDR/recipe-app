@@ -1,4 +1,4 @@
-// 08 Goals: per dinner, private. Calories and protein on by default; carbs,
+// 08 Goals: per dinner, shared with the household. Calories and protein on by default; carbs,
 // fat and fibre off, their slider shows once switched on. Off = no target
 // (null); a target of 0 would read as off too, so no slider goes down to 0.
 // Carbs and fat are ceilings, fibre a floor (logic/portions.ts).

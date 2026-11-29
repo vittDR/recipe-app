@@ -18,7 +18,11 @@ import { DIFFICULTIES, SPECIAL_EQUIPMENT, normaliseEquipment, type Difficulty, t
 import { MAX_TAGS, TagCatalog, type TagEntry } from '../supabase/functions/_shared/logic/tags.ts';
 import { classifyRecipe, type RecipeClassification } from '../supabase/functions/_shared/logic/classify.ts';
 
-interface SeedIngredient { id: string; text: string; original_text?: string; guessed?: boolean; optional?: boolean }
+interface SeedIngredient {
+  id: string; text: string; original_text?: string; guessed?: boolean; optional?: boolean;
+  /** The part of the dish it ends up in: an index into components. Absent for salt, pepper, water. */
+  component?: number;
+}
 interface SeedRecipe {
   /** Fixed uuid: the recipe has this id in every database. */
   id: string;
@@ -45,6 +49,8 @@ interface SeedRecipe {
   steps: string[];
   /** Title and steps in each of the other two languages, step for step. */
   translations: Partial<Record<'en' | 'fr' | 'it', { title: string; steps: string[] }>>;
+  /** The parts of the dish as served (the turkey in its sauce, the purée, the broccoli), main first, named in each language. */
+  components?: Record<'en' | 'fr' | 'it', string>[];
 }
 
 const LANGUAGES = ['en', 'fr', 'it'] as const;
@@ -97,6 +103,8 @@ const summary: string[] = [];
 const facets: string[] = [];
 const times: string[] = [];
 const translationRows: string[] = [];
+const componentRows: string[] = [];
+const partLines: string[] = [];
 const photoRows: string[] = [];
 const names: string[] = [];
 const macroRows: string[] = [];
@@ -158,6 +166,18 @@ for (const r of recipes) {
   }
   if (!(totalMin > 0)) errors.push(`${where} no time`);
   const ratio = r.original_servings ? r.servings / r.original_servings : 1;
+  const components = r.components?.length ? r.components.map((c) => Object.fromEntries(LANGUAGES.map((l) => [l, c[l]?.trim() ?? '']))) : null;
+  if (r.components && !components) errors.push(`${where} components is empty: leave it out`);
+  components?.forEach((c, k) => {
+    for (const l of LANGUAGES) if (!c[l]) errors.push(`${where} part ${k + 1} has no ${l} name`);
+    if (!r.ingredients.some((i) => i.component === k)) errors.push(`${where} part ${k + 1} (${c.en}) has no lines`);
+  });
+  for (const i of r.ingredients) {
+    if (i.component === undefined) continue;
+    if (!components || !Number.isInteger(i.component) || i.component < 0 || i.component >= components.length) {
+      errors.push(`${where} "${i.text}" is in part ${i.component}, which doesn't exist`);
+    }
+  }
 
   const ingredients = r.ingredients.map((i, position) => {
     const ing = { ...catalog.normalise(parseIngredientLine(i.text)), guessed: !!i.guessed };
@@ -178,7 +198,7 @@ for (const r of recipes) {
         if (scale < 0.6 || scale > 1.6) warnings.push(`${line} isn't ${r.servings}/${r.original_servings} of "${i.original_text}"`);
       }
     }
-    return { ...ing, id: i.id, position, original_text: i.original_text ?? null, optional: !!i.optional };
+    return { ...ing, id: i.id, position, original_text: i.original_text ?? null, optional: !!i.optional, component: i.component ?? null };
   });
   const macros = estimateMacros(ingredients, r.servings);
   classified.push(classifyRecipe({
@@ -195,22 +215,24 @@ for (const r of recipes) {
   inserts.push('', `-- ${r.title.replace(/\n/g, ' ')}`, 'with r as (',
     '  insert into public.recipes (id, household_id, title, source_type, source_url, source_name, image_path, image_source_url,',
     '    servings, original_servings, total_min, prep_min, cook_min, steps, tags, cuisine, kcal_per_serving, protein_g_per_serving,',
-    '    macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations)',
+    '    macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations, components)',
     `  select ${lit(r.id)}::uuid, null, ${lit(r.title.trim().slice(0, 200))}, 'seed', ${lit(r.source_url)}, ${lit(r.source_name)}, ${lit(r.image_url)}, ${lit(r.image_source_url ?? r.image_url)},`,
     `    ${r.servings}, ${lit(r.original_servings)}, ${lit(totalMin)}, ${lit(r.prep_min)}, ${lit(r.cook_min)}, ${lit(JSON.stringify(r.steps))}::jsonb,`,
     `    array[${r.tags.map(lit).join(', ')}]::text[], ${lit(r.cuisine)}, ${lit(macros.kcalPerServing)}, ${lit(macros.proteinGPerServing)},`,
     `    ${lit(macros.estimated)}, ${lit(r.language)}, ${lit(r.difficulty)}, ${lit(JSON.stringify(equipment))}::jsonb, ${lit(!!r.ai_generated_recipe)},`,
-    `    ${lit(JSON.stringify(translations))}::jsonb`,
+    `    ${lit(JSON.stringify(translations))}::jsonb, ${components ? `${lit(JSON.stringify(components))}::jsonb` : 'null'}`,
     `  where not exists (select 1 from public.recipes x where x.id = ${lit(r.id)})`,
     '  returning id',
     ')',
-    'insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)',
-    'select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional',
+    'insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional, component)',
+    'select v.id, r.id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional, v.component',
     'from r, (values',
-    ingredients.map((i) => `  (${lit(i.id)}::uuid, ${i.position}, ${lit(i.name)}, ${lit(i.quantity)}::real, ${lit(i.unit)}, ${lit(i.aisle)}::public.aisle, ${lit(i.is_staple)}, ${lit(i.guessed)}, ${lit(i.raw_text)}, ${lit(i.original_text)}, ${lit(i.optional)})`).join(',\n'),
-    ') as v(id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional);');
+    ingredients.map((i) => `  (${lit(i.id)}::uuid, ${i.position}, ${lit(i.name)}, ${lit(i.quantity)}::real, ${lit(i.unit)}, ${lit(i.aisle)}::public.aisle, ${lit(i.is_staple)}, ${lit(i.guessed)}, ${lit(i.raw_text)}, ${lit(i.original_text)}, ${lit(i.optional)}, ${lit(i.component)}::smallint)`).join(',\n'),
+    ') as v(id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional, component);');
   // Recipes loaded before difficulty and equipment existed, and households' copies of them, get them now.
   translationRows.push(`  (${lit(r.id)}::uuid, ${lit(JSON.stringify(translations))}::jsonb)`);
+  componentRows.push(`  (${lit(r.id)}::uuid, ${components ? `${lit(JSON.stringify(components))}::jsonb` : 'null::jsonb'})`);
+  for (const i of ingredients) partLines.push(`  (${lit(i.id)}::uuid, ${lit(r.id)}::uuid, ${i.position}, ${lit(i.component)}::smallint)`);
   photoRows.push(`  (${lit(r.id)}::uuid, ${lit(r.image_url)}, ${lit(r.image_source_url ?? r.image_url)})`);
   times.push(`  (${lit(r.id)}::uuid, ${lit(totalMin)}, ${lit(r.prep_min)}, ${lit(r.cook_min)})`);
   facets.push(`  (${lit(r.id)}::uuid, ${lit(r.difficulty)}, ${lit(JSON.stringify(equipment))}::jsonb)`);
@@ -223,7 +245,7 @@ for (const r of recipes) {
     + `${lit(r.cuisine)}, ${lit(r.difficulty)}, ${lit(JSON.stringify(equipment))}::jsonb, ${lit(r.source_name)}, ${lit(r.source_url)})`);
   lineRows.push([]);
   for (const i of ingredients) {
-    lineRows[lineRows.length - 1].push(`  (${lit(i.id)}::uuid, ${lit(r.id)}::uuid, ${i.position}, ${lit(i.name)}, ${lit(i.quantity)}::real, ${lit(i.unit)}, ${lit(i.aisle)}::public.aisle, ${lit(i.is_staple)}, ${lit(i.guessed)}, ${lit(i.raw_text)}, ${lit(i.original_text)}, ${lit(i.optional)})`);
+    lineRows[lineRows.length - 1].push(`  (${lit(i.id)}::uuid, ${lit(r.id)}::uuid, ${i.position}, ${lit(i.name)}, ${lit(i.quantity)}::real, ${lit(i.unit)}, ${lit(i.aisle)}::public.aisle, ${lit(i.is_staple)}, ${lit(i.guessed)}, ${lit(i.raw_text)}, ${lit(i.original_text)}, ${lit(i.optional)}, ${lit(i.component)}::smallint)`);
   }
 }
 // Recipes loaded before they had fixed ids take theirs first; whatever points at them follows
@@ -266,6 +288,15 @@ out.push('', '-- Translations for seed recipes and copies of them.',
   'from (values', translationRows.join(',\n'), ') as v(id, translations)',
   'where (x.id = v.id or (x.copied_from = v.id and x.title = (select s.title from public.recipes s where s.id = v.id)))',
   '  and x.translations is distinct from v.translations;');
+// Parts of the dish: seed recipes, and copies that haven't been given their own.
+out.push('', '-- Parts of the dish for seed recipes, and copies without parts of their own.',
+  'update public.recipes x set components = v.components',
+  'from (values', componentRows.join(',\n'), ') as v(id, components)',
+  'where (x.id = v.id or (x.copied_from = v.id and x.components is null)) and x.components is distinct from v.components;',
+  'update public.recipe_ingredients i set component = v.component',
+  'from (values', partLines.join(',\n'), ') as v(id, recipe_id, position, component)',
+  `where ${lineOrCopy} and i.component is distinct from v.component`,
+  '  and (i.id = v.id or i.component is null);');
 // Photos can be added or replaced later. Copies follow only while they still show the seed's
 // photo (the subquery reads the rows as they were before this update).
 out.push('', '-- Photos for seed recipes and copies that still use the seed photo.',
@@ -300,18 +331,19 @@ for (let g = 0; g < recipes.length; g += LINE_GROUP) {
     `where i.recipe_id = r.id and r.household_id is null and r.id in (${ids})`,
     `  and i.id not in (${rows.map((l) => l.replace(/^  \((.*?), .*$/, '$1')).join(', ')});`,
     '', `-- Ingredient lines of seed recipes ${g + 1}-${Math.min(g + LINE_GROUP, recipes.length)}: added or brought up to date.`,
-    'insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)',
-    'select v.id, v.recipe_id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional',
+    'insert into public.recipe_ingredients (id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional, component)',
+    'select v.id, v.recipe_id, v.position, v.name, v.quantity, v.unit, v.aisle, v.is_staple, v.guessed, v.raw_text, v.original_text, v.optional, v.component',
     'from (values', rows.join(',\n'),
-    ') as v(id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional)',
+    ') as v(id, recipe_id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional, component)',
     'join public.recipes r on r.id = v.recipe_id and r.household_id is null',
     'on conflict (id) do update set position = excluded.position, name = excluded.name, quantity = excluded.quantity, unit = excluded.unit,',
     '  aisle = excluded.aisle, is_staple = excluded.is_staple, guessed = excluded.guessed, raw_text = excluded.raw_text,',
-    '  original_text = excluded.original_text, optional = excluded.optional',
+    '  original_text = excluded.original_text, optional = excluded.optional, component = excluded.component',
     'where (recipe_ingredients.position, recipe_ingredients.name, recipe_ingredients.quantity, recipe_ingredients.unit, recipe_ingredients.aisle,',
-    '  recipe_ingredients.is_staple, recipe_ingredients.guessed, recipe_ingredients.raw_text, recipe_ingredients.original_text, recipe_ingredients.optional)',
+    '  recipe_ingredients.is_staple, recipe_ingredients.guessed, recipe_ingredients.raw_text, recipe_ingredients.original_text, recipe_ingredients.optional,',
+    '  recipe_ingredients.component)',
     '  is distinct from (excluded.position, excluded.name, excluded.quantity, excluded.unit, excluded.aisle,',
-    '  excluded.is_staple, excluded.guessed, excluded.raw_text, excluded.original_text, excluded.optional);');
+    '  excluded.is_staple, excluded.guessed, excluded.raw_text, excluded.original_text, excluded.optional, excluded.component);');
 }
 out.push('', '-- Staples are strict (migrations/20261210000001_learned_staples.sql).', 'select public.narrow_staples();');
 out.push('', 'commit;', '');

@@ -135,6 +135,13 @@ select pg_temp.check((select equipment is not null from library_recipes where id
 select pg_temp.check((select r.prep_min = s.prep_min and r.cook_min = s.cook_min and r.total_min = s.total_min and r.prep_min is not null
                       from recipes r join recipes s on s.id = r.copied_from where r.id = :'cp'),
                      'copy keeps prep, cook and total time');
+select pg_temp.check((select r.components = s.components and jsonb_array_length(r.components) > 0
+                      from recipes r join recipes s on s.id = r.copied_from where r.id = :'cp'),
+                     'copy keeps the parts of the dish');
+select pg_temp.check((select count(*) filter (where c.component is distinct from s.component) = 0 and count(c.component) > 0
+                      from recipe_ingredients c join recipe_ingredients s on s.position = c.position
+                      join recipes r on r.id = c.recipe_id and s.recipe_id = r.copied_from where r.id = :'cp'),
+                     'copy keeps which part each line is in');
 select pg_temp.check((select cook_min is not null from library_recipes where id = :'cp'), 'library view has prep and cook time');
 select id as aisrc from library_recipes where title = 'Pasta e ceci' and ai_generated_recipe \gset
 select copy_recipe(:'aisrc') as aicp \gset
