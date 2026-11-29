@@ -13,3 +13,7 @@ alter table public.member_allergies add constraint member_allergies_one_item che
 
 create unique index if not exists member_allergies_one_per_group on public.member_allergies (user_id, group_key)
   where group_key is not null;
+
+-- The same for the household's extra eaters: groups they are allergic to.
+alter table public.household_eaters
+  add column if not exists allergy_groups text[] not null default '{}';

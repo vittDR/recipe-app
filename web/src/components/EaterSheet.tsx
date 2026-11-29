@@ -1,14 +1,14 @@
 // Add or edit a person who eats but doesn't choose (handoff v2, 04f): name,
 // age band (which sets the default portion), portion in quarter steps, and
 // what they don't eat (the same allergens and catalogue search as a member's
-// "Je ne mange pas"). Used in onboarding (04e) and household settings (24).
+// "Je ne mange pas", and ingredient groups they're allergic to). Used in onboarding (04e) and household settings (24).
 import { useState } from 'react';
-import { productName } from '@logic/products.ts';
+import { productName, searchGroups } from '@logic/products.ts';
 import { useI18n } from '../i18n/index.tsx';
 import {
   AGE_BANDS, DEFAULT_PORTION, type AgeBand, type Eater, PORTION_MAX, PORTION_MIN, PORTION_STEP, portionText,
 } from '../lib/eaters.ts';
-import { searchProducts, useGroceryCatalog } from '../lib/products.ts';
+import { groupName, searchProducts, useGroceryCatalog, useIngredientGroups } from '../lib/products.ts';
 import { useSession } from '../lib/session.tsx';
 import { supabase } from '../lib/supabase.ts';
 import { ALLERGENS } from '../screens/onboarding/NoEat.tsx';
@@ -16,9 +16,9 @@ import { useAllergies } from './Allergies.tsx';
 import { Icon } from './Icon.tsx';
 import { Button, Chip, confirmSheet, ListRow, SearchField, Sheet, toast } from './ui.tsx';
 
-type Draft = { name: string; age_band: AgeBand; portion: number; allergens: string[]; never_products: string[] };
+type Draft = { name: string; age_band: AgeBand; portion: number; allergens: string[]; never_products: string[]; allergy_groups: string[] };
 
-const blank: Draft = { name: '', age_band: '4-8', portion: DEFAULT_PORTION['4-8'], allergens: [], never_products: [] };
+const blank: Draft = { name: '', age_band: '4-8', portion: DEFAULT_PORTION['4-8'], allergens: [], never_products: [], allergy_groups: [] };
 
 export function EaterSheet({ open, eater, onClose }: {
   open: boolean;
@@ -30,6 +30,7 @@ export function EaterSheet({ open, eater, onClose }: {
   const { household } = useSession();
   const { data: catalog } = useGroceryCatalog(household!.id);
   const { data: allergies } = useAllergies();
+  const { data: groups } = useIngredientGroups();
   const [draft, setDraft] = useState<Draft>(blank);
   const [view, setView] = useState<'main' | 'exclusions'>('main');
   const [query, setQuery] = useState('');
@@ -44,6 +45,7 @@ export function EaterSheet({ open, eater, onClose }: {
     if (open) {
       setDraft(eater ? {
         name: eater.name, age_band: eater.age_band, portion: eater.portion, allergens: eater.allergens, never_products: eater.never_products,
+        allergy_groups: eater.allergy_groups ?? [],
       } : blank);
       setView('main');
       setQuery('');
@@ -54,7 +56,7 @@ export function EaterSheet({ open, eater, onClose }: {
   const stepPortion = (dir: 1 | -1) => setDraft((d) => ({
     ...d, portion: Math.min(PORTION_MAX, Math.max(PORTION_MIN, d.portion + dir * PORTION_STEP)),
   }));
-  const toggle = <K extends 'allergens' | 'never_products'>(key: K, v: string) =>
+  const toggle = <K extends 'allergens' | 'never_products' | 'allergy_groups'>(key: K, v: string) =>
     setDraft((d) => ({ ...d, [key]: d[key].includes(v) ? d[key].filter((x) => x !== v) : [...d[key], v] }));
 
   const allergenName = (key: string) => {
@@ -65,7 +67,12 @@ export function EaterSheet({ open, eater, onClose }: {
     const p = catalog?.index.get(id);
     return p ? productName(p, locale) : '';
   };
-  const excluded = [...draft.allergens.map(allergenName), ...draft.never_products.map(productLabel).filter(Boolean)];
+  const groupLabel = (key: string) => {
+    const g = groups?.find((x) => x.key === key);
+    return g ? groupName(g, locale) : key;
+  };
+  const excluded = [...draft.allergens.map(allergenName), ...draft.allergy_groups.map(groupLabel),
+    ...draft.never_products.map(productLabel).filter(Boolean)];
 
   const save = async () => {
     setBusy(true);
@@ -89,6 +96,8 @@ export function EaterSheet({ open, eater, onClose }: {
 
   if (view === 'exclusions') {
     const results = searchProducts(catalog, query, { limit: 6 }).results.filter((p) => !draft.never_products.includes(p.id));
+    // Groups first ("Cheese (all)"): an allergy, so their optional lines count too.
+    const groupResults = searchGroups(groups ?? [], query).filter((g) => !draft.allergy_groups.includes(g.key));
     return (
       <Sheet open={open} onClose={onClose} label={t('eaters.noEat')} className="sheet--fixed eater-sheet" depth={1}>
         <div className="eater-sheet__head">
@@ -97,8 +106,12 @@ export function EaterSheet({ open, eater, onClose }: {
         </div>
         <div className="stack">
           <SearchField value={query} onChange={setQuery} placeholder={t('ob.noEat.search')} label={t('ob.noEat.search')} />
-          {query.trim() && results.length > 0 && (
+          {query.trim() && results.length + groupResults.length > 0 && (
             <div className="list" role="listbox" aria-label={t('ob.noEat.search')}>
+              {groupResults.map((g) => (
+                <ListRow key={g.key} role="option" title={groupName(g, locale)} meta={t('tastes.groupMeta', { n: g.ingredients.length })}
+                  trailing={<Icon name="plus" size={20} />} onClick={() => { toggle('allergy_groups', g.key); setQuery(''); }} />
+              ))}
               {results.map((p) => (
                 <ListRow key={p.id} role="option" title={productName(p, locale)} trailing={<Icon name="plus" size={20} />}
                   onClick={() => { toggle('never_products', p.id); setQuery(''); }} />
@@ -113,10 +126,15 @@ export function EaterSheet({ open, eater, onClose }: {
               ))}
             </div>
           </section>
-          {draft.never_products.length > 0 && (
+          {draft.never_products.length + draft.allergy_groups.length > 0 && (
             <section className="ob-group">
               <h3 className="ob-group__label">{t('ob.noEat.also')}</h3>
               <div className="chips">
+                {draft.allergy_groups.map((k) => (
+                  <Chip key={k} pressed onRemove={() => toggle('allergy_groups', k)} removeLabel={`${t('app.delete')} ${groupLabel(k)}`}>
+                    {groupLabel(k)}
+                  </Chip>
+                ))}
                 {draft.never_products.map((id) => (
                   <Chip key={id} pressed onRemove={() => toggle('never_products', id)} removeLabel={`${t('app.delete')} ${productLabel(id)}`}>
                     {productLabel(id)}

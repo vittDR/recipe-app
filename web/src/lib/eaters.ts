@@ -27,6 +27,8 @@ export interface Eater {
   allergens: string[];
   /** Catalogue products they don't eat. */
   never_products: string[];
+  /** Ingredient groups they're allergic to (public.ingredient_groups). */
+  allergy_groups: string[];
   created_at: string;
 }
 

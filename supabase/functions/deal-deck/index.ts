@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
   const requested: string[] = Array.isArray(body.who_eating) ? body.who_eating : householdUsers;
   const eaters = [...new Set([userId, ...requested])].filter((u) => householdUsers.includes(u));
   // People who eat but don't choose: only this household's, and all of them when not said.
-  const { data: eaterRows } = await admin.from('household_eaters').select('id, allergens, never_products').eq('household_id', householdId);
+  const { data: eaterRows } = await admin.from('household_eaters').select('id, allergens, never_products, allergy_groups').eq('household_id', householdId);
   const extraEaters = (eaterRows ?? []).filter((e) => !Array.isArray(body.extra_eaters) || body.extra_eaters.includes(e.id));
 
   // Tonight's decks that ended without a match: the new deck leaves their cards
@@ -296,8 +296,11 @@ Deno.serve(async (req) => {
     // What the extra eaters at the table don't eat rules recipes out, like a member's.
     extraEaters: extraEaters.map((e) => ({
       never: (e.never_products ?? []) as string[],
-      allergies: ((e.allergens ?? []) as string[]).flatMap((a) =>
-        (allergenLinks.data ?? []).filter((l) => l.allergen === a).map((l) => l.ingredient as string)),
+      allergies: [
+        ...((e.allergens ?? []) as string[]).flatMap((a) =>
+          (allergenLinks.data ?? []).filter((l) => l.allergen === a).map((l) => l.ingredient as string)),
+        ...((e.allergy_groups ?? []) as string[]).flatMap((k) => groups.find((g) => g.key === k)?.ingredients ?? []),
+      ],
     })),
     // Recipe lines are named by catalogue ingredient ("chicken breast"); list
     // lines by their French product name, so compare on the product's ingredient.
