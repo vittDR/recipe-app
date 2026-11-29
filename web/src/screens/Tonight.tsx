@@ -256,6 +256,20 @@ export function TonightScreen() {
     },
   );
 
+  // My plate of the evening's dinner, as the recipe page works it out (my_portion(),
+  // each part scaled to my goals), so the two show the same kcal and protein.
+  const selectedRecipe = (data?.meals ?? []).find((m) => m.for_date === selected && m.status !== 'skipped' && m.recipe)?.recipe as Recipe | undefined;
+  const goalsKey = goals ? `${goals.dinner_kcal ?? ''}:${goals.dinner_protein_g ?? ''}:${goals.servings ?? ''}` : '';
+  const { data: selectedPortion } = useLive<{ recipeId: string; plate: { kcal: number; protein_g: number } | null }>(
+    selectedRecipe ? `tonight-plate:${selectedRecipe.id}:${goalsKey}` : null,
+    async () => {
+      const ingredients = must(await supabase.from('recipe_ingredients').select(INGREDIENT_SELECT)
+        .eq('recipe_id', selectedRecipe!.id).order('position')) as RecipeIngredient[];
+      const p = await fetchPortion(selectedRecipe!, ingredients);
+      return { recipeId: selectedRecipe!.id, plate: p && { kcal: p.kcal, protein_g: p.protein_g } };
+    },
+  );
+
   // Switched on the week strip: shown at once, saved in the background.
   const toggleDay = async (date: string, cook: boolean) => {
     set((d) => d && { ...d, dates: [...d.dates.filter((x) => x.for_date !== date), { household_id: household!.id, for_date: date, cook_at_home: cook }] });
@@ -478,7 +492,8 @@ export function TonightScreen() {
           </Link>
           <div className="decided__body">
             <h2 className="t-title-s m-0">{recipeTitle(r, locale)}</h2>
-            <RecipeFacts recipe={r} plate={myPlate(r, goals)} max={3} />
+            <RecipeFacts recipe={r} max={3}
+              plate={selectedPortion?.recipeId === r.id && selectedPortion.plate ? selectedPortion.plate : myPlate(r, goals)} />
             {cooked || !isToday
               ? <Button block variant="secondary" onClick={() => navigate(`/recipes/${r.id}`)}>{t('match.viewRecipe')}</Button>
               : <Button block onClick={() => void cook(dayMeal)}><Icon name="pot" /> {t('tonight.startCooking')}</Button>}
