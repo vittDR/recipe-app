@@ -21,6 +21,8 @@ select pg_temp.act_as('00000000-0000-0000-0000-00000000dd01');
 select create_household('Famille', 'Europe/Paris') as hid \gset
 insert into household_eaters (name, age_band, portion, allergens) values ('Léa', '4-8', 0.5, '{nuts}') returning id as lea \gset
 insert into household_eaters (name, age_band, portion) values ('Mamie', '14+', 1) returning id as mamie \gset
+update household_eaters set allergy_groups = '{cheese}' where id = :'mamie';
+select pg_temp.check((select allergy_groups = '{cheese}' from household_eaters where id = :'mamie'), 'an extra eater can be allergic to a group');
 select pg_temp.check((select count(*) = 2 and bool_and(household_id = :'hid') from household_eaters), 'a member adds extra eaters to the household');
 
 do $$ begin

@@ -5,6 +5,7 @@
 //   selected evening               terracotta circle
 // Today has a terracotta letter. Which evenings are in is set in WeekSheet,
 // from the calendar button in Ce soir's title bar.
+import { useRef } from 'react';
 import { Link } from 'react-router';
 import { useI18n } from '../i18n/index.tsx';
 import { isoWeekday } from '../lib/hooks.ts';
@@ -18,21 +19,46 @@ export interface StripDay {
   chosen: boolean;
 }
 
-export function WeekStrip({ days, today, selected, onSelect }: {
+/** A horizontal swipe at least this long (px), and clearly more across than down, changes the week. */
+const SWIPE_MIN = 40;
+
+export function WeekStrip({ days, today, selected, onSelect, onWeek }: {
   days: StripDay[]; today: string; selected: string; onSelect: (date: string) => void;
+  /** Swiped: -1 the week before, 1 the week after. */
+  onWeek?: (step: -1 | 1) => void;
 }) {
   const { t, list, locale } = useI18n();
+  // Where the finger went down, and whether the last touch was a swipe (its tap is then ignored).
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const swiped = useRef(false);
+  const onTouchStart = (e: React.TouchEvent) => {
+    const p = e.touches[0];
+    start.current = e.touches.length === 1 ? { x: p.clientX, y: p.clientY } : null;
+    swiped.current = false;
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const from = start.current;
+    start.current = null;
+    if (!from || !onWeek) return;
+    const p = e.changedTouches[0];
+    const dx = p.clientX - from.x;
+    const dy = p.clientY - from.y;
+    if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
+    swiped.current = true;
+    onWeek(dx < 0 ? 1 : -1);
+  };
   const names = list('plan.days');
   const long = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
   return (
-    <div className="card week-strip" role="group" aria-label={t('us.thisWeek')}>
+    <div className="card week-strip" role="group" aria-label={t('us.thisWeek')}
+      onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onTouchCancel={() => { start.current = null; }}>
       {days.map((d) => {
         const state = !d.together ? 'out' : d.chosen ? 'chosen' : 'open';
         const cls = ['week-strip__day', `week-strip__day--${state}`, d.date === today && 'week-strip__day--today',
           d.date === selected && 'week-strip__day--selected'].filter(Boolean).join(' ');
         return (
           <button key={d.date} type="button" className={cls} aria-pressed={d.date === selected}
-            aria-label={long.format(new Date(`${d.date}T12:00:00Z`))} onClick={() => onSelect(d.date)}>
+            aria-label={long.format(new Date(`${d.date}T12:00:00Z`))} onClick={() => { if (!swiped.current) onSelect(d.date); swiped.current = false; }}>
             <span className="week-strip__letter" aria-hidden>{names[isoWeekday(d.date) - 1].slice(0, 1)}</span>
             <span className="week-strip__circle" aria-hidden>
               {state === 'open' && d.date !== selected && (

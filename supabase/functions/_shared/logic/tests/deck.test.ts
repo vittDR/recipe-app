@@ -53,7 +53,7 @@ test('12 cards: 5 very close, 5 close, 2 wildcards at a third and three quarters
   const recipes = Array.from({ length: 30 }, (_, i) => recipe(`r${i}`, { proteinGPerServing: 40 - i }));
   const history = new Map<string, RecipeHistory>();
   for (let i = 0; i < 15; i++) history.set(`r${i}`, { yes: 1, pass: 0, cooked: 0 });
-  const deck = buildDeck(recipes, [member()], history, { random: fixed });
+  const deck = buildDeck(recipes, [member()], history, { random: fixed, size: 12 });
   assert.equal(deck.length, 12);
   assert.deepEqual(deck.map((c) => c.position), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
   assert.equal(deck.filter((c) => c.tier === 'close').length, 5);
@@ -64,6 +64,37 @@ test('12 cards: 5 very close, 5 close, 2 wildcards at a third and three quarters
   assert.ok(wild.every((c) => c.reason === 'wildcard' && c.fitScore >= 0.7));
   assert.equal(deck[0].recipeId, 'r0'); // best fit first
   assert.equal(deck[0].tier, 'close');
+});
+
+test('20 cards by default: 8 very close, 9 close, 3 wildcards spread through the deck', () => {
+  const recipes = Array.from({ length: 50 }, (_, i) => recipe(`r${i}`, { proteinGPerServing: 40 - i / 2, features: [`dish:d${i}`] }));
+  const deck = buildDeck(recipes, [member()], new Map(), { random: fixed });
+  assert.equal(deck.length, 20);
+  assert.equal(new Set(deck.map((c) => c.recipeId)).size, 20);
+  assert.equal(deck.filter((c) => c.tier === 'close').length, 8);
+  assert.equal(deck.filter((c) => c.tier === 'near').length, 9);
+  assert.deepEqual(deck.filter((c) => c.tier === 'wild').map((c) => c.position), [6, 12, 18]);
+});
+
+test('what a deck of the last few days dealt sits out, unless the deck cannot be filled without it', async () => {
+  const { REST_DAYS } = await import('../deck.ts');
+  const recipes = Array.from({ length: 30 }, (_, i) => recipe(`r${i}`, { proteinGPerServing: 40 - i / 2, features: [`dish:d${i}`] }));
+  const yesterday = buildDeck(recipes, [member()], new Map(), { random: fixed, size: 12 }).map((c) => c.recipeId);
+  const dealtDaysAgo = new Map(yesterday.map((id) => [id, 1]));
+  // 18 left: the new deck of 12 shares nothing with yesterday's, even its best dishes.
+  const today = buildDeck(recipes, [member()], new Map(), { random: fixed, size: 12, dealtDaysAgo }).map((c) => c.recipeId);
+  assert.equal(today.length, 12);
+  assert.equal(today.filter((id) => yesterday.includes(id)).length, 0);
+  // Long enough ago, they're back.
+  const later = buildDeck(recipes, [member()], new Map(), {
+    random: fixed, size: 12, dealtDaysAgo: new Map(yesterday.map((id) => [id, REST_DAYS])),
+  }).map((c) => c.recipeId);
+  assert.ok(later.some((id) => yesterday.includes(id)));
+  // A deck of 20 from 30 recipes: only the 2 it can't do without come back, dealt longest ago first.
+  const mixed = new Map(yesterday.map((id, i) => [id, i < 2 ? 3 : 1]));
+  const full = buildDeck(recipes, [member()], new Map(), { random: fixed, size: 20, dealtDaysAgo: mixed }).map((c) => c.recipeId);
+  assert.equal(full.length, 20);
+  assert.deepEqual(full.filter((id) => yesterday.includes(id)).sort(), yesterday.slice(0, 2).sort());
 });
 
 test('very close cards suit everyone; close ones may lean to one person', () => {
@@ -80,7 +111,7 @@ test('very close cards suit everyone; close ones may lean to one person', () => 
     member({ userId: 'anna', weights: w([['dish:curry', 0.8], ['dish:salad', 0.9]]) }),
     member({ userId: 'boris', weights: w([['dish:curry', 0.8], ['dish:salad', 0], [boris[0], 0.5]]) }),
   ];
-  const deck = buildDeck(recipes, members, new Map(), { random: fixed });
+  const deck = buildDeck(recipes, members, new Map(), { random: fixed, size: 12 });
   const close = deck.filter((c) => c.tier === 'close');
   assert.ok(close.every((c) => c.recipeId.startsWith('curry')), 'liked by both');
   const leaning = deck.filter((c) => c.reason === 'leans:anna');
@@ -97,7 +128,7 @@ test('wildcards fit the goals and nobody dislikes them', () => {
   ];
   const m = member({ weights: new Map([['dish:curry', 1], ['dish:soup', -1]]) });
   const history = new Map<string, RecipeHistory>(Array.from({ length: 10 }, (_, i) => [`fav ${i}`, { yes: 1, pass: 0, cooked: 0 }]));
-  const wild = buildDeck(recipes, [m], history, { random: fixed }).filter((c) => c.tier === 'wild').map((c) => c.recipeId);
+  const wild = buildDeck(recipes, [m], history, { random: fixed, size: 12 }).filter((c) => c.tier === 'wild').map((c) => c.recipeId);
   assert.deepEqual(wild.sort(), ['fresh a', 'fresh b']); // new to the household, fit the goals, not disliked
 });
 
@@ -202,7 +233,7 @@ test('season: at least 3 of 12 cards are dishes of the season, and out-of-season
     ...Array.from({ length: 5 }, (_, i) => recipe(`summer ${i}`, { seasons: ['summer'], proteinGPerServing: 20, features: [`sauce:s${i}`] })),
     ...Array.from({ length: 5 }, (_, i) => recipe(`winter ${i}`, { seasons: ['winter'], proteinGPerServing: 20, features: [`starch:w${i}`] })),
   ];
-  const inSummer = buildDeck(recipes, [member()], new Map(), { random: fixed, season: 'summer' });
+  const inSummer = buildDeck(recipes, [member()], new Map(), { random: fixed, season: 'summer', size: 12 });
   assert.equal(inSummer.length, 12);
   const summerCards = inSummer.filter((c) => c.recipeId.startsWith('summer'));
   assert.ok(summerCards.length >= 3);
@@ -210,7 +241,7 @@ test('season: at least 3 of 12 cards are dishes of the season, and out-of-season
   assert.equal(inSummer.filter((c) => c.recipeId.startsWith('winter')).length, 0);
   assert.equal(inSummer.filter((c) => c.tier === 'wild').length, 2);
 
-  const inWinter = buildDeck(recipes, [member()], new Map(), { random: fixed, season: 'winter' });
+  const inWinter = buildDeck(recipes, [member()], new Map(), { random: fixed, season: 'winter', size: 12 });
   assert.ok(inWinter.filter((c) => c.recipeId.startsWith('winter')).length >= 3);
   // No season: no seasonal rule.
   const anySeason = buildDeck(recipes, [member()], new Map(), { random: fixed });
@@ -219,9 +250,9 @@ test('season: at least 3 of 12 cards are dishes of the season, and out-of-season
 
 test('rotation: recipes dealt lately without being chosen give way, up to a limit', () => {
   const recipes = Array.from({ length: 30 }, (_, i) => recipe(`r${i}`, { proteinGPerServing: 40 - i * 0.1, features: [`dish:d${i}`] }));
-  const first = buildDeck(recipes, [member()], new Map(), { random: fixed });
+  const first = buildDeck(recipes, [member()], new Map(), { random: fixed, size: 12 });
   const shown = new Map(first.map((c) => [c.recipeId, 1]));
-  const second = buildDeck(recipes, [member()], new Map(), { random: fixed, recentlyDealt: shown });
+  const second = buildDeck(recipes, [member()], new Map(), { random: fixed, size: 12, recentlyDealt: shown });
   const again = second.filter((c) => shown.has(c.recipeId)).length;
   assert.ok(again < first.length / 2, `${again} of ${first.length} cards came back`);
   assert.notEqual(second[0].recipeId, first[0].recipeId);
@@ -266,7 +297,7 @@ test('"now and then" dishes: as many as the style says, badged as treats', () =>
     ...Array.from({ length: 10 }, (_, i) => recipe(`rich${i}`, { plates: [plateOf(0.9, 0.3 + i / 100)] })),
   ];
   const count = (m: DeckMember) => {
-    const deck = buildDeck(recipes, [m], new Map(), { random: fixed });
+    const deck = buildDeck(recipes, [m], new Map(), { random: fixed, size: 12 });
     const f = recipes.map((r) => m.style!.frequency(r.plates!, []));
     const wanted = Math.round(12 * nowAndThenShare(f));
     const occasional = deck.filter((c) => {

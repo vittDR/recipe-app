@@ -9,7 +9,7 @@ import { PickRecipeSheet } from '../components/PickRecipeSheet.tsx';
 import { HOUSEHOLD_RECIPE, RateSheet, Stars } from '../components/Rating.tsx';
 import { WeekSheet, WeekStrip, type StripDay } from '../components/WeekStrip.tsx';
 import {
-  Avatar, AvatarPair, Button, ListRow, ProgressBar, RecipeThumb, Screen, Section, Spinner, Tag, TabHeader, imageStyle, recipeEmoji,
+  Avatar, AvatarPair, Button, confirmSheet, ListRow, ProgressBar, RecipeThumb, Screen, Section, Spinner, Tag, TabHeader, imageStyle, recipeEmoji,
 } from '../components/ui.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import { pickDeckArt } from '../lib/deckArt.ts';
@@ -17,7 +17,7 @@ import { useDiet } from '../lib/diet.ts';
 import { useEaters } from '../lib/eaters.ts';
 import { householdDefaults, loadLastSettings, saveLastSettings, type LastSettings } from '../lib/deckSettings.ts';
 import { recipeTitle } from '../lib/recipeText.ts';
-import { daysBetween, isDate, weekOf } from '../lib/dates.ts';
+import { addDays, daysBetween, isDate, weekOf } from '../lib/dates.ts';
 import { isoWeekday, todayIn, useLive, useSave } from '../lib/hooks.ts';
 import { comingDays, cooksOn, eveningPath, useEveningName } from '../lib/plan.ts';
 import { INGREDIENT_SELECT } from '../lib/products.ts';
@@ -105,18 +105,21 @@ export function TonightScreen() {
     setPicked(null);
     setError(null);
     setNudged(false);
-    setParams(date === today ? {} : { day: date }, { replace: true });
+    // No screen transition: only the day and its card change (a short fade, .tonight__day).
+    setParams(date === today ? {} : { day: date }, { replace: true, viewTransition: false });
   };
+  // Swiping the strip: the same evening a week before or after.
+  const moveWeek = (step: -1 | 1) => selectDay(addDays(selected, 7 * step));
   const backToTonight = () => {
     setPicked(null);
     setError(null);
     setNudged(false);
-    setParams({}, { replace: true });
+    setParams({}, { replace: true, viewTransition: false });
   };
 
   // The art, the protein choices and the deck follow this person's diet.
   const diet = useDiet();
-  const { data, loading, set } = useLive<TonightData>(
+  const { data, loading, set, reload } = useLive<TonightData>(
     `tonight:${household!.id}:${today}:${selected}`,
     async () => {
       // The strip's week, and the coming one This week switches.
@@ -158,7 +161,7 @@ export function TonightScreen() {
         forDate: selected,
         deck,
         progress: must(progress) as DeckMemberProgress[],
-        total: cards.count ?? 12,
+        total: cards.count ?? 20,
         yeses: must(yeses) as unknown as TonightData['yeses'],
         meals: must(meals) as unknown as PlannedMeal[],
         plan: must(plan) as PlanDay[],
@@ -280,6 +283,15 @@ export function TonightScreen() {
     if (await save(Promise.resolve(res))) setNudged(res.data !== false);
   };
 
+  // Starts the evening over: the deck is closed (everyone's swipes on it with it) and a new one can be dealt.
+  const resetDeck = async (deckId: string) => {
+    if (!(await confirmSheet(t('waiting.resetQuestion'), { confirmLabel: t('waiting.resetConfirm'), detail: t('waiting.resetDetail') }))) return;
+    if (await save(supabase.rpc('close_deck', { p_deck: deckId }))) {
+      setNudged(false);
+      await reload();
+    }
+  };
+
   const cook = async (meal: PlannedMeal) => {
     await save(supabase.from('meals').update({ status: 'cooked' }).eq('id', meal.id));
     navigate(`/recipes/${meal.recipe_id}/cook`);
@@ -292,7 +304,6 @@ export function TonightScreen() {
     return cap(dayFormat.format(new Date(`${date}T12:00:00Z`)));
   }
 
-  const people = [userId!, ...partners.map((p) => p.user_id)].map((id) => ({ id, name: memberName(id), color: memberColor(id) }));
   const header = (
     <TabHeader overline={cap(longFormat.format(new Date(`${selected}T12:00:00Z`)))} title={titleOf(selected)}
       right={(
@@ -311,8 +322,6 @@ export function TonightScreen() {
               </span>
             </span>
           </span>
-          {/* Away from tonight the header keeps to the date and the way back. */}
-          {members.length > 0 && isToday && <AvatarPair people={people} />}
         </span>
       )} />
   );
@@ -329,7 +338,7 @@ export function TonightScreen() {
   const myProgress = deck ? data?.progress.find((p) => p.user_id === userId) : undefined;
   const iAmEating = !!deck && deck.who_eating.includes(userId!);
   const iSwipe = open && iAmEating && !myProgress?.finished_at;
-  const total = data?.total || 12;
+  const total = data?.total || 20;
   const deckSummary = deck && labels.summary({
     members: deck.who_eating, eaters: deck.extra_eaters ?? [], maxMinutes: deck.max_minutes, mood: deck.mood, filters: deck.filters ?? {},
   }, table);
@@ -345,7 +354,7 @@ export function TonightScreen() {
     together: cooksOn(date, data?.plan, data?.dates),
     chosen: !!data?.meals.some((m) => m.for_date === date && m.status !== 'skipped'),
   }));
-  const strip = <WeekStrip today={today} selected={selected} onSelect={selectDay} days={stripDays} />;
+  const strip = <WeekStrip today={today} selected={selected} onSelect={selectDay} onWeek={moveWeek} days={stripDays} />;
 
   const markOf = (recipeId: string) => data?.marks.find((x) => x.recipe_id === recipeId) ?? null;
 
@@ -557,6 +566,9 @@ export function TonightScreen() {
             </div>
           </Section>
         )}
+        <Button block variant="text" onClick={() => void resetDeck(deck.id)}>
+          <Icon name="reset" size={18} /> {t('waiting.reset')}
+        </Button>
       </>
     );
   } else {
@@ -602,7 +614,7 @@ export function TonightScreen() {
       <div className={`tonight${isToday ? '' : ' tonight--away'}`}>
         {header}
         {strip}
-        {main}
+        <div key={selected} className="tonight__day">{main}</div>
       </div>
       <DeckSettingsSheet open={settingsOpen} onClose={() => setSettingsOpen(false)} startOn={settingsView}
         title={isToday ? t('tonight.settingsTitle')

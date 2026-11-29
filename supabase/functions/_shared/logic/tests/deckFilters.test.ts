@@ -65,13 +65,18 @@ test('calories and protein per serving', () => {
   assert.equal(filterCount({ maxKcal: 600, minProteinG: 30, proteins: ['chicken'] }), 3);
 });
 
-test('effort: the minimum keeps easy dishes, some leaves out hard ones, unknown passes', () => {
+test('effort: the minimum keeps easy dishes, some leaves out hard ones, involved leaves out easy ones, unknown passes', () => {
   const f = { proteins: [], cuisines: [], bases: [], heat: 0 };
   assert.equal(matchesDeckFilters({ ...f, difficulty: 'medium' }, { effort: 'minimum' }), false);
   assert.equal(matchesDeckFilters({ ...f, difficulty: 'easy' }, { effort: 'minimum' }), true);
   assert.equal(matchesDeckFilters({ ...f, difficulty: 'hard' }, { effort: 'some' }), false);
   assert.equal(matchesDeckFilters({ ...f, difficulty: 'medium' }, { effort: 'some' }), true);
   assert.equal(matchesDeckFilters({ ...f, difficulty: null }, { effort: 'minimum' }), true);
+  assert.equal(matchesDeckFilters({ ...f, difficulty: 'easy' }, { effort: 'involved' }), false);
+  assert.equal(matchesDeckFilters({ ...f, difficulty: 'medium' }, { effort: 'involved' }), true);
+  assert.equal(matchesDeckFilters({ ...f, difficulty: 'hard' }, { effort: 'involved' }), true);
+  assert.equal(matchesDeckFilters({ ...f, difficulty: null }, { effort: 'involved' }), true);
+  assert.deepEqual(normaliseFilters({ effort: 'involved' }), { effort: 'involved' });
   assert.deepEqual(normaliseFilters({ effort: 'some' }), { effort: 'some' });
   assert.deepEqual(normaliseFilters({ effort: 'lots' }), {});
 });

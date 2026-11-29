@@ -112,7 +112,7 @@ season are seasonal: tag them `spring`, `summer`, `autumn` or `winter`, for
 example tartiflette in winter, gazpacho in summer, and ceviche in spring and
 summer. A few ingredients (asparagus, broad beans, peaches, pumpkin and squash)
 make a dish seasonal on their own. Each season should have at least **20
-dishes** of its own, so the deck can always keep 3 of 12 cards for the season.
+dishes** of its own, so the deck can always keep 5 of 20 cards for the season.
 
 ## How to add recipes
 

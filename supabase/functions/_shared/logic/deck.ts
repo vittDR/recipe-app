@@ -1,9 +1,10 @@
 // Deck generation: hard filters from everyone's rules, then a score mixing
 // goal fit (weighted by how much each eater minds it), taste, mood, pantry
-// overlap and household history. 12 cards in three tiers: 5 very close to
-// everyone's taste, 5 close (maybe more one person's), 2 wildcards that fit
+// overlap and household history. 20 cards in three tiers: 8 very close to
+// everyone's taste, 9 close (maybe more one person's), 3 wildcards that fit
 // the goals but take liberties; kept varied, and always a few dishes of the
-// season.
+// season. What a deck of the last few days dealt sits out (REST_DAYS) unless
+// the library can't fill the deck without it.
 //
 // Taste is each eater's style + taste model when they have one
 // (docs/taste-profiles.md, style.ts): how often they want the dish, on its
@@ -146,6 +147,12 @@ export interface DeckOptions {
   lean?: Set<string>;
   /** How many recent decks dealt each recipe without it being chosen: it gives way to others (ROTATION_*). */
   recentlyDealt?: Map<string, number>;
+  /**
+   * Days between tonight and the closest deck that dealt each recipe without
+   * it being chosen: under REST_DAYS it sits out, unless the deck can't be
+   * filled without it (then the ones dealt longest ago come back first).
+   */
+  dealtDaysAgo?: Map<string, number>;
   /** The evening's season (classify.ts seasonOfMonth): dishes of the season come first. */
   season?: Season;
   /** The household's favourite dishes (household_recipes.favorite): they come up more often (FAVORITE_BONUS). */
@@ -189,6 +196,11 @@ export const ROTATION_PENALTY = 0.35;
 export const ROTATION_MAX_DECKS = 3;
 /** How far back dealt decks count, in days. */
 export const ROTATION_DAYS = 14;
+/** A recipe dealt in a deck less than this many days away sits out, unless the deck can't be filled without it. */
+export const REST_DAYS = 4;
+
+/** Cards in a deck. */
+export const DECK_SIZE = 20;
 
 /**
  * A household favourite is worth this much more: about as much as a dish
@@ -201,7 +213,7 @@ export const FAVORITE_BONUS = 1;
 export const SEASON_BONUS = 0.5;
 /** A seasonal dish out of season: worth this much less, but never left out (there are imports). */
 export const OFF_SEASON_PENALTY = 0.8;
-/** At least this share of a deck is seasonal dishes in season, when the library has them (3 of 12). */
+/** At least this share of a deck is seasonal dishes in season, when the library has them (5 of 20). */
 export const SEASONAL_SHARE = 3 / 12;
 /** A meat dish loses this much for each flexitarian at the table (shared by the eaters). */
 export const FLEXITARIAN_MEAT_PENALTY = 0.6;
@@ -361,9 +373,9 @@ export function scoreRecipe(
 /** A dish someone likes "but not often" waits this long after one of its kind was eaten. */
 export const OCCASIONAL_DAYS = 14;
 
-// A deck of 12: 5 very close to everyone's taste, 5 close (one person may like
-// it more than the other), 2 wildcards that fit everyone's goals but take
-// liberties with taste. Other sizes keep the proportions.
+// 5 of every 12 cards very close to everyone's taste, 2 wildcards that fit
+// everyone's goals but take liberties with taste, the rest close (one person
+// may like it more than the other): 8 / 9 / 3 in a deck of 20.
 export const CLOSE_SHARE = 5 / 12;
 export const WILDCARD_SHARE = 2 / 12;
 /** Taste weight for "very close" (on the least keen eater) and "close" (mostly on the keenest). */
@@ -396,7 +408,7 @@ export function buildDeck(
   history: Map<string, RecipeHistory>,
   opts: DeckOptions = {},
 ): DeckCard[] {
-  const size = opts.size ?? 12;
+  const size = opts.size ?? DECK_SIZE;
   const random = opts.random ?? Math.random;
   const shape = deckShape(size);
 
@@ -418,6 +430,15 @@ export function buildDeck(
   const bestOccasional = scored.filter((s) => occasional(s.r) && !recentKind(s.r)).sort((a, b) => b.score - a.score)[0];
   for (let i = scored.length - 1; i >= 0; i--) {
     if (occasional(scored[i].r) && scored[i] !== bestOccasional) scored.splice(i, 1);
+  }
+  // Resting: what a deck of the last few days dealt sits out, as long as the rest can fill the deck.
+  // When it can't, the ones dealt longest ago (then the best) come back, just enough of them.
+  const daysAgo = (s: Scored) => opts.dealtDaysAgo?.get(s.r.id) ?? Infinity;
+  const resting = scored.filter((s) => daysAgo(s) < REST_DAYS)
+    .sort((a, b) => daysAgo(b) - daysAgo(a) || b.score - a.score);
+  const back = new Set(resting.slice(0, Math.max(0, size - (scored.length - resting.length))));
+  for (let i = scored.length - 1; i >= 0; i--) {
+    if (daysAgo(scored[i]) < REST_DAYS && !back.has(scored[i])) scored.splice(i, 1);
   }
   const featuresOf = (s: Scored) => s.r.features ?? s.r.tags;
   // Tastes compared relative to each eater's own average over the library: someone who says
@@ -536,7 +557,7 @@ export function buildDeck(
   for (const c of [...close, ...near]) if (c.adjustable && !c.reason) c.reason = 'adjustable';
 
   // Order: very close and close alternate, best first (the first card both say yes to wins);
-  // wildcards a third and three quarters of the way in.
+  // wildcards spread through it (a third and three quarters of the way in for two).
   const byValue = (a: Scored, b: Scored) => b.value - a.value;
   close.sort(byValue);
   near.sort(byValue);
@@ -546,7 +567,7 @@ export function buildDeck(
     if (near[i]) ordered.push(near[i]);
   }
   const total = ordered.length + wild.length;
-  const slots = wild.length === 1 ? [0.4] : [0.34, 0.75];
+  const slots = wild.length === 1 ? [0.4] : wild.length === 2 ? [0.34, 0.75] : wild.map((_, j) => 0.25 + (0.6 * j) / (wild.length - 1));
   wild.forEach((w, j) => ordered.splice(Math.min(ordered.length, Math.round(slots[j] * total)), 0, w));
 
   return ordered.map((s, i) => ({

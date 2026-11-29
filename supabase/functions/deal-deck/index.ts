@@ -1,5 +1,5 @@
 // Deals tonight's deck for the household: filters on everyone's hard rules,
-// scores the library and stores 12 cards plus each eater's private plate.
+// scores the library and stores 20 cards plus each eater's private plate.
 // Body: { who_eating: uuid[], extra_eaters?: uuid[], max_minutes?: number, mood?: Mood, filters?: DeckFilters, for_date?: 'YYYY-MM-DD' }
 // extra_eaters: household_eaters at the table (absent: all of them).
 
@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
   const requested: string[] = Array.isArray(body.who_eating) ? body.who_eating : householdUsers;
   const eaters = [...new Set([userId, ...requested])].filter((u) => householdUsers.includes(u));
   // People who eat but don't choose: only this household's, and all of them when not said.
-  const { data: eaterRows } = await admin.from('household_eaters').select('id, allergens, never_products').eq('household_id', householdId);
+  const { data: eaterRows } = await admin.from('household_eaters').select('id, allergens, never_products, allergy_groups').eq('household_id', householdId);
   const extraEaters = (eaterRows ?? []).filter((e) => !Array.isArray(body.extra_eaters) || body.extra_eaters.includes(e.id));
 
   // Tonight's decks that ended without a match: the new deck leaves their cards
@@ -79,7 +79,7 @@ Deno.serve(async (req) => {
     // Quiz answers and pairs, pass reasons and ratings (logic/profile.ts).
     admin.from('taste_signals').select('user_id, recipe_id, other_recipe_id, kind, value, deck_id, meal_id, created_at')
       .in('user_id', eaters).order('created_at', { ascending: false }).limit(2000),
-    admin.from('member_allergies').select('user_id, allergen, ingredient').in('user_id', eaters),
+    admin.from('member_allergies').select('user_id, allergen, ingredient, group_key').in('user_id', eaters),
     admin.from('allergen_ingredients').select('allergen, ingredient'),
     // Rules on a group ("Pork (all)") stand for the shared products of its ingredients.
     admin.from('ingredient_groups').select('key, name_fr, name_en, aliases, position'),
@@ -214,10 +214,12 @@ Deno.serve(async (req) => {
       never: productIdsOf(mine.filter((x) => x.kind === 'never')),
       loves: productIdsOf(mine.filter((x) => x.kind === 'love')),
       diet,
-      // An allergen stands for every ingredient and preparation linked to it.
+      // An allergen stands for every ingredient and preparation linked to it; a group for its ingredients.
       allergies: (allergies.data ?? []).filter((a) => a.user_id === uid).flatMap((a) => (a.ingredient
         ? [a.ingredient as string]
-        : linkedTo(a.allergen as string))),
+        : a.group_key
+          ? groups.find((x) => x.key === a.group_key)?.ingredients ?? []
+          : linkedTo(a.allergen as string))),
       weights,
       profile,
       // How often they want each dish (logic/style.ts): what the deck scores on.
@@ -263,10 +265,17 @@ Deno.serve(async (req) => {
     .eq('decks.household_id', householdId).gte('decks.for_date', rotationCutoff);
   if (dealt.error) return json({ error: dealt.error.message }, 500);
   const recentlyDealt = new Map<string, number>();
+  // Days to the closest of those decks (before or after tonight): under REST_DAYS a recipe sits out.
+  const dealtDaysAgo = new Map<string, number>();
   for (const c of dealt.data ?? []) {
-    const deck = (Array.isArray(c.decks) ? c.decks[0] : c.decks) as { matched_recipe_id: string | null } | null;
+    const deck = (Array.isArray(c.decks) ? c.decks[0] : c.decks) as { for_date: string; matched_recipe_id: string | null } | null;
     if (deck?.matched_recipe_id === c.recipe_id) continue;
-    recentlyDealt.set(c.recipe_id as string, (recentlyDealt.get(c.recipe_id as string) ?? 0) + 1);
+    const id = c.recipe_id as string;
+    recentlyDealt.set(id, (recentlyDealt.get(id) ?? 0) + 1);
+    if (deck?.for_date) {
+      const days = Math.round(Math.abs(Date.parse(`${deck.for_date}T12:00:00Z`) - Date.parse(`${forDate}T12:00:00Z`)) / dayMs);
+      dealtDaysAgo.set(id, Math.min(days, dealtDaysAgo.get(id) ?? Infinity));
+    }
   }
 
   const cards = buildDeck(candidates, members, history, {
@@ -278,6 +287,7 @@ Deno.serve(async (req) => {
     lean,
     recentKinds,
     recentlyDealt,
+    dealtDaysAgo,
     favorites,
     // The evening's season (from its month, in the household's time zone): dishes of the season come first.
     season: seasonOfMonth(Number(forDate.slice(5, 7))),
@@ -286,8 +296,11 @@ Deno.serve(async (req) => {
     // What the extra eaters at the table don't eat rules recipes out, like a member's.
     extraEaters: extraEaters.map((e) => ({
       never: (e.never_products ?? []) as string[],
-      allergies: ((e.allergens ?? []) as string[]).flatMap((a) =>
-        (allergenLinks.data ?? []).filter((l) => l.allergen === a).map((l) => l.ingredient as string)),
+      allergies: [
+        ...((e.allergens ?? []) as string[]).flatMap((a) =>
+          (allergenLinks.data ?? []).filter((l) => l.allergen === a).map((l) => l.ingredient as string)),
+        ...((e.allergy_groups ?? []) as string[]).flatMap((k) => groups.find((g) => g.key === k)?.ingredients ?? []),
+      ],
     })),
     // Recipe lines are named by catalogue ingredient ("chicken breast"); list
     // lines by their French product name, so compare on the product's ingredient.
