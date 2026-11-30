@@ -84,10 +84,9 @@ export function useDeckLabels() {
     who,
     mood,
     filters,
-    /** "Nous deux · Moins d'1 h · Réconfort · Poulet"; who only when there is someone to eat with. */
+    /** "Nous deux · Moins d'1 h · Réconfort · Poulet"; who only when there is someone to eat with. Effort is left out. */
     summary: (s: DeckSettings, table: Table) =>
-      [hasOthers(table) && who(s, table), time(s.maxMinutes), s.filters.effort && t(`tonight.efforts.${s.filters.effort}`), mood(s.mood),
-        filters(s.filters)].filter(Boolean).join(' · '),
+      [hasOthers(table) && who(s, table), time(s.maxMinutes), mood(s.mood), filters(s.filters)].filter(Boolean).join(' · '),
   };
 }
 
