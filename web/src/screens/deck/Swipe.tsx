@@ -120,7 +120,7 @@ function CardFace({ card, data, details, drag }: {
       </div>
       <div className="swipe-card__body">
         <h2 className="t-title-s m-0">{recipeTitle(r, locale)}</h2>
-        <RecipeFacts recipe={r} plate={plate} max={3} />
+        <RecipeFacts recipe={r} plate={plate} />
         {homeCount > 0 && (
           <span className="row text-sage t-callout swipe-card__home">
             <Icon name="home" size={18} /> {t('swipe.atHome', { home: homeCount, n: lines.length })}

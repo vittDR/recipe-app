@@ -2620,6 +2620,23 @@ button.grocery-row__amount {
   padding: var(--space-6);
 }
 
+/* Four facts on a card (time, difficulty, kcal, protein): a little smaller, to fit a 375px phone.
+   A card can't scroll sideways (that's a swipe), so a row too long still wraps rather than hides. */
+.swipe-card .facts {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.swipe-card .facts .chip--fact {
+  padding: 0 6px;
+  font-size: 13px;
+}
+
+.swipe-card .facts .chip--fact svg {
+  width: 13px;
+  height: 13px;
+}
+
 .swipe-card__home {
   gap: var(--space-3);
   font-weight: 600;
