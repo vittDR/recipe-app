@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerE
 import type { ListProposal } from '@logic/groceries.ts';
 import { loadProposalsMany } from '../../components/AddToListSheet.tsx';
 import { Icon } from '../../components/Icon.tsx';
-import { RecipeBody, RecipeFacts } from '../../components/RecipeBody.tsx';
+import { RecipeFacts } from '../../components/RecipeBody.tsx';
+import { RecipeView } from '../../components/RecipeView.tsx';
 import { AvatarPair, TabHeader, imageStyle, photoUrl, recipeEmoji, toast } from '../../components/ui.tsx';
 import { useI18n } from '../../i18n/index.tsx';
 import { todayIn, useLive } from '../../lib/hooks.ts';
@@ -119,7 +120,7 @@ function CardFace({ card, data, details, drag }: {
       </div>
       <div className="swipe-card__body">
         <h2 className="t-title-s m-0">{recipeTitle(r, locale)}</h2>
-        <RecipeFacts recipe={r} plate={plate} max={3} />
+        <RecipeFacts recipe={r} plate={plate} />
         {homeCount > 0 && (
           <span className="row text-sage t-callout swipe-card__home">
             <Icon name="home" size={18} /> {t('swipe.atHome', { home: homeCount, n: lines.length })}
@@ -178,10 +179,6 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
   const { t, locale } = useI18n();
   const { userId, household, partners, memberName, memberColor } = useSession();
   const eveningName = useEveningName();
-  const plateOf = (id: string) => {
-    const p = data.portions.get(id);
-    return p?.kcal != null ? { kcal: p.kcal, protein_g: p.protein_g ?? 0 } : null;
-  };
   const details = useCardDetails(data) ?? null;
   const [swiped, setSwiped] = useState<Set<string>>(() => new Set(data.mySwipes.map((s) => s.recipe_id)));
   // Choices made on this screen, newest last: what undo takes back (and which way it comes back from).
@@ -399,17 +396,14 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
       {expanded && top && (
         <div className="expanded" role="dialog" aria-modal="true" aria-label={recipeTitle(top.recipe, locale)}>
           <div className="expanded__scroll">
-            <div className="recipe-photo" style={imageStyle(top.recipe.image_path)}>
-              {!imageStyle(top.recipe.image_path) && <span aria-hidden>{recipeEmoji(top.recipe.title, top.recipe.tags)}</span>}
-              <button type="button" className="icon-btn icon-btn--glass recipe-photo__left" aria-label={t('swipe.collapse')} onClick={() => setExpanded(false)}>
-                <Icon name="caret" />
-              </button>
-              <ExpandedBadge card={top} data={data} />
-            </div>
-            <div className="recipe-sheet">
-              <RecipeBody recipe={top.recipe} ingredients={details?.ingredients.get(top.recipe_id) ?? []}
-                atHome={details?.atHome.get(top.recipe_id)} plate={plateOf(top.recipe_id)} />
-            </div>
+            {/* The same recipe page as from the Recipes tab, for this deck's eaters. */}
+            <RecipeView id={top.recipe_id} preview={top.recipe} table={{ eaters: data.deck.who_eating, extra: data.deck.extra_eaters }}
+              leading={(
+                <button type="button" className="icon-btn icon-btn--glass recipe-photo__left" aria-label={t('swipe.collapse')} onClick={() => setExpanded(false)}>
+                  <Icon name="caret" />
+                </button>
+              )}
+              badge={<Badge card={top} data={data} className="recipe-photo__badge" />} />
           </div>
           <div className="expanded__actions">
             <Actions onDecide={decide} onUndo={() => { setExpanded(false); void undo(); }} canUndo={canUndo} />
@@ -418,8 +412,4 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
       )}
     </main>
   );
-}
-
-function ExpandedBadge({ card, data }: { card: DeckCard; data: DeckData }) {
-  return <Badge card={card} data={data} className="recipe-photo__badge" />;
 }
