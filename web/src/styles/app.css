@@ -2786,9 +2786,10 @@ button.grocery-row__amount {
 }
 
 .recipe-photo__badge {
-  top: calc(env(safe-area-inset-top) + var(--space-5) + 6px);
-  left: auto;
-  right: var(--space-5);
+  /* Bottom left, just above the sheet's rounded edge: the top right holds "i" and the heart. */
+  top: auto;
+  bottom: calc(28px + var(--space-4));
+  left: var(--space-5);
 }
 
 /* The content sheet over the photo. */

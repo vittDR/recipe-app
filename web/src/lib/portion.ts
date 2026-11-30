@@ -111,9 +111,12 @@ export async function fetchTablePlates(
   members: Member[],
   userId: string,
   householdId: string,
+  /** Who's at the table (a deck's eaters); everyone in the household when left out. */
+  table?: { eaters?: string[] | null; extra?: string[] | null },
 ): Promise<TablePlate[] | null> {
   const kcal = recipe.kcal_per_serving ?? 0;
   if (kcal <= 0) return null;
+  if (table?.eaters) members = members.filter((m) => table.eaters!.includes(m.user_id));
   const ids = members.map((m) => m.user_id);
   const [catalog, goals, extra] = await Promise.all([
     loadCatalog().catch(() => null),
@@ -131,7 +134,9 @@ export async function fetchTablePlates(
     id: p.userId, name: ordered[k].profile?.first_name ?? '', color: ordered[k].profile?.color ?? null, member: true,
     servings: p.servings, kcal: p.kcal, protein_g: p.proteinG, factors: p.factors,
   }));
-  for (const e of (extra.data ?? []) as { id: string; name: string; portion: number }[]) {
+  const extras = ((extra.data ?? []) as { id: string; name: string; portion: number }[])
+    .filter((e) => !table?.eaters || (table.extra ?? []).includes(e.id));
+  for (const e of extras) {
     plates.push({
       id: e.id, name: e.name, color: null, member: false, servings: e.portion,
       kcal: kcal * e.portion, protein_g: (recipe.protein_g_per_serving ?? 0) * e.portion,
