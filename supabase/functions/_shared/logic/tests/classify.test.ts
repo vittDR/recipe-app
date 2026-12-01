@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  canonicalFeature, classificationFeatures, classifyRecipe, classifyRow, isHealthy, isVegetable, parseTrait, plateParts, platePartOf, type ClassifyInput,
+  canonicalFeature, classificationFeatures, classifyRecipe, classifyRow, effortLevelOf, isHealthy, isVegetable, parseTrait, plateParts, platePartOf, type ClassifyInput,
 } from '../classify.ts';
 import { Catalog, type CatalogEntry } from '../ingredients.ts';
 
@@ -306,4 +306,16 @@ test('plate parts: protein, starch, vegetables and the rest, per serving', () =>
   assert.equal(p.veg.kcal, 35);
   assert.equal(p.rest.kcal, 135);
   assert.equal(platePartOf(lines[2].catalog), 'veg');
+});
+
+test('effort level: hands-on work from active time, lines, steps and pots', () => {
+  assert.equal(effortLevelOf({ activeMin: 10, lines: 6, steps: 4, pots: 1 }), 0);
+  assert.equal(effortLevelOf({ activeMin: 15, lines: 8, steps: 5, pots: 2 }), 1);
+  assert.equal(effortLevelOf({ activeMin: 40, lines: 14, steps: 11, pots: 3 }), 3);
+  assert.equal(effortLevelOf({ activeMin: 5, lines: 5, steps: 3, pots: 1, hard: true }), 3);
+  assert.equal(effortLevelOf({ activeMin: null, lines: null, steps: null, pots: null }), null);
+  // Graded like heat, so "little work" generalises; condiments are one feature over their families.
+  const f = classificationFeatures({ ...classifyRecipe(input({ lines: [['potato', 400, 'g']] })), effort_level: 2, condiment: true });
+  assert.ok(f.includes('work:1+') && f.includes('work:2+') && !f.includes('work:3+'));
+  assert.ok(f.includes('sauce:condiment'));
 });

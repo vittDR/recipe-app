@@ -103,6 +103,8 @@ export const TASTE_VARIANCE: Record<string, number> = {
   // Tuned in the simulation (docs/taste-profiles.md §7): larger, with a quiz's worth of answers, they
   // spread what was said too thin and did worse than without them.
   cuisine: 0.08, cut: 0.08, family: 0.1, flavour: 0.06, effort: 0.05, recipe: 0.1,
+  // Hands-on work, graded like heat (classify.ts effortLevelOf): "almost no effort" is a taste that matters.
+  work: 0.4,
 };
 /**
  * Features that describe the plate rather than what's in it: style already
@@ -408,7 +410,7 @@ function facetGain(c: QuizCandidate, seen: Map<string, number>) {
  * or not at a glance (a curry, fish, spicy, creamy, rice, Indian, mushrooms).
  * Single ingredients, methods and flavour notes are learned along the way.
  */
-const BELIEF_KINDS = /^(dish|protein|sauce|starch|family|cuisine):|^heat:2\+$/;
+const BELIEF_KINDS = /^(dish|protein|sauce|starch|family|cuisine):|^heat:2\+$|^work:[12]\+$/;
 /** Broad cuisines only, as on the cards (profile.ts quizFacets). */
 const BELIEF_CUISINES = new Set(['asian', 'mediterranean', 'middle eastern', 'african', 'french', 'italian', 'indian', 'mexican', 'american', 'british']);
 /** A taste is a belief worth checking when this share of the dishes (by relevance) have it. */
