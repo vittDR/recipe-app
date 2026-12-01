@@ -2878,5 +2878,753 @@
         "it": "Salsa di mais abbrustolito"
       }
     ]
+  },
+  {
+    "id": "37becb37-f7a9-4bc7-a234-509fb84ef954",
+    "title": "Chicken tinga-style tacos with cabbage and pico de gallo",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 12,
+    "cook_min": 15,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "mexican",
+    "tags": [
+      "mexican",
+      "high protein",
+      "healthy",
+      "spicy"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": []
+    },
+    "ingredients": [
+      {
+        "id": "74b9de43-bdd5-4116-a4ce-b41ff658b826",
+        "text": "360 g chicken breast, cut into thin strips",
+        "component": 0
+      },
+      {
+        "id": "96ab21f9-304f-45b4-8d7f-8eedd7e95606",
+        "text": "1 onion, sliced",
+        "component": 0
+      },
+      {
+        "id": "d93ac25a-2c7d-4fc4-9bba-929240b317d7",
+        "text": "2 tomatoes, chopped",
+        "component": 0
+      },
+      {
+        "id": "5f0937fd-54c3-4374-96c9-eab233221ee8",
+        "text": "2 cloves garlic, chopped",
+        "component": 0
+      },
+      {
+        "id": "eec41311-dff7-4cb5-8f82-73266d7c5aaa",
+        "text": "1 tsp smoked paprika",
+        "component": 0
+      },
+      {
+        "id": "6c20f2f2-c2dd-42d7-b0c3-b1a6a7cfb7cb",
+        "text": "1 tsp chili powder",
+        "component": 0
+      },
+      {
+        "id": "7a1f7e25-71ac-4452-948f-f1d620fe7173",
+        "text": "1 tsp dried oregano",
+        "component": 0
+      },
+      {
+        "id": "c3aecd1c-8921-42c0-ae66-db02b93e5bd9",
+        "text": "2 tsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "700401b9-a747-4537-9e5f-01e4319e7dce",
+        "text": "120 g tortillas, small corn",
+        "component": 1
+      },
+      {
+        "id": "19b523bd-3550-4ca9-8871-4e81646f91d0",
+        "text": "150 g cabbage, finely shredded",
+        "component": 1
+      },
+      {
+        "id": "8f07cdde-ca58-432b-bab5-175de5a33397",
+        "text": "2 tomatoes, diced",
+        "component": 2
+      },
+      {
+        "id": "89cec3c6-90c7-48b3-9fa2-b2868f66aa13",
+        "text": "½ red onion, finely chopped",
+        "component": 2
+      },
+      {
+        "id": "937081b1-c60f-4ebd-a944-b10f1f0765d5",
+        "text": "2 limes",
+        "component": 2
+      },
+      {
+        "id": "9e5f52aa-1edb-4cfa-9997-29592d1f80be",
+        "text": "5 g fresh coriander, chopped",
+        "optional": true,
+        "component": 2
+      },
+      {
+        "id": "94c1231a-613c-4a7c-93e7-83ce256782aa",
+        "text": "salt"
+      },
+      {
+        "id": "05cde0b3-1af6-4a14-be81-63c772fd842b",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Mix the diced tomatoes, red onion and coriander with the juice of 1 lime and a pinch of salt: that's the pico de gallo. Toss the cabbage with a squeeze of the other lime and a pinch of salt.",
+      "Heat the oil in a large frying pan and soften the onion and garlic for 4 min.",
+      "Add the chicken, paprika, chili powder and oregano and cook 4 min over high heat, stirring.",
+      "Add the chopped tomatoes and a pinch of salt, cover and simmer 6 min until the chicken is 75°C inside and coated in a thick smoky sauce; pull the strips apart with two forks.",
+      "Warm the tortillas in a dry pan or the microwave, fill them with the cabbage and the tinga and top with the pico de gallo and the last lime wedges."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Tacos façon tinga de poulet, chou et pico de gallo",
+        "steps": [
+          "Mélanger les tomates en dés, l'oignon rouge et la coriandre avec le jus de 1 citron vert et une pincée de sel : c'est le pico de gallo. Mélanger le chou avec un filet de jus de l'autre citron vert et une pincée de sel.",
+          "Chauffer l'huile dans une grande poêle et faire fondre l'oignon et l'ail pendant 4 min.",
+          "Ajouter le poulet, le paprika, le piment en poudre et l'origan et cuire 4 min à feu vif en remuant.",
+          "Ajouter les tomates concassées et une pincée de sel, couvrir et laisser mijoter 6 min jusqu'à ce que le poulet soit à 75 °C à cœur et enrobé d'une sauce épaisse et fumée ; effilocher les lanières avec deux fourchettes.",
+          "Réchauffer les tortillas dans une poêle sèche ou au micro-ondes, les garnir de chou et de tinga et ajouter le pico de gallo et le reste du citron vert en quartiers."
+        ]
+      },
+      "it": {
+        "title": "Tacos di pollo stile tinga con cavolo e pico de gallo",
+        "steps": [
+          "Mescolare i pomodori a dadini, la cipolla rossa e il coriandolo con il succo di 1 lime e un pizzico di sale: è il pico de gallo. Condire il cavolo con un po' di succo dell'altro lime e un pizzico di sale.",
+          "Scaldare l'olio in una padella grande e appassire cipolla e aglio per 4 min.",
+          "Aggiungere pollo, paprika, peperoncino in polvere e origano e cuocere 4 min a fuoco vivo mescolando.",
+          "Aggiungere i pomodori tritati e un pizzico di sale, coprire e cuocere 6 min finché il pollo è a 75 °C al cuore e avvolto in una salsa densa e affumicata; sfilacciare le strisce con due forchette.",
+          "Scaldare le tortillas in una padella senza grassi o nel microonde, farcirle con il cavolo e la tinga e completare con il pico de gallo e gli spicchi di lime rimasti."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Chicken tinga",
+        "fr": "Tinga de poulet",
+        "it": "Tinga di pollo"
+      },
+      {
+        "en": "Tortillas and cabbage",
+        "fr": "Tortillas et chou",
+        "it": "Tortillas e cavolo"
+      },
+      {
+        "en": "Pico de gallo",
+        "fr": "Pico de gallo",
+        "it": "Pico de gallo"
+      }
+    ]
+  },
+  {
+    "id": "08f92545-4362-4245-a324-82aa380002fe",
+    "title": "Air-fryer chicken thigh quinoa bowls with black beans, corn and avocado-lime salsa",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 12,
+    "cook_min": 17,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "mexican",
+    "tags": [
+      "mexican",
+      "bowl",
+      "high protein",
+      "healthy"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "5b0df54e-707d-4729-a41c-1bef7d54dd2b",
+        "text": "360 g chicken thigh, boneless, skinless",
+        "component": 0
+      },
+      {
+        "id": "fed36264-386a-4fa5-a880-ec5fc72b5c16",
+        "text": "1 tsp cumin",
+        "component": 0
+      },
+      {
+        "id": "a5035b28-b8c9-4e32-b871-c1476a3bd92b",
+        "text": "1 tsp smoked paprika",
+        "component": 0
+      },
+      {
+        "id": "8a3cb384-4215-49a5-bd3a-c3624a5c1fe4",
+        "text": "80 g quinoa",
+        "component": 1
+      },
+      {
+        "id": "3781377a-4622-4731-bb6b-4f11c335565f",
+        "text": "120 g black beans, drained",
+        "component": 1
+      },
+      {
+        "id": "718cb14b-4710-4097-8e51-18303ff9ac46",
+        "text": "100 g corn, drained",
+        "component": 2
+      },
+      {
+        "id": "7ae0a4eb-4102-41c9-9362-60e6c7860863",
+        "text": "1 bell pepper, diced",
+        "component": 2
+      },
+      {
+        "id": "0c3ad0d4-3d6f-4648-98ff-aead42a296b7",
+        "text": "½ avocado, diced",
+        "component": 3
+      },
+      {
+        "id": "35769415-e1ee-450f-8968-2c8b86b5302b",
+        "text": "1 tomato, diced",
+        "component": 3
+      },
+      {
+        "id": "58b39f5b-c855-44c3-ac94-6bc405face3d",
+        "text": "2 limes",
+        "component": 3
+      },
+      {
+        "id": "c9af3083-88fa-4fff-8a15-59eac4496794",
+        "text": "5 g fresh coriander, chopped",
+        "optional": true,
+        "component": 3
+      },
+      {
+        "id": "6757d37b-3c51-4be7-a388-7f1a5ef870f7",
+        "text": "salt"
+      },
+      {
+        "id": "275ef543-c105-406c-8bdb-0276cd4caeb6",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Rinse the quinoa and simmer it in a pot with 160 ml water and a pinch of salt, covered, for 12 min; stir in the black beans and leave covered off the heat for 3 min.",
+      "Meanwhile season the chicken with the cumin, paprika, salt and pepper and air-fry at 200°C for 8 min.",
+      "Turn the chicken, add the corn and pepper to the basket and air-fry 8–10 min more until the chicken is 75°C inside and the corn is charred in places.",
+      "While it cooks, mix the avocado, tomato, coriander, the juice of 1½ limes and a pinch of salt.",
+      "Slice the chicken and serve in bowls on the quinoa and beans with the corn and pepper, the avocado-lime salsa and the last lime in wedges."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Bols de quinoa aux hauts de cuisse de poulet au air fryer, haricots noirs, maïs et salsa avocat-citron vert",
+        "steps": [
+          "Rincer le quinoa et le cuire à couvert dans une casserole avec 160 ml d'eau et une pincée de sel pendant 12 min ; incorporer les haricots noirs et laisser reposer 3 min à couvert hors du feu.",
+          "Pendant ce temps, assaisonner le poulet avec le cumin, le paprika, du sel et du poivre et le cuire au air fryer à 200 °C pendant 8 min.",
+          "Retourner le poulet, ajouter le maïs et le poivron dans le panier et cuire encore 8 à 10 min jusqu'à ce que le poulet soit à 75 °C à cœur et le maïs grillé par endroits.",
+          "Pendant la cuisson, mélanger l'avocat, la tomate, la coriandre, le jus de 1 citron vert et demi et une pincée de sel.",
+          "Trancher le poulet et le servir dans des bols sur le quinoa aux haricots avec le maïs et le poivron, la salsa avocat-citron vert et le dernier citron vert en quartiers."
+        ]
+      },
+      "it": {
+        "title": "Bowl di quinoa con sovracosce di pollo in friggitrice ad aria, fagioli neri, mais e salsa di avocado e lime",
+        "steps": [
+          "Sciacquare la quinoa e cuocerla coperta in una pentola con 160 ml d'acqua e un pizzico di sale per 12 min; unire i fagioli neri e lasciare riposare coperto 3 min fuori dal fuoco.",
+          "Nel frattempo condire il pollo con cumino, paprika, sale e pepe e cuocerlo in friggitrice ad aria a 200 °C per 8 min.",
+          "Girare il pollo, aggiungere nel cestello mais e peperone e cuocere altri 8–10 min finché il pollo è a 75 °C al cuore e il mais è abbrustolito qua e là.",
+          "Durante la cottura mescolare avocado, pomodoro, coriandolo, il succo di 1 lime e mezzo e un pizzico di sale.",
+          "Affettare il pollo e servirlo nelle bowl sulla quinoa con i fagioli, con mais e peperone, la salsa di avocado e lime e l'ultimo lime a spicchi."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Chicken thighs",
+        "fr": "Hauts de cuisse de poulet",
+        "it": "Sovracosce di pollo"
+      },
+      {
+        "en": "Quinoa with black beans",
+        "fr": "Quinoa aux haricots noirs",
+        "it": "Quinoa con fagioli neri"
+      },
+      {
+        "en": "Charred corn and pepper",
+        "fr": "Maïs et poivron grillés",
+        "it": "Mais e peperone abbrustoliti"
+      },
+      {
+        "en": "Avocado-lime salsa",
+        "fr": "Salsa avocat-citron vert",
+        "it": "Salsa di avocado e lime"
+      }
+    ]
+  },
+  {
+    "id": "f9a1ca18-8cdf-4017-85c0-474c21bdf069",
+    "title": "Smoky turkey and black beans with air-fryer sweet potato and salsa roja",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 12,
+    "cook_min": 18,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "mexican",
+    "tags": [
+      "mexican",
+      "high protein",
+      "healthy",
+      "comfort",
+      "autumn"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "61b16095-fb04-47fe-bf12-8a274dd759fb",
+        "text": "360 g turkey mince",
+        "component": 0
+      },
+      {
+        "id": "ffcc7d0d-3567-45f1-8ec4-eff352d61463",
+        "text": "1 bell pepper, diced",
+        "component": 0
+      },
+      {
+        "id": "8ab2d668-91f0-4b8b-befe-11392a225d15",
+        "text": "120 g black beans, drained",
+        "component": 0
+      },
+      {
+        "id": "5bfc36cd-34ec-4ffb-bd9e-4a602e5f094b",
+        "text": "100 g spinach",
+        "component": 0
+      },
+      {
+        "id": "726d2908-f366-442a-a6a2-06dc0fa4714d",
+        "text": "2 cloves garlic, chopped",
+        "component": 0
+      },
+      {
+        "id": "10bd7033-2fbc-4d02-8902-f502e5b0edc3",
+        "text": "1 tsp smoked paprika",
+        "component": 0
+      },
+      {
+        "id": "6eb39f0b-5f6e-42f1-abdd-aaa122d1061e",
+        "text": "1 tsp cumin",
+        "component": 0
+      },
+      {
+        "id": "1dbcbfd0-31b8-4b19-be1d-8b6f98a2c008",
+        "text": "1 tsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "23b3fad3-0cc2-4368-9302-9c025a4fe11e",
+        "text": "400 g sweet potato, cut into 2 cm cubes",
+        "component": 1
+      },
+      {
+        "id": "e2202265-212e-42b2-83e6-642d34120669",
+        "text": "1 tsp olive oil",
+        "component": 1
+      },
+      {
+        "id": "e9c9aa6c-2ec9-41c0-ace9-5240ff5432e2",
+        "text": "2 tomatoes, finely diced",
+        "component": 2
+      },
+      {
+        "id": "f2aee79a-84cf-4832-82be-ad95c4c9adfd",
+        "text": "½ red onion, finely chopped",
+        "component": 2
+      },
+      {
+        "id": "66c3634e-bbcd-4d0a-9ec8-685a51e2d4bb",
+        "text": "2 limes",
+        "component": 2
+      },
+      {
+        "id": "710e4650-71d5-4a72-8030-09f2cd8d2bc2",
+        "text": "½ tsp chili flakes",
+        "component": 2
+      },
+      {
+        "id": "d845b20b-19c9-42ec-9249-c12b77a16a07",
+        "text": "salt"
+      },
+      {
+        "id": "04626e9b-c95f-440c-828b-daa4820663de",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Toss the sweet potato with 1 tsp oil and a pinch of salt and air-fry at 200°C for 16–18 min, shaking halfway, until soft inside and golden.",
+      "Meanwhile mix the tomatoes, red onion, chili flakes, the juice of 1 lime and a pinch of salt: that's the salsa roja.",
+      "Heat 1 tsp oil in a large frying pan and cook the turkey mince over high heat for 5 min, breaking it up, until browned.",
+      "Add the pepper, garlic, paprika and cumin and cook 4 min, then stir in the black beans and spinach and cook 2 min until the spinach wilts; season.",
+      "Serve the turkey and beans with the sweet potato, the salsa roja and the other lime in wedges."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Dinde fumée aux haricots noirs, patate douce au air fryer et salsa roja",
+        "steps": [
+          "Mélanger la patate douce avec 1 c. à café d'huile et une pincée de sel et la cuire au air fryer à 200 °C pendant 16 à 18 min en secouant à mi-cuisson, jusqu'à ce qu'elle soit fondante et dorée.",
+          "Pendant ce temps, mélanger les tomates, l'oignon rouge, le piment en flocons, le jus de 1 citron vert et une pincée de sel : c'est la salsa roja.",
+          "Chauffer 1 c. à café d'huile dans une grande poêle et cuire le haché de dinde à feu vif 5 min en l'émiettant, jusqu'à ce qu'il soit doré.",
+          "Ajouter le poivron, l'ail, le paprika et le cumin et cuire 4 min, puis incorporer les haricots noirs et les épinards et cuire 2 min jusqu'à ce que les épinards tombent ; assaisonner.",
+          "Servir la dinde aux haricots avec la patate douce, la salsa roja et l'autre citron vert en quartiers."
+        ]
+      },
+      "it": {
+        "title": "Tacchino affumicato con fagioli neri, patata dolce in friggitrice ad aria e salsa roja",
+        "steps": [
+          "Condire la patata dolce con 1 cucchiaino d'olio e un pizzico di sale e cuocerla in friggitrice ad aria a 200 °C per 16–18 min, scuotendo a metà, finché è morbida dentro e dorata.",
+          "Nel frattempo mescolare pomodori, cipolla rossa, peperoncino in fiocchi, il succo di 1 lime e un pizzico di sale: è la salsa roja.",
+          "Scaldare 1 cucchiaino d'olio in una padella grande e cuocere il macinato di tacchino a fuoco vivo per 5 min sgranandolo, finché è rosolato.",
+          "Aggiungere peperone, aglio, paprika e cumino e cuocere 4 min, poi unire i fagioli neri e gli spinaci e cuocere 2 min finché gli spinaci appassiscono; regolare di sale e pepe.",
+          "Servire il tacchino con i fagioli insieme alla patata dolce, alla salsa roja e all'altro lime a spicchi."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Smoky turkey and black beans",
+        "fr": "Dinde fumée aux haricots noirs",
+        "it": "Tacchino affumicato con fagioli neri"
+      },
+      {
+        "en": "Sweet potato",
+        "fr": "Patate douce",
+        "it": "Patata dolce"
+      },
+      {
+        "en": "Salsa roja",
+        "fr": "Salsa roja",
+        "it": "Salsa roja"
+      }
+    ]
+  },
+  {
+    "id": "67dd5924-6ca3-4a31-a694-3e4c776edc6f",
+    "title": "Air-fryer Peruvian chicken thighs with potatoes, tomato-onion salad and ají verde yogurt",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 10,
+    "cook_min": 20,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "peruvian",
+    "tags": [
+      "peruvian",
+      "high protein",
+      "healthy",
+      "spicy"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "e6564972-a533-42eb-b0b3-d3ec9c09a590",
+        "text": "360 g chicken thigh, boneless, skinless",
+        "component": 0
+      },
+      {
+        "id": "76a90710-ddcd-4b9a-add0-2213be80d081",
+        "text": "1 tsp cumin",
+        "component": 0
+      },
+      {
+        "id": "6c16caf2-396e-47c8-a19f-6761e1463351",
+        "text": "1 tsp smoked paprika",
+        "component": 0
+      },
+      {
+        "id": "27f479b4-5387-4c48-9d43-294bff65b5f9",
+        "text": "2 cloves garlic, grated",
+        "component": 0
+      },
+      {
+        "id": "e6822c77-fa6b-4daf-9f1c-231aba34fb88",
+        "text": "450 g potatoes, cut into 2 cm cubes",
+        "component": 1
+      },
+      {
+        "id": "94df4944-13b3-4669-a3cb-e1bc55c3f907",
+        "text": "1 tsp olive oil",
+        "component": 1
+      },
+      {
+        "id": "984eff66-58ea-4e5f-9103-7d8632f2107f",
+        "text": "2 tomatoes, cut into wedges",
+        "component": 2
+      },
+      {
+        "id": "04c2dc92-6249-4402-b8b3-57f023d61bc1",
+        "text": "½ red onion, thinly sliced",
+        "component": 2
+      },
+      {
+        "id": "ea4d2e85-f030-4a85-ae50-79618c002a96",
+        "text": "1 tbsp vinegar",
+        "component": 2
+      },
+      {
+        "id": "024561bf-7ef1-43f7-a528-87eac0344919",
+        "text": "100 g greek yogurt",
+        "component": 3
+      },
+      {
+        "id": "ef0dde9d-671e-4c7f-91f6-9a89d081a2c3",
+        "text": "20 g fresh coriander, chopped",
+        "component": 3
+      },
+      {
+        "id": "51ce055e-f3a6-4b6b-bbc2-37fbb9e7966a",
+        "text": "1 fresh chilli, green, chopped",
+        "component": 3
+      },
+      {
+        "id": "3c340316-6854-47d6-a139-6cbdc46c5919",
+        "text": "1 lime",
+        "component": 3
+      },
+      {
+        "id": "3a5f77f8-fa93-4fa4-a7fa-52b154edda7b",
+        "text": "salt"
+      },
+      {
+        "id": "a70e6f76-bb1f-4927-b364-216f08bf68f8",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Toss the potatoes with the oil and a pinch of salt and air-fry at 200°C for 6 min.",
+      "Rub the chicken with the cumin, paprika, garlic, salt and pepper, add it to the basket with the potatoes and air-fry at 200°C for 14–16 min more, turning the chicken halfway, until it is 75°C inside and the potatoes are golden.",
+      "Meanwhile toss the tomatoes and red onion with the vinegar and a pinch of salt.",
+      "Finely chop the coriander and chilli together and stir them into the yogurt with the zest and juice of the lime and a pinch of salt: that's the ají verde.",
+      "Serve the chicken and potatoes with the tomato-onion salad and the ají verde yogurt."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Hauts de cuisse de poulet à la péruvienne au air fryer, pommes de terre, salade tomate-oignon et yaourt ají verde",
+        "steps": [
+          "Mélanger les pommes de terre avec l'huile et une pincée de sel et les cuire au air fryer à 200 °C pendant 6 min.",
+          "Frotter le poulet avec le cumin, le paprika, l'ail, du sel et du poivre, l'ajouter dans le panier avec les pommes de terre et cuire au air fryer à 200 °C encore 14 à 16 min en retournant le poulet à mi-cuisson, jusqu'à ce qu'il soit à 75 °C à cœur et les pommes de terre dorées.",
+          "Pendant ce temps, mélanger les tomates et l'oignon rouge avec le vinaigre et une pincée de sel.",
+          "Hacher finement ensemble la coriandre et le piment et les mélanger au yaourt avec le zeste et le jus du citron vert et une pincée de sel : c'est l'ají verde.",
+          "Servir le poulet et les pommes de terre avec la salade tomate-oignon et le yaourt ají verde."
+        ]
+      },
+      "it": {
+        "title": "Sovracosce di pollo alla peruviana in friggitrice ad aria con patate, insalata di pomodori e cipolla e yogurt ají verde",
+        "steps": [
+          "Condire le patate con l'olio e un pizzico di sale e cuocerle in friggitrice ad aria a 200 °C per 6 min.",
+          "Massaggiare il pollo con cumino, paprika, aglio, sale e pepe, aggiungerlo nel cestello con le patate e cuocere in friggitrice ad aria a 200 °C per altri 14–16 min, girando il pollo a metà, finché è a 75 °C al cuore e le patate sono dorate.",
+          "Nel frattempo condire pomodori e cipolla rossa con l'aceto e un pizzico di sale.",
+          "Tritare finemente insieme coriandolo e peperoncino e mescolarli allo yogurt con scorza e succo del lime e un pizzico di sale: è l'ají verde.",
+          "Servire pollo e patate con l'insalata di pomodori e cipolla e lo yogurt ají verde."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Chicken thighs",
+        "fr": "Hauts de cuisse de poulet",
+        "it": "Sovracosce di pollo"
+      },
+      {
+        "en": "Potatoes",
+        "fr": "Pommes de terre",
+        "it": "Patate"
+      },
+      {
+        "en": "Tomato-onion salad",
+        "fr": "Salade tomate-oignon",
+        "it": "Insalata di pomodori e cipolla"
+      },
+      {
+        "en": "Ají verde yogurt",
+        "fr": "Yaourt ají verde",
+        "it": "Yogurt ají verde"
+      }
+    ]
+  },
+  {
+    "id": "cff8a106-01b5-4807-a083-2debdb70eb88",
+    "title": "Air-fryer chicken and pepper wraps with garlic-parsley yogurt",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 12,
+    "cook_min": 15,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "argentinian",
+    "tags": [
+      "argentinian",
+      "wrap",
+      "high protein",
+      "healthy",
+      "quick"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "1198268f-63f5-49ba-9348-93f1c4b13815",
+        "text": "360 g chicken breast, cut into strips",
+        "component": 0
+      },
+      {
+        "id": "04ab6e09-f1a7-4068-942a-159824319592",
+        "text": "2 bell peppers, cut into strips",
+        "component": 0
+      },
+      {
+        "id": "0d06b87c-df06-4905-b461-9aee4c7db024",
+        "text": "1 red onion, cut into wedges",
+        "component": 0
+      },
+      {
+        "id": "066e8d23-16fe-4190-8396-c09d842af25a",
+        "text": "1 tsp smoked paprika",
+        "component": 0
+      },
+      {
+        "id": "d1fbcf4d-469b-4398-bee6-eb5cf61b0d4d",
+        "text": "1 tsp dried oregano",
+        "component": 0
+      },
+      {
+        "id": "2a71a896-6c6c-48ba-91ff-5f0e29d9589a",
+        "text": "1 tsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "5d87352e-52bc-4578-b4a9-77ce68fd8756",
+        "text": "160 g tortillas, 4 small wheat wraps",
+        "component": 1
+      },
+      {
+        "id": "e35cb103-fd26-48a6-b64d-c8c3bfec5299",
+        "text": "100 g lettuce, shredded",
+        "component": 1
+      },
+      {
+        "id": "f6843dd5-b953-4b40-ab0f-f95e8d999b0d",
+        "text": "100 g greek yogurt",
+        "component": 2
+      },
+      {
+        "id": "6a80de51-1978-437f-a1aa-8e45ed0449d5",
+        "text": "20 g parsley, finely chopped",
+        "component": 2
+      },
+      {
+        "id": "a721aa08-8c48-4b52-9844-979aca64a7ae",
+        "text": "1 lemon",
+        "component": 2
+      },
+      {
+        "id": "cd6f6e61-d49c-40e3-a129-74c6c15eaaa0",
+        "text": "1 clove garlic, grated",
+        "component": 2
+      },
+      {
+        "id": "c5784f44-7467-4a7b-b9e5-282a83bd38c2",
+        "text": "½ tsp chili flakes",
+        "optional": true,
+        "component": 2
+      },
+      {
+        "id": "2e991765-a399-47dc-99b1-63fe601637b1",
+        "text": "salt"
+      },
+      {
+        "id": "769cd1e1-e6f4-4f80-b6d0-b467db7e810b",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Toss the chicken, peppers and red onion with the paprika, oregano, oil, salt and pepper.",
+      "Air-fry at 200°C for 12–14 min, shaking halfway, until the chicken is 75°C inside and the peppers are soft and charred at the edges.",
+      "Meanwhile stir the parsley, garlic, the zest and juice of half the lemon and a pinch of salt into the yogurt.",
+      "Warm the wraps for 1 min in the air fryer or a dry pan.",
+      "Fill the wraps with the lettuce, the chicken and peppers, a squeeze of the rest of the lemon, the garlic-parsley yogurt and the chili flakes, and roll up."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Wraps poulet-poivrons au air fryer, yaourt ail-persil",
+        "steps": [
+          "Mélanger le poulet, les poivrons et l'oignon rouge avec le paprika, l'origan, l'huile, du sel et du poivre.",
+          "Cuire au air fryer à 200 °C pendant 12 à 14 min en secouant à mi-cuisson, jusqu'à ce que le poulet soit à 75 °C à cœur et les poivrons tendres et grillés sur les bords.",
+          "Pendant ce temps, incorporer au yaourt le persil, l'ail, le zeste et le jus d'une moitié du citron et une pincée de sel.",
+          "Réchauffer les wraps 1 min au air fryer ou dans une poêle sèche.",
+          "Garnir les wraps de salade, de poulet et de poivrons, d'un filet du reste du citron, du yaourt ail-persil et du piment en flocons, puis les rouler."
+        ]
+      },
+      "it": {
+        "title": "Piadine di pollo e peperoni in friggitrice ad aria con yogurt aglio e prezzemolo",
+        "steps": [
+          "Condire pollo, peperoni e cipolla rossa con paprika, origano, olio, sale e pepe.",
+          "Cuocere in friggitrice ad aria a 200 °C per 12–14 min, scuotendo a metà, finché il pollo è a 75 °C al cuore e i peperoni sono morbidi e abbrustoliti ai bordi.",
+          "Nel frattempo mescolare allo yogurt il prezzemolo, l'aglio, la scorza e il succo di mezzo limone e un pizzico di sale.",
+          "Scaldare le piadine 1 min in friggitrice ad aria o in una padella senza grassi.",
+          "Farcire le piadine con lattuga, pollo e peperoni, un po' di succo del resto del limone, lo yogurt aglio e prezzemolo e il peperoncino in fiocchi, poi arrotolarle."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Chicken and peppers",
+        "fr": "Poulet et poivrons",
+        "it": "Pollo e peperoni"
+      },
+      {
+        "en": "Wraps and lettuce",
+        "fr": "Wraps et salade",
+        "it": "Piadine e lattuga"
+      },
+      {
+        "en": "Garlic-parsley yogurt",
+        "fr": "Yaourt ail-persil",
+        "it": "Yogurt aglio e prezzemolo"
+      }
+    ]
   }
 ]
