@@ -12,7 +12,7 @@ import { useI18n } from '../../i18n/index.tsx';
  * fills the current segment part way (the taste quiz, card by card).
  */
 export function StepBar({ back = true, progress, right }: {
-  back?: boolean | string;
+  back?: boolean | string | (() => void);
   progress?: { index: number; count: number; fill?: number };
   right?: ReactNode;
 }) {
@@ -22,7 +22,7 @@ export function StepBar({ back = true, progress, right }: {
     <div className="ob__bar">
       {back ? (
         <button type="button" className="icon-btn icon-btn--filled" aria-label={t('app.back')}
-          onClick={() => (typeof back === 'string' ? navigate(back) : navigate(-1))}>
+          onClick={() => (typeof back === 'function' ? back() : typeof back === 'string' ? navigate(back) : navigate(-1))}>
           <Icon name="back" />
         </button>
       ) : <span className="ob__bar-gap" />}
@@ -58,8 +58,8 @@ export function Step({
   overline?: ReactNode;
   /** Which segment is current (0-based) out of how many; none on account and household screens. */
   progress?: { index: number; count: number };
-  /** true: go back in history; a path: go there; false: no back button. */
-  back?: boolean | string;
+  /** true: go back in history; a path: go there; a function: call it; false: no back button. */
+  back?: boolean | string | (() => void);
   /** Shows "Passer" in the top bar. */
   onSkip?: () => void;
   /** The bottom button: "Continuer" unless given a label. */
