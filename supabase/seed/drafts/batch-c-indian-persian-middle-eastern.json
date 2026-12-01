@@ -2550,7 +2550,7 @@
     "ingredients": [
       {
         "id": "6ae4a15e-2967-49a3-a040-072db0b82883",
-        "text": "380 g chicken thigh, boneless, skinless, in strips",
+        "text": "360 g chicken thigh, boneless, skinless, in strips",
         "component": 0
       },
       {
@@ -2580,7 +2580,7 @@
       },
       {
         "id": "23d7b739-b6f0-4634-83eb-719a98766cc2",
-        "text": "120 g bulgur",
+        "text": "110 g bulgur",
         "component": 1
       },
       {
@@ -2619,7 +2619,7 @@
       }
     ],
     "steps": [
-      "Put the bulgur in a pot with 240 ml water and a pinch of salt, bring to the boil, cover and simmer on low for 10 min, then rest 5 min off the heat.",
+      "Put the bulgur in a pot with 220 ml water and a pinch of salt, bring to the boil, cover and simmer on low for 10 min, then rest 5 min off the heat.",
       "Toss the chicken with the cumin, paprika, cinnamon, turmeric, oil, the juice of half the lemon and a pinch of salt.",
       "Air-fry the chicken at 200°C for 14–16 min, shaking halfway, until charred at the edges and 75°C inside.",
       "Meanwhile toss the tomatoes, cucumber and cabbage with the rest of the lemon juice and a pinch of salt; mix the yogurt with the garlic and a pinch of salt.",
@@ -2629,7 +2629,7 @@
       "fr": {
         "title": "Poulet shawarma au air fryer, boulgour, salade hachée et yaourt à l’ail",
         "steps": [
-          "Mettre le boulgour dans une casserole avec 240 ml d'eau et une pincée de sel, porter à ébullition, couvrir et cuire 10 min à feu doux, puis laisser reposer 5 min hors du feu.",
+          "Mettre le boulgour dans une casserole avec 220 ml d'eau et une pincée de sel, porter à ébullition, couvrir et cuire 10 min à feu doux, puis laisser reposer 5 min hors du feu.",
           "Mélanger le poulet avec le cumin, le paprika, la cannelle, le curcuma, l'huile, le jus d'un demi-citron et une pincée de sel.",
           "Cuire le poulet au air fryer à 200 °C pendant 14 à 16 min en secouant à mi-cuisson, jusqu'à ce qu'il soit grillé sur les bords et à 75 °C à cœur.",
           "Pendant ce temps, mélanger les tomates, le concombre et le chou avec le reste du jus de citron et une pincée de sel ; mélanger le yaourt avec l'ail et une pincée de sel.",
@@ -2639,7 +2639,7 @@
       "it": {
         "title": "Pollo shawarma in friggitrice ad aria con bulgur, insalata tritata e yogurt all'aglio",
         "steps": [
-          "Mettere il bulgur in una pentola con 240 ml d'acqua e un pizzico di sale, portare a bollore, coprire e cuocere 10 min a fuoco basso, poi lasciar riposare 5 min fuori dal fuoco.",
+          "Mettere il bulgur in una pentola con 220 ml d'acqua e un pizzico di sale, portare a bollore, coprire e cuocere 10 min a fuoco basso, poi lasciar riposare 5 min fuori dal fuoco.",
           "Condire il pollo con cumino, paprika, cannella, curcuma, olio, il succo di mezzo limone e un pizzico di sale.",
           "Cuocere il pollo in friggitrice ad aria a 200 °C per 14–16 min, scuotendo a metà, finché è abbrustolito ai bordi e a 75 °C al cuore.",
           "Nel frattempo condire pomodori, cetriolo e cavolo con il resto del succo di limone e un pizzico di sale; mescolare lo yogurt con l'aglio e un pizzico di sale.",
@@ -2812,6 +2812,551 @@
         "en": "Garlic-lime yogurt",
         "fr": "Yaourt ail-citron vert",
         "it": "Yogurt aglio e lime"
+      }
+    ]
+  },
+  {
+    "id": "97320ed5-27ec-4b85-84a7-1116e4675ab9",
+    "title": "Air-fryer salmon tikka with spiced potatoes, green beans and mint raita",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 10,
+    "cook_min": 20,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "indian",
+    "tags": [
+      "indian",
+      "asian",
+      "healthy",
+      "high protein"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "c968d796-e1c4-4f4a-a5fb-56c97ff3cf8b",
+        "text": "300 g salmon fillet, 2 fillets",
+        "component": 0
+      },
+      {
+        "id": "d06fc3e8-1ce7-41aa-9022-9654f87940e9",
+        "text": "2 tsp garam masala",
+        "component": 0
+      },
+      {
+        "id": "3c1fd172-150b-4997-8f6e-c731673fcc01",
+        "text": "1 tsp paprika",
+        "component": 0
+      },
+      {
+        "id": "b58921a2-45d5-4da6-86b9-f2c285598e63",
+        "text": "1 lemon",
+        "component": 0
+      },
+      {
+        "id": "83c8f35c-a931-464e-b57b-e2e5ff2677c5",
+        "text": "400 g potato, in 2 cm cubes",
+        "component": 1
+      },
+      {
+        "id": "f599abda-5207-45b8-90bd-5b044c0387ab",
+        "text": "300 g green beans, trimmed",
+        "component": 1
+      },
+      {
+        "id": "3d768859-262d-4938-b006-e5607aabb678",
+        "text": "1 tsp cumin",
+        "component": 1
+      },
+      {
+        "id": "0b05bd11-3694-4dea-b3a5-2cd8a2d15c2a",
+        "text": "0.5 tsp turmeric",
+        "component": 1
+      },
+      {
+        "id": "ba0bf087-685d-4a0e-b786-b92a63577e68",
+        "text": "2 tsp olive oil",
+        "component": 1
+      },
+      {
+        "id": "9ea79149-41b8-49c1-8142-cec60e79281e",
+        "text": "150 g skyr",
+        "component": 2
+      },
+      {
+        "id": "9a354152-5319-495e-99e8-a12fa034c545",
+        "text": "10 g fresh mint, chopped",
+        "component": 2
+      },
+      {
+        "id": "a6710b97-07ee-43e3-8c9b-cf41aea4dfbc",
+        "text": "salt"
+      }
+    ],
+    "steps": [
+      "Toss the potatoes with the cumin, turmeric, half the oil and a pinch of salt and air-fry at 200°C for 10 min.",
+      "Meanwhile rub the salmon with the garam masala, paprika, the juice of half the lemon and a pinch of salt; toss the green beans with the rest of the oil.",
+      "Shake the potatoes, add the salmon and green beans to the air fryer and cook 9–10 min more, until the salmon flakes and the potatoes are golden.",
+      "Stir the mint, a squeeze of lemon and a pinch of salt into the skyr.",
+      "Serve the salmon with the potatoes and green beans, the raita and the rest of the lemon in wedges."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Saumon tikka au air fryer, pommes de terre épicées, haricots verts et raïta à la menthe",
+        "steps": [
+          "Mélanger les pommes de terre avec le cumin, le curcuma, la moitié de l'huile et une pincée de sel et les cuire au air fryer à 200 °C pendant 10 min.",
+          "Pendant ce temps, frotter le saumon avec le garam masala, le paprika, le jus d'un demi-citron et une pincée de sel ; mélanger les haricots verts avec le reste de l'huile.",
+          "Secouer les pommes de terre, ajouter le saumon et les haricots verts dans le air fryer et cuire encore 9 à 10 min, jusqu'à ce que le saumon s'effeuille et que les pommes de terre soient dorées.",
+          "Incorporer au skyr la menthe, un filet de citron et une pincée de sel.",
+          "Servir le saumon avec les pommes de terre et les haricots verts, la raïta et le reste du citron en quartiers."
+        ]
+      },
+      "it": {
+        "title": "Salmone tikka in friggitrice ad aria con patate speziate, fagiolini e raita alla menta",
+        "steps": [
+          "Condire le patate con cumino, curcuma, metà dell'olio e un pizzico di sale e cuocerle in friggitrice ad aria a 200 °C per 10 min.",
+          "Nel frattempo massaggiare il salmone con garam masala, paprika, il succo di mezzo limone e un pizzico di sale; condire i fagiolini con il resto dell'olio.",
+          "Scuotere le patate, aggiungere salmone e fagiolini nella friggitrice ad aria e cuocere altri 9–10 min, finché il salmone si sfalda e le patate sono dorate.",
+          "Mescolare allo skyr la menta, una spruzzata di limone e un pizzico di sale.",
+          "Servire il salmone con patate e fagiolini, la raita e il resto del limone a spicchi."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Salmon tikka",
+        "fr": "Saumon tikka",
+        "it": "Salmone tikka"
+      },
+      {
+        "en": "Spiced potatoes and green beans",
+        "fr": "Pommes de terre épicées et haricots verts",
+        "it": "Patate speziate e fagiolini"
+      },
+      {
+        "en": "Mint raita",
+        "fr": "Raïta à la menthe",
+        "it": "Raita alla menta"
+      }
+    ]
+  },
+  {
+    "id": "2e272b17-490f-4b08-a46e-d6c4a38144aa",
+    "title": "Air-fryer cod shawarma with warm pittas, pickled onions and tahini-lemon drizzle",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 12,
+    "cook_min": 12,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "lebanese",
+    "tags": [
+      "lebanese",
+      "middle eastern",
+      "healthy",
+      "high protein",
+      "quick"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "e55c7e7c-1fe7-4836-91aa-0a94761f8173",
+        "text": "400 g cod fillet, in large chunks",
+        "component": 0
+      },
+      {
+        "id": "bfc73ad6-5d3d-4883-8162-b26442db12d8",
+        "text": "1 tsp cumin",
+        "component": 0
+      },
+      {
+        "id": "e60a288f-def3-45bf-822c-b4a9bc8e6544",
+        "text": "1 tsp paprika",
+        "component": 0
+      },
+      {
+        "id": "42f35be7-c4b0-4aef-b30c-f8ae55b9d23e",
+        "text": "0.5 tsp cinnamon",
+        "component": 0
+      },
+      {
+        "id": "0a47951c-c262-4002-8391-cfb66234851e",
+        "text": "0.5 tsp turmeric",
+        "component": 0
+      },
+      {
+        "id": "72baa4a4-759b-453e-8dbb-212443e4f0f5",
+        "text": "2 tsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "55b385c3-ea8c-4d7f-8115-051573959313",
+        "text": "4 pita",
+        "component": 1
+      },
+      {
+        "id": "c5e47cc4-3e87-4917-8356-b9718a3aa461",
+        "text": "1 onion, red, thinly sliced",
+        "component": 2
+      },
+      {
+        "id": "d24634b9-8f99-4311-8084-02e1a431ed94",
+        "text": "1 tbsp vinegar",
+        "component": 2
+      },
+      {
+        "id": "5c1f0e7b-1695-4329-a3ac-fd1123090ad4",
+        "text": "2 tomato, sliced",
+        "component": 2
+      },
+      {
+        "id": "6023637c-e0c2-4845-8bb5-ae1725b85716",
+        "text": "100 g lettuce, shredded",
+        "component": 2
+      },
+      {
+        "id": "cbf18fb7-76a5-4085-b175-14675cbb1472",
+        "text": "2 tbsp tahini",
+        "component": 3
+      },
+      {
+        "id": "7aa53258-74fc-4cb5-a0ad-37a421c4019a",
+        "text": "1 lemon, juiced",
+        "component": 3
+      },
+      {
+        "id": "38e15d68-1a10-4672-b502-61d549b83fda",
+        "text": "salt"
+      }
+    ],
+    "steps": [
+      "Toss the red onion with the vinegar and a good pinch of salt and leave it to pickle while you cook.",
+      "Toss the cod with the cumin, paprika, cinnamon, turmeric, oil and a pinch of salt and air-fry at 200°C for 8–10 min, until it flakes.",
+      "Meanwhile whisk the tahini with the lemon juice, 2–3 tbsp water and a pinch of salt into a pourable drizzle.",
+      "Warm the pittas in the air fryer for the last 1–2 min.",
+      "Serve the cod with the warm pittas, lettuce, tomatoes and pickled onions, with the tahini-lemon drizzle over."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Cabillaud shawarma au air fryer, pitas chaudes, oignons marinés et filet de tahini-citron",
+        "steps": [
+          "Mélanger l'oignon rouge avec le vinaigre et une bonne pincée de sel et le laisser mariner pendant la cuisson.",
+          "Mélanger le cabillaud avec le cumin, le paprika, la cannelle, le curcuma, l'huile et une pincée de sel et le cuire au air fryer à 200 °C pendant 8 à 10 min, jusqu'à ce qu'il s'effeuille.",
+          "Pendant ce temps, fouetter le tahini avec le jus de citron, 2 à 3 c. à soupe d'eau et une pincée de sel pour obtenir une sauce fluide.",
+          "Réchauffer les pitas dans le air fryer pendant les 1 à 2 dernières minutes.",
+          "Servir le cabillaud avec les pitas chaudes, la salade, les tomates et les oignons marinés, arrosé de sauce tahini-citron."
+        ]
+      },
+      "it": {
+        "title": "Merluzzo shawarma in friggitrice ad aria con pita calde, cipolle marinate e salsa tahina e limone",
+        "steps": [
+          "Condire la cipolla rossa con l'aceto e un bel pizzico di sale e lasciarla marinare durante la cottura.",
+          "Condire il merluzzo con cumino, paprika, cannella, curcuma, olio e un pizzico di sale e cuocerlo in friggitrice ad aria a 200 °C per 8–10 min, finché si sfalda.",
+          "Nel frattempo sbattere la tahina con il succo di limone, 2–3 cucchiai d'acqua e un pizzico di sale fino a ottenere una salsa fluida.",
+          "Scaldare le pita nella friggitrice ad aria negli ultimi 1–2 min.",
+          "Servire il merluzzo con le pita calde, la lattuga, i pomodori e le cipolle marinate, con sopra la salsa tahina e limone."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Cod shawarma",
+        "fr": "Cabillaud shawarma",
+        "it": "Merluzzo shawarma"
+      },
+      {
+        "en": "Pittas",
+        "fr": "Pitas",
+        "it": "Pita"
+      },
+      {
+        "en": "Pickled onions and salad",
+        "fr": "Oignons marinés et salade",
+        "it": "Cipolle marinate e insalata"
+      },
+      {
+        "en": "Tahini-lemon drizzle",
+        "fr": "Sauce tahini-citron",
+        "it": "Salsa tahina e limone"
+      }
+    ]
+  },
+  {
+    "id": "a480fbc0-8769-4048-bf78-5300c743e83d",
+    "title": "Spiced prawns with spinach and tomato couscous and green chutney yogurt",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 8,
+    "cook_min": 10,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "indian",
+    "tags": [
+      "indian",
+      "asian",
+      "healthy",
+      "high protein",
+      "quick"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": []
+    },
+    "ingredients": [
+      {
+        "id": "34c6f72d-0590-4722-9557-bbaa236b063a",
+        "text": "400 g prawns, raw, peeled",
+        "component": 0
+      },
+      {
+        "id": "abc8e6ae-ace6-45e7-bf77-7ba4c6b9d379",
+        "text": "2 tsp garam masala",
+        "component": 0
+      },
+      {
+        "id": "ac214c71-517d-44e6-894f-3143a55ed702",
+        "text": "2 clove garlic, crushed",
+        "component": 0
+      },
+      {
+        "id": "26af3c3b-7022-4435-bbdb-4895ac74cf88",
+        "text": "1 tbsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "6fbcf2cf-52da-4ee3-a94c-343b70c52d9e",
+        "text": "130 g couscous",
+        "component": 1
+      },
+      {
+        "id": "ffcb47c6-2e41-4f1a-b023-2a181cb1861f",
+        "text": "0.5 tsp turmeric",
+        "component": 1
+      },
+      {
+        "id": "5e52c396-37ff-4f2e-a178-8d65353d12a7",
+        "text": "200 g cherry tomatoes, halved",
+        "component": 1
+      },
+      {
+        "id": "7ed90b44-bbeb-4cb3-bc8b-6e81a01ec150",
+        "text": "200 g spinach",
+        "component": 1
+      },
+      {
+        "id": "2161ae4a-aae6-4651-b55c-9ae8ba485117",
+        "text": "150 g greek yogurt",
+        "component": 2
+      },
+      {
+        "id": "4db26099-2318-45cf-99c9-4788f3d491d9",
+        "text": "15 g fresh coriander, finely chopped",
+        "component": 2
+      },
+      {
+        "id": "03ae63f4-09b7-434f-8e8c-e81c340f3a06",
+        "text": "1 lime, zest and juice",
+        "component": 2
+      },
+      {
+        "id": "dd83384c-24a5-4482-a114-a1ed292767f7",
+        "text": "1 fresh chilli, green, finely chopped",
+        "optional": true,
+        "component": 2
+      },
+      {
+        "id": "5a7f24bd-7c5d-4aee-979a-e0a93e96a47c",
+        "text": "salt"
+      }
+    ],
+    "steps": [
+      "Put the couscous and turmeric in a bowl with a pinch of salt, pour over 170 ml boiling water, cover and leave 5 min.",
+      "Meanwhile stir the coriander, chilli, lime zest and juice and a pinch of salt into the yogurt.",
+      "Cook the prawns with the garlic and garam masala in the oil in a large frying pan over high heat for 3–4 min until pink; lift them out.",
+      "In the same pan, cook the cherry tomatoes for 2 min, then add the spinach and stir until wilted, about 2 min; season.",
+      "Fork the couscous into the spinach and tomatoes, top with the prawns and serve with the green chutney yogurt."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Crevettes épicées, semoule aux épinards et tomates et yaourt au chutney vert",
+        "steps": [
+          "Mettre la semoule et le curcuma dans un saladier avec une pincée de sel, verser 170 ml d'eau bouillante, couvrir et laisser gonfler 5 min.",
+          "Pendant ce temps, incorporer au yaourt la coriandre, le piment, le zeste et le jus du citron vert et une pincée de sel.",
+          "Cuire les crevettes avec l'ail et le garam masala dans l'huile dans une grande poêle à feu vif 3 à 4 min jusqu'à ce qu'elles soient roses ; les retirer.",
+          "Dans la même poêle, cuire les tomates cerises 2 min, puis ajouter les épinards et remuer jusqu'à ce qu'ils tombent, environ 2 min ; assaisonner.",
+          "Mélanger la semoule aux épinards et aux tomates à la fourchette, ajouter les crevettes et servir avec le yaourt au chutney vert."
+        ]
+      },
+      "it": {
+        "title": "Gamberi speziati con cuscus agli spinaci e pomodorini e yogurt al chutney verde",
+        "steps": [
+          "Mettere il cuscus e la curcuma in una ciotola con un pizzico di sale, versare 170 ml d'acqua bollente, coprire e lasciar riposare 5 min.",
+          "Nel frattempo mescolare allo yogurt il coriandolo, il peperoncino, scorza e succo del lime e un pizzico di sale.",
+          "Cuocere i gamberi con l'aglio e il garam masala nell'olio in una padella grande a fuoco vivo per 3–4 min finché sono rosa; toglierli dalla padella.",
+          "Nella stessa padella cuocere i pomodorini per 2 min, poi aggiungere gli spinaci e mescolare finché appassiscono, circa 2 min; regolare di sale.",
+          "Incorporare il cuscus a spinaci e pomodorini con una forchetta, aggiungere i gamberi e servire con lo yogurt al chutney verde."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Spiced prawns",
+        "fr": "Crevettes épicées",
+        "it": "Gamberi speziati"
+      },
+      {
+        "en": "Spinach and tomato couscous",
+        "fr": "Semoule aux épinards et tomates",
+        "it": "Cuscus agli spinaci e pomodorini"
+      },
+      {
+        "en": "Green chutney yogurt",
+        "fr": "Yaourt au chutney vert",
+        "it": "Yogurt al chutney verde"
+      }
+    ]
+  },
+  {
+    "id": "5d61aa4e-88a8-4a86-871b-2371f354f781",
+    "title": "Air-fryer trout with sumac potatoes and salad shirazi",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 10,
+    "cook_min": 20,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "persian",
+    "tags": [
+      "persian",
+      "middle eastern",
+      "healthy",
+      "high protein",
+      "summer"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "30183902-0b2e-48c5-bf02-43534b406d9b",
+        "text": "320 g trout, 2 fillets",
+        "component": 0
+      },
+      {
+        "id": "2cd695db-402c-448b-92e1-2925c4d0c8b5",
+        "text": "450 g potato, in 2 cm cubes",
+        "component": 1
+      },
+      {
+        "id": "619fbe01-f6a7-487f-830b-abb7b63ff1e7",
+        "text": "2 tsp sumac",
+        "component": 1
+      },
+      {
+        "id": "d7bbdcd5-c6bd-4176-bcec-e29d499e6c72",
+        "text": "1 tbsp olive oil",
+        "component": 1
+      },
+      {
+        "id": "f83e0260-ca9e-47dd-a032-846319cda96e",
+        "text": "1 cucumber, finely diced",
+        "component": 2
+      },
+      {
+        "id": "c5df570d-4cc0-49d1-bf2e-22e19f95d197",
+        "text": "2 tomato, finely diced",
+        "component": 2
+      },
+      {
+        "id": "561e4eb3-c3ac-4a85-bc54-ed7287d9f853",
+        "text": "75 g onion, red, finely diced",
+        "component": 2
+      },
+      {
+        "id": "f229b1a0-6201-423e-a3d8-b049f257cdc3",
+        "text": "1 lemon, juiced",
+        "component": 2
+      },
+      {
+        "id": "83dd8dd5-91a8-4018-af23-d17653191541",
+        "text": "1 tsp dried mint",
+        "component": 2
+      },
+      {
+        "id": "205a0093-8243-47c4-863b-a46595dc44e7",
+        "text": "salt"
+      },
+      {
+        "id": "a847521e-3846-4480-96b9-b52e837f8344",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Toss the potatoes with most of the oil, half the sumac and a pinch of salt and air-fry at 200°C for 10 min.",
+      "Rub the trout with the rest of the oil, salt and pepper. Shake the potatoes, lay the trout on top skin-side down and cook 8–10 min more, until the trout flakes and the potatoes are golden.",
+      "Meanwhile toss the cucumber, tomatoes and red onion with the lemon juice, dried mint and a good pinch of salt.",
+      "Sprinkle the potatoes with the rest of the sumac and serve with the trout and the salad shirazi."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Truite au air fryer, pommes de terre au sumac et salade shirazi",
+        "steps": [
+          "Mélanger les pommes de terre avec presque toute l'huile, la moitié du sumac et une pincée de sel et les cuire au air fryer à 200 °C pendant 10 min.",
+          "Frotter la truite avec le reste de l'huile, du sel et du poivre. Secouer les pommes de terre, poser la truite dessus côté peau et cuire encore 8 à 10 min, jusqu'à ce que la truite s'effeuille et que les pommes de terre soient dorées.",
+          "Pendant ce temps, mélanger le concombre, les tomates et l'oignon rouge avec le jus de citron, la menthe séchée et une bonne pincée de sel.",
+          "Saupoudrer les pommes de terre du reste du sumac et servir avec la truite et la salade shirazi."
+        ]
+      },
+      "it": {
+        "title": "Trota in friggitrice ad aria con patate al sommacco e insalata shirazi",
+        "steps": [
+          "Condire le patate con quasi tutto l'olio, metà del sommacco e un pizzico di sale e cuocerle in friggitrice ad aria a 200 °C per 10 min.",
+          "Massaggiare la trota con il resto dell'olio, sale e pepe. Scuotere le patate, adagiarvi sopra la trota dal lato della pelle e cuocere altri 8–10 min, finché la trota si sfalda e le patate sono dorate.",
+          "Nel frattempo condire cetriolo, pomodori e cipolla rossa con il succo di limone, la menta secca e un bel pizzico di sale.",
+          "Cospargere le patate con il resto del sommacco e servire con la trota e l'insalata shirazi."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Trout",
+        "fr": "Truite",
+        "it": "Trota"
+      },
+      {
+        "en": "Sumac potatoes",
+        "fr": "Pommes de terre au sumac",
+        "it": "Patate al sommacco"
+      },
+      {
+        "en": "Salad shirazi",
+        "fr": "Salade shirazi",
+        "it": "Insalata shirazi"
       }
     ]
   }
