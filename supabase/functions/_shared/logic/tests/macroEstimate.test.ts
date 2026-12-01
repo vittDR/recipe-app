@@ -6,9 +6,10 @@ import {
 
 const man: Body = { heightCm: 175, weightKg: 70, age: 30, sex: 'male', activity: 'active', aim: 'maintain' };
 
-test('resting energy is Mifflin–St Jeor', () => {
+test('resting energy is Mifflin–St Jeor; a skipped sex is the midpoint', () => {
   assert.equal(restingKcal(man), 1648.75);
   assert.equal(restingKcal({ ...man, sex: 'female' }), 1482.75);
+  assert.equal(restingKcal({ ...man, sex: 'unspecified' }), 1565.75);
 });
 
 test('maintaining: calories and protein for dinner, rounded to the slider steps', () => {

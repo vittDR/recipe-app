@@ -17,7 +17,7 @@
 // excess) so heavier bodies don't get inflated targets; dinner takes 5 points
 // more of the day's protein than of its calories.
 
-export type Sex = 'female' | 'male';
+export type Sex = 'female' | 'male' | 'unspecified';
 export type Activity = 'sedentary' | 'light' | 'active' | 'very';
 export type Aim = 'lean' | 'maintain' | 'build';
 export type DinnerShare = 0.3 | 0.35 | 0.4;
@@ -47,7 +47,8 @@ export type BodyField = keyof typeof BODY_LIMITS;
 const ACTIVITY_FACTOR: Record<Activity, number> = { sedentary: 1.2, light: 1.35, active: 1.5, very: 1.7 };
 /** Calories a day added for the aim. */
 const AIM_KCAL: Record<Aim, number> = { lean: -500, maintain: 0, build: 300 };
-const SEX_OFFSET: Record<Sex, number> = { female: -161, male: 5 };
+/** Mifflin–St Jeor's sex term; unspecified (skipped) takes the middle of the two. */
+const SEX_OFFSET: Record<Sex, number> = { female: -161, male: 5, unspecified: -78 };
 /** Protein per kg of reference weight per day. */
 const PROTEIN_PER_KG: Record<Aim, number> = { lean: 1.8, maintain: 1.2, build: 1.8 };
 const VERY_ACTIVE_PROTEIN_BONUS = 0.2;

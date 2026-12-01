@@ -8,8 +8,7 @@
 // the location state), so back, a swipe back and Android's back step through
 // the pages and then return to Goals, with the answers kept along the way.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Icon } from '../../components/Icon.tsx';
-import { Segmented } from '../../components/ui.tsx';
+import { Icon, type IconName } from '../../components/Icon.tsx';
 import {
   ACTIVITIES, AIMS, BODY_LIMITS, DEFAULT_DINNER_SHARE, DINNER_SHARES, cmFromIn, dinnerEstimate, inFromCm, inRange, kgFromLb, lbFromKg,
   type Activity, type Aim, type DinnerEstimate, type DinnerShare, type Sex,
@@ -18,6 +17,36 @@ import { useI18n } from '../../i18n/index.tsx';
 import { Step } from './Step.tsx';
 
 export const HELPER_PAGES = 3;
+
+const SEXES: { value: Sex; icon: IconName }[] = [
+  { value: 'female', icon: 'female' }, { value: 'male', icon: 'male' }, { value: 'unspecified', icon: 'skip' },
+];
+const ACTIVITY_ICONS: Record<Activity, IconName> = { sedentary: 'laptop', light: 'footprints', active: 'bike', very: 'bolt' };
+const AIM_ICONS: Record<Aim, IconName> = { lean: 'trendDown', maintain: 'steady', build: 'trendUp' };
+/** The plate drawn for each share of the day, as a fraction of the largest. */
+const PLATE_SIZE: Record<DinnerShare, number> = { 0.3: 0.72, 0.35: 0.86, 0.4: 1 };
+const SHARE_NAMES = { 0.3: 'light', 0.35: 'usual', 0.4: 'main' } as const satisfies Record<DinnerShare, string>;
+
+/** Radio rows with an icon tile, a title and a line under it (activity, goal). */
+function ChoiceList<T extends string>({ label, value, options, onChange }: {
+  label: string; value: T | null; onChange: (v: T) => void;
+  options: { value: T; icon: IconName; title: string; meta: string }[];
+}) {
+  return (
+    <div className="card choice-list" role="radiogroup" aria-label={label}>
+      {options.map((o) => (
+        <button key={o.value} type="button" role="radio" aria-checked={value === o.value} className="choice-row" onClick={() => onChange(o.value)}>
+          <span className="choice-row__icon" aria-hidden><Icon name={o.icon} size={22} /></span>
+          <span className="choice-row__text">
+            <span className="choice-row__title">{o.title}</span>
+            <span className="choice-row__meta">{o.meta}</span>
+          </span>
+          <span className="option__radio">{value === o.value && <Icon name="check" size={14} strokeWidth={3} />}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
 
 /** Feet and pounds where people measure in them, from the browser's region. */
 const usesImperial = () => /^en-(US|LR)$|^my\b/i.test(navigator.language);
@@ -136,52 +165,65 @@ export function MacroHelper({ page, initialAim, onNext, onBack, onUse }: {
   const aboutDone = !!sex && !ageError && !heightError && !weightError;
 
   const progress = { index: page - 1, count: HELPER_PAGES };
-  const lossUnit = imperial ? 'imperial' : 'metric';
 
   if (page === 2) {
     return (
       <Step className="macro-helper" back={onBack} progress={progress} title={t('macroHelp.activity')}
         subtitle={t('macroHelp.activitySub')}
         action={{ onClick: onNext, disabled: !activity }}>
-        <div className="card choice-list" role="radiogroup" aria-label={t('macroHelp.activity')}>
-          {ACTIVITIES.map((a) => (
-            <button key={a} type="button" role="radio" aria-checked={activity === a} className="choice-row" onClick={() => setActivity(a)}>
-              <span className="choice-row__text">
-                <span className="choice-row__title">{t(`macroHelp.activities.${a}`)}</span>
-                <span className="choice-row__meta">{t(`macroHelp.activityMeta.${a}`)}</span>
-              </span>
-              <span className="option__radio">{activity === a && <Icon name="check" size={14} strokeWidth={3} />}</span>
-            </button>
-          ))}
-        </div>
+        <ChoiceList<Activity> label={t('macroHelp.activity')} value={activity} onChange={setActivity}
+          options={ACTIVITIES.map((a) => ({
+            value: a, icon: ACTIVITY_ICONS[a], title: t(`macroHelp.activities.${a}`), meta: t(`macroHelp.activityMeta.${a}`),
+          }))} />
       </Step>
     );
   }
 
   if (page === 3) {
     const ready = aboutDone && !!activity;
+    const preview = ready && sex && activity
+      ? dinnerEstimate({ heightCm, weightKg, age, sex, activity, aim, dinnerShare: share })
+      : null;
     return (
       <Step className="macro-helper" back={onBack} progress={progress} title={t('macroHelp.goalTitle')}
         action={{
           label: t('macroHelp.use'),
           disabled: !ready,
           onClick: () => {
-            if (!ready || !sex || !activity) return;
-            onUse(dinnerEstimate({ heightCm, weightKg, age, sex, activity, aim, dinnerShare: share }), aim);
+            if (preview) onUse(preview, aim);
           },
         }}
         footer={<p className="helper-disclaimer">{t('macroHelp.disclaimer')}</p>}>
         <div className="stack stack--sm">
-          <Segmented<Aim> label={t('macroHelp.goal')} value={aim} onChange={setAim}
-            options={AIMS.map((a) => ({ value: a, label: t(`macroHelp.aims.${a}`) }))} />
-          <p className="helper-hint">{t(`macroHelp.aimHint.${aim}.${lossUnit}`)}</p>
+          <ChoiceList<Aim> label={t('macroHelp.goal')} value={aim} onChange={setAim}
+            options={AIMS.map((a) => ({ value: a, icon: AIM_ICONS[a], title: t(`macroHelp.aims.${a}`), meta: t(`macroHelp.aimMeta.${a}`) }))} />
 
           <h2 className="helper-label helper-label--spaced">
             {t('macroHelp.dinnerSize')} <span className="helper-label__optional">· {t('macroHelp.optional')}</span>
           </h2>
-          <Segmented<string> label={t('macroHelp.dinnerSize')} value={String(share)} onChange={(v) => setShare(Number(v) as DinnerShare)}
-            options={DINNER_SHARES.map((s) => ({ value: String(s), label: `${Math.round(s * 100)}${locale === 'fr' ? ' %' : '%'}` }))} />
+          <div className="plate-choice" role="radiogroup" aria-label={t('macroHelp.dinnerSize')}>
+            {DINNER_SHARES.map((x) => (
+              <button key={x} type="button" role="radio" aria-checked={share === x} className="plate-choice__item" onClick={() => setShare(x)}>
+                <span className="plate-choice__plate" aria-hidden>
+                  <span style={{ '--plate': PLATE_SIZE[x] } as React.CSSProperties} />
+                </span>
+                <span className="plate-choice__pct tabular">{Math.round(x * 100)}{locale === 'fr' ? ' %' : '%'}</span>
+                <span className="plate-choice__name">{t(`macroHelp.shares.${SHARE_NAMES[x]}`)}</span>
+              </button>
+            ))}
+          </div>
           <p className="helper-hint">{t('macroHelp.dinnerSizeHint')}</p>
+
+          {preview && (
+            <div className="dinner-preview" aria-live="polite">
+              <span className="dinner-preview__label">{t('macroHelp.preview')}</span>
+              <div className="dinner-preview__numbers">
+                <span><b className="tabular">{preview.kcal.toLocaleString(locale)}</b> {t('goals.kcalUnit')}</span>
+                <span><b className="tabular">{preview.protein}</b> {t('goals.gramsUnit')} {t('goals.proteinShort')}</span>
+              </div>
+              {preview.floored && <span className="dinner-preview__note">{t('macroHelp.floored')}</span>}
+            </div>
+          )}
         </div>
       </Step>
     );
@@ -200,10 +242,15 @@ export function MacroHelper({ page, initialAim, onNext, onBack, onUse }: {
         </div>
 
         <h2 className="helper-label helper-label--spaced">{t('macroHelp.about')}</h2>
-        <Segmented<Sex | ''> label={t('macroHelp.sex')} value={sex ?? ''} onChange={(v) => setSex(v || null)} options={[
-          { value: 'female', label: t('macroHelp.female') },
-          { value: 'male', label: t('macroHelp.male') },
-        ]} />
+        <p className="helper-hint helper-hint--under">{t('macroHelp.sexWhy')}</p>
+        <div className="tile-choice" role="radiogroup" aria-label={t('macroHelp.sex')}>
+          {SEXES.map((x) => (
+            <button key={x.value} type="button" role="radio" aria-checked={sex === x.value} className="tile-choice__item" onClick={() => setSex(x.value)}>
+              <Icon name={x.icon} size={24} />
+              <span>{t(`macroHelp.${x.value}`)}</span>
+            </button>
+          ))}
+        </div>
         <div className="card stepper-card">
           <StepperRow label={t('macroHelp.age')} unit={t('macroHelp.years')} value={age} onChange={setAge}
             min={BODY_LIMITS.age.min} max={BODY_LIMITS.age.max} error={ageError} />
