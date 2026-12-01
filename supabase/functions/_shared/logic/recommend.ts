@@ -114,7 +114,9 @@ export function similarity(a: string[], b: string[]): number {
 export const DIVERSITY_PENALTY = 1.2;
 
 /** Picks `n` items greedily by score minus their overlap with what's already picked. */
-export function diversePick<T>(items: T[], n: number, score: (t: T) => number, features: (t: T) => string[], already: T[] = []): T[] {
+export function diversePick<T>(
+  items: T[], n: number, score: (t: T) => number, features: (t: T) => string[], already: T[] = [], penalty = DIVERSITY_PENALTY,
+): T[] {
   const pool = [...items];
   const picked: T[] = [];
   const chosen = [...already];
@@ -123,7 +125,7 @@ export function diversePick<T>(items: T[], n: number, score: (t: T) => number, f
     let bestValue = -Infinity;
     pool.forEach((item, i) => {
       const overlap = chosen.reduce((m, c) => Math.max(m, similarity(features(item), features(c))), 0);
-      const value = score(item) - DIVERSITY_PENALTY * overlap;
+      const value = score(item) - penalty * overlap;
       if (value > bestValue) { bestValue = value; best = i; }
     });
     const [item] = pool.splice(best, 1);

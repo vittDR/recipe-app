@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  buildDeck, type CandidateRecipe, type DeckMember, FREQUENCY_OUT, FREQUENCY_REGULAR, nowAndThenShare, type RecipeHistory,
-  scoreRecipe, softmin, STYLE_FIT_FACTOR,
+  buildDeck, type CandidateRecipe, concentration, type DeckMember, deckShape, FREQUENCY_OUT, FREQUENCY_REGULAR, nowAndThenShare,
+  type RecipeHistory, scoreRecipe, softmin, STYLE_FIT_FACTOR, tableVariety, VARIETY_MITIGATION, VARIETY_NARROW, varietyOf,
 } from '../deck.ts';
 import type { Plate } from '../plate.ts';
 import { fitStyle } from '../style.ts';
@@ -391,4 +391,42 @@ test('a household favourite ranks higher and says so, but recently cooked still 
   const deck = buildDeck(recipes, [member()], new Map(), { ...opts, size: 2, recentlyCooked: new Set(['tacos']) });
   assert.equal(deck[0].recipeId, 'risotto');
   assert.ok(!deck.some((c) => c.recipeId === 'tacos'));
+});
+
+// ---------------------------------------------------------------------------
+// Variety: how much of it the table wants
+// ---------------------------------------------------------------------------
+
+test('variety: from how concentrated an eater\'s appetite is', () => {
+  // Wants everything about as often: full variety.
+  assert.equal(varietyOf(Array.from({ length: 100 }, () => 3)), 1);
+  // A routine: a fifth of the dishes a favourite, the rest now and then or not at all.
+  const routine = Array.from({ length: 100 }, (_, i) => (i < 20 ? 4 : i < 50 ? 1 : 0.2));
+  assert.ok(concentration(routine) > VARIETY_NARROW - 0.05);
+  assert.ok(varietyOf(routine) < 0.3);
+  // Too little to tell: as before.
+  assert.equal(varietyOf([4, 4]), 1);
+});
+
+test('variety: the table leans to the least varied eater, the other pulls it up', () => {
+  assert.equal(tableVariety([0.2, 0.2]), 0.2);
+  assert.ok(Math.abs(tableVariety([0.2, 0.8]) - (0.2 + VARIETY_MITIGATION * 0.6)) < 1e-9);
+  assert.ok(tableVariety([0.2, 0.8]) > 0.2 && tableVariety([0.2, 0.8]) < 0.5);
+  assert.equal(tableVariety([]), 1);
+});
+
+test('variety: fewer wildcards and alike dishes side by side for a routine', () => {
+  assert.equal(deckShape(20).wild, 3);
+  assert.equal(deckShape(20, 0.34).wild, 1);
+  assert.equal(deckShape(20, 0).wild, 0);
+  assert.equal(deckShape(20, 0).close + deckShape(20, 0).near, 20);
+  // Ten chicken-rice dishes and ten others, liked a little less: a routine gets more of the chicken.
+  const recipes = [
+    ...Array.from({ length: 10 }, (_, i) => recipe(`chicken rice ${i}`, { features: ['protein:poultry', 'starch:rice', 'sauce:soy_based', 'dish:plated'] })),
+    ...Array.from({ length: 10 }, (_, i) => recipe(`other ${i}`, { features: [`dish:d${i}`, `protein:p${i}`] })),
+  ];
+  const w = new Map([['protein:poultry', 0.2], ['starch:rice', 0.2], ['sauce:soy_based', 0.2]]);
+  const count = (variety: number) => buildDeck(recipes, [member({ weights: w })], new Map(), { random: fixed, size: 12, variety })
+    .filter((c) => c.recipeId.startsWith('chicken')).length;
+  assert.ok(count(0) > count(1), `${count(0)} vs ${count(1)}`);
 });

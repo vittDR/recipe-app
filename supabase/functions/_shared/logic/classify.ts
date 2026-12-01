@@ -16,7 +16,7 @@ import { type Difficulty, type Equipment } from './facets.ts';
 import { type CatalogEntry, type Catalog, estimateMacros, gramsOf, type NormalisedIngredient } from './ingredients.ts';
 import { type Flavour, flavoursOf, type IngredientFamily } from './flavours.ts';
 
-export const CLASSIFICATION_VERSION = 10;
+export const CLASSIFICATION_VERSION = 11;
 
 export const PROTEIN_GROUPS = [
   'poultry', 'beef', 'pork', 'lamb', 'veal', 'game', 'offal', 'fish', 'shellfish', 'eggs', 'legumes', 'soy', 'dairy',
@@ -107,11 +107,15 @@ type HealthyFields = 'nutrition' | 'veg_g' | 'protein_groups' | 'starch_bases' |
   | 'dish_families' | 'cooking_methods';
 
 /** A balanced plate (above); false when the ingredients couldn't be read. */
-/** Which part of the plate a catalogue ingredient is: a protein, a starch base, a vegetable, or the rest. */
+/** A cooking fat (oil, butter, ghee): at least this much fat per 100 g. Cut for the whole pot only (portions.ts). */
+export const FAT_MIN_100G = 80;
+
+/** Which part of the plate a catalogue ingredient is: a protein, a starch base, a vegetable, a cooking fat, or the rest. */
 export function platePartOf(e: CatalogEntry | null | undefined): PlatePart {
   const traits = traitsOf(e ?? undefined);
   if (traits.some((t) => t.kind === 'protein')) return 'protein';
   if (traits.some((t) => t.kind === 'starch')) return 'starch';
+  if ((e?.fat_100g ?? 0) >= FAT_MIN_100G) return 'fat';
   return isVegetable(e) ? 'veg' : 'rest';
 }
 
@@ -219,7 +223,7 @@ export interface Nutrition {
  * vegetables never below a full serving; the rest (sauce, fat, aromatics)
  * follows their servings.
  */
-export const PLATE_PARTS = ['protein', 'starch', 'veg', 'rest'] as const;
+export const PLATE_PARTS = ['protein', 'starch', 'veg', 'fat', 'rest'] as const;
 export type PlatePart = (typeof PLATE_PARTS)[number];
 /** One part's macros per serving. */
 export interface PartMacros {

@@ -51,7 +51,9 @@ export function potQuantity(
   pot: { factors?: PartFactors | null; servings?: number | null } | null | undefined,
   catalog: Catalog | null,
 ): number | null {
-  const factor = pot?.factors?.[partOf(i, catalog)] ?? pot?.servings ?? recipeServings;
+  const part = partOf(i, catalog);
+  // Factors from before fat was its own part: it was in the rest.
+  const factor = pot?.factors?.[part] ?? (part === 'fat' ? pot?.factors?.rest : undefined) ?? pot?.servings ?? recipeServings;
   return scaleQuantity(i.quantity, recipeServings, factor);
 }
 
@@ -140,7 +142,8 @@ export async function fetchTablePlates(
     plates.push({
       id: e.id, name: e.name, color: null, member: false, servings: e.portion,
       kcal: kcal * e.portion, protein_g: (recipe.protein_g_per_serving ?? 0) * e.portion,
-      factors: { protein: e.portion, starch: e.portion, veg: e.portion, rest: e.portion },
+      // The pot's fat is cut for everyone, extra eaters too.
+      factors: { protein: e.portion, starch: e.portion, veg: e.portion, fat: e.portion * split.fat, rest: e.portion },
     });
   }
   return plates;
@@ -152,7 +155,7 @@ export const CORE_MIN_G_PER_SERVING = 25;
 /**
  * The lines worth splitting between plates: the protein, the starch and the
  * vegetables, as they're served. What goes into a sauce (stock, cream, yogurt,
- * cheese, passata: any line with a sauce trait), fats, seasonings, staples,
+ * cheese, passata: any line with a sauce trait), fats (cut for the whole pot), seasonings, staples,
  * aromatics and herbs (too little to count, CORE_MIN_G_PER_SERVING) and
  * optional lines stay in the pot.
  */
@@ -163,7 +166,8 @@ export function coreLines(ingredients: RecipeIngredient[], recipeServings: numbe
     const entry = catalog?.find(i.name);
     if (entry?.is_staple || entry?.seasoning) return false;
     if (traitsOf(entry).some((t) => t.kind === 'sauce')) return false;
-    if (partOf(i, catalog) === 'rest') return false;
+    const part = partOf(i, catalog);
+    if (part === 'rest' || part === 'fat') return false;
     const grams = gramsOf(i, entry);
     return grams === null || grams / servings >= CORE_MIN_G_PER_SERVING;
   });
@@ -270,11 +274,12 @@ export interface Macros {
 
 /** Each part of a serving times its factor, summed; null when no ingredient could be read. */
 function partsTotal(parts: PlateParts | null, factors: PartFactors, key: keyof PartMacros): number | null {
-  if (!parts || PLATE_PARTS.every((p) => parts[p].kcal === 0)) return null;
-  return PLATE_PARTS.reduce((sum, p) => sum + parts[p][key] * factors[p], 0);
+  if (!parts || PLATE_PARTS.every((p) => (parts[p]?.kcal ?? 0) === 0)) return null;
+  // Factors from before fat was its own part: it was in the rest.
+  return PLATE_PARTS.reduce((sum, p) => sum + (parts[p]?.[key] ?? 0) * (factors[p] ?? factors.rest), 0);
 }
 
-const uniform = (n: number): PartFactors => ({ protein: n, starch: n, veg: n, rest: n });
+const uniform = (n: number): PartFactors => ({ protein: n, starch: n, veg: n, fat: n, rest: n });
 
 /** Macros for a plate made of these factors of each part of a serving. */
 export function macrosOf(
