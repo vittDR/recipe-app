@@ -1,0 +1,1738 @@
+[
+  {
+    "id": "c24c8c30-4bb4-413d-85a8-f5d199c735e9",
+    "title": "Chicken picadillo with peppers, white rice and salsa criolla",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 10,
+    "cook_min": 18,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "cuban",
+    "tags": [
+      "cuban",
+      "caribbean",
+      "high protein",
+      "healthy",
+      "comfort"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 2,
+      "oven": false,
+      "special": []
+    },
+    "ingredients": [
+      {
+        "id": "996dc901-0d19-4620-8589-bfe0e39de235",
+        "text": "400 g chicken mince",
+        "component": 0
+      },
+      {
+        "id": "b0daf0fb-1fd4-4822-b07b-9020a84c8571",
+        "text": "1 bell pepper, diced",
+        "component": 0
+      },
+      {
+        "id": "41a4277d-db65-48f2-865b-6ae884204135",
+        "text": "2 tomatoes, chopped",
+        "component": 0
+      },
+      {
+        "id": "4c201263-6be9-49bd-bc15-262acb1a33bb",
+        "text": "20 g olives, green, sliced",
+        "component": 0
+      },
+      {
+        "id": "785e6914-9ca9-458f-ba90-33fb59945f41",
+        "text": "2 cloves garlic, chopped",
+        "component": 0
+      },
+      {
+        "id": "2f123ef7-21af-462c-aa63-29bd1de6afc1",
+        "text": "1 tsp cumin",
+        "component": 0
+      },
+      {
+        "id": "c84dd3d9-3c85-4ebb-b021-70bbd4f637ce",
+        "text": "1 tsp dried oregano",
+        "component": 0
+      },
+      {
+        "id": "66a9f7b5-21ba-409d-8127-618fd2123793",
+        "text": "1 tsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "781faff7-7d44-4c6c-8a84-db7759be9908",
+        "text": "110 g rice, long-grain",
+        "component": 1
+      },
+      {
+        "id": "9834ca0b-3c76-4deb-8ee9-c26199f4099e",
+        "text": "1 red onion, thinly sliced",
+        "component": 2
+      },
+      {
+        "id": "853c89e7-273d-42f6-a040-8766445cdfe0",
+        "text": "2 limes",
+        "component": 2
+      },
+      {
+        "id": "68776411-d933-450e-98d7-78a1bb8053c3",
+        "text": "5 g fresh coriander, chopped",
+        "optional": true,
+        "component": 2
+      },
+      {
+        "id": "60493f9b-682b-4020-bd36-fb7d8f2bd14b",
+        "text": "salt"
+      },
+      {
+        "id": "e4c13d4d-bc4b-407e-afdf-88e060ff9e92",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Rinse the rice and put it in a pot with 220 ml water and a pinch of salt; bring to the boil, cover and simmer on low for 12 min, then leave it covered off the heat for 5 min.",
+      "Meanwhile slice the red onion very thinly, toss it with the juice of 1½ limes and a pinch of salt and leave it to soften: that's the salsa criolla.",
+      "Heat the oil in a large frying pan, add the chicken mince and cook for 5 min over high heat, breaking it up, until it loses its pink colour.",
+      "Add the pepper, garlic, cumin and oregano and cook 4 min, then add the tomatoes and olives and cook 5 min more until the tomatoes break down; season.",
+      "Serve the picadillo with the rice, the salsa criolla scattered with coriander and the last lime cut in wedges."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Picadillo de poulet aux poivrons, riz blanc et salsa criolla",
+        "steps": [
+          "Rincer le riz et le mettre dans une casserole avec 220 ml d'eau et une pincée de sel ; porter à ébullition, couvrir et cuire 12 min à feu doux, puis laisser reposer 5 min à couvert hors du feu.",
+          "Pendant ce temps, émincer très finement l'oignon rouge, le mélanger avec le jus de 1 citron vert et demi et une pincée de sel et le laisser s'attendrir : c'est la salsa criolla.",
+          "Chauffer l'huile dans une grande poêle, ajouter le haché de poulet et le cuire 5 min à feu vif en l'émiettant, jusqu'à ce qu'il ne soit plus rose.",
+          "Ajouter le poivron, l'ail, le cumin et l'origan et cuire 4 min, puis ajouter les tomates et les olives et cuire encore 5 min jusqu'à ce que les tomates fondent ; assaisonner.",
+          "Servir le picadillo avec le riz, la salsa criolla parsemée de coriandre et le dernier citron vert coupé en quartiers."
+        ]
+      },
+      "it": {
+        "title": "Picadillo di pollo con peperoni, riso bianco e salsa criolla",
+        "steps": [
+          "Sciacquare il riso e metterlo in una pentola con 220 ml d'acqua e un pizzico di sale; portare a bollore, coprire e cuocere 12 min a fuoco basso, poi lasciarlo riposare coperto 5 min fuori dal fuoco.",
+          "Nel frattempo affettare finissima la cipolla rossa, condirla con il succo di 1 lime e mezzo e un pizzico di sale e lasciarla ammorbidire: è la salsa criolla.",
+          "Scaldare l'olio in una padella grande, aggiungere il macinato di pollo e cuocerlo 5 min a fuoco vivo sgranandolo, finché non è più rosa.",
+          "Aggiungere il peperone, l'aglio, il cumino e l'origano e cuocere 4 min, poi aggiungere i pomodori e le olive e cuocere altri 5 min finché i pomodori si disfano; regolare di sale e pepe.",
+          "Servire il picadillo con il riso, la salsa criolla cosparsa di coriandolo e l'ultimo lime tagliato a spicchi."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Chicken picadillo",
+        "fr": "Picadillo de poulet",
+        "it": "Picadillo di pollo"
+      },
+      {
+        "en": "White rice",
+        "fr": "Riz blanc",
+        "it": "Riso bianco"
+      },
+      {
+        "en": "Salsa criolla",
+        "fr": "Salsa criolla",
+        "it": "Salsa criolla"
+      }
+    ]
+  },
+  {
+    "id": "a3ab75e1-2fd6-42b0-a1fc-bb6f2a524f8f",
+    "title": "Chicken with Mexican red rice, black beans and pico de gallo",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 10,
+    "cook_min": 17,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "mexican",
+    "tags": [
+      "mexican",
+      "high protein",
+      "healthy",
+      "comfort"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 2,
+      "oven": false,
+      "special": []
+    },
+    "ingredients": [
+      {
+        "id": "b60a0892-a29f-4801-99e9-c69e5f48cf08",
+        "text": "360 g chicken breast",
+        "component": 0
+      },
+      {
+        "id": "8cd5548c-3a4f-4ed3-b1b8-e3e8c4061113",
+        "text": "1 tsp smoked paprika",
+        "component": 0
+      },
+      {
+        "id": "7fbc723e-c347-4ee8-a9a7-cb0ae90252be",
+        "text": "1 tsp cumin",
+        "component": 0
+      },
+      {
+        "id": "4bdf774b-2bdf-49d6-9577-f97bed214b47",
+        "text": "2 tsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "960f7fc4-d86b-489e-999e-9cfac2803d0e",
+        "text": "100 g rice, long-grain",
+        "component": 1
+      },
+      {
+        "id": "988d27e8-1979-4348-a2ec-1c75e51b2a8f",
+        "text": "1 tbsp tomato paste",
+        "component": 1
+      },
+      {
+        "id": "b8e73fb6-b668-4fc9-9a57-aafb79dd7328",
+        "text": "1 bell pepper, diced",
+        "component": 1
+      },
+      {
+        "id": "6531f7be-59c6-4f7a-a4ff-f6ca5ad7d8c4",
+        "text": "240 g black beans, drained",
+        "component": 1
+      },
+      {
+        "id": "1504bea1-0bea-4716-ac1a-fdad37915eb8",
+        "text": "2 tomatoes, diced",
+        "component": 2
+      },
+      {
+        "id": "3e08d3a2-46ec-4f16-815e-768e86e8ad81",
+        "text": "½ red onion, finely chopped",
+        "component": 2
+      },
+      {
+        "id": "324b4610-8a65-402b-8d44-93bbc7f89269",
+        "text": "2 limes",
+        "component": 2
+      },
+      {
+        "id": "dacdc2ce-2757-4d4f-8c0f-2a3cd64b77bb",
+        "text": "1 fresh chilli, finely chopped",
+        "optional": true,
+        "component": 2
+      },
+      {
+        "id": "ce10e732-7077-417c-9959-2c363aa39d22",
+        "text": "5 g fresh coriander, chopped",
+        "optional": true,
+        "component": 2
+      },
+      {
+        "id": "db6ef06c-0530-4f62-ba44-7f4e8a05687a",
+        "text": "salt"
+      },
+      {
+        "id": "700a34c5-9068-4282-8fc3-48d77a084ec0",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Stir the tomato paste and diced pepper into the rinsed rice in a pot with 200 ml water and a pinch of salt; bring to the boil, cover and simmer on low for 12 min, then stir in the black beans and leave covered off the heat for 5 min.",
+      "Meanwhile rub the chicken with the paprika, cumin, oil, salt and pepper.",
+      "Cook the chicken in a frying pan over medium-high heat for 5–6 min a side until 75°C inside, then rest it 3 min.",
+      "While it cooks, mix the tomatoes, red onion, chilli and coriander with the juice of 1 lime and a pinch of salt: that's the pico de gallo.",
+      "Slice the chicken and serve it on the red rice and beans with the pico de gallo and the other lime in wedges."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Poulet, riz rouge à la mexicaine, haricots noirs et pico de gallo",
+        "steps": [
+          "Mélanger le concentré de tomate et le poivron en dés au riz rincé dans une casserole avec 200 ml d'eau et une pincée de sel ; porter à ébullition, couvrir et cuire 12 min à feu doux, puis incorporer les haricots noirs et laisser reposer 5 min à couvert hors du feu.",
+          "Pendant ce temps, frotter le poulet avec le paprika, le cumin, l'huile, du sel et du poivre.",
+          "Cuire le poulet dans une poêle à feu moyen-vif 5 à 6 min de chaque côté jusqu'à 75 °C à cœur, puis le laisser reposer 3 min.",
+          "Pendant la cuisson, mélanger les tomates, l'oignon rouge, le piment et la coriandre avec le jus de 1 citron vert et une pincée de sel : c'est le pico de gallo.",
+          "Trancher le poulet et le servir sur le riz rouge aux haricots avec le pico de gallo et l'autre citron vert en quartiers."
+        ]
+      },
+      "it": {
+        "title": "Pollo con riso rosso alla messicana, fagioli neri e pico de gallo",
+        "steps": [
+          "Mescolare il concentrato di pomodoro e il peperone a dadini con il riso sciacquato in una pentola con 200 ml d'acqua e un pizzico di sale; portare a bollore, coprire e cuocere 12 min a fuoco basso, poi unire i fagioli neri e lasciare riposare coperto 5 min fuori dal fuoco.",
+          "Nel frattempo massaggiare il pollo con paprika, cumino, olio, sale e pepe.",
+          "Cuocere il pollo in padella a fuoco medio-alto 5–6 min per lato fino a 75 °C al cuore, poi lasciarlo riposare 3 min.",
+          "Durante la cottura mescolare pomodori, cipolla rossa, peperoncino e coriandolo con il succo di 1 lime e un pizzico di sale: è il pico de gallo.",
+          "Affettare il pollo e servirlo sul riso rosso con i fagioli, con il pico de gallo e l'altro lime a spicchi."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Smoky chicken",
+        "fr": "Poulet fumé",
+        "it": "Pollo affumicato"
+      },
+      {
+        "en": "Red rice with black beans",
+        "fr": "Riz rouge aux haricots noirs",
+        "it": "Riso rosso con fagioli neri"
+      },
+      {
+        "en": "Pico de gallo",
+        "fr": "Pico de gallo",
+        "it": "Pico de gallo"
+      }
+    ]
+  },
+  {
+    "id": "2b64a924-68dd-412c-8f09-44a2450653fb",
+    "title": "Air-fryer chicken thighs with coriander-lime rice, charred corn and green chilli salsa",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 10,
+    "cook_min": 18,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "mexican",
+    "tags": [
+      "mexican",
+      "high protein",
+      "healthy",
+      "spicy"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "fd5ac448-ce4c-45e0-93be-707cc6e94e95",
+        "text": "400 g chicken thigh, boneless, skinless",
+        "component": 0
+      },
+      {
+        "id": "6e5c8a3c-09cf-4b0c-a29d-a715a6583cbb",
+        "text": "1 tsp cumin",
+        "component": 0
+      },
+      {
+        "id": "120c100f-aa75-4bfd-94b1-68b4f92bd748",
+        "text": "1 tsp smoked paprika",
+        "component": 0
+      },
+      {
+        "id": "de3c4b05-70d1-444c-84e2-795b63de1590",
+        "text": "90 g rice, long-grain",
+        "component": 1
+      },
+      {
+        "id": "1125aee0-0449-4d65-bf96-192f567404f6",
+        "text": "140 g corn, drained",
+        "component": 2
+      },
+      {
+        "id": "d21ef19d-8295-4f29-9bb7-c132f9052d54",
+        "text": "1 bell pepper, cut into strips",
+        "component": 2
+      },
+      {
+        "id": "e89e2cc5-9b8e-44ab-819e-34ed2be27317",
+        "text": "25 g fresh coriander, finely chopped",
+        "component": 3
+      },
+      {
+        "id": "735fda85-edc5-466d-95de-76ef1b461a53",
+        "text": "1 fresh chilli, green, finely chopped",
+        "component": 3
+      },
+      {
+        "id": "f9688b88-e9af-4227-b151-9808c8f90e75",
+        "text": "2 limes",
+        "component": 3
+      },
+      {
+        "id": "032e81fc-a09d-435c-857b-37cee29c488c",
+        "text": "1 tsp olive oil",
+        "component": 3
+      },
+      {
+        "id": "05298649-5755-46ce-b8ad-9a22c03ba336",
+        "text": "1 clove garlic, grated",
+        "component": 3
+      },
+      {
+        "id": "2b34edb1-6633-4f08-9a52-bc31143e54c8",
+        "text": "salt"
+      },
+      {
+        "id": "1e0caf99-79cb-4050-8234-b76a42350114",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Rinse the rice and put it in a pot with 180 ml water and a pinch of salt; bring to the boil, cover and simmer on low for 12 min, then leave it covered off the heat for 5 min.",
+      "Meanwhile season the chicken with the cumin, paprika, salt and pepper and air-fry at 200°C for 8 min.",
+      "Turn the chicken, add the corn and pepper strips to the basket and air-fry 8–10 min more until the chicken is 75°C inside and the corn is charred in places.",
+      "While it cooks, mix the coriander, chilli, garlic, the juice of 1½ limes, the oil and a pinch of salt into a salsa.",
+      "Fluff the rice with a spoonful of the salsa and the zest of the last lime; serve with the chicken, the corn and peppers, the rest of the salsa and lime wedges."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Hauts de cuisse de poulet au air fryer, riz coriandre-citron vert, maïs grillé et salsa au piment vert",
+        "steps": [
+          "Rincer le riz et le mettre dans une casserole avec 180 ml d'eau et une pincée de sel ; porter à ébullition, couvrir et cuire 12 min à feu doux, puis laisser reposer 5 min à couvert hors du feu.",
+          "Pendant ce temps, assaisonner le poulet avec le cumin, le paprika, du sel et du poivre et le cuire au air fryer à 200 °C pendant 8 min.",
+          "Retourner le poulet, ajouter le maïs et les lanières de poivron dans le panier et cuire encore 8 à 10 min jusqu'à ce que le poulet soit à 75 °C à cœur et le maïs grillé par endroits.",
+          "Pendant la cuisson, mélanger la coriandre, le piment, l'ail, le jus de 1 citron vert et demi, l'huile et une pincée de sel pour faire une salsa.",
+          "Aérer le riz avec une cuillerée de salsa et le zeste du dernier citron vert ; servir avec le poulet, le maïs et le poivron, le reste de salsa et des quartiers de citron vert."
+        ]
+      },
+      "it": {
+        "title": "Sovracosce di pollo in friggitrice ad aria con riso al coriandolo e lime, mais abbrustolito e salsa al peperoncino verde",
+        "steps": [
+          "Sciacquare il riso e metterlo in una pentola con 180 ml d'acqua e un pizzico di sale; portare a bollore, coprire e cuocere 12 min a fuoco basso, poi lasciarlo riposare coperto 5 min fuori dal fuoco.",
+          "Nel frattempo condire il pollo con cumino, paprika, sale e pepe e cuocerlo in friggitrice ad aria a 200 °C per 8 min.",
+          "Girare il pollo, aggiungere nel cestello il mais e le strisce di peperone e cuocere altri 8–10 min finché il pollo è a 75 °C al cuore e il mais è abbrustolito qua e là.",
+          "Durante la cottura mescolare coriandolo, peperoncino, aglio, il succo di 1 lime e mezzo, l'olio e un pizzico di sale per fare una salsa.",
+          "Sgranare il riso con un cucchiaio di salsa e la scorza dell'ultimo lime; servire con il pollo, il mais e il peperone, il resto della salsa e spicchi di lime."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Chicken thighs",
+        "fr": "Hauts de cuisse de poulet",
+        "it": "Sovracosce di pollo"
+      },
+      {
+        "en": "Coriander-lime rice",
+        "fr": "Riz coriandre-citron vert",
+        "it": "Riso al coriandolo e lime"
+      },
+      {
+        "en": "Charred corn and peppers",
+        "fr": "Maïs et poivron grillés",
+        "it": "Mais e peperone abbrustoliti"
+      },
+      {
+        "en": "Green chilli-coriander salsa",
+        "fr": "Salsa piment vert-coriandre",
+        "it": "Salsa di peperoncino verde e coriandolo"
+      }
+    ]
+  },
+  {
+    "id": "7c61e339-3c39-414b-8da0-b19e73f0f8c3",
+    "title": "Peruvian arroz con pollo with coriander rice and salsa criolla",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 10,
+    "cook_min": 20,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "peruvian",
+    "tags": [
+      "peruvian",
+      "one-pot",
+      "high protein",
+      "healthy",
+      "comfort"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": []
+    },
+    "ingredients": [
+      {
+        "id": "173df0f8-5990-4614-b692-40d0a16641a7",
+        "text": "400 g chicken thigh, boneless, skinless, diced",
+        "component": 0
+      },
+      {
+        "id": "4ff667cc-d274-4a0f-af0c-28ba06045b1a",
+        "text": "1 tsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "db0d77f4-a79b-422c-af10-85f7a8a4ed1a",
+        "text": "2 cloves garlic, chopped",
+        "component": 0
+      },
+      {
+        "id": "c5ec932a-2378-492e-953d-0a74c803b3fa",
+        "text": "1 tsp cumin",
+        "component": 0
+      },
+      {
+        "id": "a5802a87-ff63-4792-af22-b6f0334df7e4",
+        "text": "90 g rice, long-grain",
+        "component": 0
+      },
+      {
+        "id": "07b184e1-b347-4fd7-9a52-486eef726b0c",
+        "text": "25 g fresh coriander, finely chopped",
+        "component": 0
+      },
+      {
+        "id": "5fcaa5cf-a506-4b99-ac32-7edfb8ff7537",
+        "text": "1 carrot, diced",
+        "component": 0
+      },
+      {
+        "id": "1dd83565-806b-4056-9cb4-76925862af8b",
+        "text": "1 bell pepper, diced",
+        "component": 0
+      },
+      {
+        "id": "6aaca206-74fd-4321-bd9c-de359c16594a",
+        "text": "100 g frozen peas",
+        "component": 0
+      },
+      {
+        "id": "53f00c4b-4dbf-40be-8076-3e8046d8cc65",
+        "text": "1 red onion, thinly sliced",
+        "component": 1
+      },
+      {
+        "id": "46f496a1-62ff-41c3-8f74-ea8a39d15875",
+        "text": "2 limes",
+        "component": 1
+      },
+      {
+        "id": "6122efe4-faff-4199-b037-ddb8da43cbd8",
+        "text": "1 fresh chilli, thinly sliced",
+        "optional": true,
+        "component": 1
+      },
+      {
+        "id": "1f9d06ae-12db-4673-987d-9eff03c5c2a6",
+        "text": "salt"
+      },
+      {
+        "id": "a064c2b8-e18b-4534-85a9-7848f29aac60",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Heat the oil in a wide lidded pan and brown the chicken with salt and pepper over high heat for 5 min.",
+      "Add the garlic, cumin, carrot and pepper and cook 1 min, then stir in the rinsed rice, three quarters of the coriander and 200 ml water.",
+      "Bring to the boil, cover and simmer on low for 12 min; scatter the peas on top, cover again and leave 3 min until the rice is tender and the chicken 75°C inside.",
+      "Meanwhile slice the red onion very thinly and toss it with the juice of 1½ limes, the chilli and a pinch of salt: that's the salsa criolla.",
+      "Fork the rest of the coriander through the rice and serve with the salsa criolla and the last lime in wedges."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Arroz con pollo péruvien au riz à la coriandre et salsa criolla",
+        "steps": [
+          "Chauffer l'huile dans une sauteuse avec couvercle et faire dorer le poulet avec du sel et du poivre à feu vif pendant 5 min.",
+          "Ajouter l'ail, le cumin, la carotte et le poivron et cuire 1 min, puis incorporer le riz rincé, les trois quarts de la coriandre et 200 ml d'eau.",
+          "Porter à ébullition, couvrir et cuire 12 min à feu doux ; parsemer les petits pois, couvrir de nouveau et laisser 3 min jusqu'à ce que le riz soit tendre et le poulet à 75 °C à cœur.",
+          "Pendant ce temps, émincer très finement l'oignon rouge et le mélanger avec le jus de 1 citron vert et demi, le piment et une pincée de sel : c'est la salsa criolla.",
+          "Mélanger le reste de la coriandre au riz à la fourchette et servir avec la salsa criolla et le dernier citron vert en quartiers."
+        ]
+      },
+      "it": {
+        "title": "Arroz con pollo peruviano al riso al coriandolo con salsa criolla",
+        "steps": [
+          "Scaldare l'olio in una padella larga con coperchio e rosolare il pollo con sale e pepe a fuoco vivo per 5 min.",
+          "Aggiungere aglio, cumino, carota e peperone e cuocere 1 min, poi unire il riso sciacquato, tre quarti del coriandolo e 200 ml d'acqua.",
+          "Portare a bollore, coprire e cuocere 12 min a fuoco basso; distribuire sopra i piselli, coprire di nuovo e lasciare 3 min finché il riso è tenero e il pollo a 75 °C al cuore.",
+          "Nel frattempo affettare finissima la cipolla rossa e condirla con il succo di 1 lime e mezzo, il peperoncino e un pizzico di sale: è la salsa criolla.",
+          "Sgranare il riso con la forchetta unendo il resto del coriandolo e servire con la salsa criolla e l'ultimo lime a spicchi."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Arroz con pollo",
+        "fr": "Arroz con pollo",
+        "it": "Arroz con pollo"
+      },
+      {
+        "en": "Salsa criolla",
+        "fr": "Salsa criolla",
+        "it": "Salsa criolla"
+      }
+    ]
+  },
+  {
+    "id": "a891d296-066d-4884-ba72-f7ec046117b7",
+    "title": "Brazilian garlic-lime chicken with rice, black beans and vinagrete",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 10,
+    "cook_min": 17,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "brazilian",
+    "tags": [
+      "brazilian",
+      "high protein",
+      "healthy",
+      "summer"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 2,
+      "oven": false,
+      "special": []
+    },
+    "ingredients": [
+      {
+        "id": "88957e61-0fc3-44c5-a19c-cc04572a271c",
+        "text": "360 g chicken breast",
+        "component": 0
+      },
+      {
+        "id": "07628353-703d-4178-b907-2b06e99f64ea",
+        "text": "2 cloves garlic, grated",
+        "component": 0
+      },
+      {
+        "id": "33fc775d-c871-432f-b3b5-54b2efc2de2f",
+        "text": "1 tsp paprika",
+        "component": 0
+      },
+      {
+        "id": "8f57a5a1-55a0-4b7c-8158-cee2a983a601",
+        "text": "2 tsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "75877d52-9f5e-4911-a499-b8f13e1bf7c7",
+        "text": "100 g rice, long-grain",
+        "component": 1
+      },
+      {
+        "id": "ce3e4be0-05ed-425c-86df-dcf6f8eef30b",
+        "text": "240 g black beans, drained",
+        "component": 2
+      },
+      {
+        "id": "383a9949-a9e2-4791-be9c-d7c987ab4901",
+        "text": "2 tomatoes, finely diced",
+        "component": 3
+      },
+      {
+        "id": "e58b5ec8-0900-4ddd-8e73-0ef70c726f84",
+        "text": "½ onion, finely diced",
+        "component": 3
+      },
+      {
+        "id": "1fb17390-86c9-48d8-9617-3425ca192a9a",
+        "text": "1 bell pepper, green, finely diced",
+        "component": 3
+      },
+      {
+        "id": "89f3d4c1-c914-42b2-bfbe-a16512cb5cf9",
+        "text": "2 limes",
+        "component": 3
+      },
+      {
+        "id": "7c296fda-08bb-4e04-a495-095eb61e93f3",
+        "text": "1 tbsp vinegar",
+        "component": 3
+      },
+      {
+        "id": "d18451fa-c7b0-46bd-9ffc-d5b5b26f4ebd",
+        "text": "5 g parsley, chopped",
+        "optional": true,
+        "component": 3
+      },
+      {
+        "id": "aa01ea4c-a70d-4a42-8bc1-05b8f48afc30",
+        "text": "salt"
+      },
+      {
+        "id": "74fd638b-eaaa-4cb3-b74a-6fadcae5b2c6",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Rinse the rice and put it in a pot with 200 ml water and a pinch of salt; bring to the boil, cover and simmer on low for 12 min, then leave it covered off the heat for 5 min.",
+      "Meanwhile rub the chicken with the garlic, paprika, the zest and juice of 1 lime, the oil, salt and pepper.",
+      "Mix the tomatoes, onion, green pepper, vinegar, the juice of half the other lime, the parsley and a pinch of salt: that's the vinagrete.",
+      "Cook the chicken in a frying pan over medium-high heat for 5–6 min a side until 75°C inside, then lift it out to rest.",
+      "Tip the black beans into the same pan with a splash of water and a pinch of salt and warm them for 2 min, scraping up the juices.",
+      "Slice the chicken and serve with the rice, the beans, the vinagrete and the last lime wedges."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Poulet ail-citron vert à la brésilienne, riz, haricots noirs et vinagrete",
+        "steps": [
+          "Rincer le riz et le mettre dans une casserole avec 200 ml d'eau et une pincée de sel ; porter à ébullition, couvrir et cuire 12 min à feu doux, puis laisser reposer 5 min à couvert hors du feu.",
+          "Pendant ce temps, frotter le poulet avec l'ail, le paprika, le zeste et le jus de 1 citron vert, l'huile, du sel et du poivre.",
+          "Mélanger les tomates, l'oignon, le poivron vert, le vinaigre, le jus d'une moitié de l'autre citron vert, le persil et une pincée de sel : c'est la vinagrete.",
+          "Cuire le poulet dans une poêle à feu moyen-vif 5 à 6 min de chaque côté jusqu'à 75 °C à cœur, puis le réserver.",
+          "Verser les haricots noirs dans la même poêle avec un filet d'eau et une pincée de sel et les réchauffer 2 min en décollant les sucs.",
+          "Trancher le poulet et le servir avec le riz, les haricots, la vinagrete et le reste du citron vert en quartiers."
+        ]
+      },
+      "it": {
+        "title": "Pollo aglio e lime alla brasiliana con riso, fagioli neri e vinagrete",
+        "steps": [
+          "Sciacquare il riso e metterlo in una pentola con 200 ml d'acqua e un pizzico di sale; portare a bollore, coprire e cuocere 12 min a fuoco basso, poi lasciarlo riposare coperto 5 min fuori dal fuoco.",
+          "Nel frattempo massaggiare il pollo con aglio, paprika, scorza e succo di 1 lime, olio, sale e pepe.",
+          "Mescolare pomodori, cipolla, peperone verde, aceto, il succo di mezzo lime, il prezzemolo e un pizzico di sale: è la vinagrete.",
+          "Cuocere il pollo in padella a fuoco medio-alto 5–6 min per lato fino a 75 °C al cuore, poi toglierlo e lasciarlo riposare.",
+          "Versare i fagioli neri nella stessa padella con un goccio d'acqua e un pizzico di sale e scaldarli 2 min, raschiando il fondo.",
+          "Affettare il pollo e servirlo con il riso, i fagioli, la vinagrete e il resto del lime a spicchi."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Garlic-lime chicken",
+        "fr": "Poulet ail-citron vert",
+        "it": "Pollo aglio e lime"
+      },
+      {
+        "en": "Rice",
+        "fr": "Riz",
+        "it": "Riso"
+      },
+      {
+        "en": "Black beans",
+        "fr": "Haricots noirs",
+        "it": "Fagioli neri"
+      },
+      {
+        "en": "Vinagrete",
+        "fr": "Vinagrete",
+        "it": "Vinagrete"
+      }
+    ]
+  },
+  {
+    "id": "df695fae-83c0-4e24-a59e-9a90d450eace",
+    "title": "Colombian-style chicken thighs with rice and hogao",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 10,
+    "cook_min": 18,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "caribbean",
+    "tags": [
+      "caribbean",
+      "high protein",
+      "healthy",
+      "comfort"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 2,
+      "oven": false,
+      "special": []
+    },
+    "ingredients": [
+      {
+        "id": "ecf7de35-bfd9-4c81-8857-92c148c02a93",
+        "text": "400 g chicken thigh, boneless, skinless",
+        "component": 0
+      },
+      {
+        "id": "fb80be80-fa61-4035-9250-c35c18b5c590",
+        "text": "1 tsp cumin",
+        "component": 0
+      },
+      {
+        "id": "fa03afa7-3d61-4ed6-b985-ec448687874e",
+        "text": "1 tsp paprika",
+        "component": 0
+      },
+      {
+        "id": "c0578da1-3dc7-4674-bf2e-90ce32cfa99c",
+        "text": "1 tsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "5077752f-b224-403f-aefe-47f846c2797d",
+        "text": "90 g rice, long-grain",
+        "component": 1
+      },
+      {
+        "id": "c1ff48e9-7970-47c3-b7e8-dcedca230356",
+        "text": "4 tomatoes, diced",
+        "component": 2
+      },
+      {
+        "id": "7997721d-b96e-43c3-a997-96e601553f6a",
+        "text": "4 spring onions, sliced",
+        "component": 2
+      },
+      {
+        "id": "0374da1c-7f82-47da-b515-58f690f9a8b6",
+        "text": "2 cloves garlic, chopped",
+        "component": 2
+      },
+      {
+        "id": "b5e970e9-0b8a-440c-91bb-1bc338935969",
+        "text": "2 limes",
+        "component": 2
+      },
+      {
+        "id": "e4e1c359-7119-453a-ac7b-d77b9c46808a",
+        "text": "5 g fresh coriander, chopped",
+        "optional": true,
+        "component": 2
+      },
+      {
+        "id": "263c09ba-177f-4a86-bc2c-5de2fab6239c",
+        "text": "salt"
+      },
+      {
+        "id": "4b77f280-98de-4164-b18e-fb2e2a73b3d9",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Rinse the rice and put it in a pot with 180 ml water and a pinch of salt; bring to the boil, cover and simmer on low for 12 min, then leave it covered off the heat for 5 min.",
+      "Meanwhile season the chicken with the cumin, paprika, salt and pepper and cook it in the oil in a frying pan over medium heat for 6 min a side until 75°C inside; lift it out to rest.",
+      "Put the spring onions and garlic in the same pan and soften for 2 min, then add the tomatoes and a pinch of salt and cook 5 min until jammy.",
+      "Take the hogao off the heat and stir in the juice of 1 lime.",
+      "Serve the chicken on the rice with the hogao spooned over, the coriander and the other lime in wedges."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Hauts de cuisse de poulet à la colombienne, riz et hogao",
+        "steps": [
+          "Rincer le riz et le mettre dans une casserole avec 180 ml d'eau et une pincée de sel ; porter à ébullition, couvrir et cuire 12 min à feu doux, puis laisser reposer 5 min à couvert hors du feu.",
+          "Pendant ce temps, assaisonner le poulet avec le cumin, le paprika, du sel et du poivre et le cuire dans l'huile dans une poêle à feu moyen 6 min de chaque côté jusqu'à 75 °C à cœur ; le réserver.",
+          "Mettre les oignons nouveaux et l'ail dans la même poêle et les faire fondre 2 min, puis ajouter les tomates et une pincée de sel et cuire 5 min jusqu'à obtenir une compotée.",
+          "Retirer le hogao du feu et y mélanger le jus de 1 citron vert.",
+          "Servir le poulet sur le riz nappé de hogao, avec la coriandre et l'autre citron vert en quartiers."
+        ]
+      },
+      "it": {
+        "title": "Sovracosce di pollo alla colombiana con riso e hogao",
+        "steps": [
+          "Sciacquare il riso e metterlo in una pentola con 180 ml d'acqua e un pizzico di sale; portare a bollore, coprire e cuocere 12 min a fuoco basso, poi lasciarlo riposare coperto 5 min fuori dal fuoco.",
+          "Nel frattempo condire il pollo con cumino, paprika, sale e pepe e cuocerlo nell'olio in padella a fuoco medio 6 min per lato fino a 75 °C al cuore; toglierlo e tenerlo da parte.",
+          "Mettere i cipollotti e l'aglio nella stessa padella e appassirli 2 min, poi aggiungere i pomodori e un pizzico di sale e cuocere 5 min finché diventano morbidi e densi.",
+          "Togliere l'hogao dal fuoco e unire il succo di 1 lime.",
+          "Servire il pollo sul riso con l'hogao sopra, il coriandolo e l'altro lime a spicchi."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Chicken thighs",
+        "fr": "Hauts de cuisse de poulet",
+        "it": "Sovracosce di pollo"
+      },
+      {
+        "en": "Rice",
+        "fr": "Riz",
+        "it": "Riso"
+      },
+      {
+        "en": "Hogao",
+        "fr": "Hogao",
+        "it": "Hogao"
+      }
+    ]
+  },
+  {
+    "id": "fd4fd681-b1c7-4f2b-8c27-16fe270bf696",
+    "title": "Puerto Rican sofrito chicken with rice and avocado-lime salsa",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 12,
+    "cook_min": 17,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "caribbean",
+    "tags": [
+      "caribbean",
+      "high protein",
+      "healthy",
+      "comfort"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 2,
+      "oven": false,
+      "special": []
+    },
+    "ingredients": [
+      {
+        "id": "bd49b517-8f53-4aa3-bd17-b41cf6379028",
+        "text": "360 g chicken breast, diced",
+        "component": 0
+      },
+      {
+        "id": "116bdaf7-c372-4d3c-8699-f5c0530e5b4d",
+        "text": "1 onion, finely chopped",
+        "component": 0
+      },
+      {
+        "id": "6ee202d0-2280-415b-a37b-dfa6f5c7f2df",
+        "text": "1 bell pepper, finely chopped",
+        "component": 0
+      },
+      {
+        "id": "c2d4183c-16f1-4318-acee-2c6748721da4",
+        "text": "2 cloves garlic, chopped",
+        "component": 0
+      },
+      {
+        "id": "56f4d815-4657-4ffc-96ca-1843541f5077",
+        "text": "15 g fresh coriander, chopped",
+        "component": 0
+      },
+      {
+        "id": "88a4f56c-a69d-44a8-a24a-aa4d55bc6359",
+        "text": "1 tsp cumin",
+        "component": 0
+      },
+      {
+        "id": "b655f241-7463-43b8-8221-61b5f0764afd",
+        "text": "1 tsp dried oregano",
+        "component": 0
+      },
+      {
+        "id": "18cc6939-3f6e-49af-a8c2-8c7d2b67b611",
+        "text": "2 tsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "b523376e-5455-4ee2-8822-be074a248139",
+        "text": "100 g rice, long-grain",
+        "component": 1
+      },
+      {
+        "id": "00a8ee5e-c342-4284-9f7a-a22ce4f08825",
+        "text": "1 avocado, diced",
+        "component": 2
+      },
+      {
+        "id": "e002d341-52b5-465f-86ea-63e578abfeba",
+        "text": "1 tomato, diced",
+        "component": 2
+      },
+      {
+        "id": "9dba177e-1cca-45db-9fcb-c554004d8565",
+        "text": "2 limes",
+        "component": 2
+      },
+      {
+        "id": "957c8493-77d8-4c51-a2dd-dc71b0ca7ffa",
+        "text": "salt"
+      },
+      {
+        "id": "1a9b9696-f31c-4bd4-afb5-b2b4871f4c48",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Rinse the rice and put it in a pot with 200 ml water and a pinch of salt; bring to the boil, cover and simmer on low for 12 min, then leave it covered off the heat for 5 min.",
+      "Meanwhile heat the oil in a frying pan and soften the onion, pepper and garlic with a pinch of salt for 5 min: that's the sofrito.",
+      "Add the chicken, cumin and oregano and cook 7–8 min over medium-high heat, stirring, until the chicken is golden and 75°C inside; stir in most of the coriander.",
+      "While it cooks, mix the avocado, tomato, the juice of 1½ limes, the rest of the coriander and a pinch of salt.",
+      "Serve the sofrito chicken with the rice, the avocado-lime salsa and the last lime in wedges."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Poulet au sofrito portoricain, riz et salsa avocat-citron vert",
+        "steps": [
+          "Rincer le riz et le mettre dans une casserole avec 200 ml d'eau et une pincée de sel ; porter à ébullition, couvrir et cuire 12 min à feu doux, puis laisser reposer 5 min à couvert hors du feu.",
+          "Pendant ce temps, chauffer l'huile dans une poêle et faire fondre l'oignon, le poivron et l'ail avec une pincée de sel pendant 5 min : c'est le sofrito.",
+          "Ajouter le poulet, le cumin et l'origan et cuire 7 à 8 min à feu moyen-vif en remuant, jusqu'à ce que le poulet soit doré et à 75 °C à cœur ; incorporer presque toute la coriandre.",
+          "Pendant la cuisson, mélanger l'avocat, la tomate, le jus de 1 citron vert et demi, le reste de la coriandre et une pincée de sel.",
+          "Servir le poulet au sofrito avec le riz, la salsa avocat-citron vert et le dernier citron vert en quartiers."
+        ]
+      },
+      "it": {
+        "title": "Pollo al sofrito portoricano con riso e salsa di avocado e lime",
+        "steps": [
+          "Sciacquare il riso e metterlo in una pentola con 200 ml d'acqua e un pizzico di sale; portare a bollore, coprire e cuocere 12 min a fuoco basso, poi lasciarlo riposare coperto 5 min fuori dal fuoco.",
+          "Nel frattempo scaldare l'olio in padella e appassire cipolla, peperone e aglio con un pizzico di sale per 5 min: è il sofrito.",
+          "Aggiungere il pollo, il cumino e l'origano e cuocere 7–8 min a fuoco medio-alto mescolando, finché il pollo è dorato e a 75 °C al cuore; unire quasi tutto il coriandolo.",
+          "Durante la cottura mescolare avocado, pomodoro, il succo di 1 lime e mezzo, il resto del coriandolo e un pizzico di sale.",
+          "Servire il pollo al sofrito con il riso, la salsa di avocado e lime e l'ultimo lime a spicchi."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Sofrito chicken",
+        "fr": "Poulet au sofrito",
+        "it": "Pollo al sofrito"
+      },
+      {
+        "en": "Rice",
+        "fr": "Riz",
+        "it": "Riso"
+      },
+      {
+        "en": "Avocado-lime salsa",
+        "fr": "Salsa avocat-citron vert",
+        "it": "Salsa di avocado e lime"
+      }
+    ]
+  },
+  {
+    "id": "35cad478-f723-4ce5-a283-569285e814b1",
+    "title": "Air-fryer pollo asado with rice, red beans and roasted salsa roja",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 10,
+    "cook_min": 18,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "mexican",
+    "tags": [
+      "mexican",
+      "high protein",
+      "healthy",
+      "spicy"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "0db4097c-959d-43b5-87d8-5a408b0864a1",
+        "text": "400 g chicken thigh, boneless, skinless",
+        "component": 0
+      },
+      {
+        "id": "26ba60d4-5f1c-46f9-8ac5-df4acf5a339e",
+        "text": "1 orange",
+        "component": 0
+      },
+      {
+        "id": "b66518de-f80d-4956-a5bf-a8832448afe0",
+        "text": "1 tsp cumin",
+        "component": 0
+      },
+      {
+        "id": "4c6948ba-7a59-4f55-9b1f-da7ecb51bc3d",
+        "text": "1 tsp dried oregano",
+        "component": 0
+      },
+      {
+        "id": "2d9c0db3-a8b0-42d3-8f14-fb33aeed7910",
+        "text": "1 tsp smoked paprika",
+        "component": 0
+      },
+      {
+        "id": "a34cca56-2840-46b4-a087-df65ef8427c1",
+        "text": "2 cloves garlic, grated",
+        "component": 0
+      },
+      {
+        "id": "7d3588f3-a737-4b4f-89cc-8db7c5d64629",
+        "text": "90 g rice, long-grain",
+        "component": 1
+      },
+      {
+        "id": "ce0babbf-8593-46ba-a2a9-34833d0243eb",
+        "text": "120 g kidney beans, drained",
+        "component": 1
+      },
+      {
+        "id": "03bfe689-76b9-4764-a949-6555fe0382a7",
+        "text": "3 tomatoes, halved",
+        "component": 2
+      },
+      {
+        "id": "c57f9d24-f7e2-415d-9771-f43c901f6c9c",
+        "text": "1 onion, cut into wedges",
+        "component": 2
+      },
+      {
+        "id": "67fd5269-b587-495f-aa71-1b44de07c42d",
+        "text": "1 fresh chilli",
+        "component": 2
+      },
+      {
+        "id": "05d5591c-aaa6-42df-89ab-dffd5db274b1",
+        "text": "1 lime",
+        "component": 2
+      },
+      {
+        "id": "77c2244d-e277-4b22-9a53-f338937cd9b0",
+        "text": "salt"
+      },
+      {
+        "id": "d017dc46-d35e-49c6-bf59-8d637c071bde",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Rinse the rice and put it in a pot with 180 ml water and a pinch of salt; bring to the boil, cover and simmer on low for 12 min, then leave it covered off the heat for 5 min with the beans stirred in.",
+      "Meanwhile rub the chicken with the zest and juice of the orange, the garlic, cumin, oregano, paprika, salt and pepper.",
+      "Air-fry the tomatoes, onion and chilli at 200°C for 10 min until charred, then tip them onto a board.",
+      "Air-fry the chicken at 200°C for 16–18 min, turning once, until charred at the edges and 75°C inside.",
+      "Meanwhile chop the charred tomatoes, onion and chilli (seeded if you prefer) finely and mix with the lime juice and a pinch of salt: that's the salsa roja.",
+      "Slice the chicken and serve with the rice and beans and the salsa roja."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Pollo asado au air fryer, riz aux haricots rouges et salsa roja rôtie",
+        "steps": [
+          "Rincer le riz et le mettre dans une casserole avec 180 ml d'eau et une pincée de sel ; porter à ébullition, couvrir et cuire 12 min à feu doux, puis laisser reposer 5 min à couvert hors du feu avec les haricots mélangés.",
+          "Pendant ce temps, frotter le poulet avec le zeste et le jus de l'orange, l'ail, le cumin, l'origan, le paprika, du sel et du poivre.",
+          "Cuire les tomates, l'oignon et le piment au air fryer à 200 °C pendant 10 min jusqu'à ce qu'ils soient grillés, puis les déposer sur une planche.",
+          "Cuire le poulet au air fryer à 200 °C pendant 16 à 18 min en le retournant une fois, jusqu'à ce qu'il soit grillé sur les bords et à 75 °C à cœur.",
+          "Pendant ce temps, hacher finement les tomates, l'oignon et le piment grillés (épépiné si on préfère) et les mélanger avec le jus du citron vert et une pincée de sel : c'est la salsa roja.",
+          "Trancher le poulet et servir avec le riz aux haricots et la salsa roja."
+        ]
+      },
+      "it": {
+        "title": "Pollo asado in friggitrice ad aria con riso, fagioli rossi e salsa roja arrostita",
+        "steps": [
+          "Sciacquare il riso e metterlo in una pentola con 180 ml d'acqua e un pizzico di sale; portare a bollore, coprire e cuocere 12 min a fuoco basso, poi lasciarlo riposare coperto 5 min fuori dal fuoco con i fagioli mescolati.",
+          "Nel frattempo massaggiare il pollo con scorza e succo dell'arancia, aglio, cumino, origano, paprika, sale e pepe.",
+          "Cuocere pomodori, cipolla e peperoncino in friggitrice ad aria a 200 °C per 10 min finché sono abbrustoliti, poi metterli su un tagliere.",
+          "Cuocere il pollo in friggitrice ad aria a 200 °C per 16–18 min, girandolo una volta, finché è abbrustolito ai bordi e a 75 °C al cuore.",
+          "Nel frattempo tritare finemente pomodori, cipolla e peperoncino abbrustoliti (senza semi se si preferisce) e mescolarli con il succo del lime e un pizzico di sale: è la salsa roja.",
+          "Affettare il pollo e servirlo con riso e fagioli e la salsa roja."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Pollo asado",
+        "fr": "Pollo asado",
+        "it": "Pollo asado"
+      },
+      {
+        "en": "Rice and beans",
+        "fr": "Riz aux haricots",
+        "it": "Riso e fagioli"
+      },
+      {
+        "en": "Roasted salsa roja",
+        "fr": "Salsa roja rôtie",
+        "it": "Salsa roja arrostita"
+      }
+    ]
+  },
+  {
+    "id": "da8a40f0-c14a-48c1-aed4-fa51e4ff33a9",
+    "title": "Prawns with Mexican rice, calabacitas and pico de gallo",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 12,
+    "cook_min": 17,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "mexican",
+    "tags": [
+      "mexican",
+      "high protein",
+      "healthy",
+      "quick",
+      "summer"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 2,
+      "oven": false,
+      "special": []
+    },
+    "ingredients": [
+      {
+        "id": "1908a3c0-4df5-4d4f-b396-7c17e2d39fc1",
+        "text": "400 g prawns, peeled",
+        "component": 0
+      },
+      {
+        "id": "d2ba2c6f-b50e-4f5f-b999-5361f6a9ff9a",
+        "text": "1 courgette, diced",
+        "component": 0
+      },
+      {
+        "id": "7bca07ad-3c3b-4c10-979c-3702354b7abf",
+        "text": "140 g corn, drained",
+        "component": 0
+      },
+      {
+        "id": "ba8e4559-095d-424e-a03f-28a39653d5ab",
+        "text": "2 cloves garlic, chopped",
+        "component": 0
+      },
+      {
+        "id": "6faf27a3-c515-4fb3-b8cc-7cd336df8996",
+        "text": "1 tsp cumin",
+        "component": 0
+      },
+      {
+        "id": "40dddd3a-19ad-4934-8a69-812d81fc13fa",
+        "text": "1 tbsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "21e2f2bb-a19b-4de5-956c-185046390998",
+        "text": "120 g rice, long-grain",
+        "component": 1
+      },
+      {
+        "id": "3a71e52e-6583-4807-b5d7-1acc474d24f7",
+        "text": "1 tbsp tomato paste",
+        "component": 1
+      },
+      {
+        "id": "bb9836f5-8725-422c-807d-6dd1057e11e9",
+        "text": "2 tomatoes, diced",
+        "component": 2
+      },
+      {
+        "id": "266bddc0-2a0e-405c-8a2d-102ff90f65c9",
+        "text": "½ red onion, finely chopped",
+        "component": 2
+      },
+      {
+        "id": "4335d45a-9ce6-4ee9-b62e-900d3079ff30",
+        "text": "2 limes",
+        "component": 2
+      },
+      {
+        "id": "813698de-f2a4-4c1d-9eac-3017822d70d9",
+        "text": "1 fresh chilli, finely chopped",
+        "optional": true,
+        "component": 2
+      },
+      {
+        "id": "edacafaf-8e36-40d9-a8ed-b217411f10f6",
+        "text": "5 g fresh coriander, chopped",
+        "optional": true,
+        "component": 2
+      },
+      {
+        "id": "5d888456-a46c-426b-8b65-3fc17b0eff6b",
+        "text": "salt"
+      },
+      {
+        "id": "df785faa-2386-4978-91c1-e0e256270756",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Stir the tomato paste into the rinsed rice in a pot with 240 ml water and a pinch of salt; bring to the boil, cover and simmer on low for 12 min, then leave covered off the heat for 5 min.",
+      "Meanwhile mix the tomatoes, red onion, chilli and coriander with the juice of 1 lime and a pinch of salt: that's the pico de gallo.",
+      "Heat the oil in a large frying pan and cook the courgette and corn over high heat for 5 min until golden in places.",
+      "Add the prawns, garlic, cumin, salt and pepper and cook 3–4 min, turning, until the prawns are pink all through.",
+      "Serve the prawns and calabacitas with the Mexican rice, the pico de gallo and the other lime in wedges."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Crevettes, riz à la mexicaine, calabacitas et pico de gallo",
+        "steps": [
+          "Mélanger le concentré de tomate au riz rincé dans une casserole avec 240 ml d'eau et une pincée de sel ; porter à ébullition, couvrir et cuire 12 min à feu doux, puis laisser reposer 5 min à couvert hors du feu.",
+          "Pendant ce temps, mélanger les tomates, l'oignon rouge, le piment et la coriandre avec le jus de 1 citron vert et une pincée de sel : c'est le pico de gallo.",
+          "Chauffer l'huile dans une grande poêle et faire sauter la courgette et le maïs à feu vif 5 min jusqu'à ce qu'ils dorent par endroits.",
+          "Ajouter les crevettes, l'ail, le cumin, du sel et du poivre et cuire 3 à 4 min en remuant, jusqu'à ce que les crevettes soient roses à cœur.",
+          "Servir les crevettes et les calabacitas avec le riz à la mexicaine, le pico de gallo et l'autre citron vert en quartiers."
+        ]
+      },
+      "it": {
+        "title": "Gamberi con riso alla messicana, calabacitas e pico de gallo",
+        "steps": [
+          "Mescolare il concentrato di pomodoro con il riso sciacquato in una pentola con 240 ml d'acqua e un pizzico di sale; portare a bollore, coprire e cuocere 12 min a fuoco basso, poi lasciare riposare coperto 5 min fuori dal fuoco.",
+          "Nel frattempo mescolare pomodori, cipolla rossa, peperoncino e coriandolo con il succo di 1 lime e un pizzico di sale: è il pico de gallo.",
+          "Scaldare l'olio in una padella grande e saltare zucchina e mais a fuoco vivo per 5 min finché sono dorati qua e là.",
+          "Aggiungere gamberi, aglio, cumino, sale e pepe e cuocere 3–4 min mescolando, finché i gamberi sono rosa in tutto lo spessore.",
+          "Servire gamberi e calabacitas con il riso alla messicana, il pico de gallo e l'altro lime a spicchi."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Prawns with calabacitas",
+        "fr": "Crevettes et calabacitas",
+        "it": "Gamberi con calabacitas"
+      },
+      {
+        "en": "Mexican rice",
+        "fr": "Riz à la mexicaine",
+        "it": "Riso alla messicana"
+      },
+      {
+        "en": "Pico de gallo",
+        "fr": "Pico de gallo",
+        "it": "Pico de gallo"
+      }
+    ]
+  },
+  {
+    "id": "0f585638-83b5-4084-87dd-8d9a9ebd74d2",
+    "title": "Air-fryer jerk-spiced turkey with rice and peas and lime-chilli slaw",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 12,
+    "cook_min": 17,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "caribbean",
+    "tags": [
+      "caribbean",
+      "high protein",
+      "healthy",
+      "spicy"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "9cfa5efa-5a46-435c-96fd-526a13be975f",
+        "text": "360 g turkey breast, steaks",
+        "component": 0
+      },
+      {
+        "id": "cff710e6-62fd-473c-9f18-3adb4cf699ae",
+        "text": "1 tsp allspice",
+        "component": 0
+      },
+      {
+        "id": "65d08a51-1f52-4988-be24-df80ea827df8",
+        "text": "1 tsp dried thyme",
+        "component": 0
+      },
+      {
+        "id": "d5f7b44c-928a-4bce-8317-5e737571ed7c",
+        "text": "1 tsp smoked paprika",
+        "component": 0
+      },
+      {
+        "id": "12cfb5c4-5b92-4ab6-af09-7eeb50c40a2d",
+        "text": "½ tsp cinnamon",
+        "component": 0
+      },
+      {
+        "id": "6720d85d-9c50-40ea-a21a-986233b8a103",
+        "text": "1 tsp sugar",
+        "component": 0
+      },
+      {
+        "id": "584d35ba-6c3d-48ba-84b3-2fa7509b918d",
+        "text": "2 cloves garlic, grated",
+        "component": 0
+      },
+      {
+        "id": "f1b06bb5-614c-4701-b22c-0425118dda68",
+        "text": "2 tsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "f09fe38c-8b94-4620-a9d6-b8747204c040",
+        "text": "100 g rice, long-grain",
+        "component": 1
+      },
+      {
+        "id": "de4afc3c-8668-440d-9313-aacda4cc6bf3",
+        "text": "120 g kidney beans, drained",
+        "component": 1
+      },
+      {
+        "id": "714442c9-be70-4445-93ce-66d3b52013e4",
+        "text": "2 spring onions, sliced",
+        "component": 1
+      },
+      {
+        "id": "d02e2e09-ccf0-440a-bf9e-d1f402697aa8",
+        "text": "200 g cabbage, finely shredded",
+        "component": 2
+      },
+      {
+        "id": "65491705-c2d3-4fcd-8d0b-1cfc2fb86834",
+        "text": "1 carrot, grated",
+        "component": 2
+      },
+      {
+        "id": "78a36477-4a7a-49f4-820a-0bc7331ee44d",
+        "text": "1 fresh chilli, finely chopped",
+        "component": 2
+      },
+      {
+        "id": "300e3264-558d-41f7-a4bf-1706d941aaab",
+        "text": "2 limes",
+        "component": 2
+      },
+      {
+        "id": "c226d59b-689c-4a6e-8741-168a0e2d2c52",
+        "text": "2 tsp olive oil",
+        "component": 2
+      },
+      {
+        "id": "5aeb515e-9536-4079-941b-8200ee595d32",
+        "text": "salt"
+      },
+      {
+        "id": "d9f6f169-8ae4-4417-b1a4-36abea44087f",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Rinse the rice and put it in a pot with 200 ml water and a pinch of salt; bring to the boil, cover and simmer on low for 12 min, then leave it covered off the heat for 5 min with the beans and spring onions stirred in.",
+      "Meanwhile mix the allspice, thyme, paprika, cinnamon, sugar, garlic, 2 tsp oil, salt and pepper and rub it over the turkey.",
+      "Air-fry the turkey at 200°C for 10–12 min, turning once, until 75°C inside; rest it 2 min.",
+      "While it cooks, toss the cabbage and carrot with the chilli, the juice of 1½ limes, 2 tsp oil and a pinch of salt.",
+      "Slice the turkey and serve with the rice and peas, the slaw and the last lime in wedges."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Dinde épicée jerk au air fryer, riz aux haricots rouges et salade de chou citron vert-piment",
+        "steps": [
+          "Rincer le riz et le mettre dans une casserole avec 200 ml d'eau et une pincée de sel ; porter à ébullition, couvrir et cuire 12 min à feu doux, puis laisser reposer 5 min à couvert hors du feu avec les haricots et les oignons nouveaux mélangés.",
+          "Pendant ce temps, mélanger le piment de la Jamaïque, le thym, le paprika, la cannelle, le sucre, l'ail, 2 c. à café d'huile, du sel et du poivre et en frotter la dinde.",
+          "Cuire la dinde au air fryer à 200 °C pendant 10 à 12 min en la retournant une fois, jusqu'à 75 °C à cœur ; la laisser reposer 2 min.",
+          "Pendant la cuisson, mélanger le chou et la carotte avec le piment, le jus de 1 citron vert et demi, 2 c. à café d'huile et une pincée de sel.",
+          "Trancher la dinde et la servir avec le riz aux haricots, la salade de chou et le dernier citron vert en quartiers."
+        ]
+      },
+      "it": {
+        "title": "Tacchino speziato jerk in friggitrice ad aria con riso e fagioli e insalata di cavolo al lime e peperoncino",
+        "steps": [
+          "Sciacquare il riso e metterlo in una pentola con 200 ml d'acqua e un pizzico di sale; portare a bollore, coprire e cuocere 12 min a fuoco basso, poi lasciarlo riposare coperto 5 min fuori dal fuoco con i fagioli e i cipollotti mescolati.",
+          "Nel frattempo mescolare pimento, timo, paprika, cannella, zucchero, aglio, 2 cucchiaini d'olio, sale e pepe e massaggiare il tacchino.",
+          "Cuocere il tacchino in friggitrice ad aria a 200 °C per 10–12 min, girandolo una volta, fino a 75 °C al cuore; lasciarlo riposare 2 min.",
+          "Durante la cottura condire cavolo e carota con il peperoncino, il succo di 1 lime e mezzo, 2 cucchiaini d'olio e un pizzico di sale.",
+          "Affettare il tacchino e servirlo con riso e fagioli, l'insalata di cavolo e l'ultimo lime a spicchi."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Jerk turkey",
+        "fr": "Dinde jerk",
+        "it": "Tacchino jerk"
+      },
+      {
+        "en": "Rice and peas",
+        "fr": "Riz aux haricots rouges",
+        "it": "Riso e fagioli rossi"
+      },
+      {
+        "en": "Lime-chilli slaw",
+        "fr": "Salade de chou citron vert-piment",
+        "it": "Insalata di cavolo al lime e peperoncino"
+      }
+    ]
+  },
+  {
+    "id": "8223f66e-676e-4b21-a572-ad86263bd998",
+    "title": "Air-fryer cod taco rice bowls with cabbage, corn and lime yogurt",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 12,
+    "cook_min": 17,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "mexican",
+    "tags": [
+      "mexican",
+      "bowl",
+      "high protein",
+      "healthy",
+      "light"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "f3b8e821-15d8-4a0f-920b-ae7a1a9b6000",
+        "text": "400 g cod fillet",
+        "component": 0
+      },
+      {
+        "id": "94cf0a0e-5f31-48c3-89a9-b8440eb159d8",
+        "text": "1 tsp chili powder",
+        "component": 0
+      },
+      {
+        "id": "e525f60b-168b-4cdf-8d70-828bf3c9de83",
+        "text": "1 tsp cumin",
+        "component": 0
+      },
+      {
+        "id": "df75fdb6-6f8e-477a-ac7d-8db02aae6fa6",
+        "text": "1 tsp smoked paprika",
+        "component": 0
+      },
+      {
+        "id": "0f6bc439-45af-477c-b15e-c4798270febf",
+        "text": "1 tsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "771f57b6-3c01-4841-96cb-57f426330479",
+        "text": "110 g rice, long-grain",
+        "component": 1
+      },
+      {
+        "id": "9d676197-2a2f-4eb2-aa15-cb5d13380835",
+        "text": "140 g corn, drained",
+        "component": 2
+      },
+      {
+        "id": "f6e9ca78-c315-478e-8636-1ee5779f4abd",
+        "text": "150 g cabbage, finely shredded",
+        "component": 2
+      },
+      {
+        "id": "ecd7443f-b5c7-4882-b7fc-5935af13cb52",
+        "text": "½ red onion, thinly sliced",
+        "component": 2
+      },
+      {
+        "id": "ee8f07a9-0ead-48e5-90ed-ae7b8c49dda2",
+        "text": "1 tsp olive oil",
+        "component": 2
+      },
+      {
+        "id": "163ee842-8b09-48f1-b72f-5f425573dc75",
+        "text": "100 g greek yogurt",
+        "component": 3
+      },
+      {
+        "id": "6f59c399-8790-4676-a9cb-2454db333b03",
+        "text": "2 limes",
+        "component": 3
+      },
+      {
+        "id": "66ba334a-4fe1-4051-8d4a-7d0c1136d81d",
+        "text": "5 g fresh coriander, chopped",
+        "optional": true,
+        "component": 3
+      },
+      {
+        "id": "59adcbc9-d5e5-4341-9542-d105c22c5a52",
+        "text": "salt"
+      },
+      {
+        "id": "cb8860e6-73e2-491a-8808-5e3f757cccc6",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Rinse the rice and put it in a pot with 220 ml water and a pinch of salt; bring to the boil, cover and simmer on low for 12 min, then leave it covered off the heat for 5 min.",
+      "Meanwhile toss the corn with 1 tsp oil and air-fry at 200°C for 6 min until it starts to char.",
+      "Rub the cod with the chili powder, cumin, paprika, 1 tsp oil and salt, push the corn to one side of the basket and air-fry the cod at 200°C for 8–10 min until it flakes.",
+      "While it cooks, toss the cabbage and red onion with the juice of 1 lime and a pinch of salt, and stir the zest and juice of half the other lime into the yogurt with a pinch of salt.",
+      "Fill bowls with rice, the cabbage, the corn and the cod in big flakes; spoon over the lime yogurt, scatter the coriander and serve with the last lime wedges."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Bols de riz façon tacos au cabillaud au air fryer, chou, maïs et yaourt au citron vert",
+        "steps": [
+          "Rincer le riz et le mettre dans une casserole avec 220 ml d'eau et une pincée de sel ; porter à ébullition, couvrir et cuire 12 min à feu doux, puis laisser reposer 5 min à couvert hors du feu.",
+          "Pendant ce temps, mélanger le maïs avec 1 c. à café d'huile et le cuire au air fryer à 200 °C pendant 6 min jusqu'à ce qu'il commence à griller.",
+          "Frotter le cabillaud avec le piment en poudre, le cumin, le paprika, 1 c. à café d'huile et du sel, pousser le maïs d'un côté du panier et cuire le cabillaud au air fryer à 200 °C pendant 8 à 10 min jusqu'à ce qu'il s'effeuille.",
+          "Pendant la cuisson, mélanger le chou et l'oignon rouge avec le jus de 1 citron vert et une pincée de sel, et incorporer au yaourt le zeste et le jus d'une moitié de l'autre citron vert avec une pincée de sel.",
+          "Garnir des bols de riz, de chou, de maïs et de gros morceaux de cabillaud ; napper de yaourt au citron vert, parsemer de coriandre et servir avec le reste du citron vert en quartiers."
+        ]
+      },
+      "it": {
+        "title": "Bowl di riso stile tacos con merluzzo in friggitrice ad aria, cavolo, mais e yogurt al lime",
+        "steps": [
+          "Sciacquare il riso e metterlo in una pentola con 220 ml d'acqua e un pizzico di sale; portare a bollore, coprire e cuocere 12 min a fuoco basso, poi lasciarlo riposare coperto 5 min fuori dal fuoco.",
+          "Nel frattempo condire il mais con 1 cucchiaino d'olio e cuocerlo in friggitrice ad aria a 200 °C per 6 min finché inizia ad abbrustolirsi.",
+          "Massaggiare il merluzzo con peperoncino in polvere, cumino, paprika, 1 cucchiaino d'olio e sale, spostare il mais su un lato del cestello e cuocere il merluzzo in friggitrice ad aria a 200 °C per 8–10 min finché si sfalda.",
+          "Durante la cottura condire cavolo e cipolla rossa con il succo di 1 lime e un pizzico di sale, e mescolare allo yogurt la scorza e il succo di mezzo lime con un pizzico di sale.",
+          "Riempire le bowl con riso, cavolo, mais e il merluzzo a grosse scaglie; completare con lo yogurt al lime, il coriandolo e servire con gli spicchi di lime rimasti."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Taco-spiced cod",
+        "fr": "Cabillaud aux épices tacos",
+        "it": "Merluzzo alle spezie tacos"
+      },
+      {
+        "en": "Rice",
+        "fr": "Riz",
+        "it": "Riso"
+      },
+      {
+        "en": "Cabbage and corn",
+        "fr": "Chou et maïs",
+        "it": "Cavolo e mais"
+      },
+      {
+        "en": "Lime yogurt crema",
+        "fr": "Crème yaourt-citron vert",
+        "it": "Crema di yogurt al lime"
+      }
+    ]
+  },
+  {
+    "id": "78a15f69-4637-4c2c-9657-e31b8154f8c1",
+    "title": "Air-fryer salmon with pineapple-pepper salsa, lime rice and black beans",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 12,
+    "cook_min": 17,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "caribbean",
+    "tags": [
+      "caribbean",
+      "high protein",
+      "healthy",
+      "summer"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "f0bc9b43-01f8-4b36-80b3-7a7e7e7df8be",
+        "text": "320 g salmon fillet",
+        "component": 0
+      },
+      {
+        "id": "952f33e2-8028-4274-a299-6d40f8c74f3a",
+        "text": "1 tsp smoked paprika",
+        "component": 0
+      },
+      {
+        "id": "09618d64-94b3-4802-a166-21847bf78e98",
+        "text": "½ tsp allspice",
+        "component": 0
+      },
+      {
+        "id": "5f3ab050-23a8-4271-b750-451729137ea6",
+        "text": "70 g rice, long-grain",
+        "component": 1
+      },
+      {
+        "id": "a9674ab6-7ff8-4cf8-9d97-90ad2645cbdb",
+        "text": "180 g black beans, drained",
+        "component": 1
+      },
+      {
+        "id": "5b4fb70c-b089-4d47-9216-2466f9f71ffb",
+        "text": "150 g pineapple, finely diced",
+        "component": 2
+      },
+      {
+        "id": "7e2cdb8e-486a-475c-b4db-6d4c174e3150",
+        "text": "1 bell pepper, finely diced",
+        "component": 2
+      },
+      {
+        "id": "5f52ad06-025d-4fef-bb1a-2098d5b35cd7",
+        "text": "½ red onion, finely chopped",
+        "component": 2
+      },
+      {
+        "id": "b997aa38-694c-40d6-9df7-d5e70171788b",
+        "text": "2 limes",
+        "component": 2
+      },
+      {
+        "id": "d1e28507-a439-461c-a65f-8b6552ddb1c5",
+        "text": "1 fresh chilli, finely chopped",
+        "optional": true,
+        "component": 2
+      },
+      {
+        "id": "02cf5e2d-28fc-458c-b88d-1aa449a0325f",
+        "text": "5 g fresh coriander, chopped",
+        "optional": true,
+        "component": 2
+      },
+      {
+        "id": "7f291163-623f-4b45-805c-7b35f9b35bb0",
+        "text": "salt"
+      },
+      {
+        "id": "1994c771-f350-4551-9f6f-44f38a195b63",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Rinse the rice and put it in a pot with 140 ml water and a pinch of salt; bring to the boil, cover and simmer on low for 12 min, then leave it covered off the heat for 5 min with the black beans stirred in.",
+      "Meanwhile season the salmon with the paprika, allspice and salt and air-fry it at 200°C for 8–10 min until it just flakes.",
+      "While it cooks, mix the pineapple, pepper, red onion, chilli and coriander with the juice of 1 lime and a pinch of salt.",
+      "Stir the zest and juice of half the other lime into the rice and beans.",
+      "Serve the salmon on the lime rice and beans with the pineapple salsa and the last lime wedges."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Saumon au air fryer, salsa ananas-poivron, riz au citron vert et haricots noirs",
+        "steps": [
+          "Rincer le riz et le mettre dans une casserole avec 140 ml d'eau et une pincée de sel ; porter à ébullition, couvrir et cuire 12 min à feu doux, puis laisser reposer 5 min à couvert hors du feu avec les haricots noirs mélangés.",
+          "Pendant ce temps, assaisonner le saumon avec le paprika, le piment de la Jamaïque et du sel et le cuire au air fryer à 200 °C pendant 8 à 10 min, jusqu'à ce qu'il s'effeuille tout juste.",
+          "Pendant la cuisson, mélanger l'ananas, le poivron, l'oignon rouge, le piment et la coriandre avec le jus de 1 citron vert et une pincée de sel.",
+          "Incorporer le zeste et le jus d'une moitié de l'autre citron vert au riz aux haricots.",
+          "Servir le saumon sur le riz au citron vert et haricots avec la salsa à l'ananas et le reste du citron vert en quartiers."
+        ]
+      },
+      "it": {
+        "title": "Salmone in friggitrice ad aria con salsa di ananas e peperone, riso al lime e fagioli neri",
+        "steps": [
+          "Sciacquare il riso e metterlo in una pentola con 140 ml d'acqua e un pizzico di sale; portare a bollore, coprire e cuocere 12 min a fuoco basso, poi lasciarlo riposare coperto 5 min fuori dal fuoco con i fagioli neri mescolati.",
+          "Nel frattempo condire il salmone con paprika, pimento e sale e cuocerlo in friggitrice ad aria a 200 °C per 8–10 min, finché si sfalda appena.",
+          "Durante la cottura mescolare ananas, peperone, cipolla rossa, peperoncino e coriandolo con il succo di 1 lime e un pizzico di sale.",
+          "Unire al riso con i fagioli la scorza e il succo di mezzo lime.",
+          "Servire il salmone sul riso al lime con i fagioli, con la salsa di ananas e gli spicchi di lime rimasti."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Salmon",
+        "fr": "Saumon",
+        "it": "Salmone"
+      },
+      {
+        "en": "Lime rice with black beans",
+        "fr": "Riz au citron vert et haricots noirs",
+        "it": "Riso al lime con fagioli neri"
+      },
+      {
+        "en": "Pineapple-pepper salsa",
+        "fr": "Salsa ananas-poivron",
+        "it": "Salsa di ananas e peperone"
+      }
+    ]
+  }
+]

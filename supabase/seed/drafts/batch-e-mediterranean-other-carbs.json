@@ -1,0 +1,2127 @@
+[
+  {
+    "id": "40b12242-7526-4870-a127-baa51b7ebbc3",
+    "title": "One-pan lemon chicken orzo with courgette and dill yogurt",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 8,
+    "cook_min": 18,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "greek",
+    "tags": [
+      "greek",
+      "mediterranean",
+      "healthy",
+      "high protein",
+      "one-pot",
+      "quick"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": []
+    },
+    "ingredients": [
+      {
+        "id": "de25bd17-de3d-4875-93b6-3127068d6796",
+        "text": "360 g chicken breast, cut into bite-size pieces",
+        "component": 0
+      },
+      {
+        "id": "0734d643-bd10-463b-8daf-4ca8255b6c87",
+        "text": "130 g pasta, orzo",
+        "component": 0
+      },
+      {
+        "id": "070f3578-5838-41a2-b12a-78439dc42f4a",
+        "text": "1 zucchini, diced",
+        "component": 0
+      },
+      {
+        "id": "cdec8ef3-b952-4ef9-8be9-4f9b6a732b64",
+        "text": "80 g spinach",
+        "component": 0
+      },
+      {
+        "id": "f66fe9cc-65f4-4152-ab1b-54be3c08b180",
+        "text": "1 lemon, zested and juiced",
+        "component": 0
+      },
+      {
+        "id": "63daa65f-6d5e-4007-80bd-f7fb0d94fd68",
+        "text": "2 cloves garlic, grated",
+        "component": 0
+      },
+      {
+        "id": "82732809-a847-4f42-9a01-3194dd9a9e23",
+        "text": "1 tbsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "3eea15af-707d-4bf4-9fc5-71c1c1ecf900",
+        "text": "150 g greek yogurt",
+        "component": 1
+      },
+      {
+        "id": "83aa823c-eec9-4d6a-bb41-925c555bbbc6",
+        "text": "10 g dill, chopped",
+        "component": 1
+      },
+      {
+        "id": "610f2bc6-7da5-4b45-bc14-cded1b22ee0b",
+        "text": "salt"
+      },
+      {
+        "id": "a1861173-1350-4b8e-b4e9-0aba5c85bea8",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Heat the oil in a wide, deep pan and brown the chicken with salt and pepper for 4 min.",
+      "Add half the garlic, the orzo and the courgette and stir for 1 min.",
+      "Pour in 400 ml boiling water with a good pinch of salt and cook for 10 min, stirring now and then, until the orzo is tender, the water is absorbed and the chicken is cooked through.",
+      "Meanwhile mix the yogurt with the dill, the rest of the garlic, a squeeze of lemon and a pinch of salt.",
+      "Stir the spinach, lemon zest and the rest of the lemon juice into the orzo until the spinach wilts, about 1 min.",
+      "Serve the orzo with a spoonful of dill yogurt on top."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Orzo au poulet et au citron, courgette et yaourt à l'aneth, en une poêle",
+        "steps": [
+          "Chauffer l'huile dans une grande sauteuse et faire dorer le poulet avec sel et poivre 4 min.",
+          "Ajouter la moitié de l'ail, l'orzo et la courgette et remuer 1 min.",
+          "Verser 400 ml d'eau bouillante avec une bonne pincée de sel et cuire 10 min en remuant de temps en temps, jusqu'à ce que l'orzo soit tendre, l'eau absorbée et le poulet bien cuit.",
+          "Pendant ce temps, mélanger le yaourt avec l'aneth, le reste de l'ail, un filet de citron et une pincée de sel.",
+          "Incorporer les épinards, le zeste et le reste du jus de citron à l'orzo jusqu'à ce que les épinards tombent, environ 1 min.",
+          "Servir l'orzo avec une cuillerée de yaourt à l'aneth par-dessus."
+        ]
+      },
+      "it": {
+        "title": "Orzo al limone con pollo e zucchina in un'unica padella, con yogurt all'aneto",
+        "steps": [
+          "Scaldare l'olio in una padella larga e alta e rosolare il pollo con sale e pepe per 4 min.",
+          "Aggiungere metà dell'aglio, l'orzo e la zucchina e mescolare per 1 min.",
+          "Versare 400 ml di acqua bollente con un buon pizzico di sale e cuocere 10 min, mescolando ogni tanto, finché l'orzo è tenero, l'acqua assorbita e il pollo cotto.",
+          "Nel frattempo mescolare lo yogurt con l'aneto, il resto dell'aglio, una spruzzata di limone e un pizzico di sale.",
+          "Unire all'orzo gli spinaci, la scorza e il resto del succo di limone finché gli spinaci appassiscono, circa 1 min.",
+          "Servire l'orzo con una cucchiaiata di yogurt all'aneto sopra."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Lemon chicken orzo",
+        "fr": "Orzo au poulet et au citron",
+        "it": "Orzo al limone con pollo"
+      },
+      {
+        "en": "Dill yogurt",
+        "fr": "Yaourt à l'aneth",
+        "it": "Yogurt all'aneto"
+      }
+    ]
+  },
+  {
+    "id": "e5f1edcc-94cf-4c9c-bba3-eb531b5123fd",
+    "title": "Air-fryer oregano chicken thighs with Greek potatoes, green beans and ladolemono",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 10,
+    "cook_min": 20,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "greek",
+    "tags": [
+      "greek",
+      "mediterranean",
+      "healthy",
+      "high protein"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "d70ece63-066c-4ecb-8ec8-46233dc4ef2a",
+        "text": "400 g chicken thigh, boneless, skinless, trimmed",
+        "component": 0
+      },
+      {
+        "id": "5517cc62-6535-4e5c-a50f-05ae152c5a5c",
+        "text": "350 g potato, cut into wedges",
+        "component": 1
+      },
+      {
+        "id": "38069c8c-3730-45e7-b492-523bbb278a03",
+        "text": "300 g green beans, trimmed",
+        "component": 2
+      },
+      {
+        "id": "f80f368f-43a0-49c7-bf30-7e71689128f9",
+        "text": "1 lemon",
+        "component": 3
+      },
+      {
+        "id": "46434f0d-c0bf-4d02-b5e9-85fca9882037",
+        "text": "2 tsp dried oregano",
+        "component": 0
+      },
+      {
+        "id": "42ce2ce5-5601-43fd-88c3-c34ba86c5f98",
+        "text": "1 clove garlic, grated",
+        "component": 3
+      },
+      {
+        "id": "bd3f9126-f0ab-4d30-aa0a-b1ee8e4f7c8c",
+        "text": "1 tbsp olive oil",
+        "component": 3
+      },
+      {
+        "id": "bdfa3be2-6925-4c8d-af75-97cc847fe75a",
+        "text": "1 tsp olive oil",
+        "component": 1
+      },
+      {
+        "id": "9d208c62-71b3-4826-baf1-11285f78064d",
+        "text": "salt"
+      },
+      {
+        "id": "4fb1b4bc-d21e-4fb4-82db-879e8ebadc82",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Toss the potato wedges with 1 tsp oil, half the oregano and salt, and air-fry at 200°C for 8 min.",
+      "Season the chicken with the rest of the oregano, salt and pepper, add it to the basket with the potatoes and cook 6 min.",
+      "Turn the chicken, add the green beans and cook 6 min more, until the chicken is 75°C inside and the potatoes are golden.",
+      "Meanwhile whisk the lemon juice with 1 tbsp oil, the garlic and a pinch of salt and oregano to make the ladolemono.",
+      "Plate the chicken, potatoes and beans and spoon the ladolemono over everything."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Hauts de cuisse de poulet à l'origan au air fryer, pommes de terre à la grecque, haricots verts et ladolemono",
+        "steps": [
+          "Mélanger les quartiers de pomme de terre avec 1 c. à café d'huile, la moitié de l'origan et du sel, et les cuire au air fryer à 200 °C pendant 8 min.",
+          "Assaisonner le poulet avec le reste de l'origan, du sel et du poivre, l'ajouter dans le panier avec les pommes de terre et cuire 6 min.",
+          "Retourner le poulet, ajouter les haricots verts et cuire encore 6 min, jusqu'à ce que le poulet soit à 75 °C à cœur et les pommes de terre dorées.",
+          "Pendant ce temps, fouetter le jus de citron avec 1 c. à soupe d'huile, l'ail et une pincée de sel et d'origan pour faire le ladolemono.",
+          "Dresser le poulet, les pommes de terre et les haricots et napper le tout de ladolemono."
+        ]
+      },
+      "it": {
+        "title": "Sovracosce di pollo all'origano in friggitrice ad aria con patate alla greca, fagiolini e ladolemono",
+        "steps": [
+          "Condire gli spicchi di patata con 1 cucchiaino d'olio, metà dell'origano e sale, e cuocerli in friggitrice ad aria a 200 °C per 8 min.",
+          "Insaporire il pollo con il resto dell'origano, sale e pepe, aggiungerlo nel cestello con le patate e cuocere 6 min.",
+          "Girare il pollo, aggiungere i fagiolini e cuocere altri 6 min, finché il pollo è a 75 °C al cuore e le patate sono dorate.",
+          "Nel frattempo sbattere il succo di limone con 1 cucchiaio d'olio, l'aglio e un pizzico di sale e origano per preparare il ladolemono.",
+          "Impiattare pollo, patate e fagiolini e versare il ladolemono su tutto."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Oregano chicken",
+        "fr": "Poulet à l'origan",
+        "it": "Pollo all'origano"
+      },
+      {
+        "en": "Greek potatoes",
+        "fr": "Pommes de terre à la grecque",
+        "it": "Patate alla greca"
+      },
+      {
+        "en": "Green beans",
+        "fr": "Haricots verts",
+        "it": "Fagiolini"
+      },
+      {
+        "en": "Ladolemono",
+        "fr": "Ladolemono",
+        "it": "Ladolemono"
+      }
+    ]
+  },
+  {
+    "id": "a15e0582-e37a-45a8-865b-fbd88ec2b9db",
+    "title": "Air-fryer harissa chicken with chickpea couscous, peppers and courgette",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 10,
+    "cook_min": 15,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "north african",
+    "tags": [
+      "north african",
+      "african",
+      "spicy",
+      "healthy",
+      "high protein",
+      "quick"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "2c9a909c-a6e4-4ecd-8fab-74a3c0419c5d",
+        "text": "340 g chicken breast, cut into chunks",
+        "component": 0
+      },
+      {
+        "id": "06b09714-b6ef-4dab-ae7a-416ee9e47b88",
+        "text": "2 tbsp harissa",
+        "component": 3
+      },
+      {
+        "id": "60854558-cb98-489e-86e0-a8aa4b8edc20",
+        "text": "1 lemon",
+        "component": 3
+      },
+      {
+        "id": "926e5616-3e80-448c-9694-5727ee0adc45",
+        "text": "1 tbsp olive oil",
+        "component": 3
+      },
+      {
+        "id": "ed8f6fe5-221a-46b4-899c-dc0454a40294",
+        "text": "120 g couscous",
+        "component": 1
+      },
+      {
+        "id": "4646b13d-d8f8-4842-a9a8-0762aa423bdd",
+        "text": "120 g chickpeas, drained",
+        "component": 1
+      },
+      {
+        "id": "3e6cd901-e372-4bdf-b158-75c3feba8975",
+        "text": "1 bell pepper, cut into strips",
+        "component": 2
+      },
+      {
+        "id": "74a934af-b8d5-4482-b4f5-bcca0d39b3c0",
+        "text": "1 zucchini, sliced into half-moons",
+        "component": 2
+      },
+      {
+        "id": "91c3fa4f-87db-483f-8383-c3c7c737c680",
+        "text": "1 tsp cumin",
+        "component": 0
+      },
+      {
+        "id": "0e675a2d-9584-4b4f-ad23-4d918c9e69cf",
+        "text": "salt"
+      },
+      {
+        "id": "841349ea-6105-4e08-8e7e-b027f3ac0f76",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Toss the chicken with 1 tbsp harissa, the cumin and a pinch of salt; toss the pepper and courgette with 1 tsp of the oil and salt.",
+      "Air-fry the vegetables at 200°C for 5 min, then add the chicken and cook 10 min more, shaking once, until the chicken is 75°C inside.",
+      "Meanwhile put the couscous and chickpeas in a bowl with a pinch of salt, pour over 170 ml boiling water, cover and leave 5 min, then fluff with a fork.",
+      "Whisk the rest of the harissa with the lemon juice, the rest of the oil and a pinch of salt to make the dressing.",
+      "Serve the couscous topped with the vegetables and chicken, drizzled with the harissa-lemon dressing."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Poulet à la harissa au air fryer, semoule aux pois chiches, poivron et courgette",
+        "steps": [
+          "Mélanger le poulet avec 1 c. à soupe de harissa, le cumin et une pincée de sel ; mélanger le poivron et la courgette avec 1 c. à café d'huile et du sel.",
+          "Cuire les légumes au air fryer à 200 °C pendant 5 min, puis ajouter le poulet et cuire encore 10 min en secouant une fois, jusqu'à ce qu'il soit à 75 °C à cœur.",
+          "Pendant ce temps, mettre la semoule et les pois chiches dans un saladier avec une pincée de sel, verser 170 ml d'eau bouillante, couvrir et laisser gonfler 5 min, puis égrainer à la fourchette.",
+          "Fouetter le reste de la harissa avec le jus de citron, le reste de l'huile et une pincée de sel pour faire la sauce.",
+          "Servir la semoule garnie des légumes et du poulet, arrosée de sauce harissa-citron."
+        ]
+      },
+      "it": {
+        "title": "Pollo all'harissa in friggitrice ad aria con cuscus ai ceci, peperone e zucchina",
+        "steps": [
+          "Condire il pollo con 1 cucchiaio di harissa, il cumino e un pizzico di sale; condire peperone e zucchina con 1 cucchiaino d'olio e sale.",
+          "Cuocere le verdure in friggitrice ad aria a 200 °C per 5 min, poi aggiungere il pollo e cuocere altri 10 min, scuotendo una volta, finché è a 75 °C al cuore.",
+          "Nel frattempo mettere il cuscus e i ceci in una ciotola con un pizzico di sale, versare 170 ml di acqua bollente, coprire e lasciar riposare 5 min, poi sgranare con una forchetta.",
+          "Sbattere il resto dell'harissa con il succo di limone, il resto dell'olio e un pizzico di sale per preparare il condimento.",
+          "Servire il cuscus con sopra le verdure e il pollo, irrorato con il condimento all'harissa e limone."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Harissa chicken",
+        "fr": "Poulet à la harissa",
+        "it": "Pollo all'harissa"
+      },
+      {
+        "en": "Chickpea couscous",
+        "fr": "Semoule aux pois chiches",
+        "it": "Cuscus ai ceci"
+      },
+      {
+        "en": "Roasted peppers and courgette",
+        "fr": "Poivron et courgette rôtis",
+        "it": "Peperone e zucchina arrostiti"
+      },
+      {
+        "en": "Harissa-lemon dressing",
+        "fr": "Sauce harissa-citron",
+        "it": "Condimento harissa e limone"
+      }
+    ]
+  },
+  {
+    "id": "349f157e-d420-46cc-9492-85603fdc13f8",
+    "title": "Air-fryer turkey köfte with bulgur, tomato-cucumber salad and cacık",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 12,
+    "cook_min": 15,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "turkish",
+    "tags": [
+      "turkish",
+      "middle eastern",
+      "healthy",
+      "high protein"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "f334a362-452c-48e3-bb4d-108e205e5c6c",
+        "text": "380 g ground turkey",
+        "component": 0
+      },
+      {
+        "id": "0924561c-a7e1-4d20-99a6-d589b9b6420c",
+        "text": "1 tsp cumin",
+        "component": 0
+      },
+      {
+        "id": "ea28fad8-2f3f-469f-865a-5928d191d17d",
+        "text": "1 tsp paprika",
+        "component": 0
+      },
+      {
+        "id": "eb134dc1-77c7-40a7-88ae-1cc0a386baee",
+        "text": "2 tsp dried mint",
+        "component": 3
+      },
+      {
+        "id": "f1ec61b5-8f07-435d-bbe6-4daf1f06fc7c",
+        "text": "2 cloves garlic, grated",
+        "component": 3
+      },
+      {
+        "id": "5f6cc1de-a721-4c1e-909b-793a9d189fc1",
+        "text": "120 g bulgur",
+        "component": 1
+      },
+      {
+        "id": "762e0896-cd78-4c10-9ce4-74264397847f",
+        "text": "2 tomatoes, diced",
+        "component": 2
+      },
+      {
+        "id": "973ac0bb-19be-4b6e-a074-465062f0c91d",
+        "text": "1 cucumber, half diced, half grated",
+        "component": 2
+      },
+      {
+        "id": "4588dc5b-af51-4a24-a9a9-118b4b354e15",
+        "text": "75 g onion, red, thinly sliced",
+        "component": 2
+      },
+      {
+        "id": "c6493a99-9330-4cfc-ac79-de85e9415fc6",
+        "text": "150 g greek yogurt",
+        "component": 3
+      },
+      {
+        "id": "3d483629-7990-49e3-9e64-a3052123bd5b",
+        "text": "1 tbsp olive oil",
+        "component": 2
+      },
+      {
+        "id": "ba35dd03-bdb1-4111-9b01-36e966a009db",
+        "text": "salt"
+      },
+      {
+        "id": "966b20c0-10da-490f-b68d-035f26ab70d7",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Put the bulgur in a pot with 250 ml water and a pinch of salt, bring to the boil, cover and cook on low for 10 min, then rest 5 min off the heat.",
+      "Meanwhile mix the turkey with the cumin, paprika, half the garlic, salt and pepper and shape into 8 small oval köfte.",
+      "Air-fry the köfte at 200°C for 10–12 min, turning once, until 75°C inside.",
+      "Mix the grated cucumber into the yogurt with the rest of the garlic, the dried mint and a pinch of salt to make the cacık.",
+      "Toss the tomatoes, diced cucumber and onion with the oil, salt and a splash of vinegar.",
+      "Serve the köfte on the bulgur with the salad and cacık."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Köfte de dinde au air fryer, boulgour, salade tomate-concombre et cacık",
+        "steps": [
+          "Mettre le boulgour dans une casserole avec 250 ml d'eau et une pincée de sel, porter à ébullition, couvrir et cuire 10 min à feu doux, puis laisser reposer 5 min hors du feu.",
+          "Pendant ce temps, mélanger la dinde avec le cumin, le paprika, la moitié de l'ail, du sel et du poivre, puis former 8 petites köfte ovales.",
+          "Cuire les köfte au air fryer à 200 °C pendant 10 à 12 min en les retournant une fois, jusqu'à 75 °C à cœur.",
+          "Incorporer le concombre râpé au yaourt avec le reste de l'ail, la menthe séchée et une pincée de sel pour faire le cacık.",
+          "Mélanger les tomates, le concombre en dés et l'oignon avec l'huile, du sel et un trait de vinaigre.",
+          "Servir les köfte sur le boulgour avec la salade et le cacık."
+        ]
+      },
+      "it": {
+        "title": "Köfte di tacchino in friggitrice ad aria con bulgur, insalata di pomodori e cetriolo e cacık",
+        "steps": [
+          "Mettere il bulgur in una pentola con 250 ml d'acqua e un pizzico di sale, portare a bollore, coprire e cuocere 10 min a fuoco basso, poi lasciar riposare 5 min fuori dal fuoco.",
+          "Nel frattempo impastare il tacchino con cumino, paprika, metà dell'aglio, sale e pepe e formare 8 piccole köfte ovali.",
+          "Cuocere le köfte in friggitrice ad aria a 200 °C per 10–12 min, girandole una volta, finché sono a 75 °C al cuore.",
+          "Unire allo yogurt il cetriolo grattugiato, il resto dell'aglio, la menta secca e un pizzico di sale per preparare il cacık.",
+          "Condire pomodori, cetriolo a cubetti e cipolla con l'olio, sale e un goccio di aceto.",
+          "Servire le köfte sul bulgur con l'insalata e il cacık."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Turkey köfte",
+        "fr": "Köfte de dinde",
+        "it": "Köfte di tacchino"
+      },
+      {
+        "en": "Bulgur",
+        "fr": "Boulgour",
+        "it": "Bulgur"
+      },
+      {
+        "en": "Tomato-cucumber salad",
+        "fr": "Salade tomate-concombre",
+        "it": "Insalata di pomodori e cetriolo"
+      },
+      {
+        "en": "Cacık",
+        "fr": "Cacık",
+        "it": "Cacık"
+      }
+    ]
+  },
+  {
+    "id": "dca94ea2-c092-404b-a5d4-ce3efb3c9e73",
+    "title": "Air-fryer chicken with crushed potatoes, peperonata and salsa verde",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 12,
+    "cook_min": 18,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "italian",
+    "tags": [
+      "italian",
+      "mediterranean",
+      "healthy",
+      "high protein"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 2,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "c85f80d5-0784-45df-9eda-b8fd424413af",
+        "text": "340 g chicken breast, 2 fillets",
+        "component": 0
+      },
+      {
+        "id": "d99d7838-73da-4947-aae6-d4ea0fcb2d56",
+        "text": "400 g potato, new potatoes, halved",
+        "component": 1
+      },
+      {
+        "id": "51fd4c59-7f1e-4546-9959-0647d6112529",
+        "text": "2 bell peppers, sliced",
+        "component": 2
+      },
+      {
+        "id": "ffe0c8e0-4e0f-4f84-80cf-a5af2e9838c0",
+        "text": "1 onion, red, sliced",
+        "component": 2
+      },
+      {
+        "id": "d38c2e61-5b09-406e-8de4-ec889babac6e",
+        "text": "20 g parsley, finely chopped",
+        "component": 3
+      },
+      {
+        "id": "33696a05-7b73-4b14-bf4e-f86dc74bd31c",
+        "text": "15 g capers, chopped",
+        "component": 3
+      },
+      {
+        "id": "ac82c3e1-385f-4379-8fae-91c36917ce60",
+        "text": "1 lemon",
+        "component": 3
+      },
+      {
+        "id": "8f5ab255-c81e-49a7-b2c3-f7d0f2ed33d2",
+        "text": "1.5 tbsp olive oil",
+        "component": 3
+      },
+      {
+        "id": "2d2cbb48-d462-4480-8c29-9f4283a55c03",
+        "text": "1 tsp olive oil",
+        "component": 2
+      },
+      {
+        "id": "b3a91fc6-3d75-488a-8ab1-658539464dd4",
+        "text": "1 tsp dried oregano",
+        "component": 0
+      },
+      {
+        "id": "8bc4d7a6-0a6f-485c-81f0-e2196c860646",
+        "text": "salt"
+      },
+      {
+        "id": "73a17de1-0aea-4d6c-a681-abd8810430ea",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Boil the potatoes in salted water for 15 min until tender.",
+      "Meanwhile season the chicken with the oregano, salt and pepper and air-fry at 200°C for 15–17 min, turning once, until 75°C inside.",
+      "At the same time cook the peppers and onion in a pan with 1 tsp oil and a pinch of salt, covered, for 12–15 min, stirring now and then, until soft.",
+      "Mix the parsley, capers, lemon juice and 1.5 tbsp oil with a pinch of salt to make the salsa verde.",
+      "Drain the potatoes and crush them lightly with a fork and a pinch of salt.",
+      "Slice the chicken and serve with the potatoes and peperonata, spooning the salsa verde over the chicken."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Poulet au air fryer, pommes de terre écrasées, peperonata et salsa verde",
+        "steps": [
+          "Cuire les pommes de terre 15 min à l'eau bouillante salée, jusqu'à ce qu'elles soient tendres.",
+          "Pendant ce temps, assaisonner le poulet avec l'origan, du sel et du poivre et le cuire au air fryer à 200 °C pendant 15 à 17 min en le retournant une fois, jusqu'à 75 °C à cœur.",
+          "En même temps, cuire les poivrons et l'oignon dans une poêle avec 1 c. à café d'huile et une pincée de sel, à couvert, 12 à 15 min en remuant de temps en temps, jusqu'à ce qu'ils soient fondants.",
+          "Mélanger le persil, les câpres, le jus de citron et 1,5 c. à soupe d'huile avec une pincée de sel pour faire la salsa verde.",
+          "Égoutter les pommes de terre et les écraser grossièrement à la fourchette avec une pincée de sel.",
+          "Trancher le poulet et le servir avec les pommes de terre et la peperonata, en nappant le poulet de salsa verde."
+        ]
+      },
+      "it": {
+        "title": "Pollo in friggitrice ad aria con patate schiacciate, peperonata e salsa verde",
+        "steps": [
+          "Lessare le patate in acqua salata per 15 min finché sono tenere.",
+          "Nel frattempo insaporire il pollo con origano, sale e pepe e cuocerlo in friggitrice ad aria a 200 °C per 15–17 min, girandolo una volta, finché è a 75 °C al cuore.",
+          "Intanto cuocere peperoni e cipolla in padella con 1 cucchiaino d'olio e un pizzico di sale, coperti, per 12–15 min, mescolando ogni tanto, finché sono morbidi.",
+          "Mescolare prezzemolo, capperi, succo di limone e 1,5 cucchiai d'olio con un pizzico di sale per preparare la salsa verde.",
+          "Scolare le patate e schiacciarle grossolanamente con una forchetta e un pizzico di sale.",
+          "Affettare il pollo e servirlo con le patate e la peperonata, versando la salsa verde sul pollo."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Chicken",
+        "fr": "Poulet",
+        "it": "Pollo"
+      },
+      {
+        "en": "Crushed potatoes",
+        "fr": "Pommes de terre écrasées",
+        "it": "Patate schiacciate"
+      },
+      {
+        "en": "Peperonata",
+        "fr": "Peperonata",
+        "it": "Peperonata"
+      },
+      {
+        "en": "Salsa verde",
+        "fr": "Salsa verde",
+        "it": "Salsa verde"
+      }
+    ]
+  },
+  {
+    "id": "be7f3fb4-fed0-4273-ba16-db455168c94d",
+    "title": "Spanish chicken traybake with potatoes, peppers and light allioli",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 10,
+    "cook_min": 20,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "spanish",
+    "tags": [
+      "spanish",
+      "mediterranean",
+      "oven",
+      "healthy",
+      "high protein"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": true,
+      "special": []
+    },
+    "ingredients": [
+      {
+        "id": "4feeb6b9-51bf-41a1-b1c2-fc6f2519115f",
+        "text": "400 g chicken thigh, boneless, skinless, trimmed and halved",
+        "component": 0
+      },
+      {
+        "id": "cc8b4a0d-6e86-4f16-8fb0-d3f5dca8fe96",
+        "text": "350 g potato, cut into 2 cm cubes",
+        "component": 0
+      },
+      {
+        "id": "04bbca1f-77cc-449d-a12b-24f38b856eff",
+        "text": "2 bell peppers, cut into chunks",
+        "component": 0
+      },
+      {
+        "id": "43ceb3d7-174f-45dd-9bbc-4eea0c9fad61",
+        "text": "1 onion, red, cut into wedges",
+        "component": 0
+      },
+      {
+        "id": "55001ff6-a910-459b-9863-9539eb65f1ff",
+        "text": "2 tsp paprika, smoked",
+        "component": 0
+      },
+      {
+        "id": "3306f25e-6476-4253-a220-c16890df1547",
+        "text": "1 tbsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "1cb44c84-7867-4751-833c-3e8b29ff5aa6",
+        "text": "150 g greek yogurt",
+        "component": 1
+      },
+      {
+        "id": "eaa0545f-e222-4e36-8be1-d5d26540c539",
+        "text": "1 clove garlic, finely grated",
+        "component": 1
+      },
+      {
+        "id": "f5043e5f-4afc-47dc-a222-40c090eb5d95",
+        "text": "1 lemon",
+        "component": 1
+      },
+      {
+        "id": "f1427afb-e9a9-47b5-b562-222b1b10e408",
+        "text": "salt"
+      },
+      {
+        "id": "0096bb1b-771a-40a6-9707-6b52f730180c",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Heat the oven to 220°C (fan 200°C).",
+      "On a large tray toss the potatoes, peppers, onion and chicken with the oil, smoked paprika, salt and pepper, and spread out in one layer.",
+      "Roast for 20 min, turning once, until the potatoes are golden and the chicken is 75°C inside.",
+      "Meanwhile mix the yogurt with the garlic, a squeeze of lemon and a pinch of salt to make the light allioli.",
+      "Squeeze a little lemon over the tray and serve with the allioli."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Poulet à l'espagnole au four, pommes de terre, poivrons et aïoli léger",
+        "steps": [
+          "Préchauffer le four à 220 °C (chaleur tournante 200 °C).",
+          "Sur une grande plaque, mélanger les pommes de terre, les poivrons, l'oignon et le poulet avec l'huile, le paprika fumé, du sel et du poivre, et étaler en une seule couche.",
+          "Rôtir 20 min en retournant une fois, jusqu'à ce que les pommes de terre soient dorées et le poulet à 75 °C à cœur.",
+          "Pendant ce temps, mélanger le yaourt avec l'ail, un filet de citron et une pincée de sel pour faire l'aïoli léger.",
+          "Arroser la plaque d'un peu de citron et servir avec l'aïoli."
+        ]
+      },
+      "it": {
+        "title": "Pollo alla spagnola in teglia con patate, peperoni e allioli leggero",
+        "steps": [
+          "Scaldare il forno a 220 °C (ventilato 200 °C).",
+          "In una teglia grande condire patate, peperoni, cipolla e pollo con l'olio, la paprika affumicata, sale e pepe, e stendere in un solo strato.",
+          "Arrostire 20 min, girando una volta, finché le patate sono dorate e il pollo è a 75 °C al cuore.",
+          "Nel frattempo mescolare lo yogurt con l'aglio, una spruzzata di limone e un pizzico di sale per preparare l'allioli leggero.",
+          "Spremere un po' di limone sulla teglia e servire con l'allioli."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Paprika chicken with potatoes and peppers",
+        "fr": "Poulet au paprika, pommes de terre et poivrons",
+        "it": "Pollo alla paprika con patate e peperoni"
+      },
+      {
+        "en": "Light allioli",
+        "fr": "Aïoli léger",
+        "it": "Allioli leggero"
+      }
+    ]
+  },
+  {
+    "id": "8d87e05d-8524-40fe-94bc-371b9a281a3e",
+    "title": "Provençal chicken traybake with new potatoes, courgette, tomatoes and pistou",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 10,
+    "cook_min": 20,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "french",
+    "tags": [
+      "french",
+      "mediterranean",
+      "oven",
+      "healthy",
+      "high protein",
+      "summer"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": true,
+      "special": []
+    },
+    "ingredients": [
+      {
+        "id": "e17f761e-f935-4594-8687-624097002a23",
+        "text": "340 g chicken breast, 2 fillets",
+        "component": 0
+      },
+      {
+        "id": "5efcaba7-e320-43e1-9eec-e7dd476da69c",
+        "text": "2 tsp herbes de provence",
+        "component": 0
+      },
+      {
+        "id": "cc9d31af-ad3e-4c3b-b060-a18337bda22e",
+        "text": "400 g potato, new potatoes, halved",
+        "component": 1
+      },
+      {
+        "id": "c414cc5d-88e7-4456-930d-6e1ab3b34757",
+        "text": "1 zucchini, cut into chunks",
+        "component": 1
+      },
+      {
+        "id": "dce74030-79b3-4778-a0a1-2c5533335cf6",
+        "text": "250 g cherry tomatoes",
+        "component": 1
+      },
+      {
+        "id": "27898226-2bf5-4008-87ac-659cca7d947d",
+        "text": "1 onion, red, cut into wedges",
+        "component": 1
+      },
+      {
+        "id": "69266c14-08c8-40ef-bfa6-0d933d1ffdf7",
+        "text": "2 tsp olive oil",
+        "component": 1
+      },
+      {
+        "id": "379d30c1-d313-492b-858b-a382386fab92",
+        "text": "25 g fresh basil",
+        "component": 2
+      },
+      {
+        "id": "540a6c12-6cbb-4238-83bc-e0776a05b8c7",
+        "text": "1 clove garlic",
+        "component": 2
+      },
+      {
+        "id": "ba649aa8-6876-4134-966a-b459c12c99c7",
+        "text": "1.5 tbsp olive oil",
+        "component": 2
+      },
+      {
+        "id": "5555e717-c95f-4c69-a383-cf309c3c5e96",
+        "text": "1 lemon",
+        "component": 2
+      },
+      {
+        "id": "9c1a237f-f216-4938-a536-c7f3a39fe2c6",
+        "text": "salt"
+      },
+      {
+        "id": "35ae0d4d-4580-464e-8598-849de8a07381",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Heat the oven to 220°C (fan 200°C). Toss the potatoes with 1 tsp oil and salt on a large tray and roast for 8 min.",
+      "Add the courgette, onion and tomatoes, then the chicken rubbed with 1 tsp oil, the herbes de Provence, salt and pepper.",
+      "Roast for 12 min more, until the chicken is 75°C inside and the vegetables are soft and lightly charred.",
+      "Meanwhile chop the basil very finely with the garlic and a pinch of salt, then stir in 1.5 tbsp oil and the juice of half the lemon to make the pistou.",
+      "Slice the chicken and serve with the vegetables and potatoes, spooning the pistou over the top, with the rest of the lemon in wedges."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Poulet aux légumes provençaux au four, pommes de terre nouvelles et pistou",
+        "steps": [
+          "Préchauffer le four à 220 °C (chaleur tournante 200 °C). Mélanger les pommes de terre avec 1 c. à café d'huile et du sel sur une grande plaque et rôtir 8 min.",
+          "Ajouter la courgette, l'oignon et les tomates, puis le poulet frotté avec 1 c. à café d'huile, les herbes de Provence, du sel et du poivre.",
+          "Rôtir encore 12 min, jusqu'à ce que le poulet soit à 75 °C à cœur et les légumes fondants et légèrement grillés.",
+          "Pendant ce temps, hacher très finement le basilic avec l'ail et une pincée de sel, puis ajouter 1,5 c. à soupe d'huile et le jus d'un demi-citron pour faire le pistou.",
+          "Trancher le poulet et le servir avec les légumes et les pommes de terre, nappé de pistou, avec le reste du citron en quartiers."
+        ]
+      },
+      "it": {
+        "title": "Pollo in teglia alla provenzale con patate novelle, zucchina, pomodorini e pistou",
+        "steps": [
+          "Scaldare il forno a 220 °C (ventilato 200 °C). Condire le patate con 1 cucchiaino d'olio e sale in una teglia grande e arrostire 8 min.",
+          "Aggiungere zucchina, cipolla e pomodorini, poi il pollo massaggiato con 1 cucchiaino d'olio, le erbe di Provenza, sale e pepe.",
+          "Arrostire altri 12 min, finché il pollo è a 75 °C al cuore e le verdure sono morbide e leggermente abbrustolite.",
+          "Nel frattempo tritare finissimo il basilico con l'aglio e un pizzico di sale, poi unire 1,5 cucchiai d'olio e il succo di mezzo limone per preparare il pistou.",
+          "Affettare il pollo e servirlo con le verdure e le patate, versando sopra il pistou, con il resto del limone a spicchi."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Herb chicken",
+        "fr": "Poulet aux herbes",
+        "it": "Pollo alle erbe"
+      },
+      {
+        "en": "Provençal vegetables and potatoes",
+        "fr": "Légumes provençaux et pommes de terre",
+        "it": "Verdure alla provenzale e patate"
+      },
+      {
+        "en": "Pistou",
+        "fr": "Pistou",
+        "it": "Pistou"
+      }
+    ]
+  },
+  {
+    "id": "075304bb-e6d0-4a73-a01f-389e4eb42b9c",
+    "title": "One-pan cod with tomato orzo, spinach and caper-lemon salsa",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 8,
+    "cook_min": 20,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "italian",
+    "tags": [
+      "italian",
+      "mediterranean",
+      "healthy",
+      "high protein",
+      "one-pot"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": []
+    },
+    "ingredients": [
+      {
+        "id": "6dc65a6b-9cad-41b2-b178-318ef32cad9a",
+        "text": "360 g cod fillet, 2 pieces",
+        "component": 0
+      },
+      {
+        "id": "546b0bf8-b2f1-407f-b1f2-4f3db5e96d48",
+        "text": "140 g pasta, orzo",
+        "component": 1
+      },
+      {
+        "id": "f190d5cc-86a2-4c48-a19d-7c7f9d9be370",
+        "text": "250 g cherry tomatoes, halved",
+        "component": 1
+      },
+      {
+        "id": "cdfbe0ae-79b1-47b3-940d-720b24e3a86f",
+        "text": "100 g spinach",
+        "component": 1
+      },
+      {
+        "id": "b86a1c4e-f000-4c57-bf17-8396fb414ac2",
+        "text": "2 cloves garlic, sliced",
+        "component": 1
+      },
+      {
+        "id": "e55f8af3-e269-447a-ae87-aa564ac75624",
+        "text": "1 tbsp olive oil",
+        "component": 1
+      },
+      {
+        "id": "2e4067b8-6010-4b18-8cd8-23c9944a400b",
+        "text": "15 g capers, chopped",
+        "component": 2
+      },
+      {
+        "id": "c8004fa0-4e45-43d9-a374-f63a2b35ac0c",
+        "text": "1 lemon, zested and juiced",
+        "component": 2
+      },
+      {
+        "id": "c3c1c4d2-d744-4d64-9667-8a28ab5a5aca",
+        "text": "15 g parsley, chopped",
+        "component": 2
+      },
+      {
+        "id": "908ee20e-b388-4191-8042-8b6e453631c4",
+        "text": "1 tbsp olive oil",
+        "component": 2
+      },
+      {
+        "id": "d3934f64-cce8-4971-bae0-45dbb33a5a61",
+        "text": "salt"
+      },
+      {
+        "id": "060b0187-80b7-4f1e-b669-3f1270436533",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Heat 1 tbsp oil in a wide pan with a lid, add the garlic and tomatoes and cook 2 min until they start to burst.",
+      "Stir in the orzo, pour in 400 ml boiling water with a good pinch of salt and simmer for 6 min, stirring now and then.",
+      "Season the cod, lay it on the orzo, cover and cook on low for 7–8 min until the fish flakes and the orzo is tender.",
+      "Meanwhile mix the capers, parsley, lemon zest and juice and 1 tbsp oil with some pepper to make the salsa.",
+      "Lift out the cod, stir the spinach into the orzo until it wilts, and serve the cod on the orzo with the salsa spooned over."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Cabillaud et orzo à la tomate et aux épinards en une poêle, salsa câpres-citron",
+        "steps": [
+          "Chauffer 1 c. à soupe d'huile dans une grande sauteuse avec couvercle, ajouter l'ail et les tomates et cuire 2 min jusqu'à ce qu'elles commencent à éclater.",
+          "Ajouter l'orzo, verser 400 ml d'eau bouillante avec une bonne pincée de sel et laisser frémir 6 min en remuant de temps en temps.",
+          "Assaisonner le cabillaud, le poser sur l'orzo, couvrir et cuire à feu doux 7 à 8 min, jusqu'à ce que le poisson s'effeuille et que l'orzo soit tendre.",
+          "Pendant ce temps, mélanger les câpres, le persil, le zeste et le jus du citron et 1 c. à soupe d'huile avec un peu de poivre pour faire la salsa.",
+          "Retirer le cabillaud, incorporer les épinards à l'orzo jusqu'à ce qu'ils tombent, et servir le poisson sur l'orzo, nappé de salsa."
+        ]
+      },
+      "it": {
+        "title": "Merluzzo con orzo al pomodoro e spinaci in un'unica padella, con salsa di capperi e limone",
+        "steps": [
+          "Scaldare 1 cucchiaio d'olio in una padella larga con coperchio, aggiungere l'aglio e i pomodorini e cuocere 2 min finché iniziano ad aprirsi.",
+          "Unire l'orzo, versare 400 ml di acqua bollente con un buon pizzico di sale e cuocere a fuoco medio 6 min, mescolando ogni tanto.",
+          "Insaporire il merluzzo, adagiarlo sull'orzo, coprire e cuocere a fuoco basso 7–8 min, finché il pesce si sfalda e l'orzo è tenero.",
+          "Nel frattempo mescolare capperi, prezzemolo, scorza e succo di limone e 1 cucchiaio d'olio con un po' di pepe per preparare la salsa.",
+          "Togliere il merluzzo, mescolare gli spinaci nell'orzo finché appassiscono e servire il pesce sull'orzo con la salsa sopra."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Cod",
+        "fr": "Cabillaud",
+        "it": "Merluzzo"
+      },
+      {
+        "en": "Tomato orzo with spinach",
+        "fr": "Orzo à la tomate et aux épinards",
+        "it": "Orzo al pomodoro con spinaci"
+      },
+      {
+        "en": "Caper-lemon salsa",
+        "fr": "Salsa câpres-citron",
+        "it": "Salsa di capperi e limone"
+      }
+    ]
+  },
+  {
+    "id": "18badb64-d114-4a17-b08b-80fe4b157a47",
+    "title": "Air-fryer salmon with herby bulgur, cucumber and tarator",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 10,
+    "cook_min": 12,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "lebanese",
+    "tags": [
+      "lebanese",
+      "middle eastern",
+      "healthy",
+      "high protein",
+      "quick"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "258570e9-6e3d-432b-904d-653149f2ed61",
+        "text": "300 g salmon fillet, 2 pieces, skin on",
+        "component": 0
+      },
+      {
+        "id": "4877330f-3213-4222-9876-2fb7e628cee7",
+        "text": "1 tsp sumac",
+        "component": 0
+      },
+      {
+        "id": "6bddb4ac-a683-423d-82b8-010371f3d93b",
+        "text": "110 g bulgur",
+        "component": 1
+      },
+      {
+        "id": "44481b61-3859-4f43-a50e-d373a4f876b2",
+        "text": "1 cucumber, diced",
+        "component": 1
+      },
+      {
+        "id": "775f9695-72dd-4995-8e9c-7ddfad28d528",
+        "text": "2 tomatoes, diced",
+        "component": 1
+      },
+      {
+        "id": "5027b9d5-a72b-434c-abd8-48cb73bb3c47",
+        "text": "20 g parsley, chopped",
+        "component": 1
+      },
+      {
+        "id": "91516d14-575b-424a-bcd1-6561960f8d57",
+        "text": "20 g tahini",
+        "component": 2
+      },
+      {
+        "id": "1ecb3954-fb05-40b5-89c2-54d6cb5bb709",
+        "text": "60 g greek yogurt",
+        "component": 2
+      },
+      {
+        "id": "8c2a342a-0ef3-4385-a7c4-115429cb7c14",
+        "text": "1 lemon",
+        "component": 2
+      },
+      {
+        "id": "7373054d-f669-4456-bf50-0eb7e2d62d6b",
+        "text": "1 clove garlic, grated",
+        "component": 2
+      },
+      {
+        "id": "461b35ac-b534-47ff-96c6-4571bde47527",
+        "text": "salt"
+      },
+      {
+        "id": "544fe4ec-6037-4c58-916e-12adf061a78f",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Put the bulgur in a pot with 220 ml water and a pinch of salt, bring to the boil, cover and cook on low for 10 min, then rest off the heat.",
+      "Meanwhile season the salmon with the sumac and salt and air-fry it skin-side down at 200°C for 9–10 min, until it flakes.",
+      "Whisk the tahini with the yogurt, garlic, half the lemon juice, a pinch of salt and 1–2 tbsp water until smooth to make the tarator.",
+      "Fork the cucumber, tomatoes, parsley and the rest of the lemon juice through the bulgur and season.",
+      "Serve the salmon on the herby bulgur with the tarator drizzled over."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Saumon au air fryer, boulgour aux herbes, concombre et tarator",
+        "steps": [
+          "Mettre le boulgour dans une casserole avec 220 ml d'eau et une pincée de sel, porter à ébullition, couvrir et cuire 10 min à feu doux, puis laisser reposer hors du feu.",
+          "Pendant ce temps, assaisonner le saumon avec le sumac et du sel et le cuire au air fryer côté peau en dessous à 200 °C pendant 9 à 10 min, jusqu'à ce qu'il s'effeuille.",
+          "Fouetter le tahini avec le yaourt, l'ail, la moitié du jus de citron, une pincée de sel et 1 à 2 c. à soupe d'eau jusqu'à obtenir une sauce lisse : c'est le tarator.",
+          "Mélanger à la fourchette le concombre, les tomates, le persil et le reste du jus de citron au boulgour, et assaisonner.",
+          "Servir le saumon sur le boulgour aux herbes, arrosé de tarator."
+        ]
+      },
+      "it": {
+        "title": "Salmone in friggitrice ad aria con bulgur alle erbe, cetriolo e tarator",
+        "steps": [
+          "Mettere il bulgur in una pentola con 220 ml d'acqua e un pizzico di sale, portare a bollore, coprire e cuocere 10 min a fuoco basso, poi lasciar riposare fuori dal fuoco.",
+          "Nel frattempo insaporire il salmone con il sommacco e sale e cuocerlo in friggitrice ad aria con la pelle in giù a 200 °C per 9–10 min, finché si sfalda.",
+          "Sbattere la tahina con lo yogurt, l'aglio, metà del succo di limone, un pizzico di sale e 1–2 cucchiai d'acqua fino a ottenere una salsa liscia: è il tarator.",
+          "Mescolare con una forchetta cetriolo, pomodori, prezzemolo e il resto del succo di limone nel bulgur e regolare di sale.",
+          "Servire il salmone sul bulgur alle erbe con il tarator versato sopra."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Salmon",
+        "fr": "Saumon",
+        "it": "Salmone"
+      },
+      {
+        "en": "Herby bulgur with cucumber and tomato",
+        "fr": "Boulgour aux herbes, concombre et tomate",
+        "it": "Bulgur alle erbe con cetriolo e pomodoro"
+      },
+      {
+        "en": "Tarator",
+        "fr": "Tarator",
+        "it": "Tarator"
+      }
+    ]
+  },
+  {
+    "id": "4d98963a-b251-4c22-b202-a79f810fdb64",
+    "title": "Sea bass traybake with potatoes, fennel, tomatoes and tapenade",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 10,
+    "cook_min": 20,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "french",
+    "tags": [
+      "french",
+      "mediterranean",
+      "oven",
+      "healthy",
+      "high protein"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": true,
+      "special": []
+    },
+    "ingredients": [
+      {
+        "id": "0985fad3-b8ed-4fc8-8049-da130a522bef",
+        "text": "360 g sea bass, fillets",
+        "component": 0
+      },
+      {
+        "id": "8ef0d02f-16c0-450b-a41f-a0cac385a427",
+        "text": "400 g potato, new potatoes, sliced 1 cm thick",
+        "component": 1
+      },
+      {
+        "id": "5bad630b-57e2-4f08-a86a-e13fcf317d3b",
+        "text": "1 fennel, cut into thin wedges",
+        "component": 1
+      },
+      {
+        "id": "de74213c-8e21-400e-b2ad-95cd18c9094a",
+        "text": "200 g cherry tomatoes",
+        "component": 1
+      },
+      {
+        "id": "99c5fc77-1eb6-41b2-80f8-319fdbd7d336",
+        "text": "1 tbsp olive oil",
+        "component": 1
+      },
+      {
+        "id": "91e97314-b0da-4e53-91ab-ef3a4c68cb4e",
+        "text": "50 g olives, black, pitted",
+        "component": 2
+      },
+      {
+        "id": "709009d9-f9e3-478f-b605-26b807fe9f2b",
+        "text": "10 g capers",
+        "component": 2
+      },
+      {
+        "id": "d338667e-930d-40b5-91d1-64bc4542544e",
+        "text": "1 lemon",
+        "component": 2
+      },
+      {
+        "id": "f6218451-8e79-4835-aa67-76058a6c2a06",
+        "text": "1 clove garlic",
+        "component": 2
+      },
+      {
+        "id": "0405bb6d-5cca-4754-a0d9-57cb7cc4e7d9",
+        "text": "2 tsp olive oil",
+        "component": 2
+      },
+      {
+        "id": "80a4c291-4786-4729-bb4b-4cc3ab5a2926",
+        "text": "salt"
+      },
+      {
+        "id": "b2aae7f7-f17f-4386-92a5-c3c47c89b467",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Heat the oven to 220°C (fan 200°C). Toss the potatoes and fennel with 1 tbsp oil, salt and pepper on a large tray and roast for 12 min.",
+      "Meanwhile finely chop the olives, capers and garlic together and mix with 2 tsp oil and a squeeze of lemon to make the tapenade.",
+      "Add the tomatoes to the tray, lay the seasoned sea bass skin-side up on top and roast 8 min more, until the fish flakes.",
+      "Squeeze the rest of the lemon over the tray and serve with the tapenade spooned over the fish."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Bar au four, pommes de terre, fenouil, tomates et tapenade",
+        "steps": [
+          "Préchauffer le four à 220 °C (chaleur tournante 200 °C). Mélanger les pommes de terre et le fenouil avec 1 c. à soupe d'huile, du sel et du poivre sur une grande plaque et rôtir 12 min.",
+          "Pendant ce temps, hacher finement ensemble les olives, les câpres et l'ail et mélanger avec 2 c. à café d'huile et un filet de citron pour faire la tapenade.",
+          "Ajouter les tomates sur la plaque, poser dessus le bar assaisonné, peau vers le haut, et rôtir encore 8 min, jusqu'à ce que le poisson s'effeuille.",
+          "Presser le reste du citron sur la plaque et servir avec la tapenade sur le poisson."
+        ]
+      },
+      "it": {
+        "title": "Spigola in teglia con patate, finocchio, pomodorini e tapenade",
+        "steps": [
+          "Scaldare il forno a 220 °C (ventilato 200 °C). Condire patate e finocchio con 1 cucchiaio d'olio, sale e pepe in una teglia grande e arrostire 12 min.",
+          "Nel frattempo tritare finemente insieme olive, capperi e aglio e mescolarli con 2 cucchiaini d'olio e una spruzzata di limone per preparare la tapenade.",
+          "Aggiungere i pomodorini nella teglia, adagiare sopra la spigola insaporita con la pelle in su e arrostire altri 8 min, finché il pesce si sfalda.",
+          "Spremere il resto del limone sulla teglia e servire con la tapenade sul pesce."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Sea bass",
+        "fr": "Bar",
+        "it": "Spigola"
+      },
+      {
+        "en": "Potatoes, fennel and tomatoes",
+        "fr": "Pommes de terre, fenouil et tomates",
+        "it": "Patate, finocchio e pomodorini"
+      },
+      {
+        "en": "Tapenade",
+        "fr": "Tapenade",
+        "it": "Tapenade"
+      }
+    ]
+  },
+  {
+    "id": "5edf384f-1e55-40d5-a46c-173f4a029ace",
+    "title": "Air-fryer chermoula hake with couscous, roasted peppers and courgette",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 12,
+    "cook_min": 15,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "moroccan",
+    "tags": [
+      "moroccan",
+      "north african",
+      "healthy",
+      "high protein"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "b207129e-f512-4646-ad60-5ceb653f54a9",
+        "text": "360 g hake, fillets",
+        "component": 0
+      },
+      {
+        "id": "71b7a14a-02d5-4c2e-b6b0-aa9ced84c78c",
+        "text": "130 g couscous",
+        "component": 1
+      },
+      {
+        "id": "20267f70-0b97-46bf-b85f-0650274ddf9a",
+        "text": "2 bell peppers, cut into strips",
+        "component": 2
+      },
+      {
+        "id": "7836ace6-a336-4787-a7f8-acd627e79923",
+        "text": "1 zucchini, sliced",
+        "component": 2
+      },
+      {
+        "id": "62ac0ecb-a7cf-4b33-b505-15d6997598d1",
+        "text": "20 g fresh coriander, finely chopped",
+        "component": 3
+      },
+      {
+        "id": "9bed3ccf-3d59-404e-9149-e68c3e78bb82",
+        "text": "15 g parsley, finely chopped",
+        "component": 3
+      },
+      {
+        "id": "2209c79b-2d0f-41b1-bc54-4e5371cf2477",
+        "text": "1 lemon",
+        "component": 3
+      },
+      {
+        "id": "b10f03fc-b9ff-4dae-8395-fd0e0b1f1161",
+        "text": "1 tsp cumin",
+        "component": 3
+      },
+      {
+        "id": "239e5f40-8f81-4bc6-bd9e-3c294ddcc30c",
+        "text": "1 tsp paprika",
+        "component": 3
+      },
+      {
+        "id": "7710432e-7cf0-4ce6-8078-113841db713f",
+        "text": "1 clove garlic, grated",
+        "component": 3
+      },
+      {
+        "id": "0e11b470-dc77-4a6a-8332-65bf7f22761d",
+        "text": "1.5 tbsp olive oil",
+        "component": 3
+      },
+      {
+        "id": "24462012-0985-4cd7-8bcf-3bccb22eb3c1",
+        "text": "salt"
+      },
+      {
+        "id": "2e75318d-0d17-477b-8415-ed8b3900eff4",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Toss the peppers and courgette with 1 tsp of the oil and salt and air-fry at 200°C for 8 min.",
+      "Meanwhile mix the coriander, parsley, cumin, paprika, garlic, lemon juice, the rest of the oil and a pinch of salt to make the chermoula.",
+      "Brush the hake with a third of the chermoula, add it to the basket on top of the vegetables and cook 7 min more, until the fish flakes.",
+      "Meanwhile put the couscous in a bowl with a pinch of salt, pour over 170 ml boiling water, cover for 5 min, then fluff with a fork.",
+      "Serve the hake and vegetables on the couscous with the rest of the chermoula spooned over."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Colin à la chermoula au air fryer, semoule, poivrons et courgette rôtis",
+        "steps": [
+          "Mélanger les poivrons et la courgette avec 1 c. à café d'huile et du sel et les cuire au air fryer à 200 °C pendant 8 min.",
+          "Pendant ce temps, mélanger la coriandre, le persil, le cumin, le paprika, l'ail, le jus de citron, le reste de l'huile et une pincée de sel pour faire la chermoula.",
+          "Badigeonner le colin d'un tiers de la chermoula, le poser dans le panier sur les légumes et cuire encore 7 min, jusqu'à ce que le poisson s'effeuille.",
+          "Pendant ce temps, mettre la semoule dans un saladier avec une pincée de sel, verser 170 ml d'eau bouillante, couvrir 5 min, puis égrainer à la fourchette.",
+          "Servir le colin et les légumes sur la semoule, nappés du reste de la chermoula."
+        ]
+      },
+      "it": {
+        "title": "Nasello alla chermoula in friggitrice ad aria con cuscus, peperoni e zucchina arrostiti",
+        "steps": [
+          "Condire peperoni e zucchina con 1 cucchiaino d'olio e sale e cuocerli in friggitrice ad aria a 200 °C per 8 min.",
+          "Nel frattempo mescolare coriandolo, prezzemolo, cumino, paprika, aglio, succo di limone, il resto dell'olio e un pizzico di sale per preparare la chermoula.",
+          "Spennellare il nasello con un terzo della chermoula, metterlo nel cestello sopra le verdure e cuocere altri 7 min, finché il pesce si sfalda.",
+          "Intanto mettere il cuscus in una ciotola con un pizzico di sale, versare 170 ml di acqua bollente, coprire per 5 min, poi sgranare con una forchetta.",
+          "Servire il nasello e le verdure sul cuscus con il resto della chermoula sopra."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Chermoula hake",
+        "fr": "Colin à la chermoula",
+        "it": "Nasello alla chermoula"
+      },
+      {
+        "en": "Couscous",
+        "fr": "Semoule",
+        "it": "Cuscus"
+      },
+      {
+        "en": "Roasted peppers and courgette",
+        "fr": "Poivrons et courgette rôtis",
+        "it": "Peperoni e zucchina arrostiti"
+      },
+      {
+        "en": "Chermoula",
+        "fr": "Chermoula",
+        "it": "Chermoula"
+      }
+    ]
+  },
+  {
+    "id": "e5f25589-9abf-4d3d-b788-8354a9d9d35f",
+    "title": "Seared tuna with warm potato salad, green beans and Dijon-caper dressing",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 10,
+    "cook_min": 18,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "french",
+    "tags": [
+      "french",
+      "salad",
+      "healthy",
+      "high protein"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 2,
+      "oven": false,
+      "special": []
+    },
+    "ingredients": [
+      {
+        "id": "cf0248e5-d6aa-49c1-ad8f-de2059943831",
+        "text": "340 g tuna steak, 2 steaks",
+        "component": 0
+      },
+      {
+        "id": "78b39956-dec2-4ef7-9b15-57c91ca8f2d9",
+        "text": "400 g potato, new potatoes, halved",
+        "component": 1
+      },
+      {
+        "id": "c537ac10-32eb-4ccd-8435-4b0e78af3d41",
+        "text": "200 g green beans, trimmed",
+        "component": 1
+      },
+      {
+        "id": "681d04e4-595c-4352-b268-9bbee7f94aa8",
+        "text": "200 g cherry tomatoes, halved",
+        "component": 1
+      },
+      {
+        "id": "77bb6e86-b403-4618-a337-022289fbae5f",
+        "text": "1 tsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "2cc7e3ff-a393-41e4-9828-f4ad280ad9fc",
+        "text": "1 tbsp dijon mustard",
+        "component": 2
+      },
+      {
+        "id": "cb576894-cd7d-4951-988b-ea2feb53de07",
+        "text": "15 g capers, chopped",
+        "component": 2
+      },
+      {
+        "id": "4158f844-43b8-46fa-95d2-2fe99be815d2",
+        "text": "1 shallot, finely chopped",
+        "component": 2
+      },
+      {
+        "id": "a5685fca-ad5c-4819-b6d4-97c3164b8ae3",
+        "text": "1 tbsp vinegar, red wine",
+        "component": 2
+      },
+      {
+        "id": "d2734777-ce2b-44e1-89b8-ebd38f6a0fc0",
+        "text": "1.5 tbsp olive oil",
+        "component": 2
+      },
+      {
+        "id": "3e8e79aa-6983-43a6-b5f5-f9f1a2f164e6",
+        "text": "salt"
+      },
+      {
+        "id": "26e84d53-bad0-4a6c-8a13-602c7591c465",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Boil the potatoes in salted water for 12 min, add the green beans and cook 4 min more, then drain.",
+      "Meanwhile whisk the mustard, vinegar, 1.5 tbsp oil, capers and shallot with a pinch of salt and pepper to make the dressing.",
+      "Rub the tuna with 1 tsp oil, salt and pepper and sear in a very hot pan for 1–2 min a side, keeping it pink inside; rest 2 min and slice.",
+      "Toss the warm potatoes and beans with the tomatoes and two thirds of the dressing.",
+      "Serve the tuna on the potato salad with the rest of the dressing spooned over."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Thon saisi, salade tiède de pommes de terre, haricots verts et vinaigrette moutarde-câpres",
+        "steps": [
+          "Cuire les pommes de terre 12 min à l'eau bouillante salée, ajouter les haricots verts et cuire encore 4 min, puis égoutter.",
+          "Pendant ce temps, fouetter la moutarde, le vinaigre, 1,5 c. à soupe d'huile, les câpres et l'échalote avec une pincée de sel et de poivre pour faire la vinaigrette.",
+          "Frotter le thon avec 1 c. à café d'huile, du sel et du poivre et le saisir dans une poêle très chaude 1 à 2 min par face en le gardant rosé à cœur ; laisser reposer 2 min et trancher.",
+          "Mélanger les pommes de terre et les haricots encore tièdes avec les tomates et les deux tiers de la vinaigrette.",
+          "Servir le thon sur la salade de pommes de terre, nappé du reste de vinaigrette."
+        ]
+      },
+      "it": {
+        "title": "Tonno scottato con insalata tiepida di patate, fagiolini e condimento alla senape e capperi",
+        "steps": [
+          "Lessare le patate in acqua salata per 12 min, aggiungere i fagiolini e cuocere altri 4 min, poi scolare.",
+          "Nel frattempo sbattere senape, aceto, 1,5 cucchiai d'olio, capperi e scalogno con un pizzico di sale e pepe per preparare il condimento.",
+          "Massaggiare il tonno con 1 cucchiaino d'olio, sale e pepe e scottarlo in una padella rovente 1–2 min per lato, lasciandolo rosa all'interno; far riposare 2 min e affettare.",
+          "Condire patate e fagiolini ancora tiepidi con i pomodorini e due terzi del condimento.",
+          "Servire il tonno sull'insalata di patate con il resto del condimento sopra."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Seared tuna",
+        "fr": "Thon saisi",
+        "it": "Tonno scottato"
+      },
+      {
+        "en": "Warm potato and green bean salad",
+        "fr": "Salade tiède de pommes de terre et haricots verts",
+        "it": "Insalata tiepida di patate e fagiolini"
+      },
+      {
+        "en": "Dijon-caper dressing",
+        "fr": "Vinaigrette moutarde-câpres",
+        "it": "Condimento alla senape e capperi"
+      }
+    ]
+  },
+  {
+    "id": "38de1270-bd70-43ca-9f87-242018760235",
+    "title": "One-pan prawn orzo with peas, spinach and gremolata",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 8,
+    "cook_min": 16,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "italian",
+    "tags": [
+      "italian",
+      "mediterranean",
+      "healthy",
+      "high protein",
+      "one-pot",
+      "quick"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": []
+    },
+    "ingredients": [
+      {
+        "id": "cdeec097-5ce7-43ef-af9f-3d9f94ec6e54",
+        "text": "360 g prawns, raw, peeled",
+        "component": 0
+      },
+      {
+        "id": "7099bb7a-23a9-46b3-b813-e5de32a22e87",
+        "text": "140 g pasta, orzo",
+        "component": 0
+      },
+      {
+        "id": "8a02ae6a-e63b-430d-a669-5ddb721ca45c",
+        "text": "150 g frozen peas",
+        "component": 0
+      },
+      {
+        "id": "191067b9-ef0a-47b4-8631-f321f33ee0e8",
+        "text": "120 g spinach",
+        "component": 0
+      },
+      {
+        "id": "9df3bb20-c8fb-4dbc-9ef5-8513b012b4da",
+        "text": "2 cloves garlic, 1 sliced, 1 grated",
+        "component": 0
+      },
+      {
+        "id": "cee653ab-4d6c-4f6b-88bc-d4a38cf49344",
+        "text": "1 tbsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "8b29c582-7133-4379-81ca-da640a7c1f85",
+        "text": "1 lemon, zested and juiced",
+        "component": 1
+      },
+      {
+        "id": "08032666-eb5b-4853-8f22-bfb00dc5e22c",
+        "text": "20 g parsley, finely chopped",
+        "component": 1
+      },
+      {
+        "id": "d7719e9e-80f0-4e89-a70e-69c038350b52",
+        "text": "1 tsp olive oil",
+        "component": 1
+      },
+      {
+        "id": "734d5788-b0f1-4dfa-beea-b139319d6ddd",
+        "text": "1 pinch chili flakes",
+        "optional": true,
+        "component": 0
+      },
+      {
+        "id": "4ba356f7-e739-4c5d-a5c7-4f844d2bca9e",
+        "text": "salt"
+      },
+      {
+        "id": "9fd1b0ad-126b-45b4-848a-6258208421bf",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Heat 1 tbsp oil in a wide pan, add the sliced garlic and the orzo and stir for 1 min.",
+      "Pour in 450 ml boiling water with a good pinch of salt and simmer for 8 min, stirring now and then.",
+      "Add the prawns and peas and cook 3–4 min more, stirring, until the prawns are pink and the orzo is tender.",
+      "Meanwhile mix the parsley, lemon zest, grated garlic and 1 tsp oil with a pinch of salt to make the gremolata.",
+      "Stir the spinach and the lemon juice into the orzo until the spinach wilts, then serve topped with the gremolata and the chilli flakes."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Orzo aux crevettes, petits pois et épinards en une poêle, gremolata",
+        "steps": [
+          "Chauffer 1 c. à soupe d'huile dans une grande sauteuse, ajouter l'ail émincé et l'orzo et remuer 1 min.",
+          "Verser 450 ml d'eau bouillante avec une bonne pincée de sel et laisser frémir 8 min en remuant de temps en temps.",
+          "Ajouter les crevettes et les petits pois et cuire encore 3 à 4 min en remuant, jusqu'à ce que les crevettes soient roses et l'orzo tendre.",
+          "Pendant ce temps, mélanger le persil, le zeste de citron, l'ail râpé et 1 c. à café d'huile avec une pincée de sel pour faire la gremolata.",
+          "Incorporer les épinards et le jus de citron à l'orzo jusqu'à ce que les épinards tombent, puis servir parsemé de gremolata et de piment en flocons."
+        ]
+      },
+      "it": {
+        "title": "Orzo ai gamberi con piselli e spinaci in un'unica padella, con gremolata",
+        "steps": [
+          "Scaldare 1 cucchiaio d'olio in una padella larga, aggiungere l'aglio a fettine e l'orzo e mescolare per 1 min.",
+          "Versare 450 ml di acqua bollente con un buon pizzico di sale e cuocere a fuoco medio 8 min, mescolando ogni tanto.",
+          "Aggiungere i gamberi e i piselli e cuocere altri 3–4 min, mescolando, finché i gamberi sono rosa e l'orzo è tenero.",
+          "Nel frattempo mescolare prezzemolo, scorza di limone, aglio grattugiato e 1 cucchiaino d'olio con un pizzico di sale per preparare la gremolata.",
+          "Unire all'orzo gli spinaci e il succo di limone finché gli spinaci appassiscono, poi servire con la gremolata e il peperoncino in fiocchi sopra."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Prawn orzo with peas and spinach",
+        "fr": "Orzo aux crevettes, petits pois et épinards",
+        "it": "Orzo ai gamberi, piselli e spinaci"
+      },
+      {
+        "en": "Gremolata",
+        "fr": "Gremolata",
+        "it": "Gremolata"
+      }
+    ]
+  },
+  {
+    "id": "f42719ec-7858-4c8b-95a9-4b2e3e2442e6",
+    "title": "Air-fryer mackerel with beetroot bulgur, rocket and horseradish yogurt",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 10,
+    "cook_min": 12,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "british",
+    "tags": [
+      "british",
+      "healthy",
+      "high protein",
+      "quick"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "85153a7c-d17f-4c57-8351-853ebf463f37",
+        "text": "280 g mackerel, fillets",
+        "component": 0
+      },
+      {
+        "id": "128fdb81-8a2a-4e41-8a28-d9cd5b0e2a0b",
+        "text": "110 g bulgur",
+        "component": 1
+      },
+      {
+        "id": "c3b2ad74-9a7a-435d-b893-7b5a2eaf9a95",
+        "text": "250 g beetroot, cooked, diced",
+        "component": 1
+      },
+      {
+        "id": "2f3ff182-3e59-4be5-8581-9e59d69c75c8",
+        "text": "60 g arugula",
+        "component": 1
+      },
+      {
+        "id": "35e9de55-73c5-43c4-bd52-b0041b2757e7",
+        "text": "1 lemon",
+        "component": 1
+      },
+      {
+        "id": "93c572a5-d97a-4982-be40-b2c4e754f04e",
+        "text": "1 tsp olive oil",
+        "component": 1
+      },
+      {
+        "id": "be45f094-2f5b-4737-a2ee-19b66dcbc560",
+        "text": "150 g skyr",
+        "component": 2
+      },
+      {
+        "id": "04583ab2-e22a-4cc2-8cd5-6ea42b74ad5f",
+        "text": "20 g horseradish, creamed",
+        "component": 2
+      },
+      {
+        "id": "7c47a681-f8f7-4ec1-aa58-f1779fbbcb99",
+        "text": "10 g dill, chopped",
+        "optional": true,
+        "component": 2
+      },
+      {
+        "id": "c30d69fc-f517-4288-bb4f-2b77e0239602",
+        "text": "salt"
+      },
+      {
+        "id": "6abe09de-4f59-4155-a431-1d0f494c63fe",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Put the bulgur in a pot with 220 ml water and a pinch of salt, bring to the boil, cover and cook on low for 10 min, then rest off the heat.",
+      "Meanwhile season the mackerel and air-fry it skin-side up at 200°C for 6–7 min, until the skin crisps and the fish flakes.",
+      "Mix the skyr with the horseradish, a squeeze of lemon and a pinch of salt.",
+      "Fork the beetroot, the oil and the rest of the lemon juice through the bulgur, season, then fold in the rocket.",
+      "Serve the mackerel on the beetroot bulgur with the horseradish yogurt and the dill."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Maquereau au air fryer, boulgour à la betterave, roquette et yaourt au raifort",
+        "steps": [
+          "Mettre le boulgour dans une casserole avec 220 ml d'eau et une pincée de sel, porter à ébullition, couvrir et cuire 10 min à feu doux, puis laisser reposer hors du feu.",
+          "Pendant ce temps, assaisonner le maquereau et le cuire au air fryer côté peau vers le haut à 200 °C pendant 6 à 7 min, jusqu'à ce que la peau soit croustillante et que le poisson s'effeuille.",
+          "Mélanger le skyr avec le raifort, un filet de citron et une pincée de sel.",
+          "Mélanger à la fourchette la betterave, l'huile et le reste du jus de citron au boulgour, assaisonner, puis incorporer la roquette.",
+          "Servir le maquereau sur le boulgour à la betterave avec le yaourt au raifort et l'aneth."
+        ]
+      },
+      "it": {
+        "title": "Sgombro in friggitrice ad aria con bulgur alla barbabietola, rucola e yogurt al rafano",
+        "steps": [
+          "Mettere il bulgur in una pentola con 220 ml d'acqua e un pizzico di sale, portare a bollore, coprire e cuocere 10 min a fuoco basso, poi lasciar riposare fuori dal fuoco.",
+          "Nel frattempo insaporire lo sgombro e cuocerlo in friggitrice ad aria con la pelle in su a 200 °C per 6–7 min, finché la pelle è croccante e il pesce si sfalda.",
+          "Mescolare lo skyr con il rafano, una spruzzata di limone e un pizzico di sale.",
+          "Mescolare con una forchetta la barbabietola, l'olio e il resto del succo di limone nel bulgur, regolare di sale, poi unire la rucola.",
+          "Servire lo sgombro sul bulgur alla barbabietola con lo yogurt al rafano e l'aneto."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Mackerel",
+        "fr": "Maquereau",
+        "it": "Sgombro"
+      },
+      {
+        "en": "Beetroot bulgur with rocket",
+        "fr": "Boulgour à la betterave et roquette",
+        "it": "Bulgur alla barbabietola con rucola"
+      },
+      {
+        "en": "Horseradish yogurt",
+        "fr": "Yaourt au raifort",
+        "it": "Yogurt al rafano"
+      }
+    ]
+  },
+  {
+    "id": "bfe04618-d9eb-4d92-be08-2d65d1b5776c",
+    "title": "Air-fryer sardines with new potatoes, tomato-onion salad and molho verde",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 10,
+    "cook_min": 19,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "portuguese",
+    "tags": [
+      "portuguese",
+      "mediterranean",
+      "healthy",
+      "high protein",
+      "summer"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "eb37df2d-e9fa-4323-8a91-c9321cf906a9",
+        "text": "300 g sardines, fresh, butterflied",
+        "component": 0
+      },
+      {
+        "id": "2ec5b887-257b-4ad7-85dc-905fdab2c1c4",
+        "text": "400 g potato, new potatoes, halved",
+        "component": 1
+      },
+      {
+        "id": "bfb54a48-ca99-4d8b-9c33-efb81aee3cb3",
+        "text": "1 tsp olive oil",
+        "component": 1
+      },
+      {
+        "id": "78fb129c-08fd-4401-98bf-56c80a603025",
+        "text": "3 tomatoes, cut into wedges",
+        "component": 2
+      },
+      {
+        "id": "37432ab3-baa9-4c25-bf19-277706db5600",
+        "text": "75 g onion, red, thinly sliced",
+        "component": 2
+      },
+      {
+        "id": "8f56d620-074f-43b4-b5c3-0876cef88e9a",
+        "text": "20 g parsley, finely chopped",
+        "component": 3
+      },
+      {
+        "id": "4ad604f8-398c-44d0-b674-7b5522697689",
+        "text": "10 g fresh coriander, finely chopped",
+        "component": 3
+      },
+      {
+        "id": "398a7407-722c-48e0-98ab-4d43b06dbafb",
+        "text": "1 lemon",
+        "component": 3
+      },
+      {
+        "id": "75f9aac3-a046-44e8-8161-579eec5b44df",
+        "text": "1 clove garlic, grated",
+        "component": 3
+      },
+      {
+        "id": "2da2773c-9d64-488f-a46d-a2c3a546ac53",
+        "text": "1 tbsp olive oil",
+        "component": 3
+      },
+      {
+        "id": "41abb906-1280-45fa-b47b-d9078cfd343e",
+        "text": "salt"
+      },
+      {
+        "id": "87b45fb6-26fa-4e67-bdde-610ec5abc3c2",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Toss the potatoes with 1 tsp oil and salt and air-fry at 200°C for 12 min.",
+      "Season the sardines with salt, lay them skin-side up on the potatoes and cook 6–7 min more, until the fish flakes.",
+      "Meanwhile mix the parsley, coriander, garlic, lemon juice and 1 tbsp oil with a pinch of salt to make the molho verde.",
+      "Toss the tomatoes and onion with salt, pepper and a splash of vinegar.",
+      "Serve the sardines and potatoes with the salad, spooning the molho verde over the fish."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Sardines au air fryer, pommes de terre nouvelles, salade tomate-oignon et molho verde",
+        "steps": [
+          "Mélanger les pommes de terre avec 1 c. à café d'huile et du sel et les cuire au air fryer à 200 °C pendant 12 min.",
+          "Saler les sardines, les poser côté peau vers le haut sur les pommes de terre et cuire encore 6 à 7 min, jusqu'à ce que le poisson s'effeuille.",
+          "Pendant ce temps, mélanger le persil, la coriandre, l'ail, le jus de citron et 1 c. à soupe d'huile avec une pincée de sel pour faire le molho verde.",
+          "Mélanger les tomates et l'oignon avec du sel, du poivre et un trait de vinaigre.",
+          "Servir les sardines et les pommes de terre avec la salade, en nappant le poisson de molho verde."
+        ]
+      },
+      "it": {
+        "title": "Sardine in friggitrice ad aria con patate novelle, insalata di pomodori e cipolla e molho verde",
+        "steps": [
+          "Condire le patate con 1 cucchiaino d'olio e sale e cuocerle in friggitrice ad aria a 200 °C per 12 min.",
+          "Salare le sardine, adagiarle con la pelle in su sopra le patate e cuocere altri 6–7 min, finché il pesce si sfalda.",
+          "Nel frattempo mescolare prezzemolo, coriandolo, aglio, succo di limone e 1 cucchiaio d'olio con un pizzico di sale per preparare il molho verde.",
+          "Condire pomodori e cipolla con sale, pepe e un goccio di aceto.",
+          "Servire sardine e patate con l'insalata, versando il molho verde sul pesce."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Sardines",
+        "fr": "Sardines",
+        "it": "Sardine"
+      },
+      {
+        "en": "New potatoes",
+        "fr": "Pommes de terre nouvelles",
+        "it": "Patate novelle"
+      },
+      {
+        "en": "Tomato-onion salad",
+        "fr": "Salade tomate-oignon",
+        "it": "Insalata di pomodori e cipolla"
+      },
+      {
+        "en": "Molho verde",
+        "fr": "Molho verde",
+        "it": "Molho verde"
+      }
+    ]
+  },
+  {
+    "id": "43d2cb04-d98d-4136-8367-64567b750939",
+    "title": "One-pan cod with chickpea-tomato quinoa, spinach and quick romesco",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 8,
+    "cook_min": 22,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "spanish",
+    "tags": [
+      "spanish",
+      "mediterranean",
+      "healthy",
+      "high protein",
+      "one-pot"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "blender"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "2e9c99b6-20bd-4de6-844f-f596d023bcc0",
+        "text": "340 g cod fillet, 2 pieces",
+        "component": 0
+      },
+      {
+        "id": "ed25f3aa-8d7a-460e-98d9-1a586a51d624",
+        "text": "110 g quinoa, rinsed",
+        "component": 1
+      },
+      {
+        "id": "cde46626-a20a-4fda-9260-3f6b5bd98647",
+        "text": "120 g chickpeas, drained",
+        "component": 1
+      },
+      {
+        "id": "3ebc4b33-67e5-4fa9-b013-142f09b32cf5",
+        "text": "250 g cherry tomatoes, halved",
+        "component": 1
+      },
+      {
+        "id": "2510b153-0bc8-4d6c-99b7-b38cc58c1b9c",
+        "text": "80 g spinach",
+        "component": 1
+      },
+      {
+        "id": "3150d8c8-9e87-4db9-a1dc-206eb5a0ccd1",
+        "text": "1 bell pepper, red, cut into strips",
+        "component": 2
+      },
+      {
+        "id": "17bd9a86-f838-4670-aaee-2d1974f37eeb",
+        "text": "20 g almonds",
+        "component": 2
+      },
+      {
+        "id": "edc85dd9-7c6d-4d4e-b707-e68e08d2d322",
+        "text": "1 lemon",
+        "component": 2
+      },
+      {
+        "id": "abda8afe-0e54-4572-8ea3-6bc116519bbe",
+        "text": "1 clove garlic",
+        "component": 2
+      },
+      {
+        "id": "90f32b66-d1bb-4610-ba8c-e061be9bc140",
+        "text": "1 tsp paprika, smoked",
+        "component": 2
+      },
+      {
+        "id": "beb434b9-22ac-43c3-9d12-9a90fc23eaaa",
+        "text": "1.5 tbsp olive oil",
+        "component": 2
+      },
+      {
+        "id": "a3cbfcda-9e6a-46c4-952f-11eb9762bf4a",
+        "text": "salt"
+      },
+      {
+        "id": "a48046f1-50e0-4fa2-abf0-1ff214256735",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Heat 1 tsp of the oil in a wide pan with a lid and cook the pepper strips for 5 min until soft and charred; tip them into a jug.",
+      "In the same pan, stir the quinoa, chickpeas and tomatoes with 300 ml boiling water and a pinch of salt; cover and simmer for 8 min.",
+      "Lay the seasoned cod on top, cover and cook on low for 8 min more, until the fish flakes and the quinoa is tender.",
+      "Meanwhile blitz the pepper with the almonds, garlic, smoked paprika, the juice of half the lemon, the rest of the oil and a pinch of salt with a stick blender to make the romesco.",
+      "Lift out the cod, stir the spinach into the quinoa until it wilts, and serve with the romesco and the rest of the lemon."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Cabillaud au quinoa, pois chiches et tomates en une poêle, épinards et romesco express",
+        "steps": [
+          "Chauffer 1 c. à café d'huile dans une grande sauteuse avec couvercle et cuire les lanières de poivron 5 min jusqu'à ce qu'elles soient tendres et grillées ; les verser dans un pot.",
+          "Dans la même sauteuse, mélanger le quinoa, les pois chiches et les tomates avec 300 ml d'eau bouillante et une pincée de sel ; couvrir et laisser frémir 8 min.",
+          "Poser dessus le cabillaud assaisonné, couvrir et cuire à feu doux encore 8 min, jusqu'à ce que le poisson s'effeuille et que le quinoa soit tendre.",
+          "Pendant ce temps, mixer le poivron avec les amandes, l'ail, le paprika fumé, le jus d'un demi-citron, le reste de l'huile et une pincée de sel au mixeur plongeant pour faire le romesco.",
+          "Retirer le cabillaud, incorporer les épinards au quinoa jusqu'à ce qu'ils tombent, et servir avec le romesco et le reste du citron."
+        ]
+      },
+      "it": {
+        "title": "Merluzzo con quinoa, ceci e pomodorini in un'unica padella, spinaci e romesco veloce",
+        "steps": [
+          "Scaldare 1 cucchiaino d'olio in una padella larga con coperchio e cuocere le strisce di peperone per 5 min finché sono morbide e abbrustolite; trasferirle in un bicchiere alto.",
+          "Nella stessa padella mescolare quinoa, ceci e pomodorini con 300 ml di acqua bollente e un pizzico di sale; coprire e cuocere a fuoco medio 8 min.",
+          "Adagiare sopra il merluzzo insaporito, coprire e cuocere a fuoco basso altri 8 min, finché il pesce si sfalda e la quinoa è tenera.",
+          "Nel frattempo frullare il peperone con mandorle, aglio, paprika affumicata, il succo di mezzo limone, il resto dell'olio e un pizzico di sale con il frullatore a immersione per preparare il romesco.",
+          "Togliere il merluzzo, mescolare gli spinaci nella quinoa finché appassiscono e servire con il romesco e il resto del limone."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Cod",
+        "fr": "Cabillaud",
+        "it": "Merluzzo"
+      },
+      {
+        "en": "Chickpea-tomato quinoa with spinach",
+        "fr": "Quinoa aux pois chiches, tomates et épinards",
+        "it": "Quinoa con ceci, pomodorini e spinaci"
+      },
+      {
+        "en": "Romesco",
+        "fr": "Romesco",
+        "it": "Romesco"
+      }
+    ]
+  }
+]
