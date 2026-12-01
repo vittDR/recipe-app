@@ -7,15 +7,21 @@
 // as a floor (portions.ts), so an expected amount set as one would filter out
 // most dinners. Those stay something people switch on themselves.
 //
-// Calories: Mifflin–St Jeor resting energy times an activity factor (a little
-// below the textbook ones, since people tend to rate themselves more active
-// than they are); losing takes 500 kcal a day off (about 0.5 kg a week),
-// gaining adds 300 (about 0.25 kg); never below resting energy or 1,200 kcal.
+// Calories: Mifflin–St Jeor resting energy times a physical activity level.
+// The levels follow what doubly labelled water studies measure (FAO/WHO/UNU
+// 2001: a sedentary or lightly active lifestyle is 1.40–1.69 × resting energy,
+// an active one 1.70–1.99), not the older 1.2–1.9 table, whose 1.2 is closer to
+// bed rest than to a desk job and left typical results 300–400 kcal a day low.
+// Losing takes 15% off the day and gaining adds 10%, a share rather than a
+// fixed amount, so a small person isn't cut as hard as a big one. Never below
+// resting energy or 1,200 kcal a day.
 // Dinner is the chosen share of the day (35% unless said otherwise).
-// Protein: grams per kg for the aim, a little more for very active people, on
-// a reference weight (over a BMI of 25, the weight at 25 plus 40% of the
-// excess) so heavier bodies don't get inflated targets; dinner takes 5 points
-// more of the day's protein than of its calories.
+// Protein: 1.2 g/kg to maintain, 1.6 to lose or gain (to keep or build
+// muscle), 0.2 more for people who train; on a reference weight (over a BMI of
+// 25, the weight at 25 plus 40% of the excess) so heavier bodies don't get
+// inflated targets. Dinner takes 5 points more of the day's protein than of its
+// calories, but protein never goes over 35% of the dinner's calories: real
+// recipes rarely do, and a target they can't reach would empty the deck.
 
 export type Sex = 'female' | 'male';
 export type Activity = 'sedentary' | 'light' | 'active' | 'very';
@@ -44,13 +50,17 @@ export const BODY_LIMITS = {
 } as const;
 export type BodyField = keyof typeof BODY_LIMITS;
 
-const ACTIVITY_FACTOR: Record<Activity, number> = { sedentary: 1.2, light: 1.35, active: 1.5, very: 1.7 };
-/** Calories a day added for the aim. */
-const AIM_KCAL: Record<Aim, number> = { lean: -500, maintain: 0, build: 300 };
+/** Physical activity level: a day's energy as a multiple of resting energy. */
+const ACTIVITY_FACTOR: Record<Activity, number> = { sedentary: 1.4, light: 1.55, active: 1.7, very: 1.85 };
+/** The day's calories for the aim, as a share of what's burnt. */
+const AIM_FACTOR: Record<Aim, number> = { lean: 0.85, maintain: 1, build: 1.1 };
 const SEX_OFFSET: Record<Sex, number> = { female: -161, male: 5 };
 /** Protein per kg of reference weight per day. */
-const PROTEIN_PER_KG: Record<Aim, number> = { lean: 1.8, maintain: 1.2, build: 1.8 };
-const VERY_ACTIVE_PROTEIN_BONUS = 0.2;
+const PROTEIN_PER_KG: Record<Aim, number> = { lean: 1.6, maintain: 1.2, build: 1.6 };
+/** For people who train (active, very active). */
+const TRAINING_PROTEIN_BONUS = 0.2;
+/** Protein's most of the dinner's calories (4 kcal a gram). */
+const MAX_PROTEIN_KCAL_SHARE = 0.35;
 const PROTEIN_EXTRA_SHARE = 0.05;
 
 export const MIN_DAILY_KCAL = 1200;
@@ -82,7 +92,7 @@ export const restingKcal = (b: Body) => 10 * b.weightKg + 6.25 * b.heightCm - 5 
 /** Calories a day for the aim, and whether the floor lifted them. */
 export function dailyKcal(b: Body): { kcal: number; floored: boolean } {
   const resting = restingKcal(b);
-  const aimed = resting * ACTIVITY_FACTOR[b.activity] + AIM_KCAL[b.aim];
+  const aimed = resting * ACTIVITY_FACTOR[b.activity] * AIM_FACTOR[b.aim];
   const floor = Math.max(resting, MIN_DAILY_KCAL);
   return aimed < floor ? { kcal: floor, floored: true } : { kcal: aimed, floored: false };
 }
@@ -102,10 +112,13 @@ function fit(n: number, r: { min: number; max: number; step: number }): { value:
 export function dinnerEstimate(b: Body): DinnerEstimate {
   const share = b.dinnerShare ?? DEFAULT_DINNER_SHARE;
   const day = dailyKcal(b);
-  const perKg = PROTEIN_PER_KG[b.aim] + (b.activity === 'very' ? VERY_ACTIVE_PROTEIN_BONUS : 0);
+  const trains = b.activity === 'active' || b.activity === 'very';
+  const perKg = PROTEIN_PER_KG[b.aim] + (trains ? TRAINING_PROTEIN_BONUS : 0);
   const kcal = fit(day.kcal * share, KCAL);
   const protein = fit(referenceWeight(b.heightCm, b.weightKg) * perKg * (share + PROTEIN_EXTRA_SHARE), PROTEIN);
-  return { kcal: kcal.value, protein: protein.value, floored: day.floored, capped: kcal.capped || protein.capped };
+  // No more than 35% of the dinner's calories, rounded down to the slider's step.
+  const ceiling = Math.max(PROTEIN.min, Math.floor((kcal.value * MAX_PROTEIN_KCAL_SHARE) / 4 / PROTEIN.step) * PROTEIN.step);
+  return { kcal: kcal.value, protein: Math.min(protein.value, ceiling), floored: day.floored, capped: kcal.capped || protein.capped };
 }
 
 /** Imperial, for people who measure in feet and pounds. */
