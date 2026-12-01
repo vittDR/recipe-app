@@ -4,6 +4,8 @@
 // Carbs and fat are ceilings, fibre a floor (logic/portions.ts).
 // Also Us > Goals (`editing`), with servings while the calorie goal is off
 // (a calorie goal sizes the plate by itself: logic/portions.ts plateServings).
+// "Help me find my macros" opens MacroHelper in place; its numbers fill the
+// sliders (calories and protein switched on, the others ready if switched on).
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Icon, type IconName } from '../../components/Icon.tsx';
@@ -14,6 +16,7 @@ import { useSetup } from '../../lib/onboarding.ts';
 import { useSession } from '../../lib/session.tsx';
 import { supabase } from '../../lib/supabase.ts';
 import type { MemberGoals } from '../../lib/types.ts';
+import { MacroHelper } from './MacroHelper.tsx';
 import { Step } from './Step.tsx';
 
 type Macro = 'kcal' | 'protein' | 'carbs' | 'fat' | 'fibre';
@@ -117,6 +120,7 @@ export function GoalsScreen({ editing }: { editing?: boolean }) {
   const [servings, setServings] = useState(goals?.servings ?? 1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [helping, setHelping] = useState(false);
 
   const save = async () => {
     setBusy(true);
@@ -134,11 +138,34 @@ export function GoalsScreen({ editing }: { editing?: boolean }) {
     else setup.next();
   };
 
+  if (helping) {
+    return (
+      <MacroHelper onBack={() => setHelping(false)} onUse={(m) => {
+        setState({
+          kcal: { on: true, value: m.kcal },
+          protein: { on: true, value: m.protein },
+          carbs: { ...state.carbs, value: m.carbs },
+          fat: { ...state.fat, value: m.fat },
+          fibre: { ...state.fibre, value: m.fibre },
+        });
+        setHelping(false);
+      }} />
+    );
+  }
+
   return (
     <Step back progress={editing ? undefined : setup} onSkip={editing ? undefined : setup.next}
       title={t('goals.title')}
       action={{ label: editing ? t('app.save') : undefined, onClick: () => void save(), disabled: busy }}>
       <div className="stack stack--sm">
+        <button type="button" className="card macro-help" onClick={() => setHelping(true)}>
+          <span className="macro__icon" aria-hidden><Icon name="sparkle" size={18} /></span>
+          <span className="macro-help__text">
+            <span className="macro-help__title">{t('macroHelp.open')}</span>
+            <span className="macro-help__meta">{t('macroHelp.openMeta')}</span>
+          </span>
+          <span className="chevron" aria-hidden><Icon name="chevron" size={18} /></span>
+        </button>
         {MACROS.map((m) => (
           <MacroCard key={m.key} macro={m} on={state[m.key].on} value={state[m.key].value}
             onToggle={(on) => setState({ ...state, [m.key]: { ...state[m.key], on } })}
