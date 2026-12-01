@@ -145,11 +145,6 @@ export const en = {
     goalTitle: 'What’s your goal?',
     goal: 'Your goal',
     aims: { lean: 'Lose weight', maintain: 'Maintain', build: 'Gain muscle' },
-    aimHint: {
-      lean: { metric: 'Gently: about 0.5 kg a week', imperial: 'Gently: about 1 lb a week' },
-      maintain: { metric: 'Keeps your weight steady', imperial: 'Keeps your weight steady' },
-      build: { metric: 'Slowly: about 0.25 kg a week, with training', imperial: 'Slowly: about ½ lb a week, with training' },
-    },
     dinnerSize: 'How big is dinner for you?',
     optional: 'optional',
     dinnerSizeHint: 'Light dinner, usual, or your main meal of the day. Not sure? Keep 35%.',

@@ -143,11 +143,6 @@ export const fr: Dictionary = {
     goalTitle: 'Quel est votre objectif ?',
     goal: 'Votre objectif',
     aims: { lean: 'Mincir', maintain: 'Maintenir', build: 'Se muscler' },
-    aimHint: {
-      lean: { metric: 'En douceur : environ 0,5 kg par semaine', imperial: 'En douceur : environ 0,5 kg par semaine' },
-      maintain: { metric: 'Garde votre poids stable', imperial: 'Garde votre poids stable' },
-      build: { metric: 'Lentement : environ 0,25 kg par semaine, avec de l’entraînement', imperial: 'Lentement : environ 0,25 kg par semaine, avec de l’entraînement' },
-    },
     dinnerSize: 'Quelle place prend le dîner ?',
     optional: 'facultatif',
     dinnerSizeHint: 'Dîner léger, habituel, ou votre repas principal. Pas sûr ? Gardez 35 %.',

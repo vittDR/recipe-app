@@ -136,7 +136,6 @@ export function MacroHelper({ page, initialAim, onNext, onBack, onUse }: {
   const aboutDone = !!sex && !ageError && !heightError && !weightError;
 
   const progress = { index: page - 1, count: HELPER_PAGES };
-  const lossUnit = imperial ? 'imperial' : 'metric';
 
   if (page === 2) {
     return (
@@ -174,7 +173,6 @@ export function MacroHelper({ page, initialAim, onNext, onBack, onUse }: {
         <div className="stack stack--sm">
           <Segmented<Aim> label={t('macroHelp.goal')} value={aim} onChange={setAim}
             options={AIMS.map((a) => ({ value: a, label: t(`macroHelp.aims.${a}`) }))} />
-          <p className="helper-hint">{t(`macroHelp.aimHint.${aim}.${lossUnit}`)}</p>
 
           <h2 className="helper-label helper-label--spaced">
             {t('macroHelp.dinnerSize')} <span className="helper-label__optional">· {t('macroHelp.optional')}</span>
