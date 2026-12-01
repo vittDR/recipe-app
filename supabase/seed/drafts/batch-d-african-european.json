@@ -2404,5 +2404,759 @@
         "it": "Cipolle yassa"
       }
     ]
+  },
+  {
+    "id": "acb45496-3fbe-4f59-8281-0683fe96102b",
+    "title": "Air-fryer chicken with mustard potatoes, green beans and persillade",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 8,
+    "cook_min": 20,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "french",
+    "tags": [
+      "french",
+      "healthy",
+      "high protein"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "149a92af-4baa-4765-a0e7-2d720fdfc999",
+        "text": "360 g chicken breast",
+        "component": 0
+      },
+      {
+        "id": "e52e624d-10ef-4178-8332-63a0e5805578",
+        "text": "300 g green beans, trimmed",
+        "component": 0
+      },
+      {
+        "id": "d91ceaed-d201-4427-a138-9700b0f4b4ba",
+        "text": "500 g potato, cut into 1.5 cm cubes",
+        "component": 1
+      },
+      {
+        "id": "e0d8e07b-b125-47b4-bc67-c4b5feb33dbb",
+        "text": "1 tbsp dijon mustard",
+        "component": 1
+      },
+      {
+        "id": "57f8ce75-8f11-4cf9-b93a-cd229f71bb6f",
+        "text": "2 tsp olive oil",
+        "component": 1
+      },
+      {
+        "id": "5b15d7aa-5c5b-42cc-aa4c-fcb0909e2dd6",
+        "text": "15 g parsley, finely chopped",
+        "component": 2
+      },
+      {
+        "id": "2e0b1fd0-b5f4-454b-a1ae-23eb59bdded8",
+        "text": "1 clove garlic, finely chopped",
+        "component": 2
+      },
+      {
+        "id": "bf79ac86-2596-49f5-8998-b7d8ded7056c",
+        "text": "1 lemon",
+        "component": 2
+      },
+      {
+        "id": "71860152-fe02-41bb-b75f-ef6f5632a62b",
+        "text": "1 tbsp olive oil",
+        "component": 2
+      },
+      {
+        "id": "5b98a738-263d-4fc0-bb74-43d66a12bd83",
+        "text": "salt"
+      },
+      {
+        "id": "f60a9a7c-34e5-426c-953b-dbad571c3f07",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Toss the potatoes with the mustard, 2 tsp oil and a pinch of salt and air-fry at 200°C for 6 min.",
+      "Season the chicken. Shake the potatoes, add the green beans, lay the chicken on top and air-fry 13–14 min more, turning the chicken once, until it is 75°C inside and the potatoes are golden.",
+      "Meanwhile mix the parsley, garlic, the zest and juice of half the lemon, 1 tbsp olive oil and a pinch of salt into a persillade.",
+      "Let the chicken rest 2 min, then slice it.",
+      "Serve the chicken with the mustard potatoes and beans, the persillade spooned over and the rest of the lemon in wedges."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Poulet au air fryer, pommes de terre à la moutarde, haricots verts et persillade",
+        "steps": [
+          "Mélanger les pommes de terre avec la moutarde, 2 c. à café d'huile et une pincée de sel et les cuire au air fryer à 200 °C pendant 6 min.",
+          "Assaisonner le poulet. Secouer les pommes de terre, ajouter les haricots verts, poser le poulet dessus et cuire encore 13 à 14 min, en retournant le poulet une fois, jusqu'à ce qu'il soit à 75 °C à cœur et les pommes de terre dorées.",
+          "Pendant ce temps, mélanger le persil, l'ail, le zeste et le jus d'un demi-citron, 1 c. à soupe d'huile d'olive et une pincée de sel pour faire la persillade.",
+          "Laisser reposer le poulet 2 min, puis le trancher.",
+          "Servir le poulet avec les pommes de terre à la moutarde et les haricots, nappé de persillade, avec le reste du citron en quartiers."
+        ]
+      },
+      "it": {
+        "title": "Pollo in friggitrice ad aria con patate alla senape, fagiolini e persillade",
+        "steps": [
+          "Condire le patate con la senape, 2 cucchiaini di olio e un pizzico di sale e cuocerle in friggitrice ad aria a 200 °C per 6 min.",
+          "Condire il pollo. Scuotere le patate, aggiungere i fagiolini, adagiarvi sopra il pollo e cuocere altri 13–14 min, girando il pollo una volta, finché è a 75 °C al cuore e le patate sono dorate.",
+          "Nel frattempo mescolare prezzemolo, aglio, scorza e succo di mezzo limone, 1 cucchiaio di olio d'oliva e un pizzico di sale per la persillade.",
+          "Lasciare riposare il pollo 2 min, poi affettarlo.",
+          "Servire il pollo con le patate alla senape e i fagiolini, la persillade sopra e il resto del limone a spicchi."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Chicken and green beans",
+        "fr": "Poulet et haricots verts",
+        "it": "Pollo e fagiolini"
+      },
+      {
+        "en": "Mustard potatoes",
+        "fr": "Pommes de terre à la moutarde",
+        "it": "Patate alla senape"
+      },
+      {
+        "en": "Persillade",
+        "fr": "Persillade",
+        "it": "Persillade"
+      }
+    ]
+  },
+  {
+    "id": "0fd0328a-b213-4d0f-8e95-9552e56b9ecf",
+    "title": "Turkey escalopes with potatoes, leeks, peas and lemon-tarragon dressing",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 7,
+    "cook_min": 23,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "french",
+    "tags": [
+      "french",
+      "one-pot",
+      "healthy",
+      "high protein",
+      "spring"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": []
+    },
+    "ingredients": [
+      {
+        "id": "5b1e3829-c33d-4cc4-a225-24529e3f0c7b",
+        "text": "360 g turkey breast, thin escalopes",
+        "component": 0
+      },
+      {
+        "id": "5f4c3ce0-f4b5-40b6-99aa-0d9a73f2e033",
+        "text": "2 tsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "2a85e80b-10fe-4644-9a93-c6d8765080a2",
+        "text": "450 g potato, cut into 1.5 cm cubes",
+        "component": 1
+      },
+      {
+        "id": "da806f99-2327-4036-927b-f377317e98b0",
+        "text": "200 g leek, sliced",
+        "component": 1
+      },
+      {
+        "id": "aee71158-5891-4977-9f48-e8ffc80b3eac",
+        "text": "150 g frozen peas",
+        "component": 1
+      },
+      {
+        "id": "0133c04d-9d05-4b8c-96a7-9151f51d1b60",
+        "text": "5 g tarragon, fresh, chopped",
+        "component": 2
+      },
+      {
+        "id": "5efd7b4e-a2f9-4771-aeff-e3b98a9b316a",
+        "text": "1 lemon",
+        "component": 2
+      },
+      {
+        "id": "1d8c2145-69b0-4257-9168-814f4bb05f37",
+        "text": "1 tbsp olive oil",
+        "component": 2
+      },
+      {
+        "id": "efb49b6d-cae3-4f10-a37d-b491a3736bbc",
+        "text": "1 tsp dijon mustard",
+        "component": 2
+      },
+      {
+        "id": "0d02100f-c2d1-4d65-88c8-323bd3a9fab4",
+        "text": "salt"
+      },
+      {
+        "id": "27958740-5d22-4f3b-96e8-d13ce722c4d3",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Heat 1 tsp oil in a wide lidded frying pan, season the turkey and cook 2 min per side until 75°C inside; set aside on a plate under foil.",
+      "Add 1 tsp oil, the potatoes, a pinch of salt and 4 tbsp water, cover and cook 12 min over a medium heat, stirring twice.",
+      "Add the leeks and cook uncovered 4 min, then stir in the peas for 2 min. Return the turkey on top for 1 min to warm through.",
+      "Meanwhile whisk the tarragon, the juice of the lemon, the mustard, 1 tbsp olive oil, salt and pepper.",
+      "Serve the turkey on the potatoes, leeks and peas with the dressing spooned over."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Escalopes de dinde, pommes de terre, poireaux, petits pois et sauce citron-estragon",
+        "steps": [
+          "Chauffer 1 c. à café d'huile dans une grande poêle avec couvercle, assaisonner la dinde et la cuire 2 min par face, jusqu'à 75 °C à cœur ; la réserver sur une assiette sous du papier aluminium.",
+          "Ajouter 1 c. à café d'huile, les pommes de terre, une pincée de sel et 4 c. à soupe d'eau, couvrir et cuire 12 min à feu moyen en remuant deux fois.",
+          "Ajouter les poireaux et cuire 4 min à découvert, puis incorporer les petits pois 2 min. Remettre la dinde par-dessus 1 min pour la réchauffer.",
+          "Pendant ce temps, fouetter l'estragon, le jus du citron, la moutarde, 1 c. à soupe d'huile d'olive, du sel et du poivre.",
+          "Servir la dinde sur les pommes de terre, poireaux et petits pois, nappée de sauce."
+        ]
+      },
+      "it": {
+        "title": "Scaloppine di tacchino con patate, porri, piselli e condimento al limone e dragoncello",
+        "steps": [
+          "Scaldare 1 cucchiaino di olio in una padella larga con coperchio, condire il tacchino e cuocerlo 2 min per lato, fino a 75 °C al cuore; tenerlo da parte su un piatto coperto con alluminio.",
+          "Aggiungere 1 cucchiaino di olio, le patate, un pizzico di sale e 4 cucchiai d'acqua, coprire e cuocere 12 min a fuoco medio, mescolando due volte.",
+          "Aggiungere i porri e cuocere 4 min senza coperchio, poi unire i piselli per 2 min. Rimettere sopra il tacchino per 1 min per scaldarlo.",
+          "Nel frattempo sbattere il dragoncello con il succo del limone, la senape, 1 cucchiaio di olio d'oliva, sale e pepe.",
+          "Servire il tacchino sulle patate, i porri e i piselli con il condimento sopra."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Turkey escalopes",
+        "fr": "Escalopes de dinde",
+        "it": "Scaloppine di tacchino"
+      },
+      {
+        "en": "Potatoes, leeks and peas",
+        "fr": "Pommes de terre, poireaux et petits pois",
+        "it": "Patate, porri e piselli"
+      },
+      {
+        "en": "Lemon-tarragon dressing",
+        "fr": "Sauce citron-estragon",
+        "it": "Condimento al limone e dragoncello"
+      }
+    ]
+  },
+  {
+    "id": "61454506-845f-488c-943a-774e6bf9628e",
+    "title": "Air-fryer salmon with dill potatoes, peas, cucumber and horseradish yogurt",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 8,
+    "cook_min": 20,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "swedish",
+    "tags": [
+      "swedish",
+      "healthy",
+      "high protein",
+      "light"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "fc55c76c-d1aa-44e0-aa28-8c559ccbc3fe",
+        "text": "280 g salmon fillet, skinless",
+        "component": 0
+      },
+      {
+        "id": "fb2f277b-7637-4ce1-8f80-8b158be61480",
+        "text": "400 g potato, new, halved",
+        "component": 1
+      },
+      {
+        "id": "1073c64c-3a72-439a-9be7-3a220d5a5b6c",
+        "text": "1 tsp olive oil",
+        "component": 1
+      },
+      {
+        "id": "802a6561-80c4-42bc-90be-d63460ca3637",
+        "text": "150 g frozen peas",
+        "component": 1
+      },
+      {
+        "id": "c25d15d3-a6d7-4f54-b32d-4e6687ab483e",
+        "text": "15 g dill, chopped",
+        "component": 1
+      },
+      {
+        "id": "a07f4120-af4f-4e72-be5d-c35bac06eef6",
+        "text": "1 cucumber, thinly sliced",
+        "component": 2
+      },
+      {
+        "id": "80e4a496-1704-41a0-9ad0-fc34fb9b3404",
+        "text": "1 lemon",
+        "component": 2
+      },
+      {
+        "id": "4b0320f4-e644-4f90-9c2b-b0d9cd7e8026",
+        "text": "150 g skyr",
+        "component": 3
+      },
+      {
+        "id": "477488c7-a857-452b-904a-794494197d64",
+        "text": "2 tsp horseradish",
+        "component": 3
+      },
+      {
+        "id": "b63607fd-6c5f-40fd-818d-a15c39602dc7",
+        "text": "salt"
+      },
+      {
+        "id": "5d6c7fef-536d-4a6a-a5b9-8cc50e5f04eb",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Toss the potatoes with the oil and a pinch of salt and air-fry at 200°C for 10 min.",
+      "Season the salmon, add it to the basket and air-fry 9–10 min more until the fish flakes and the potatoes are tender.",
+      "Meanwhile put the peas in a bowl, cover with boiling water for 3 min and drain. Toss the cucumber with the juice of half the lemon and a pinch of salt.",
+      "Stir the horseradish, a squeeze of lemon and a pinch of salt into the skyr.",
+      "Toss the potatoes and peas with the dill and serve with the salmon, the cucumber salad and the horseradish yogurt."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Saumon au air fryer, pommes de terre à l'aneth, petits pois, concombre et yaourt au raifort",
+        "steps": [
+          "Mélanger les pommes de terre avec l'huile et une pincée de sel et les cuire au air fryer à 200 °C pendant 10 min.",
+          "Saler et poivrer le saumon, l'ajouter dans le panier et cuire encore 9 à 10 min, jusqu'à ce qu'il s'effeuille et que les pommes de terre soient tendres.",
+          "Pendant ce temps, mettre les petits pois dans un bol, les couvrir d'eau bouillante 3 min et les égoutter. Mélanger le concombre avec le jus d'un demi-citron et une pincée de sel.",
+          "Mélanger le skyr avec le raifort, un filet de citron et une pincée de sel.",
+          "Mélanger les pommes de terre et les petits pois avec l'aneth et servir avec le saumon, la salade de concombre et le yaourt au raifort."
+        ]
+      },
+      "it": {
+        "title": "Salmone in friggitrice ad aria con patate all'aneto, piselli, cetriolo e yogurt al rafano",
+        "steps": [
+          "Condire le patate con l'olio e un pizzico di sale e cuocerle in friggitrice ad aria a 200 °C per 10 min.",
+          "Condire il salmone, aggiungerlo nel cestello e cuocere altri 9–10 min finché il pesce si sfalda e le patate sono tenere.",
+          "Nel frattempo mettere i piselli in una ciotola, coprirli con acqua bollente per 3 min e scolarli. Condire il cetriolo con il succo di mezzo limone e un pizzico di sale.",
+          "Mescolare lo skyr con il rafano, una spruzzata di limone e un pizzico di sale.",
+          "Condire patate e piselli con l'aneto e servire con il salmone, l'insalata di cetrioli e lo yogurt al rafano."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Salmon",
+        "fr": "Saumon",
+        "it": "Salmone"
+      },
+      {
+        "en": "Dill potatoes and peas",
+        "fr": "Pommes de terre à l'aneth et petits pois",
+        "it": "Patate all'aneto e piselli"
+      },
+      {
+        "en": "Cucumber salad",
+        "fr": "Salade de concombre",
+        "it": "Insalata di cetrioli"
+      },
+      {
+        "en": "Horseradish yogurt",
+        "fr": "Yaourt au raifort",
+        "it": "Yogurt al rafano"
+      }
+    ]
+  },
+  {
+    "id": "6ee56041-2639-4124-8a3c-d4b6980f585c",
+    "title": "One-pan cod with potatoes, leeks, spinach and lemon-chive yogurt",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 7,
+    "cook_min": 23,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "french",
+    "tags": [
+      "french",
+      "one-pot",
+      "healthy",
+      "high protein",
+      "light"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": []
+    },
+    "ingredients": [
+      {
+        "id": "e0c67978-8d8f-45fd-bdc7-948809d27b32",
+        "text": "400 g cod fillet",
+        "component": 0
+      },
+      {
+        "id": "599b3df5-fbbd-4406-be14-49e0e35c6022",
+        "text": "450 g potato, thinly sliced",
+        "component": 0
+      },
+      {
+        "id": "7f14b4e1-8dc0-4d48-abba-b81a00f88b49",
+        "text": "250 g leek, sliced",
+        "component": 0
+      },
+      {
+        "id": "87826bdb-2223-4450-aa7c-17a285247faa",
+        "text": "150 g spinach",
+        "component": 0
+      },
+      {
+        "id": "ef60a830-ae51-4236-b498-b81f9c9c0403",
+        "text": "2 tsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "0fe33fe4-5ddd-4627-8ab1-57fbdfc5d6ba",
+        "text": "150 g greek yogurt",
+        "component": 1
+      },
+      {
+        "id": "85fec2ac-5bdc-41d0-aaf8-a716ec2595e7",
+        "text": "10 g chives, snipped",
+        "component": 1
+      },
+      {
+        "id": "1079b707-8a2f-4a63-82e1-5616474e581d",
+        "text": "1 lemon",
+        "component": 1
+      },
+      {
+        "id": "e9516ed3-3110-4556-8f3d-9a8f0d3e7fe9",
+        "text": "salt"
+      },
+      {
+        "id": "002b29c1-f9d0-482e-aae9-dc8334a1c9be",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Heat the oil in a wide lidded frying pan, add the potatoes, a pinch of salt and 4 tbsp water, cover and cook 10 min over a medium heat, stirring twice.",
+      "Add the leeks and cook 4 min more, uncovered.",
+      "Season the cod, lay it on the vegetables with the spinach around it, cover and cook 7–8 min on low until the fish flakes.",
+      "Meanwhile stir the chives, the zest and juice of half the lemon and a pinch of salt into the yogurt.",
+      "Serve the cod on the potatoes, leeks and spinach with the lemon-chive yogurt and lemon wedges."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Cabillaud en une poêle, pommes de terre, poireaux, épinards et yaourt citron-ciboulette",
+        "steps": [
+          "Chauffer l'huile dans une grande poêle avec couvercle, ajouter les pommes de terre, une pincée de sel et 4 c. à soupe d'eau, couvrir et cuire 10 min à feu moyen en remuant deux fois.",
+          "Ajouter les poireaux et cuire encore 4 min à découvert.",
+          "Saler et poivrer le cabillaud, le poser sur les légumes avec les épinards autour, couvrir et cuire 7 à 8 min à feu doux, jusqu'à ce que le poisson s'effeuille.",
+          "Pendant ce temps, mélanger le yaourt avec la ciboulette, le zeste et le jus d'un demi-citron et une pincée de sel.",
+          "Servir le cabillaud sur les pommes de terre, poireaux et épinards avec le yaourt citron-ciboulette et des quartiers de citron."
+        ]
+      },
+      "it": {
+        "title": "Merluzzo in una padella con patate, porri, spinaci e yogurt al limone ed erba cipollina",
+        "steps": [
+          "Scaldare l'olio in una padella larga con coperchio, aggiungere le patate, un pizzico di sale e 4 cucchiai d'acqua, coprire e cuocere 10 min a fuoco medio, mescolando due volte.",
+          "Aggiungere i porri e cuocere altri 4 min senza coperchio.",
+          "Condire il merluzzo, adagiarlo sulle verdure con gli spinaci intorno, coprire e cuocere 7–8 min a fuoco basso finché il pesce si sfalda.",
+          "Nel frattempo mescolare lo yogurt con l'erba cipollina, la scorza e il succo di mezzo limone e un pizzico di sale.",
+          "Servire il merluzzo su patate, porri e spinaci con lo yogurt al limone ed erba cipollina e spicchi di limone."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Cod with potatoes, leeks and spinach",
+        "fr": "Cabillaud, pommes de terre, poireaux et épinards",
+        "it": "Merluzzo con patate, porri e spinaci"
+      },
+      {
+        "en": "Lemon-chive yogurt",
+        "fr": "Yaourt citron-ciboulette",
+        "it": "Yogurt al limone ed erba cipollina"
+      }
+    ]
+  },
+  {
+    "id": "c87e8593-5dc4-4a54-9f39-0637755c9c83",
+    "title": "Air-fryer trout with quinoa, beetroot, rocket and horseradish yogurt",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 8,
+    "cook_min": 17,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "danish",
+    "tags": [
+      "danish",
+      "healthy",
+      "high protein",
+      "light",
+      "bowl"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "0fd02841-608e-4916-9a32-014667513efa",
+        "text": "320 g trout, fillets",
+        "component": 0
+      },
+      {
+        "id": "68ec1cf0-8ef1-42b0-b422-d0e007ea71e3",
+        "text": "1 tsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "9331df08-dd80-46cf-9b9d-35e1e3f71761",
+        "text": "120 g quinoa",
+        "component": 1
+      },
+      {
+        "id": "997cf43d-ad12-4d1f-803f-d9bea8ae20cf",
+        "text": "250 g beetroot, cooked, diced",
+        "component": 1
+      },
+      {
+        "id": "5eb4ce8e-124f-450f-a94b-1c4edac84166",
+        "text": "60 g rocket",
+        "component": 1
+      },
+      {
+        "id": "72700327-cfaf-4665-8cce-9590a1ec354e",
+        "text": "1 tsp olive oil",
+        "component": 1
+      },
+      {
+        "id": "730a930c-894f-4e28-9294-fbe052b0fd0a",
+        "text": "150 g skyr",
+        "component": 2
+      },
+      {
+        "id": "9702c1df-7aff-4290-9017-c6535be6e91c",
+        "text": "2 tsp horseradish",
+        "component": 2
+      },
+      {
+        "id": "bc1783ef-a450-4412-9fb7-e6d07fbd9e89",
+        "text": "1 lemon",
+        "component": 2
+      },
+      {
+        "id": "b689d3b3-19a2-43b5-8ba7-8dfb3b196bfa",
+        "text": "5 g dill, chopped",
+        "optional": true,
+        "component": 0
+      },
+      {
+        "id": "b36838cb-e695-4d83-8e0b-d402b8c38aeb",
+        "text": "salt"
+      },
+      {
+        "id": "b47ab75f-2452-4192-b003-740f93d799bc",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Rinse the quinoa and put it in a pot with a pinch of salt and 250 ml water: bring to the boil, cover and simmer on low for 12 min, then rest 5 min off the heat.",
+      "Rub the trout with 1 tsp oil, season and air-fry at 200°C for 7–8 min until it flakes.",
+      "Meanwhile stir the horseradish, a squeeze of lemon and a pinch of salt into the skyr.",
+      "Fork the beetroot, 1 tsp oil and the juice of half the lemon through the quinoa, then fold in the rocket.",
+      "Serve the trout on the quinoa with the horseradish yogurt and the dill."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Truite au air fryer, quinoa, betterave, roquette et yaourt au raifort",
+        "steps": [
+          "Rincer le quinoa et le mettre dans une casserole avec une pincée de sel et 250 ml d'eau : porter à ébullition, couvrir et cuire 12 min à feu doux, puis laisser reposer 5 min hors du feu.",
+          "Frotter la truite avec 1 c. à café d'huile, saler, poivrer et la cuire au air fryer à 200 °C pendant 7 à 8 min, jusqu'à ce qu'elle s'effeuille.",
+          "Pendant ce temps, mélanger le skyr avec le raifort, un filet de citron et une pincée de sel.",
+          "Incorporer au quinoa la betterave, 1 c. à café d'huile et le jus d'un demi-citron, puis la roquette.",
+          "Servir la truite sur le quinoa avec le yaourt au raifort et l'aneth."
+        ]
+      },
+      "it": {
+        "title": "Trota in friggitrice ad aria con quinoa, barbabietola, rucola e yogurt al rafano",
+        "steps": [
+          "Sciacquare la quinoa e metterla in una pentola con un pizzico di sale e 250 ml d'acqua: portare a bollore, coprire e cuocere 12 min a fuoco basso, poi lasciarla riposare 5 min fuori dal fuoco.",
+          "Strofinare la trota con 1 cucchiaino di olio, condirla e cuocerla in friggitrice ad aria a 200 °C per 7–8 min, finché si sfalda.",
+          "Nel frattempo mescolare lo skyr con il rafano, una spruzzata di limone e un pizzico di sale.",
+          "Unire alla quinoa la barbabietola, 1 cucchiaino di olio e il succo di mezzo limone, poi la rucola.",
+          "Servire la trota sulla quinoa con lo yogurt al rafano e l'aneto."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Trout",
+        "fr": "Truite",
+        "it": "Trota"
+      },
+      {
+        "en": "Quinoa with beetroot and rocket",
+        "fr": "Quinoa, betterave et roquette",
+        "it": "Quinoa con barbabietola e rucola"
+      },
+      {
+        "en": "Horseradish yogurt",
+        "fr": "Yaourt au raifort",
+        "it": "Yogurt al rafano"
+      }
+    ]
+  },
+  {
+    "id": "70089f25-7ed9-4256-8e31-adbaf3ff43a3",
+    "title": "Tray-baked paprika turkey with potatoes, peppers and garlic-dill yogurt",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 8,
+    "cook_min": 22,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "hungarian",
+    "tags": [
+      "hungarian",
+      "oven",
+      "healthy",
+      "high protein"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": true,
+      "special": []
+    },
+    "ingredients": [
+      {
+        "id": "1d23a767-9327-4aa8-b6d9-1a0bcc130a52",
+        "text": "360 g turkey breast, cut into large chunks",
+        "component": 0
+      },
+      {
+        "id": "a7b80467-79f3-4e6b-806d-60dc7b40ea76",
+        "text": "450 g potato, cut into 1.5 cm cubes",
+        "component": 0
+      },
+      {
+        "id": "88a0abb9-eda0-41b8-b33a-f940303f4739",
+        "text": "2 bell pepper, cut into strips",
+        "component": 0
+      },
+      {
+        "id": "7fd741b6-f87e-4c03-bf4f-b9e5ad23cd89",
+        "text": "1 onion, cut into wedges",
+        "component": 0
+      },
+      {
+        "id": "1533e903-35e2-45b0-862a-838ef1cc10b0",
+        "text": "2 tsp paprika",
+        "component": 0
+      },
+      {
+        "id": "b0f87d57-8aab-4686-9f64-f09c89a000a0",
+        "text": "1 tbsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "e4a88e7f-0535-4074-887d-b87196ccbb39",
+        "text": "150 g skyr",
+        "component": 1
+      },
+      {
+        "id": "e91d2de5-dabc-4fc3-9979-5d6ed04b3290",
+        "text": "10 g dill, chopped",
+        "component": 1
+      },
+      {
+        "id": "c47fd3f5-39be-4888-a0b4-c8ddbbfe642a",
+        "text": "1 clove garlic, grated",
+        "component": 1
+      },
+      {
+        "id": "d354c9b0-aa61-4ccd-ba7b-30674c447eca",
+        "text": "salt"
+      },
+      {
+        "id": "2fd207e5-6508-4da2-9eff-7ae05f302f49",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Heat the oven to 220°C (fan). Toss the potatoes with half the oil, 1 tsp paprika and a pinch of salt on a lined tray and roast 10 min.",
+      "Meanwhile toss the turkey, peppers and onion with the rest of the oil and paprika, salt and pepper.",
+      "Add them to the tray, stir and roast 12 min more until the turkey is 75°C inside and the potatoes are golden.",
+      "Meanwhile stir the dill, garlic and a pinch of salt into the skyr.",
+      "Serve the turkey, potatoes and peppers with the garlic-dill yogurt."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Dinde au paprika au four, pommes de terre, poivrons et yaourt ail-aneth",
+        "steps": [
+          "Préchauffer le four à 220 °C (chaleur tournante). Mélanger les pommes de terre avec la moitié de l'huile, 1 c. à café de paprika et une pincée de sel sur une plaque recouverte de papier cuisson et rôtir 10 min.",
+          "Pendant ce temps, mélanger la dinde, les poivrons et l'oignon avec le reste de l'huile et du paprika, du sel et du poivre.",
+          "Les ajouter sur la plaque, remuer et rôtir encore 12 min, jusqu'à ce que la dinde soit à 75 °C à cœur et les pommes de terre dorées.",
+          "Pendant ce temps, mélanger le skyr avec l'aneth, l'ail et une pincée de sel.",
+          "Servir la dinde, les pommes de terre et les poivrons avec le yaourt ail-aneth."
+        ]
+      },
+      "it": {
+        "title": "Tacchino alla paprica al forno con patate, peperoni e yogurt all'aglio e aneto",
+        "steps": [
+          "Scaldare il forno a 220 °C (ventilato). Condire le patate con metà dell'olio, 1 cucchiaino di paprica e un pizzico di sale su una teglia foderata e arrostire 10 min.",
+          "Nel frattempo condire il tacchino, i peperoni e la cipolla con il resto dell'olio e della paprica, sale e pepe.",
+          "Aggiungerli nella teglia, mescolare e arrostire altri 12 min finché il tacchino è a 75 °C al cuore e le patate sono dorate.",
+          "Nel frattempo mescolare lo skyr con l'aneto, l'aglio e un pizzico di sale.",
+          "Servire il tacchino, le patate e i peperoni con lo yogurt all'aglio e aneto."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Paprika turkey with potatoes and peppers",
+        "fr": "Dinde au paprika, pommes de terre et poivrons",
+        "it": "Tacchino alla paprica con patate e peperoni"
+      },
+      {
+        "en": "Garlic-dill yogurt",
+        "fr": "Yaourt ail-aneth",
+        "it": "Yogurt all'aglio e aneto"
+      }
+    ]
   }
 ]

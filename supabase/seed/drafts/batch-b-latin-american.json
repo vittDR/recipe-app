@@ -1734,5 +1734,1149 @@
         "it": "Salsa di ananas e peperone"
       }
     ]
+  },
+  {
+    "id": "bc9ea852-c518-411f-a1a7-598065600f5e",
+    "title": "Hake a la veracruzana with rice",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 10,
+    "cook_min": 18,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "mexican",
+    "tags": [
+      "mexican",
+      "high protein",
+      "healthy",
+      "light"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 2,
+      "oven": false,
+      "special": []
+    },
+    "ingredients": [
+      {
+        "id": "5c95b921-ad6c-44cb-9162-c8603370e83e",
+        "text": "400 g hake, fillets",
+        "component": 0
+      },
+      {
+        "id": "a9fceb84-8168-46ac-8c76-3308a4fb7085",
+        "text": "3 tomatoes, chopped",
+        "component": 0
+      },
+      {
+        "id": "66874d0f-cdfe-4dec-8821-0bfbf55c0a4a",
+        "text": "1 bell pepper, sliced",
+        "component": 0
+      },
+      {
+        "id": "3587a7f2-c5e5-48ca-85ea-c33bd1547b22",
+        "text": "1 onion, sliced",
+        "component": 0
+      },
+      {
+        "id": "e2a3f733-2b92-4730-b584-247f058ba73e",
+        "text": "30 g olives, green, halved",
+        "component": 0
+      },
+      {
+        "id": "9464405c-ce6a-4e5f-89df-ac484e042d7a",
+        "text": "15 g capers",
+        "component": 0
+      },
+      {
+        "id": "e3b365b5-95b2-4e69-9e74-753c42d76ca2",
+        "text": "2 cloves garlic, sliced",
+        "component": 0
+      },
+      {
+        "id": "f37d5588-f8e1-4e49-baa1-29e18fb58ab4",
+        "text": "1 tsp dried oregano",
+        "component": 0
+      },
+      {
+        "id": "c6f6daaa-1f18-4a1e-bd59-f8422184014b",
+        "text": "1 tbsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "cf478f96-4eaf-4c59-844a-9932fdf711ec",
+        "text": "2 limes",
+        "component": 0
+      },
+      {
+        "id": "489c00b5-eb7e-4a5b-89ff-7662fd9ccb25",
+        "text": "120 g rice, long-grain",
+        "component": 1
+      },
+      {
+        "id": "b9f11f16-c84a-4036-928b-4024f6192cb7",
+        "text": "5 g parsley, chopped",
+        "optional": true,
+        "component": 0
+      },
+      {
+        "id": "ccdbff2d-c200-4820-85a5-2ddf886be132",
+        "text": "salt"
+      },
+      {
+        "id": "84788a47-4c6e-4a8d-bf1e-f379f0c6d095",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Rinse the rice and put it in a pot with 240 ml water and a pinch of salt; bring to the boil, cover and simmer on low for 12 min, then leave it covered off the heat for 5 min.",
+      "Meanwhile heat the oil in a large lidded frying pan and soften the onion, pepper and garlic for 5 min.",
+      "Add the tomatoes, olives, capers, oregano and a pinch of salt and cook 4 min until the tomatoes start to collapse.",
+      "Season the hake, nestle it into the pan, cover and cook 7–8 min over medium-low heat until it flakes.",
+      "Squeeze the juice of 1 lime over the fish, scatter the parsley and serve with the rice and the other lime in wedges."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Merlu à la veracruzana et riz",
+        "steps": [
+          "Rincer le riz et le mettre dans une casserole avec 240 ml d'eau et une pincée de sel ; porter à ébullition, couvrir et cuire 12 min à feu doux, puis laisser reposer 5 min à couvert hors du feu.",
+          "Pendant ce temps, chauffer l'huile dans une grande poêle avec couvercle et faire fondre l'oignon, le poivron et l'ail pendant 5 min.",
+          "Ajouter les tomates, les olives, les câpres, l'origan et une pincée de sel et cuire 4 min jusqu'à ce que les tomates commencent à fondre.",
+          "Assaisonner le merlu, le déposer dans la poêle, couvrir et cuire 7 à 8 min à feu moyen-doux jusqu'à ce qu'il s'effeuille.",
+          "Presser le jus de 1 citron vert sur le poisson, parsemer de persil et servir avec le riz et l'autre citron vert en quartiers."
+        ]
+      },
+      "it": {
+        "title": "Nasello alla veracruzana con riso",
+        "steps": [
+          "Sciacquare il riso e metterlo in una pentola con 240 ml d'acqua e un pizzico di sale; portare a bollore, coprire e cuocere 12 min a fuoco basso, poi lasciarlo riposare coperto 5 min fuori dal fuoco.",
+          "Nel frattempo scaldare l'olio in una padella grande con coperchio e appassire cipolla, peperone e aglio per 5 min.",
+          "Aggiungere pomodori, olive, capperi, origano e un pizzico di sale e cuocere 4 min finché i pomodori iniziano a disfarsi.",
+          "Salare e pepare il nasello, adagiarlo nella padella, coprire e cuocere 7–8 min a fuoco medio-basso finché si sfalda.",
+          "Spremere il succo di 1 lime sul pesce, cospargere di prezzemolo e servire con il riso e l'altro lime a spicchi."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Hake a la veracruzana",
+        "fr": "Merlu à la veracruzana",
+        "it": "Nasello alla veracruzana"
+      },
+      {
+        "en": "Rice",
+        "fr": "Riz",
+        "it": "Riso"
+      }
+    ]
+  },
+  {
+    "id": "12777771-2998-4182-b31b-98913011e4b9",
+    "title": "Brazilian garlic cod with rice, greens and molho à campanha",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 12,
+    "cook_min": 17,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "brazilian",
+    "tags": [
+      "brazilian",
+      "high protein",
+      "healthy",
+      "light"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 2,
+      "oven": false,
+      "special": []
+    },
+    "ingredients": [
+      {
+        "id": "34feacac-4a46-46cc-83ae-7245450e62d0",
+        "text": "400 g cod fillet",
+        "component": 0
+      },
+      {
+        "id": "e8b68fec-d9e9-4fa4-ad81-ad97613a4d05",
+        "text": "2 cloves garlic, sliced",
+        "component": 0
+      },
+      {
+        "id": "91d84097-ee0d-4dc6-b20e-07fab911d386",
+        "text": "2 tsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "380f571f-0b6f-4dac-932c-13985a793b7a",
+        "text": "120 g rice, long-grain",
+        "component": 1
+      },
+      {
+        "id": "390f7440-b8ed-42d9-af5c-2205c3b85ff0",
+        "text": "150 g kale, shredded",
+        "component": 2
+      },
+      {
+        "id": "cfc2a53a-27d9-4f58-82f0-09f05d3d91ab",
+        "text": "2 tomatoes, finely diced",
+        "component": 3
+      },
+      {
+        "id": "d284dec2-8b06-4a7b-9da1-0575fe9f551a",
+        "text": "½ onion, finely diced",
+        "component": 3
+      },
+      {
+        "id": "76598cbc-2aab-4dde-94a4-37bf9527cf0b",
+        "text": "1 bell pepper, green, finely diced",
+        "component": 3
+      },
+      {
+        "id": "9d4cc0d9-ed58-4dd3-a193-9abb4b6c49cd",
+        "text": "2 limes",
+        "component": 3
+      },
+      {
+        "id": "c40b1c4d-ea0c-474a-af14-c9544c16f9c8",
+        "text": "1 tbsp vinegar",
+        "component": 3
+      },
+      {
+        "id": "b2c979d4-5692-43a7-b4ee-4dfe275db194",
+        "text": "1 tsp olive oil",
+        "component": 3
+      },
+      {
+        "id": "01a4e5a7-1720-4995-b591-d7d155d25e4a",
+        "text": "5 g parsley, chopped",
+        "optional": true,
+        "component": 3
+      },
+      {
+        "id": "63ace178-997c-4db9-9a32-0469a1fbe015",
+        "text": "salt"
+      },
+      {
+        "id": "dbffce6d-ffc6-452c-9416-ef802c4856fd",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Rinse the rice and put it in a pot with 240 ml water and a pinch of salt; bring to the boil, cover and simmer on low for 12 min, then leave it covered off the heat for 5 min.",
+      "Meanwhile mix the tomatoes, onion, green pepper, vinegar, 1 tsp oil, the juice of 1 lime, the parsley and a pinch of salt: that's the molho à campanha.",
+      "Season the cod with salt, pepper and the zest of the other lime and cook it in 2 tsp oil in a frying pan over medium heat for 3–4 min a side until it flakes; lift it onto plates.",
+      "Add the garlic and kale to the same pan with a splash of water and a pinch of salt and stir-wilt for 3 min.",
+      "Serve the cod with the rice, the greens, the molho à campanha and the rest of the lime in wedges."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Cabillaud à l'ail à la brésilienne, riz, chou kale et molho à campanha",
+        "steps": [
+          "Rincer le riz et le mettre dans une casserole avec 240 ml d'eau et une pincée de sel ; porter à ébullition, couvrir et cuire 12 min à feu doux, puis laisser reposer 5 min à couvert hors du feu.",
+          "Pendant ce temps, mélanger les tomates, l'oignon, le poivron vert, le vinaigre, 1 c. à café d'huile, le jus de 1 citron vert, le persil et une pincée de sel : c'est le molho à campanha.",
+          "Assaisonner le cabillaud avec du sel, du poivre et le zeste de l'autre citron vert et le cuire dans 2 c. à café d'huile dans une poêle à feu moyen 3 à 4 min de chaque côté jusqu'à ce qu'il s'effeuille ; le dresser sur les assiettes.",
+          "Mettre l'ail et le chou kale dans la même poêle avec un filet d'eau et une pincée de sel et faire tomber 3 min en remuant.",
+          "Servir le cabillaud avec le riz, le chou, le molho à campanha et le reste du citron vert en quartiers."
+        ]
+      },
+      "it": {
+        "title": "Merluzzo all'aglio alla brasiliana con riso, cavolo riccio e molho à campanha",
+        "steps": [
+          "Sciacquare il riso e metterlo in una pentola con 240 ml d'acqua e un pizzico di sale; portare a bollore, coprire e cuocere 12 min a fuoco basso, poi lasciarlo riposare coperto 5 min fuori dal fuoco.",
+          "Nel frattempo mescolare pomodori, cipolla, peperone verde, aceto, 1 cucchiaino d'olio, il succo di 1 lime, il prezzemolo e un pizzico di sale: è il molho à campanha.",
+          "Condire il merluzzo con sale, pepe e la scorza dell'altro lime e cuocerlo in 2 cucchiaini d'olio in padella a fuoco medio 3–4 min per lato finché si sfalda; metterlo nei piatti.",
+          "Mettere l'aglio e il cavolo riccio nella stessa padella con un goccio d'acqua e un pizzico di sale e farlo appassire 3 min mescolando.",
+          "Servire il merluzzo con il riso, il cavolo, il molho à campanha e il resto del lime a spicchi."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Garlic cod",
+        "fr": "Cabillaud à l'ail",
+        "it": "Merluzzo all'aglio"
+      },
+      {
+        "en": "Rice",
+        "fr": "Riz",
+        "it": "Riso"
+      },
+      {
+        "en": "Garlicky greens",
+        "fr": "Chou kale à l'ail",
+        "it": "Cavolo riccio all'aglio"
+      },
+      {
+        "en": "Molho à campanha",
+        "fr": "Molho à campanha",
+        "it": "Molho à campanha"
+      }
+    ]
+  },
+  {
+    "id": "d48a9e84-1372-43a3-ab28-949beb1ad33e",
+    "title": "Cuban garlic prawns with peppers, citrus rice and mojo",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 12,
+    "cook_min": 17,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "cuban",
+    "tags": [
+      "cuban",
+      "caribbean",
+      "high protein",
+      "healthy",
+      "quick"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 2,
+      "oven": false,
+      "special": []
+    },
+    "ingredients": [
+      {
+        "id": "d997de0f-f35e-49f6-88fa-916c8d74baeb",
+        "text": "400 g prawns, peeled",
+        "component": 0
+      },
+      {
+        "id": "dc19beb3-fc2d-459b-804a-84278a4af248",
+        "text": "2 bell peppers, sliced",
+        "component": 0
+      },
+      {
+        "id": "2f64e58c-c7c3-478a-a367-3631df116d41",
+        "text": "1 onion, sliced",
+        "component": 0
+      },
+      {
+        "id": "efd977d3-72c0-482d-a4c2-726aef5fcd3c",
+        "text": "1 tbsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "9b2fede7-836b-4417-9d30-cf9f4320ace8",
+        "text": "120 g rice, long-grain",
+        "component": 1
+      },
+      {
+        "id": "77bda499-0460-4149-a2e9-88ff3014ae7b",
+        "text": "1 orange",
+        "component": 2
+      },
+      {
+        "id": "98b7537f-a345-46a6-a087-1ef991890e58",
+        "text": "1 lime",
+        "component": 2
+      },
+      {
+        "id": "3f80afd8-6027-4ef9-ab0d-a27b2b42726f",
+        "text": "4 cloves garlic, finely chopped",
+        "component": 2
+      },
+      {
+        "id": "89ce49cf-2149-46ef-98c4-203367fb1660",
+        "text": "1 tsp cumin",
+        "component": 2
+      },
+      {
+        "id": "34e28a36-17b9-4bc8-a106-a203f5635a78",
+        "text": "1 tsp dried oregano",
+        "component": 2
+      },
+      {
+        "id": "aff30da4-1f8a-45bd-af96-771e5262799b",
+        "text": "2 tsp olive oil",
+        "component": 2
+      },
+      {
+        "id": "b05b746f-e56e-42e6-aa80-d561235a85c4",
+        "text": "5 g parsley, chopped",
+        "optional": true,
+        "component": 0
+      },
+      {
+        "id": "ea3d332c-9ff4-4c1a-abfa-62ea26b34442",
+        "text": "salt"
+      },
+      {
+        "id": "417cf24e-f96d-4e35-973d-4c6363be676c",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Rinse the rice and put it in a pot with 240 ml water and a pinch of salt; bring to the boil, cover and simmer on low for 12 min, then leave it covered off the heat for 5 min.",
+      "Meanwhile make the mojo: mix the juice of the orange and lime with half the garlic, the cumin, oregano, 2 tsp oil and a pinch of salt.",
+      "Heat 1 tbsp oil in a large frying pan and cook the peppers and onion over high heat for 6 min until soft and golden at the edges.",
+      "Add the prawns and the rest of the garlic and cook 3–4 min, turning, until pink all through; pour in a third of the mojo and toss.",
+      "Fork the orange and lime zest and 2 tbsp of the mojo through the rice; serve with the prawns, the parsley and the rest of the mojo to spoon over."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Crevettes à l'ail à la cubaine, poivrons, riz aux agrumes et mojo",
+        "steps": [
+          "Rincer le riz et le mettre dans une casserole avec 240 ml d'eau et une pincée de sel ; porter à ébullition, couvrir et cuire 12 min à feu doux, puis laisser reposer 5 min à couvert hors du feu.",
+          "Pendant ce temps, préparer le mojo : mélanger le jus de l'orange et du citron vert avec la moitié de l'ail, le cumin, l'origan, 2 c. à café d'huile et une pincée de sel.",
+          "Chauffer 1 c. à soupe d'huile dans une grande poêle et cuire les poivrons et l'oignon à feu vif 6 min jusqu'à ce qu'ils soient tendres et dorés sur les bords.",
+          "Ajouter les crevettes et le reste de l'ail et cuire 3 à 4 min en remuant, jusqu'à ce qu'elles soient roses à cœur ; verser un tiers du mojo et mélanger.",
+          "Mélanger au riz à la fourchette les zestes d'orange et de citron vert et 2 c. à soupe de mojo ; servir avec les crevettes, le persil et le reste du mojo à verser dessus."
+        ]
+      },
+      "it": {
+        "title": "Gamberi all'aglio alla cubana con peperoni, riso agli agrumi e mojo",
+        "steps": [
+          "Sciacquare il riso e metterlo in una pentola con 240 ml d'acqua e un pizzico di sale; portare a bollore, coprire e cuocere 12 min a fuoco basso, poi lasciarlo riposare coperto 5 min fuori dal fuoco.",
+          "Nel frattempo preparare il mojo: mescolare il succo dell'arancia e del lime con metà dell'aglio, cumino, origano, 2 cucchiaini d'olio e un pizzico di sale.",
+          "Scaldare 1 cucchiaio d'olio in una padella grande e cuocere peperoni e cipolla a fuoco vivo per 6 min finché sono morbidi e dorati ai bordi.",
+          "Aggiungere i gamberi e il resto dell'aglio e cuocere 3–4 min mescolando, finché sono rosa in tutto lo spessore; versare un terzo del mojo e saltare.",
+          "Sgranare il riso con la scorza di arancia e lime e 2 cucchiai di mojo; servire con i gamberi, il prezzemolo e il resto del mojo da versare sopra."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Garlic prawns with peppers",
+        "fr": "Crevettes à l'ail et poivrons",
+        "it": "Gamberi all'aglio con peperoni"
+      },
+      {
+        "en": "Citrus rice",
+        "fr": "Riz aux agrumes",
+        "it": "Riso agli agrumi"
+      },
+      {
+        "en": "Mojo",
+        "fr": "Mojo",
+        "it": "Mojo"
+      }
+    ]
+  },
+  {
+    "id": "3e01fd87-a812-4775-b86f-d1b9064d6e72",
+    "title": "One-pan prawn and corn rice with avocado-lime salsa",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 10,
+    "cook_min": 20,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "mexican",
+    "tags": [
+      "mexican",
+      "one-pot",
+      "high protein",
+      "healthy",
+      "summer"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": []
+    },
+    "ingredients": [
+      {
+        "id": "208a7597-982c-454c-b0a1-6b2690ccea38",
+        "text": "360 g prawns, peeled",
+        "component": 0
+      },
+      {
+        "id": "847f008a-6599-4ed6-9356-7a99c2e45dce",
+        "text": "110 g rice, long-grain",
+        "component": 0
+      },
+      {
+        "id": "f45695e0-ee37-461d-9460-fc56c6fed6ea",
+        "text": "140 g corn, drained",
+        "component": 0
+      },
+      {
+        "id": "9a0a43be-ae6a-49c8-8cdd-eac8d672ae93",
+        "text": "1 bell pepper, diced",
+        "component": 0
+      },
+      {
+        "id": "64702d49-3df2-4f5c-b953-555e7fc8447a",
+        "text": "3 spring onions, sliced",
+        "component": 0
+      },
+      {
+        "id": "83718e45-a593-42c9-b4b5-2af850e9fd9e",
+        "text": "2 cloves garlic, chopped",
+        "component": 0
+      },
+      {
+        "id": "3c4009a6-2b8a-47dd-88b4-663b931da293",
+        "text": "1 tsp cumin",
+        "component": 0
+      },
+      {
+        "id": "c2fd4fdb-f7aa-4708-b2ee-85116729937f",
+        "text": "1 tsp smoked paprika",
+        "component": 0
+      },
+      {
+        "id": "f681fd46-d5bc-4095-9571-26eec2def91f",
+        "text": "2 tsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "766da530-1432-4dc1-93bd-0a3573efb8d0",
+        "text": "1 avocado, diced",
+        "component": 1
+      },
+      {
+        "id": "9dbedddd-ec38-4e97-9bb8-269c617d620e",
+        "text": "1 tomato, diced",
+        "component": 1
+      },
+      {
+        "id": "8a60ee78-d322-4803-ac2b-4c124e2db1da",
+        "text": "2 limes",
+        "component": 1
+      },
+      {
+        "id": "108ee0be-5554-4853-ba18-4137d233a419",
+        "text": "5 g fresh coriander, chopped",
+        "optional": true,
+        "component": 1
+      },
+      {
+        "id": "6ebf50e3-0a9b-447e-b94e-ca62c1a0852d",
+        "text": "salt"
+      },
+      {
+        "id": "381f7e56-76ae-44d2-b67d-2142ff73c255",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Heat the oil in a wide lidded pan and soften the pepper, the white part of the spring onions and the garlic for 3 min.",
+      "Stir in the rinsed rice, cumin, paprika and a good pinch of salt, add 230 ml water, bring to the boil, cover and simmer on low for 10 min.",
+      "Scatter the corn and the seasoned prawns over the rice, cover again and cook 5 min more on low, then leave off the heat 3 min until the prawns are pink all through.",
+      "Meanwhile mix the avocado, tomato, the juice of 1½ limes, the coriander and a pinch of salt.",
+      "Scatter the green spring onion over the rice and serve with the avocado-lime salsa and the last lime in wedges."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Riz aux crevettes et au maïs en une poêle, salsa avocat-citron vert",
+        "steps": [
+          "Chauffer l'huile dans une sauteuse avec couvercle et faire fondre le poivron, le blanc des oignons nouveaux et l'ail pendant 3 min.",
+          "Ajouter le riz rincé, le cumin, le paprika et une bonne pincée de sel, verser 230 ml d'eau, porter à ébullition, couvrir et cuire 10 min à feu doux.",
+          "Répartir le maïs et les crevettes assaisonnées sur le riz, couvrir de nouveau et cuire encore 5 min à feu doux, puis laisser 3 min hors du feu jusqu'à ce que les crevettes soient roses à cœur.",
+          "Pendant ce temps, mélanger l'avocat, la tomate, le jus de 1 citron vert et demi, la coriandre et une pincée de sel.",
+          "Parsemer le riz du vert des oignons nouveaux et servir avec la salsa avocat-citron vert et le dernier citron vert en quartiers."
+        ]
+      },
+      "it": {
+        "title": "Riso con gamberi e mais in una padella con salsa di avocado e lime",
+        "steps": [
+          "Scaldare l'olio in una padella larga con coperchio e appassire il peperone, la parte bianca dei cipollotti e l'aglio per 3 min.",
+          "Unire il riso sciacquato, il cumino, la paprika e un bel pizzico di sale, aggiungere 230 ml d'acqua, portare a bollore, coprire e cuocere 10 min a fuoco basso.",
+          "Distribuire sul riso il mais e i gamberi conditi, coprire di nuovo e cuocere altri 5 min a fuoco basso, poi lasciare 3 min fuori dal fuoco finché i gamberi sono rosa in tutto lo spessore.",
+          "Nel frattempo mescolare avocado, pomodoro, il succo di 1 lime e mezzo, il coriandolo e un pizzico di sale.",
+          "Cospargere il riso con la parte verde dei cipollotti e servire con la salsa di avocado e lime e l'ultimo lime a spicchi."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Prawn and corn rice",
+        "fr": "Riz aux crevettes et au maïs",
+        "it": "Riso con gamberi e mais"
+      },
+      {
+        "en": "Avocado-lime salsa",
+        "fr": "Salsa avocat-citron vert",
+        "it": "Salsa di avocado e lime"
+      }
+    ]
+  },
+  {
+    "id": "4748161a-efd1-4ddc-98b6-29f73ca83595",
+    "title": "Air-fryer salmon with chimichurri, coriander rice and quick-pickled red onion",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 12,
+    "cook_min": 17,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "argentinian",
+    "tags": [
+      "argentinian",
+      "high protein",
+      "healthy"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "4fd4e88f-06f3-44b0-b04f-f66b25c45d88",
+        "text": "340 g salmon fillet",
+        "component": 0
+      },
+      {
+        "id": "3acafc72-8d5e-4d56-a12f-129bca6e8b5f",
+        "text": "70 g rice, long-grain",
+        "component": 1
+      },
+      {
+        "id": "5a36a58b-492f-485c-83ce-d1c4fd123de8",
+        "text": "15 g fresh coriander, chopped",
+        "component": 1
+      },
+      {
+        "id": "6ba6537a-a650-485e-a144-3d82e532b5e0",
+        "text": "1 red onion, thinly sliced",
+        "component": 2
+      },
+      {
+        "id": "188507aa-7248-4da2-a0ec-772d2fa1f158",
+        "text": "1 cucumber, sliced",
+        "component": 2
+      },
+      {
+        "id": "a13a0764-0f96-4a82-b71d-92d2a57aa2ce",
+        "text": "2 tbsp vinegar",
+        "component": 2
+      },
+      {
+        "id": "71ab3494-bc34-4ed9-870a-954d386b818a",
+        "text": "1 tsp sugar",
+        "component": 2
+      },
+      {
+        "id": "1b46af20-f8e9-4884-afc1-061167070f35",
+        "text": "25 g parsley, finely chopped",
+        "component": 3
+      },
+      {
+        "id": "5c0508bc-8a2a-436b-9e8d-0aea149dd03b",
+        "text": "1 lemon",
+        "component": 3
+      },
+      {
+        "id": "6f2db471-5a1d-4c4a-bde4-1d5d0f29df10",
+        "text": "1 clove garlic, grated",
+        "component": 3
+      },
+      {
+        "id": "d28abe1b-4778-43d9-a719-801641f1cc41",
+        "text": "1 tsp dried oregano",
+        "component": 3
+      },
+      {
+        "id": "03f6ce77-054d-44fe-93d8-7c25fa929327",
+        "text": "½ tsp chili flakes",
+        "component": 3
+      },
+      {
+        "id": "f2d02959-e7fb-4673-9eda-4c7d609c4dfc",
+        "text": "2 tsp olive oil",
+        "component": 3
+      },
+      {
+        "id": "9e830d42-42fa-40c2-88ec-15d483f209b1",
+        "text": "salt"
+      },
+      {
+        "id": "dda705ce-464e-47ee-adc2-00de21eca4ba",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Rinse the rice and put it in a pot with 140 ml water and a pinch of salt; bring to the boil, cover and simmer on low for 12 min, then leave it covered off the heat for 5 min.",
+      "Meanwhile toss the red onion with the vinegar, sugar and a pinch of salt and leave it to turn pink.",
+      "Season the salmon and air-fry it at 200°C for 8–10 min until it just flakes.",
+      "While it cooks, mix the parsley, garlic, oregano, chili flakes, the zest and juice of the lemon, the oil and a pinch of salt: that's the chimichurri.",
+      "Fork the coriander through the rice and serve with the salmon, the chimichurri spooned over, the pickled onion and the cucumber."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Saumon au air fryer, chimichurri, riz à la coriandre et oignon rouge mariné minute",
+        "steps": [
+          "Rincer le riz et le mettre dans une casserole avec 140 ml d'eau et une pincée de sel ; porter à ébullition, couvrir et cuire 12 min à feu doux, puis laisser reposer 5 min à couvert hors du feu.",
+          "Pendant ce temps, mélanger l'oignon rouge avec le vinaigre, le sucre et une pincée de sel et le laisser rosir.",
+          "Assaisonner le saumon et le cuire au air fryer à 200 °C pendant 8 à 10 min, jusqu'à ce qu'il s'effeuille tout juste.",
+          "Pendant la cuisson, mélanger le persil, l'ail, l'origan, le piment en flocons, le zeste et le jus du citron, l'huile et une pincée de sel : c'est le chimichurri.",
+          "Mélanger la coriandre au riz à la fourchette et servir avec le saumon nappé de chimichurri, l'oignon mariné et le concombre."
+        ]
+      },
+      "it": {
+        "title": "Salmone in friggitrice ad aria con chimichurri, riso al coriandolo e cipolla rossa in agrodolce",
+        "steps": [
+          "Sciacquare il riso e metterlo in una pentola con 140 ml d'acqua e un pizzico di sale; portare a bollore, coprire e cuocere 12 min a fuoco basso, poi lasciarlo riposare coperto 5 min fuori dal fuoco.",
+          "Nel frattempo condire la cipolla rossa con l'aceto, lo zucchero e un pizzico di sale e lasciarla diventare rosa.",
+          "Salare e pepare il salmone e cuocerlo in friggitrice ad aria a 200 °C per 8–10 min, finché si sfalda appena.",
+          "Durante la cottura mescolare prezzemolo, aglio, origano, peperoncino in fiocchi, scorza e succo del limone, l'olio e un pizzico di sale: è il chimichurri.",
+          "Sgranare il riso con il coriandolo e servire con il salmone coperto di chimichurri, la cipolla in agrodolce e il cetriolo."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Salmon",
+        "fr": "Saumon",
+        "it": "Salmone"
+      },
+      {
+        "en": "Coriander rice",
+        "fr": "Riz à la coriandre",
+        "it": "Riso al coriandolo"
+      },
+      {
+        "en": "Pickled red onion and cucumber",
+        "fr": "Oignon rouge mariné et concombre",
+        "it": "Cipolla rossa in agrodolce e cetriolo"
+      },
+      {
+        "en": "Chimichurri",
+        "fr": "Chimichurri",
+        "it": "Chimichurri"
+      }
+    ]
+  },
+  {
+    "id": "8c9531ec-be0f-445c-9ee1-b4f32aca5262",
+    "title": "Seared tuna with black bean rice and blistered tomato salsa",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 10,
+    "cook_min": 17,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "mexican",
+    "tags": [
+      "mexican",
+      "high protein",
+      "healthy",
+      "spicy"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 2,
+      "oven": false,
+      "special": []
+    },
+    "ingredients": [
+      {
+        "id": "fafe7e1f-18b2-47c1-8d81-3b749f2f4909",
+        "text": "340 g tuna steak",
+        "component": 0
+      },
+      {
+        "id": "b8cceedd-ebcb-494c-ac5e-168b467ad5c1",
+        "text": "1 bell pepper, sliced",
+        "component": 0
+      },
+      {
+        "id": "4b6c273c-d3ff-4acb-9661-b98ee08776b8",
+        "text": "1 tsp cumin",
+        "component": 0
+      },
+      {
+        "id": "3e8389af-bb65-4306-a401-1bfd7a5cf2ba",
+        "text": "1 tsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "e5b5bd5d-392a-474f-8c84-a70378870605",
+        "text": "100 g rice, long-grain",
+        "component": 1
+      },
+      {
+        "id": "49d1af2b-00c5-4e70-8433-fe9c34ac4c52",
+        "text": "240 g black beans, drained",
+        "component": 1
+      },
+      {
+        "id": "db798b01-f244-4400-a706-08291badc31e",
+        "text": "3 tomatoes, halved",
+        "component": 2
+      },
+      {
+        "id": "9b85064d-7fd1-43ef-8928-485f3de121b8",
+        "text": "1 fresh chilli",
+        "component": 2
+      },
+      {
+        "id": "295a4590-9860-4c36-a27e-d06793af37cb",
+        "text": "½ red onion, finely chopped",
+        "component": 2
+      },
+      {
+        "id": "40ad0398-908e-4fd7-8fe1-cf805880090e",
+        "text": "2 limes",
+        "component": 2
+      },
+      {
+        "id": "9a4f39f2-2279-4a10-a3e7-e11ecb9fa5c1",
+        "text": "2 tsp olive oil",
+        "component": 2
+      },
+      {
+        "id": "8be8ff92-355b-4550-9699-4fb02101c301",
+        "text": "5 g fresh coriander, chopped",
+        "optional": true,
+        "component": 2
+      },
+      {
+        "id": "1911fd4b-be88-4869-a110-67c694bfb7c8",
+        "text": "salt"
+      },
+      {
+        "id": "234793d7-6209-4431-bc2d-21fdb70b9aab",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Rinse the rice and put it in a pot with 200 ml water and a pinch of salt; bring to the boil, cover and simmer on low for 12 min, then leave it covered off the heat for 5 min with the black beans stirred in.",
+      "Meanwhile heat a dry frying pan until very hot and blister the tomatoes and chilli for 4–5 min, turning, until blackened in places.",
+      "Chop the tomatoes and chilli (seeded if you prefer) and mix with the red onion, the juice of 1 lime, 2 tsp oil, the coriander and a pinch of salt.",
+      "Cook the pepper in the same pan with 1 tsp oil for 4 min; push it aside, rub the tuna with the cumin, salt and pepper and sear 1–2 min a side so it stays pink in the middle.",
+      "Slice the tuna and serve on the black bean rice with the peppers, the salsa and the other lime in wedges."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Thon saisi, riz aux haricots noirs et salsa de tomates grillées",
+        "steps": [
+          "Rincer le riz et le mettre dans une casserole avec 200 ml d'eau et une pincée de sel ; porter à ébullition, couvrir et cuire 12 min à feu doux, puis laisser reposer 5 min à couvert hors du feu avec les haricots noirs mélangés.",
+          "Pendant ce temps, chauffer une poêle à sec jusqu'à ce qu'elle soit très chaude et y griller les tomates et le piment 4 à 5 min en les retournant, jusqu'à ce qu'ils noircissent par endroits.",
+          "Hacher les tomates et le piment (épépiné si on préfère) et les mélanger avec l'oignon rouge, le jus de 1 citron vert, 2 c. à café d'huile, la coriandre et une pincée de sel.",
+          "Cuire le poivron dans la même poêle avec 1 c. à café d'huile pendant 4 min ; le pousser sur le côté, frotter le thon avec le cumin, du sel et du poivre et le saisir 1 à 2 min de chaque côté pour qu'il reste rosé au centre.",
+          "Trancher le thon et le servir sur le riz aux haricots noirs avec le poivron, la salsa et l'autre citron vert en quartiers."
+        ]
+      },
+      "it": {
+        "title": "Tonno scottato con riso ai fagioli neri e salsa di pomodori abbrustoliti",
+        "steps": [
+          "Sciacquare il riso e metterlo in una pentola con 200 ml d'acqua e un pizzico di sale; portare a bollore, coprire e cuocere 12 min a fuoco basso, poi lasciarlo riposare coperto 5 min fuori dal fuoco con i fagioli neri mescolati.",
+          "Nel frattempo scaldare molto una padella senza grassi e abbrustolire pomodori e peperoncino per 4–5 min, girandoli, finché sono anneriti qua e là.",
+          "Tritare pomodori e peperoncino (senza semi se si preferisce) e mescolarli con la cipolla rossa, il succo di 1 lime, 2 cucchiaini d'olio, il coriandolo e un pizzico di sale.",
+          "Cuocere il peperone nella stessa padella con 1 cucchiaino d'olio per 4 min; spostarlo di lato, massaggiare il tonno con cumino, sale e pepe e scottarlo 1–2 min per lato, in modo che resti rosa al centro.",
+          "Affettare il tonno e servirlo sul riso ai fagioli neri con il peperone, la salsa e l'altro lime a spicchi."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Seared tuna with peppers",
+        "fr": "Thon saisi et poivron",
+        "it": "Tonno scottato con peperone"
+      },
+      {
+        "en": "Black bean rice",
+        "fr": "Riz aux haricots noirs",
+        "it": "Riso con fagioli neri"
+      },
+      {
+        "en": "Blistered tomato salsa",
+        "fr": "Salsa de tomates grillées",
+        "it": "Salsa di pomodori abbrustoliti"
+      }
+    ]
+  },
+  {
+    "id": "d5e9ca13-5204-4b36-9c74-890379191c78",
+    "title": "Air-fryer chicken with chimichurri rice and roasted courgettes",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 12,
+    "cook_min": 17,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "argentinian",
+    "tags": [
+      "argentinian",
+      "high protein",
+      "healthy",
+      "summer"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "7b72b5aa-2647-4cf7-90b8-57a5b49eb80a",
+        "text": "360 g chicken breast",
+        "component": 0
+      },
+      {
+        "id": "f3090552-1535-4928-aa2e-5beae1df80fb",
+        "text": "1 tsp smoked paprika",
+        "component": 0
+      },
+      {
+        "id": "51c2f15c-bb88-405a-a89b-a2abdc863c8c",
+        "text": "110 g rice, long-grain",
+        "component": 1
+      },
+      {
+        "id": "f17b4591-64ba-42ef-a264-8279f1b4bba3",
+        "text": "2 courgettes, cut into chunks",
+        "component": 2
+      },
+      {
+        "id": "c540988c-5ad2-4d05-9be5-94d0b6f90f53",
+        "text": "200 g cherry tomatoes",
+        "component": 2
+      },
+      {
+        "id": "e0099770-552a-4c3d-836a-3ddd32dcb092",
+        "text": "1 tsp olive oil",
+        "component": 2
+      },
+      {
+        "id": "cae218a4-bd9d-4a60-86da-78201c153da5",
+        "text": "30 g parsley, finely chopped",
+        "component": 3
+      },
+      {
+        "id": "29f4ba6c-9e00-440f-94cb-4b8b450ec96a",
+        "text": "1 lemon",
+        "component": 3
+      },
+      {
+        "id": "921f071a-c6c2-4ba2-a8dc-37c88ee6412a",
+        "text": "2 cloves garlic, grated",
+        "component": 3
+      },
+      {
+        "id": "2c288c53-b192-4e2e-b90f-213964348762",
+        "text": "1 tsp dried oregano",
+        "component": 3
+      },
+      {
+        "id": "35ee19c8-d4ea-470e-913b-f47dd7584613",
+        "text": "½ tsp chili flakes",
+        "component": 3
+      },
+      {
+        "id": "25b0e55e-f82d-4bf9-a787-881b21ce29a3",
+        "text": "1 tbsp olive oil",
+        "component": 3
+      },
+      {
+        "id": "4c439b7e-a777-4091-a19d-89d15387deac",
+        "text": "salt"
+      },
+      {
+        "id": "220fba6b-65e4-4f67-b58d-647399abb488",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Rinse the rice and put it in a pot with 220 ml water and a pinch of salt; bring to the boil, cover and simmer on low for 12 min, then leave it covered off the heat for 5 min.",
+      "Meanwhile toss the courgettes and cherry tomatoes with 1 tsp oil and salt; season the chicken with the paprika, salt and pepper.",
+      "Air-fry the chicken and vegetables together at 200°C for 15–17 min, turning halfway, until the chicken is 75°C inside and the courgettes are golden.",
+      "While it cooks, mix the parsley, garlic, oregano, chili flakes, the zest and juice of the lemon, 1 tbsp oil and a pinch of salt: that's the chimichurri.",
+      "Fork a third of the chimichurri through the rice; slice the chicken and serve with the rice, the vegetables and the rest of the chimichurri spooned over."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Poulet au air fryer, riz au chimichurri et courgettes rôties",
+        "steps": [
+          "Rincer le riz et le mettre dans une casserole avec 220 ml d'eau et une pincée de sel ; porter à ébullition, couvrir et cuire 12 min à feu doux, puis laisser reposer 5 min à couvert hors du feu.",
+          "Pendant ce temps, mélanger les courgettes et les tomates cerises avec 1 c. à café d'huile et du sel ; assaisonner le poulet avec le paprika, du sel et du poivre.",
+          "Cuire le poulet et les légumes ensemble au air fryer à 200 °C pendant 15 à 17 min en retournant à mi-cuisson, jusqu'à ce que le poulet soit à 75 °C à cœur et les courgettes dorées.",
+          "Pendant la cuisson, mélanger le persil, l'ail, l'origan, le piment en flocons, le zeste et le jus du citron, 1 c. à soupe d'huile et une pincée de sel : c'est le chimichurri.",
+          "Mélanger un tiers du chimichurri au riz à la fourchette ; trancher le poulet et le servir avec le riz, les légumes et le reste du chimichurri par-dessus."
+        ]
+      },
+      "it": {
+        "title": "Pollo in friggitrice ad aria con riso al chimichurri e zucchine arrostite",
+        "steps": [
+          "Sciacquare il riso e metterlo in una pentola con 220 ml d'acqua e un pizzico di sale; portare a bollore, coprire e cuocere 12 min a fuoco basso, poi lasciarlo riposare coperto 5 min fuori dal fuoco.",
+          "Nel frattempo condire zucchine e pomodorini con 1 cucchiaino d'olio e sale; condire il pollo con paprika, sale e pepe.",
+          "Cuocere insieme pollo e verdure in friggitrice ad aria a 200 °C per 15–17 min, girando a metà cottura, finché il pollo è a 75 °C al cuore e le zucchine sono dorate.",
+          "Durante la cottura mescolare prezzemolo, aglio, origano, peperoncino in fiocchi, scorza e succo del limone, 1 cucchiaio d'olio e un pizzico di sale: è il chimichurri.",
+          "Sgranare il riso con un terzo del chimichurri; affettare il pollo e servirlo con il riso, le verdure e il resto del chimichurri sopra."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Chicken",
+        "fr": "Poulet",
+        "it": "Pollo"
+      },
+      {
+        "en": "Chimichurri rice",
+        "fr": "Riz au chimichurri",
+        "it": "Riso al chimichurri"
+      },
+      {
+        "en": "Roasted courgettes and tomatoes",
+        "fr": "Courgettes et tomates rôties",
+        "it": "Zucchine e pomodorini arrostiti"
+      },
+      {
+        "en": "Chimichurri",
+        "fr": "Chimichurri",
+        "it": "Chimichurri"
+      }
+    ]
+  },
+  {
+    "id": "6590819f-bb1d-4a92-845b-21867241f9a3",
+    "title": "Air-fryer trout with lime rice and charred corn salsa",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 12,
+    "cook_min": 17,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "mexican",
+    "tags": [
+      "mexican",
+      "high protein",
+      "healthy",
+      "summer"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "957f4cc1-1b7f-4719-bf5b-38b23a96ba91",
+        "text": "340 g trout fillet",
+        "component": 0
+      },
+      {
+        "id": "8187c9b2-e04c-481d-a9c3-5cb14a863713",
+        "text": "1 tsp smoked paprika",
+        "component": 0
+      },
+      {
+        "id": "3812c92c-4199-4bab-b4cf-8385583b022f",
+        "text": "100 g rice, long-grain",
+        "component": 1
+      },
+      {
+        "id": "deb67aeb-689a-4a25-8a1c-13ee9bf53036",
+        "text": "200 g corn, drained",
+        "component": 2
+      },
+      {
+        "id": "cc653571-6f3a-4be2-b1a4-c13e217a83ea",
+        "text": "1 bell pepper, diced",
+        "component": 2
+      },
+      {
+        "id": "1b3b79ad-6801-409e-84ca-3a47f54b87da",
+        "text": "1 tsp olive oil",
+        "component": 2
+      },
+      {
+        "id": "26891018-8429-45c9-854d-1b3398e38311",
+        "text": "½ red onion, finely chopped",
+        "component": 2
+      },
+      {
+        "id": "d784183e-8999-4d4f-80fe-55253c5f61a0",
+        "text": "1 tomato, diced",
+        "component": 2
+      },
+      {
+        "id": "90eb60cc-f342-4537-8483-a69b57c5fce9",
+        "text": "2 limes",
+        "component": 2
+      },
+      {
+        "id": "191decc8-7744-4adb-bf56-b50793dd6972",
+        "text": "1 fresh chilli, finely chopped",
+        "optional": true,
+        "component": 2
+      },
+      {
+        "id": "29f938f8-2f7b-4191-99ac-267a1e97f0d5",
+        "text": "5 g fresh coriander, chopped",
+        "optional": true,
+        "component": 2
+      },
+      {
+        "id": "fd6ba2fc-39c9-4646-a9d9-e42e62980854",
+        "text": "salt"
+      },
+      {
+        "id": "9e267f75-8e83-4cbf-a1f9-a9902f094858",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Rinse the rice and put it in a pot with 200 ml water and a pinch of salt; bring to the boil, cover and simmer on low for 12 min, then leave it covered off the heat for 5 min.",
+      "Meanwhile toss the corn and pepper with the oil and air-fry at 200°C for 8 min, shaking once, until charred in places.",
+      "Season the trout with the paprika and salt, lay it in the basket next to the corn and air-fry at 200°C for 6–8 min until it flakes.",
+      "Tip the corn and pepper into a bowl and mix with the red onion, tomato, chilli, coriander, the juice of 1 lime and a pinch of salt.",
+      "Fork the zest and juice of half the other lime through the rice and serve with the trout, the corn salsa and the last lime wedges."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Truite au air fryer, riz au citron vert et salsa de maïs grillé",
+        "steps": [
+          "Rincer le riz et le mettre dans une casserole avec 200 ml d'eau et une pincée de sel ; porter à ébullition, couvrir et cuire 12 min à feu doux, puis laisser reposer 5 min à couvert hors du feu.",
+          "Pendant ce temps, mélanger le maïs et le poivron avec l'huile et les cuire au air fryer à 200 °C pendant 8 min en secouant une fois, jusqu'à ce qu'ils grillent par endroits.",
+          "Assaisonner la truite avec le paprika et du sel, la poser dans le panier à côté du maïs et cuire au air fryer à 200 °C pendant 6 à 8 min jusqu'à ce qu'elle s'effeuille.",
+          "Verser le maïs et le poivron dans un saladier et les mélanger avec l'oignon rouge, la tomate, le piment, la coriandre, le jus de 1 citron vert et une pincée de sel.",
+          "Mélanger au riz le zeste et le jus d'une moitié de l'autre citron vert et servir avec la truite, la salsa de maïs et le reste du citron vert en quartiers."
+        ]
+      },
+      "it": {
+        "title": "Trota in friggitrice ad aria con riso al lime e salsa di mais abbrustolito",
+        "steps": [
+          "Sciacquare il riso e metterlo in una pentola con 200 ml d'acqua e un pizzico di sale; portare a bollore, coprire e cuocere 12 min a fuoco basso, poi lasciarlo riposare coperto 5 min fuori dal fuoco.",
+          "Nel frattempo condire mais e peperone con l'olio e cuocerli in friggitrice ad aria a 200 °C per 8 min, scuotendo una volta, finché sono abbrustoliti qua e là.",
+          "Condire la trota con paprika e sale, adagiarla nel cestello accanto al mais e cuocere in friggitrice ad aria a 200 °C per 6–8 min finché si sfalda.",
+          "Versare mais e peperone in una ciotola e mescolarli con cipolla rossa, pomodoro, peperoncino, coriandolo, il succo di 1 lime e un pizzico di sale.",
+          "Sgranare il riso con la scorza e il succo di mezzo lime e servire con la trota, la salsa di mais e gli spicchi di lime rimasti."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Trout",
+        "fr": "Truite",
+        "it": "Trota"
+      },
+      {
+        "en": "Lime rice",
+        "fr": "Riz au citron vert",
+        "it": "Riso al lime"
+      },
+      {
+        "en": "Charred corn salsa",
+        "fr": "Salsa de maïs grillé",
+        "it": "Salsa di mais abbrustolito"
+      }
+    ]
   }
 ]

@@ -1557,5 +1557,1262 @@
         "it": "Raita al cetriolo"
       }
     ]
+  },
+  {
+    "id": "5668e30a-8322-4cf5-a4d8-489cb94d2ff2",
+    "title": "Pan-seared hake with quick sabzi polo and garlic-lime yogurt",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 10,
+    "cook_min": 17,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "persian",
+    "tags": [
+      "persian",
+      "middle eastern",
+      "healthy",
+      "high protein",
+      "spring"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 2,
+      "oven": false,
+      "special": []
+    },
+    "ingredients": [
+      {
+        "id": "93424714-3f08-4ef0-9bfd-4fb7afaab008",
+        "text": "340 g hake, 2 fillets",
+        "component": 0
+      },
+      {
+        "id": "667ce763-d5e7-4c7e-b7c0-0b160774c6c8",
+        "text": "1 tbsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "6073f303-6d05-41f0-a3bc-f994ee16caeb",
+        "text": "130 g rice, basmati",
+        "component": 1
+      },
+      {
+        "id": "d887e17c-98e8-4659-9733-657c3c6c9040",
+        "text": "200 g spinach, chopped",
+        "component": 1
+      },
+      {
+        "id": "b7d25194-adce-4df0-b79c-067d2c65c636",
+        "text": "20 g dill, chopped",
+        "component": 1
+      },
+      {
+        "id": "b64cfbc3-2c21-4e1b-bf67-a31df78558a4",
+        "text": "20 g parsley, chopped",
+        "component": 1
+      },
+      {
+        "id": "076f0533-87ef-491f-a47e-ea7c4b6107c2",
+        "text": "4 spring onion, sliced",
+        "component": 1
+      },
+      {
+        "id": "38157b6d-b24f-4183-ad44-7df42acb8b0b",
+        "text": "150 g greek yogurt",
+        "component": 2
+      },
+      {
+        "id": "bcc5a76f-1728-4723-ac10-c01cc23a5336",
+        "text": "1 lime, zest and juice",
+        "component": 2
+      },
+      {
+        "id": "519910d4-cdc5-4a87-a540-69cce3cccb35",
+        "text": "1 clove garlic, crushed",
+        "component": 2
+      },
+      {
+        "id": "0240052c-ebc6-4cc8-8a13-0636fece25f8",
+        "text": "salt"
+      },
+      {
+        "id": "2ce7e2b9-ae63-4685-aa6d-118e1e10e3e1",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Rinse the rice and cook it in a pot with 260 ml water and a pinch of salt: bring to the boil, cover and simmer on low for 12 min. Pile the spinach, dill, parsley and spring onions on top, cover again and rest 5 min off the heat, then fork everything together.",
+      "Meanwhile mix the yogurt with the garlic, lime zest and juice and a pinch of salt.",
+      "Pat the hake dry and season it. Cook it skin-side down in the oil in a frying pan over medium-high heat for 4 min, then turn and cook 2–3 min until it flakes.",
+      "Serve the hake on the herb rice with the garlic-lime yogurt."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Merlu poêlé, sabzi polo express et yaourt ail-citron vert",
+        "steps": [
+          "Rincer le riz et le cuire dans une casserole avec 260 ml d'eau et une pincée de sel : porter à ébullition, couvrir et cuire 12 min à feu doux. Déposer les épinards, l'aneth, le persil et les oignons nouveaux par-dessus, couvrir à nouveau et laisser reposer 5 min hors du feu, puis mélanger le tout à la fourchette.",
+          "Pendant ce temps, mélanger le yaourt avec l'ail, le zeste et le jus du citron vert et une pincée de sel.",
+          "Sécher le merlu et l'assaisonner. Le cuire côté peau dans l'huile à la poêle à feu moyen-vif 4 min, puis le retourner et cuire 2 à 3 min jusqu'à ce qu'il s'effeuille.",
+          "Servir le merlu sur le riz aux herbes avec le yaourt ail-citron vert."
+        ]
+      },
+      "it": {
+        "title": "Nasello in padella con sabzi polo veloce e yogurt aglio e lime",
+        "steps": [
+          "Sciacquare il riso e cuocerlo in una pentola con 260 ml d'acqua e un pizzico di sale: portare a bollore, coprire e cuocere 12 min a fuoco basso. Adagiare sopra spinaci, aneto, prezzemolo e cipollotti, coprire di nuovo e lasciar riposare 5 min fuori dal fuoco, poi mescolare tutto con una forchetta.",
+          "Nel frattempo mescolare lo yogurt con aglio, scorza e succo del lime e un pizzico di sale.",
+          "Asciugare il nasello e condirlo. Cuocerlo dal lato della pelle nell'olio in padella a fuoco medio-alto per 4 min, poi girarlo e cuocere 2–3 min finché si sfalda.",
+          "Servire il nasello sul riso alle erbe con lo yogurt aglio e lime."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Hake",
+        "fr": "Merlu",
+        "it": "Nasello"
+      },
+      {
+        "en": "Sabzi polo (herb and spinach rice)",
+        "fr": "Sabzi polo (riz aux herbes et épinards)",
+        "it": "Sabzi polo (riso alle erbe e spinaci)"
+      },
+      {
+        "en": "Garlic-lime yogurt",
+        "fr": "Yaourt ail-citron vert",
+        "it": "Yogurt aglio e lime"
+      }
+    ]
+  },
+  {
+    "id": "18edc3db-0a9d-4aa0-abde-e808cdc01923",
+    "title": "Seared tuna with spiced tomato rice, cucumber and sweet-sour raisin chutney",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 10,
+    "cook_min": 17,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "indian",
+    "tags": [
+      "indian",
+      "asian",
+      "healthy",
+      "high protein"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 2,
+      "oven": false,
+      "special": []
+    },
+    "ingredients": [
+      {
+        "id": "403ec621-7907-4913-b709-6e72f38047ac",
+        "text": "320 g tuna steak, 2 steaks",
+        "component": 0
+      },
+      {
+        "id": "3561f097-906c-423e-98b7-1da7ec29d4e3",
+        "text": "1 tsp garam masala",
+        "component": 0
+      },
+      {
+        "id": "627eb5c0-2001-406f-8dfd-06ee6220a46d",
+        "text": "2 tsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "e5420a34-eb00-4a29-bb35-966e90d9874f",
+        "text": "130 g rice, basmati",
+        "component": 1
+      },
+      {
+        "id": "694d216c-fc94-4a58-89d9-ae02604ec232",
+        "text": "1 tbsp tomato paste",
+        "component": 1
+      },
+      {
+        "id": "578e0616-4e2f-42d7-a3df-1edb9d8bae4c",
+        "text": "1 tsp cumin",
+        "component": 1
+      },
+      {
+        "id": "766041b9-2f43-4021-8741-461564bef20f",
+        "text": "2 tomato, chopped",
+        "component": 1
+      },
+      {
+        "id": "a1ea53e6-5b8a-4fc2-b206-c17c8070fdc9",
+        "text": "1 cucumber, in sticks",
+        "component": 2
+      },
+      {
+        "id": "55d2e5a4-497d-4100-bec2-c4e57877751b",
+        "text": "30 g raisins",
+        "component": 3
+      },
+      {
+        "id": "614dcc1d-05b4-4654-bff0-2e5726181c05",
+        "text": "1 lemon, juiced",
+        "component": 3
+      },
+      {
+        "id": "6771730f-10c1-4136-ba7e-ee84ce8e8aed",
+        "text": "0.5 tsp chilli flakes",
+        "component": 3
+      },
+      {
+        "id": "6bd5a028-bd43-429e-af90-eb354254d087",
+        "text": "salt"
+      }
+    ],
+    "steps": [
+      "Rinse the rice and put it in a pot with the tomato paste, cumin, chopped tomatoes, 240 ml water and a pinch of salt; bring to the boil, cover and simmer on low for 12 min, then rest 5 min off the heat.",
+      "Meanwhile cover the raisins with 3 tbsp boiling water for 5 min, then mash them with a fork and stir in the lemon juice, chilli flakes and a pinch of salt.",
+      "Rub the tuna with the garam masala, oil and a pinch of salt. Sear it in a hot frying pan for 1–2 min a side, leaving it pink in the middle; slice.",
+      "Serve the tuna on the tomato rice with the cucumber sticks and the raisin chutney."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Thon snacké, riz épicé à la tomate, concombre et chutney aigre-doux aux raisins secs",
+        "steps": [
+          "Rincer le riz et le mettre dans une casserole avec le concentré de tomate, le cumin, les tomates hachées, 240 ml d'eau et une pincée de sel ; porter à ébullition, couvrir et cuire 12 min à feu doux, puis laisser reposer 5 min hors du feu.",
+          "Pendant ce temps, couvrir les raisins secs de 3 c. à soupe d'eau bouillante pendant 5 min, puis les écraser à la fourchette et ajouter le jus de citron, le piment en flocons et une pincée de sel.",
+          "Frotter le thon avec le garam masala, l'huile et une pincée de sel. Le saisir dans une poêle très chaude 1 à 2 min de chaque côté en le laissant rosé à cœur ; trancher.",
+          "Servir le thon sur le riz à la tomate avec les bâtonnets de concombre et le chutney aux raisins."
+        ]
+      },
+      "it": {
+        "title": "Tonno scottato con riso speziato al pomodoro, cetriolo e chutney agrodolce di uvetta",
+        "steps": [
+          "Sciacquare il riso e metterlo in una pentola con concentrato di pomodoro, cumino, pomodori tritati, 240 ml d'acqua e un pizzico di sale; portare a bollore, coprire e cuocere 12 min a fuoco basso, poi lasciar riposare 5 min fuori dal fuoco.",
+          "Nel frattempo coprire l'uvetta con 3 cucchiai d'acqua bollente per 5 min, poi schiacciarla con una forchetta e unire succo di limone, peperoncino in fiocchi e un pizzico di sale.",
+          "Massaggiare il tonno con garam masala, olio e un pizzico di sale. Scottarlo in una padella rovente 1–2 min per lato, lasciandolo rosa al centro; affettarlo.",
+          "Servire il tonno sul riso al pomodoro con i bastoncini di cetriolo e il chutney di uvetta."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Seared tuna",
+        "fr": "Thon snacké",
+        "it": "Tonno scottato"
+      },
+      {
+        "en": "Spiced tomato rice",
+        "fr": "Riz épicé à la tomate",
+        "it": "Riso speziato al pomodoro"
+      },
+      {
+        "en": "Cucumber",
+        "fr": "Concombre",
+        "it": "Cetriolo"
+      },
+      {
+        "en": "Raisin chutney",
+        "fr": "Chutney aux raisins secs",
+        "it": "Chutney di uvetta"
+      }
+    ]
+  },
+  {
+    "id": "f9825ca9-f24a-4b44-84c0-73f0be9683ec",
+    "title": "Air-fryer trout with saffron-lemon rice, green salad and mast-o-khiar",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 8,
+    "cook_min": 17,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "persian",
+    "tags": [
+      "persian",
+      "middle eastern",
+      "healthy",
+      "high protein",
+      "quick"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "c592cc42-2c50-49a8-b6d5-a61cb0d405ab",
+        "text": "320 g trout, 2 fillets",
+        "component": 0
+      },
+      {
+        "id": "d1f6aa40-9d5f-4a93-abcf-8a5c8e348691",
+        "text": "2 tsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "6b0ec8e8-0213-40d3-a61e-6c0c5acd67a2",
+        "text": "130 g rice, basmati",
+        "component": 1
+      },
+      {
+        "id": "8fd77a90-295b-4431-8c64-b917d37f8f69",
+        "text": "1 pinch saffron, crumbled into 1 tbsp hot water",
+        "component": 1
+      },
+      {
+        "id": "e6c75a6e-023a-4678-93e2-83edfb1c5a48",
+        "text": "1 lemon, zest and juice",
+        "component": 1
+      },
+      {
+        "id": "735b8c46-b163-4461-92d0-729cd6c439ed",
+        "text": "150 g lettuce, torn",
+        "component": 2
+      },
+      {
+        "id": "4b2ab8f3-9c10-4e76-a9ff-c0436489ac87",
+        "text": "1 cucumber, half sliced, half grated",
+        "component": 3
+      },
+      {
+        "id": "a10becef-4f03-4e87-a821-5e923370112b",
+        "text": "150 g greek yogurt",
+        "component": 3
+      },
+      {
+        "id": "ef6ddb9c-f61a-4358-9f1c-c17eca44fb29",
+        "text": "1 tsp dried mint",
+        "component": 3
+      },
+      {
+        "id": "fec79e4a-ee9b-476e-90b6-b01eb7607c7a",
+        "text": "salt"
+      },
+      {
+        "id": "d1fc75dd-f96f-4dae-b415-8a5c6ed95ee6",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Rinse the rice and cook it in a pot with 260 ml water and a pinch of salt: bring to the boil, cover and simmer on low for 12 min, then drizzle over the saffron water, rest 5 min off the heat and fork in the lemon zest.",
+      "Rub the trout with half the oil, salt and pepper and air-fry it skin-side down at 200°C for 8–10 min, until it flakes.",
+      "Meanwhile squeeze the grated cucumber and stir it into the yogurt with the dried mint and a pinch of salt.",
+      "Toss the lettuce and sliced cucumber with the rest of the oil, half the lemon juice and a pinch of salt.",
+      "Serve the trout on the saffron rice with the rest of the lemon juice squeezed over, the salad and the mast-o-khiar."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Truite au air fryer, riz safran-citron, salade verte et mast-o-khiar",
+        "steps": [
+          "Rincer le riz et le cuire dans une casserole avec 260 ml d'eau et une pincée de sel : porter à ébullition, couvrir et cuire 12 min à feu doux, puis arroser de l'eau safranée, laisser reposer 5 min hors du feu et incorporer le zeste de citron à la fourchette.",
+          "Frotter la truite avec la moitié de l'huile, du sel et du poivre et la cuire au air fryer côté peau à 200 °C pendant 8 à 10 min, jusqu'à ce qu'elle s'effeuille.",
+          "Pendant ce temps, presser le concombre râpé et l'incorporer au yaourt avec la menthe séchée et une pincée de sel.",
+          "Mélanger la salade et le concombre en rondelles avec le reste de l'huile, la moitié du jus de citron et une pincée de sel.",
+          "Servir la truite sur le riz au safran, arrosée du reste du jus de citron, avec la salade et le mast-o-khiar."
+        ]
+      },
+      "it": {
+        "title": "Trota in friggitrice ad aria con riso zafferano e limone, insalata verde e mast-o-khiar",
+        "steps": [
+          "Sciacquare il riso e cuocerlo in una pentola con 260 ml d'acqua e un pizzico di sale: portare a bollore, coprire e cuocere 12 min a fuoco basso, poi irrorare con l'acqua allo zafferano, lasciar riposare 5 min fuori dal fuoco e incorporare la scorza di limone con una forchetta.",
+          "Massaggiare la trota con metà dell'olio, sale e pepe e cuocerla in friggitrice ad aria dal lato della pelle a 200 °C per 8–10 min, finché si sfalda.",
+          "Nel frattempo strizzare il cetriolo grattugiato e mescolarlo allo yogurt con la menta secca e un pizzico di sale.",
+          "Condire la lattuga e il cetriolo a fette con il resto dell'olio, metà del succo di limone e un pizzico di sale.",
+          "Servire la trota sul riso allo zafferano, irrorata con il resto del succo di limone, con l'insalata e il mast-o-khiar."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Trout",
+        "fr": "Truite",
+        "it": "Trota"
+      },
+      {
+        "en": "Saffron-lemon rice",
+        "fr": "Riz safran-citron",
+        "it": "Riso zafferano e limone"
+      },
+      {
+        "en": "Green salad",
+        "fr": "Salade verte",
+        "it": "Insalata verde"
+      },
+      {
+        "en": "Mast-o-khiar",
+        "fr": "Mast-o-khiar",
+        "it": "Mast-o-khiar"
+      }
+    ]
+  },
+  {
+    "id": "9465a150-298d-4681-9fa8-e96747454548",
+    "title": "Air-fryer Goan-spiced mackerel with lime rice, kachumber and green chutney yogurt",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 12,
+    "cook_min": 17,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "indian",
+    "tags": [
+      "indian",
+      "asian",
+      "healthy",
+      "high protein",
+      "spicy"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "e1879cf1-92e3-4534-b407-f6ba53d634aa",
+        "text": "300 g mackerel, 4 fillets",
+        "component": 0
+      },
+      {
+        "id": "09ce706a-2be6-425d-aee7-9756ac939360",
+        "text": "1 tsp paprika",
+        "component": 0
+      },
+      {
+        "id": "51cf0d7e-d061-4b30-a6c7-b4298f397da7",
+        "text": "0.5 tsp turmeric",
+        "component": 0
+      },
+      {
+        "id": "cc11415a-ea12-42e7-aab5-bf4737427b4f",
+        "text": "0.5 tsp chilli flakes",
+        "component": 0
+      },
+      {
+        "id": "16297621-da35-4654-9c3f-4e3b30afce7b",
+        "text": "1 tsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "c4c0f592-3c3f-4c45-b268-413c59a6f28e",
+        "text": "110 g rice, basmati",
+        "component": 1
+      },
+      {
+        "id": "f582a995-7631-4053-bd13-7a18d2db7386",
+        "text": "2 lime",
+        "component": 1
+      },
+      {
+        "id": "7c2ca4fa-a0a5-49c4-813b-5d19e3470f26",
+        "text": "2 tomato, diced",
+        "component": 2
+      },
+      {
+        "id": "d943d7c4-ced9-4104-bca4-41d3749b24e5",
+        "text": "150 g cucumber, diced",
+        "component": 2
+      },
+      {
+        "id": "75373d94-23c2-441c-a69d-669292fe602a",
+        "text": "60 g onion, red, finely chopped",
+        "component": 2
+      },
+      {
+        "id": "439d8316-49c6-4176-98c1-9cefe882b17b",
+        "text": "150 g skyr",
+        "component": 3
+      },
+      {
+        "id": "2aa65d80-6920-47ed-8fc1-583c62e51eb2",
+        "text": "15 g fresh coriander, finely chopped",
+        "component": 3
+      },
+      {
+        "id": "4db86d81-d627-4253-8e03-66a590936ed7",
+        "text": "1 fresh chilli, green, finely chopped",
+        "optional": true,
+        "component": 3
+      },
+      {
+        "id": "1b137961-d0ad-4e49-943c-83e509b96b39",
+        "text": "salt"
+      }
+    ],
+    "steps": [
+      "Rinse the rice and cook it in a pot with 220 ml water and a pinch of salt: bring to the boil, cover and simmer on low for 12 min, then rest 5 min off the heat and fork in the zest and juice of 1 lime.",
+      "Rub the mackerel with the paprika, turmeric, chilli flakes, oil and a pinch of salt; air-fry it skin-side up at 200°C for 7–8 min, until crisp and it flakes.",
+      "Meanwhile toss the tomatoes, cucumber and red onion with the juice of half the second lime and a pinch of salt.",
+      "Stir the coriander, green chilli, the rest of the lime juice and a pinch of salt into the skyr.",
+      "Serve the mackerel on the lime rice with the kachumber and the green chutney yogurt."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Maquereau aux épices de Goa au air fryer, riz au citron vert, kachumber et yaourt au chutney vert",
+        "steps": [
+          "Rincer le riz et le cuire dans une casserole avec 220 ml d'eau et une pincée de sel : porter à ébullition, couvrir et cuire 12 min à feu doux, puis laisser reposer 5 min hors du feu et incorporer à la fourchette le zeste et le jus d'un citron vert.",
+          "Frotter le maquereau avec le paprika, le curcuma, le piment en flocons, l'huile et une pincée de sel ; le cuire au air fryer côté peau vers le haut à 200 °C pendant 7 à 8 min, jusqu'à ce qu'il soit croustillant et s'effeuille.",
+          "Pendant ce temps, mélanger les tomates, le concombre et l'oignon rouge avec le jus d'un demi citron vert et une pincée de sel.",
+          "Incorporer au skyr la coriandre, le piment vert, le reste du jus de citron vert et une pincée de sel.",
+          "Servir le maquereau sur le riz au citron vert avec le kachumber et le yaourt au chutney vert."
+        ]
+      },
+      "it": {
+        "title": "Sgombro alle spezie di Goa in friggitrice ad aria con riso al lime, kachumber e yogurt al chutney verde",
+        "steps": [
+          "Sciacquare il riso e cuocerlo in una pentola con 220 ml d'acqua e un pizzico di sale: portare a bollore, coprire e cuocere 12 min a fuoco basso, poi lasciar riposare 5 min fuori dal fuoco e incorporare con una forchetta scorza e succo di un lime.",
+          "Massaggiare lo sgombro con paprika, curcuma, peperoncino in fiocchi, olio e un pizzico di sale; cuocerlo in friggitrice ad aria con la pelle verso l'alto a 200 °C per 7–8 min, finché è croccante e si sfalda.",
+          "Nel frattempo condire pomodori, cetriolo e cipolla rossa con il succo di mezzo lime e un pizzico di sale.",
+          "Mescolare allo skyr il coriandolo, il peperoncino verde, il resto del succo di lime e un pizzico di sale.",
+          "Servire lo sgombro sul riso al lime con il kachumber e lo yogurt al chutney verde."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Spiced mackerel",
+        "fr": "Maquereau épicé",
+        "it": "Sgombro speziato"
+      },
+      {
+        "en": "Lime rice",
+        "fr": "Riz au citron vert",
+        "it": "Riso al lime"
+      },
+      {
+        "en": "Kachumber",
+        "fr": "Kachumber",
+        "it": "Kachumber"
+      },
+      {
+        "en": "Green chutney yogurt",
+        "fr": "Yaourt au chutney vert",
+        "it": "Yogurt al chutney verde"
+      }
+    ]
+  },
+  {
+    "id": "5c203bfc-0892-4a37-ac50-d30c50af1a0e",
+    "title": "One-pot prawn machboos with peppers and daqoos",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 10,
+    "cook_min": 20,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "middle eastern",
+    "tags": [
+      "middle eastern",
+      "one-pot",
+      "healthy",
+      "high protein"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": []
+    },
+    "ingredients": [
+      {
+        "id": "e94edc84-ef01-4182-96d7-f50f8bbe6060",
+        "text": "400 g prawns, raw, peeled",
+        "component": 0
+      },
+      {
+        "id": "bdb46156-1776-493c-ac01-65f2820a614b",
+        "text": "1 onion, sliced",
+        "component": 0
+      },
+      {
+        "id": "d3fdc128-9d9e-4632-8a7e-1805a29bd9c9",
+        "text": "2 bell pepper, in strips",
+        "component": 0
+      },
+      {
+        "id": "4266cfe2-dad7-4f25-a2a4-426c81bcc576",
+        "text": "1 tbsp tomato paste",
+        "component": 0
+      },
+      {
+        "id": "5af6d4fc-2e8b-4396-ac3a-6bf8e2e89e25",
+        "text": "2 tsp cumin",
+        "component": 0
+      },
+      {
+        "id": "09ff2635-81e5-495f-8ff7-b86b164c9527",
+        "text": "0.5 tsp turmeric",
+        "component": 0
+      },
+      {
+        "id": "89b856fc-26b2-4327-926d-945bb77ebce1",
+        "text": "0.5 tsp cinnamon",
+        "component": 0
+      },
+      {
+        "id": "84302762-56b3-4181-9789-1fb5f5a419cf",
+        "text": "1 tbsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "a0de4149-4447-46c0-b16a-be413af61754",
+        "text": "130 g rice, basmati",
+        "component": 0
+      },
+      {
+        "id": "3607c0bd-20d6-4d61-ab97-79e0226a6384",
+        "text": "2 tomato, finely chopped",
+        "component": 1
+      },
+      {
+        "id": "0b3bf02f-7499-44ab-a1a1-31c108a431c5",
+        "text": "1 fresh chilli, finely chopped",
+        "component": 1
+      },
+      {
+        "id": "da7e64dc-18ac-4399-97f5-0cf240428f9f",
+        "text": "1 clove garlic, crushed",
+        "component": 1
+      },
+      {
+        "id": "08252539-944f-4b1b-859f-5ce6ea71a14e",
+        "text": "1 lemon, juiced",
+        "component": 1
+      },
+      {
+        "id": "f9d540d4-da32-4c23-89ef-c9cb8ae7e454",
+        "text": "5 g fresh coriander, chopped",
+        "optional": true,
+        "component": 0
+      },
+      {
+        "id": "d4314b1e-54a8-4514-9de9-10c2cf75a666",
+        "text": "salt"
+      }
+    ],
+    "steps": [
+      "Soften the onion and peppers in the oil in a wide lidded pan over medium heat for 5 min, then stir in the tomato paste, cumin, turmeric and cinnamon for 30 s.",
+      "Add the rinsed rice, 270 ml water and a good pinch of salt; bring to the boil, cover and simmer on low for 8 min.",
+      "Scatter the prawns over the rice, cover and cook 5 min more until pink, then rest 3 min off the heat.",
+      "Meanwhile mix the tomatoes, chilli, garlic, lemon juice and a pinch of salt into the daqoos.",
+      "Fork the machboos through, scatter with coriander and serve with the daqoos."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Machboos de crevettes en une casserole, poivrons et daqoos",
+        "steps": [
+          "Faire fondre l'oignon et les poivrons dans l'huile dans une sauteuse avec couvercle à feu moyen 5 min, puis ajouter le concentré de tomate, le cumin, le curcuma et la cannelle et remuer 30 s.",
+          "Ajouter le riz rincé, 270 ml d'eau et une bonne pincée de sel ; porter à ébullition, couvrir et cuire 8 min à feu doux.",
+          "Répartir les crevettes sur le riz, couvrir et cuire encore 5 min jusqu'à ce qu'elles soient roses, puis laisser reposer 3 min hors du feu.",
+          "Pendant ce temps, mélanger les tomates, le piment, l'ail, le jus de citron et une pincée de sel pour faire le daqoos.",
+          "Mélanger le machboos à la fourchette, parsemer de coriandre et servir avec le daqoos."
+        ]
+      },
+      "it": {
+        "title": "Machboos di gamberi in una pentola con peperoni e daqoos",
+        "steps": [
+          "Appassire cipolla e peperoni nell'olio in una padella larga con coperchio a fuoco medio per 5 min, poi aggiungere concentrato di pomodoro, cumino, curcuma e cannella e mescolare 30 s.",
+          "Aggiungere il riso sciacquato, 270 ml d'acqua e un bel pizzico di sale; portare a bollore, coprire e cuocere 8 min a fuoco basso.",
+          "Distribuire i gamberi sul riso, coprire e cuocere altri 5 min finché sono rosa, poi lasciar riposare 3 min fuori dal fuoco.",
+          "Nel frattempo mescolare pomodori, peperoncino, aglio, succo di limone e un pizzico di sale per preparare il daqoos.",
+          "Sgranare il machboos con una forchetta, cospargere di coriandolo e servire con il daqoos."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Prawn machboos",
+        "fr": "Machboos de crevettes",
+        "it": "Machboos di gamberi"
+      },
+      {
+        "en": "Daqoos",
+        "fr": "Daqoos",
+        "it": "Daqoos"
+      }
+    ]
+  },
+  {
+    "id": "9f4e7cd1-424e-489e-b732-45a4cde4cf53",
+    "title": "Air-fryer chicken tikka with Bombay potatoes, spinach and cucumber raita",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 12,
+    "cook_min": 18,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "indian",
+    "tags": [
+      "indian",
+      "asian",
+      "healthy",
+      "high protein"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "96e951d5-b0ff-47c3-bf7c-bc3e0617a725",
+        "text": "360 g chicken breast, in 3 cm chunks",
+        "component": 0
+      },
+      {
+        "id": "d01322c8-a8ed-4e1e-88a5-351c451c383c",
+        "text": "2 tsp garam masala",
+        "component": 0
+      },
+      {
+        "id": "8ab5c2f9-e75b-4d19-a9b0-d0938c2f5fa2",
+        "text": "1 tsp paprika",
+        "component": 0
+      },
+      {
+        "id": "1c4c5cb6-1c34-4bb6-82c5-f90feb703446",
+        "text": "1 lemon",
+        "component": 0
+      },
+      {
+        "id": "0120c7a2-6b1c-4968-91f3-238c05bf32a0",
+        "text": "450 g potato, in 2 cm cubes",
+        "component": 1
+      },
+      {
+        "id": "10fe2e8b-0104-449e-bfc4-5456d8b780d3",
+        "text": "1 tsp turmeric",
+        "component": 1
+      },
+      {
+        "id": "1ac9dc15-0f18-4ad9-991a-9c1126b61ba5",
+        "text": "1 tsp cumin",
+        "component": 1
+      },
+      {
+        "id": "b5063eab-2b53-4146-9284-1825fc747507",
+        "text": "1 tsp mustard seeds",
+        "component": 1
+      },
+      {
+        "id": "c92696ff-0215-4207-b56a-c4abbfe873f6",
+        "text": "1 onion, sliced",
+        "component": 1
+      },
+      {
+        "id": "dfa629e5-2056-4e5a-946f-4fdecaa8191e",
+        "text": "200 g spinach",
+        "component": 1
+      },
+      {
+        "id": "d78513d8-93c4-42a9-9be6-a64aa8a7521d",
+        "text": "1 tbsp olive oil",
+        "component": 1
+      },
+      {
+        "id": "87332457-29bb-464e-abca-fe593879b768",
+        "text": "150 g greek yogurt",
+        "component": 2
+      },
+      {
+        "id": "2082facd-1b66-4a8c-b621-f0239bde9ccd",
+        "text": "150 g cucumber, grated",
+        "component": 2
+      },
+      {
+        "id": "95d1530b-0e61-4a64-824e-c3e5b1597b93",
+        "text": "5 g fresh mint, chopped",
+        "optional": true,
+        "component": 2
+      },
+      {
+        "id": "a11d97c9-bcc5-4af9-9d4b-c644266348ea",
+        "text": "salt"
+      }
+    ],
+    "steps": [
+      "Toss the potatoes with the turmeric, cumin, half the oil and a pinch of salt and air-fry at 200°C for 8 min.",
+      "Meanwhile toss the chicken with the garam masala, paprika, the juice of half the lemon and a pinch of salt. Add it to the air fryer and cook 12–14 min more, shaking halfway, until the potatoes are golden and the chicken 75°C inside.",
+      "While they cook, soften the onion with the mustard seeds in the rest of the oil in a frying pan for 5 min, then add the spinach and stir until wilted; season.",
+      "Squeeze the grated cucumber and stir it into the yogurt with the mint and a pinch of salt.",
+      "Fold the potatoes into the spinach and onion and serve with the chicken tikka, the raita and the rest of the lemon in wedges."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Poulet tikka au air fryer, pommes de terre Bombay, épinards et raïta au concombre",
+        "steps": [
+          "Mélanger les pommes de terre avec le curcuma, le cumin, la moitié de l'huile et une pincée de sel et les cuire au air fryer à 200 °C pendant 8 min.",
+          "Pendant ce temps, mélanger le poulet avec le garam masala, le paprika, le jus d'un demi-citron et une pincée de sel. L'ajouter dans le air fryer et cuire encore 12 à 14 min en secouant à mi-cuisson, jusqu'à ce que les pommes de terre soient dorées et le poulet à 75 °C à cœur.",
+          "Pendant la cuisson, faire fondre l'oignon avec les graines de moutarde dans le reste de l'huile à la poêle 5 min, puis ajouter les épinards et remuer jusqu'à ce qu'ils tombent ; assaisonner.",
+          "Presser le concombre râpé et l'incorporer au yaourt avec la menthe et une pincée de sel.",
+          "Mélanger les pommes de terre aux épinards et à l'oignon et servir avec le poulet tikka, la raïta et le reste du citron en quartiers."
+        ]
+      },
+      "it": {
+        "title": "Pollo tikka in friggitrice ad aria con patate Bombay, spinaci e raita al cetriolo",
+        "steps": [
+          "Condire le patate con curcuma, cumino, metà dell'olio e un pizzico di sale e cuocerle in friggitrice ad aria a 200 °C per 8 min.",
+          "Nel frattempo condire il pollo con garam masala, paprika, il succo di mezzo limone e un pizzico di sale. Aggiungerlo nella friggitrice ad aria e cuocere altri 12–14 min, scuotendo a metà, finché le patate sono dorate e il pollo a 75 °C al cuore.",
+          "Durante la cottura appassire la cipolla con i semi di senape nel resto dell'olio in padella per 5 min, poi aggiungere gli spinaci e mescolare finché appassiscono; regolare di sale.",
+          "Strizzare il cetriolo grattugiato e mescolarlo allo yogurt con la menta e un pizzico di sale.",
+          "Unire le patate agli spinaci e alla cipolla e servire con il pollo tikka, la raita e il resto del limone a spicchi."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Chicken tikka",
+        "fr": "Poulet tikka",
+        "it": "Pollo tikka"
+      },
+      {
+        "en": "Bombay potatoes with spinach",
+        "fr": "Pommes de terre Bombay aux épinards",
+        "it": "Patate Bombay con spinaci"
+      },
+      {
+        "en": "Cucumber raita",
+        "fr": "Raïta au concombre",
+        "it": "Raita al cetriolo"
+      }
+    ]
+  },
+  {
+    "id": "4afc507a-0be4-450b-955b-0a8eb8eb173c",
+    "title": "Turkey kathi rolls with peppers, onion and cucumber raita",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 10,
+    "cook_min": 12,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "indian",
+    "tags": [
+      "indian",
+      "asian",
+      "wrap",
+      "healthy",
+      "high protein",
+      "quick"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": []
+    },
+    "ingredients": [
+      {
+        "id": "2fd904f5-bbbb-45f4-83e7-eb403669414f",
+        "text": "360 g turkey breast, in thin strips",
+        "component": 0
+      },
+      {
+        "id": "e66cf6ce-9b91-4ba7-9f03-fdc6157881df",
+        "text": "2 tsp garam masala",
+        "component": 0
+      },
+      {
+        "id": "212c60c9-36de-4e23-a569-2bc186978552",
+        "text": "0.5 tsp turmeric",
+        "component": 0
+      },
+      {
+        "id": "88cb9e4e-d8df-4f7b-b8a2-18ba076d77e9",
+        "text": "1 onion, sliced",
+        "component": 0
+      },
+      {
+        "id": "2079020f-a8c6-42ac-9e3f-e79b04cc0316",
+        "text": "2 bell pepper, in strips",
+        "component": 0
+      },
+      {
+        "id": "a1f14bd7-6b1c-48d4-9d70-4029d769240b",
+        "text": "2 tsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "c182049a-45cc-45e0-b92c-965fcef4ab2e",
+        "text": "160 g tortillas, 4 small",
+        "component": 0
+      },
+      {
+        "id": "57be3c38-8632-467f-878b-c638eba15752",
+        "text": "1 lemon",
+        "component": 0
+      },
+      {
+        "id": "94865b39-f6de-41e5-8755-9c9c764c1fe6",
+        "text": "150 g greek yogurt",
+        "component": 1
+      },
+      {
+        "id": "ee946508-164a-4be9-b0b8-e08c45a9bf0f",
+        "text": "150 g cucumber, grated",
+        "component": 1
+      },
+      {
+        "id": "586db23e-5662-4956-8b9c-c455cd99dca5",
+        "text": "5 g fresh coriander, chopped",
+        "optional": true,
+        "component": 0
+      },
+      {
+        "id": "2abed17f-b5b4-442b-89ec-e65c67aa8b13",
+        "text": "salt"
+      }
+    ],
+    "steps": [
+      "Cook the onion and peppers in the oil in a large frying pan over high heat for 5 min until softened and charred at the edges.",
+      "Add the turkey, garam masala, turmeric and a pinch of salt and stir-fry 5–6 min until the turkey is 75°C inside; squeeze over half the lemon.",
+      "Meanwhile squeeze the grated cucumber and stir it into the yogurt with a squeeze of lemon and a pinch of salt.",
+      "Warm the tortillas in a dry pan or the microwave for a few seconds.",
+      "Fill the tortillas with the turkey and peppers, add a spoonful of raita and some coriander, roll up and serve with the rest of the raita."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Kathi rolls à la dinde, poivrons, oignon et raïta au concombre",
+        "steps": [
+          "Cuire l'oignon et les poivrons dans l'huile dans une grande poêle à feu vif 5 min jusqu'à ce qu'ils soient tendres et grillés sur les bords.",
+          "Ajouter la dinde, le garam masala, le curcuma et une pincée de sel et faire sauter 5 à 6 min jusqu'à ce que la dinde soit à 75 °C à cœur ; arroser du jus d'un demi-citron.",
+          "Pendant ce temps, presser le concombre râpé et l'incorporer au yaourt avec un filet de citron et une pincée de sel.",
+          "Réchauffer les tortillas quelques secondes dans une poêle sèche ou au micro-ondes.",
+          "Garnir les tortillas de dinde et de poivrons, ajouter une cuillerée de raïta et un peu de coriandre, rouler et servir avec le reste de la raïta."
+        ]
+      },
+      "it": {
+        "title": "Kathi roll di tacchino con peperoni, cipolla e raita al cetriolo",
+        "steps": [
+          "Cuocere cipolla e peperoni nell'olio in una padella grande a fuoco vivo per 5 min finché sono morbidi e abbrustoliti ai bordi.",
+          "Aggiungere il tacchino, il garam masala, la curcuma e un pizzico di sale e saltare 5–6 min finché il tacchino è a 75 °C al cuore; spremere sopra mezzo limone.",
+          "Nel frattempo strizzare il cetriolo grattugiato e mescolarlo allo yogurt con una spruzzata di limone e un pizzico di sale.",
+          "Scaldare le tortillas per qualche secondo in una padella asciutta o nel microonde.",
+          "Farcire le tortillas con tacchino e peperoni, aggiungere un cucchiaio di raita e un po' di coriandolo, arrotolarle e servirle con il resto della raita."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Turkey kathi rolls",
+        "fr": "Kathi rolls à la dinde",
+        "it": "Kathi roll di tacchino"
+      },
+      {
+        "en": "Cucumber raita",
+        "fr": "Raïta au concombre",
+        "it": "Raita al cetriolo"
+      }
+    ]
+  },
+  {
+    "id": "7f31572f-9e50-487c-8397-c4b26669539c",
+    "title": "Air-fryer chicken shawarma with bulgur, chopped salad and garlic yogurt",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 12,
+    "cook_min": 16,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "middle eastern",
+    "tags": [
+      "middle eastern",
+      "lebanese",
+      "healthy",
+      "high protein"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "6ae4a15e-2967-49a3-a040-072db0b82883",
+        "text": "380 g chicken thigh, boneless, skinless, in strips",
+        "component": 0
+      },
+      {
+        "id": "a1d7b9d0-cc6f-4fd5-be68-082437b0ab43",
+        "text": "1 tsp cumin",
+        "component": 0
+      },
+      {
+        "id": "6b9bfdf7-9d14-4db6-a282-23401e9dc92c",
+        "text": "1 tsp paprika",
+        "component": 0
+      },
+      {
+        "id": "cda203d9-3eb5-4b8d-9387-5da87eaad39c",
+        "text": "0.5 tsp cinnamon",
+        "component": 0
+      },
+      {
+        "id": "9d389978-0166-4cd9-9946-94ee759f44b2",
+        "text": "0.5 tsp turmeric",
+        "component": 0
+      },
+      {
+        "id": "64fa8403-cec9-4ecb-a787-6a5246d0723c",
+        "text": "2 tsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "23d7b739-b6f0-4634-83eb-719a98766cc2",
+        "text": "120 g bulgur",
+        "component": 1
+      },
+      {
+        "id": "bb73f2cb-e72c-484d-9f7c-960a155da8ed",
+        "text": "2 tomato, diced",
+        "component": 2
+      },
+      {
+        "id": "c5d6cbce-cfd2-475c-811a-de9ba466a653",
+        "text": "150 g cucumber, diced",
+        "component": 2
+      },
+      {
+        "id": "a824c117-2acc-42f5-92f1-db02a3e89212",
+        "text": "150 g cabbage, finely shredded",
+        "component": 2
+      },
+      {
+        "id": "be497a9a-8a8d-4ad0-baa9-b0d4988c1ec3",
+        "text": "1 lemon",
+        "component": 2
+      },
+      {
+        "id": "6928859c-b779-4f8e-be73-2d6485116ee0",
+        "text": "150 g greek yogurt",
+        "component": 3
+      },
+      {
+        "id": "d71050ee-40cb-487c-9d86-68b776e1fb53",
+        "text": "1 clove garlic, crushed",
+        "component": 3
+      },
+      {
+        "id": "a7523428-30cc-432a-bbdd-66b7e39cb38c",
+        "text": "salt"
+      }
+    ],
+    "steps": [
+      "Put the bulgur in a pot with 240 ml water and a pinch of salt, bring to the boil, cover and simmer on low for 10 min, then rest 5 min off the heat.",
+      "Toss the chicken with the cumin, paprika, cinnamon, turmeric, oil, the juice of half the lemon and a pinch of salt.",
+      "Air-fry the chicken at 200°C for 14–16 min, shaking halfway, until charred at the edges and 75°C inside.",
+      "Meanwhile toss the tomatoes, cucumber and cabbage with the rest of the lemon juice and a pinch of salt; mix the yogurt with the garlic and a pinch of salt.",
+      "Serve the chicken on the bulgur with the chopped salad and the garlic yogurt."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Poulet shawarma au air fryer, boulgour, salade hachée et yaourt à l’ail",
+        "steps": [
+          "Mettre le boulgour dans une casserole avec 240 ml d'eau et une pincée de sel, porter à ébullition, couvrir et cuire 10 min à feu doux, puis laisser reposer 5 min hors du feu.",
+          "Mélanger le poulet avec le cumin, le paprika, la cannelle, le curcuma, l'huile, le jus d'un demi-citron et une pincée de sel.",
+          "Cuire le poulet au air fryer à 200 °C pendant 14 à 16 min en secouant à mi-cuisson, jusqu'à ce qu'il soit grillé sur les bords et à 75 °C à cœur.",
+          "Pendant ce temps, mélanger les tomates, le concombre et le chou avec le reste du jus de citron et une pincée de sel ; mélanger le yaourt avec l'ail et une pincée de sel.",
+          "Servir le poulet sur le boulgour avec la salade hachée et le yaourt à l'ail."
+        ]
+      },
+      "it": {
+        "title": "Pollo shawarma in friggitrice ad aria con bulgur, insalata tritata e yogurt all'aglio",
+        "steps": [
+          "Mettere il bulgur in una pentola con 240 ml d'acqua e un pizzico di sale, portare a bollore, coprire e cuocere 10 min a fuoco basso, poi lasciar riposare 5 min fuori dal fuoco.",
+          "Condire il pollo con cumino, paprika, cannella, curcuma, olio, il succo di mezzo limone e un pizzico di sale.",
+          "Cuocere il pollo in friggitrice ad aria a 200 °C per 14–16 min, scuotendo a metà, finché è abbrustolito ai bordi e a 75 °C al cuore.",
+          "Nel frattempo condire pomodori, cetriolo e cavolo con il resto del succo di limone e un pizzico di sale; mescolare lo yogurt con l'aglio e un pizzico di sale.",
+          "Servire il pollo sul bulgur con l'insalata tritata e lo yogurt all'aglio."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Chicken shawarma",
+        "fr": "Poulet shawarma",
+        "it": "Pollo shawarma"
+      },
+      {
+        "en": "Bulgur",
+        "fr": "Boulgour",
+        "it": "Bulgur"
+      },
+      {
+        "en": "Chopped salad",
+        "fr": "Salade hachée",
+        "it": "Insalata tritata"
+      },
+      {
+        "en": "Garlic yogurt",
+        "fr": "Yaourt à l'ail",
+        "it": "Yogurt all'aglio"
+      }
+    ]
+  },
+  {
+    "id": "3ed2b5f1-a8ab-46fa-93a6-e64a2f260596",
+    "title": "Air-fryer chicken with Persian herb and lentil couscous, spinach and garlic-lime yogurt",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 10,
+    "cook_min": 20,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "persian",
+    "tags": [
+      "persian",
+      "middle eastern",
+      "healthy",
+      "high protein"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "c8d0f6ab-4d9d-4689-a11a-844c5df9bfc7",
+        "text": "340 g chicken breast, 2 fillets",
+        "component": 0
+      },
+      {
+        "id": "f92f22ce-3185-4d5a-b7c5-ddc2c7980589",
+        "text": "1 tsp turmeric",
+        "component": 0
+      },
+      {
+        "id": "f3a1fb69-4e24-4b4f-a858-42930a6d495a",
+        "text": "1 tsp cumin",
+        "component": 0
+      },
+      {
+        "id": "096fbc00-60a4-437e-be5c-5e5793ce568a",
+        "text": "1 onion, thinly sliced",
+        "component": 0
+      },
+      {
+        "id": "ff719a9e-8f69-487b-9851-bcc6d92c135b",
+        "text": "1 tbsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "c209597c-1213-427c-b8c7-de8bd550d919",
+        "text": "60 g green lentils",
+        "component": 1
+      },
+      {
+        "id": "f5b3c3ac-6185-41b0-8127-f90e1f5f4d08",
+        "text": "100 g couscous",
+        "component": 1
+      },
+      {
+        "id": "89e06466-0a7a-4d4b-85bb-9e95960676d9",
+        "text": "150 g spinach",
+        "component": 1
+      },
+      {
+        "id": "b41d3d9e-e066-43c7-9e65-aece65e2b0be",
+        "text": "20 g parsley, chopped",
+        "component": 1
+      },
+      {
+        "id": "101a2816-07aa-4af9-88b3-3656c4296b1e",
+        "text": "150 g greek yogurt",
+        "component": 2
+      },
+      {
+        "id": "afddbaf7-d300-42d3-b6a6-64c94ab66af7",
+        "text": "1 lime, zest and juice",
+        "component": 2
+      },
+      {
+        "id": "a1b67201-c43a-4b51-b229-5b3dcbd47dfb",
+        "text": "1 clove garlic, crushed",
+        "component": 2
+      },
+      {
+        "id": "b186f976-ea41-412c-a256-f34237cb531d",
+        "text": "salt"
+      },
+      {
+        "id": "f119bd65-3625-45c8-a5f0-3b9caa51ee58",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Rinse the lentils and simmer them in a pot of water for 20 min until just tender.",
+      "Meanwhile rub the chicken with the turmeric, cumin, half the oil, salt and pepper; toss the onion with the rest of the oil. Air-fry both at 200°C for 14–16 min, stirring the onion halfway, until the chicken is 75°C inside and the onion golden.",
+      "Mix the yogurt with the garlic, lime zest and juice and a pinch of salt.",
+      "Put the couscous in a bowl with a pinch of salt, pour over 130 ml boiling water, cover and leave 5 min.",
+      "Drain the lentils, stir in the spinach until it wilts, then fork them into the couscous with the parsley; season.",
+      "Slice the chicken and serve it on the couscous with the crispy onions and the garlic-lime yogurt."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Poulet au air fryer, semoule persane aux herbes et lentilles, épinards et yaourt ail-citron vert",
+        "steps": [
+          "Rincer les lentilles et les faire mijoter 20 min dans une casserole d'eau jusqu'à ce qu'elles soient juste tendres.",
+          "Pendant ce temps, frotter le poulet avec le curcuma, le cumin, la moitié de l'huile, du sel et du poivre ; mélanger l'oignon avec le reste de l'huile. Cuire les deux au air fryer à 200 °C pendant 14 à 16 min en remuant l'oignon à mi-cuisson, jusqu'à ce que le poulet soit à 75 °C à cœur et l'oignon doré.",
+          "Mélanger le yaourt avec l'ail, le zeste et le jus du citron vert et une pincée de sel.",
+          "Mettre la semoule dans un saladier avec une pincée de sel, verser 130 ml d'eau bouillante, couvrir et laisser gonfler 5 min.",
+          "Égoutter les lentilles, y incorporer les épinards jusqu’à ce qu’ils tombent, puis les mélanger à la semoule à la fourchette avec le persil ; assaisonner.",
+          "Trancher le poulet et le servir sur la semoule avec les oignons grillés et le yaourt ail-citron vert."
+        ]
+      },
+      "it": {
+        "title": "Pollo in friggitrice ad aria con cuscus persiano alle erbe e lenticchie, spinaci e yogurt aglio e lime",
+        "steps": [
+          "Sciacquare le lenticchie e cuocerle in una pentola d'acqua a fuoco lento per 20 min finché sono appena tenere.",
+          "Nel frattempo massaggiare il pollo con curcuma, cumino, metà dell'olio, sale e pepe; condire la cipolla con il resto dell'olio. Cuocere entrambi in friggitrice ad aria a 200 °C per 14–16 min, mescolando la cipolla a metà, finché il pollo è a 75 °C al cuore e la cipolla dorata.",
+          "Mescolare lo yogurt con aglio, scorza e succo del lime e un pizzico di sale.",
+          "Mettere il cuscus in una ciotola con un pizzico di sale, versare 130 ml d'acqua bollente, coprire e lasciar riposare 5 min.",
+          "Scolare le lenticchie, aggiungere gli spinaci e mescolare finché appassiscono, poi incorporarle al cuscus con una forchetta insieme al prezzemolo; regolare di sale.",
+          "Affettare il pollo e servirlo sul cuscus con le cipolle croccanti e lo yogurt aglio e lime."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Chicken and crispy onions",
+        "fr": "Poulet et oignons grillés",
+        "it": "Pollo e cipolle croccanti"
+      },
+      {
+        "en": "Herb and lentil couscous with spinach",
+        "fr": "Semoule aux herbes et lentilles, épinards",
+        "it": "Cuscus alle erbe e lenticchie con spinaci"
+      },
+      {
+        "en": "Garlic-lime yogurt",
+        "fr": "Yaourt ail-citron vert",
+        "it": "Yogurt aglio e lime"
+      }
+    ]
   }
 ]
