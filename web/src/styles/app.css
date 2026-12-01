@@ -3833,57 +3833,38 @@ body:has(.moment) .tabbar {
   box-shadow: inset 0 -2px 0 var(--accent);
 }
 
-/* Goals > "Help me find my macros": the row that opens it, then its page. */
-.macro-help {
-  display: flex;
+/* Goals > "Work it out for me": a quiet link under the title, then its page. */
+.goals-help {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: var(--space-4) var(--space-5) var(--space-4) var(--space-6);
-  border: 0;
-  text-align: left;
-  color: var(--ink);
-  box-shadow: var(--shadow-card), inset 0 0 0 1.5px var(--accent-soft);
+  gap: 6px;
+  min-height: 32px;
 }
 
-.macro-help .macro__icon {
-  background: var(--accent-soft);
-  color: var(--accent);
+/* The cards an estimate just changed. */
+.macro--flash {
+  animation: macro-flash 1.6s ease-out;
 }
 
-.macro-help__text {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+@keyframes macro-flash {
+  0%, 30% { box-shadow: 0 0 0 2px var(--accent), var(--shadow-card); }
+  100% { box-shadow: 0 0 0 2px transparent, var(--shadow-card); }
 }
 
-.macro-help__title {
-  font: var(--t-headline);
-  color: var(--accent-text);
+@media (prefers-reduced-motion: reduce) {
+  .macro--flash { animation: none; }
 }
 
-.macro-help__meta {
-  font: var(--t-footnote);
-  color: var(--muted);
-}
-
-.privacy-note {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  margin: 0;
-  padding: var(--space-4) var(--space-5);
-  border-radius: var(--radius-md);
-  background: var(--sage-soft);
+.privacy-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--sage-strong);
-  font: var(--t-callout);
+  font-weight: 600;
 }
 
-.privacy-note svg {
+.privacy-line svg {
   flex: none;
-  margin-top: 2px;
 }
 
 .body-card {
@@ -3895,7 +3876,8 @@ body:has(.moment) .tabbar {
 
 .body-card__row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Height sizes to its content, so "5 ft 10 in" stays on one line on a small phone. */
+  grid-template-columns: max-content minmax(0, 1fr) minmax(0, 0.8fr);
   gap: var(--space-3);
 }
 
@@ -3911,28 +3893,46 @@ body:has(.moment) .tabbar {
   color: var(--muted);
 }
 
-.body-field__box {
+.body-field__hint {
+  font: var(--t-footnote);
+  color: var(--muted);
+}
+
+.body-field__error {
+  font: var(--t-footnote);
+  font-weight: 600;
+  color: var(--danger);
+}
+
+/* The number and its unit sit together ("178 cm"), the box is the tap target. */
+.num-box {
   display: flex;
   align-items: baseline;
-  gap: 4px;
+  gap: 8px;
+  min-height: 50px;
   padding: var(--space-3);
   border-radius: var(--radius-md);
   background: var(--paper);
+  cursor: text;
 }
 
-.body-field__box:focus-within {
+.num-box:focus-within {
   box-shadow: inset 0 0 0 2px var(--accent);
 }
 
-.body-field__box--bad,
-.body-field__box--bad:focus-within {
+.num-box--bad,
+.num-box--bad:focus-within {
   box-shadow: inset 0 0 0 2px var(--danger);
 }
 
-.body-field__box input {
-  flex: 1;
-  min-width: 0;
-  width: 100%;
+.num-box__part {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+}
+
+.num-box input {
+  min-width: 2ch;
   border: 0;
   padding: 0;
   background: none;
@@ -3941,13 +3941,30 @@ body:has(.moment) .tabbar {
   font-variant-numeric: tabular-nums;
 }
 
-.body-field__box input:focus {
+.num-box input::placeholder {
+  color: var(--faint);
+  opacity: 0.45;
+}
+
+.num-box input:focus {
   outline: none;
 }
 
-.body-field__unit {
+.num-box__unit {
   font: var(--t-footnote);
   color: var(--muted);
+}
+
+/* No sex picked yet: the options look like choices, not a switched-off control. */
+.choose-unset .segmented {
+  background: none;
+  gap: 6px;
+  padding: 0;
+}
+
+.choose-unset .segmented button {
+  background: var(--paper);
+  border-radius: var(--radius-md);
 }
 
 .body-heading {
@@ -3955,62 +3972,108 @@ body:has(.moment) .tabbar {
   font: var(--t-headline);
 }
 
-.option--plain {
-  padding: var(--space-4) var(--space-5);
+.activity-list {
+  padding: var(--space-1) 0;
 }
 
-.estimate {
-  margin-top: var(--space-4);
-  padding: var(--space-5) var(--space-6);
+.activity-row {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.estimate__label {
-  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font: var(--t-label);
-  color: var(--accent-text);
+  gap: var(--space-4);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--space-3) var(--space-5);
+  border: 0;
+  background: none;
+  text-align: left;
+  color: var(--ink);
 }
 
-.estimate__kcal {
-  font: var(--t-title-l);
-  font-weight: 700;
+.activity-row + .activity-row {
+  box-shadow: inset 0 1px 0 var(--line);
 }
 
-.estimate__kcal span {
-  font: var(--t-callout);
-  color: var(--muted);
-}
-
-.estimate__grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-2);
-}
-
-.estimate__grid span {
+.activity-row__text {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
+  gap: 1px;
+}
+
+.activity-row__title {
+  font: var(--t-headline);
+}
+
+.activity-row__meta {
   font: var(--t-footnote);
   color: var(--muted);
 }
 
-.estimate__grid b {
-  font: var(--t-headline);
+.activity-row[aria-checked='true'] .option__radio {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.macro-helper .segmented button {
+  padding: 0 var(--space-2);
+}
+
+.body-disclaimer {
+  margin: var(--space-4) var(--space-1) 0;
+  font: var(--t-footnote);
+  color: var(--muted);
+}
+
+/* Pinned to the bottom: the estimate as it forms, and the button that uses it. */
+.estimate-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin: 0 calc(-1 * var(--space-7)) calc(-1 * (env(safe-area-inset-bottom) + var(--space-8)));
+  padding: var(--space-4) var(--space-7) calc(env(safe-area-inset-bottom) + var(--space-5));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  background: var(--paper);
+  box-shadow: 0 -1px 0 var(--line), 0 -12px 24px -12px rgb(0 0 0 / 0.12);
+}
+
+.estimate-bar__body {
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+
+.estimate-bar__numbers {
+  font: var(--t-callout);
+  color: var(--muted);
+}
+
+.estimate-bar__numbers b {
+  font: var(--t-title-s);
   color: var(--ink);
 }
 
-.estimate__note {
+.estimate-bar__dot {
+  margin: 0 var(--space-2);
+}
+
+.estimate-bar__hint {
   margin: 0;
   font: var(--t-footnote);
   color: var(--muted);
 }
 
-.estimate--empty .estimate__label {
-  color: var(--muted);
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .macro__range {

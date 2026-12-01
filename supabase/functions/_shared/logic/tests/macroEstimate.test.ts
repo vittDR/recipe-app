@@ -1,31 +1,68 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bodyIsValid, dailyKcal, dinnerMacros } from '../macroEstimate.ts';
+import {
+  bodyIsValid, cmFromFtIn, dailyKcal, dinnerEstimate, ftInFromCm, isMinor, kgFromLb, lbFromKg, referenceWeight, restingKcal,
+  type Body,
+} from '../macroEstimate.ts';
 
-test('daily calories follow Mifflin–St Jeor times the activity factor', () => {
-  // 10×70 + 6.25×175 − 5×30 + 5 = 1648.75; × 1.55
-  assert.equal(Math.round(dailyKcal({ heightCm: 175, weightKg: 70, age: 30, sex: 'male', activity: 'moderate' })), 2556);
-  // 10×60 + 6.25×165 − 5×30 − 161 = 1320.25; × 1.2
-  assert.equal(Math.round(dailyKcal({ heightCm: 165, weightKg: 60, age: 30, sex: 'female', activity: 'sedentary' })), 1584);
+const man: Body = { heightCm: 175, weightKg: 70, age: 30, sex: 'male', activity: 'moderate', aim: 'maintain' };
+
+test('resting energy is Mifflin–St Jeor; unspecified sex is the midpoint', () => {
+  assert.equal(restingKcal(man), 1648.75);
+  assert.equal(restingKcal({ ...man, sex: 'female' }), 1482.75);
+  assert.equal(restingKcal({ ...man, sex: 'unspecified' }), 1565.75);
 });
 
-test('dinner is a share of the day, rounded to each slider step', () => {
-  const m = dinnerMacros({ heightCm: 175, weightKg: 70, age: 30, sex: 'male', activity: 'moderate' });
-  assert.deepEqual(m, { kcal: 900, protein: 40, carbs: 120, fat: 30, fibre: 13 });
-  // Calories add up to about the target.
-  assert.ok(Math.abs(m.protein * 4 + m.carbs * 4 + m.fat * 9 - m.kcal) <= 30);
+test('maintaining: calories and protein for dinner, rounded to the slider steps', () => {
+  // 1648.75 × 1.5 = 2473 a day; 35% = 866 → 875. Protein 70 × 1.2 × 0.4 = 33.6 → 35.
+  assert.deepEqual(dinnerEstimate(man), { kcal: 875, protein: 35, floored: false, capped: false });
 });
 
-test('values stay within the sliders', () => {
-  const big = dinnerMacros({ heightCm: 230, weightKg: 250, age: 14, sex: 'male', activity: 'athlete' });
-  assert.ok(big.kcal <= 2000 && big.protein <= 150 && big.carbs <= 250 && big.fat <= 120 && big.fibre <= 50);
-  const small = dinnerMacros({ heightCm: 120, weightKg: 30, age: 100, sex: 'female', activity: 'sedentary' });
-  assert.ok(small.kcal >= 300 && small.protein >= 10 && small.carbs >= 5 && small.fat >= 5 && small.fibre >= 1);
+test('the aim moves calories and protein', () => {
+  const lean = dinnerEstimate({ ...man, aim: 'lean' });
+  const build = dinnerEstimate({ ...man, aim: 'build' });
+  assert.deepEqual([lean.kcal, lean.protein], [700, 50]);
+  assert.deepEqual([build.kcal, build.protein], [950, 50]);
 });
 
-test('the form needs every field, within range', () => {
-  assert.ok(bodyIsValid({ heightCm: 175, weightKg: 70, age: 30, sex: 'male', activity: 'light' }));
-  assert.ok(!bodyIsValid({ heightCm: 175, weightKg: 70, age: 30, sex: 'male' }));
-  assert.ok(!bodyIsValid({ heightCm: 17.5, weightKg: 70, age: 30, sex: 'male', activity: 'light' }));
-  assert.ok(!bodyIsValid({ heightCm: 175, weightKg: Number.NaN, age: 30, sex: 'female', activity: 'light' }));
+test('very active people get a little more protein', () => {
+  assert.equal(dinnerEstimate({ ...man, activity: 'athlete' }).protein, 40); // 70 × 1.4 × 0.4 = 39.2
+});
+
+test('losing never goes under resting energy or 1,200 kcal a day', () => {
+  const small: Body = { heightCm: 150, weightKg: 45, age: 70, sex: 'female', activity: 'sedentary', aim: 'lean' };
+  const day = dailyKcal(small);
+  assert.ok(day.floored);
+  assert.equal(day.kcal, 1200);
+  assert.ok(dinnerEstimate(small).floored);
+  assert.equal(dinnerEstimate(small).kcal, 425); // 1200 × 0.35 = 420
+});
+
+test('protein is counted on a reference weight above a BMI of 25', () => {
+  assert.equal(referenceWeight(175, 70), 70);
+  // At 175 cm a BMI of 25 is 76.6 kg; 150 kg → 76.6 + 0.4 × 73.4 = 105.9.
+  assert.ok(Math.abs(referenceWeight(175, 150) - 105.9) < 0.1);
+  assert.equal(dinnerEstimate({ ...man, weightKg: 150, activity: 'sedentary' }).protein, 50);
+});
+
+test('values cut to a slider are flagged', () => {
+  const big = dinnerEstimate({ heightCm: 230, weightKg: 250, age: 18, sex: 'male', activity: 'athlete', aim: 'build' });
+  assert.equal(big.kcal, 2000);
+  assert.ok(big.capped);
+});
+
+test('the form needs every field in range, and adults only', () => {
+  assert.ok(bodyIsValid(man));
+  assert.ok(!bodyIsValid({ ...man, aim: undefined }));
+  assert.ok(!bodyIsValid({ ...man, heightCm: 1.78 }));
+  assert.ok(!bodyIsValid({ ...man, age: 16 }));
+  assert.ok(isMinor(16));
+  assert.ok(!isMinor(0) && !isMinor(30) && !isMinor(Number.NaN));
+});
+
+test('imperial converts both ways', () => {
+  assert.ok(Math.abs(cmFromFtIn(5, 10) - 177.8) < 0.01);
+  assert.ok(Math.abs(kgFromLb(165) - 74.84) < 0.01);
+  assert.deepEqual(ftInFromCm(230), { ft: 7, inches: 7 });
+  assert.equal(lbFromKg(250), 551);
 });
