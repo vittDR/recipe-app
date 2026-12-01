@@ -9,7 +9,7 @@
 // the pages and then return to Goals, with the answers kept along the way.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '../../components/Icon.tsx';
-import { Segmented, Switch } from '../../components/ui.tsx';
+import { Segmented } from '../../components/ui.tsx';
 import {
   ACTIVITIES, AIMS, BODY_LIMITS, isUnderweight, DEFAULT_DINNER_SHARE, DINNER_SHARES, cmFromIn, dinnerEstimate, inFromCm, inRange, kgFromLb, lbFromKg,
   type Activity, type Aim, type DinnerEstimate, type DinnerShare, type Sex,
@@ -174,24 +174,26 @@ export function MacroHelper({ page, initialAim, onNext, onBack, onUse }: {
           onClick: () => { if (estimate) onUse(estimate, estimate.aim); },
         }}
         footer={<p className="helper-disclaimer">{t('macroHelp.disclaimer')}</p>}>
+        {/* Three questions, each the same: a label, a choice, one line under it. */}
         <div className="stack stack--sm">
+          <h2 className="helper-label">{t('macroHelp.goal')}</h2>
           <Segmented<Aim> label={t('macroHelp.goal')} value={shownAim} onChange={setAim}
             options={AIMS.filter((a) => !under || a !== 'lean').map((a) => ({ value: a, label: t(`macroHelp.aims.${a}`) }))} />
-          {under && <p className="helper-hint">{t('macroHelp.underweight')}</p>}
+          <p className="helper-hint">{under ? t('macroHelp.underweight') : t(`macroHelp.aimHint.${shownAim}`)}</p>
 
-          {/* Not part of the goal: how the dinner sits in the day, so it gets a heading of its own. */}
-          <h2 className="helper-section">{t('macroHelp.dinnerSection')}</h2>
-          <h3 className="helper-label">
+          <h2 className="helper-label helper-label--spaced">
             {t('macroHelp.dinnerSize')} <span className="helper-label__optional">· {t('macroHelp.optional')}</span>
-          </h3>
+          </h2>
           <Segmented<string> label={t('macroHelp.dinnerSize')} value={String(share)} onChange={(v) => setShare(Number(v) as DinnerShare)}
             options={DINNER_SHARES.map((s) => ({ value: String(s), label: `${Math.round(s * 100)}${locale === 'fr' ? ' %' : '%'}` }))} />
           <p className="helper-hint">{t('macroHelp.dinnerSizeHint')}</p>
 
-          <div className="card extras-row">
-            <span className="extras-row__label">{t('macroHelp.extras')}</span>
-            <Switch checked={extras} onChange={setExtras} label={t('macroHelp.extras')} />
-          </div>
+          <h2 className="helper-label helper-label--spaced">
+            {t('macroHelp.extras')} <span className="helper-label__optional">· {t('macroHelp.optional')}</span>
+          </h2>
+          <Segmented<'rarely' | 'often'> label={t('macroHelp.extras')} value={extras ? 'often' : 'rarely'}
+            onChange={(v) => setExtras(v === 'often')}
+            options={[{ value: 'rarely', label: t('macroHelp.extrasRarely') }, { value: 'often', label: t('macroHelp.extrasOften') }]} />
           <p className="helper-hint">
             {extras && estimate ? t('macroHelp.extrasOn', { kcal: estimate.extrasKcal }) : t('macroHelp.extrasOff')}
           </p>
