@@ -192,6 +192,14 @@ export interface StyleModel {
   uncertainty(plate: Plate, features: string[]): number;
   /** A dish, prepared for posterior covariances between many dishes (dishCovariance). */
   dish(plate: Plate, features: string[]): ModelDish;
+  /**
+   * Part of a dish: a plate alone (its style, level included) when features is
+   * empty, or what features add (taste only) when plate is null. What the
+   * quiz checks its beliefs on: "light plates: regularly?", "spicy: liked?".
+   */
+  probe(plate: Plate | null, features: string[]): ModelDish;
+  /** Posterior mean of a dish or a probe. */
+  predict(d: ModelDish): number;
   /** Posterior covariance of two dishes' frequencies: how much an answer on one says about the other. */
   dishCovariance(a: ModelDish, b: ModelDish): number;
   /** The learned level: how often they want an average dinner, what style and taste are measured from. */
@@ -199,7 +207,13 @@ export interface StyleModel {
 }
 
 /** A dish as dishCovariance reads it. */
-export interface ModelDish { plate: Plate; feats: Set<string>; v: number[] }
+export interface ModelDish {
+  plate: Plate | null;
+  feats: Set<string>;
+  v: number[];
+  /** Variance before any answer. */
+  prior: number;
+}
 
 /** One training point of the process: a dish (plate and features), or a pair's difference. */
 type Point = { kind: 'dish'; plate: Plate; features: string[] } | { kind: 'pair'; a: Plate; b: Plate };
@@ -265,7 +279,8 @@ export function fitStyle(obs: Observation[], pairs: PairObservation[] = [], opti
     K[i][i] += points[i].noise;
   }
   const L = n ? cholesky(K) : [];
-  const alpha = n ? backward(L, forward(L, points.map((p) => p.y))) : [];
+  const z = n ? forward(L, points.map((p) => p.y)) : [];
+  const alpha = n ? backward(L, z) : [];
 
   const sVec = (p: Plate) => points.map((q) => sCov(p, q));
   const tVec = (fs: Set<string>) => points.map((q) => tCov(fs, q));
@@ -276,6 +291,11 @@ export function fitStyle(obs: Observation[], pairs: PairObservation[] = [], opti
     return dot(v, v);
   };
   const priorTaste = (fs: Set<string>) => [...fs].reduce((s, f) => s + fv(f), 0);
+  const probe = (plate: Plate | null, features: string[]): ModelDish => {
+    const feats = new Set(tasteFeatures(features));
+    const k = points.map((q) => (plate ? sCov(plate, q) : 0) + tCov(feats, q));
+    return { plate, feats, v: n ? forward(L, k) : [], prior: (plate ? kPlate(plate, plate) : 0) + priorTaste(feats) };
+  };
 
   const style = (p: Plate) => PRIOR_LEVEL + dot(sVec(p), alpha);
   const mean = PRIOR_LEVEL + points.reduce((sum, q, i) => sum + (q.kind === 'dish' ? o.levelVariance * alpha[i] : 0), 0);
@@ -320,11 +340,10 @@ export function fitStyle(obs: Observation[], pairs: PairObservation[] = [], opti
       const k = sVec(plate).map((v, i) => v + tCov(fs, points[i]));
       return prior > 0 ? Math.sqrt(Math.max(0, prior - explained(k)) / prior) : 0;
     },
-    dish: (plate, features) => {
-      const feats = new Set(tasteFeatures(features));
-      return { plate, feats, v: n ? forward(L, sVec(plate).map((v, i) => v + tCov(feats, points[i]))) : [] };
-    },
-    dishCovariance: (a, b) => kPlate(a.plate, b.plate) + kTaste(a.feats, b.feats) - dot(a.v, b.v),
+    dish: (plate, features) => probe(plate, features),
+    probe: (plate, features) => probe(plate, features),
+    predict: (d) => (d.plate ? PRIOR_LEVEL : 0) + fm(d.feats) + (n ? dot(d.v, z) : 0),
+    dishCovariance: (a, b) => (a.plate && b.plate ? kPlate(a.plate, b.plate) : 0) + kTaste(a.feats, b.feats) - dot(a.v, b.v),
     mean,
   };
 }
@@ -340,6 +359,12 @@ export interface QuizCandidate {
   /** What the card should vary on for taste (profile.ts quizFacets). */
   facets: string[];
   hasPhoto?: boolean;
+  /**
+   * How likely the dish is to be dealt to this person, 0..1 (1 when nothing
+   * says otherwise): from what they said in onboarding (quizRelevance). The
+   * quiz asks about, and learns for, the dishes they'll actually see.
+   */
+  relevance?: number;
 }
 
 export const QUIZ_CARDS = 26;
@@ -352,18 +377,150 @@ export const QUIZ_REFERENCE = 150;
 export interface QuizOptions extends StyleOptions {
   /** How many first cards only map plate space (farthest plate first); 0 to go by information from the start. */
   anchors?: number;
+  /**
+   * How the next card is picked. 'beliefs' (the default): the card that best
+   * confirms or overturns what the answers so far suggest (quizBeliefs).
+   * 'variance': the card that most reduces uncertainty over the whole library.
+   */
+  picker?: 'beliefs' | 'variance';
+  /** Beliefs picker: FOLLOW_UP and STYLE_SHARE, for tuning (scripts/taste-sim.ts). */
+  followUp?: number;
+  followUpStyle?: number;
+  styleShare?: number;
+  /**
+   * What onboarding said, as soft answers on plates (a comfort mood: hearty
+   * plates regularly). They steer the picker only, at a fraction of an
+   * answer's weight (QUIZ_PRIOR_WEIGHT); the profile is learned from answers.
+   */
+  prior?: Observation[];
 }
 
 function facetGain(c: QuizCandidate, seen: Map<string, number>) {
   return c.facets.reduce((s, f) => s + 1 / (1 + 2 * (seen.get(f) ?? 0)), 0);
 }
 
+// ---------------------------------------------------------------------------
+// What the quiz believes so far
+// ---------------------------------------------------------------------------
+
 /**
- * The next quiz card: the one whose answer would most reduce what the model
- * doesn't know about the rest of the library (integrated variance reduction:
- * Σ over library dishes of cov(card, dish)² / (var(card) + noise)). A card
- * like many others, on a plate and with contents nothing has said much about
- * yet, wins; an odd dish or one like those already answered doesn't.
+ * Kinds of feature the quiz forms beliefs on: what a person can say they like
+ * or not at a glance (a curry, fish, spicy, creamy, rice, Indian, mushrooms).
+ * Single ingredients, methods and flavour notes are learned along the way.
+ */
+const BELIEF_KINDS = /^(dish|protein|sauce|starch|family|cuisine):|^heat:2\+$/;
+/** Broad cuisines only, as on the cards (profile.ts quizFacets). */
+const BELIEF_CUISINES = new Set(['asian', 'mediterranean', 'middle eastern', 'african', 'french', 'italian', 'indian', 'mexican', 'american', 'british']);
+/** A taste is a belief worth checking when this share of the dishes (by relevance) have it. */
+const BELIEF_MIN_SHARE = 0.04;
+/** A taste counts as liked (or disliked) past this many frequency points; under it, it doesn't matter much. */
+export const TASTE_CLEAR = 0.5;
+/** Weight of the style beliefs (the six kinds of plate) against the taste ones, in total. */
+export const STYLE_SHARE = 0.5;
+/**
+ * How much more a belief the answers have moved counts than an untouched one,
+ * per prior sd it moved: a lead is followed up (confirmed or overturned)
+ * before new ground is broken. 0: every doubt counts the same.
+ */
+export const FOLLOW_UP = 30;
+/** The same for kinds of plate, measured against the overall level (which every answer moves). */
+export const FOLLOW_UP_STYLE = 10;
+
+/** One thing the quiz is finding out: how often a kind of plate, or how much a taste moves a dish. */
+export interface Belief {
+  id: string;
+  kind: 'style' | 'taste';
+  /** Posterior mean: a frequency (style) or frequency points (taste). */
+  mean: number;
+  sd: number;
+  /** 0..1: how likely the answers so far put it on the wrong side of a line (regularly / now and then / rarely; liked / neutral / disliked). */
+  doubt: number;
+  /** How much of the library it is about. */
+  weight: number;
+  /**
+   * How far onboarding and the answers moved it, in prior sds: from where it
+   * stands before anything is said (`base`), a kind of plate against the
+   * overall level. 0 without a base.
+   */
+  moved: number;
+  probe: ModelDish;
+}
+
+/** Standard normal cdf (Abramowitz & Stegun 7.1.26). */
+function phi(x: number) {
+  const t = 1 / (1 + 0.3275911 * Math.abs(x) / Math.SQRT2);
+  const y = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-(x * x) / 2);
+  return x >= 0 ? (1 + y) / 2 : (1 - y) / 2;
+}
+/** How likely a value is on the wrong side of the nearest line. */
+const doubtOf = (mean: number, sd: number, lines: number[]) =>
+  sd <= 0 ? 0 : Math.min(1, 2 * Math.min(...lines.map((l) => phi(-Math.abs(mean - l) / sd))));
+
+/**
+ * What the model believes about this person: the style of each kind of plate
+ * (STYLE_REGIONS, the summary they'll see), and the effect of each common
+ * taste in the pool (BELIEF_KINDS), each with how sure it is.
+ */
+export function quizBeliefs(model: StyleModel, pool: QuizCandidate[], styleShare = STYLE_SHARE, base?: StyleModel): Belief[] {
+  const moved = (d: ModelDish, mean: number, style: boolean) => {
+    if (!base || d.prior <= 0) return 0;
+    const before = base.predict(base.probe(d.plate, [...d.feats]));
+    const shift = style ? (mean - model.mean) - (before - base.mean) : mean - before;
+    return Math.abs(shift) / Math.sqrt(d.prior);
+  };
+  const rel = (c: QuizCandidate) => c.relevance ?? 1;
+  const total = pool.reduce((s, c) => s + rel(c), 0) || 1;
+  const share = new Map<string, number>();
+  for (const c of pool) {
+    for (const f of new Set(tasteFeatures(c.features))) {
+      if (!BELIEF_KINDS.test(f)) continue;
+      if (f.startsWith('cuisine:') && !BELIEF_CUISINES.has(f.slice(8))) continue;
+      share.set(f, (share.get(f) ?? 0) + rel(c) / total);
+    }
+  }
+  const tastes = [...share].filter(([, x]) => x >= BELIEF_MIN_SHARE);
+  const tasteTotal = tastes.reduce((s, [, x]) => s + Math.sqrt(x), 0) || 1;
+  const beliefs: Belief[] = STYLE_REGIONS.map((r) => {
+    const probe = model.probe(r.plate, []);
+    const mean = model.predict(probe);
+    const sd = Math.sqrt(Math.max(0, model.dishCovariance(probe, probe)));
+    return {
+      id: r.id, kind: 'style', mean, sd, doubt: doubtOf(mean, sd, [0.5, 2]), weight: styleShare / STYLE_REGIONS.length,
+      moved: moved(probe, mean, true), probe,
+    };
+  });
+  for (const [f, x] of tastes) {
+    const probe = model.probe(null, [f]);
+    const mean = model.predict(probe);
+    const sd = Math.sqrt(Math.max(0, model.dishCovariance(probe, probe)));
+    beliefs.push({
+      id: f, kind: 'taste', mean, sd, doubt: doubtOf(mean, sd, [-TASTE_CLEAR, TASTE_CLEAR]),
+      weight: ((1 - styleShare) * Math.sqrt(x)) / tasteTotal, moved: moved(probe, mean, false), probe,
+    });
+  }
+  return beliefs;
+}
+
+/** An onboarding prior counts this much of an answer. */
+export const QUIZ_PRIOR_WEIGHT = 0.3;
+
+/**
+ * The next quiz card.
+ *
+ * 'beliefs' (default): after each answer the model is refitted and reads
+ * what it now believes (quizBeliefs): how often each kind of plate, and
+ * whether each common taste is liked. The next card is the one whose answer
+ * would settle most doubt about those beliefs: Σ over beliefs of weight ×
+ * doubt × the share of the belief's variance the answer removes
+ * (cov(card, belief)² / ((var(card) + noise) · var(belief))). A "yes" to a
+ * spicy chicken curry leaves "spicy" and "curry" half-believed, so a spicy
+ * dish that isn't a curry, or a mild curry, comes next to tell them apart;
+ * what's already clear isn't asked again. Dishes the person is likely to be
+ * dealt (relevance) count more.
+ *
+ * 'variance': the one whose answer would most reduce what the model doesn't
+ * know about the rest of the library (integrated variance reduction).
+ *
  * Optionally, the first `anchors` cards just spread over plate space.
  */
 export function nextQuizCard(
@@ -391,17 +548,48 @@ export function nextQuizCard(
     return best;
   }
 
-  const model = fitStyle(shown.map((s) => ({ plate: s.candidate.plate, features: s.candidate.features, y: s.y })), pairs, options);
+  const prior = (options.prior ?? []).map((o) => ({ ...o, weight: (o.weight ?? 1) * QUIZ_PRIOR_WEIGHT }));
+  const model = fitStyle([...prior, ...shown.map((s) => ({ plate: s.candidate.plate, features: s.candidate.features, y: s.y }))], pairs, options);
   const noise = options.noise ?? STYLE_DEFAULTS.noise;
-  const reference = sample(left, QUIZ_REFERENCE, random).map((c) => model.dish(c.plate, c.features));
+  // A dish unlikely to be dealt still teaches something, but is asked about less.
+  const relevance = (c: QuizCandidate) => 0.25 + 0.75 * (c.relevance ?? 1);
+
+  if ((options.picker ?? 'beliefs') === 'beliefs') {
+    const follow = options.followUp ?? FOLLOW_UP;
+    const followStyle = options.followUpStyle ?? FOLLOW_UP_STYLE;
+    // Where things stand before anything is said: what moved since, from onboarding or answers, is a lead.
+    const base = fitStyle([], [], { ...options, featureMean: () => 0 });
+    const beliefs = quizBeliefs(model, pool, options.styleShare, base).filter((b) => b.doubt > 0.01 && b.sd > 0)
+      .map((b) => ({ ...b, w: b.weight * b.doubt * (1 + (b.kind === 'taste' ? follow : followStyle) * b.moved) / (b.sd * b.sd) }));
+    for (const c of photo) {
+      const d = model.dish(c.plate, c.features);
+      const v = model.dishCovariance(d, d) + noise;
+      let gain = 0;
+      for (const b of beliefs) gain += (b.w * model.dishCovariance(d, b.probe) ** 2) / v;
+      const score = gain * relevance(c) * (1 + 0.02 * random());
+      if (score > bestScore) { bestScore = score; best = c; }
+    }
+    return best;
+  }
+
+  const reference = sampleWeighted(left, QUIZ_REFERENCE, random).map((c) => model.dish(c.plate, c.features));
   for (const c of photo) {
     const d = model.dish(c.plate, c.features);
     const v = model.dishCovariance(d, d);
     const gain = reference.reduce((sum, r) => sum + model.dishCovariance(d, r) ** 2, 0) / (v + noise);
-    const score = gain / reference.length + 0.01 * random();
+    const score = (gain / reference.length) * relevance(c) + 0.01 * random();
     if (score > bestScore) { bestScore = score; best = c; }
   }
   return best;
+}
+
+/** Up to n candidates, at random, the more relevant more likely. */
+function sampleWeighted(items: QuizCandidate[], n: number, random: () => number): QuizCandidate[] {
+  if (items.every((c) => (c.relevance ?? 1) === 1)) return sample(items, n, random);
+  if (items.length <= n) return items;
+  // Efraimidis–Spirakis: the n largest u^(1/w).
+  return items.map((c) => ({ c, k: random() ** (1 / Math.max(0.05, c.relevance ?? 1)) }))
+    .sort((a, b) => b.k - a.k).slice(0, n).map((x) => x.c);
 }
 
 /** Up to n items, at random. */
