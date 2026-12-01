@@ -152,7 +152,7 @@ export const fr: Dictionary = {
     extras: 'Un dessert ou une entrée ?',
     extrasRarely: 'Rarement',
     extrasOften: 'Souvent',
-    extrasOn: 'Vos objectifs couvrent le plat, en gardant environ {kcal} kcal pour le reste.',
+    extrasOn: 'Vos objectifs couvrent le plat, en gardant environ {kcal} kcal pour les extras.',
     extrasOff: 'Vos objectifs couvrent tout le dîner.',
     disclaimer: 'Une estimation, pas un avis médical. Enceinte, allaitante ou avec un problème de santé ? Demandez à un médecin ou un diététicien.',
     use: 'Fixer mes objectifs',

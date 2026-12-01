@@ -154,7 +154,7 @@ export const en = {
     extras: 'Dessert or a starter?',
     extrasRarely: 'Rarely',
     extrasOften: 'Often',
-    extrasOn: 'Your goals cover the main dish, leaving about {kcal} kcal for it.',
+    extrasOn: 'Your goals cover the main dish, leaving about {kcal} kcal for extras.',
     extrasOff: 'Your goals cover the whole dinner.',
     disclaimer: 'An estimate, not medical advice. Pregnant, breastfeeding or managing a health condition? Ask a doctor or dietitian.',
     use: 'Set my goals',
