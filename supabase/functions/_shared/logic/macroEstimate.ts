@@ -9,13 +9,17 @@
 //
 // Calories: Mifflin–St Jeor resting energy times a physical activity level.
 // The levels follow what doubly labelled water studies measure (FAO/WHO/UNU
-// 2001: a sedentary or lightly active lifestyle is 1.40–1.69 × resting energy,
-// an active one 1.70–1.99), not the older 1.2–1.9 table, whose 1.2 is closer to
-// bed rest than to a desk job and left typical results 300–400 kcal a day low.
+// 2001: a sedentary or lightly active lifestyle is 1.40–1.69 × resting energy),
+// not the older 1.2–1.9 table, whose 1.2 is closer to bed rest than to a desk
+// job. Training 3–5 times a week on top of an ordinary day sits around 1.6;
+// 1.7 and up is for physical jobs or hard daily training.
 // Losing takes 15% off the day and gaining adds 10%, a share rather than a
 // fixed amount, so a small person isn't cut as hard as a big one. Never below
-// resting energy or 1,200 kcal a day.
-// Dinner is the chosen share of the day (35% unless said otherwise).
+// resting energy or 1,200 kcal a day. Losing isn't offered under a BMI of
+// 18.5 (underweight): the estimate maintains instead.
+// Dinner is the chosen share of the day (35% unless said otherwise). Someone
+// who often has a dessert or a starter keeps 20% of it for that, so the target
+// is the main dish's; its protein stays, the main dish carries it.
 // Protein: 1.2 g/kg to maintain, 1.6 to lose or gain (to keep or build
 // muscle), 0.2 more for people who train; on a reference weight (over a BMI of
 // 25, the weight at 25 plus 40% of the excess) so heavier bodies don't get
@@ -40,6 +44,8 @@ export interface Body {
   activity: Activity;
   aim: Aim;
   dinnerShare?: DinnerShare;
+  /** Often has a dessert or a starter: the target leaves room for it. */
+  extras?: boolean;
 }
 
 /** What the form accepts: adults only, the formula isn't meant for growing bodies. */
@@ -51,7 +57,7 @@ export const BODY_LIMITS = {
 export type BodyField = keyof typeof BODY_LIMITS;
 
 /** Physical activity level: a day's energy as a multiple of resting energy. */
-const ACTIVITY_FACTOR: Record<Activity, number> = { sedentary: 1.4, light: 1.55, active: 1.7, very: 1.85 };
+const ACTIVITY_FACTOR: Record<Activity, number> = { sedentary: 1.4, light: 1.5, active: 1.6, very: 1.8 };
 /** The day's calories for the aim, as a share of what's burnt. */
 const AIM_FACTOR: Record<Aim, number> = { lean: 0.85, maintain: 1, build: 1.1 };
 const SEX_OFFSET: Record<Sex, number> = { female: -161, male: 5 };
@@ -64,6 +70,10 @@ const MAX_PROTEIN_KCAL_SHARE = 0.35;
 const PROTEIN_EXTRA_SHARE = 0.05;
 
 export const MIN_DAILY_KCAL = 1200;
+/** Under this BMI, losing weight isn't offered. */
+export const UNDERWEIGHT_BMI = 18.5;
+/** The share of dinner kept for a dessert or a starter. */
+export const EXTRAS_SHARE = 0.2;
 
 /** The sliders' ranges and steps (Goals.tsx). */
 const KCAL = { min: 300, max: 2000, step: 25 };
@@ -76,7 +86,14 @@ export interface DinnerEstimate {
   floored: boolean;
   /** Cut to a slider's range. */
   capped: boolean;
+  /** Calories left for a dessert or a starter (0 without `extras`). */
+  extrasKcal: number;
+  /** The aim used: losing becomes maintaining when underweight. */
+  aim: Aim;
 }
+
+export const bmi = (heightCm: number, weightKg: number) => weightKg / (heightCm / 100) ** 2;
+export const isUnderweight = (heightCm: number, weightKg: number) => bmi(heightCm, weightKg) < UNDERWEIGHT_BMI;
 
 export function inRange(field: BodyField, v: number): boolean {
   return Number.isFinite(v) && v >= BODY_LIMITS[field].min && v <= BODY_LIMITS[field].max;
@@ -92,7 +109,7 @@ export const restingKcal = (b: Body) => 10 * b.weightKg + 6.25 * b.heightCm - 5 
 /** Calories a day for the aim, and whether the floor lifted them. */
 export function dailyKcal(b: Body): { kcal: number; floored: boolean } {
   const resting = restingKcal(b);
-  const aimed = resting * ACTIVITY_FACTOR[b.activity] * AIM_FACTOR[b.aim];
+  const aimed = resting * ACTIVITY_FACTOR[b.activity] * AIM_FACTOR[safeAim(b)];
   const floor = Math.max(resting, MIN_DAILY_KCAL);
   return aimed < floor ? { kcal: floor, floored: true } : { kcal: aimed, floored: false };
 }
@@ -109,16 +126,22 @@ function fit(n: number, r: { min: number; max: number; step: number }): { value:
   return { value, capped: value !== rounded };
 }
 
+/** The aim, except that an underweight body is never put on a deficit. */
+const safeAim = (b: Body): Aim => (b.aim === 'lean' && isUnderweight(b.heightCm, b.weightKg) ? 'maintain' : b.aim);
+
 export function dinnerEstimate(b: Body): DinnerEstimate {
   const share = b.dinnerShare ?? DEFAULT_DINNER_SHARE;
+  const aim = safeAim(b);
   const day = dailyKcal(b);
+  const dinner = day.kcal * share;
   const trains = b.activity === 'active' || b.activity === 'very';
-  const perKg = PROTEIN_PER_KG[b.aim] + (trains ? TRAINING_PROTEIN_BONUS : 0);
-  const kcal = fit(day.kcal * share, KCAL);
+  const perKg = PROTEIN_PER_KG[aim] + (trains ? TRAINING_PROTEIN_BONUS : 0);
+  const kcal = fit(dinner * (b.extras ? 1 - EXTRAS_SHARE : 1), KCAL);
+  const extrasKcal = b.extras ? Math.round((dinner * EXTRAS_SHARE) / 5) * 5 : 0;
   const protein = fit(referenceWeight(b.heightCm, b.weightKg) * perKg * (share + PROTEIN_EXTRA_SHARE), PROTEIN);
   // No more than 35% of the dinner's calories, rounded down to the slider's step.
   const ceiling = Math.max(PROTEIN.min, Math.floor((kcal.value * MAX_PROTEIN_KCAL_SHARE) / 4 / PROTEIN.step) * PROTEIN.step);
-  return { kcal: kcal.value, protein: Math.min(protein.value, ceiling), floored: day.floored, capped: kcal.capped || protein.capped };
+  return { kcal: kcal.value, protein: Math.min(protein.value, ceiling), floored: day.floored, capped: kcal.capped || protein.capped, extrasKcal, aim };
 }
 
 /** Imperial, for people who measure in feet and pounds. */

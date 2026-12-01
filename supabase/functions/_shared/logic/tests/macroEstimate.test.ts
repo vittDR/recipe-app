@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  bodyIsValid, cmFromIn, dailyKcal, dinnerEstimate, inFromCm, kgFromLb, lbFromKg, referenceWeight, restingKcal, type Body,
+  bodyIsValid, bmi, cmFromIn, isUnderweight, dailyKcal, dinnerEstimate, inFromCm, kgFromLb, lbFromKg, referenceWeight, restingKcal, type Body,
 } from '../macroEstimate.ts';
 
 const man: Body = { heightCm: 175, weightKg: 70, age: 30, sex: 'male', activity: 'active', aim: 'maintain' };
@@ -26,7 +26,7 @@ test('daily needs land in the published reference ranges', () => {
 
 test('maintaining: dinner is 35% of the day, rounded to the slider steps', () => {
   // 1320.25 × 1.4 × 0.35 = 647 → 650. Protein 60 × 1.2 × 0.4 = 28.8 → 30.
-  assert.deepEqual(dinnerEstimate(woman), { kcal: 650, protein: 30, floored: false, capped: false });
+  assert.deepEqual(dinnerEstimate(woman), { kcal: 650, protein: 30, floored: false, capped: false, extrasKcal: 0, aim: 'maintain' });
 });
 
 test('losing and gaining are a share of the day, the same for every size', () => {
@@ -94,4 +94,32 @@ test('imperial converts both ways', () => {
   assert.ok(Math.abs(kgFromLb(165) - 74.84) < 0.01);
   assert.equal(inFromCm(230), 91);
   assert.equal(lbFromKg(250), 551);
+});
+
+// 164 cm, 49 kg, 31, sport 3–5 times a week: the profile that prompted the 1.6.
+const her: Body = { heightCm: 164, weightKg: 49, age: 31, sex: 'female', activity: 'active', aim: 'maintain' };
+
+test('training 3–5 times a week is 1.6 × resting energy', () => {
+  // 1,199 resting + digestion, everyday movement and the sessions averaged over the week.
+  assert.equal(Math.round(dailyKcal(her).kcal), 1918);
+  assert.equal(dinnerEstimate(her).kcal, 675); // 1918 × 0.35 = 671
+});
+
+test('losing isn’t offered under a BMI of 18.5: it maintains instead', () => {
+  assert.ok(Math.abs(bmi(164, 49) - 18.2) < 0.05);
+  assert.ok(isUnderweight(164, 49));
+  assert.ok(!isUnderweight(165, 60));
+  const lean = dinnerEstimate({ ...her, aim: 'lean' });
+  assert.equal(lean.aim, 'maintain');
+  assert.equal(lean.kcal, dinnerEstimate(her).kcal);
+  assert.equal(dinnerEstimate({ ...woman, aim: 'lean' }).aim, 'lean');
+});
+
+test('a dessert or a starter keeps 20% of dinner aside, protein stays with the main dish', () => {
+  const plain = dinnerEstimate(her);
+  const extras = dinnerEstimate({ ...her, extras: true });
+  assert.equal(extras.kcal, 525); // 671 × 0.8 = 537
+  assert.equal(extras.extrasKcal, 135); // 671 × 0.2 = 134
+  assert.equal(extras.protein, plain.protein);
+  assert.equal(plain.extrasKcal, 0);
 });
