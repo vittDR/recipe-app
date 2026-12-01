@@ -3626,5 +3626,711 @@
         "it": "Yogurt aglio e prezzemolo"
       }
     ]
+  },
+  {
+    "id": "204e0dc4-14b2-42ae-9448-8891416dafaa",
+    "title": "Air-fryer fish tacos with pineapple-lime slaw",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 15,
+    "cook_min": 10,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "mexican",
+    "tags": [
+      "mexican",
+      "high protein",
+      "healthy",
+      "quick",
+      "summer"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "bc5ddacb-e005-4fcc-9003-9c043b0785f7",
+        "text": "400 g hake, fillets",
+        "component": 0
+      },
+      {
+        "id": "e62c65f5-1bfb-432b-a13f-34b2eb6b409b",
+        "text": "1 tsp chili powder",
+        "component": 0
+      },
+      {
+        "id": "22b4d01c-c11a-4fad-86c8-28503d391f01",
+        "text": "1 tsp cumin",
+        "component": 0
+      },
+      {
+        "id": "25d4c67f-3586-4568-ac7e-db161ba44337",
+        "text": "1 tsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "60fa088c-e6db-44bf-82ba-dd94e15ace47",
+        "text": "120 g tortillas, small corn",
+        "component": 1
+      },
+      {
+        "id": "267351ab-9af6-4ee8-a35c-55204a4898ad",
+        "text": "150 g cabbage, finely shredded",
+        "component": 2
+      },
+      {
+        "id": "8cad28aa-3b76-4a96-9184-a491e5f70b8c",
+        "text": "1 carrot, grated",
+        "component": 2
+      },
+      {
+        "id": "c904a342-7a4c-47d2-b6e9-6ac15d975b13",
+        "text": "150 g pineapple, finely diced",
+        "component": 2
+      },
+      {
+        "id": "0a4268ab-dfc5-468f-945c-819633a644e5",
+        "text": "2 limes",
+        "component": 2
+      },
+      {
+        "id": "405621f3-ae70-4c03-8040-500bc3e06207",
+        "text": "1 fresh chilli, finely chopped",
+        "optional": true,
+        "component": 2
+      },
+      {
+        "id": "b3c37b35-cebb-4282-a9ce-47e3f3e3b114",
+        "text": "5 g fresh coriander, chopped",
+        "optional": true,
+        "component": 2
+      },
+      {
+        "id": "c6de617a-d328-4e0c-9a29-68fd4b2863fa",
+        "text": "100 g greek yogurt",
+        "component": 3
+      },
+      {
+        "id": "3335b682-34bf-41c4-9a08-738b97ad0448",
+        "text": "salt"
+      },
+      {
+        "id": "7b67dbc1-62a9-47ba-be61-bb71648221d9",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Toss the cabbage, carrot, pineapple, chilli and coriander with the juice of 1 lime and a pinch of salt.",
+      "Stir the zest and juice of half the other lime and a pinch of salt into the yogurt.",
+      "Rub the hake with the chili powder, cumin, oil and salt and air-fry at 200°C for 8–10 min until it flakes.",
+      "Warm the tortillas in the air fryer for 1 min, or in a dry pan.",
+      "Fill the tortillas with big flakes of fish and the slaw, spoon over the lime yogurt and serve with the last lime wedges."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Tacos de poisson au air fryer, salade de chou ananas-citron vert",
+        "steps": [
+          "Mélanger le chou, la carotte, l'ananas, le piment et la coriandre avec le jus de 1 citron vert et une pincée de sel.",
+          "Incorporer au yaourt le zeste et le jus d'une moitié de l'autre citron vert et une pincée de sel.",
+          "Frotter le merlu avec le piment en poudre, le cumin, l'huile et du sel et le cuire au air fryer à 200 °C pendant 8 à 10 min jusqu'à ce qu'il s'effeuille.",
+          "Réchauffer les tortillas 1 min au air fryer ou dans une poêle sèche.",
+          "Garnir les tortillas de gros morceaux de poisson et de salade de chou, napper de yaourt au citron vert et servir avec le reste du citron vert en quartiers."
+        ]
+      },
+      "it": {
+        "title": "Tacos di pesce in friggitrice ad aria con insalata di cavolo, ananas e lime",
+        "steps": [
+          "Condire cavolo, carota, ananas, peperoncino e coriandolo con il succo di 1 lime e un pizzico di sale.",
+          "Mescolare allo yogurt la scorza e il succo di mezzo lime e un pizzico di sale.",
+          "Massaggiare il nasello con peperoncino in polvere, cumino, olio e sale e cuocerlo in friggitrice ad aria a 200 °C per 8–10 min finché si sfalda.",
+          "Scaldare le tortillas 1 min in friggitrice ad aria o in una padella senza grassi.",
+          "Farcire le tortillas con grosse scaglie di pesce e l'insalata di cavolo, completare con lo yogurt al lime e servire con gli spicchi di lime rimasti."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Spiced hake",
+        "fr": "Merlu épicé",
+        "it": "Nasello speziato"
+      },
+      {
+        "en": "Tortillas",
+        "fr": "Tortillas",
+        "it": "Tortillas"
+      },
+      {
+        "en": "Pineapple-lime slaw",
+        "fr": "Salade de chou ananas-citron vert",
+        "it": "Insalata di cavolo con ananas e lime"
+      },
+      {
+        "en": "Lime yogurt",
+        "fr": "Yaourt au citron vert",
+        "it": "Yogurt al lime"
+      }
+    ]
+  },
+  {
+    "id": "b4f747a9-98d1-47cb-90b2-006e9e81c35a",
+    "title": "Air-fryer allspice salmon with sweet potato, corn and lime yogurt",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 10,
+    "cook_min": 18,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "caribbean",
+    "tags": [
+      "caribbean",
+      "high protein",
+      "healthy",
+      "autumn"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "08656501-1228-4e25-a795-4ee4ed0601e4",
+        "text": "320 g salmon fillet",
+        "component": 0
+      },
+      {
+        "id": "4e9ed30e-41f6-4438-8edf-de0be3ce5725",
+        "text": "½ tsp allspice",
+        "component": 0
+      },
+      {
+        "id": "cd6c1e0d-796f-4829-bcff-c527a0286c9a",
+        "text": "1 tsp smoked paprika",
+        "component": 0
+      },
+      {
+        "id": "73c9daeb-cff9-47bc-aa91-101c82692259",
+        "text": "400 g sweet potato, cut into 2 cm cubes",
+        "component": 1
+      },
+      {
+        "id": "948a5c92-6efc-4aa2-aab4-90a1ef11928a",
+        "text": "140 g corn, drained",
+        "component": 1
+      },
+      {
+        "id": "bf2fe2e8-71b9-452e-b9c6-68f25b6bc724",
+        "text": "120 g spinach, baby",
+        "component": 2
+      },
+      {
+        "id": "5e3c6031-e4a3-4c28-8c8d-e67066baf165",
+        "text": "100 g greek yogurt",
+        "component": 3
+      },
+      {
+        "id": "4af61a6d-b9da-4e05-b885-15fba169cd36",
+        "text": "2 limes",
+        "component": 3
+      },
+      {
+        "id": "924ee28f-a2c2-4bc0-94c3-ba3eddde6ebb",
+        "text": "1 clove garlic, grated",
+        "component": 3
+      },
+      {
+        "id": "ad434d40-da88-4483-9646-6a7921236036",
+        "text": "salt"
+      },
+      {
+        "id": "3feca1df-4edf-41a5-8531-0184bec076ed",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Season the sweet potato with salt and air-fry at 200°C for 8 min.",
+      "Rub the salmon with the allspice, paprika and salt; add the corn to the basket, lay the salmon on top of the vegetables and air-fry at 200°C for 8–10 min more until the salmon just flakes and the sweet potato is soft.",
+      "Meanwhile stir the garlic, the zest of 1 lime, half its juice and a pinch of salt into the yogurt.",
+      "Toss the spinach with the rest of that lime's juice and a pinch of salt.",
+      "Serve the salmon with the sweet potato and corn, the spinach and the lime yogurt, with the other lime in wedges."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Saumon au piment de la Jamaïque au air fryer, patate douce, maïs et yaourt au citron vert",
+        "steps": [
+          "Saler la patate douce et la cuire au air fryer à 200 °C pendant 8 min.",
+          "Frotter le saumon avec le piment de la Jamaïque, le paprika et du sel ; ajouter le maïs dans le panier, poser le saumon sur les légumes et cuire au air fryer à 200 °C encore 8 à 10 min jusqu'à ce que le saumon s'effeuille tout juste et que la patate douce soit tendre.",
+          "Pendant ce temps, incorporer au yaourt l'ail, le zeste de 1 citron vert, la moitié de son jus et une pincée de sel.",
+          "Mélanger les épinards avec le reste du jus de ce citron vert et une pincée de sel.",
+          "Servir le saumon avec la patate douce et le maïs, les épinards et le yaourt au citron vert, avec l'autre citron vert en quartiers."
+        ]
+      },
+      "it": {
+        "title": "Salmone al pimento in friggitrice ad aria con patata dolce, mais e yogurt al lime",
+        "steps": [
+          "Salare la patata dolce e cuocerla in friggitrice ad aria a 200 °C per 8 min.",
+          "Massaggiare il salmone con pimento, paprika e sale; aggiungere il mais nel cestello, adagiare il salmone sulle verdure e cuocere in friggitrice ad aria a 200 °C per altri 8–10 min finché il salmone si sfalda appena e la patata dolce è morbida.",
+          "Nel frattempo mescolare allo yogurt l'aglio, la scorza di 1 lime, metà del suo succo e un pizzico di sale.",
+          "Condire gli spinaci con il resto del succo di quel lime e un pizzico di sale.",
+          "Servire il salmone con patata dolce e mais, gli spinaci e lo yogurt al lime, con l'altro lime a spicchi."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Allspice salmon",
+        "fr": "Saumon au piment de la Jamaïque",
+        "it": "Salmone al pimento"
+      },
+      {
+        "en": "Sweet potato and corn",
+        "fr": "Patate douce et maïs",
+        "it": "Patata dolce e mais"
+      },
+      {
+        "en": "Spinach salad",
+        "fr": "Salade d'épinards",
+        "it": "Insalata di spinaci"
+      },
+      {
+        "en": "Lime yogurt crema",
+        "fr": "Crème yaourt-citron vert",
+        "it": "Crema di yogurt al lime"
+      }
+    ]
+  },
+  {
+    "id": "822e7136-6e2a-4b0a-adb1-2a4daa2d70ad",
+    "title": "Air-fryer prawn quinoa bowls with charred corn and green chilli-coriander salsa",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 12,
+    "cook_min": 15,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "mexican",
+    "tags": [
+      "mexican",
+      "bowl",
+      "high protein",
+      "healthy",
+      "spicy",
+      "summer"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "3f29f1dc-c61a-4412-8d9f-605b58d09d8b",
+        "text": "400 g prawns, peeled",
+        "component": 0
+      },
+      {
+        "id": "4dabe310-7a84-4cc4-92ec-f8a290b1aaf4",
+        "text": "1 tsp smoked paprika",
+        "component": 0
+      },
+      {
+        "id": "79c13277-572b-416b-bb22-631c4fec585a",
+        "text": "1 tsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "e3349317-9be4-48b7-a109-7d233a9530ba",
+        "text": "100 g quinoa",
+        "component": 1
+      },
+      {
+        "id": "cbe5f279-a90a-4a51-8464-e1828cd50c8e",
+        "text": "200 g corn, drained",
+        "component": 2
+      },
+      {
+        "id": "4b5bd316-a9ab-47eb-8ba5-1ea8e3655597",
+        "text": "½ cucumber, diced",
+        "component": 2
+      },
+      {
+        "id": "cb904b2f-fb61-4c5b-b4f4-80ddd867642e",
+        "text": "25 g fresh coriander, finely chopped",
+        "component": 3
+      },
+      {
+        "id": "14c2c997-2941-467a-b160-e9d06d94f862",
+        "text": "1 fresh chilli, green, finely chopped",
+        "component": 3
+      },
+      {
+        "id": "59d13f7c-db65-40b5-b21b-6ce70e578a7f",
+        "text": "2 limes",
+        "component": 3
+      },
+      {
+        "id": "26553eaa-69fd-41c2-a670-f9d2ece59ddd",
+        "text": "2 tsp olive oil",
+        "component": 3
+      },
+      {
+        "id": "0e8dd300-7e9a-4b8d-97bf-74f0e40eca60",
+        "text": "1 clove garlic, grated",
+        "component": 3
+      },
+      {
+        "id": "d8b0d213-820b-4faf-a296-568f7bd781da",
+        "text": "salt"
+      },
+      {
+        "id": "c67dd1f1-7bf2-45d0-be49-c120d03a2bf6",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Rinse the quinoa and simmer it in a pot with 200 ml water and a pinch of salt, covered, for 12 min; leave covered off the heat for 3 min.",
+      "Meanwhile air-fry the corn at 200°C for 8 min, shaking once, until charred in places.",
+      "Toss the prawns with the paprika, 1 tsp oil and salt, add them to the basket with the corn and air-fry at 200°C for 5–6 min until pink all through.",
+      "While they cook, mix the coriander, chilli, garlic, the juice of 1½ limes, 2 tsp oil and a pinch of salt into a salsa.",
+      "Fill bowls with the quinoa, the corn, the cucumber and the prawns, spoon over the salsa and serve with the last lime wedges."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Bols de quinoa aux crevettes au air fryer, maïs grillé et salsa piment vert-coriandre",
+        "steps": [
+          "Rincer le quinoa et le cuire à couvert dans une casserole avec 200 ml d'eau et une pincée de sel pendant 12 min ; laisser reposer 3 min à couvert hors du feu.",
+          "Pendant ce temps, cuire le maïs au air fryer à 200 °C pendant 8 min en secouant une fois, jusqu'à ce qu'il grille par endroits.",
+          "Mélanger les crevettes avec le paprika, 1 c. à café d'huile et du sel, les ajouter dans le panier avec le maïs et cuire au air fryer à 200 °C pendant 5 à 6 min jusqu'à ce qu'elles soient roses à cœur.",
+          "Pendant la cuisson, mélanger la coriandre, le piment, l'ail, le jus de 1 citron vert et demi, 2 c. à café d'huile et une pincée de sel pour faire une salsa.",
+          "Garnir des bols de quinoa, de maïs, de concombre et de crevettes, napper de salsa et servir avec le reste du citron vert en quartiers."
+        ]
+      },
+      "it": {
+        "title": "Bowl di quinoa con gamberi in friggitrice ad aria, mais abbrustolito e salsa di peperoncino verde e coriandolo",
+        "steps": [
+          "Sciacquare la quinoa e cuocerla coperta in una pentola con 200 ml d'acqua e un pizzico di sale per 12 min; lasciarla riposare coperta 3 min fuori dal fuoco.",
+          "Nel frattempo cuocere il mais in friggitrice ad aria a 200 °C per 8 min, scuotendo una volta, finché è abbrustolito qua e là.",
+          "Condire i gamberi con paprika, 1 cucchiaino d'olio e sale, aggiungerli nel cestello con il mais e cuocere in friggitrice ad aria a 200 °C per 5–6 min finché sono rosa in tutto lo spessore.",
+          "Durante la cottura mescolare coriandolo, peperoncino, aglio, il succo di 1 lime e mezzo, 2 cucchiaini d'olio e un pizzico di sale per fare una salsa.",
+          "Riempire le bowl con quinoa, mais, cetriolo e gamberi, completare con la salsa e servire con gli spicchi di lime rimasti."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Prawns",
+        "fr": "Crevettes",
+        "it": "Gamberi"
+      },
+      {
+        "en": "Quinoa",
+        "fr": "Quinoa",
+        "it": "Quinoa"
+      },
+      {
+        "en": "Charred corn and cucumber",
+        "fr": "Maïs grillé et concombre",
+        "it": "Mais abbrustolito e cetriolo"
+      },
+      {
+        "en": "Green chilli-coriander salsa",
+        "fr": "Salsa piment vert-coriandre",
+        "it": "Salsa di peperoncino verde e coriandolo"
+      }
+    ]
+  },
+  {
+    "id": "2de889aa-d380-4892-a013-13dabda54c21",
+    "title": "One-pan cod veracruzana with potatoes",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 10,
+    "cook_min": 20,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "mexican",
+    "tags": [
+      "mexican",
+      "one-pot",
+      "high protein",
+      "healthy",
+      "light"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": []
+    },
+    "ingredients": [
+      {
+        "id": "c26d0c3e-7486-46a8-8d05-04c5725f6e44",
+        "text": "400 g cod fillet",
+        "component": 0
+      },
+      {
+        "id": "da2ab9df-332f-47e8-9b61-f649ccb9c9b8",
+        "text": "450 g potatoes, cut into 1.5 cm cubes",
+        "component": 0
+      },
+      {
+        "id": "d18f4a68-dae9-4501-a5fe-742dbb2b939c",
+        "text": "3 tomatoes, chopped",
+        "component": 0
+      },
+      {
+        "id": "a4d4fe8e-db4a-46a1-8bec-64f0a8920988",
+        "text": "1 bell pepper, sliced",
+        "component": 0
+      },
+      {
+        "id": "8d1bbccb-5cee-48bf-94d9-30479526abe7",
+        "text": "1 onion, sliced",
+        "component": 0
+      },
+      {
+        "id": "e77a66de-24a1-45f3-a076-d300a4e920a1",
+        "text": "30 g olives, green, halved",
+        "component": 0
+      },
+      {
+        "id": "63545ae8-71d8-4433-8f99-29d87edc3a97",
+        "text": "15 g capers",
+        "component": 0
+      },
+      {
+        "id": "67a931e5-eb25-441a-9c61-d6647505ecc7",
+        "text": "2 cloves garlic, sliced",
+        "component": 0
+      },
+      {
+        "id": "f37a7ada-a583-4737-bd44-72708c9e5430",
+        "text": "1 tsp dried oregano",
+        "component": 0
+      },
+      {
+        "id": "e24ddd9e-50a0-4916-8319-72a69de9bd6a",
+        "text": "1 tbsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "23adb0d6-44c5-4e36-973c-5100071047d3",
+        "text": "2 limes",
+        "component": 0
+      },
+      {
+        "id": "5486b365-f976-4b3a-8c87-6a3162b0cef9",
+        "text": "5 g parsley, chopped",
+        "optional": true,
+        "component": 0
+      },
+      {
+        "id": "4d044e8c-82da-4f39-abd9-e712be9c10b1",
+        "text": "salt"
+      },
+      {
+        "id": "54ee6d89-a81e-499b-bc0c-b7b708b1fc38",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Heat the oil in a large lidded frying pan and soften the onion, pepper and garlic for 3 min.",
+      "Add the potatoes, a good pinch of salt and 150 ml water, cover and cook 10 min over medium heat until almost tender.",
+      "Add the tomatoes, olives, capers and oregano and cook uncovered 2 min.",
+      "Season the cod, nestle it into the pan, cover and cook 6–7 min over medium-low heat until it flakes.",
+      "Squeeze the juice of 1 lime over the fish, scatter the parsley and serve with the other lime in wedges."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Cabillaud à la veracruzana et pommes de terre en une poêle",
+        "steps": [
+          "Chauffer l'huile dans une grande poêle avec couvercle et faire fondre l'oignon, le poivron et l'ail pendant 3 min.",
+          "Ajouter les pommes de terre, une bonne pincée de sel et 150 ml d'eau, couvrir et cuire 10 min à feu moyen jusqu'à ce qu'elles soient presque tendres.",
+          "Ajouter les tomates, les olives, les câpres et l'origan et cuire 2 min à découvert.",
+          "Assaisonner le cabillaud, le déposer dans la poêle, couvrir et cuire 6 à 7 min à feu moyen-doux jusqu'à ce qu'il s'effeuille.",
+          "Presser le jus de 1 citron vert sur le poisson, parsemer de persil et servir avec l'autre citron vert en quartiers."
+        ]
+      },
+      "it": {
+        "title": "Merluzzo alla veracruzana con patate in una padella",
+        "steps": [
+          "Scaldare l'olio in una padella grande con coperchio e appassire cipolla, peperone e aglio per 3 min.",
+          "Aggiungere le patate, un bel pizzico di sale e 150 ml d'acqua, coprire e cuocere 10 min a fuoco medio finché sono quasi tenere.",
+          "Aggiungere pomodori, olive, capperi e origano e cuocere 2 min senza coperchio.",
+          "Salare e pepare il merluzzo, adagiarlo nella padella, coprire e cuocere 6–7 min a fuoco medio-basso finché si sfalda.",
+          "Spremere il succo di 1 lime sul pesce, cospargere di prezzemolo e servire con l'altro lime a spicchi."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Cod veracruzana with potatoes",
+        "fr": "Cabillaud à la veracruzana et pommes de terre",
+        "it": "Merluzzo alla veracruzana con patate"
+      }
+    ]
+  },
+  {
+    "id": "fdcccb3f-a02a-4eb1-804f-c6a3694cfc02",
+    "title": "Air-fryer prawn tostadas with black beans, cabbage and lime-chilli dressing",
+    "language": "en",
+    "servings": 2,
+    "prep_min": 15,
+    "cook_min": 12,
+    "source_type": "seed",
+    "ai_generated_recipe": true,
+    "source_name": "Claude",
+    "cuisine": "mexican",
+    "tags": [
+      "mexican",
+      "high protein",
+      "healthy",
+      "spicy",
+      "summer"
+    ],
+    "difficulty": "easy",
+    "equipment": {
+      "pots": 1,
+      "oven": false,
+      "special": [
+        "air fryer"
+      ]
+    },
+    "ingredients": [
+      {
+        "id": "bf745e1b-a618-4807-a602-5a44599590f7",
+        "text": "400 g prawns, peeled",
+        "component": 0
+      },
+      {
+        "id": "bf7b4bd1-a0d2-45ee-92e0-41ea940748a9",
+        "text": "1 tsp smoked paprika",
+        "component": 0
+      },
+      {
+        "id": "f95e855a-1259-4f4e-9811-994e4573bca4",
+        "text": "1 tsp olive oil",
+        "component": 0
+      },
+      {
+        "id": "d8989ac1-2a28-48ea-9b6a-0353ece774be",
+        "text": "120 g tortillas, small corn",
+        "component": 1
+      },
+      {
+        "id": "ea982f14-fc50-4508-8010-57a0f1da4af9",
+        "text": "120 g black beans, drained",
+        "component": 1
+      },
+      {
+        "id": "cfae00e5-7926-4d28-b317-fa599f82bbbb",
+        "text": "1 tsp cumin",
+        "component": 1
+      },
+      {
+        "id": "41bce3d1-59ae-46e9-a10b-266c7c2831c3",
+        "text": "150 g cabbage, finely shredded",
+        "component": 2
+      },
+      {
+        "id": "2af6a07f-654c-40e7-9dfd-7a0fcd3b143a",
+        "text": "2 tomatoes, diced",
+        "component": 2
+      },
+      {
+        "id": "0f6306b0-b00c-4c78-975f-ed07fc301e77",
+        "text": "½ avocado, sliced",
+        "component": 2
+      },
+      {
+        "id": "a2518902-2eda-490b-971c-0be14c007972",
+        "text": "2 limes",
+        "component": 3
+      },
+      {
+        "id": "5432b3ce-3cbe-4346-93cb-df3c0c94cf36",
+        "text": "1 fresh chilli, finely chopped",
+        "component": 3
+      },
+      {
+        "id": "89e13505-db5d-476f-8f98-f360d68c5f67",
+        "text": "2 tsp olive oil",
+        "component": 3
+      },
+      {
+        "id": "71e89e7f-4526-4e3a-8ae1-b6265714efee",
+        "text": "salt"
+      },
+      {
+        "id": "68ef9fd6-7220-4eba-8d26-4810e116395b",
+        "text": "black pepper"
+      }
+    ],
+    "steps": [
+      "Air-fry the tortillas in a single layer at 200°C for 4–5 min, in batches if needed, until crisp.",
+      "Toss the prawns with the paprika, 1 tsp oil and salt and air-fry at 200°C for 5–6 min until pink all through.",
+      "Meanwhile mash the black beans with the cumin, a squeeze of lime, a splash of water and a pinch of salt.",
+      "Whisk the juice of 1½ limes with the chilli, 2 tsp oil and a pinch of salt, and toss half of it with the cabbage.",
+      "Spread the beans on the tostadas, top with the cabbage, tomatoes, avocado and prawns, drizzle with the rest of the dressing and serve with the last lime wedges."
+    ],
+    "translations": {
+      "fr": {
+        "title": "Tostadas aux crevettes au air fryer, haricots noirs, chou et sauce citron vert-piment",
+        "steps": [
+          "Cuire les tortillas en une seule couche au air fryer à 200 °C pendant 4 à 5 min, en plusieurs fois si besoin, jusqu'à ce qu'elles soient croustillantes.",
+          "Mélanger les crevettes avec le paprika, 1 c. à café d'huile et du sel et les cuire au air fryer à 200 °C pendant 5 à 6 min jusqu'à ce qu'elles soient roses à cœur.",
+          "Pendant ce temps, écraser les haricots noirs avec le cumin, un filet de jus de citron vert, un peu d'eau et une pincée de sel.",
+          "Fouetter le jus de 1 citron vert et demi avec le piment, 2 c. à café d'huile et une pincée de sel, et en mélanger la moitié avec le chou.",
+          "Étaler les haricots sur les tostadas, ajouter le chou, les tomates, l'avocat et les crevettes, arroser du reste de sauce et servir avec le dernier citron vert en quartiers."
+        ]
+      },
+      "it": {
+        "title": "Tostadas di gamberi in friggitrice ad aria con fagioli neri, cavolo e condimento lime e peperoncino",
+        "steps": [
+          "Cuocere le tortillas in un solo strato in friggitrice ad aria a 200 °C per 4–5 min, in più volte se serve, finché sono croccanti.",
+          "Condire i gamberi con paprika, 1 cucchiaino d'olio e sale e cuocerli in friggitrice ad aria a 200 °C per 5–6 min finché sono rosa in tutto lo spessore.",
+          "Nel frattempo schiacciare i fagioli neri con il cumino, un po' di succo di lime, un goccio d'acqua e un pizzico di sale.",
+          "Sbattere il succo di 1 lime e mezzo con il peperoncino, 2 cucchiaini d'olio e un pizzico di sale e condire il cavolo con metà del condimento.",
+          "Spalmare i fagioli sulle tostadas, completare con cavolo, pomodori, avocado e gamberi, irrorare con il resto del condimento e servire con l'ultimo lime a spicchi."
+        ]
+      }
+    },
+    "components": [
+      {
+        "en": "Prawns",
+        "fr": "Crevettes",
+        "it": "Gamberi"
+      },
+      {
+        "en": "Tostadas with black beans",
+        "fr": "Tostadas aux haricots noirs",
+        "it": "Tostadas con fagioli neri"
+      },
+      {
+        "en": "Cabbage, tomato and avocado",
+        "fr": "Chou, tomate et avocat",
+        "it": "Cavolo, pomodoro e avocado"
+      },
+      {
+        "en": "Lime-chilli dressing",
+        "fr": "Sauce citron vert-piment",
+        "it": "Condimento lime e peperoncino"
+      }
+    ]
   }
 ]
