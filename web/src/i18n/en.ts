@@ -145,6 +145,7 @@ export const en = {
     goalTitle: 'What’s your goal?',
     goal: 'Your goal',
     aims: { lean: 'Lose weight', maintain: 'Maintain', build: 'Gain muscle' },
+    dinnerSection: 'Your dinner',
     dinnerSize: 'How big is dinner for you?',
     optional: 'optional',
     dinnerSizeHint: 'Light dinner, usual, or your main meal of the day. Not sure? Keep 35%.',

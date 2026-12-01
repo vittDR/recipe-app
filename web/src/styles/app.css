@@ -3934,6 +3934,12 @@ body:has(.moment) .tabbar {
   color: var(--muted);
 }
 
+.helper-section {
+  margin: var(--space-9) var(--space-1) 0;
+  font: var(--t-title-s);
+  color: var(--ink);
+}
+
 .helper-label--spaced {
   margin-top: var(--space-4);
 }
@@ -4099,7 +4105,7 @@ body:has(.moment) .tabbar {
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  margin-top: var(--space-4);
+  margin-top: var(--space-3);
   padding: var(--space-3) var(--space-5);
 }
 

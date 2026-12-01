@@ -143,6 +143,7 @@ export const fr: Dictionary = {
     goalTitle: 'Quel est votre objectif ?',
     goal: 'Votre objectif',
     aims: { lean: 'Mincir', maintain: 'Maintenir', build: 'Se muscler' },
+    dinnerSection: 'Votre dîner',
     dinnerSize: 'Quelle place prend le dîner ?',
     optional: 'facultatif',
     dinnerSizeHint: 'Dîner léger, habituel, ou votre repas principal. Pas sûr ? Gardez 35 %.',

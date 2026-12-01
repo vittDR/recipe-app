@@ -179,9 +179,11 @@ export function MacroHelper({ page, initialAim, onNext, onBack, onUse }: {
             options={AIMS.filter((a) => !under || a !== 'lean').map((a) => ({ value: a, label: t(`macroHelp.aims.${a}`) }))} />
           {under && <p className="helper-hint">{t('macroHelp.underweight')}</p>}
 
-          <h2 className="helper-label helper-label--spaced">
+          {/* Not part of the goal: how the dinner sits in the day, so it gets a heading of its own. */}
+          <h2 className="helper-section">{t('macroHelp.dinnerSection')}</h2>
+          <h3 className="helper-label">
             {t('macroHelp.dinnerSize')} <span className="helper-label__optional">· {t('macroHelp.optional')}</span>
-          </h2>
+          </h3>
           <Segmented<string> label={t('macroHelp.dinnerSize')} value={String(share)} onChange={(v) => setShare(Number(v) as DinnerShare)}
             options={DINNER_SHARES.map((s) => ({ value: String(s), label: `${Math.round(s * 100)}${locale === 'fr' ? ' %' : '%'}` }))} />
           <p className="helper-hint">{t('macroHelp.dinnerSizeHint')}</p>
