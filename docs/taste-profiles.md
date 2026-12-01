@@ -243,14 +243,51 @@ undoing and answering again shows the same next card.
 The person can stop after 20 ("That's enough for now"). Diet and never rules
 filter the pool, as today. Only cards with photos are shown, while any are left.
 
-**Cards: integrated variance reduction.** After each answer the model is
-refitted. The next card is the one whose answer would most reduce what the
-model doesn't know about the rest of the library:
+**Cards: confirm or overturn what the answers suggest (built, 2026-12).**
+After each answer the model is refitted and reads what it now believes
+(`quizBeliefs`): how often each of the six kinds of plate of the summary
+(`STYLE_REGIONS`), and whether each common taste in the pool (dish family,
+protein, sauce, starch, family of ingredients, broad cuisine, spicy; at least
+4% of the dishes) is liked, neutral or disliked (±0.5 frequency points). Each
+belief has a doubt: how likely the answers so far put it on the wrong side of
+a line (regularly / now and then / rarely for plates). The next card is the
+one whose answer settles most doubt:
+`Σ over beliefs of weight × doubt × (1 + FOLLOW_UP × moved) × cov(card, belief)² / ((var(card) + noise) · var(belief))`,
+where `moved` is how far onboarding and the answers have moved the belief
+from where it stands before anything is said, in prior sds (a kind of plate
+against the overall level, which every answer moves). `FOLLOW_UP` is 30 for
+tastes and 10 for plates. So a lead is followed up before new ground is
+broken: after a *not for me* on a ginger-soy salmon, fish comes back within
+2–4 cards on another plate (and other Asian or soy dishes, the other
+suspects); a *favourite* on a spicy dish brings another spicy one that
+differs otherwise; what is already clear isn't asked again. The earlier
+picker (integrated variance reduction over the library, below) is still
+there (`picker: 'variance'`).
+
+**What onboarding said** (`logic/quiz.ts`) steers it from the first card:
+- *Relevance*: a dish over the household's usual time, or outside its usual
+  effort, spice or cuisines (step 07), is dealt only on other evenings: it
+  weighs 0.3 (`OFF_WEEKNIGHT`), so the quiz asks about, and learns for, the
+  dishes the person will actually see.
+- *A prior*: the usual mood (comfort, light, healthy) and the person's goal
+  (lean, build) are soft answers on kinds of plate, and a spice or cuisine
+  asked for moves those features, at 0.3 of an answer. They only steer the
+  picker, so the quiz sets out to confirm them; the profile is learned from
+  the answers alone.
+
+Tapping a card opens the full recipe page (`RecipeView`, as in a deck), with
+the four answers floating at the bottom. The card shows time, difficulty, and
+kcal and protein for the person's plate.
+
+**Earlier: integrated variance reduction.** The next card was the one whose
+answer would most reduce what the model doesn't know about the rest of the
+library:
 `Σ over library dishes of cov(card, dish)² / (var(card) + noise)`, measured on
 a random sample of 150 dishes for speed. A card like many others, on a plate
 and with contents the person hasn't said much about yet, wins. An odd dish, or
-one like those already answered, doesn't. The first card needs no special
-case: it's simply the most typical dish.
+one like those already answered, doesn't. It ranks dishes about as well, but
+spreads over new ground and rarely comes back to check a lead, so the summary
+it leaves is less clear (Results).
 
 Two simpler pickers were tried and dropped. Picking the card the model is
 least sure about favoured dishes with many ingredients. Spending the first 10
@@ -330,6 +367,24 @@ What it says:
   so they can't show that benefit.
 - The spec's target of ρ ≥ 0.7 at 32 decisions is met for the mostly-balanced
   and lean personas, but not on average.
+
+**Confirm or overturn (2026-12).** `--strategies adaptive,beliefs:follow=30:fstyle=10`
+adds two measures of how clear the style it leaves is: *style*, the share of
+the six kinds of plate read at their true level (regularly / now and then /
+rarely), and *tastes*, the share of a person's real likes and dislikes (true
+effect past ±0.5) the model reads as such. 26 cards, 12 people per persona:
+
+| Picker | ρ | top-12 | style | tastes |
+| --- | --- | --- | --- | --- |
+| variance reduction | 0.52 | 0.64 | 0.78 | 0.22 |
+| beliefs, no follow-up | 0.49 | 0.60 | 0.84 | 0.22 |
+| **beliefs, follow-up 30 / 10** | 0.52 | 0.61 | **0.84** | **0.34** |
+
+Ranking is the same; the summary and the main likes and dislikes come out
+clearer. Following up on what moved matters: without it, or measured as
+variance explained (which the overall level dominates, so every card went to
+plates), tastes stay at 0.22–0.28. Much stronger follow-up (60) over-focuses
+and does worse. Differences under 0.02 are noise at this size.
 
 ## 5. The deck
 

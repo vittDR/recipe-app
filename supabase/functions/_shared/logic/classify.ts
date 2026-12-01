@@ -16,7 +16,7 @@ import { type Difficulty, type Equipment } from './facets.ts';
 import { type CatalogEntry, type Catalog, estimateMacros, gramsOf, type NormalisedIngredient } from './ingredients.ts';
 import { type Flavour, flavoursOf, type IngredientFamily } from './flavours.ts';
 
-export const CLASSIFICATION_VERSION = 10;
+export const CLASSIFICATION_VERSION = 11;
 
 export const PROTEIN_GROUPS = [
   'poultry', 'beef', 'pork', 'lamb', 'veal', 'game', 'offal', 'fish', 'shellfish', 'eggs', 'legumes', 'soy', 'dairy',
@@ -107,11 +107,15 @@ type HealthyFields = 'nutrition' | 'veg_g' | 'protein_groups' | 'starch_bases' |
   | 'dish_families' | 'cooking_methods';
 
 /** A balanced plate (above); false when the ingredients couldn't be read. */
-/** Which part of the plate a catalogue ingredient is: a protein, a starch base, a vegetable, or the rest. */
+/** A cooking fat (oil, butter, ghee): at least this much fat per 100 g. Cut for the whole pot only (portions.ts). */
+export const FAT_MIN_100G = 80;
+
+/** Which part of the plate a catalogue ingredient is: a protein, a starch base, a vegetable, a cooking fat, or the rest. */
 export function platePartOf(e: CatalogEntry | null | undefined): PlatePart {
   const traits = traitsOf(e ?? undefined);
   if (traits.some((t) => t.kind === 'protein')) return 'protein';
   if (traits.some((t) => t.kind === 'starch')) return 'starch';
+  if ((e?.fat_100g ?? 0) >= FAT_MIN_100G) return 'fat';
   return isVegetable(e) ? 'veg' : 'rest';
 }
 
@@ -167,6 +171,24 @@ export const EFFORT_LONG_MIN_MIN = 60;
 /** Required lines that aren't staples. */
 export const EFFORT_SHORT_LIST_MAX = 6;
 export const EFFORT_LONG_LIST_MIN = 13;
+/**
+ * Hands-on work, 0..3 (effortLevelOf): each measure scores 0 at its first
+ * bound and 3 at its second, in a line between; the level reads their mean
+ * against EFFORT_CUTS. Active minutes are the prep time (else 40 % of the
+ * total), lines are required ones that aren't staples, pots count the oven as
+ * one. On the library: a quarter at 0, half at 1, a quarter at 2, lasagnes and
+ * filled pasta at 3.
+ */
+export const EFFORT_SCALE = {
+  activeMin: [5, 30],
+  lines: [5, 15],
+  steps: [4, 9],
+  pots: [1, 3],
+} as const;
+/** Mean score from which the level is 1, 2 and 3. */
+export const EFFORT_CUTS = [0.9, 1.5, 2.2] as const;
+/** Sauces served with or on the food (a salsa, a glaze, a yogurt sauce) rather than cooked into a braise: a condiment. */
+export const CONDIMENT_SAUCES = ['citrus', 'soy_based', 'yogurt', 'chilli_based', 'mustard', 'peanut', 'herb_oil', 'mayonnaise'] as const;
 /** Grams per serving from which a seasonal ingredient sets the recipe's season: about a portion of vegetables, so half a pepper in a stew or one tomato in a sauce doesn't. */
 export const SEASON_MIN_G = 75;
 export const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
@@ -219,7 +241,7 @@ export interface Nutrition {
  * vegetables never below a full serving; the rest (sauce, fat, aromatics)
  * follows their servings.
  */
-export const PLATE_PARTS = ['protein', 'starch', 'veg', 'rest'] as const;
+export const PLATE_PARTS = ['protein', 'starch', 'veg', 'fat', 'rest'] as const;
 export type PlatePart = (typeof PLATE_PARTS)[number];
 /** One part's macros per serving. */
 export interface PartMacros {
@@ -267,6 +289,10 @@ export interface RecipeClassification {
   ingredient_families: IngredientFamily[] | null;
   /** How much work it is: quick or long, easy or hard, a short or long list (EFFORT_*). */
   effort: Effort[];
+  /** Hands-on work, 0 (almost none) to 3 (EFFORT_SCALE); null when there's nothing to read it from. */
+  effort_level?: number | null;
+  /** It comes with a condiment (CONDIMENT_SAUCES on a dish that isn't saucy or brothy). */
+  condiment?: boolean;
   /** Fields set from the recipe's own tags or cuisine rather than worked out. */
   sourced: string[];
 }
@@ -576,6 +602,14 @@ export function classifyRecipe(input: ClassifyInput): RecipeClassification {
   const lines = required.filter((i) => !(i.is_staple || i.catalog?.is_staple)).length;
   if (input.ingredients.length && lines <= EFFORT_SHORT_LIST_MAX) effort.add('short_list');
   if (lines >= EFFORT_LONG_LIST_MIN) effort.add('long_list');
+  const effortLevel = effortLevelOf({
+    activeMin: input.prepMin ?? (minutes !== null ? Math.round(0.4 * minutes) : null),
+    lines: input.ingredients.length ? lines : null,
+    steps: stepCount(input),
+    pots: input.equipment ? input.equipment.pots + (input.equipment.oven ? 1 : 0) : null,
+    hard: input.difficulty === 'hard',
+  });
+  const condiment = readable && (sauceLevel ?? 0) <= 1 && CONDIMENT_SAUCES.some((x) => sauces.has(x as SauceFamily));
 
   return {
     version: CLASSIFICATION_VERSION,
@@ -600,8 +634,30 @@ export function classifyRecipe(input: ClassifyInput): RecipeClassification {
     flavours: readable ? flavours : null,
     ingredient_families: readable ? ingredientFamilies : null,
     effort: ordered(EFFORT, effort),
+    effort_level: effortLevel,
+    condiment,
     sourced: [...sourced].sort(),
   };
+}
+
+/** Steps in one language: the input carries every language's, one after the other. */
+function stepCount(input: { steps: string[]; titles: string[] }): number | null {
+  if (!input.steps.length) return null;
+  return Math.round(input.steps.length / Math.max(1, input.titles.length));
+}
+
+/** Hands-on work, 0..3, from what's known (EFFORT_SCALE); a hard recipe is 3. Null when nothing is. */
+export function effortLevelOf(x: { activeMin: number | null; lines: number | null; steps: number | null; pots: number | null; hard?: boolean }): number | null {
+  if (x.hard) return 3;
+  const score = (v: number | null, [lo, hi]: readonly [number, number]) =>
+    (v === null ? null : Math.max(0, Math.min(3, (3 * (v - lo)) / (hi - lo))));
+  const scores = [
+    score(x.activeMin, EFFORT_SCALE.activeMin), score(x.lines, EFFORT_SCALE.lines),
+    score(x.steps, EFFORT_SCALE.steps), score(x.pots, EFFORT_SCALE.pots),
+  ].filter((v): v is number => v !== null);
+  if (!scores.length) return null;
+  const mean = scores.reduce((a, b) => a + b, 0) / scores.length;
+  return EFFORT_CUTS.filter((c) => mean >= c).length;
 }
 
 // ---------------------------------------------------------------------------
@@ -719,6 +775,12 @@ export function classificationFeatures(c: RecipeClassification): string[] {
     for (let l = 1; l <= c.heat_level; l++) out.push(`heat:${l}+`);
   }
   if (c.sauce_level !== null) out.push(`texture:${SAUCE_LEVELS[c.sauce_level]}`);
+  // Graded like heat: "work:1+" is on every dish with some work, so liking little work generalises.
+  if (c.effort_level != null) {
+    if (c.effort_level === 0) out.push('work:0');
+    for (let l = 1; l <= c.effort_level; l++) out.push(`work:${l}+`);
+  }
+  if (c.condiment) out.push('sauce:condiment');
   return out;
 }
 

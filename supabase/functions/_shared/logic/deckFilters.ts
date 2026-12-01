@@ -79,6 +79,8 @@ const BASE_MATCH: Record<FilterBase, string[]> = {
 
 /** Up to this chilli level (classify.ts heat_level, 0..4) is mild; from the next one, spicy. */
 export const MILD_MAX_HEAT = 1;
+/** "Minimum" effort: hands-on work at most this (classify.ts effortLevelOf). */
+export const MINIMUM_EFFORT_MAX = 1;
 
 // Protein choices from the catalogue ingredients a dish is built on (classification.protein_items).
 const PROTEIN_ITEM: [FilterProtein, RegExp][] = [
@@ -105,9 +107,11 @@ export interface DeckFacets {
   proteinG?: number | null;
   /** The recipe's difficulty; null or absent when unknown (passes any effort). */
   difficulty?: 'easy' | 'medium' | 'hard' | null;
+  /** Hands-on work, 0..3 (classify.ts effortLevelOf); when known, effort filters read it instead of difficulty. */
+  effortLevel?: number | null;
 }
 
-type FacetFields = 'protein_groups' | 'protein_items' | 'cuisines' | 'starch_bases' | 'heat_level';
+type FacetFields = 'protein_groups' | 'protein_items' | 'cuisines' | 'starch_bases' | 'heat_level' | 'effort_level';
 
 export function deckFacets(c: Pick<RecipeClassification, FacetFields>): DeckFacets {
   const proteins = new Set<FilterProtein>();
@@ -121,6 +125,7 @@ export function deckFacets(c: Pick<RecipeClassification, FacetFields>): DeckFace
     cuisines: FILTER_CUISINES.filter((f) => CUISINE_MATCH[f].some((x) => c.cuisines.includes(x))),
     bases: FILTER_BASES.filter((b) => BASE_MATCH[b].some((x) => (c.starch_bases ?? []).includes(x as never))),
     heat: c.heat_level,
+    effortLevel: c.effort_level ?? null,
   };
 }
 
@@ -137,9 +142,16 @@ export function matchesDeckFilters(f: DeckFacets, filters: DeckFilters | null | 
   if (filters.spice === 'spicy' && (f.heat ?? 0) <= MILD_MAX_HEAT) return false;
   if (filters.maxKcal && !(f.kcal != null && f.kcal <= filters.maxKcal)) return false;
   if (filters.minProteinG && !(f.proteinG != null && f.proteinG >= filters.minProteinG)) return false;
-  if (filters.effort === 'minimum' && f.difficulty && f.difficulty !== 'easy') return false;
-  if (filters.effort === 'some' && f.difficulty === 'hard') return false;
-  if (filters.effort === 'involved' && f.difficulty === 'easy') return false;
+  // Hands-on work when it's known (0 almost none … 3 a project), else the recipe's difficulty.
+  if (f.effortLevel != null) {
+    if (filters.effort === 'minimum' && f.effortLevel > MINIMUM_EFFORT_MAX) return false;
+    if (filters.effort === 'some' && f.effortLevel > 2) return false;
+    if (filters.effort === 'involved' && f.effortLevel < 2) return false;
+  } else {
+    if (filters.effort === 'minimum' && f.difficulty && f.difficulty !== 'easy') return false;
+    if (filters.effort === 'some' && f.difficulty === 'hard') return false;
+    if (filters.effort === 'involved' && f.difficulty === 'easy') return false;
+  }
   return true;
 }
 

@@ -7,6 +7,9 @@
 // applied (npm run test:sql leaves one behind as dineamite_test):
 //   node scripts/build-seed-library.ts          # check, report, write the SQL
 //   node scripts/build-seed-library.ts --check  # check and report only
+//   node scripts/build-seed-library.ts --file drafts.json [--rules]
+//     # check a draft file on its own (never writes); --rules also holds each
+//     # recipe to the batch rules (BATCH_RULES, docs/recipe-batch-2026-12.md)
 // Exits 1 when a line doesn't match the catalogue or a recipe is malformed.
 
 import { execFileSync } from 'node:child_process';
@@ -16,7 +19,7 @@ import {
 } from '../supabase/functions/_shared/logic/ingredients.ts';
 import { DIFFICULTIES, SPECIAL_EQUIPMENT, normaliseEquipment, type Difficulty, type Equipment } from '../supabase/functions/_shared/logic/facets.ts';
 import { MAX_TAGS, TagCatalog, type TagEntry } from '../supabase/functions/_shared/logic/tags.ts';
-import { classifyRecipe, type RecipeClassification } from '../supabase/functions/_shared/logic/classify.ts';
+import { classifyRecipe, isHealthy, type RecipeClassification } from '../supabase/functions/_shared/logic/classify.ts';
 
 interface SeedIngredient {
   id: string; text: string; original_text?: string; guessed?: boolean; optional?: boolean;
@@ -56,7 +59,12 @@ interface SeedRecipe {
 const LANGUAGES = ['en', 'fr', 'it'] as const;
 
 const root = new URL('..', import.meta.url).pathname;
-const checkOnly = process.argv.includes('--check');
+const fileArg = process.argv.includes('--file') ? process.argv[process.argv.indexOf('--file') + 1] : null;
+const checkRules = process.argv.includes('--rules');
+const checkOnly = process.argv.includes('--check') || !!fileArg;
+/** The weeknight rules plus "almost no effort" (docs/recipe-batch-2026-12.md), per serving. */
+const BATCH_RULES = { maxMin: 30, minProteinG: 30, minProteinShare: 0.25, kcal: [480, 750], maxLines: 8, minVegG: 100, maxEffort: 1 } as const;
+const rules: string[] = [];
 const db = process.env.PGDATABASE ?? 'dineamite_test';
 
 const entries = JSON.parse(execFileSync('psql', ['-At', '-d', db, '-c',
@@ -65,7 +73,17 @@ if (entries.length === 0) throw new Error(`no catalogue in database ${db}: run n
 const catalog = new Catalog(entries);
 const tagCatalog = new TagCatalog(JSON.parse(execFileSync('psql', ['-At', '-d', db, '-c',
   'select coalesce(json_agg(t), \'[]\') from public.tag_catalog t where t.household_id is null'], { encoding: 'utf8' })) as TagEntry[]);
-const recipes = JSON.parse(readFileSync(`${root}supabase/seed/recipes.json`, 'utf8')) as SeedRecipe[];
+const seenIdsLibrary = new Set<string>();
+const seenTitlesLibrary = new Set<string>();
+const recipes = JSON.parse(readFileSync(fileArg ?? `${root}supabase/seed/recipes.json`, 'utf8')) as SeedRecipe[];
+if (fileArg) {
+  // Ids and titles must be new to the library too.
+  for (const r of JSON.parse(readFileSync(`${root}supabase/seed/recipes.json`, 'utf8')) as SeedRecipe[]) {
+    seenIdsLibrary.add(r.id);
+    for (const i of r.ingredients) seenIdsLibrary.add(i.id);
+    seenTitlesLibrary.add(r.title.trim().toLowerCase());
+  }
+}
 
 const errors: string[] = [];
 const warnings: string[] = [];
@@ -74,7 +92,7 @@ const seenIds = new Set<string>();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 function checkId(id: string, what: string) {
   if (!UUID.test(id ?? '')) errors.push(`${what} needs an id (a lowercase uuid)`);
-  else if (seenIds.has(id)) errors.push(`${what} has the duplicate id ${id}`);
+  else if (seenIds.has(id) || seenIdsLibrary.has(id)) errors.push(`${what} has the duplicate id ${id}`);
   else seenIds.add(id);
 }
 
@@ -115,6 +133,7 @@ const classified: RecipeClassification[] = [];
 for (const r of recipes) {
   const where = `${r.title}:`;
   checkId(r.id, where);
+  if (seenTitlesLibrary.has(r.title.trim().toLowerCase())) errors.push(`${where} a recipe of this title is already in the library`);
   r.ingredients.forEach((i, n) => checkId(i.id, `${where} line ${n + 1}`));
   if (!['en', 'fr', 'it'].includes(r.language)) errors.push(`${where} language ${r.language}`);
   if (!(r.servings > 0)) errors.push(`${where} servings ${r.servings}`);
@@ -209,6 +228,27 @@ for (const r of recipes) {
     ingredients,
   }));
   summary.push(`${r.language}  ${String(macros.proteinGPerServing ?? '?').padStart(5)} g  ${String(macros.kcalPerServing ?? '?').padStart(5)} kcal  ${r.title}`);
+  if (checkRules) {
+    const c = classified[classified.length - 1];
+    const kcal = macros.kcalPerServing ?? 0;
+    const protein = macros.proteinGPerServing ?? 0;
+    const lines = ingredients.filter((i) => !i.optional && !(i.is_staple || i.catalog?.is_staple) && !i.catalog?.seasoning).length;
+    const exotic = ingredients.filter((i) => i.catalog?.exotic).map((i) => i.name);
+    const miss: string[] = [];
+    if (!isHealthy(r.tags, c)) miss.push('not healthy (a protein, a base, 75 g+ vegetables, nothing fried, creamy or cheesy, fat ≤ the limit)');
+    if (totalMin > BATCH_RULES.maxMin) miss.push(`${totalMin} min (max ${BATCH_RULES.maxMin})`);
+    if (protein < BATCH_RULES.minProteinG) miss.push(`${protein} g protein (min ${BATCH_RULES.minProteinG})`);
+    if (kcal && (protein * 4) / kcal < BATCH_RULES.minProteinShare) miss.push(`${Math.round((protein * 400) / kcal)} % of kcal from protein (min 25)`);
+    if (kcal < BATCH_RULES.kcal[0] || kcal > BATCH_RULES.kcal[1]) miss.push(`${kcal} kcal (${BATCH_RULES.kcal.join('–')})`);
+    if (lines > BATCH_RULES.maxLines) miss.push(`${lines} lines that aren't staples or optional (max ${BATCH_RULES.maxLines})`);
+    if ((c.veg_g ?? 0) < BATCH_RULES.minVegG) miss.push(`${c.veg_g ?? 0} g vegetables (min ${BATCH_RULES.minVegG})`);
+    if (exotic.length) miss.push(`exotic: ${exotic.join(', ')}`);
+    if (r.difficulty !== 'easy') miss.push(`difficulty ${r.difficulty}`);
+    if ((c.effort_level ?? 3) > BATCH_RULES.maxEffort) miss.push(`effort level ${c.effort_level} (max ${BATCH_RULES.maxEffort})`);
+    if (!c.condiment) miss.push(`no condiment read (sauces: ${c.sauce_families?.join(', ') || 'none'}, texture ${c.sauce_level})`);
+    rules.push(`${miss.length ? 'FAIL' : 'ok  '}  ${kcal} kcal ${protein} g ${c.veg_g} g veg ${lines} lines L${c.effort_level}  ${r.title}${miss.length ? `\n        ${miss.join('\n        ')}` : ''}`);
+    if (miss.length) errors.push(`${where} breaks the batch rules (see above)`);
+  }
 
   adoptRecipes.push(`  (${lit(r.id)}::uuid, ${lit(key)})`);
   for (const i of ingredients) adoptLines.push(`  (${lit(i.id)}::uuid, ${lit(r.id)}::uuid, ${i.position})`);
@@ -367,6 +407,7 @@ console.log(`  goals:         ${count(classified.flatMap((c) => c.nutrition_goal
 console.log(`  intents:       ${count(classified.flatMap((c) => c.meal_intents))}`);
 console.log(`  protein × dish: ${count(classified.flatMap((c) => (c.protein_groups ?? []).flatMap((p) => c.dish_families.map((d) => `${p}/${d}`))))}`);
 console.log(`  lean × comfort: ${classified.filter((c) => c.nutrition_goals.includes('lean') && c.meal_intents.includes('comfort')).length}`);
+if (rules.length) console.log(`\nBatch rules (per serving)\n${rules.join('\n')}`);
 if (warnings.length) console.log(`\n${warnings.length} warnings:\n  ${warnings.join('\n  ')}`);
 if (errors.length) {
   console.error(`\n${errors.length} errors:\n  ${errors.join('\n  ')}`);

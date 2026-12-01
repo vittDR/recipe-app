@@ -71,6 +71,8 @@ for the deck and learning.
 | `flavours` | fresh_herbs, woody_herbs, citrus, umami, smoky, warm_spice, sweet, tangy, nutty, garlicky | required lines, by catalogue name (`logic/flavours.ts`, below) |
 | `ingredient_families` | mushrooms, cheese, olives_capers, nuts, coconut, pulses, alcohol, aubergine | required lines, by catalogue name (`flavours.ts`); alcohol and coconut from 30 g a serving |
 | `effort` | quick (≤ 25 min), long (≥ 60 min), hard, short_list (≤ 6 lines that aren't staples), long_list (≥ 13) | `total_min` (else prep + cook), `difficulty`, the required lines |
+| `effort_level` | 0 (almost no effort) to 3 (a project): hands-on work. Active minutes (prep, else 40 % of the total) 5→30, required non-staple lines 5→15, steps 4→9 and pots (the oven counts as one) 1→3 each score 0→3 in a line; their mean reads 0 below 0.9, 1 below 1.5, 2 below 2.2, else 3; hard is 3. On the library: a quarter at 0, half at 1, a quarter at 2. Learned as `work:0`, `work:1+`, `work:2+`, `work:3+` (graded like heat); the deck's "minimum" effort keeps level 1 or less | `prep_min`, `total_min`, the steps, `equipment`, `difficulty`, the required lines |
+| `condiment` | The dish comes with a condiment: a citrus, soy, yogurt, chilli, mustard, peanut, herb-oil or mayonnaise sauce on a dish that isn't saucy or brothy (a salsa, a glaze, a tzatziki; not a braise or a curry). Learned as `sauce:condiment`, on top of the sauce's own family, so liking teriyaki also says something about a salsa verde | `sauce_families`, `sauce_level` |
 
 `sourced` lists the fields a tag or the cuisine set rather than a rule.
 

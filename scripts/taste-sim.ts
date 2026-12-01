@@ -18,8 +18,8 @@ import { readFileSync } from 'node:fs';
 import { type Plate, platesOf } from '../supabase/functions/_shared/logic/plate.ts';
 import { pickStarterSet } from '../supabase/functions/_shared/logic/profile.ts';
 import {
-  fitStyle, FREQUENCY, nextQuizCard, nextQuizPair, type PairChoice, type PairObservation, type QuizCandidate,
-  type StyleOptions,
+  fitStyle, FREQUENCY, levelOf, nextQuizCard, nextQuizPair, type PairChoice, type PairObservation, type QuizCandidate,
+  quizBeliefs, STYLE_REGIONS, type StyleOptions, TASTE_CLEAR,
 } from '../supabase/functions/_shared/logic/style.ts';
 import type { RecipeClassification } from '../supabase/functions/_shared/logic/classify.ts';
 import { dishFeature } from '../supabase/functions/_shared/logic/profile.ts';
@@ -177,7 +177,15 @@ const pairAnswer = (fa: number, fb: number): PairChoice =>
 // Quiz strategies
 // ---------------------------------------------------------------------------
 
-type Strategy = 'random' | 'v1 varied' | 'adaptive' | 'anchors + adaptive' | 'adaptive + pairs';
+/** 'beliefs' takes settings after colons: beliefs:follow=15:fstyle=8:share=0.5 (QuizOptions followUp, followUpStyle, styleShare). */
+type Strategy = 'random' | 'v1 varied' | 'adaptive' | 'anchors + adaptive' | 'adaptive + pairs' | 'beliefs' | `beliefs:${string}`;
+const beliefSettings = (s: Strategy) => {
+  const kv = Object.fromEntries(s.split(':').slice(1).map((x) => x.split('=')));
+  return {
+    followUp: kv.follow != null ? Number(kv.follow) : undefined, styleShare: kv.share != null ? Number(kv.share) : undefined,
+    followUpStyle: kv.fstyle != null ? Number(kv.fstyle) : undefined,
+  };
+};
 const candidate = (d: Dish): QuizCandidate => ({ id: d.id, plate: d.plates[0], features: d.features, facets: d.facets, hasPhoto: d.hasPhoto });
 
 function runQuiz(strategy: Strategy, length: number, allowed: Dish[], F: Map<string, number>, seed: number, options: StyleOptions) {
@@ -199,7 +207,10 @@ function runQuiz(strategy: Strategy, length: number, allowed: Dish[], F: Map<str
     const nPairs = strategy === 'adaptive + pairs' ? Math.round(length * (6 / 32)) : 0;
     const nCards = length - nPairs;
     while (shown.length < nCards) {
-      const next = nextQuizCard(pool, shown, pairs, r, { ...options, anchors: strategy === 'anchors + adaptive' ? 10 : 0 });
+      const next = nextQuizCard(pool, shown, pairs, r, {
+        ...options, anchors: strategy === 'anchors + adaptive' ? 10 : 0,
+        ...(strategy.startsWith('beliefs') ? { picker: 'beliefs', ...beliefSettings(strategy) } : { picker: 'variance' }),
+      });
       if (!next) break;
       show(next);
     }
@@ -265,9 +276,9 @@ const occasionalShare = (fs: number[]) => {
 };
 
 function evaluate(strategy: Strategy, length: number, options: StyleOptions = {}) {
-  const per = new Map<string, { rho: number[]; clean: number[]; tierAcc: number[]; shareErr: number[]; top: number[] }>();
+  const per = new Map<string, { rho: number[]; clean: number[]; tierAcc: number[]; shareErr: number[]; top: number[]; style: number[]; tastes: number[] }>();
   for (const base of PERSONAS) {
-    const e = { rho: [] as number[], clean: [] as number[], tierAcc: [] as number[], shareErr: [] as number[], top: [] as number[] };
+    const e = { rho: [] as number[], clean: [] as number[], tierAcc: [] as number[], shareErr: [] as number[], top: [] as number[], style: [] as number[], tastes: [] as number[] };
     for (let seed = 1; seed <= SEEDS; seed++) {
       const persona = draw(base, seed);
       const { allowed, F, clean } = truth(persona, seed * 101 + base.name.length);
@@ -283,6 +294,14 @@ function evaluate(strategy: Strategy, length: number, options: StyleOptions = {}
       const cut = [...truthF].sort((a, b) => b - a)[Math.floor(truthF.length / 4)];
       const top12 = fitF.map((f, i) => [f, i] as const).sort((a, b) => b[0] - a[0]).slice(0, 12);
       e.top.push(top12.filter(([, i]) => truthF[i] >= cut).length / 12);
+      // A clear style: each kind of plate read at its true level (the summary), each common taste read as
+      // liked, neutral or disliked as it truly is.
+      e.style.push(STYLE_REGIONS.filter((x) => levelOf(model.style(x.plate)) === levelOf(persona.style(x.plate))).length / STYLE_REGIONS.length);
+      const cls = (v: number) => (v > TASTE_CLEAR ? 1 : v < -TASTE_CLEAR ? -1 : 0);
+      const beliefs = quizBeliefs(model, allowed.map(candidate)).filter((b) => b.kind === 'taste');
+      // Only the person's real likes and dislikes: most tastes are neutral, and reading those as neutral is easy.
+      const strong = beliefs.filter((x) => cls(persona.tastes[x.id] ?? 0) !== 0);
+      if (strong.length) e.tastes.push(strong.filter((x) => cls(x.mean) === cls(persona.tastes[x.id])).length / strong.length);
     }
     per.set(base.name, e);
   }
@@ -414,7 +433,8 @@ if (args.includes('--features')) {
   for (const { o, rho, tier } of results.slice(0, 12)) console.log(JSON.stringify(o).padEnd(72), fmt(rho), `(${fmt(tier)})`);
   console.log('defaults', fmt(mean([...evaluate('v1 varied', 32).values()].map((e) => mean(e.rho)))));
 } else {
-  const strategies: Strategy[] = ['random', 'v1 varied', 'adaptive', 'anchors + adaptive', 'adaptive + pairs'];
+  const strategies = (args.includes('--strategies') ? args[args.indexOf('--strategies') + 1].split(',')
+    : ['random', 'v1 varied', 'adaptive', 'anchors + adaptive', 'adaptive + pairs', 'beliefs']) as Strategy[];
   const lengths = (args.includes('--lengths') ? args[args.indexOf('--lengths') + 1] : '20,32,40').split(',').map(Number);
   console.log(`${library.length} dishes, ${SEEDS} simulated people per persona, scored on dishes not shown.`);
   console.log('Spearman ρ of fitted vs true frequency | ρ vs the learnable truth (no dish-of-its-own effect) | tier accuracy (out / now and then / regularly) | top-12 hit rate | occasional-share error\n');
@@ -424,8 +444,9 @@ if (args.includes('--features')) {
       const per = evaluate(s, length);
       const all = [...per.values()];
       const cells = [...per].map(([n, e]) => `${n} ${fmt(mean(e.clean))}`).join(' · ');
-      console.log(`${s.padEnd(19)} ρ ${fmt(mean(all.map((e) => mean(e.rho))))}  learnable ${fmt(mean(all.map((e) => mean(e.clean))))}  tier ${fmt(mean(all.map((e) => mean(e.tierAcc))))}`
-        + `  top ${fmt(mean(all.map((e) => mean(e.top))))}  share±${fmt(mean(all.map((e) => mean(e.shareErr))))}   ${cells}`);
+      console.log(`${s.padEnd(26)} ρ ${fmt(mean(all.map((e) => mean(e.rho))))}  learnable ${fmt(mean(all.map((e) => mean(e.clean))))}  tier ${fmt(mean(all.map((e) => mean(e.tierAcc))))}`
+        + `  top ${fmt(mean(all.map((e) => mean(e.top))))}  share±${fmt(mean(all.map((e) => mean(e.shareErr))))}`
+        + `  style ${fmt(mean(all.map((e) => mean(e.style))))}  tastes ${fmt(mean(all.map((e) => mean(e.tastes))))}   ${cells}`);
     }
   }
 }

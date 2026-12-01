@@ -11,7 +11,7 @@ test('facets: proteins from the ingredients a dish is built on, fish by its grou
     protein_groups: ['poultry', 'shellfish', 'fish'], protein_items: ['chicken thigh', 'prawns', 'hake'],
     cuisines: ['thai', 'asian'], starch_bases: ['noodles'], heat_level: 2,
   }));
-  assert.deepEqual(f, { proteins: ['chicken', 'fish', 'prawns'], cuisines: ['southeast_asian'], bases: ['noodles'], heat: 2 });
+  assert.deepEqual(f, { proteins: ['chicken', 'fish', 'prawns'], cuisines: ['southeast_asian'], bases: ['noodles'], heat: 2, effortLevel: null });
   // Chicken stock or a few peas don't make a chicken or a pulses dish: only the items counted as proteins do.
   assert.deepEqual(deckFacets(c({ protein_items: ['lamb', 'frozen peas'] })).proteins, ['lamb']);
   assert.deepEqual(deckFacets(c({ protein_items: ['red lentils', 'eggs'] })).proteins, ['eggs', 'pulses']);
@@ -91,4 +91,13 @@ test('protein choices follow the diet', () => {
   assert.deepEqual(filtersForDiet({ proteins: ['beef'], maxKcal: 600 }, 'pescatarian'), { maxKcal: 600 });
   const f = { proteins: ['beef' as const] };
   assert.equal(filtersForDiet(f, 'everything'), f);
+});
+
+test('effort: hands-on work when known, else difficulty', () => {
+  const easyButLong = { ...deckFacets(c({})), difficulty: 'easy' as const, effortLevel: 2 };
+  assert.ok(!matchesDeckFilters(easyButLong, { effort: 'minimum' }), '"easy" alone is not almost no effort');
+  assert.ok(matchesDeckFilters(easyButLong, { effort: 'some' }));
+  assert.ok(matchesDeckFilters({ ...easyButLong, effortLevel: 1 }, { effort: 'minimum' }));
+  assert.ok(!matchesDeckFilters({ ...easyButLong, effortLevel: 1 }, { effort: 'involved' }));
+  assert.ok(matchesDeckFilters({ ...easyButLong, effortLevel: null }, { effort: 'minimum' }), 'unknown: difficulty decides');
 });

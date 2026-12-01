@@ -1,8 +1,13 @@
 // Taste quiz (docs/taste-profiles.md §4): "How often would you want this for
-// dinner?" on 26 dishes, laid out like a deck. Each next dish is the one whose
-// answer teaches the model most about the rest of the library (logic/style.ts
-// nextQuizCard), starting from earlier answers when the quiz is retaken. After
-// 20 answers people may stop ("Terminer"). It ends on the next onboarding
+// dinner?" on 26 dishes, laid out like a deck. After each answer the model
+// reads what it now believes (kinds of plate, common tastes), and the next
+// dish is the one that best confirms or overturns the beliefs still in doubt
+// (logic/style.ts nextQuizCard), starting from earlier answers when the quiz
+// is retaken. After
+// 20 answers people may stop ("Terminer"). What onboarding said (the usual
+// weeknight's time, effort, mood and spice; the person's goal) steers which
+// dishes come up (logic/quiz.ts). Tapping a card opens the full recipe page,
+// with the answers below it. It ends on the next onboarding
 // step (or back, from the profile): the style it reads, by kind of plate, is
 // shown and corrected on Us > Préférences. Answers are taste_signals of kind
 // starter (pair answers from the earlier version still count).
@@ -22,6 +27,10 @@ import pasta from '../../assets/deck/pasta.webp';
 import pokeBowl from '../../assets/deck/poke-bowl.webp';
 import tacos from '../../assets/deck/tacos.webp';
 import { RecipeFacts } from '../../components/RecipeBody.tsx';
+import { RecipeView } from '../../components/RecipeView.tsx';
+import { quizPrior, quizRelevance } from '@logic/quiz.ts';
+import { householdDefaults } from '../../lib/deckSettings.ts';
+import { myPlate } from '../../lib/portion.ts';
 import { Button, Screen, Spinner, imageStyle, recipeEmoji } from '../../components/ui.tsx';
 import { useI18n } from '../../i18n/index.tsx';
 import { useCatalog, useLive, useSave } from '../../lib/hooks.ts';
@@ -36,9 +45,11 @@ import type { Recipe, TasteRule } from '../../lib/types.ts';
 
 const SWIPE_X = 100;
 const SWIPE_UP = 120;
+/** Moved less than this (px) between press and release: a tap, which opens the recipe. */
+const TAP = 8;
 const TOTAL = QUIZ_CARDS;
 
-type Row = Omit<ClassifiableRow, 'recipe_ingredients' | 'steps'> & Pick<Recipe, 'id' | 'image_path' | 'language' | 'translations' | 'title' | 'tags' | 'steps'> & {
+type Row = Omit<ClassifiableRow, 'recipe_ingredients' | 'steps'> & Pick<Recipe, 'id' | 'image_path' | 'language' | 'translations' | 'title' | 'tags' | 'steps' | 'kcal_per_serving' | 'protein_g_per_serving'> & {
   recipe_ingredients: (ClassifiableRow['recipe_ingredients'][number] & { product_id: string | null })[];
 };
 /** A dish the quiz can show: the picker's candidate, and what the card displays. */
@@ -61,8 +72,8 @@ function seeded(seed: number) {
 }
 
 export function TasteQuizScreen({ editing }: { editing?: boolean }) {
-  const { t } = useI18n();
-  const { userId, household } = useSession();
+  const { t, locale } = useI18n();
+  const { userId, household, goals } = useSession();
   const catalog = useCatalog();
   const { data: grocery } = useGroceryCatalog(household!.id);
   const { data: groups } = useIngredientGroups();
@@ -79,6 +90,13 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
     ]);
     return { recipes: must(r) as unknown as Row[], rules: must(rules) as TasteRule[], signals: must(signals) as SignalRow[] };
   });
+
+  // What onboarding said about the usual weeknight and this person's goal.
+  const context = useMemo(() => {
+    const d = householdDefaults(household);
+    return { maxMinutes: d.maxMinutes, mood: d.mood, filters: d.filters, goal: goals?.goal ?? null };
+  }, [household, goals?.goal]);
+  const prior = useMemo(() => quizPrior(context), [context]);
 
   // Dishes the person could actually be offered (diet and never rules), with their plates and features.
   const pool = useMemo(() => {
@@ -101,10 +119,11 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
       dishes.push({
         id: r.id, row: r, classification, plate: plates[0], hasPhoto: !!r.image_path,
         features: recipeFeatures(r.tags ?? [], r.recipe_ingredients, classification), facets: quizFacets(classification),
+        relevance: quizRelevance(classification, r, context),
       });
     }
     return dishes;
-  }, [data, catalog, groups, grocery, household?.equipment]);
+  }, [data, catalog, groups, grocery, household?.equipment, context]);
   const byId = useMemo(() => new Map((pool ?? []).map((d) => [d.id, d])), [pool]);
 
   const [seed] = useState(() => Math.floor(Math.random() * 1e9));
@@ -114,6 +133,8 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
   const [leaving, setLeaving] = useState<{ id: string; dx: number; dy: number } | null>(null);
   const [history, setHistory] = useState<Decision[]>([]);
   const [drag, setDrag] = useState<{ dx: number; dy: number } | null>(null);
+  // The card opened into its recipe page.
+  const [expanded, setExpanded] = useState(false);
   const start = useRef<{ x: number; y: number } | null>(null);
 
   // Earlier answers (a retaken quiz builds on them), as this visit leaves them.
@@ -150,16 +171,17 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
   const next = useMemo((): { kind: 'card'; dish: Dish } | null => {
     if (!pool) return null;
     const random = seeded(seed + history.length);
+    const options = { prior: prior.prior, featureMean: prior.featureMean };
     if (cardsDone < QUIZ_CARDS) {
       // Dishes not answered before first; on a quiz retaken many times, earlier ones again.
       const thisVisit = new Set(history.map((d) => d.dish.id));
-      const fresh = nextQuizCard(pool, answers.shown, answers.pairObs, random);
+      const fresh = nextQuizCard(pool, answers.shown, answers.pairObs, random, options);
       const again = fresh ?? nextQuizCard(pool.filter((d) => !thisVisit.has(d.id)),
-        answers.shown.filter((s) => thisVisit.has(s.candidate.id)), answers.pairObs, random);
+        answers.shown.filter((s) => thisVisit.has(s.candidate.id)), answers.pairObs, random, options);
       if (again) return { kind: 'card', dish: again as Dish };
     }
     return null;
-  }, [pool, seed, history, cardsDone, answers]);
+  }, [pool, seed, history, cardsDone, answers, prior]);
 
   // The last card answered: on to the next step (or back to the profile).
   const ended = !!pool && !next && history.length > 0;
@@ -172,6 +194,7 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
 
   const decideCard = (dish: Dish, value: StarterVerdict) => {
     setDrag(null);
+    setExpanded(false);
     navigator.vibrate?.(10);
     setHistory((h) => [...h, { dish, value }]);
     // In the background: a lost answer only makes the profile a little thinner.
@@ -219,6 +242,11 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
   // As on a deck: the card flies off the way it was sent, then the answer is kept.
   const answer = (value: StarterVerdict, dx = value === 'pass' ? -500 : value === 'must' ? 0 : 500, dy = value === 'must' ? -700 : 40) => {
     if (leaving) return;
+    if (expanded) {
+      // From the recipe page: straight to the next card.
+      decideCard(card, value);
+      return;
+    }
     setLeaving({ id: card.id, dx, dy });
     window.setTimeout(() => {
       setLeaving(null);
@@ -226,8 +254,13 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
     }, 200);
   };
   const onPointerUp = () => {
+    if (!start.current) return;
     start.current = null;
-    if (!drag) return;
+    if (!drag || (Math.abs(drag.dx) < TAP && Math.abs(drag.dy) < TAP)) {
+      setDrag(null);
+      setExpanded(true);
+      return;
+    }
     if (drag.dy < -SWIPE_UP && Math.abs(drag.dx) < 60) answer('must', drag.dx, -700);
     else if (drag.dx > SWIPE_X) answer('yes', 500, drag.dy);
     else if (drag.dx < -SWIPE_X) answer('pass', -500, drag.dy);
@@ -242,6 +275,20 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
     { value: 'yes', icon: 'heart', cls: 'swipe-btn swipe-btn--like', size: 28 },
     { value: 'must', icon: 'star', cls: 'swipe-btn swipe-btn--star', size: 26 },
   ];
+  const answerRow = (
+    <div className="swipe-actions quiz-actions">
+      {choices.map((x) => (
+        <button key={x.value} type="button" className="quiz-answer" onClick={() => answer(x.value)}>
+          <span className="quiz-answer__slot">
+            <span className={x.cls} aria-hidden>
+              <Icon name={x.icon} size={x.size} filled={x.value === 'yes' || x.value === 'must'} strokeWidth={x.value === 'pass' ? 2.4 : 2} />
+            </span>
+          </span>
+          <span className="quiz-answer__label">{t(`quiz.answers.${x.value}`)}</span>
+        </button>
+      ))}
+    </div>
+  );
   return (
     <main className="screen swipe-screen quiz">
       {header}
@@ -268,24 +315,30 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
           <DishFace dish={card} drag={drag ?? undefined} />
         </article>
       </div>
-      <div className="swipe-actions quiz-actions">
-        {choices.map((x) => (
-          <button key={x.value} type="button" className="quiz-answer" onClick={() => answer(x.value)}>
-            <span className="quiz-answer__slot">
-              <span className={x.cls} aria-hidden>
-                <Icon name={x.icon} size={x.size} filled={x.value === 'yes' || x.value === 'must'} strokeWidth={x.value === 'pass' ? 2.4 : 2} />
-              </span>
-            </span>
-            <span className="quiz-answer__label">{t(`quiz.answers.${x.value}`)}</span>
-          </button>
-        ))}
-      </div>
+      {answerRow}
+      {expanded && (
+        <div className="expanded" role="dialog" aria-modal="true" aria-label={recipeTitle(card.row, locale)}>
+          <div className="expanded__scroll">
+            {/* The same recipe page as from the Recipes tab. */}
+            <RecipeView id={card.id} preview={card.row}
+              leading={(
+                <button type="button" className="icon-btn icon-btn--glass recipe-photo__left" aria-label={t('swipe.collapse')} onClick={() => setExpanded(false)}>
+                  <Icon name="caret" />
+                </button>
+              )} />
+          </div>
+          <div className="expanded__actions">{answerRow}</div>
+        </div>
+      )}
     </main>
   );
 }
 
 function DishFace({ dish, drag }: { dish: Dish; drag?: { dx: number; dy: number } }) {
   const { t, locale } = useI18n();
+  const { goals } = useSession();
+  // As on a deck card: time, difficulty, and kcal and protein for this person's plate.
+  const plate = myPlate(dish.row, goals);
   const yes = drag ? Math.max(0, Math.min(1, drag.dx / SWIPE_X)) : 0;
   const pass = drag ? Math.max(0, Math.min(1, -drag.dx / SWIPE_X)) : 0;
   const must = drag ? Math.max(0, Math.min(1, -drag.dy / SWIPE_UP)) * (Math.abs(drag.dx) < 60 ? 1 : 0) : 0;
@@ -296,7 +349,7 @@ function DishFace({ dish, drag }: { dish: Dish; drag?: { dx: number; dy: number 
       </div>
       <div className="swipe-card__body">
         <h3 className="t-title-s m-0">{recipeTitle(dish.row, locale)}</h3>
-        <RecipeFacts recipe={dish.row as unknown as Recipe} max={3} />
+        <RecipeFacts recipe={dish.row as unknown as Recipe} plate={plate} />
       </div>
       <span className="swipe-card__stamp swipe-card__stamp--yes" style={{ opacity: yes }}>{t('quiz.answers.yes')}</span>
       <span className="swipe-card__stamp swipe-card__stamp--pass" style={{ opacity: pass }}>{t('quiz.answers.pass')}</span>

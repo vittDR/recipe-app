@@ -18,7 +18,7 @@ import { type DeckFacets, type DeckFilters, filterCount, matchesDeckFilters } fr
 import { type Equipment, missingAppliances } from './facets.ts';
 import { dishFeature, kindKeys, type TasteProfile } from './profile.ts';
 import {
-  diversePick, fitWeight, similarity, TREAT_ADHERENCE, TREAT_MAX_FIT, TREAT_MIN_TASTE, tasteScore, uncertainty,
+  diversePick, DIVERSITY_PENALTY, fitWeight, similarity, TREAT_ADHERENCE, TREAT_MAX_FIT, TREAT_MIN_TASTE, tasteScore, uncertainty,
 } from './recommend.ts';
 import { type EaterTargets, type PotSplit, type RecipeMacros, splitPot } from './portions.ts';
 import type { Plate } from './plate.ts';
@@ -131,6 +131,11 @@ export interface RecipeHistory {
 
 export interface DeckOptions {
   size?: number;
+  /**
+   * 0..1, how much variety the table wants (tableVariety); left out, read
+   * from the eaters' style models, and 1 for eaters without one.
+   */
+  variety?: number;
   /** @deprecated Ignored: decks are built in tiers (deckShape). */
   newShare?: number;
   mood?: Mood;
@@ -298,6 +303,8 @@ export function scoreRecipe(
   base: number;
   /** 0..1, how little is known about this kind of dish for the eaters. */
   explore: number;
+  /** What `base` lost for having been dealt lately (ROTATION_PENALTY). */
+  rotation: number;
 } {
   const split = splitPot(recipe, members);
   const fit = split?.fitScore ?? 0.5; // unknown macros: neutral
@@ -367,7 +374,7 @@ export function scoreRecipe(
   const score = base + 1.5 * pref + EXPLORE_WEIGHT * explore;
 
   const reason = pantryHits.length > 0 ? `pantry:${pantryHits[0]}` : favorite ? 'favorite' : love > 0 ? 'love' : null;
-  return { score: Math.round(score * 1000) / 1000, split, reason, taste: pref, tastes, frequencies, adjustable, base, explore };
+  return { score: Math.round(score * 1000) / 1000, split, reason, taste: pref, tastes, frequencies, adjustable, base, explore, rotation };
 }
 
 /** A dish someone likes "but not often" waits this long after one of its kind was eaten. */
@@ -387,9 +394,52 @@ export const LEANS_GAP = 0.25;
 export const WILDCARD_MIN_FIT = 0.7;
 export const WILDCARD_MIN_TASTE = -0.2;
 
-/** How many cards of each tier a deck of `size` has. */
-export function deckShape(size: number): { close: number; near: number; wild: number } {
-  const wild = size >= 6 ? Math.round(size * WILDCARD_SHARE) : 0;
+// ---------------------------------------------------------------------------
+// Variety: how much of it a table wants
+// ---------------------------------------------------------------------------
+
+/**
+ * How concentrated an eater's appetite is: the share of their frequency mass
+ * (style.ts, over the dishes a deck could deal) that their top fifth of dishes
+ * carries. 0.2 when they want everything equally often; about 0.21 for
+ * someone who'd eat anything, 0.25 for a balanced eater, 0.35–0.4 for a
+ * routine (lean protein, rice and a sauce most nights) or a picky eater.
+ */
+export function concentration(frequencies: number[]): number {
+  const f = frequencies.filter((x) => x > 0).sort((a, b) => b - a);
+  const total = f.reduce((sum, x) => sum + x, 0);
+  if (!total || frequencies.length < 10) return VARIETY_BROAD;
+  const top = Math.max(1, Math.round(frequencies.length * 0.2));
+  return f.slice(0, top).reduce((sum, x) => sum + x, 0) / total;
+}
+/** Concentration at which an eater wants no variety (0) and full variety (1). */
+export const VARIETY_NARROW = 0.4;
+export const VARIETY_BROAD = 0.22;
+/** 0..1: how much variety an eater wants, from their frequencies. */
+export function varietyOf(frequencies: number[]): number {
+  const c = concentration(frequencies);
+  return Math.max(0, Math.min(1, (VARIETY_NARROW - c) / (VARIETY_NARROW - VARIETY_BROAD)));
+}
+/**
+ * The table's variety: the least varied eater's, pulled this share of the way
+ * towards the most varied's. Not the least alone: the other eater counts too.
+ */
+export const VARIETY_MITIGATION = 1 / 3;
+export function tableVariety(varieties: number[]): number {
+  if (!varieties.length) return 1;
+  const lo = Math.min(...varieties);
+  return lo + VARIETY_MITIGATION * (Math.max(...varieties) - lo);
+}
+/**
+ * How strongly the deck's variety rules apply at a variety v: a quarter at 0
+ * (a routine gets mostly its routine), in full at 1 (as before). Wildcards go
+ * from none to 3 in 20, and the seasonal minimum from half to all of it.
+ */
+export const varietyScale = (v: number) => 0.25 + 0.75 * v;
+
+/** How many cards of each tier a deck of `size` has, for a table that wants this much variety. */
+export function deckShape(size: number, variety = 1): { close: number; near: number; wild: number } {
+  const wild = size >= 6 ? Math.round(size * WILDCARD_SHARE * variety) : 0;
   const close = Math.round(size * CLOSE_SHARE);
   return { close, near: Math.max(0, size - close - wild), wild };
 }
@@ -410,7 +460,6 @@ export function buildDeck(
 ): DeckCard[] {
   const size = opts.size ?? DECK_SIZE;
   const random = opts.random ?? Math.random;
-  const shape = deckShape(size);
 
   const scored = recipes
     .filter((r) => passesHardFilters(r, members, opts))
@@ -419,6 +468,15 @@ export function buildDeck(
       const known = !!h && (h.yes > 0 || h.cooked > 0);
       return { r, known, tier: 'close' as 'close' | 'near' | 'wild', value: 0, ...scoreRecipe(r, members, h, opts) };
     });
+
+  // How much variety the table wants (above): it sets how hard the deck pushes it.
+  const variety = opts.variety ?? tableVariety(members.map((m, j) => (m.style
+    ? varietyOf(scored.map((s) => s.frequencies[j] ?? 0)) : 1)));
+  const k = varietyScale(variety);
+  const penalty = DIVERSITY_PENALTY * k;
+  // Dealt lately counts less against a dish for a routine: they want it again.
+  for (const s of scored) s.base += s.rotation * (1 - k);
+  const shape = deckShape(size, variety);
   type Scored = (typeof scored)[number];
 
   // "Not often" dishes: none when one of that kind was eaten lately, and at most one per deck (the best).
@@ -451,11 +509,11 @@ export function buildDeck(
   const max = (s: Scored) => (s.tastes.length ? Math.max(...relative(s)) : 0);
   const rawMin = (s: Scored) => (s.tastes.length ? Math.min(...s.tastes) : 0);
   const closeValue = (s: Scored) => s.base + CLOSE_TASTE_WEIGHT * min(s);
-  const nearValue = (s: Scored) => s.base + NEAR_TASTE_WEIGHT * (0.4 * min(s) + 0.6 * max(s)) + 0.5 * EXPLORE_WEIGHT * s.explore;
+  const nearValue = (s: Scored) => s.base + NEAR_TASTE_WEIGHT * (0.4 * min(s) + 0.6 * max(s)) + 0.5 * EXPLORE_WEIGHT * k * s.explore;
   const left = (picked: Scored[]) => scored.filter((s) => !picked.includes(s));
 
   // 1. Very close to everyone.
-  const close = diversePick([...scored].sort((a, b) => closeValue(b) - closeValue(a)), shape.close, closeValue, featuresOf);
+  const close = diversePick([...scored].sort((a, b) => closeValue(b) - closeValue(a)), shape.close, closeValue, featuresOf, [], penalty);
   for (const s of close) { s.tier = 'close'; s.value = closeValue(s); }
 
   // 3. Wildcards (picked before "close" so the best of the rest isn't all used up): fit the goals, take liberties with taste.
@@ -481,7 +539,7 @@ export function buildDeck(
 
   // 2. Close: good for the table, maybe more one person's thing.
   const nearCount = size - close.length - wild.length;
-  const near = diversePick(left([...close, ...wild]).sort((a, b) => nearValue(b) - nearValue(a)), nearCount, nearValue, featuresOf, close);
+  const near = diversePick(left([...close, ...wild]).sort((a, b) => nearValue(b) - nearValue(a)), nearCount, nearValue, featuresOf, close, penalty);
   for (const s of near) {
     s.tier = 'near';
     s.value = nearValue(s);
@@ -509,7 +567,7 @@ export function buildDeck(
       const inDeck = [...close, ...near, ...wild];
       const fewer = have > wanted;
       const fits = fewer ? (s: Scored) => joint(s) >= FREQUENCY_REGULAR : occasionalNow;
-      const [add] = diversePick(left(inDeck).filter(fits).sort((a, b) => nearValue(b) - nearValue(a)), 1, nearValue, featuresOf, inDeck);
+      const [add] = diversePick(left(inDeck).filter(fits).sort((a, b) => nearValue(b) - nearValue(a)), 1, nearValue, featuresOf, inDeck, penalty);
       const out = weakest(fewer ? occasionalNow : (s) => !occasionalNow(s));
       if (!add || !out) break;
       // A dish someone wants now and then says so, as the treat did.
@@ -537,7 +595,7 @@ export function buildDeck(
     for (let have = [...close, ...near, ...wild].filter(fits).length; have < wanted; have++) {
       const inDeck = [...close, ...near, ...wild];
       const pool = left(inDeck).filter(fits).sort((a, b) => nearValue(b) - nearValue(a));
-      const [add] = diversePick(pool, 1, nearValue, featuresOf, inDeck);
+      const [add] = diversePick(pool, 1, nearValue, featuresOf, inDeck, penalty);
       if (!add) return;
       const swappable = (list: Scored[]) => list.filter((s) => !fits(s) && s.reason !== 'treat')
         .sort((a, b) => a.value - b.value)[0];
@@ -551,7 +609,7 @@ export function buildDeck(
       add.reason ??= reason;
     }
   };
-  if (opts.season) ensure(Math.round(size * SEASONAL_SHARE), inSeason, 'season');
+  if (opts.season) ensure(Math.round(size * SEASONAL_SHARE * (0.5 + 0.5 * variety)), inSeason, 'season');
 
   // A dish someone wants more without its optional lines says they're optional.
   for (const c of [...close, ...near]) if (c.adjustable && !c.reason) c.reason = 'adjustable';
