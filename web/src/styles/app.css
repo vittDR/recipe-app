@@ -4180,7 +4180,6 @@ body:has(.moment) .tabbar {
 .notif-banner--back {
   margin: 0 var(--space-3);
   opacity: 0.85;
-  font: var(--t-footnote);
 }
 
 .notif-banner__icon {
@@ -4196,6 +4195,7 @@ body:has(.moment) .tabbar {
 }
 
 .notif-banner__text {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 2px;
