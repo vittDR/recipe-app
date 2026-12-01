@@ -4,9 +4,10 @@
 // Carbs and fat are ceilings, fibre a floor (logic/portions.ts).
 // Also Us > Goals (`editing`), with servings while the calorie goal is off
 // (a calorie goal sizes the plate by itself: logic/portions.ts plateServings).
-// "Work it out for me" opens MacroHelper as its own history entry (same path,
-// `macroHelp` in the location state), so every kind of back returns here with
-// the sliders as they were. Its estimate switches calories and protein on with
+// "Not sure what you need?" opens MacroHelper's three pages, each its own
+// history entry (same path, the page number as `macroHelp` in the location
+// state), so every kind of back steps through them and returns here with the
+// sliders as they were. Its estimate switches calories and protein on with
 // its numbers, and sets the aim (member_goals.goal); carbs, fat and fibre are
 // left alone. The changed cards flash, and a toast offers Undo.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -115,7 +116,7 @@ function MacroCard({ macro, on, value, flash, onToggle, onValue }: {
 }
 
 export function GoalsScreen({ editing }: { editing?: boolean }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { userId, goals, refresh } = useSession();
   const navigate = useNavigate();
   const setup = useSetup('goals');
@@ -127,7 +128,8 @@ export function GoalsScreen({ editing }: { editing?: boolean }) {
   const [flash, setFlash] = useState(false);
   const location = useLocation();
   const routeState = (location.state ?? {}) as Record<string, unknown>;
-  const helping = routeState.macroHelp === true;
+  const helpPage = typeof routeState.macroHelp === 'number' ? routeState.macroHelp : 0;
+  const toHelpPage = (page: number) => navigate(location.pathname, { state: { ...routeState, macroHelp: page } });
 
   useEffect(() => {
     if (!flash) return;
@@ -151,15 +153,16 @@ export function GoalsScreen({ editing }: { editing?: boolean }) {
     else setup.next();
   };
 
-  if (helping) {
+  if (helpPage) {
     return (
-      <MacroHelper initialAim={aim} onBack={() => navigate(-1)} onUse={(est, newAim) => {
+      <MacroHelper page={helpPage} initialAim={aim} onNext={() => toHelpPage(helpPage + 1)} onBack={() => navigate(-1)} onUse={(est, newAim) => {
         const before = { state, aim };
         setState({ ...state, kcal: { on: true, value: est.kcal }, protein: { on: true, value: est.protein } });
         setAim(newAim);
         setFlash(true);
-        navigate(-1);
-        toast(t('macroHelp.applied'), {
+        // Back past every page, to Goals.
+        navigate(-helpPage);
+        toast(t(est.floored ? 'macroHelp.appliedFloored' : 'macroHelp.applied', { kcal: est.kcal.toLocaleString(locale), protein: est.protein }), {
           action: { label: t('macroHelp.undo'), onClick: () => { setState(before.state); setAim(before.aim); } },
         });
       }} />
@@ -169,13 +172,16 @@ export function GoalsScreen({ editing }: { editing?: boolean }) {
   return (
     <Step back progress={editing ? undefined : setup} onSkip={editing ? undefined : setup.next}
       title={t('goals.title')}
-      subtitle={(
-        <button type="button" className="link-btn goals-help" onClick={() => navigate(location.pathname, { state: { ...routeState, macroHelp: true } })}>
-          <Icon name="sparkle" size={16} />{t('macroHelp.open')}
-        </button>
-      )}
       action={{ label: editing ? t('app.save') : undefined, onClick: () => void save(), disabled: busy }}>
       <div className="stack stack--sm">
+        <button type="button" className="card helper-entry" onClick={() => toHelpPage(1)}>
+          <span className="helper-entry__icon" aria-hidden><Icon name="calculator" size={20} /></span>
+          <span className="helper-entry__text">
+            <span className="helper-entry__title">{t('macroHelp.entryTitle')}</span>
+            <span className="helper-entry__meta">{t('macroHelp.entryMeta')}</span>
+          </span>
+          <span className="helper-entry__action">{t('macroHelp.entryAction')}</span>
+        </button>
         {MACROS.map((m) => (
           <MacroCard key={m.key} macro={m} on={state[m.key].on} value={state[m.key].value} flash={flash && (m.key === 'kcal' || m.key === 'protein')}
             onToggle={(on) => setState({ ...state, [m.key]: { ...state[m.key], on } })}
