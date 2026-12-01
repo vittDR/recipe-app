@@ -200,9 +200,9 @@
       }
     ],
     "steps": [
-      "Toss the potato wedges with 1 tsp oil, half the oregano and salt, and air-fry at 200°C for 8 min.",
-      "Season the chicken with the rest of the oregano, salt and pepper, add it to the basket with the potatoes and cook 6 min.",
-      "Turn the chicken, add the green beans and cook 6 min more, until the chicken is 75°C inside and the potatoes are golden.",
+      "Toss the potato wedges with 1 tsp oil, half the oregano and salt, and air-fry at 200°C for 5 min.",
+      "Season the chicken with the rest of the oregano, salt and pepper, add it to the basket with the potatoes and cook 8 min.",
+      "Turn the chicken, add the green beans and cook 7–8 min more, until the chicken is 75°C inside and the potatoes are golden.",
       "Meanwhile whisk the lemon juice with 1 tbsp oil, the garlic and a pinch of salt and oregano to make the ladolemono.",
       "Plate the chicken, potatoes and beans and spoon the ladolemono over everything."
     ],
@@ -210,9 +210,9 @@
       "fr": {
         "title": "Hauts de cuisse de poulet à l'origan au air fryer, pommes de terre à la grecque, haricots verts et ladolemono",
         "steps": [
-          "Mélanger les quartiers de pomme de terre avec 1 c. à café d'huile, la moitié de l'origan et du sel, et les cuire au air fryer à 200 °C pendant 8 min.",
-          "Assaisonner le poulet avec le reste de l'origan, du sel et du poivre, l'ajouter dans le panier avec les pommes de terre et cuire 6 min.",
-          "Retourner le poulet, ajouter les haricots verts et cuire encore 6 min, jusqu'à ce que le poulet soit à 75 °C à cœur et les pommes de terre dorées.",
+          "Mélanger les quartiers de pomme de terre avec 1 c. à café d'huile, la moitié de l'origan et du sel, et les cuire au air fryer à 200 °C pendant 5 min.",
+          "Assaisonner le poulet avec le reste de l'origan, du sel et du poivre, l'ajouter dans le panier avec les pommes de terre et cuire 8 min.",
+          "Retourner le poulet, ajouter les haricots verts et cuire encore 7 à 8 min, jusqu'à ce que le poulet soit à 75 °C à cœur et les pommes de terre dorées.",
           "Pendant ce temps, fouetter le jus de citron avec 1 c. à soupe d'huile, l'ail et une pincée de sel et d'origan pour faire le ladolemono.",
           "Dresser le poulet, les pommes de terre et les haricots et napper le tout de ladolemono."
         ]
@@ -220,9 +220,9 @@
       "it": {
         "title": "Sovracosce di pollo all'origano in friggitrice ad aria con patate alla greca, fagiolini e ladolemono",
         "steps": [
-          "Condire gli spicchi di patata con 1 cucchiaino d'olio, metà dell'origano e sale, e cuocerli in friggitrice ad aria a 200 °C per 8 min.",
-          "Insaporire il pollo con il resto dell'origano, sale e pepe, aggiungerlo nel cestello con le patate e cuocere 6 min.",
-          "Girare il pollo, aggiungere i fagiolini e cuocere altri 6 min, finché il pollo è a 75 °C al cuore e le patate sono dorate.",
+          "Condire gli spicchi di patata con 1 cucchiaino d'olio, metà dell'origano e sale, e cuocerli in friggitrice ad aria a 200 °C per 5 min.",
+          "Insaporire il pollo con il resto dell'origano, sale e pepe, aggiungerlo nel cestello con le patate e cuocere 8 min.",
+          "Girare il pollo, aggiungere i fagiolini e cuocere altri 7–8 min, finché il pollo è a 75 °C al cuore e le patate sono dorate.",
           "Nel frattempo sbattere il succo di limone con 1 cucchiaio d'olio, l'aglio e un pizzico di sale e origano per preparare il ladolemono.",
           "Impiattare pollo, patate e fagiolini e versare il ladolemono su tutto."
         ]
@@ -467,6 +467,11 @@
         "component": 2
       },
       {
+        "id": "366c2aef-0cb1-4f68-b4d2-168134fad9a3",
+        "text": "1 tbsp vinegar",
+        "component": 2
+      },
+      {
         "id": "ba35dd03-bdb1-4111-9b01-36e966a009db",
         "text": "salt"
       },
@@ -480,7 +485,7 @@
       "Meanwhile mix the turkey with the cumin, paprika, half the garlic, salt and pepper and shape into 8 small oval köfte.",
       "Air-fry the köfte at 200°C for 10–12 min, turning once, until 75°C inside.",
       "Mix the grated cucumber into the yogurt with the rest of the garlic, the dried mint and a pinch of salt to make the cacık.",
-      "Toss the tomatoes, diced cucumber and onion with the oil, salt and a splash of vinegar.",
+      "Toss the tomatoes, diced cucumber and onion with the oil, the vinegar and salt.",
       "Serve the köfte on the bulgur with the salad and cacık."
     ],
     "translations": {
@@ -491,7 +496,7 @@
           "Pendant ce temps, mélanger la dinde avec le cumin, le paprika, la moitié de l'ail, du sel et du poivre, puis former 8 petites köfte ovales.",
           "Cuire les köfte au air fryer à 200 °C pendant 10 à 12 min en les retournant une fois, jusqu'à 75 °C à cœur.",
           "Incorporer le concombre râpé au yaourt avec le reste de l'ail, la menthe séchée et une pincée de sel pour faire le cacık.",
-          "Mélanger les tomates, le concombre en dés et l'oignon avec l'huile, du sel et un trait de vinaigre.",
+          "Mélanger les tomates, le concombre en dés et l'oignon avec l'huile, le vinaigre et du sel.",
           "Servir les köfte sur le boulgour avec la salade et le cacık."
         ]
       },
@@ -502,7 +507,7 @@
           "Nel frattempo impastare il tacchino con cumino, paprika, metà dell'aglio, sale e pepe e formare 8 piccole köfte ovali.",
           "Cuocere le köfte in friggitrice ad aria a 200 °C per 10–12 min, girandole una volta, finché sono a 75 °C al cuore.",
           "Unire allo yogurt il cetriolo grattugiato, il resto dell'aglio, la menta secca e un pizzico di sale per preparare il cacık.",
-          "Condire pomodori, cetriolo a cubetti e cipolla con l'olio, sale e un goccio di aceto.",
+          "Condire pomodori, cetriolo a cubetti e cipolla con l'olio, l'aceto e sale.",
           "Servire le köfte sul bulgur con l'insalata e il cacık."
         ]
       }
@@ -702,7 +707,7 @@
       },
       {
         "id": "cc8b4a0d-6e86-4f16-8fb0-d3f5dca8fe96",
-        "text": "350 g potato, cut into 2 cm cubes",
+        "text": "350 g potato, cut into 1.5 cm cubes",
         "component": 0
       },
       {
@@ -819,7 +824,7 @@
     "ingredients": [
       {
         "id": "e17f761e-f935-4594-8687-624097002a23",
-        "text": "340 g chicken breast, 2 fillets",
+        "text": "340 g chicken breast, halved horizontally",
         "component": 0
       },
       {
@@ -829,7 +834,7 @@
       },
       {
         "id": "cc9d31af-ad3e-4c3b-b060-a18337bda22e",
-        "text": "400 g potato, new potatoes, halved",
+        "text": "400 g potato, new potatoes, quartered",
         "component": 1
       },
       {
@@ -1937,8 +1942,8 @@
     "steps": [
       "Toss the potatoes with 1 tsp oil and salt and air-fry at 200°C for 12 min.",
       "Season the sardines with salt, lay them skin-side up on the potatoes and cook 6–7 min more, until the fish flakes.",
-      "Meanwhile mix the parsley, coriander, garlic, lemon juice and 1 tbsp oil with a pinch of salt to make the molho verde.",
-      "Toss the tomatoes and onion with salt, pepper and a splash of vinegar.",
+      "Meanwhile mix the parsley, coriander, garlic, most of the lemon juice and 1 tbsp oil with a pinch of salt to make the molho verde.",
+      "Toss the tomatoes and onion with salt, pepper and the rest of the lemon juice.",
       "Serve the sardines and potatoes with the salad, spooning the molho verde over the fish."
     ],
     "translations": {
@@ -1947,8 +1952,8 @@
         "steps": [
           "Mélanger les pommes de terre avec 1 c. à café d'huile et du sel et les cuire au air fryer à 200 °C pendant 12 min.",
           "Saler les sardines, les poser côté peau vers le haut sur les pommes de terre et cuire encore 6 à 7 min, jusqu'à ce que le poisson s'effeuille.",
-          "Pendant ce temps, mélanger le persil, la coriandre, l'ail, le jus de citron et 1 c. à soupe d'huile avec une pincée de sel pour faire le molho verde.",
-          "Mélanger les tomates et l'oignon avec du sel, du poivre et un trait de vinaigre.",
+          "Pendant ce temps, mélanger le persil, la coriandre, l'ail, presque tout le jus de citron et 1 c. à soupe d'huile avec une pincée de sel pour faire le molho verde.",
+          "Mélanger les tomates et l'oignon avec du sel, du poivre et le reste du jus de citron.",
           "Servir les sardines et les pommes de terre avec la salade, en nappant le poisson de molho verde."
         ]
       },
@@ -1957,8 +1962,8 @@
         "steps": [
           "Condire le patate con 1 cucchiaino d'olio e sale e cuocerle in friggitrice ad aria a 200 °C per 12 min.",
           "Salare le sardine, adagiarle con la pelle in su sopra le patate e cuocere altri 6–7 min, finché il pesce si sfalda.",
-          "Nel frattempo mescolare prezzemolo, coriandolo, aglio, succo di limone e 1 cucchiaio d'olio con un pizzico di sale per preparare il molho verde.",
-          "Condire pomodori e cipolla con sale, pepe e un goccio di aceto.",
+          "Nel frattempo mescolare prezzemolo, coriandolo, aglio, quasi tutto il succo di limone e 1 cucchiaio d'olio con un pizzico di sale per preparare il molho verde.",
+          "Condire pomodori e cipolla con sale, pepe e il resto del succo di limone.",
           "Servire sardine e patate con l'insalata, versando il molho verde sul pesce."
         ]
       }

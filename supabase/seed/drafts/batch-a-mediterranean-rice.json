@@ -2689,12 +2689,12 @@
     "ingredients": [
       {
         "id": "677ce0b9-3247-47cb-a9b2-13abc8933b64",
-        "text": "320 g mackerel, fillets",
+        "text": "340 g mackerel, fillets",
         "component": 0
       },
       {
         "id": "f9173663-c073-4d2e-bf25-fc862f301375",
-        "text": "90 g rice, long-grain",
+        "text": "100 g rice, long-grain",
         "component": 1
       },
       {
@@ -2742,7 +2742,7 @@
       }
     ],
     "steps": [
-      "Rinse the rice and cook it with 180 ml water and a pinch of salt: bring to the boil, cover and simmer on low for 12 min, then rest 5 min off the heat.",
+      "Rinse the rice and cook it with 200 ml water and a pinch of salt: bring to the boil, cover and simmer on low for 12 min, then rest 5 min off the heat.",
       "Season the mackerel and air-fry it skin side up at 200°C for 7–9 min until the skin is crisp and the fish flakes.",
       "Meanwhile finely chop the parsley and capers and mix with the juice of the lemon, the oil, a pinch of salt and 1 tbsp water.",
       "Toss the tomatoes, rocket and onion with a spoonful of the salsa verde and a pinch of salt.",
@@ -2752,7 +2752,7 @@
       "fr": {
         "title": "Maquereau au air fryer, riz au citron, salade tomates-roquette et salsa verde",
         "steps": [
-          "Rincer le riz et le cuire avec 180 ml d'eau et une pincée de sel : porter à ébullition, couvrir et cuire 12 min à feu doux, puis laisser reposer 5 min hors du feu.",
+          "Rincer le riz et le cuire avec 200 ml d'eau et une pincée de sel : porter à ébullition, couvrir et cuire 12 min à feu doux, puis laisser reposer 5 min hors du feu.",
           "Assaisonner le maquereau et le cuire côté peau vers le haut au air fryer à 200 °C pendant 7 à 9 min, jusqu'à ce que la peau soit croustillante et que le poisson s'effeuille.",
           "Pendant ce temps, hacher finement le persil et les câpres et les mélanger avec le jus du citron, l'huile, une pincée de sel et 1 c. à soupe d'eau.",
           "Mélanger les tomates, la roquette et l'oignon avec une cuillerée de salsa verde et une pincée de sel.",
@@ -2762,7 +2762,7 @@
       "it": {
         "title": "Sgombro in friggitrice ad aria con riso al limone, insalata di pomodori e rucola e salsa verde",
         "steps": [
-          "Sciacquare il riso e cuocerlo con 180 ml d'acqua e un pizzico di sale: portare a bollore, coprire e cuocere 12 min a fuoco basso, poi lasciarlo riposare 5 min fuori dal fuoco.",
+          "Sciacquare il riso e cuocerlo con 200 ml d'acqua e un pizzico di sale: portare a bollore, coprire e cuocere 12 min a fuoco basso, poi lasciarlo riposare 5 min fuori dal fuoco.",
           "Condire lo sgombro e cuocerlo con la pelle verso l'alto in friggitrice ad aria a 200 °C per 7–9 min finché la pelle è croccante e il pesce si sfalda.",
           "Nel frattempo tritare finemente prezzemolo e capperi e mescolarli con il succo del limone, l'olio, un pizzico di sale e 1 cucchiaio d'acqua.",
           "Condire pomodori, rucola e cipolla con una cucchiaiata di salsa verde e un pizzico di sale.",
@@ -2959,7 +2959,7 @@
       },
       {
         "id": "7bc4cfb8-d7ce-4e89-b9c4-146f6816eccf",
-        "text": "90 g rice, long-grain",
+        "text": "110 g rice, long-grain",
         "component": 1
       },
       {
@@ -3002,7 +3002,7 @@
       }
     ],
     "steps": [
-      "Put the rinsed rice in a pot with the tomatoes, thyme, 180 ml water and a pinch of salt; bring to the boil, cover and simmer on low for 12 min, then rest 5 min off the heat.",
+      "Put the rinsed rice in a pot with the tomatoes, thyme, 220 ml water and a pinch of salt; bring to the boil, cover and simmer on low for 12 min, then rest 5 min off the heat.",
       "Season the salmon and green beans with salt and pepper. Air-fry the beans at 200°C for 3 min, then add the salmon skin side down and cook 9–11 min more until the fish flakes.",
       "Meanwhile finely chop the olives, capers and garlic together and mix with the lemon zest, the juice of half the lemon and 1 tbsp water.",
       "Squeeze a little lemon over the green beans.",
@@ -3012,7 +3012,7 @@
       "fr": {
         "title": "Saumon au air fryer, riz à la tomate à la provençale, haricots verts et tapenade",
         "steps": [
-          "Mettre le riz rincé dans une casserole avec les tomates, le thym, 180 ml d'eau et une pincée de sel ; porter à ébullition, couvrir et cuire 12 min à feu doux, puis laisser reposer 5 min hors du feu.",
+          "Mettre le riz rincé dans une casserole avec les tomates, le thym, 220 ml d'eau et une pincée de sel ; porter à ébullition, couvrir et cuire 12 min à feu doux, puis laisser reposer 5 min hors du feu.",
           "Saler et poivrer le saumon et les haricots verts. Cuire les haricots au air fryer à 200 °C pendant 3 min, puis ajouter le saumon côté peau dessous et cuire encore 9 à 11 min, jusqu'à ce que le poisson s'effeuille.",
           "Pendant ce temps, hacher finement ensemble les olives, les câpres et l'ail et les mélanger avec le zeste de citron, le jus d'un demi-citron et 1 c. à soupe d'eau.",
           "Arroser les haricots verts d'un filet de citron.",
@@ -3022,7 +3022,7 @@
       "it": {
         "title": "Salmone in friggitrice ad aria con riso al pomodoro alla provenzale, fagiolini e tapenade",
         "steps": [
-          "Mettere il riso sciacquato in una pentola con i pomodori, il timo, 180 ml d'acqua e un pizzico di sale; portare a bollore, coprire e cuocere 12 min a fuoco basso, poi lasciare riposare 5 min fuori dal fuoco.",
+          "Mettere il riso sciacquato in una pentola con i pomodori, il timo, 220 ml d'acqua e un pizzico di sale; portare a bollore, coprire e cuocere 12 min a fuoco basso, poi lasciare riposare 5 min fuori dal fuoco.",
           "Salare e pepare salmone e fagiolini. Cuocere i fagiolini in friggitrice ad aria a 200 °C per 3 min, poi aggiungere il salmone con la pelle verso il basso e cuocere altri 9–11 min finché il pesce si sfalda.",
           "Nel frattempo tritare finemente insieme olive, capperi e aglio e mescolarli con la scorza di limone, il succo di mezzo limone e 1 cucchiaio d'acqua.",
           "Spruzzare un po' di limone sui fagiolini.",
@@ -3142,7 +3142,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Poêlée de riz fumé aux crevettes et poivrons, salsa persil-citron",
+        "title": "Poêlée de riz aux crevettes, poivrons et paprika fumé, salsa persil-citron",
         "steps": [
           "Cuire les poivrons, l'oignon et 1 gousse d'ail émincée dans 1 c. à café d'huile dans une grande sauteuse à couvercle à feu moyen pendant 4 min.",
           "Incorporer le paprika et le riz, puis 280 ml d'eau bouillante et une pincée de sel. Porter à ébullition, couvrir et cuire 10 min à feu doux sans remuer.",
@@ -3152,7 +3152,7 @@
         ]
       },
       "it": {
-        "title": "Riso in padella affumicato con gamberi e peperoni e salsa di prezzemolo e limone",
+        "title": "Riso in padella con gamberi, peperoni e paprika affumicata, con salsa di prezzemolo e limone",
         "steps": [
           "Cuocere peperoni, cipolla e 1 spicchio d'aglio affettato con 1 cucchiaino d'olio in una padella larga con coperchio a fuoco medio per 4 min.",
           "Unire paprika e riso, poi 280 ml d'acqua bollente e un pizzico di sale. Portare a bollore, coprire e cuocere 10 min a fuoco basso senza mescolare.",

@@ -331,7 +331,7 @@
       },
       {
         "id": "de3c4b05-70d1-444c-84e2-795b63de1590",
-        "text": "90 g rice, long-grain",
+        "text": "110 g rice, long-grain",
         "component": 1
       },
       {
@@ -379,7 +379,7 @@
       }
     ],
     "steps": [
-      "Rinse the rice and put it in a pot with 180 ml water and a pinch of salt; bring to the boil, cover and simmer on low for 12 min, then leave it covered off the heat for 5 min.",
+      "Rinse the rice and put it in a pot with 220 ml water and a pinch of salt; bring to the boil, cover and simmer on low for 12 min, then leave it covered off the heat for 5 min.",
       "Meanwhile season the chicken with the cumin, paprika, salt and pepper and air-fry at 200°C for 8 min.",
       "Turn the chicken, add the corn and pepper strips to the basket and air-fry 8–10 min more until the chicken is 75°C inside and the corn is charred in places.",
       "While it cooks, mix the coriander, chilli, garlic, the juice of 1½ limes, the oil and a pinch of salt into a salsa.",
@@ -389,7 +389,7 @@
       "fr": {
         "title": "Hauts de cuisse de poulet au air fryer, riz coriandre-citron vert, maïs grillé et salsa au piment vert",
         "steps": [
-          "Rincer le riz et le mettre dans une casserole avec 180 ml d'eau et une pincée de sel ; porter à ébullition, couvrir et cuire 12 min à feu doux, puis laisser reposer 5 min à couvert hors du feu.",
+          "Rincer le riz et le mettre dans une casserole avec 220 ml d'eau et une pincée de sel ; porter à ébullition, couvrir et cuire 12 min à feu doux, puis laisser reposer 5 min à couvert hors du feu.",
           "Pendant ce temps, assaisonner le poulet avec le cumin, le paprika, du sel et du poivre et le cuire au air fryer à 200 °C pendant 8 min.",
           "Retourner le poulet, ajouter le maïs et les lanières de poivron dans le panier et cuire encore 8 à 10 min jusqu'à ce que le poulet soit à 75 °C à cœur et le maïs grillé par endroits.",
           "Pendant la cuisson, mélanger la coriandre, le piment, l'ail, le jus de 1 citron vert et demi, l'huile et une pincée de sel pour faire une salsa.",
@@ -399,7 +399,7 @@
       "it": {
         "title": "Sovracosce di pollo in friggitrice ad aria con riso al coriandolo e lime, mais abbrustolito e salsa al peperoncino verde",
         "steps": [
-          "Sciacquare il riso e metterlo in una pentola con 180 ml d'acqua e un pizzico di sale; portare a bollore, coprire e cuocere 12 min a fuoco basso, poi lasciarlo riposare coperto 5 min fuori dal fuoco.",
+          "Sciacquare il riso e metterlo in una pentola con 220 ml d'acqua e un pizzico di sale; portare a bollore, coprire e cuocere 12 min a fuoco basso, poi lasciarlo riposare coperto 5 min fuori dal fuoco.",
           "Nel frattempo condire il pollo con cumino, paprika, sale e pepe e cuocerlo in friggitrice ad aria a 200 °C per 8 min.",
           "Girare il pollo, aggiungere nel cestello il mais e le strisce di peperone e cuocere altri 8–10 min finché il pollo è a 75 °C al cuore e il mais è abbrustolito qua e là.",
           "Durante la cottura mescolare coriandolo, peperoncino, aglio, il succo di 1 lime e mezzo, l'olio e un pizzico di sale per fare una salsa.",
@@ -477,7 +477,7 @@
       },
       {
         "id": "a5802a87-ff63-4792-af22-b6f0334df7e4",
-        "text": "90 g rice, long-grain",
+        "text": "110 g rice, long-grain",
         "component": 0
       },
       {
@@ -527,27 +527,27 @@
     ],
     "steps": [
       "Heat the oil in a wide lidded pan and brown the chicken with salt and pepper over high heat for 5 min.",
-      "Add the garlic, cumin, carrot and pepper and cook 1 min, then stir in the rinsed rice, three quarters of the coriander and 200 ml water.",
+      "Add the garlic, cumin, carrot and pepper and cook 1 min, then stir in the rinsed rice, three quarters of the coriander and 240 ml water.",
       "Bring to the boil, cover and simmer on low for 12 min; scatter the peas on top, cover again and leave 3 min until the rice is tender and the chicken 75°C inside.",
       "Meanwhile slice the red onion very thinly and toss it with the juice of 1½ limes, the chilli and a pinch of salt: that's the salsa criolla.",
       "Fork the rest of the coriander through the rice and serve with the salsa criolla and the last lime in wedges."
     ],
     "translations": {
       "fr": {
-        "title": "Arroz con pollo péruvien au riz à la coriandre et salsa criolla",
+        "title": "Arroz con pollo à la péruvienne, à la coriandre, et salsa criolla",
         "steps": [
           "Chauffer l'huile dans une sauteuse avec couvercle et faire dorer le poulet avec du sel et du poivre à feu vif pendant 5 min.",
-          "Ajouter l'ail, le cumin, la carotte et le poivron et cuire 1 min, puis incorporer le riz rincé, les trois quarts de la coriandre et 200 ml d'eau.",
+          "Ajouter l'ail, le cumin, la carotte et le poivron et cuire 1 min, puis incorporer le riz rincé, les trois quarts de la coriandre et 240 ml d'eau.",
           "Porter à ébullition, couvrir et cuire 12 min à feu doux ; parsemer les petits pois, couvrir de nouveau et laisser 3 min jusqu'à ce que le riz soit tendre et le poulet à 75 °C à cœur.",
           "Pendant ce temps, émincer très finement l'oignon rouge et le mélanger avec le jus de 1 citron vert et demi, le piment et une pincée de sel : c'est la salsa criolla.",
           "Mélanger le reste de la coriandre au riz à la fourchette et servir avec la salsa criolla et le dernier citron vert en quartiers."
         ]
       },
       "it": {
-        "title": "Arroz con pollo peruviano al riso al coriandolo con salsa criolla",
+        "title": "Arroz con pollo alla peruviana al coriandolo con salsa criolla",
         "steps": [
           "Scaldare l'olio in una padella larga con coperchio e rosolare il pollo con sale e pepe a fuoco vivo per 5 min.",
-          "Aggiungere aglio, cumino, carota e peperone e cuocere 1 min, poi unire il riso sciacquato, tre quarti del coriandolo e 200 ml d'acqua.",
+          "Aggiungere aglio, cumino, carota e peperone e cuocere 1 min, poi unire il riso sciacquato, tre quarti del coriandolo e 240 ml d'acqua.",
           "Portare a bollore, coprire e cuocere 12 min a fuoco basso; distribuire sopra i piselli, coprire di nuovo e lasciare 3 min finché il riso è tenero e il pollo a 75 °C al cuore.",
           "Nel frattempo affettare finissima la cipolla rossa e condirla con il succo di 1 lime e mezzo, il peperoncino e un pizzico di sale: è la salsa criolla.",
           "Sgranare il riso con la forchetta unendo il resto del coriandolo e servire con la salsa criolla e l'ultimo lime a spicchi."
@@ -762,7 +762,7 @@
       },
       {
         "id": "5077752f-b224-403f-aefe-47f846c2797d",
-        "text": "90 g rice, long-grain",
+        "text": "110 g rice, long-grain",
         "component": 1
       },
       {
@@ -801,7 +801,7 @@
       }
     ],
     "steps": [
-      "Rinse the rice and put it in a pot with 180 ml water and a pinch of salt; bring to the boil, cover and simmer on low for 12 min, then leave it covered off the heat for 5 min.",
+      "Rinse the rice and put it in a pot with 220 ml water and a pinch of salt; bring to the boil, cover and simmer on low for 12 min, then leave it covered off the heat for 5 min.",
       "Meanwhile season the chicken with the cumin, paprika, salt and pepper and cook it in the oil in a frying pan over medium heat for 6 min a side until 75°C inside; lift it out to rest.",
       "Put the spring onions and garlic in the same pan and soften for 2 min, then add the tomatoes and a pinch of salt and cook 5 min until jammy.",
       "Take the hogao off the heat and stir in the juice of 1 lime.",
@@ -811,7 +811,7 @@
       "fr": {
         "title": "Hauts de cuisse de poulet à la colombienne, riz et hogao",
         "steps": [
-          "Rincer le riz et le mettre dans une casserole avec 180 ml d'eau et une pincée de sel ; porter à ébullition, couvrir et cuire 12 min à feu doux, puis laisser reposer 5 min à couvert hors du feu.",
+          "Rincer le riz et le mettre dans une casserole avec 220 ml d'eau et une pincée de sel ; porter à ébullition, couvrir et cuire 12 min à feu doux, puis laisser reposer 5 min à couvert hors du feu.",
           "Pendant ce temps, assaisonner le poulet avec le cumin, le paprika, du sel et du poivre et le cuire dans l'huile dans une poêle à feu moyen 6 min de chaque côté jusqu'à 75 °C à cœur ; le réserver.",
           "Mettre les oignons nouveaux et l'ail dans la même poêle et les faire fondre 2 min, puis ajouter les tomates et une pincée de sel et cuire 5 min jusqu'à obtenir une compotée.",
           "Retirer le hogao du feu et y mélanger le jus de 1 citron vert.",
@@ -821,7 +821,7 @@
       "it": {
         "title": "Sovracosce di pollo alla colombiana con riso e hogao",
         "steps": [
-          "Sciacquare il riso e metterlo in una pentola con 180 ml d'acqua e un pizzico di sale; portare a bollore, coprire e cuocere 12 min a fuoco basso, poi lasciarlo riposare coperto 5 min fuori dal fuoco.",
+          "Sciacquare il riso e metterlo in una pentola con 220 ml d'acqua e un pizzico di sale; portare a bollore, coprire e cuocere 12 min a fuoco basso, poi lasciarlo riposare coperto 5 min fuori dal fuoco.",
           "Nel frattempo condire il pollo con cumino, paprika, sale e pepe e cuocerlo nell'olio in padella a fuoco medio 6 min per lato fino a 75 °C al cuore; toglierlo e tenerlo da parte.",
           "Mettere i cipollotti e l'aglio nella stessa padella e appassirli 2 min, poi aggiungere i pomodori e un pizzico di sale e cuocere 5 min finché diventano morbidi e densi.",
           "Togliere l'hogao dal fuoco e unire il succo di 1 lime.",
@@ -1045,7 +1045,7 @@
       },
       {
         "id": "7d3588f3-a737-4b4f-89cc-8db7c5d64629",
-        "text": "90 g rice, long-grain",
+        "text": "100 g rice, long-grain",
         "component": 1
       },
       {
@@ -1083,33 +1083,33 @@
       }
     ],
     "steps": [
-      "Rinse the rice and put it in a pot with 180 ml water and a pinch of salt; bring to the boil, cover and simmer on low for 12 min, then leave it covered off the heat for 5 min with the beans stirred in.",
+      "Rinse the rice and put it in a pot with 200 ml water and a pinch of salt; bring to the boil, cover and simmer on low for 12 min, then leave it covered off the heat for 5 min with the beans stirred in.",
       "Meanwhile rub the chicken with the zest and juice of the orange, the garlic, cumin, oregano, paprika, salt and pepper.",
-      "Air-fry the tomatoes, onion and chilli at 200°C for 10 min until charred, then tip them onto a board.",
-      "Air-fry the chicken at 200°C for 16–18 min, turning once, until charred at the edges and 75°C inside.",
-      "Meanwhile chop the charred tomatoes, onion and chilli (seeded if you prefer) finely and mix with the lime juice and a pinch of salt: that's the salsa roja.",
+      "Air-fry the chicken at 200°C for 8 min.",
+      "Turn the chicken, add the tomatoes, onion and chilli to the basket and air-fry 8–10 min more, until the chicken is charred at the edges and 75°C inside and the vegetables are blistered.",
+      "Chop the charred tomatoes, onion and chilli (seeded if you prefer) finely and mix with the lime juice and a pinch of salt: that's the salsa roja.",
       "Slice the chicken and serve with the rice and beans and the salsa roja."
     ],
     "translations": {
       "fr": {
         "title": "Pollo asado au air fryer, riz aux haricots rouges et salsa roja rôtie",
         "steps": [
-          "Rincer le riz et le mettre dans une casserole avec 180 ml d'eau et une pincée de sel ; porter à ébullition, couvrir et cuire 12 min à feu doux, puis laisser reposer 5 min à couvert hors du feu avec les haricots mélangés.",
+          "Rincer le riz et le mettre dans une casserole avec 200 ml d'eau et une pincée de sel ; porter à ébullition, couvrir et cuire 12 min à feu doux, puis laisser reposer 5 min à couvert hors du feu avec les haricots mélangés.",
           "Pendant ce temps, frotter le poulet avec le zeste et le jus de l'orange, l'ail, le cumin, l'origan, le paprika, du sel et du poivre.",
-          "Cuire les tomates, l'oignon et le piment au air fryer à 200 °C pendant 10 min jusqu'à ce qu'ils soient grillés, puis les déposer sur une planche.",
-          "Cuire le poulet au air fryer à 200 °C pendant 16 à 18 min en le retournant une fois, jusqu'à ce qu'il soit grillé sur les bords et à 75 °C à cœur.",
-          "Pendant ce temps, hacher finement les tomates, l'oignon et le piment grillés (épépiné si on préfère) et les mélanger avec le jus du citron vert et une pincée de sel : c'est la salsa roja.",
+          "Cuire le poulet au air fryer à 200 °C pendant 8 min.",
+          "Retourner le poulet, ajouter les tomates, l'oignon et le piment dans le panier et cuire encore 8 à 10 min, jusqu'à ce que le poulet soit grillé sur les bords et à 75 °C à cœur et que les légumes soient bien grillés.",
+          "Hacher finement les tomates, l'oignon et le piment grillés (épépiné si on préfère) et les mélanger avec le jus du citron vert et une pincée de sel : c'est la salsa roja.",
           "Trancher le poulet et servir avec le riz aux haricots et la salsa roja."
         ]
       },
       "it": {
         "title": "Pollo asado in friggitrice ad aria con riso, fagioli rossi e salsa roja arrostita",
         "steps": [
-          "Sciacquare il riso e metterlo in una pentola con 180 ml d'acqua e un pizzico di sale; portare a bollore, coprire e cuocere 12 min a fuoco basso, poi lasciarlo riposare coperto 5 min fuori dal fuoco con i fagioli mescolati.",
+          "Sciacquare il riso e metterlo in una pentola con 200 ml d'acqua e un pizzico di sale; portare a bollore, coprire e cuocere 12 min a fuoco basso, poi lasciarlo riposare coperto 5 min fuori dal fuoco con i fagioli mescolati.",
           "Nel frattempo massaggiare il pollo con scorza e succo dell'arancia, aglio, cumino, origano, paprika, sale e pepe.",
-          "Cuocere pomodori, cipolla e peperoncino in friggitrice ad aria a 200 °C per 10 min finché sono abbrustoliti, poi metterli su un tagliere.",
-          "Cuocere il pollo in friggitrice ad aria a 200 °C per 16–18 min, girandolo una volta, finché è abbrustolito ai bordi e a 75 °C al cuore.",
-          "Nel frattempo tritare finemente pomodori, cipolla e peperoncino abbrustoliti (senza semi se si preferisce) e mescolarli con il succo del lime e un pizzico di sale: è la salsa roja.",
+          "Cuocere il pollo in friggitrice ad aria a 200 °C per 8 min.",
+          "Girare il pollo, aggiungere nel cestello pomodori, cipolla e peperoncino e cuocere altri 8–10 min, finché il pollo è abbrustolito ai bordi e a 75 °C al cuore e le verdure sono ben abbrustolite.",
+          "Tritare finemente pomodori, cipolla e peperoncino abbrustoliti (senza semi se si preferisce) e mescolarli con il succo del lime e un pizzico di sale: è la salsa roja.",
           "Affettare il pollo e servirlo con riso e fagioli e la salsa roja."
         ]
       }
@@ -1624,7 +1624,7 @@
     "ingredients": [
       {
         "id": "f0bc9b43-01f8-4b36-80b3-7a7e7e7df8be",
-        "text": "320 g salmon fillet",
+        "text": "340 g salmon fillet",
         "component": 0
       },
       {
@@ -1639,12 +1639,12 @@
       },
       {
         "id": "5f3ab050-23a8-4271-b750-451729137ea6",
-        "text": "70 g rice, long-grain",
+        "text": "100 g rice, long-grain",
         "component": 1
       },
       {
         "id": "a9674ab6-7ff8-4cf8-9d97-90ad2645cbdb",
-        "text": "180 g black beans, drained",
+        "text": "120 g black beans, drained",
         "component": 1
       },
       {
@@ -1689,7 +1689,7 @@
       }
     ],
     "steps": [
-      "Rinse the rice and put it in a pot with 140 ml water and a pinch of salt; bring to the boil, cover and simmer on low for 12 min, then leave it covered off the heat for 5 min with the black beans stirred in.",
+      "Rinse the rice and put it in a pot with 200 ml water and a pinch of salt; bring to the boil, cover and simmer on low for 12 min, then leave it covered off the heat for 5 min with the black beans stirred in.",
       "Meanwhile season the salmon with the paprika, allspice and salt and air-fry it at 200°C for 8–10 min until it just flakes.",
       "While it cooks, mix the pineapple, pepper, red onion, chilli and coriander with the juice of 1 lime and a pinch of salt.",
       "Stir the zest and juice of half the other lime into the rice and beans.",
@@ -1699,7 +1699,7 @@
       "fr": {
         "title": "Saumon au air fryer, salsa ananas-poivron, riz au citron vert et haricots noirs",
         "steps": [
-          "Rincer le riz et le mettre dans une casserole avec 140 ml d'eau et une pincée de sel ; porter à ébullition, couvrir et cuire 12 min à feu doux, puis laisser reposer 5 min à couvert hors du feu avec les haricots noirs mélangés.",
+          "Rincer le riz et le mettre dans une casserole avec 200 ml d'eau et une pincée de sel ; porter à ébullition, couvrir et cuire 12 min à feu doux, puis laisser reposer 5 min à couvert hors du feu avec les haricots noirs mélangés.",
           "Pendant ce temps, assaisonner le saumon avec le paprika, le piment de la Jamaïque et du sel et le cuire au air fryer à 200 °C pendant 8 à 10 min, jusqu'à ce qu'il s'effeuille tout juste.",
           "Pendant la cuisson, mélanger l'ananas, le poivron, l'oignon rouge, le piment et la coriandre avec le jus de 1 citron vert et une pincée de sel.",
           "Incorporer le zeste et le jus d'une moitié de l'autre citron vert au riz aux haricots.",
@@ -1709,7 +1709,7 @@
       "it": {
         "title": "Salmone in friggitrice ad aria con salsa di ananas e peperone, riso al lime e fagioli neri",
         "steps": [
-          "Sciacquare il riso e metterlo in una pentola con 140 ml d'acqua e un pizzico di sale; portare a bollore, coprire e cuocere 12 min a fuoco basso, poi lasciarlo riposare coperto 5 min fuori dal fuoco con i fagioli neri mescolati.",
+          "Sciacquare il riso e metterlo in una pentola con 200 ml d'acqua e un pizzico di sale; portare a bollore, coprire e cuocere 12 min a fuoco basso, poi lasciarlo riposare coperto 5 min fuori dal fuoco con i fagioli neri mescolati.",
           "Nel frattempo condire il salmone con paprika, pimento e sale e cuocerlo in friggitrice ad aria a 200 °C per 8–10 min, finché si sfalda appena.",
           "Durante la cottura mescolare ananas, peperone, cipolla rossa, peperoncino e coriandolo con il succo di 1 lime e un pizzico di sale.",
           "Unire al riso con i fagioli la scorza e il succo di mezzo lime.",
@@ -3073,12 +3073,12 @@
       },
       {
         "id": "8a3cb384-4215-49a5-bd3a-c3624a5c1fe4",
-        "text": "80 g quinoa",
+        "text": "100 g quinoa",
         "component": 1
       },
       {
         "id": "3781377a-4622-4731-bb6b-4f11c335565f",
-        "text": "120 g black beans, drained",
+        "text": "80 g black beans, drained",
         "component": 1
       },
       {
@@ -3122,7 +3122,7 @@
       }
     ],
     "steps": [
-      "Rinse the quinoa and simmer it in a pot with 160 ml water and a pinch of salt, covered, for 12 min; stir in the black beans and leave covered off the heat for 3 min.",
+      "Rinse the quinoa and simmer it in a pot with 200 ml water and a pinch of salt, covered, for 12 min; stir in the black beans and leave covered off the heat for 3 min.",
       "Meanwhile season the chicken with the cumin, paprika, salt and pepper and air-fry at 200°C for 8 min.",
       "Turn the chicken, add the corn and pepper to the basket and air-fry 8–10 min more until the chicken is 75°C inside and the corn is charred in places.",
       "While it cooks, mix the avocado, tomato, coriander, the juice of 1½ limes and a pinch of salt.",
@@ -3132,7 +3132,7 @@
       "fr": {
         "title": "Bols de quinoa aux hauts de cuisse de poulet au air fryer, haricots noirs, maïs et salsa avocat-citron vert",
         "steps": [
-          "Rincer le quinoa et le cuire à couvert dans une casserole avec 160 ml d'eau et une pincée de sel pendant 12 min ; incorporer les haricots noirs et laisser reposer 3 min à couvert hors du feu.",
+          "Rincer le quinoa et le cuire à couvert dans une casserole avec 200 ml d'eau et une pincée de sel pendant 12 min ; incorporer les haricots noirs et laisser reposer 3 min à couvert hors du feu.",
           "Pendant ce temps, assaisonner le poulet avec le cumin, le paprika, du sel et du poivre et le cuire au air fryer à 200 °C pendant 8 min.",
           "Retourner le poulet, ajouter le maïs et le poivron dans le panier et cuire encore 8 à 10 min jusqu'à ce que le poulet soit à 75 °C à cœur et le maïs grillé par endroits.",
           "Pendant la cuisson, mélanger l'avocat, la tomate, la coriandre, le jus de 1 citron vert et demi et une pincée de sel.",
@@ -3142,7 +3142,7 @@
       "it": {
         "title": "Bowl di quinoa con sovracosce di pollo in friggitrice ad aria, fagioli neri, mais e salsa di avocado e lime",
         "steps": [
-          "Sciacquare la quinoa e cuocerla coperta in una pentola con 160 ml d'acqua e un pizzico di sale per 12 min; unire i fagioli neri e lasciare riposare coperto 3 min fuori dal fuoco.",
+          "Sciacquare la quinoa e cuocerla coperta in una pentola con 200 ml d'acqua e un pizzico di sale per 12 min; unire i fagioli neri e lasciare riposare coperto 3 min fuori dal fuoco.",
           "Nel frattempo condire il pollo con cumino, paprika, sale e pepe e cuocerlo in friggitrice ad aria a 200 °C per 8 min.",
           "Girare il pollo, aggiungere nel cestello mais e peperone e cuocere altri 8–10 min finché il pollo è a 75 °C al cuore e il mais è abbrustolito qua e là.",
           "Durante la cottura mescolare avocado, pomodoro, coriandolo, il succo di 1 lime e mezzo e un pizzico di sale.",
@@ -3288,7 +3288,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Dinde fumée aux haricots noirs, patate douce au air fryer et salsa roja",
+        "title": "Dinde au paprika fumé et haricots noirs, patate douce au air fryer et salsa roja",
         "steps": [
           "Mélanger la patate douce avec 1 c. à café d'huile et une pincée de sel et la cuire au air fryer à 200 °C pendant 16 à 18 min en secouant à mi-cuisson, jusqu'à ce qu'elle soit fondante et dorée.",
           "Pendant ce temps, mélanger les tomates, l'oignon rouge, le piment en flocons, le jus de 1 citron vert et une pincée de sel : c'est la salsa roja.",
@@ -3298,7 +3298,7 @@
         ]
       },
       "it": {
-        "title": "Tacchino affumicato con fagioli neri, patata dolce in friggitrice ad aria e salsa roja",
+        "title": "Tacchino alla paprika affumicata con fagioli neri, patata dolce in friggitrice ad aria e salsa roja",
         "steps": [
           "Condire la patata dolce con 1 cucchiaino d'olio e un pizzico di sale e cuocerla in friggitrice ad aria a 200 °C per 16–18 min, scuotendo a metà, finché è morbida dentro e dorata.",
           "Nel frattempo mescolare pomodori, cipolla rossa, peperoncino in fiocchi, il succo di 1 lime e un pizzico di sale: è la salsa roja.",
@@ -4190,8 +4190,8 @@
     "title": "Air-fryer prawn tostadas with black beans, cabbage and lime-chilli dressing",
     "language": "en",
     "servings": 2,
-    "prep_min": 15,
-    "cook_min": 12,
+    "prep_min": 12,
+    "cook_min": 18,
     "source_type": "seed",
     "ai_generated_recipe": true,
     "source_name": "Claude",
