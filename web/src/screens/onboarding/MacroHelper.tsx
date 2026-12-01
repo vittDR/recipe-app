@@ -11,7 +11,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '../../components/Icon.tsx';
 import { Segmented } from '../../components/ui.tsx';
 import {
-  ACTIVITIES, AIMS, BODY_LIMITS, DEFAULT_DINNER_SHARE, DINNER_SHARES, cmFromIn, dinnerEstimate, inFromCm, inRange, kgFromLb, lbFromKg,
+  ACTIVITIES, AIMS, BODY_LIMITS, isUnderweight, DEFAULT_DINNER_SHARE, DINNER_SHARES, cmFromIn, dinnerEstimate, inFromCm, inRange, kgFromLb, lbFromKg,
   type Activity, type Aim, type DinnerEstimate, type DinnerShare, type Sex,
 } from '@logic/macroEstimate.ts';
 import { useI18n } from '../../i18n/index.tsx';
@@ -119,6 +119,7 @@ export function MacroHelper({ page, initialAim, onNext, onBack, onUse }: {
   const [activity, setActivity] = useState<Activity | null>(null);
   const [aim, setAim] = useState<Aim>(initialAim);
   const [share, setShare] = useState<DinnerShare>(DEFAULT_DINNER_SHARE);
+  const [extras, setExtras] = useState(false);
 
   // Each page opens at the top.
   useEffect(() => { document.querySelector('.scroller')?.scrollTo(0, 0); }, [page]);
@@ -137,49 +138,68 @@ export function MacroHelper({ page, initialAim, onNext, onBack, onUse }: {
 
   const progress = { index: page - 1, count: HELPER_PAGES };
 
+  // Under a BMI of 18.5, losing isn't offered (the estimate maintains instead).
+  const under = isUnderweight(heightCm, weightKg);
+  const shownAim: Aim = under && aim === 'lean' ? 'maintain' : aim;
+
+  // Pages 2 and 3 ask their questions the same way: a label, a choice, one line under it.
   if (page === 2) {
     return (
-      <Step className="macro-helper" back={onBack} progress={progress} title={t('macroHelp.activity')}
-        subtitle={t('macroHelp.activitySub')}
+      <Step className="macro-helper" back={onBack} progress={progress} title={t('macroHelp.activityGoalTitle')}
         action={{ onClick: onNext, disabled: !activity }}>
-        <div className="card choice-list" role="radiogroup" aria-label={t('macroHelp.activity')}>
-          {ACTIVITIES.map((a) => (
-            <button key={a} type="button" role="radio" aria-checked={activity === a} className="choice-row" onClick={() => setActivity(a)}>
-              <span className="choice-row__text">
-                <span className="choice-row__title">{t(`macroHelp.activities.${a}`)}</span>
-                <span className="choice-row__meta">{t(`macroHelp.activityMeta.${a}`)}</span>
-              </span>
-              <span className="option__radio">{activity === a && <Icon name="check" size={14} strokeWidth={3} />}</span>
-            </button>
-          ))}
+        <div className="stack stack--sm">
+          <h2 className="helper-label">{t('macroHelp.activity')}</h2>
+          <div className="card choice-list" role="radiogroup" aria-label={t('macroHelp.activity')}>
+            {ACTIVITIES.map((a) => (
+              <button key={a} type="button" role="radio" aria-checked={activity === a} className="choice-row" onClick={() => setActivity(a)}>
+                <span className="choice-row__text">
+                  <span className="choice-row__title">{t(`macroHelp.activities.${a}`)}</span>
+                  <span className="choice-row__meta">{t(`macroHelp.activityMeta.${a}`)}</span>
+                </span>
+                <span className="option__radio">{activity === a && <Icon name="check" size={14} strokeWidth={3} />}</span>
+              </button>
+            ))}
+          </div>
+          <p className="helper-hint">{t('macroHelp.activitySub')}</p>
+
+          <h2 className="helper-label helper-label--spaced">{t('macroHelp.goal')}</h2>
+          <Segmented<Aim> label={t('macroHelp.goal')} value={shownAim} onChange={setAim}
+            options={AIMS.filter((a) => !under || a !== 'lean').map((a) => ({ value: a, label: t(`macroHelp.aims.${a}`) }))} />
+          <p className="helper-hint">{under ? t('macroHelp.underweight') : t(`macroHelp.aimHint.${shownAim}`)}</p>
         </div>
       </Step>
     );
   }
 
   if (page === 3) {
-    const ready = aboutDone && !!activity;
+    const estimate = aboutDone && sex && activity
+      ? dinnerEstimate({ heightCm, weightKg, age, sex, activity, aim: shownAim, dinnerShare: share, extras })
+      : null;
     return (
-      <Step className="macro-helper" back={onBack} progress={progress} title={t('macroHelp.goalTitle')}
+      <Step className="macro-helper" back={onBack} progress={progress} title={t('macroHelp.dinnerTitle')}
         action={{
           label: t('macroHelp.use'),
-          disabled: !ready,
-          onClick: () => {
-            if (!ready || !sex || !activity) return;
-            onUse(dinnerEstimate({ heightCm, weightKg, age, sex, activity, aim, dinnerShare: share }), aim);
-          },
+          disabled: !estimate,
+          onClick: () => { if (estimate) onUse(estimate, estimate.aim); },
         }}
         footer={<p className="helper-disclaimer">{t('macroHelp.disclaimer')}</p>}>
         <div className="stack stack--sm">
-          <Segmented<Aim> label={t('macroHelp.goal')} value={aim} onChange={setAim}
-            options={AIMS.map((a) => ({ value: a, label: t(`macroHelp.aims.${a}`) }))} />
-
-          <h2 className="helper-label helper-label--spaced">
+          <h2 className="helper-label">
             {t('macroHelp.dinnerSize')} <span className="helper-label__optional">· {t('macroHelp.optional')}</span>
           </h2>
           <Segmented<string> label={t('macroHelp.dinnerSize')} value={String(share)} onChange={(v) => setShare(Number(v) as DinnerShare)}
             options={DINNER_SHARES.map((s) => ({ value: String(s), label: `${Math.round(s * 100)}${locale === 'fr' ? ' %' : '%'}` }))} />
           <p className="helper-hint">{t('macroHelp.dinnerSizeHint')}</p>
+
+          <h2 className="helper-label helper-label--spaced">
+            {t('macroHelp.extras')} <span className="helper-label__optional">· {t('macroHelp.optional')}</span>
+          </h2>
+          <Segmented<'rarely' | 'often'> label={t('macroHelp.extras')} value={extras ? 'often' : 'rarely'}
+            onChange={(v) => setExtras(v === 'often')}
+            options={[{ value: 'rarely', label: t('macroHelp.extrasRarely') }, { value: 'often', label: t('macroHelp.extrasOften') }]} />
+          <p className="helper-hint">
+            {extras && estimate ? t('macroHelp.extrasOn', { kcal: estimate.extrasKcal }) : t('macroHelp.extrasOff')}
+          </p>
         </div>
       </Step>
     );
