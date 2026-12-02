@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { combineProposals, groupGroceries, mergeTarget, proposeListItems, scaleQuantity, splitCart, storeKey, type GroceryItem } from '../groceries.ts';
-import { kitchenAmount, roundQuantity, toMetric } from '../ingredients.ts';
+import { gramsOf, kitchenAmount, roundQuantity, toMetric } from '../ingredients.ts';
 
 const item = (name: string, over: Partial<GroceryItem> = {}): GroceryItem => ({
   id: name, name, quantity: null, unit: null, aisle: 'other', recipe_id: null, checked_at: null, sort_key: 0, ...over,
@@ -75,6 +75,8 @@ test('scaled amounts round to what a cook would use', () => {
   assert.equal(roundQuantity(263, 'g'), 250);
   assert.equal(roundQuantity(390, 'g'), 400);
   assert.equal(roundQuantity(175, 'g'), 175);
+  assert.equal(roundQuantity(750, 'g'), 750);
+  assert.equal(roundQuantity(450, 'ml'), 450);
   assert.equal(roundQuantity(137, 'g'), 140);
   assert.equal(roundQuantity(1040, 'g'), 1000);
   assert.equal(roundQuantity(13, 'g'), 13);
@@ -90,6 +92,10 @@ test('scaled amounts round to what a cook would use', () => {
   assert.equal(roundQuantity(0.3, 'cup'), 0.25);
   assert.equal(roundQuantity(1.3, 'cup'), 1.25);
   assert.equal(roundQuantity(12.4, 'piece'), 12);
+  // Under half a piece: a quarter, not doubled to a half.
+  assert.equal(roundQuantity(0.25, 'piece'), 0.25);
+  assert.equal(roundQuantity(0.125, null), 0.25);
+  assert.equal(roundQuantity(0.6, 'piece'), 0.5);
   // Too small for the spoon: kept as is, for kitchenAmount to restate.
   assert.equal(roundQuantity(0.1, 'tsp'), 0.1);
   assert.equal(roundQuantity(0.3, 'tbsp'), 0.3);
@@ -142,6 +148,29 @@ test('imperial amounts read in metric', () => {
   // A quarter cup is four tablespoons' worth: it stays in millilitres.
   assert.deepEqual(kitchenAmount(0.25, 'cup'), { quantity: 60, unit: 'ml' });
   assert.deepEqual(kitchenAmount(5, 'lb'), { quantity: 2.25, unit: 'kg' });
+});
+
+test('a cup of a solid reads in grams, a cup of a liquid in millilitres', () => {
+  assert.deepEqual(toMetric(1, 'cup', { name: 'flour' }), { quantity: 125, unit: 'g' });
+  assert.deepEqual(toMetric(2, 'cup', { name: 'flour' }), { quantity: 250, unit: 'g' });
+  assert.deepEqual(toMetric(0.5, 'cup', { name: 'sugar' }), { quantity: 100, unit: 'g' });
+  assert.deepEqual(toMetric(1, 'cup', { name: 'rice' }), { quantity: 175, unit: 'g' });
+  assert.deepEqual(toMetric(1, 'cup', { name: 'parmesan' }), { quantity: 100, unit: 'g' });
+  assert.deepEqual(toMetric(1, 'cup', { name: 'onion' }), { quantity: 150, unit: 'g' });
+  assert.deepEqual(toMetric(6, 'cup', { name: 'flour' }), { quantity: 750, unit: 'g' });
+  assert.deepEqual(toMetric(10, 'cup', { name: 'flour' }), { quantity: 1.25, unit: 'kg' });
+  // Liquids and anything not listed: millilitres.
+  assert.deepEqual(toMetric(1, 'cup', { name: 'milk' }), { quantity: 250, unit: 'ml' });
+  assert.deepEqual(toMetric(1, 'cup', { name: 'chicken stock' }), { quantity: 250, unit: 'ml' });
+  assert.deepEqual(toMetric(1, 'cup'), { quantity: 250, unit: 'ml' });
+  // Spoons stay spoons: a European kitchen measures them the same way.
+  assert.deepEqual(toMetric(2, 'tbsp', { name: 'flour' }), { quantity: 2, unit: 'tbsp' });
+  assert.deepEqual(kitchenAmount(1, 'cup', { name: 'butter' }), { quantity: 225, unit: 'g' });
+});
+
+test('macros weigh a cup by the ingredient', () => {
+  assert.equal(gramsOf({ quantity: 1, unit: 'cup' }, { name: 'flour', default_aisle: 'pantry', is_staple: false }), 125);
+  assert.equal(gramsOf({ quantity: 1, unit: 'cup' }, { name: 'milk', default_aisle: 'dairy_eggs', is_staple: false }), 240);
 });
 
 test('stores are sections in the household order; unknown stores fall back to the aisle', () => {

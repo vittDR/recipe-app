@@ -43,14 +43,14 @@ export function useAmount() {
   const recipeAmount = (quantity: number | null, unit: string | null) =>
     amount(quantity, unit?.trim().toLowerCase() === 'piece' ? null : unit);
   /** An amount in the measure a cook uses (kitchenAmount): "1,25 kg", "1 c. à s.", "1 pincée". */
-  const kitchenText = (quantity: number | null, unit: string | null) => {
-    const shown = kitchenAmount(quantity, unit);
+  const kitchenText = (quantity: number | null, unit: string | null, entry?: CatalogEntry) => {
+    const shown = kitchenAmount(quantity, unit, entry);
     return recipeAmount(shown.quantity, shown.unit);
   };
   /** Several lines of one item, in one unit: "1.5 cloves" + "1 tsp" of garlic reads "2 cloves" or so; shown in the measure a cook uses (kitchenAmount). */
   const linesAmount = (lines: { quantity: number | null; unit: string | null }[], entry?: CatalogEntry) => {
     const total = combineAmounts(lines, entry);
-    return total ? kitchenText(total.quantity, total.unit) : '';
+    return total ? kitchenText(total.quantity, total.unit, entry) : '';
   };
   return { number, unitLabel, amount, recipeAmount, kitchenText, linesAmount };
 }

@@ -170,9 +170,7 @@ Deno.serve(async (req) => {
       guessed: boolean; optional: boolean; original_text: string | null; product_id: string | null;
     })[] = [];
     for (const i of lines) {
-      // Stored in metric: "8 oz" is kept as 225 g (the source line stays in original_text).
-      const read = parseIngredientLine(i.text);
-      const parsed = { ...read, ...toMetric(read.quantity, read.unit) };
+      const parsed = parseIngredientLine(i.text);
       const product = i.product_id ? products.get(i.product_id) : undefined;
       let norm: NormalisedIngredient;
       let productId: string | null = product?.id ?? null;
@@ -187,6 +185,9 @@ Deno.serve(async (req) => {
       } else {
         norm = catalog.normalise(parsed); // the database links it to an item on insert
       }
+      // Stored in metric, once the ingredient is known: "8 oz" as 225 g, "1 cup flour" as 125 g,
+      // "1 cup milk" as 250 ml (the line as written stays in raw_text).
+      norm = { ...norm, ...toMetric(norm.quantity, norm.unit, norm.catalog ?? entry) };
       ingredients.push({ ...norm, guessed: !!i.guessed, optional: !!i.optional, original_text: i.original_text?.trim() || null, product_id: productId });
     }
     const macros = estimateMacros(ingredients, servings);

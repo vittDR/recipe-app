@@ -2,6 +2,8 @@
 // aisle grouping, staple detection, list merging and macro estimates.
 // Handles common English, French and Italian recipe phrasing.
 
+import { gramsPerCup } from './density.ts';
+
 export type Aisle =
   | 'produce' | 'meat_fish' | 'dairy_eggs' | 'bakery' | 'pantry' | 'spices'
   | 'frozen' | 'drinks' | 'hygiene' | 'household' | 'other';
@@ -203,6 +205,9 @@ export class Catalog {
 export function gramsOf(ing: { quantity: number | null; unit: string | null }, entry?: CatalogEntry): number | null {
   if (ing.quantity === null) return null;
   const unit = ing.unit ?? 'piece';
+  // A cup of flour weighs half a cup of water: by the ingredient when known.
+  const perCup = unit === 'cup' ? gramsPerCup(entry?.name) : undefined;
+  if (perCup) return ing.quantity * perCup;
   if (unit in GRAMS_PER_UNIT) return ing.quantity * GRAMS_PER_UNIT[unit];
   if (entry?.grams_per_unit) return ing.quantity * entry.grams_per_unit;
   return null;
@@ -285,8 +290,12 @@ export function roundQuantity(quantity: number, unit: string | null | undefined)
   // Ten or more spoons or pieces: whole ones. Scales weigh in whole grams:
   // halves only under 5 g, tenths only under 1 g.
   const finestGram = quantity >= 5 ? 1 : quantity >= 1 ? 0.5 : 0.1;
-  const steps = (rule?.steps ?? (quantity >= 10 ? [1] : COUNT_STEPS)).filter((s) => u !== 'g' || s >= finestGram);
+  // Under half a piece, a quarter (¼ onion, ¼ lemon) rather than doubling it to a half.
+  const countSteps = quantity >= 10 ? [1] : quantity < 0.5 ? [...COUNT_STEPS, 0.25] : COUNT_STEPS;
+  const steps = (rule?.steps ?? countSteps).filter((s) => u !== 'g' || s >= finestGram);
   const tolerance = rule?.tolerance ?? 0.1;
+  // Already a round amount (750 g, 125 ml): left as is rather than pushed to a coarser step.
+  if ((u === 'g' || u === 'ml') && quantity >= 25 && Math.abs(quantity / 25 - Math.round(quantity / 25)) < 1e-9) return quantity;
   for (const step of steps) {
     const r = Math.round(quantity / step) * step;
     if (r > 0 && Math.abs(r - quantity) / quantity <= tolerance) return Number(r.toFixed(2));
@@ -296,7 +305,8 @@ export function roundQuantity(quantity: number, unit: string | null | undefined)
 }
 
 // Imperial units as metric: weights in grams, cups (and French "tasses",
-// read as cups) in millilitres. Fluid ounces aren't told apart from ounces.
+// read as cups) in millilitres, or in grams for a solid whose weight per cup
+// is known (density.ts). Fluid ounces aren't told apart from ounces.
 const METRIC_OF: Record<string, { unit: string; factor: number }> = {
   oz: { unit: 'g', factor: 28.35 },
   lb: { unit: 'g', factor: 453.6 },
@@ -313,10 +323,17 @@ const unitKey = (unit: string | null | undefined) => unit?.trim().toLowerCase() 
 
 /**
  * An imperial amount in metric units, rounded like any other (8 oz → 225 g,
- * 1 cup → 250 ml, 2.5 lb → 1.1 kg). Metric and other units come back unchanged.
+ * 1 cup of milk → 250 ml, 1 cup of flour → 125 g, 2.5 lb → 1.1 kg). Metric
+ * and other units come back unchanged.
  */
-export function toMetric(quantity: number | null, unit: string | null): { quantity: number | null; unit: string | null } {
-  const m = METRIC_OF[unitKey(unit)];
+export function toMetric(
+  quantity: number | null,
+  unit: string | null,
+  entry?: Pick<CatalogEntry, 'name'> | null,
+): { quantity: number | null; unit: string | null } {
+  const u = unitKey(unit);
+  const perCup = u === 'cup' ? gramsPerCup(entry?.name) : undefined;
+  const m = perCup ? { unit: 'g', factor: perCup } : METRIC_OF[u];
   if (!m) return { quantity, unit };
   if (quantity === null || !(quantity > 0)) return { quantity, unit: m.unit };
   const v = quantity * m.factor;
@@ -327,13 +344,17 @@ export function toMetric(quantity: number | null, unit: string | null): { quanti
 
 /**
  * An amount in the measure a (European) cook would use: imperial in metric
- * (toMetric); 1000 g and up in kilos, 1000 ml and up in litres; a splash
+ * (toMetric, cups of solids in grams with the catalogue entry); 1000 g and up in kilos, 1000 ml and up in litres; a splash
  * under a tablespoon in spoons (10 ml → 2 tsp); under half a tablespoon in
  * teaspoons (0.3 tbsp → 1 tsp); under ⅛ teaspoon as a pinch. Other amounts
  * come back unchanged.
  */
-export function kitchenAmount(quantity: number | null, unit: string | null): { quantity: number | null; unit: string | null } {
-  const metric = toMetric(quantity, unit);
+export function kitchenAmount(
+  quantity: number | null,
+  unit: string | null,
+  entry?: Pick<CatalogEntry, 'name'> | null,
+): { quantity: number | null; unit: string | null } {
+  const metric = toMetric(quantity, unit, entry);
   if (metric.quantity === null || !(metric.quantity > 0)) return metric;
   let q = metric.quantity;
   let u = unitKey(metric.unit);
