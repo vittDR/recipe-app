@@ -65,7 +65,7 @@ test('staples are products: a recipe line that is the item starts unchecked', ()
 
 test('scales quantities to the pot', () => {
   assert.equal(scaleQuantity(300, 2, 2.6, 'g'), 400);
-  assert.equal(scaleQuantity(1, 2, 2.6), 1.25);
+  assert.equal(scaleQuantity(1, 2, 2.6), 1.5);
   assert.equal(scaleQuantity(null, 2, 3), null);
   // Unscaled amounts stay as written.
   assert.equal(scaleQuantity(263, 2, 2, 'g'), 263);
@@ -81,9 +81,13 @@ test('scaled amounts round to what a cook would use', () => {
   assert.equal(roundQuantity(7.3, 'g'), 7);
   assert.equal(roundQuantity(1.3, 'kg'), 1.25);
   assert.equal(roundQuantity(2.8, null), 3);
-  assert.equal(roundQuantity(1.3, 'tbsp'), 1.25);
+  assert.equal(roundQuantity(1.3, 'tbsp'), 1.5);
+  assert.equal(roundQuantity(1.1, 'tsp'), 1);
+  assert.equal(roundQuantity(2.3, 'clove'), 2.5);
+  assert.equal(roundQuantity(0.3, 'cup'), 0.25);
+  assert.equal(roundQuantity(1.3, 'cup'), 1.25);
   assert.equal(roundQuantity(12.4, 'piece'), 12);
-  assert.equal(roundQuantity(0.1, 'tsp'), 0.25);
+  assert.equal(roundQuantity(0.1, 'tsp'), 0.5);
 });
 
 test('stores are sections in the household order; unknown stores fall back to the aisle', () => {

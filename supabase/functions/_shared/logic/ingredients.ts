@@ -247,13 +247,16 @@ export function combineAmounts(
 
 // Steps an amount may land on, coarsest first, and how far from the exact
 // amount it may move. Grams and millilitres go to what a scale or a pack
-// shows (250 g, not 263 g); spoons, cloves and pieces to the quarter.
+// shows (250 g, not 263 g). Spoons, cloves and pieces go to the whole or
+// half: nobody measures a quarter tablespoon. Larger units (cups, pounds,
+// kilos, litres) take finer fractions.
 const ROUNDING: { units: string[]; steps: number[]; tolerance: number }[] = [
   { units: ['g', 'ml'], steps: [100, 50, 25, 10, 5, 1, 0.5, 0.25], tolerance: 0.075 },
   { units: ['kg', 'l'], steps: [0.5, 0.25, 0.1, 0.05, 0.01], tolerance: 0.075 },
   { units: ['cl'], steps: [5, 1, 0.5, 0.25], tolerance: 0.075 },
+  { units: ['cup', 'lb'], steps: [1, 0.5, 0.25], tolerance: 0.1 },
 ];
-const COUNT_STEPS = [1, 0.5, 0.25];
+const COUNT_STEPS = [1, 0.5];
 
 /**
  * An amount as a cook would write it: the coarsest step whose rounding stays
