@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AT_HOME_DAYS, combineProposals, mergeTarget, proposeListItems, type ListProposal } from '@logic/groceries.ts';
+import { toMetric } from '@logic/ingredients.ts';
 import type { PartFactors } from '@logic/portions.ts';
 import { productName, sectionOf } from '@logic/products.ts';
 import { useI18n } from '../i18n/index.tsx';
@@ -35,7 +36,9 @@ export async function loadProposalsMany(
   const list = (must(items) as (GroceryRow & { product: { ingredient: string | null } | null })[])
     .map(({ product, ...i }) => ({ ...i, ingredient: product?.ingredient ?? null }));
   const stapleIds = (must(staples) as { product_id: string }[]).map((s) => s.product_id);
-  return recipes.map((ingredients) => proposeListItems(ingredients, list, stapleIds));
+  // Imperial lines (recipes saved before import converted them) go on the list in metric.
+  const metric = (i: RecipeIngredient) => ({ ...i, ...toMetric(i.quantity, i.unit) });
+  return recipes.map((ingredients) => proposeListItems(ingredients.map(metric), list, stapleIds));
 }
 
 /** One planned meal whose ingredients may go to the list. */

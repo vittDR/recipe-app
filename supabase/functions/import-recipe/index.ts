@@ -12,7 +12,7 @@ import { classifyRecipe } from '../_shared/logic/classify.ts';
 import { extractJsonLdRecipe } from '../_shared/logic/jsonld.ts';
 import { DIFFICULTIES, normaliseEquipment, type Difficulty, type Equipment } from '../_shared/logic/facets.ts';
 import {
-  Catalog, estimateMacros, parseIngredientLine, type CatalogEntry, type NormalisedIngredient,
+  Catalog, estimateMacros, parseIngredientLine, toMetric, type CatalogEntry, type NormalisedIngredient,
 } from '../_shared/logic/ingredients.ts';
 import { productKey } from '../_shared/logic/products.ts';
 import { TagCatalog, type TagEntry } from '../_shared/logic/tags.ts';
@@ -170,7 +170,9 @@ Deno.serve(async (req) => {
       guessed: boolean; optional: boolean; original_text: string | null; product_id: string | null;
     })[] = [];
     for (const i of lines) {
-      const parsed = parseIngredientLine(i.text);
+      // Stored in metric: "8 oz" is kept as 225 g (the source line stays in original_text).
+      const read = parseIngredientLine(i.text);
+      const parsed = { ...read, ...toMetric(read.quantity, read.unit) };
       const product = i.product_id ? products.get(i.product_id) : undefined;
       let norm: NormalisedIngredient;
       let productId: string | null = product?.id ?? null;

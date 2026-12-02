@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { combineProposals, groupGroceries, mergeTarget, proposeListItems, scaleQuantity, splitCart, storeKey, type GroceryItem } from '../groceries.ts';
-import { roundQuantity, spoonAmount } from '../ingredients.ts';
+import { kitchenAmount, roundQuantity, toMetric } from '../ingredients.ts';
 
 const item = (name: string, over: Partial<GroceryItem> = {}): GroceryItem => ({
   id: name, name, quantity: null, unit: null, aisle: 'other', recipe_id: null, checked_at: null, sort_key: 0, ...over,
@@ -90,20 +90,51 @@ test('scaled amounts round to what a cook would use', () => {
   assert.equal(roundQuantity(0.3, 'cup'), 0.25);
   assert.equal(roundQuantity(1.3, 'cup'), 1.25);
   assert.equal(roundQuantity(12.4, 'piece'), 12);
-  // Too small for the spoon: kept as is, for spoonAmount to restate.
+  // Too small for the spoon: kept as is, for kitchenAmount to restate.
   assert.equal(roundQuantity(0.1, 'tsp'), 0.1);
   assert.equal(roundQuantity(0.3, 'tbsp'), 0.3);
 });
 
 test('a sliver of a spoon reads in teaspoons or as a pinch', () => {
-  assert.deepEqual(spoonAmount(0.1, 'tsp'), { quantity: 1, unit: 'pinch' });
-  assert.deepEqual(spoonAmount(0.3, 'tbsp'), { quantity: 1, unit: 'tsp' });
-  assert.deepEqual(spoonAmount(0.1, 'tbsp'), { quantity: 0.25, unit: 'tsp' });
-  assert.deepEqual(spoonAmount(0.03, 'tbsp'), { quantity: 1, unit: 'pinch' });
-  assert.deepEqual(spoonAmount(0.5, 'tbsp'), { quantity: 0.5, unit: 'tbsp' });
-  assert.deepEqual(spoonAmount(0.25, 'tsp'), { quantity: 0.25, unit: 'tsp' });
-  assert.deepEqual(spoonAmount(80, 'g'), { quantity: 80, unit: 'g' });
-  assert.deepEqual(spoonAmount(null, 'tsp'), { quantity: null, unit: 'tsp' });
+  assert.deepEqual(kitchenAmount(0.1, 'tsp'), { quantity: 1, unit: 'pinch' });
+  assert.deepEqual(kitchenAmount(0.3, 'tbsp'), { quantity: 1, unit: 'tsp' });
+  assert.deepEqual(kitchenAmount(0.1, 'tbsp'), { quantity: 0.25, unit: 'tsp' });
+  assert.deepEqual(kitchenAmount(0.03, 'tbsp'), { quantity: 1, unit: 'pinch' });
+  assert.deepEqual(kitchenAmount(0.5, 'tbsp'), { quantity: 0.5, unit: 'tbsp' });
+  assert.deepEqual(kitchenAmount(0.25, 'tsp'), { quantity: 0.25, unit: 'tsp' });
+  assert.deepEqual(kitchenAmount(80, 'g'), { quantity: 80, unit: 'g' });
+  assert.deepEqual(kitchenAmount(null, 'tsp'), { quantity: null, unit: 'tsp' });
+});
+
+test('metric, the European way', () => {
+  // Under a gram (saffron) stays in tenths; a scale reads grams above that.
+  assert.equal(roundQuantity(0.13, 'g'), 0.1);
+  assert.equal(roundQuantity(0.3, 'g'), 0.3);
+  assert.equal(roundQuantity(26, 'cl'), 25);
+  // A splash of liquid is measured with spoons.
+  assert.deepEqual(kitchenAmount(10, 'ml'), { quantity: 2, unit: 'tsp' });
+  assert.deepEqual(kitchenAmount(7, 'ml'), { quantity: 1.5, unit: 'tsp' });
+  assert.deepEqual(kitchenAmount(0.4, 'ml'), { quantity: 1, unit: 'pinch' });
+  assert.deepEqual(kitchenAmount(15, 'ml'), { quantity: 15, unit: 'ml' });
+  // A kilo and up reads in kilos, a litre and up in litres.
+  assert.deepEqual(kitchenAmount(1250, 'g'), { quantity: 1.25, unit: 'kg' });
+  assert.deepEqual(kitchenAmount(1000, 'ml'), { quantity: 1, unit: 'l' });
+  assert.deepEqual(kitchenAmount(950, 'g'), { quantity: 950, unit: 'g' });
+  // Spoons are the same 15 ml and 5 ml in both systems: left alone.
+  assert.deepEqual(kitchenAmount(2, 'tbsp'), { quantity: 2, unit: 'tbsp' });
+});
+
+test('imperial amounts read in metric', () => {
+  assert.deepEqual(toMetric(8, 'oz'), { quantity: 225, unit: 'g' });
+  assert.deepEqual(toMetric(1, 'lb'), { quantity: 450, unit: 'g' });
+  assert.deepEqual(toMetric(2.5, 'lb'), { quantity: 1.1, unit: 'kg' });
+  assert.deepEqual(toMetric(1, 'cup'), { quantity: 250, unit: 'ml' });
+  assert.deepEqual(toMetric(0.5, 'cup'), { quantity: 125, unit: 'ml' });
+  assert.deepEqual(toMetric(null, 'cup'), { quantity: null, unit: 'ml' });
+  assert.deepEqual(toMetric(200, 'g'), { quantity: 200, unit: 'g' });
+  // A quarter cup is four tablespoons' worth: it stays in millilitres.
+  assert.deepEqual(kitchenAmount(0.25, 'cup'), { quantity: 60, unit: 'ml' });
+  assert.deepEqual(kitchenAmount(5, 'lb'), { quantity: 2.25, unit: 'kg' });
 });
 
 test('stores are sections in the household order; unknown stores fall back to the aisle', () => {
