@@ -110,12 +110,19 @@ test('metric, the European way', () => {
   // Under a gram (saffron) stays in tenths; a scale reads grams above that.
   assert.equal(roundQuantity(0.13, 'g'), 0.1);
   assert.equal(roundQuantity(0.3, 'g'), 0.3);
+  assert.equal(roundQuantity(6.5, 'g'), 7);
+  assert.equal(roundQuantity(2.4, 'g'), 2.5);
+  assert.equal(roundQuantity(1.3, 'g'), 1.5);
   assert.equal(roundQuantity(26, 'cl'), 25);
   // A splash of liquid is measured with spoons.
   assert.deepEqual(kitchenAmount(10, 'ml'), { quantity: 2, unit: 'tsp' });
   assert.deepEqual(kitchenAmount(7, 'ml'), { quantity: 1.5, unit: 'tsp' });
   assert.deepEqual(kitchenAmount(0.4, 'ml'), { quantity: 1, unit: 'pinch' });
   assert.deepEqual(kitchenAmount(15, 'ml'), { quantity: 15, unit: 'ml' });
+  assert.deepEqual(kitchenAmount(14, 'ml'), { quantity: 1, unit: 'tbsp' });
+  assert.deepEqual(kitchenAmount(12, 'ml'), { quantity: 2.5, unit: 'tsp' });
+  // Never zero, however small.
+  assert.ok(roundQuantity(0.0001, 'tsp') > 0);
   // A kilo and up reads in kilos, a litre and up in litres.
   assert.deepEqual(kitchenAmount(1250, 'g'), { quantity: 1.25, unit: 'kg' });
   assert.deepEqual(kitchenAmount(1000, 'ml'), { quantity: 1, unit: 'l' });

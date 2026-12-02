@@ -69,7 +69,7 @@ export function AddToListSheet({ open, onClose, onAdded, meals }: {
   meals: MealForList[];
 }) {
   const { t, tn, locale } = useI18n();
-  const { recipeAmount } = useAmount();
+  const { kitchenText } = useAmount();
   const { userId, household } = useSession();
   const hid = household!.id;
   const { data: catalog } = useGroceryCatalog(hid);
@@ -186,7 +186,7 @@ export function AddToListSheet({ open, onClose, onAdded, meals }: {
                     setPicked(next);
                   }} />
                 )}
-                value={recipeAmount(l.quantity, l.ingredient.unit) || undefined} />
+                value={kitchenText(l.quantity, l.ingredient.unit) || undefined} />
             );
           })}
         </div>

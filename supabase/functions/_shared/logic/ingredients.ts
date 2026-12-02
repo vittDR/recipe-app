@@ -273,17 +273,19 @@ const TSP_PER_TBSP = 3;
  * within the unit's tolerance (263 g → 250 g, 390 g → 400 g, 175 g stays),
  * falling back to the finest. Never rounds a positive amount to zero. Spoon
  * amounts too small for their measure are left for kitchenAmount to restate
- * rather than inflated to the smallest step (kitchenAmount).
+ * rather than inflated to the smallest step.
  */
 export function roundQuantity(quantity: number, unit: string | null | undefined): number {
   if (!(quantity > 0)) return quantity;
   const u = unit?.trim().toLowerCase() ?? '';
   if ((u === 'tsp' && quantity < SMALLEST_TSP) || (u === 'tbsp' && quantity < SMALLEST_TBSP)) {
-    return Number(quantity.toFixed(3));
+    return Math.max(0.001, Number(quantity.toFixed(3)));
   }
   const rule = ROUNDING.find((r) => r.units.includes(u));
-  // Ten or more spoons or pieces: whole ones.
-  const steps = rule?.steps ?? (quantity >= 10 ? [1] : COUNT_STEPS);
+  // Ten or more spoons or pieces: whole ones. Scales weigh in whole grams:
+  // halves only under 5 g, tenths only under 1 g.
+  const finestGram = quantity >= 5 ? 1 : quantity >= 1 ? 0.5 : 0.1;
+  const steps = (rule?.steps ?? (quantity >= 10 ? [1] : COUNT_STEPS)).filter((s) => u !== 'g' || s >= finestGram);
   const tolerance = rule?.tolerance ?? 0.1;
   for (const step of steps) {
     const r = Math.round(quantity / step) * step;
@@ -337,7 +339,11 @@ export function kitchenAmount(quantity: number | null, unit: string | null): { q
   let u = unitKey(metric.unit);
   const original = u;
   if (TO_LARGER[u] && q >= LARGER_FROM) { q /= LARGER_FROM; u = TO_LARGER[u]; }
-  if (u === 'ml' && q < SPOON_ML) { q /= ML_PER_TSP; u = 'tsp'; }
+  if (u === 'ml' && q < SPOON_ML) {
+    // Three teaspoons' worth reads as a tablespoon: 14 ml → 1 tbsp, not 3 tsp.
+    if (roundQuantity(q / ML_PER_TSP, 'tsp') >= TSP_PER_TBSP) return { quantity: roundQuantity(q / SPOON_ML, 'tbsp'), unit: 'tbsp' };
+    q /= ML_PER_TSP; u = 'tsp';
+  }
   if (u === 'tbsp' && q < SMALLEST_TBSP) { q *= TSP_PER_TBSP; u = 'tsp'; }
   if (u === 'tsp' && q < SMALLEST_TSP) return { quantity: 1, unit: 'pinch' };
   return u === original ? metric : { quantity: roundQuantity(q, u), unit: u };
