@@ -12,7 +12,7 @@ import { classifyRecipe } from '../_shared/logic/classify.ts';
 import { extractJsonLdRecipe } from '../_shared/logic/jsonld.ts';
 import { DIFFICULTIES, normaliseEquipment, type Difficulty, type Equipment } from '../_shared/logic/facets.ts';
 import {
-  Catalog, estimateMacros, parseIngredientLine, type CatalogEntry, type NormalisedIngredient,
+  Catalog, estimateMacros, parseIngredientLine, toMetric, type CatalogEntry, type NormalisedIngredient,
 } from '../_shared/logic/ingredients.ts';
 import { productKey } from '../_shared/logic/products.ts';
 import { TagCatalog, type TagEntry } from '../_shared/logic/tags.ts';
@@ -185,6 +185,9 @@ Deno.serve(async (req) => {
       } else {
         norm = catalog.normalise(parsed); // the database links it to an item on insert
       }
+      // Stored in metric, once the ingredient is known: "8 oz" as 225 g, "1 cup flour" as 125 g,
+      // "1 cup milk" as 250 ml (the line as written stays in raw_text).
+      norm = { ...norm, ...toMetric(norm.quantity, norm.unit, norm.catalog ?? entry) };
       ingredients.push({ ...norm, guessed: !!i.guessed, optional: !!i.optional, original_text: i.original_text?.trim() || null, product_id: productId });
     }
     const macros = estimateMacros(ingredients, servings);

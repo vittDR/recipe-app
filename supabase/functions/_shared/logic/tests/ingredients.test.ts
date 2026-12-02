@@ -96,8 +96,8 @@ test('combineAmounts: one unit per item', () => {
     { quantity: 3, unit: 'clove' });
   // Same unit: added up as is.
   assert.deepEqual(combineAmounts([{ quantity: 0.33, unit: 'cup' }, { quantity: 0.5, unit: 'cup' }]), { quantity: 0.83, unit: 'cup' });
-  // Spoons convert without the catalogue, into the heaviest line's unit.
-  assert.deepEqual(combineAmounts([{ quantity: 0.5, unit: 'tbsp' }, { quantity: 1, unit: 'tsp' }]), { quantity: 0.75, unit: 'tbsp' });
+  // Spoons convert without the catalogue, into the heaviest line's unit, to the whole or half.
+  assert.deepEqual(combineAmounts([{ quantity: 0.5, unit: 'tbsp' }, { quantity: 1, unit: 'tsp' }]), { quantity: 1, unit: 'tbsp' });
   assert.deepEqual(combineAmounts([{ quantity: 1.5, unit: 'tsp' }, { quantity: 1, unit: 'pinch' }]), { quantity: 1.5, unit: 'tsp' });
   assert.deepEqual(combineAmounts([{ quantity: 15, unit: 'g' }, { quantity: 40, unit: 'g' }]), { quantity: 55, unit: 'g' });
   // No quantity anywhere: no amount; lines without one don't count.

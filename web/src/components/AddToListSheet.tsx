@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AT_HOME_DAYS, combineProposals, mergeTarget, proposeListItems, type ListProposal } from '@logic/groceries.ts';
+import { toMetric } from '@logic/ingredients.ts';
 import type { PartFactors } from '@logic/portions.ts';
 import { productName, sectionOf } from '@logic/products.ts';
 import { useI18n } from '../i18n/index.tsx';
-import { useCatalog } from '../lib/hooks.ts';
+import { loadCatalog, useCatalog } from '../lib/hooks.ts';
 import { listQueue, withQueue } from '../lib/listQueue.ts';
 import { potQuantity } from '../lib/portion.ts';
 import { ingredientName, useGroceryCatalog } from '../lib/products.ts';
@@ -27,15 +28,19 @@ export async function loadProposalsMany(
   recipes: RecipeIngredient[][],
 ): Promise<ListProposal<RecipeIngredient>[][]> {
   const since = new Date(Date.now() - AT_HOME_DAYS * 86_400_000).toISOString();
-  const [items, staples] = await Promise.all([
+  const [items, staples, ingredientCatalog] = await Promise.all([
     supabase.from('grocery_items').select('*, product:products(ingredient)').eq('household_id', householdId)
       .or(`cleared_at.is.null,checked_at.gte.${since}`),
     supabase.from('household_staples').select('product_id').eq('household_id', householdId),
+    loadCatalog().catch(() => null),
   ]);
   const list = (must(items) as (GroceryRow & { product: { ingredient: string | null } | null })[])
     .map(({ product, ...i }) => ({ ...i, ingredient: product?.ingredient ?? null }));
   const stapleIds = (must(staples) as { product_id: string }[]).map((s) => s.product_id);
-  return recipes.map((ingredients) => proposeListItems(ingredients, list, stapleIds));
+  // Imperial lines (recipes saved before import converted them) go on the list in metric:
+  // a cup of rice as grams, a cup of stock as millilitres.
+  const metric = (i: RecipeIngredient) => ({ ...i, ...toMetric(i.quantity, i.unit, ingredientCatalog?.find(i.name)) });
+  return recipes.map((ingredients) => proposeListItems(ingredients.map(metric), list, stapleIds));
 }
 
 /** One planned meal whose ingredients may go to the list. */
@@ -66,7 +71,7 @@ export function AddToListSheet({ open, onClose, onAdded, meals }: {
   meals: MealForList[];
 }) {
   const { t, tn, locale } = useI18n();
-  const { recipeAmount } = useAmount();
+  const { kitchenText } = useAmount();
   const { userId, household } = useSession();
   const hid = household!.id;
   const { data: catalog } = useGroceryCatalog(hid);
@@ -183,7 +188,7 @@ export function AddToListSheet({ open, onClose, onAdded, meals }: {
                     setPicked(next);
                   }} />
                 )}
-                value={recipeAmount(l.quantity, l.ingredient.unit) || undefined} />
+                value={kitchenText(l.quantity, l.ingredient.unit) || undefined} />
             );
           })}
         </div>
