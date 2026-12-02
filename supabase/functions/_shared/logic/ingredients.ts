@@ -247,25 +247,38 @@ export function combineAmounts(
 
 // Steps an amount may land on, coarsest first, and how far from the exact
 // amount it may move. Grams and millilitres go to what a scale or a pack
-// shows (250 g, not 263 g). Spoons, cloves and pieces go to the whole or
-// half: nobody measures a quarter tablespoon. Larger units (cups, pounds,
-// kilos, litres) take finer fractions.
+// shows (250 g, not 263 g). Tablespoons, cloves and pieces go to the whole or
+// half: nobody measures a quarter tablespoon. Teaspoons also take the quarter,
+// which every set of measuring spoons has; pinches are whole. Larger units
+// (cups, pounds, kilos, litres) take finer fractions.
 const ROUNDING: { units: string[]; steps: number[]; tolerance: number }[] = [
   { units: ['g', 'ml'], steps: [100, 50, 25, 10, 5, 1, 0.5, 0.25], tolerance: 0.075 },
   { units: ['kg', 'l'], steps: [0.5, 0.25, 0.1, 0.05, 0.01], tolerance: 0.075 },
   { units: ['cl'], steps: [5, 1, 0.5, 0.25], tolerance: 0.075 },
   { units: ['cup', 'lb'], steps: [1, 0.5, 0.25], tolerance: 0.1 },
+  { units: ['tsp'], steps: [1, 0.5, 0.25], tolerance: 0.1 },
+  { units: ['pinch'], steps: [1], tolerance: 0.1 },
 ];
 const COUNT_STEPS = [1, 0.5];
+
+/** Below these, a spoon amount is shown in the next smaller measure (spoonAmount), so it's kept as is. */
+const SMALLEST_TSP = 0.125;
+const SMALLEST_TBSP = 0.5;
+const TSP_PER_TBSP = 3;
 
 /**
  * An amount as a cook would write it: the coarsest step whose rounding stays
  * within the unit's tolerance (263 g → 250 g, 390 g → 400 g, 175 g stays),
- * falling back to the finest. Never rounds a positive amount to zero.
+ * falling back to the finest. Never rounds a positive amount to zero. Spoon
+ * amounts too small for their measure are left for spoonAmount to restate
+ * rather than inflated to the smallest step.
  */
 export function roundQuantity(quantity: number, unit: string | null | undefined): number {
   if (!(quantity > 0)) return quantity;
   const u = unit?.trim().toLowerCase() ?? '';
+  if ((u === 'tsp' && quantity < SMALLEST_TSP) || (u === 'tbsp' && quantity < SMALLEST_TBSP)) {
+    return Number(quantity.toFixed(3));
+  }
   const rule = ROUNDING.find((r) => r.units.includes(u));
   // Ten or more spoons or pieces: whole ones.
   const steps = rule?.steps ?? (quantity >= 10 ? [1] : COUNT_STEPS);
@@ -276,6 +289,20 @@ export function roundQuantity(quantity: number, unit: string | null | undefined)
   }
   const finest = steps[steps.length - 1];
   return Number(Math.max(finest, Math.round(quantity / finest) * finest).toFixed(2));
+}
+
+/**
+ * A spoon amount in a measure someone can use: under half a tablespoon reads
+ * in teaspoons (0.3 tbsp → 1 tsp), and under ⅛ teaspoon reads as a pinch.
+ * Other amounts come back unchanged.
+ */
+export function spoonAmount(quantity: number | null, unit: string | null): { quantity: number | null; unit: string | null } {
+  if (quantity === null || !(quantity > 0)) return { quantity, unit };
+  let u = unit?.trim().toLowerCase() ?? '';
+  let q = quantity;
+  if (u === 'tbsp' && q < SMALLEST_TBSP) { q *= TSP_PER_TBSP; u = 'tsp'; }
+  if (u === 'tsp' && q < SMALLEST_TSP) return { quantity: 1, unit: 'pinch' };
+  return u === (unit?.trim().toLowerCase() ?? '') ? { quantity, unit } : { quantity: roundQuantity(q, u), unit: u };
 }
 
 export interface MacroEstimate {

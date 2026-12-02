@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { combineProposals, groupGroceries, mergeTarget, proposeListItems, scaleQuantity, splitCart, storeKey, type GroceryItem } from '../groceries.ts';
-import { roundQuantity } from '../ingredients.ts';
+import { roundQuantity, spoonAmount } from '../ingredients.ts';
 
 const item = (name: string, over: Partial<GroceryItem> = {}): GroceryItem => ({
   id: name, name, quantity: null, unit: null, aisle: 'other', recipe_id: null, checked_at: null, sort_key: 0, ...over,
@@ -83,11 +83,27 @@ test('scaled amounts round to what a cook would use', () => {
   assert.equal(roundQuantity(2.8, null), 3);
   assert.equal(roundQuantity(1.3, 'tbsp'), 1.5);
   assert.equal(roundQuantity(1.1, 'tsp'), 1);
+  assert.equal(roundQuantity(0.3, 'tsp'), 0.25);
+  assert.equal(roundQuantity(0.7, 'tsp'), 0.75);
+  assert.equal(roundQuantity(1.7, 'pinch'), 2);
   assert.equal(roundQuantity(2.3, 'clove'), 2.5);
   assert.equal(roundQuantity(0.3, 'cup'), 0.25);
   assert.equal(roundQuantity(1.3, 'cup'), 1.25);
   assert.equal(roundQuantity(12.4, 'piece'), 12);
-  assert.equal(roundQuantity(0.1, 'tsp'), 0.5);
+  // Too small for the spoon: kept as is, for spoonAmount to restate.
+  assert.equal(roundQuantity(0.1, 'tsp'), 0.1);
+  assert.equal(roundQuantity(0.3, 'tbsp'), 0.3);
+});
+
+test('a sliver of a spoon reads in teaspoons or as a pinch', () => {
+  assert.deepEqual(spoonAmount(0.1, 'tsp'), { quantity: 1, unit: 'pinch' });
+  assert.deepEqual(spoonAmount(0.3, 'tbsp'), { quantity: 1, unit: 'tsp' });
+  assert.deepEqual(spoonAmount(0.1, 'tbsp'), { quantity: 0.25, unit: 'tsp' });
+  assert.deepEqual(spoonAmount(0.03, 'tbsp'), { quantity: 1, unit: 'pinch' });
+  assert.deepEqual(spoonAmount(0.5, 'tbsp'), { quantity: 0.5, unit: 'tbsp' });
+  assert.deepEqual(spoonAmount(0.25, 'tsp'), { quantity: 0.25, unit: 'tsp' });
+  assert.deepEqual(spoonAmount(80, 'g'), { quantity: 80, unit: 'g' });
+  assert.deepEqual(spoonAmount(null, 'tsp'), { quantity: null, unit: 'tsp' });
 });
 
 test('stores are sections in the household order; unknown stores fall back to the aisle', () => {

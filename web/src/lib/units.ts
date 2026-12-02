@@ -2,7 +2,7 @@
 // "1 c. à s.". Known units (the list's and the ones recipes are read in) are
 // translated; others (typed by someone) show as typed.
 
-import { combineAmounts, type CatalogEntry } from '@logic/ingredients.ts';
+import { combineAmounts, spoonAmount, type CatalogEntry } from '@logic/ingredients.ts';
 import { GROCERY_UNITS } from '@logic/products.ts';
 import { useI18n } from '../i18n/index.tsx';
 
@@ -30,10 +30,13 @@ export function useAmount() {
   /** On a recipe, whole items read as a bare count: "2", not "2 pcs". */
   const recipeAmount = (quantity: number | null, unit: string | null) =>
     amount(quantity, unit?.trim().toLowerCase() === 'piece' ? null : unit);
-  /** Several lines of one item, in one unit: "1.5 cloves" + "1 tsp" of garlic reads "2 cloves" or so. */
+  /** Several lines of one item, in one unit: "1.5 cloves" + "1 tsp" of garlic reads "2 cloves" or so; a sliver of a spoon reads "1 pinch". */
   const linesAmount = (lines: { quantity: number | null; unit: string | null }[], entry?: CatalogEntry) => {
     const total = combineAmounts(lines, entry);
-    return total ? recipeAmount(total.quantity, total.unit) : '';
+    if (!total) return '';
+    // A sliver of a spoon reads in teaspoons or as a pinch.
+    const shown = spoonAmount(total.quantity, total.unit);
+    return recipeAmount(shown.quantity, shown.unit);
   };
   return { number, unitLabel, amount, recipeAmount, linesAmount };
 }
