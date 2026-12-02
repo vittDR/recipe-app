@@ -46,7 +46,7 @@ export function partOf(i: Pick<RecipeIngredient, 'name'>, catalog: Catalog | nul
 
 /** A line's quantity for the pot: its part's share of everyone's plates. */
 export function potQuantity(
-  i: Pick<RecipeIngredient, 'name' | 'quantity'>,
+  i: Pick<RecipeIngredient, 'name' | 'quantity'> & { unit?: string | null },
   recipeServings: number,
   pot: { factors?: PartFactors | null; servings?: number | null } | null | undefined,
   catalog: Catalog | null,
@@ -54,7 +54,7 @@ export function potQuantity(
   const part = partOf(i, catalog);
   // Factors from before fat was its own part: it was in the rest.
   const factor = pot?.factors?.[part] ?? (part === 'fat' ? pot?.factors?.rest : undefined) ?? pot?.servings ?? recipeServings;
-  return scaleQuantity(i.quantity, recipeServings, factor);
+  return scaleQuantity(i.quantity, recipeServings, factor, i.unit);
 }
 
 /** The lines with their quantities scaled by part. */

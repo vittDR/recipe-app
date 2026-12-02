@@ -208,8 +208,6 @@ export function gramsOf(ing: { quantity: number | null; unit: string | null }, e
   return null;
 }
 
-const METRIC_UNITS = new Set(['g', 'kg', 'ml', 'cl', 'l']);
-
 /**
  * Several lines of one item as a single amount in a single unit: "1.5 clove"
  * + "1 tsp" + "0.5 clove" of garlic is 3 cloves. Everything is converted
@@ -244,9 +242,37 @@ export function combineAmounts(
       quantity = known.reduce((s, l) => s + l.grams!, 0) / perUnit;
     }
   }
-  // Converted: grams and millilitres to the unit; spoons, cloves and pieces to the quarter.
-  const step = unit && METRIC_UNITS.has(unit) && quantity >= 10 ? 1 : 0.25;
-  return { quantity: Math.max(step, Math.round(quantity / step) * step), unit };
+  return { quantity: roundQuantity(quantity, unit), unit };
+}
+
+// Steps an amount may land on, coarsest first, and how far from the exact
+// amount it may move. Grams and millilitres go to what a scale or a pack
+// shows (250 g, not 263 g); spoons, cloves and pieces to the quarter.
+const ROUNDING: { units: string[]; steps: number[]; tolerance: number }[] = [
+  { units: ['g', 'ml'], steps: [100, 50, 25, 10, 5, 1, 0.5, 0.25], tolerance: 0.075 },
+  { units: ['kg', 'l'], steps: [0.5, 0.25, 0.1, 0.05, 0.01], tolerance: 0.075 },
+  { units: ['cl'], steps: [5, 1, 0.5, 0.25], tolerance: 0.075 },
+];
+const COUNT_STEPS = [1, 0.5, 0.25];
+
+/**
+ * An amount as a cook would write it: the coarsest step whose rounding stays
+ * within the unit's tolerance (263 g → 250 g, 390 g → 400 g, 175 g stays),
+ * falling back to the finest. Never rounds a positive amount to zero.
+ */
+export function roundQuantity(quantity: number, unit: string | null | undefined): number {
+  if (!(quantity > 0)) return quantity;
+  const u = unit?.trim().toLowerCase() ?? '';
+  const rule = ROUNDING.find((r) => r.units.includes(u));
+  // Ten or more spoons or pieces: whole ones.
+  const steps = rule?.steps ?? (quantity >= 10 ? [1] : COUNT_STEPS);
+  const tolerance = rule?.tolerance ?? 0.1;
+  for (const step of steps) {
+    const r = Math.round(quantity / step) * step;
+    if (r > 0 && Math.abs(r - quantity) / quantity <= tolerance) return Number(r.toFixed(2));
+  }
+  const finest = steps[steps.length - 1];
+  return Number(Math.max(finest, Math.round(quantity / finest) * finest).toFixed(2));
 }
 
 export interface MacroEstimate {

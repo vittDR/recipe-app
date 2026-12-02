@@ -1,7 +1,7 @@
 // Grocery list grouping, "what's missing for this recipe" and where a recipe
 // line lands on the list. Used by the app.
 
-import type { Aisle } from './ingredients.ts';
+import { roundQuantity, type Aisle } from './ingredients.ts';
 
 export const DEFAULT_AISLE_ORDER: Aisle[] = [
   'produce', 'meat_fish', 'dairy_eggs', 'bakery', 'pantry', 'spices', 'frozen', 'drinks', 'hygiene', 'household', 'other',
@@ -203,9 +203,11 @@ export function combineProposals<T extends RecipeIngredientLike>(
   return [...lines.values()];
 }
 
-/** Scales recipe quantities to the pot actually being cooked. */
-export function scaleQuantity(q: number | null, recipeServings: number, potServings: number): number | null {
-  if (q === null || recipeServings <= 0) return q;
-  const v = (q * potServings) / recipeServings;
-  return v >= 10 ? Math.round(v) : Math.round(v * 4) / 4;
+/**
+ * Scales recipe quantities to the pot actually being cooked, rounded to an
+ * amount a cook would use (roundQuantity). Unscaled amounts stay as written.
+ */
+export function scaleQuantity(q: number | null, recipeServings: number, potServings: number, unit?: string | null): number | null {
+  if (q === null || recipeServings <= 0 || potServings === recipeServings) return q;
+  return roundQuantity((q * potServings) / recipeServings, unit);
 }
