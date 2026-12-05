@@ -8,9 +8,9 @@ import { Icon } from '../components/Icon.tsx';
 import { PickRecipeSheet } from '../components/PickRecipeSheet.tsx';
 import { RecipeFacts } from '../components/RecipeBody.tsx';
 import { HOUSEHOLD_RECIPE, RateSheet, Stars } from '../components/Rating.tsx';
-import { WeekSheet, WeekStrip, type StripDay } from '../components/WeekStrip.tsx';
+import { WeekSheet, WeekStrip, type DayState, type SheetDay, type StripDay } from '../components/WeekStrip.tsx';
 import {
-  Avatar, AvatarPair, Button, confirmSheet, ListRow, ProgressBar, RecipeThumb, Screen, Section, Spinner, Tag, TabHeader, imageStyle, recipeEmoji,
+  Avatar, AvatarPair, Button, confirmSheet, ListRow, ProgressBar, RecipeThumb, Screen, Section, Spinner, Tag, TabHeader, imageStyle, recipeEmoji, thumbUrl,
 } from '../components/ui.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import { pickDeckArt } from '../lib/deckArt.ts';
@@ -45,6 +45,8 @@ interface TonightData {
   /** My yes and must-have swipes on an open deck, for the waiting state. */
   yeses: { recipe_id: string; verdict: Verdict; recipe: Pick<Recipe, 'title' | 'language' | 'translations' | 'image_path' | 'tags'> | null }[];
   meals: PlannedMeal[];
+  /** The decks running on the strip's evenings, for the launcher's avatar. */
+  running: Pick<Deck, 'for_date' | 'started_by'>[];
   plan: PlanDay[];
   dates: PlanDate[];
   /** The household's ratings and hearts. */
@@ -86,13 +88,13 @@ export function TonightScreen() {
   const [rateOpen, setRateOpen] = useState<{ meal: RateMeal; stars?: number } | null>(null);
   const [pickOpen, setPickOpen] = useState(false);
 
-  // Any evening, from the strip or the calendar (/?day=). The strip shows tonight and the
-  // six evenings after it, or, for an evening outside those, Monday to Sunday of its week.
+  // Any evening, from the strip or the calendar (/?day=). The strip and This week show
+  // Monday to Sunday of its week.
   const coming = comingDays(tz);
   const [params, setParams] = useSearchParams();
   const day = params.get('day');
   const selected = isDate(day) ? day : today;
-  const week = coming.includes(selected) ? coming : weekOf(selected);
+  const week = weekOf(selected);
   const isToday = selected === today;
   const isPast = selected < today;
   const eveningName = useEveningName();
@@ -125,9 +127,9 @@ export function TonightScreen() {
   const { data, loading, set, reload } = useLive<TonightData>(
     `tonight:${household!.id}:${today}:${selected}`,
     async () => {
-      // The strip's week, and the coming one This week switches.
+      // The strip's week, and the coming evenings (the groceries and what's coming).
       const days = [...new Set([...week, ...coming])];
-      const [decks, meals, plan, dates, marks, liked, mine, lastAny] = await Promise.all([
+      const [decks, meals, plan, dates, marks, liked, mine, lastAny, running] = await Promise.all([
         supabase.from('decks').select('*').eq('household_id', household!.id).eq('for_date', selected)
           .neq('status', 'closed').order('created_at', { ascending: false }).limit(1),
         supabase.from('meals').select(`id, for_date, recipe_id, status, deck_id, listed_at, deck:decks(who_eating, extra_eaters), recipe:recipes(${MEAL_RECIPE})`)
@@ -141,6 +143,8 @@ export function TonightScreen() {
           .eq('started_by', userId!).order('created_at', { ascending: false }).limit(1),
         supabase.from('decks').select('who_eating, extra_eaters').eq('household_id', household!.id)
           .order('created_at', { ascending: false }).limit(1),
+        supabase.from('decks').select('for_date, started_by').eq('household_id', household!.id).eq('status', 'open')
+          .in('for_date', week).order('created_at', { ascending: false }),
       ]);
       const householdMarks = must(marks) as HouseholdRecipe[];
       const deck = (must(decks) as Deck[])[0] ?? null;
@@ -167,6 +171,7 @@ export function TonightScreen() {
         total: cards.count ?? 20,
         yeses: must(yeses) as unknown as TonightData['yeses'],
         meals: must(meals) as unknown as PlannedMeal[],
+        running: must(running) as Pick<Deck, 'for_date' | 'started_by'>[],
         plan: must(plan) as PlanDay[],
         dates: must(dates) as PlanDate[],
         marks: householdMarks,
@@ -365,20 +370,27 @@ export function TonightScreen() {
     members: deck.who_eating, eaters: deck.extra_eaters ?? [], maxMinutes: deck.max_minutes, mood: deck.mood, filters: deck.filters ?? {},
   }, table);
 
-  const stripDays: StripDay[] = week.map((date) => {
-    const chosen = !!data?.meals.some((m) => m.for_date === date && m.status !== 'skipped');
-    // A past evening is what happened: a dinner logged, or nothing.
-    return { date, chosen, together: date < today ? chosen : cooksOn(date, data?.plan, data?.dates) };
-  });
-  // This week's sheet switches tonight and the next six evenings, whatever the strip shows.
-  const weekDays: StripDay[] = coming.map((date) => ({
-    date,
-    together: cooksOn(date, data?.plan, data?.dates),
-    chosen: !!data?.meals.some((m) => m.for_date === date && m.status !== 'skipped'),
-  }));
-  const strip = <WeekStrip today={today} selected={selected} onSelect={selectDay} onWeek={moveWeek} days={stripDays} />;
-
   const markOf = (recipeId: string) => data?.marks.find((x) => x.recipe_id === recipeId) ?? null;
+
+  // Each evening of the strip, as Ce soir would show it: a running deck first, then the dish.
+  const stripDays: StripDay[] = week.map((date) => {
+    const meal = data?.meals.find((m) => m.for_date === date && m.status !== 'skipped' && m.recipe);
+    const running = date >= today ? data?.running.find((d) => d.for_date === date) : undefined;
+    if (running) {
+      return { date, state: 'deck', starter: { name: memberName(running.started_by), color: memberColor(running.started_by) } };
+    }
+    if (meal) {
+      const mark = markOf(meal.recipe_id);
+      const eaten = date < today || meal.status === 'cooked';
+      const state: DayState = !eaten ? 'chosen' : mark?.favorite ? 'favourite' : mark?.stars ? 'rated' : 'toRate';
+      return { date, state, photo: thumbUrl(meal.recipe!.image_path), emoji: recipeEmoji(meal.recipe!.title, meal.recipe!.tags) };
+    }
+    // A past evening is what happened: nothing logged reads as out.
+    return { date, state: date >= today && cooksOn(date, data?.plan, data?.dates) ? 'open' : 'out' };
+  });
+  // This week's sheet: the same Monday to Sunday, each evening to come switched in or out.
+  const weekDays: SheetDay[] = week.map((date) => ({ date, together: cooksOn(date, data?.plan, data?.dates) }));
+  const strip = <WeekStrip today={today} selected={selected} onSelect={selectDay} onWeek={moveWeek} days={stripDays} />;
 
   const upcomingSection = upcoming.length > 0 && (
     <Section label={t('tonight.upcoming')}>

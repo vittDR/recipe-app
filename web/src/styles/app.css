@@ -586,6 +586,15 @@ a {
   display: inline-flex;
 }
 
+.checkbox-hit:disabled {
+  cursor: default;
+}
+
+/* This week: an evening gone by, shown but not switched. */
+.week__row--past {
+  opacity: 0.45;
+}
+
 .switch {
   flex: none;
   position: relative;
@@ -1926,7 +1935,7 @@ button.grocery-row__amount {
   color: var(--muted);
 }
 
-/* Eating out: just the number. */
+/* Out, or nothing logged: just the number, grey. */
 .week-strip__circle {
   position: relative;
   width: 34px;
@@ -1947,8 +1956,9 @@ button.grocery-row__amount {
   text-box: trim-both cap alphabetic;
 }
 
-/* Eating in, no dish yet: a dotted ring, no fill. */
-.week-strip__day--open .week-strip__circle {
+/* Eating in, nothing decided, or a deck running: a dotted ring, no fill. */
+.week-strip__day--open .week-strip__circle,
+.week-strip__day--deck .week-strip__circle {
   color: var(--accent-strong);
 }
 
@@ -1965,10 +1975,67 @@ button.grocery-row__amount {
   stroke-dasharray: 0 1;
 }
 
-/* Eating in, dish chosen. */
-.week-strip__day--chosen .week-strip__circle {
+/* A dish chosen or eaten: its picture, round. */
+.week-strip__photo {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.week-strip__photo--emoji {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: var(--accent-soft);
+  font-size: 18px;
+}
+
+/* The mark on the top right: who launched the deck, a check, a star or a heart. */
+.week-strip__badge {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  color: var(--faint);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.week-strip__badge--accent {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.week-strip__badge--star {
+  color: var(--star);
+}
+
+.week-strip__badge--avatar {
+  color: var(--on-accent);
+  font: 700 9px/1 var(--font-sans);
+}
+
+/* Today, when another evening is selected: a terracotta number and a dot under it. */
+.week-strip__day--today:not(.week-strip__day--picture) .week-strip__circle {
   color: var(--accent-strong);
+}
+
+.week-strip__day--today:not(.week-strip__day--picture, .week-strip__day--selected) .week-strip__circle::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--accent);
 }
 
 .week-strip__day--today .week-strip__letter,
@@ -1976,9 +2043,14 @@ button.grocery-row__amount {
   color: var(--accent-text);
 }
 
-.week-strip__day--selected .week-strip__circle {
+/* Selected: a terracotta fill, or a solid terracotta ring round the dish. */
+.week-strip__day--selected:not(.week-strip__day--picture) .week-strip__circle {
   background: var(--accent);
   color: var(--on-accent);
+}
+
+.week-strip__day--selected.week-strip__day--picture .week-strip__circle {
+  box-shadow: 0 0 0 2.5px var(--accent);
 }
 
 .week-strip__day:focus-visible {

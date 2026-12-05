@@ -205,11 +205,13 @@ export function Checkbox({
   onChange,
   label,
   color,
+  disabled,
 }: {
   checked: boolean;
   onChange: (v: boolean) => void;
   label: string;
   color?: string;
+  disabled?: boolean;
 }) {
   return (
     <button
@@ -218,6 +220,7 @@ export function Checkbox({
       role="checkbox"
       aria-checked={checked}
       aria-label={label}
+      disabled={disabled}
       onClick={() => onChange(!checked)}
     >
       <span className="checkbox" aria-checked={checked} style={color ? ({ '--check-color': color } as React.CSSProperties) : undefined}>
