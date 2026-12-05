@@ -1,25 +1,45 @@
-// Seven evenings under the Ce soir title; tapping one switches Ce soir to it.
-//   eating out                     nothing
-//   eating in, no dish chosen yet  dotted terracotta ring, no fill
-//   eating in, dish chosen         light terracotta circle
-//   selected evening               terracotta circle
-// Today has a terracotta letter. Which evenings are in is set in WeekSheet,
-// from the calendar button in Ce soir's title bar.
+// Monday to Sunday under the Ce soir title; tapping an evening switches Ce soir to it.
+//   out, or not logged             a plain grey number
+//   eating in, nothing decided     dotted terracotta ring
+//   deck launched                  dotted ring + the avatar of whoever launched it
+//   dish chosen                    the dish, round, with a terracotta check
+//   eaten, to rate                 the dish with an empty star
+//   eaten, rated                   the dish with a gold star
+//   eaten, favourite               the dish with a terracotta heart (favourites are rated)
+//   today, not selected            terracotta number and a small dot under it
+//   selected                       terracotta fill (number states) or a solid
+//                                  terracotta ring round the dish; the badge stays
+// Which evenings are in is set in WeekSheet, from the calendar button in Ce soir's title bar.
 // Swiping drags the dates with the finger; a new week slides in from that side
 // while the old one slides out the other way.
 import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useI18n } from '../i18n/index.tsx';
+import { addDays } from '../lib/dates.ts';
 import { isoWeekday } from '../lib/hooks.ts';
 import { Icon } from './Icon.tsx';
 import { Checkbox, ListRow, Sheet, SheetHeader } from './ui.tsx';
 
+/** What an evening shows in the strip. */
+export type DayState = 'out' | 'open' | 'deck' | 'chosen' | 'toRate' | 'rated' | 'favourite';
+
 export interface StripDay {
   date: string;
-  together: boolean;
-  /** A dish is chosen (or cooked) for this evening. */
-  chosen: boolean;
+  state: DayState;
+  /** The dish's thumbnail (picture states); its emoji when it has no photo. */
+  photo?: string | null;
+  emoji?: string;
+  /** Who launched the evening's deck (deck state). */
+  starter?: { name: string; color: string };
 }
+
+/** An evening This week switches in or out. */
+export interface SheetDay {
+  date: string;
+  together: boolean;
+}
+
+const PICTURE: DayState[] = ['chosen', 'toRate', 'rated', 'favourite'];
 
 /** A horizontal swipe at least this long (px), and clearly more across than down, changes the week. */
 const SWIPE_MIN = 40;
@@ -108,21 +128,24 @@ export function WeekStrip({ days, today, selected, onSelect, onWeek }: {
   const names = list('plan.days');
   const long = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
   const renderDays = (week: StripDay[], live: boolean) => week.map((d) => {
-    const state = !d.together ? 'out' : d.chosen ? 'chosen' : 'open';
     const isSelected = live && d.date === selected;
-    const cls = ['week-strip__day', `week-strip__day--${state}`, d.date === today && 'week-strip__day--today',
-      isSelected && 'week-strip__day--selected'].filter(Boolean).join(' ');
+    const picture = PICTURE.includes(d.state);
+    const cls = ['week-strip__day', `week-strip__day--${d.state}`, picture && 'week-strip__day--picture',
+      d.date === today && 'week-strip__day--today', isSelected && 'week-strip__day--selected'].filter(Boolean).join(' ');
     return (
       <button key={d.date} type="button" className={cls} aria-pressed={isSelected} tabIndex={live ? undefined : -1}
         aria-label={long.format(new Date(`${d.date}T12:00:00Z`))}
         onClick={live ? () => { if (!swiped.current) onSelect(d.date); swiped.current = false; } : undefined}>
         <span className="week-strip__letter" aria-hidden>{names[isoWeekday(d.date) - 1].slice(0, 1)}</span>
         <span className="week-strip__circle" aria-hidden>
-          {state === 'open' && !isSelected && (
+          {picture && d.photo ? <img className="week-strip__photo" src={d.photo} alt="" decoding="async" />
+            : picture ? <span className="week-strip__photo week-strip__photo--emoji">{d.emoji}</span>
+              : <span className="week-strip__num">{Number(d.date.slice(8))}</span>}
+          {(d.state === 'open' || d.state === 'deck') && !isSelected && (
             // 18 round dots spaced exactly evenly (pathLength), which a CSS dotted border can't do.
             <svg className="week-strip__ring" viewBox="0 0 34 34"><circle cx="17" cy="17" r="16" pathLength={18} /></svg>
           )}
-          <span className="week-strip__num">{Number(d.date.slice(8))}</span>
+          <DayBadge state={d.state} starter={d.starter} />
         </span>
       </button>
     );
@@ -144,11 +167,33 @@ export function WeekStrip({ days, today, selected, onSelect, onWeek }: {
   );
 }
 
-/** This week: the next seven evenings, each switched in or out for that date only; the calendar for the rest. */
+/** The small round mark on an evening's top right corner (the strip and the calendar). */
+export function DayBadge({ state, starter }: { state: DayState; starter?: { name: string; color: string } }) {
+  switch (state) {
+    case 'deck':
+      return starter ? (
+        <span className="day-badge day-badge--avatar" style={{ background: starter.color }}>
+          {(starter.name || '?').slice(0, 1).toUpperCase()}
+        </span>
+      ) : null;
+    case 'chosen':
+      return <span className="day-badge day-badge--accent"><Icon name="check" size={10} strokeWidth={3} /></span>;
+    case 'toRate':
+      return <span className="day-badge day-badge--to-rate"><Icon name="star" size={10} strokeWidth={2.4} /></span>;
+    case 'rated':
+      return <span className="day-badge day-badge--star"><Icon name="star" filled size={10} /></span>;
+    case 'favourite':
+      return <span className="day-badge day-badge--accent day-badge--heart"><Icon name="heart" filled size={10} /></span>;
+    default:
+      return null;
+  }
+}
+
+/** This week: Monday to Sunday, each switched in or out for that date only; the calendar for the rest. */
 export function WeekSheet({ open, onClose, days, today, selected, onToggle, back }: {
   open: boolean;
   onClose: () => void;
-  days: StripDay[];
+  days: SheetDay[];
   today: string;
   /** The evening Ce soir shows: the calendar marks it. */
   selected: string;
@@ -160,29 +205,33 @@ export function WeekSheet({ open, onClose, days, today, selected, onToggle, back
   const names = list('plan.daysLong');
   const short = list('plan.days');
   const dayMonth = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone: 'UTC' });
-  // "Nov 26 – Dec 2": the seven evenings the list switches.
+  // "Nov 30 – Dec 6": the week the list switches; "This week" over it when it is this one.
   const range = days.length ? new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' })
     .formatRange(new Date(`${days[0].date}T12:00:00Z`), new Date(`${days[days.length - 1].date}T12:00:00Z`)) : undefined;
+  const current = days.some((d) => d.date === today);
+  const title = current || !range ? t('us.thisWeek') : range;
   return (
-    <Sheet open={open} onClose={onClose} label={t('us.thisWeek')}>
-      <SheetHeader title={t('us.thisWeek')} subtitle={range}
+    <Sheet open={open} onClose={onClose} label={title}>
+      <SheetHeader title={title} subtitle={current ? range : undefined}
         action={(
           <Link to={`/calendar?from=${selected}`} className="pill-link">
             <Icon name="calendar" size={18} /> {t('calendar.open')}
           </Link>
         )} />
       <div className="list">
-        {days.map((d, i) => {
+        {days.map((d) => {
           const name = names[isoWeekday(d.date) - 1];
+          // An evening gone by is what happened: shown, not switched.
+          const past = d.date < today;
           return (
-            <ListRow key={d.date} title={name}
+            <ListRow key={d.date} title={name} className={past ? 'week__row--past' : undefined}
               icon={<span className={`week__day${d.date === today ? ' week__day--today' : ''}`} aria-hidden>
                 <span>{short[isoWeekday(d.date) - 1]}</span>
                 <span className="headline">{Number(d.date.slice(8))}</span>
               </span>}
-              meta={i === 0 ? t('week.today') : i === 1 ? t('week.tomorrow') : undefined}
+              meta={d.date === today ? t('week.today') : d.date === addDays(today, 1) ? t('week.tomorrow') : undefined}
               trailing={<Checkbox checked={d.together} label={`${name} ${dayMonth.format(new Date(`${d.date}T12:00:00Z`))}`}
-                onChange={(v) => onToggle(d.date, v)} color="var(--accent)" />} />
+                disabled={past} onChange={(v) => onToggle(d.date, v)} color="var(--accent)" />} />
           );
         })}
       </div>

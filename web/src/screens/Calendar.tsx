@@ -8,30 +8,43 @@
 //   future, at home, not decided   dotted terracotta ring (as on the week strip)
 //   eating out / nothing logged    a plain grey number
 //   the date you came from         a dark ring
+// with the week strip's badges on the top right: who launched a running deck,
+// a check on a dish decided, and on a dish eaten an empty star (to rate), a
+// gold star (rated) or a heart (favourite).
 // No legend, on purpose.
 import { useLayoutEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { Icon } from '../components/Icon.tsx';
+import { HOUSEHOLD_RECIPE } from '../components/Rating.tsx';
 import { Spinner, thumbUrl } from '../components/ui.tsx';
+import { DayBadge, type DayState } from '../components/WeekStrip.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import { addDays, isDate, monthDays, monthStart } from '../lib/dates.ts';
 import { isoWeekday, todayIn, useLive } from '../lib/hooks.ts';
 import { cooksOn, eveningPath } from '../lib/plan.ts';
 import { useSession } from '../lib/session.tsx';
 import { must, supabase } from '../lib/supabase.ts';
-import type { PlanDate, PlanDay, Recipe } from '../lib/types.ts';
+import type { Deck, HouseholdRecipe, PlanDate, PlanDay, Recipe } from '../lib/types.ts';
 
 /** How far ahead the calendar goes, in months after this one. */
 const MONTHS_AHEAD = 3;
 /** How far back it can go at most, in months. */
 const MONTHS_BACK = 24;
 
-type DayMeal = { for_date: string; status: string; recipe: Pick<Recipe, 'title' | 'tags' | 'image_path'> | null };
-interface CalendarData { meals: DayMeal[]; plan: PlanDay[]; dates: PlanDate[] }
+type DayMeal = { for_date: string; status: string; recipe_id: string; recipe: Pick<Recipe, 'title' | 'tags' | 'image_path'> | null };
+interface CalendarData {
+  meals: DayMeal[];
+  plan: PlanDay[];
+  dates: PlanDate[];
+  /** The household's ratings and hearts. */
+  marks: Pick<HouseholdRecipe, 'recipe_id' | 'stars' | 'favorite'>[];
+  /** Decks running from today on. */
+  running: Pick<Deck, 'for_date' | 'started_by'>[];
+}
 
 export function CalendarScreen() {
   const { t, list, locale } = useI18n();
-  const { household } = useSession();
+  const { household, memberName, memberColor } = useSession();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const today = todayIn(household!.timezone);
@@ -40,16 +53,27 @@ export function CalendarScreen() {
   const last = addDays(monthStart(today, MONTHS_AHEAD + 1), -1);
 
   const { data } = useLive<CalendarData>(`calendar:${household!.id}:${today}`, async () => {
-    const [meals, plan, dates] = await Promise.all([
-      supabase.from('meals').select('for_date, status, recipe:recipes(title, tags, image_path)')
+    const [meals, plan, dates, marks, running] = await Promise.all([
+      supabase.from('meals').select('for_date, status, recipe_id, recipe:recipes(title, tags, image_path)')
         .eq('household_id', household!.id).gte('for_date', first).lte('for_date', last).neq('status', 'skipped'),
       supabase.from('plan_days').select('*').eq('household_id', household!.id),
       supabase.from('plan_dates').select('*').eq('household_id', household!.id).gte('for_date', today).lte('for_date', last),
+      supabase.from('household_recipes').select(HOUSEHOLD_RECIPE).eq('household_id', household!.id),
+      supabase.from('decks').select('for_date, started_by').eq('household_id', household!.id).eq('status', 'open')
+        .gte('for_date', today).order('created_at', { ascending: false }),
     ]);
-    return { meals: must(meals) as unknown as DayMeal[], plan: must(plan) as PlanDay[], dates: must(dates) as PlanDate[] };
+    return {
+      meals: must(meals) as unknown as DayMeal[],
+      plan: must(plan) as PlanDay[],
+      dates: must(dates) as PlanDate[],
+      marks: must(marks) as HouseholdRecipe[],
+      running: must(running) as Pick<Deck, 'for_date' | 'started_by'>[],
+    };
   }, [
     { table: 'meals', filter: `household_id=eq.${household!.id}` },
     { table: 'plan_dates', filter: `household_id=eq.${household!.id}` },
+    { table: 'decks', filter: `household_id=eq.${household!.id}` },
+    { table: 'household_recipes', filter: `household_id=eq.${household!.id}` },
   ]);
 
   // From the month of the first logged dinner (this one when there's none) to MONTHS_AHEAD later.
@@ -57,6 +81,16 @@ export function CalendarScreen() {
   const months: string[] = [];
   for (let m = monthStart(earliest); m <= last; m = monthStart(m, 1)) months.push(m);
   const meals = new Map((data?.meals ?? []).filter((m) => m.recipe).map((m) => [m.for_date, m]));
+  // The badge, as on the week strip: a running deck first, then the dish and its rating.
+  const badgeOf = (date: string): { state: DayState; starter?: { name: string; color: string } } | null => {
+    const deck = date >= today ? data?.running.find((d) => d.for_date === date) : undefined;
+    if (deck) return { state: 'deck', starter: { name: memberName(deck.started_by), color: memberColor(deck.started_by) } };
+    const meal = meals.get(date);
+    if (!meal) return null;
+    if (date >= today && meal.status !== 'cooked') return { state: 'chosen' };
+    const mark = data?.marks.find((x) => x.recipe_id === meal.recipe_id);
+    return { state: mark?.favorite ? 'favourite' : mark?.stars ? 'rated' : 'toRate' };
+  };
 
   // Today: back to today's date, wherever the calendar is scrolled.
   const todayCell = useRef<HTMLButtonElement>(null);
@@ -106,9 +140,11 @@ export function CalendarScreen() {
                   {days.map((date, i) => {
                     const meal = meals.get(date);
                     const past = date < today;
+                    const badge = badgeOf(date);
                     const state = date === today ? 'today'
-                      : meal ? (past ? 'eaten' : 'decided')
-                        : !past && cooksOn(date, data.plan, data.dates) ? 'open' : 'plain';
+                      : badge?.state === 'deck' ? 'open'
+                        : meal ? (past ? 'eaten' : 'decided')
+                          : !past && cooksOn(date, data.plan, data.dates) ? 'open' : 'plain';
                     const src = meal?.recipe ? thumbUrl(meal.recipe.image_path) : null;
                     const cls = ['calendar__day', `calendar__day--${state}`, date === from && date !== today && 'calendar__day--from'].filter(Boolean).join(' ');
                     return (
@@ -123,6 +159,7 @@ export function CalendarScreen() {
                           {state === 'open' && (
                             <svg className="calendar__ring" viewBox="0 0 34 34" aria-hidden><circle cx="17" cy="17" r="16" pathLength={18} /></svg>
                           )}
+                          {badge && <DayBadge state={badge.state} starter={badge.starter} />}
                         </span>
                         {(state === 'eaten' || state === 'decided') && src && <span className="calendar__under">{Number(date.slice(8))}</span>}
                       </button>
