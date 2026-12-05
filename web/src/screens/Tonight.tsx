@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { combineProposals } from '@logic/groceries.ts';
 import { filtersForDiet } from '@logic/deckFilters.ts';
 import { Link, useNavigate, useSearchParams } from 'react-router';
@@ -353,6 +353,20 @@ export function TonightScreen() {
       )} />
   );
 
+  // An evening eaten and not rated yet opens on its rating, however it was reached
+  // (the strip, the calendar, a link); once per evening, so closing it stays closed.
+  const asked = useRef(new Set<string>());
+  useEffect(() => {
+    if (!data || data.forDate !== selected || asked.current.has(selected)) return;
+    if (data.deck?.status === 'open') return;
+    const meal = data.meals.find((m) => m.for_date === selected && m.status !== 'skipped' && m.recipe);
+    if (!meal || !(selected < today || meal.status === 'cooked')) return;
+    const mark = data.marks.find((x) => x.recipe_id === meal.recipe_id);
+    if (mark?.stars || mark?.favorite) return;
+    asked.current.add(selected);
+    setRateOpen({ meal: { id: meal.id, recipe_id: meal.recipe_id, for_date: meal.for_date, recipe: meal.recipe } });
+  }, [data, selected, today]);
+
   // The week (strip, meals) carries over while another evening's deck loads.
   const dayLoading = !data || data.forDate !== selected;
   if ((loading && !data) || !diet) return <Screen>{header}<Spinner /></Screen>;
@@ -390,14 +404,7 @@ export function TonightScreen() {
   });
   // This week's sheet: the same Monday to Sunday, each evening to come switched in or out.
   const weekDays: SheetDay[] = week.map((date) => ({ date, together: cooksOn(date, data?.plan, data?.dates) }));
-  // An evening eaten and not rated yet goes straight to the rating, over that evening.
-  const tapDay = (date: string) => {
-    selectDay(date);
-    if (stripDays.find((d) => d.date === date)?.state !== 'toRate') return;
-    const meal = data?.meals.find((m) => m.for_date === date && m.status !== 'skipped' && m.recipe);
-    if (meal) setRateOpen({ meal: { id: meal.id, recipe_id: meal.recipe_id, for_date: meal.for_date, recipe: meal.recipe } });
-  };
-  const strip = <WeekStrip today={today} selected={selected} onSelect={tapDay} onWeek={moveWeek} days={stripDays} />;
+  const strip = <WeekStrip today={today} selected={selected} onSelect={selectDay} onWeek={moveWeek} days={stripDays} />;
 
   const upcomingSection = upcoming.length > 0 && (
     <Section label={t('tonight.upcoming')}>

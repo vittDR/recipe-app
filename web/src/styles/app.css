@@ -2014,8 +2014,19 @@ button.grocery-row__amount {
 }
 
 .day-badge--star {
-  background: var(--star-soft);
-  color: var(--star);
+  background: var(--star);
+  color: var(--surface);
+}
+
+/* Eaten, not rated: an outline star on solid grey, readable on white and on paper. */
+.day-badge--to-rate {
+  background: var(--muted);
+  color: var(--surface);
+}
+
+/* The heart's glyph sits low in its box: lifted to the badge's centre. */
+.day-badge--heart svg {
+  transform: translateY(-7%);
 }
 
 .day-badge--avatar {

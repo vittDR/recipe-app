@@ -179,11 +179,11 @@ export function DayBadge({ state, starter }: { state: DayState; starter?: { name
     case 'chosen':
       return <span className="day-badge day-badge--accent"><Icon name="check" size={10} strokeWidth={3} /></span>;
     case 'toRate':
-      return <span className="day-badge"><Icon name="star" size={10} strokeWidth={2} /></span>;
+      return <span className="day-badge day-badge--to-rate"><Icon name="star" size={10} strokeWidth={2.4} /></span>;
     case 'rated':
       return <span className="day-badge day-badge--star"><Icon name="star" filled size={10} /></span>;
     case 'favourite':
-      return <span className="day-badge day-badge--accent"><Icon name="heart" filled size={9} /></span>;
+      return <span className="day-badge day-badge--accent day-badge--heart"><Icon name="heart" filled size={10} /></span>;
     default:
       return null;
   }
