@@ -2002,8 +2002,8 @@ button.grocery-row__amount {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--surface);
-  color: var(--faint);
+  background: var(--sunken);
+  color: var(--muted);
   box-shadow: 0 0 0 2px var(--surface);
 }
 
@@ -2013,6 +2013,7 @@ button.grocery-row__amount {
 }
 
 .week-strip__badge--star {
+  background: var(--star-soft);
   color: var(--star);
 }
 

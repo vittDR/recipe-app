@@ -390,7 +390,14 @@ export function TonightScreen() {
   });
   // This week's sheet: the same Monday to Sunday, each evening to come switched in or out.
   const weekDays: SheetDay[] = week.map((date) => ({ date, together: cooksOn(date, data?.plan, data?.dates) }));
-  const strip = <WeekStrip today={today} selected={selected} onSelect={selectDay} onWeek={moveWeek} days={stripDays} />;
+  // An evening eaten and not rated yet goes straight to the rating, over that evening.
+  const tapDay = (date: string) => {
+    selectDay(date);
+    if (stripDays.find((d) => d.date === date)?.state !== 'toRate') return;
+    const meal = data?.meals.find((m) => m.for_date === date && m.status !== 'skipped' && m.recipe);
+    if (meal) setRateOpen({ meal: { id: meal.id, recipe_id: meal.recipe_id, for_date: meal.for_date, recipe: meal.recipe } });
+  };
+  const strip = <WeekStrip today={today} selected={selected} onSelect={tapDay} onWeek={moveWeek} days={stripDays} />;
 
   const upcomingSection = upcoming.length > 0 && (
     <Section label={t('tonight.upcoming')}>
