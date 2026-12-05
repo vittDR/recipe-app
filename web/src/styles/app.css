@@ -1992,7 +1992,7 @@ button.grocery-row__amount {
 }
 
 /* The mark on the top right: who launched the deck, a check, a star or a heart. */
-.week-strip__badge {
+.day-badge {
   position: absolute;
   top: -4px;
   right: -6px;
@@ -2004,20 +2004,21 @@ button.grocery-row__amount {
   justify-content: center;
   background: var(--sunken);
   color: var(--muted);
-  box-shadow: 0 0 0 2px var(--surface);
+  /* Cut out of what it sits on: the card's white, the calendar's paper. */
+  box-shadow: 0 0 0 2px var(--badge-cut, var(--surface));
 }
 
-.week-strip__badge--accent {
+.day-badge--accent {
   background: var(--accent);
   color: var(--on-accent);
 }
 
-.week-strip__badge--star {
+.day-badge--star {
   background: var(--star-soft);
   color: var(--star);
 }
 
-.week-strip__badge--avatar {
+.day-badge--avatar {
   color: var(--on-accent);
   font: 700 9px/1 var(--font-sans);
 }
@@ -5326,6 +5327,7 @@ body:has(.moment) .tabbar {
 /* ---------- Calendar ---------- */
 
 .calendar {
+  --badge-cut: var(--paper);
   min-height: 100dvh;
   padding: 0 var(--space-5) calc(env(safe-area-inset-bottom) + var(--space-9));
 }

@@ -145,7 +145,7 @@ export function WeekStrip({ days, today, selected, onSelect, onWeek }: {
             // 18 round dots spaced exactly evenly (pathLength), which a CSS dotted border can't do.
             <svg className="week-strip__ring" viewBox="0 0 34 34"><circle cx="17" cy="17" r="16" pathLength={18} /></svg>
           )}
-          <DayBadge day={d} />
+          <DayBadge state={d.state} starter={d.starter} />
         </span>
       </button>
     );
@@ -167,23 +167,23 @@ export function WeekStrip({ days, today, selected, onSelect, onWeek }: {
   );
 }
 
-/** The small round mark on an evening's top right corner. */
-function DayBadge({ day }: { day: StripDay }) {
-  switch (day.state) {
+/** The small round mark on an evening's top right corner (the strip and the calendar). */
+export function DayBadge({ state, starter }: { state: DayState; starter?: { name: string; color: string } }) {
+  switch (state) {
     case 'deck':
-      return day.starter ? (
-        <span className="week-strip__badge week-strip__badge--avatar" style={{ background: day.starter.color }}>
-          {(day.starter.name || '?').slice(0, 1).toUpperCase()}
+      return starter ? (
+        <span className="day-badge day-badge--avatar" style={{ background: starter.color }}>
+          {(starter.name || '?').slice(0, 1).toUpperCase()}
         </span>
       ) : null;
     case 'chosen':
-      return <span className="week-strip__badge week-strip__badge--accent"><Icon name="check" size={10} strokeWidth={3} /></span>;
+      return <span className="day-badge day-badge--accent"><Icon name="check" size={10} strokeWidth={3} /></span>;
     case 'toRate':
-      return <span className="week-strip__badge"><Icon name="star" size={10} strokeWidth={2} /></span>;
+      return <span className="day-badge"><Icon name="star" size={10} strokeWidth={2} /></span>;
     case 'rated':
-      return <span className="week-strip__badge week-strip__badge--star"><Icon name="star" filled size={10} /></span>;
+      return <span className="day-badge day-badge--star"><Icon name="star" filled size={10} /></span>;
     case 'favourite':
-      return <span className="week-strip__badge week-strip__badge--accent"><Icon name="heart" filled size={9} /></span>;
+      return <span className="day-badge day-badge--accent"><Icon name="heart" filled size={9} /></span>;
     default:
       return null;
   }
