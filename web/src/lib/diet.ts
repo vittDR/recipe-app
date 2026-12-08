@@ -3,6 +3,7 @@
 import { useLive } from '@platform/hooks';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
+import type { IconName } from '../components/iconPaths.ts';
 import type { Diet } from './types.ts';
 
 export async function loadDiet(userId: string): Promise<Diet> {
@@ -15,3 +16,17 @@ export function useDiet(): Diet | null {
   const { userId } = useSession();
   return useLive<Diet>(userId ? `diet:${userId}` : null, () => loadDiet(userId!)).data;
 }
+
+/** Saves a diet: one rule per person, none for "everything". */
+export async function saveDiet(userId: string, d: Diet) {
+  await supabase.from('taste_rules').delete().eq('user_id', userId).eq('kind', 'diet');
+  if (d !== 'everything') await supabase.from('taste_rules').insert({ user_id: userId, kind: 'diet', value: d });
+}
+
+/** Each diet's icon, in a tile tinted by meaning: sage for the plant-based ones. */
+export const DIET_ICONS: Record<Diet, { icon: IconName; tile: 'accent' | 'sage' | 'iris' }> = {
+  everything: { icon: 'utensils', tile: 'accent' },
+  flexitarian: { icon: 'flexi', tile: 'sage' },
+  pescatarian: { icon: 'fish', tile: 'iris' },
+  vegetarian: { icon: 'leaf', tile: 'sage' },
+};

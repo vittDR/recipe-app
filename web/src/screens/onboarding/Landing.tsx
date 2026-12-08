@@ -2,24 +2,11 @@
 // loop, pure CSS (app.css "Landing"). Reduced motion shows the match, still.
 import type { CSSProperties } from 'react';
 import { useNavigate } from 'react-router';
-import croqueMonsieur from '../../assets/deck/croque-monsieur.webp';
-import greekSalad from '../../assets/deck/greek-salad.webp';
-import mushroomRisotto from '../../assets/deck/mushroom-risotto.webp';
-import springRolls from '../../assets/deck/spring-rolls.webp';
-import steak from '../../assets/deck/steak.webp';
 import { APP_WORDMARK } from '../../brand.ts';
 import { AvatarPair, Button } from '../../components/ui.tsx';
-import { useI18n, type MessageKey } from '../../i18n/index.tsx';
+import { useI18n } from '../../i18n/index.tsx';
 import { installVariant } from '../../lib/onboarding.ts';
-
-/** In swipe order; the last one is the match. `bg` is the illustration's own pastel. */
-const CARDS: { img: string; bg: string; name: MessageKey; meta: MessageKey; swipe?: 'left' | 'right'; tilt: number }[] = [
-  { img: croqueMonsieur, bg: '#fbdad1', name: 'ob.landing.cards.croque', meta: 'ob.landing.cards.croqueMeta', swipe: 'left', tilt: -3 },
-  { img: greekSalad, bg: '#e2f2e3', name: 'ob.landing.cards.salad', meta: 'ob.landing.cards.saladMeta', swipe: 'right', tilt: 2 },
-  { img: steak, bg: '#d9a19b', name: 'ob.landing.cards.steak', meta: 'ob.landing.cards.steakMeta', swipe: 'left', tilt: -1.5 },
-  { img: springRolls, bg: '#ceece9', name: 'ob.landing.cards.rolls', meta: 'ob.landing.cards.rollsMeta', swipe: 'right', tilt: 2.5 },
-  { img: mushroomRisotto, bg: '#d9aebb', name: 'ob.landing.cards.risotto', meta: 'ob.landing.cards.risottoMeta', tilt: 0 },
-];
+import { LANDING_CARDS as CARDS } from '../../lib/onboardingArt.ts';
 
 const CONFETTI = [
   { left: 60, top: 60, w: 9, h: 16, c: 'var(--accent)', d: 0 },

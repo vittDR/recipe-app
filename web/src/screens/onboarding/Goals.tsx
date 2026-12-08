@@ -12,42 +12,16 @@
 // left alone. The changed cards flash, and a toast offers Undo.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { Icon, type IconName } from '../../components/Icon.tsx';
+import { Icon } from '../../components/Icon.tsx';
 import { Stepper, Switch, toast } from '../../components/ui.tsx';
-import { DEFAULT_DINNER } from '@logic/portions.ts';
-import { useI18n, type MessageKey } from '../../i18n/index.tsx';
+import { useI18n } from '../../i18n/index.tsx';
+import { initialMacros as initial, MACRO_COLUMN as COLUMN, MACRO_ICONS as ICONS, MACROS, type MacroState as State } from '../../lib/goals.ts';
 import { useSetup } from '../../lib/onboarding.ts';
 import { useSession } from '../../lib/session.tsx';
 import { supabase } from '../../lib/supabase.ts';
-import type { Goal, MemberGoals } from '../../lib/types.ts';
+import type { Goal } from '../../lib/types.ts';
 import { MacroHelper } from './MacroHelper.tsx';
 import { Step } from './Step.tsx';
-
-type Macro = 'kcal' | 'protein' | 'carbs' | 'fat' | 'fibre';
-const COLUMN = {
-  kcal: 'dinner_kcal', protein: 'dinner_protein_g', carbs: 'dinner_carbs_g', fat: 'dinner_fat_g', fibre: 'dinner_fibre_g',
-} as const satisfies Record<Macro, keyof MemberGoals>;
-
-/** Each macro's icon: protein is a dumbbell, not meat, so it fits every diet. */
-const ICONS: Record<Macro, IconName> = { kcal: 'flame', protein: 'dumbbell', carbs: 'wheat', fat: 'drop', fibre: 'leaf' };
-
-const MACROS: { key: Macro; label: MessageKey; unit: MessageKey; min: number; max: number; step: number; value: number; on: boolean }[] = [
-  { key: 'kcal', label: 'goals.kcal', unit: 'goals.kcalUnit', min: 300, max: 2000, step: 25, value: DEFAULT_DINNER.kcal, on: true },
-  { key: 'protein', label: 'goals.protein', unit: 'goals.gramsUnit', min: 10, max: 150, step: 5, value: DEFAULT_DINNER.proteinG, on: true },
-  { key: 'carbs', label: 'goals.carbs', unit: 'goals.gramsUnit', min: 5, max: 250, step: 5, value: 80, on: false },
-  { key: 'fat', label: 'goals.fat', unit: 'goals.gramsUnit', min: 5, max: 120, step: 5, value: 30, on: false },
-  { key: 'fibre', label: 'goals.fibre', unit: 'goals.gramsUnit', min: 1, max: 50, step: 1, value: 10, on: false },
-];
-
-type State = Record<Macro, { on: boolean; value: number }>;
-
-function initial(goals: MemberGoals | null): State {
-  return Object.fromEntries(MACROS.map((m) => {
-    if (!goals) return [m.key, { on: m.on, value: m.value }];
-    const saved = goals[COLUMN[m.key]];
-    return [m.key, { on: saved != null, value: saved ?? m.value }];
-  })) as State;
-}
 
 /**
  * The target, typed: tap the number to edit it. Saved when you leave the

@@ -13,15 +13,9 @@ import { useSetup } from '../../lib/onboarding.ts';
 import { avoidsGarlic, groupName, searchProducts, useGroceryCatalog, useIngredientGroups } from '../../lib/products.ts';
 import { useSession } from '../../lib/session.tsx';
 import { must, supabase } from '../../lib/supabase.ts';
+import { ALLERGENS, NO_EAT_GROUPS as SUGGESTED_GROUPS, NO_EAT_ITEMS as SUGGESTED } from '../../lib/tasteLists.ts';
 import type { TasteRule } from '../../lib/types.ts';
 import { Step } from './Step.tsx';
-
-/** The allergens offered, in this order (the EU's 14 minus the rare ones). */
-export const ALLERGENS = ['nuts', 'peanuts', 'milk', 'gluten', 'eggs', 'fish', 'crustaceans', 'soy', 'sesame'];
-/** Groups offered as one-tap suggestions, before the items. */
-const SUGGESTED_GROUPS = ['pork', 'red_meat', 'cheese', 'cow_milk', 'fish', 'seafood', 'mushrooms', 'chilli'];
-/** One-tap suggestions; only those in the catalogue show. */
-const SUGGESTED = ['coriandre', 'olives', 'abats', 'chou-fleur', 'betterave'];
 
 export function NoEatScreen() {
   const { t, locale } = useI18n();

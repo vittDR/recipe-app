@@ -4,12 +4,10 @@
 // providers are set up and listed in VITE_AUTH_PROVIDERS ("apple,google").
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import mushroomRisotto from '../../assets/deck/mushroom-risotto.webp';
-import pokeBowl from '../../assets/deck/poke-bowl.webp';
-import roastChicken from '../../assets/deck/roast-chicken.webp';
 import { Icon } from '../../components/Icon.tsx';
 import { Button, Field } from '../../components/ui.tsx';
 import { useI18n } from '../../i18n/index.tsx';
+import { ACCOUNT_FAN } from '../../lib/onboardingArt.ts';
 import { supabase } from '../../lib/supabase.ts';
 import { Step } from './Step.tsx';
 
@@ -137,9 +135,9 @@ export function AccountScreen() {
   return (
     <main className="screen screen--plain account">
       <div className="ob-fan" aria-hidden>
-        <img className="fan fan--left fan--art" src={pokeBowl} alt="" />
-        <img className="fan fan--right fan--art" src={roastChicken} alt="" />
-        <img className="fan fan--mid fan--art" src={mushroomRisotto} alt="" />
+        <img className="fan fan--left fan--art" src={ACCOUNT_FAN[0]} alt="" />
+        <img className="fan fan--right fan--art" src={ACCOUNT_FAN[1]} alt="" />
+        <img className="fan fan--mid fan--art" src={ACCOUNT_FAN[2]} alt="" />
       </div>
       <h1 className="account__title">{t('ob.account.title')}</h1>
       <div className="stack stack--sm">

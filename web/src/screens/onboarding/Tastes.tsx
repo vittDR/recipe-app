@@ -9,16 +9,11 @@ import { useLive, useSave } from '../../lib/hooks.ts';
 import { avoidsGarlic, groupName, searchProducts, useGroceryCatalog, useIngredientGroups, type GroceryCatalog } from '../../lib/products.ts';
 import { useSession } from '../../lib/session.tsx';
 import { must, supabase } from '../../lib/supabase.ts';
+import { TASTE_SUGGESTED as SUGGESTED, TASTE_SUGGESTED_GROUPS as SUGGESTED_GROUPS } from '../../lib/tasteLists.ts';
 import type { Diet, TasteRule } from '../../lib/types.ts';
-import { DietOptions, saveDiet } from './Diet.tsx';
+import { saveDiet } from '../../lib/diet.ts';
+import { DietOptions } from './Diet.tsx';
 
-// Offered as one-tap chips: catalogue items people often feel strongly about.
-const SUGGESTED = {
-  never: ['olives', 'coriandre', 'aubergine', 'céleri', 'fenouil'],
-  love: ['pavé de saumon', 'avocat', 'œufs', 'crevettes', 'feta', 'pois chiches', 'pâtes'],
-} as const;
-/** Ingredient groups offered first under "Never show me". */
-const SUGGESTED_GROUPS = ['pork', 'red_meat', 'cheese', 'cow_milk', 'fish', 'mushrooms', 'chilli'];
 const RESULTS = 5;
 
 /** A rule's name: its group or catalogue item in the app's language, else the text it was saved with. */

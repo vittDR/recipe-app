@@ -1,7 +1,7 @@
 // 05 Diet: one of four, each with an icon. Saved as the taste rule 'diet'
 // (no rule = eats everything); filters every deck this person eats from.
 import { useEffect, useState } from 'react';
-import { Icon, type IconName } from '../../components/Icon.tsx';
+import { Icon } from '../../components/Icon.tsx';
 import { Button, Screen } from '../../components/ui.tsx';
 import { useI18n } from '../../i18n/index.tsx';
 import { useSetup } from '../../lib/onboarding.ts';
@@ -9,16 +9,9 @@ import { useNavigate } from 'react-router';
 import { useLive } from '../../lib/hooks.ts';
 import { useSession } from '../../lib/session.tsx';
 import { must, supabase } from '../../lib/supabase.ts';
+import { DIET_ICONS, saveDiet } from '../../lib/diet.ts';
 import { DIETS, type Diet } from '../../lib/types.ts';
 import { Step } from './Step.tsx';
-
-/** Each diet's icon, in a tile tinted by meaning: sage for the plant-based ones. */
-const DIET_ICONS: Record<Diet, { icon: IconName; tile: 'accent' | 'sage' | 'iris' }> = {
-  everything: { icon: 'utensils', tile: 'accent' },
-  flexitarian: { icon: 'flexi', tile: 'sage' },
-  pescatarian: { icon: 'fish', tile: 'iris' },
-  vegetarian: { icon: 'leaf', tile: 'sage' },
-};
 
 /** The four diets as radio cards; shared with Us > Tastes. */
 export function DietOptions({ value, onChange }: { value: Diet; onChange: (d: Diet) => void }) {
@@ -37,12 +30,6 @@ export function DietOptions({ value, onChange }: { value: Diet; onChange: (d: Di
       ))}
     </div>
   );
-}
-
-/** Saves a diet: one rule per person, none for "everything". */
-export async function saveDiet(userId: string, d: Diet) {
-  await supabase.from('taste_rules').delete().eq('user_id', userId).eq('kind', 'diet');
-  if (d !== 'everything') await supabase.from('taste_rules').insert({ user_id: userId, kind: 'diet', value: d });
 }
 
 export function DietScreen() {

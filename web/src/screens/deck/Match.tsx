@@ -13,7 +13,7 @@ import { fetchPortion, type Portion } from '../../lib/portion.ts';
 import { INGREDIENT_SELECT } from '../../lib/products.ts';
 import { must, supabase } from '../../lib/supabase.ts';
 import type { Recipe, RecipeIngredient } from '../../lib/types.ts';
-import type { DeckData } from './data.ts';
+import type { DeckData } from '../../lib/deckData.ts';
 
 /** Confetti around the title: positions and colours are decoration only. */
 const CONFETTI = [

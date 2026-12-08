@@ -4,14 +4,13 @@
 import { useNavigate } from 'react-router';
 import { isStandalone, pushSupported } from './push.ts';
 import { useSession } from './session.tsx';
-import { supabase } from './supabase.ts';
+import { APP_HOST, finishOnboarding, setupSteps as stepsFor, stepPath, type SetupStep } from './setup.ts';
+
+export { APP_HOST, finishOnboarding, stepPath, type SetupStep };
 
 /** The four install screens: Safari 26+, Safari 18 and older, Chrome on iOS, anything else (sent to Safari). */
 export type InstallVariant = 'safari26' | 'safari18' | 'chrome' | 'other';
 export const INSTALL_VARIANTS: InstallVariant[] = ['safari26', 'safari18', 'chrome', 'other'];
-
-/** The address people copy or open in Safari. */
-export const APP_HOST = 'dineamite.pages.dev';
 
 /** iPhone, iPod, or an iPad (which reports a Mac user agent but has touch). */
 export function isIos(ua = navigator.userAgent, touchPoints = navigator.maxTouchPoints): boolean {
@@ -35,19 +34,10 @@ export function installVariant(ua = navigator.userAgent, touchPoints = navigator
   return 'safari26';
 }
 
-export type SetupStep = 'diet' | 'no-eat' | 'weeknight' | 'goals' | 'week' | 'notifications' | 'equipment' | 'pantry' | 'quiz';
-
-/**
- * The setup steps in order. Joiners skip the household settings the creator
- * already chose (weeknight, week, equipment, pantry); notifications need the installed app.
- */
+/** The setup steps in order (lib/setup.ts); notifications only where this browser can push. */
 export function setupSteps(creator: boolean, canPush = pushSupported()): SetupStep[] {
-  const all: SetupStep[] = ['diet', 'no-eat', 'weeknight', 'goals', 'week', 'notifications', 'equipment', 'pantry', 'quiz'];
-  const household: SetupStep[] = ['weeknight', 'week', 'equipment', 'pantry'];
-  return all.filter((s) => (creator || !household.includes(s)) && (canPush || s !== 'notifications'));
+  return stepsFor(creator, canPush);
 }
-
-export const stepPath = (s: SetupStep | 'done') => `/onboarding/${s}`;
 
 /** This person's steps, where `step` sits in them, and how to move on. */
 export function useSetup(step: SetupStep) {
@@ -61,9 +51,4 @@ export function useSetup(step: SetupStep) {
     count: steps.length,
     next: () => navigate(stepPath(next)),
   };
-}
-
-/** The last tap of onboarding: from now on the app opens on Ce soir. */
-export async function finishOnboarding(userId: string) {
-  await supabase.from('profiles').update({ onboarded_at: new Date().toISOString() }).eq('id', userId);
 }

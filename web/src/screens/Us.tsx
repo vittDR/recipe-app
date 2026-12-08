@@ -7,7 +7,7 @@ import type { Mood } from '@logic/deck.ts';
 import { normaliseFilters } from '@logic/deckFilters.ts';
 import { recipeFeatures } from '@logic/preferences.ts';
 import { APPLIANCES } from '@logic/facets.ts';
-import { APPLIANCE_LABEL } from './onboarding/Equipment.tsx';
+import { APPLIANCE_LABEL } from '../lib/equipment.ts';
 import { macrosOf, splitPot, targetsOf } from '@logic/portions.ts';
 import {
   signalsFor, type MealRow, type PortionRow, type StyleLevel, type SwipeRow,

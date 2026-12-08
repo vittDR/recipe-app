@@ -13,7 +13,7 @@ import { recipeTitle } from '../../lib/recipeText.ts';
 import { useSession } from '../../lib/session.tsx';
 import { must, supabase } from '../../lib/supabase.ts';
 import type { DeckCard, RecipeIngredient, Verdict } from '../../lib/types.ts';
-import type { DeckData } from './data.ts';
+import type { DeckData } from '../../lib/deckData.ts';
 
 const SWIPE_X = 100;
 const SWIPE_UP = 120;

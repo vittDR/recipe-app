@@ -8,7 +8,7 @@ import { todayIn, useSave } from '../../lib/hooks.ts';
 import { eveningPath } from '../../lib/plan.ts';
 import { useSession } from '../../lib/session.tsx';
 import { callFunction, supabase } from '../../lib/supabase.ts';
-import type { DeckData } from './data.ts';
+import type { DeckData } from '../../lib/deckData.ts';
 
 /**
  * No veto, no tie-break: nobody agreed, so deal a new deck with the same

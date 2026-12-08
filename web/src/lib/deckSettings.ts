@@ -2,7 +2,7 @@
 // them (Tonight.tsx). Kept on this device; the last deck they dealt covers
 // the others.
 import { normaliseFilters } from '@logic/deckFilters.ts';
-import { MOODS, TIMES, type DeckSettings } from '../components/DeckSettings.tsx';
+import { MOODS, TIMES, type DeckSettings } from './deckOptions.ts';
 import type { Mood } from './types.ts';
 
 /** What a deck starts from: the time, mood and filters this person last picked. Who eats is not remembered. */

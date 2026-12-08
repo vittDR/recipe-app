@@ -23,9 +23,7 @@ import {
   FREQUENCY, nextQuizCard, type PairObservation, QUIZ_CARDS, QUIZ_MIN, type QuizCandidate,
 } from '@logic/style.ts';
 import { Icon } from '../../components/Icon.tsx';
-import pasta from '../../assets/deck/pasta.webp';
-import pokeBowl from '../../assets/deck/poke-bowl.webp';
-import tacos from '../../assets/deck/tacos.webp';
+import { QUIZ_FAN } from '../../lib/onboardingArt.ts';
 import { RecipeFacts } from '../../components/RecipeBody.tsx';
 import { RecipeView } from '../../components/RecipeView.tsx';
 import { quizPrior, quizRelevance } from '@logic/quiz.ts';
@@ -226,9 +224,9 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
         <StepBar progress={editing ? undefined : { index: setup.index, count: setup.count, fill: 0 }}
           right={!editing ? <button type="button" className="ob__skip" onClick={finish}>{t('ob.skip')}</button> : undefined} />
         <div className="ob-fan" aria-hidden>
-          <img className="fan fan--left fan--art" src={pokeBowl} alt="" />
-          <img className="fan fan--right fan--art" src={tacos} alt="" />
-          <img className="fan fan--mid fan--art" src={pasta} alt="" />
+          <img className="fan fan--left fan--art" src={QUIZ_FAN[0]} alt="" />
+          <img className="fan fan--right fan--art" src={QUIZ_FAN[1]} alt="" />
+          <img className="fan fan--mid fan--art" src={QUIZ_FAN[2]} alt="" />
         </div>
         <h1 className="ob__title quiz-intro__title">{t('quiz.introTitle')}</h1>
         <p className="quiz-intro__text">{t('quiz.introText')}</p>

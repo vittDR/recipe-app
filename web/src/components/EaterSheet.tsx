@@ -11,7 +11,7 @@ import {
 import { groupName, searchProducts, useGroceryCatalog, useIngredientGroups } from '../lib/products.ts';
 import { useSession } from '../lib/session.tsx';
 import { supabase } from '../lib/supabase.ts';
-import { ALLERGENS } from '../screens/onboarding/NoEat.tsx';
+import { ALLERGENS } from '../lib/tasteLists.ts';
 import { useAllergies } from './Allergies.tsx';
 import { Icon } from './Icon.tsx';
 import { Button, Chip, confirmSheet, ListRow, SearchField, Sheet, toast } from './ui.tsx';

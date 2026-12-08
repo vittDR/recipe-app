@@ -4,7 +4,7 @@ import { useI18n } from '../../i18n/index.tsx';
 import { todayIn, useLive } from '../../lib/hooks.ts';
 import { eveningPath } from '../../lib/plan.ts';
 import { useSession } from '../../lib/session.tsx';
-import { loadDeck, type DeckData } from './data.ts';
+import { loadDeck, type DeckData } from '../../lib/deckData.ts';
 import { MatchView } from './Match.tsx';
 import { SwipeView } from './Swipe.tsx';
 import { NoMatchView } from './NoMatch.tsx';

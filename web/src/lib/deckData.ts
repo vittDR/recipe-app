@@ -1,6 +1,9 @@
-import { loadDiet } from '../../lib/diet.ts';
-import { must, supabase } from '../../lib/supabase.ts';
-import type { Deck, DeckCard, Diet, DeckMemberProgress, MemberPortion, Swipe } from '../../lib/types.ts';
+// One deck as the deck screens show it (web screens/deck, the native app's
+// deck route): its cards, my portions, everyone's progress, my swipes, the
+// partners' fits and must-haves. Platform-free: shared by both apps.
+import { must, supabase } from '@platform/supabase';
+import { loadDiet } from './diet.ts';
+import type { Deck, DeckCard, Diet, DeckMemberProgress, MemberPortion, Swipe } from './types.ts';
 
 export interface DeckData {
   deck: Deck;
