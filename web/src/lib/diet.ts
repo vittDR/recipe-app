@@ -1,8 +1,8 @@
 // This person's diet (the 'diet' taste rule; none means "everything"): what
 // the deck art, the deck's protein choices and the recipe list follow.
-import { useLive } from './hooks.ts';
-import { useSession } from './session.tsx';
-import { must, supabase } from './supabase.ts';
+import { useLive } from '@platform/hooks';
+import { useSession } from '@platform/session';
+import { must, supabase } from '@platform/supabase';
 import type { Diet } from './types.ts';
 
 export async function loadDiet(userId: string): Promise<Diet> {

@@ -1,7 +1,7 @@
 // Recipe classification (logic/classify.ts) in the app's language: chips on
 // the recipe page and labels for learned patterns ("sauce:coconut").
 import { type RecipeClassification, SAUCE_LEVELS } from '@logic/classify.ts';
-import type { MessageKey, useI18n } from '../i18n/index.tsx';
+import type { MessageKey, useI18n } from '@platform/i18n';
 
 type T = ReturnType<typeof useI18n>['t'];
 

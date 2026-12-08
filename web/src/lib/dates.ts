@@ -1,7 +1,7 @@
 // Calendar dates as YYYY-MM-DD strings, worked out at noon UTC so a time zone
 // or a daylight-saving change never moves a day.
 
-import { isoWeekday } from './hooks.ts';
+import { isoWeekday } from '@platform/hooks';
 
 const DAY_MS = 86_400_000;
 const noon = (date: string) => Date.parse(`${date}T12:00:00Z`);

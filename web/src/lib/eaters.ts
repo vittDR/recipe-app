@@ -2,10 +2,10 @@
 // flatmate who just eats): design handoff v2 §4. They change portions and
 // their exclusions filter decks; they never swipe. Stored in household_eaters.
 
-import { useI18n } from '../i18n/index.tsx';
-import { useLive } from './hooks.ts';
-import { useSession } from './session.tsx';
-import { must, supabase } from './supabase.ts';
+import { useI18n } from '@platform/i18n';
+import { useLive } from '@platform/hooks';
+import { useSession } from '@platform/session';
+import { must, supabase } from '@platform/supabase';
 
 export const AGE_BANDS = ['4-8', '9-13', '14+'] as const;
 export type AgeBand = (typeof AGE_BANDS)[number];

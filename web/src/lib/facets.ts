@@ -3,7 +3,7 @@
 import { type Equipment, type FacetRecipe, MANY_POTS, SPECIAL_EQUIPMENT } from '@logic/facets.ts';
 import { type ClassifiableRow, classifyRow } from '@logic/classify.ts';
 import { type Catalog, dietClassOf } from '@logic/ingredients.ts';
-import type { MessageKey, useI18n } from '../i18n/index.tsx';
+import type { MessageKey, useI18n } from '@platform/i18n';
 import type { Recipe } from './types.ts';
 
 /** Names of the ingredients not sold in most French supermarkets. */

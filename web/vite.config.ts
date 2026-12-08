@@ -7,7 +7,18 @@ import { APP_NAME } from './src/brand.ts';
 const logic = fileURLToPath(new URL('../supabase/functions/_shared/logic', import.meta.url));
 
 export default defineConfig({
-  resolve: { alias: { '@logic': logic } },
+  resolve: {
+    alias: {
+      '@logic': logic,
+      // Modules the shared libs (src/lib) take from the platform; the native
+      // app (mobile/) points these at its own.
+      '@platform/supabase': fileURLToPath(new URL('src/lib/supabase.ts', import.meta.url)),
+      '@platform/hooks': fileURLToPath(new URL('src/lib/hooks.ts', import.meta.url)),
+      '@platform/session': fileURLToPath(new URL('src/lib/session.tsx', import.meta.url)),
+      '@platform/i18n': fileURLToPath(new URL('src/i18n/index.tsx', import.meta.url)),
+      '@platform/env': fileURLToPath(new URL('src/lib/env.ts', import.meta.url)),
+    },
+  },
   server: { fs: { allow: ['..'] } },
   plugins: [
     react(),

@@ -4,7 +4,7 @@
 
 import { combineAmounts, kitchenAmount, type CatalogEntry } from '@logic/ingredients.ts';
 import { GROCERY_UNITS } from '@logic/products.ts';
-import { useI18n } from '../i18n/index.tsx';
+import { useI18n } from '@platform/i18n';
 
 /** Units recipe lines are read in (parseIngredientLine) that the list doesn't offer. */
 const RECIPE_UNITS = ['tbsp', 'tsp', 'cup', 'oz', 'lb', 'clove', 'pinch', 'slice'] as const;

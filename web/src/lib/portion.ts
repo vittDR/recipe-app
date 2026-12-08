@@ -5,8 +5,8 @@ import { PLATE_PARTS, plateParts, platePartOf, traitsOf, type PartMacros, type P
 import { scaleQuantity } from '@logic/groceries.ts';
 import { gramsOf, type Catalog, type CatalogEntry } from '@logic/ingredients.ts';
 import { macrosOf as recipeMacros, plateServings, splitPot, targetsOf, type PartFactors } from '@logic/portions.ts';
-import { loadCatalog } from './hooks.ts';
-import { supabase } from './supabase.ts';
+import { loadCatalog } from '@platform/hooks';
+import { supabase } from '@platform/supabase';
 import type { Member, MemberGoals, Recipe, RecipeIngredient } from './types.ts';
 
 export interface Portion {

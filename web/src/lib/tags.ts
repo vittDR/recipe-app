@@ -5,8 +5,8 @@
 import { useMemo } from 'react';
 import { TagCatalog, type TagEntry } from '@logic/tags.ts';
 import { cachedCatalogue, peekCatalogue, readCache, writeCache } from './cache.ts';
-import { useLive } from './hooks.ts';
-import { must, supabase } from './supabase.ts';
+import { useLive } from '@platform/hooks';
+import { must, supabase } from '@platform/supabase';
 
 const ownKey = (hid: string) => `household:${hid}:tags`;
 

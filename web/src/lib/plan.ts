@@ -1,8 +1,8 @@
 // Cook-at-home days: a date set on the This week screen wins, otherwise the
 // usual week's weekday, otherwise yes. Mirrors is_cook_day() on the server.
 
-import { useI18n } from '../i18n/index.tsx';
-import { isoWeekday, todayIn } from './hooks.ts';
+import { useI18n } from '@platform/i18n';
+import { isoWeekday, todayIn } from '@platform/hooks';
 import type { PlanDate, PlanDay } from './types.ts';
 
 /** Today and the six days after it, in the household's time zone. */

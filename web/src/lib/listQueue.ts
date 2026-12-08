@@ -7,7 +7,8 @@
 
 import { useSyncExternalStore } from 'react';
 import { applyQueue, enqueue, retryDelay, SHOW_ERROR_AFTER, type ListOp, type QueuedOp } from '@logic/listsync.ts';
-import { supabase } from './supabase.ts';
+import { isOnline, onForeground, onOnline } from '@platform/env';
+import { supabase } from '@platform/supabase';
 import type { GroceryRow } from './types.ts';
 
 export type SyncStatus = 'idle' | 'syncing' | 'error';
@@ -48,7 +49,7 @@ class ListQueue {
   private failures = 0;
   private seq = 0;
   private running = false;
-  private timer: number | undefined;
+  private timer: ReturnType<typeof setTimeout> | undefined;
   private listeners = new Set<() => void>();
   private snapshot: QueueSnapshot;
   private key: string;
@@ -58,8 +59,8 @@ class ListQueue {
     this.queue = this.read();
     this.seq = Math.max(0, ...this.queue.map((q) => q.seq)) + 1;
     this.snapshot = this.build();
-    window.addEventListener('online', () => this.kick());
-    document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && this.kick());
+    onOnline(() => this.kick());
+    onForeground(() => this.kick());
     this.kick();
   }
 
@@ -89,10 +90,10 @@ class ListQueue {
   settled(timeout: number): Promise<void> {
     return new Promise((resolve) => {
       if (this.queue.length === 0) return resolve();
-      const timer = window.setTimeout(done, timeout);
+      const timer = setTimeout(done, timeout);
       const off = this.subscribe(() => this.queue.length === 0 && done());
       function done() {
-        window.clearTimeout(timer);
+        clearTimeout(timer);
         off();
         resolve();
       }
@@ -107,7 +108,7 @@ class ListQueue {
   }
 
   private kick() {
-    window.clearTimeout(this.timer);
+    clearTimeout(this.timer);
     this.timer = undefined;
     void this.run();
   }
@@ -117,7 +118,7 @@ class ListQueue {
     this.running = true;
     try {
       while (this.queue.length) {
-        if (!navigator.onLine) return; // the 'online' event picks it up
+        if (!isOnline()) return; // the 'online' event picks it up
         const head = { ...this.queue[0], sending: true };
         this.queue = [head, ...this.queue.slice(1)];
         this.persist();
@@ -125,10 +126,10 @@ class ListQueue {
           await send(head.op);
         } catch {
           this.queue = this.queue.map((q) => (q.seq === head.seq ? { ...q, sending: false } : q));
-          if (navigator.onLine) this.failures += 1;
+          if (isOnline()) this.failures += 1;
           this.changed();
-          const delay = navigator.onLine ? retryDelay(this.failures) : null;
-          if (delay !== null) this.timer = window.setTimeout(() => this.kick(), delay);
+          const delay = isOnline() ? retryDelay(this.failures) : null;
+          if (delay !== null) this.timer = setTimeout(() => this.kick(), delay);
           return;
         }
         this.queue = this.queue.filter((q) => q.seq !== head.seq);

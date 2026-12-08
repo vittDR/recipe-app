@@ -1,0 +1,707 @@
+// Household Warm components for React Native: the same set and props as the
+// web app's web/src/components/ui.tsx where they translate (onClick → onPress,
+// `to` → an Expo Router href). Colours and sizes come from the tokens only.
+
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  ActivityIndicator, Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput,
+  View, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle,
+} from 'react-native';
+import { Image } from 'expo-image';
+import { useRouter, type Href } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useI18n } from '@platform/i18n';
+import { radius, space, touch, type, useTheme, type Colors, type TypeName } from '@/theme/index.tsx';
+import { Icon, type IconName } from './Icon.tsx';
+import { useConfirmHost } from './toast.tsx';
+
+export { confirmSheet, dismissToast, toast, ToastHost } from './toast.tsx';
+export { Icon, type IconName };
+
+type ColorName = keyof Colors;
+
+/** Text in one of the type styles: <T v="label" color="muted">. */
+export function T({ v = 'body', color = 'ink', weight, center, style, numberOfLines, children, accessibilityRole }: {
+  v?: TypeName;
+  color?: ColorName | (string & {});
+  weight?: TextStyle['fontWeight'];
+  center?: boolean;
+  style?: StyleProp<TextStyle>;
+  numberOfLines?: number;
+  children: ReactNode;
+  accessibilityRole?: 'header' | 'text';
+}) {
+  const { c } = useTheme();
+  const tint = (c as Record<string, string>)[color] ?? color;
+  return (
+    <Text numberOfLines={numberOfLines} accessibilityRole={accessibilityRole}
+      style={[type[v], { color: tint }, weight ? { fontWeight: weight } : null, center ? { textAlign: 'center' } : null, style]}>
+      {children}
+    </Text>
+  );
+}
+
+/** Pressable that shrinks a little while held, like the web buttons' :active. */
+export function Press({ onPress, disabled, style, children, accessibilityLabel, accessibilityRole = 'button', accessibilityState, hitSlop, onLongPress }: {
+  onPress?: () => void;
+  onLongPress?: () => void;
+  disabled?: boolean;
+  style?: StyleProp<ViewStyle> | ((pressed: boolean) => StyleProp<ViewStyle>);
+  children: ReactNode;
+  accessibilityLabel?: string;
+  accessibilityRole?: 'button' | 'link' | 'checkbox' | 'switch' | 'tab' | 'radio' | 'menuitem';
+  accessibilityState?: { checked?: boolean; selected?: boolean; disabled?: boolean };
+  hitSlop?: number;
+}) {
+  return (
+    <Pressable onPress={onPress} onLongPress={onLongPress} disabled={disabled} hitSlop={hitSlop}
+      accessibilityRole={accessibilityRole} accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ disabled, ...accessibilityState }}
+      style={({ pressed }) => [typeof style === 'function' ? style(pressed) : style, pressed && !disabled ? { transform: [{ scale: 0.97 }], opacity: 0.92 } : null]}>
+      {children}
+    </Pressable>
+  );
+}
+
+/**
+ * One `primary` per screen. `secondary` is the alternative under it, `iris`
+ * an action aimed at the partner, `sage` the compact action of a groceries
+ * card, `text` a tertiary link and `danger` a destructive text button.
+ */
+export type ButtonVariant = 'primary' | 'dark' | 'secondary' | 'iris' | 'sage' | 'text' | 'danger';
+
+export function Button({ variant = 'primary', block, small, disabled, onPress, icon, children, accessibilityLabel, style }: {
+  variant?: ButtonVariant;
+  block?: boolean;
+  small?: boolean;
+  disabled?: boolean;
+  onPress?: () => void;
+  icon?: IconName;
+  children: ReactNode;
+  accessibilityLabel?: string;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const { c, shadow } = useTheme();
+  const look: Record<ButtonVariant, { bg?: string; fg: string; shadow?: string }> = {
+    primary: { bg: c.accent, fg: c['on-accent'], shadow: shadow.accent },
+    dark: { bg: c.surface, fg: c.ink, shadow: shadow.card },
+    secondary: { bg: c.surface, fg: c.ink, shadow: shadow.card },
+    iris: { bg: c.iris, fg: c['on-accent'] },
+    sage: { bg: c['sage-strong'], fg: c['on-accent'] },
+    text: { fg: c['accent-text'] },
+    danger: { fg: c.danger },
+  };
+  const l = disabled && variant !== 'text' && variant !== 'danger' ? { bg: c.line, fg: c.faint } : look[variant];
+  const plain = variant === 'text' || variant === 'danger';
+  return (
+    <Press onPress={onPress} disabled={disabled} accessibilityLabel={accessibilityLabel}
+      style={[{
+        flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space(3),
+        minHeight: small ? 36 : plain ? touch : 52,
+        paddingHorizontal: small ? space(5) : plain ? space(3) : space(7),
+        borderRadius: small ? 12 : radius.lg,
+        backgroundColor: l.bg,
+        boxShadow: disabled ? undefined : l.shadow,
+        alignSelf: block ? 'stretch' : 'auto',
+      }, style]}>
+      {icon && <Icon name={icon} size={20} color={l.fg} />}
+      {typeof children === 'string' ? (
+        <Text style={[small || plain ? type.callout : type.body, { color: l.fg, fontWeight: small ? '700' : plain ? '500' : '600' },
+          plain ? { fontSize: 15 } : null]}>{children}</Text>
+      ) : children}
+    </Press>
+  );
+}
+
+/** A round icon button: plain (44 pt) or `filled` (a white 38 pt disc, for bars over content). */
+export function IconButton({ name, onPress, label, filled, color, size = 22 }: {
+  name: IconName; onPress: () => void; label: string; filled?: boolean; color?: string; size?: number;
+}) {
+  const { c, shadow } = useTheme();
+  return (
+    <Press onPress={onPress} accessibilityLabel={label} hitSlop={filled ? 3 : 0}
+      style={{
+        width: filled ? 38 : touch, height: filled ? 38 : touch, margin: filled ? 3 : 0, borderRadius: 999,
+        alignItems: 'center', justifyContent: 'center',
+        backgroundColor: filled ? c.surface : undefined, boxShadow: filled ? shadow.card : undefined,
+      }}>
+      <Icon name={name} size={size} color={color ?? c['ink-2']} />
+    </Press>
+  );
+}
+
+/**
+ * Chips are for choosing. `dashed`: a value not set yet or an entry to more
+ * options; `suggested`: a value the app filled in; `fact`: a recipe fact
+ * (time, difficulty, kcal, protein), read-only.
+ */
+export function Chip({ pressed, onPress, children, onRemove, removeLabel, variant, icon }: {
+  pressed?: boolean;
+  onPress?: () => void;
+  children: ReactNode;
+  onRemove?: () => void;
+  removeLabel?: string;
+  variant?: 'dashed' | 'suggested' | 'fact';
+  icon?: IconName;
+}) {
+  const { c, shadow } = useTheme();
+  const fact = variant === 'fact';
+  const on = pressed || variant === 'suggested';
+  const fg = on ? c['accent-strong'] : c.ink;
+  const box: ViewStyle = {
+    flexDirection: 'row', alignItems: 'center', gap: space(2),
+    minHeight: fact ? 34 : 38, paddingHorizontal: fact ? space(4) : space(5), borderRadius: radius.chip,
+    backgroundColor: fact ? c.sunken : variant === 'dashed' ? undefined : on ? c['accent-soft'] : c.surface,
+    boxShadow: fact || variant === 'dashed' ? undefined : on ? `inset 0 0 0 1.5px ${c.accent}` : shadow.card,
+    borderWidth: variant === 'dashed' ? 1.5 : 0, borderStyle: 'dashed', borderColor: c['line-strong'],
+  };
+  const label = (
+    <>
+      {icon && <Icon name={icon} size={16} color={fact ? c.accent : fg} />}
+      {typeof children === 'string' || typeof children === 'number'
+        ? <Text style={[type.callout, { color: variant === 'dashed' ? c['ink-2'] : fg, fontWeight: '600' }]}>{children}</Text>
+        : children}
+    </>
+  );
+  if (fact) return <View style={box}>{label}</View>;
+  if (onRemove) {
+    return (
+      <View style={[box, { paddingRight: space(2) }]}>
+        {label}
+        <Press onPress={onRemove} accessibilityLabel={removeLabel} hitSlop={8}><Icon name="x" size={16} color={fg} /></Press>
+      </View>
+    );
+  }
+  return (
+    <Press onPress={onPress} style={box} accessibilityState={{ selected: !!pressed }}>{label}</Press>
+  );
+}
+
+/** Read-only state. Colour by meaning: success (sage) = at home, accent = to buy, iris = about the partner, warning (star) = indispensable. */
+export function Tag({ children, tone, icon }: { children: ReactNode; tone?: 'success' | 'warning' | 'accent' | 'iris'; icon?: IconName }) {
+  const { c } = useTheme();
+  const tones = {
+    none: [c.sunken, c['ink-2']],
+    success: [c['sage-soft'], c['sage-strong']],
+    warning: [c['star-soft'], c['star-text']],
+    accent: [c['accent-soft'], c['accent-strong']],
+    iris: [c['iris-soft'], c['iris-strong']],
+  } as const;
+  const [bg, fg] = tones[tone ?? 'none'];
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(1), minHeight: 24, paddingHorizontal: space(3), borderRadius: radius.sm, backgroundColor: bg, alignSelf: 'flex-start' }}>
+      {icon && <Icon name={icon} size={14} color={fg} />}
+      <Text style={[type.caption, { color: fg }]}>{children}</Text>
+    </View>
+  );
+}
+
+/** A white card on paper. `tone` tints it (tinted cards take no shadow). */
+export function Card({ children, style, tone, flush }: {
+  children: ReactNode; style?: StyleProp<ViewStyle>; tone?: 'accent' | 'sage' | 'iris' | 'star'; flush?: boolean;
+}) {
+  const { c, shadow } = useTheme();
+  const bg = tone ? c[`${tone}-soft` as ColorName] : c.surface;
+  return (
+    <View style={[{ backgroundColor: bg, borderRadius: radius.xl, boxShadow: tone ? undefined : shadow.card, padding: flush ? 0 : space(5), overflow: flush ? 'hidden' : 'visible' }, style]}>
+      {children}
+    </View>
+  );
+}
+
+/** A group of ListRows in one card, divided by hairlines. */
+export function List({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const { c, shadow } = useTheme();
+  const rows = (Array.isArray(children) ? children.flat() : [children]).filter((x) => x !== null && x !== undefined && x !== false);
+  return (
+    <View style={[{ backgroundColor: c.surface, borderRadius: radius.xl, boxShadow: shadow.card, overflow: 'hidden' }, style]}>
+      {rows.map((row, i) => (
+        <View key={(row as { key?: string })?.key ?? i} style={i > 0 ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line } : null}>{row}</View>
+      ))}
+    </View>
+  );
+}
+
+/**
+ * One row of a List: an optional leading icon or avatar, a title and a line
+ * of detail, then trailing controls or a chevron. A link with `href`, a
+ * button with `onPress`, otherwise a plain row (its controls are in `trailing`).
+ */
+export function ListRow({ icon, title, meta, href, onPress, trailing, chevron = !!href, accent, value, tile, checked, numberOfLines }: {
+  icon?: ReactNode;
+  title: ReactNode;
+  meta?: ReactNode;
+  href?: Href;
+  onPress?: () => void;
+  trailing?: ReactNode;
+  chevron?: boolean;
+  /** Accent-coloured, for an action row such as "Invite someone". */
+  accent?: boolean;
+  /** A muted value before the chevron ("17:30", "14 articles"). */
+  value?: ReactNode;
+  /** Puts the icon in a 34 pt tile in this section colour (settings rows). */
+  tile?: 'accent' | 'sage' | 'iris' | 'plain';
+  /** Struck through and muted (a bought grocery). */
+  checked?: boolean;
+  numberOfLines?: number;
+}) {
+  const { c } = useTheme();
+  const router = useRouter();
+  const tiles = { accent: [c['accent-soft'], c['accent-text']], sage: [c['sage-soft'], c['sage-strong']], iris: [c['iris-soft'], c['iris-strong']], plain: [c.sunken, c['ink-2']] } as const;
+  const body = (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(4), minHeight: 48, paddingVertical: space(3), paddingHorizontal: space(6) }}>
+      {icon && (tile
+        ? <View style={{ width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: tiles[tile][0] }}>{icon}</View>
+        : <View style={{ minWidth: 24, alignItems: 'center', justifyContent: 'center' }}>{icon}</View>)}
+      <View style={{ flex: 1, minWidth: 0 }}>
+        {typeof title === 'string'
+          ? <T numberOfLines={numberOfLines} color={accent ? 'accent-text' : checked ? 'muted' : 'ink'} weight={accent ? '600' : undefined}
+              style={checked ? { textDecorationLine: 'line-through' } : null}>{title}</T>
+          : title}
+        {meta != null && (typeof meta === 'string' ? <T v="footnote" color="muted">{meta}</T> : meta)}
+      </View>
+      {value != null && (typeof value === 'string' || typeof value === 'number' ? <T v="callout" color="muted">{value}</T> : value)}
+      {trailing}
+      {chevron && <Icon name="chevron" size={18} color={c.faint} />}
+    </View>
+  );
+  if (href || onPress) {
+    return (
+      <Pressable accessibilityRole={href ? 'link' : 'button'} onPress={() => (href ? router.push(href) : onPress?.())}
+        style={({ pressed }) => ({ backgroundColor: pressed ? c.sunken : undefined })}>
+        {body}
+      </Pressable>
+    );
+  }
+  return body;
+}
+
+/** "Create “…”": the last row of a results list, when nothing matches exactly. */
+export function CreateRow({ title, meta, onPress }: { title: string; meta?: string; onPress: () => void }) {
+  const { c } = useTheme();
+  return (
+    <View style={{ backgroundColor: c['accent-wash'] }}>
+      <ListRow icon={<Icon name="squarePlus" color={c['accent-text']} />} title={title} meta={meta} onPress={onPress} accent
+        trailing={<Icon name="plus" size={20} color={c['accent-text']} />} />
+    </View>
+  );
+}
+
+/** A labelled part of a screen: the small label, an optional hint, then its content. */
+export function Section({ label, hint, action, children, flush, style }: {
+  label: string; hint?: string; action?: ReactNode; children: ReactNode; flush?: boolean; style?: StyleProp<ViewStyle>;
+}) {
+  return (
+    <View style={style}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: flush ? 0 : space(8), marginBottom: space(3), marginHorizontal: space(1) }}>
+        <T v="label" color="muted" accessibilityRole="header">{label}</T>
+        {action}
+      </View>
+      {hint && <T v="footnote" color="muted" style={{ marginHorizontal: space(1), marginTop: -space(2), marginBottom: space(3) }}>{hint}</T>}
+      {children}
+    </View>
+  );
+}
+
+export function Segmented<T extends string>({ value, options, onChange, label }: {
+  value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label: string;
+}) {
+  const { c, shadow } = useTheme();
+  return (
+    <View accessibilityRole="tablist" accessibilityLabel={label} style={{ flexDirection: 'row', padding: 3, borderRadius: radius.md, backgroundColor: c.stack }}>
+      {options.map((o) => {
+        const on = o.value === value;
+        return (
+          <Pressable key={o.value} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => onChange(o.value)}
+            style={{ flex: 1, minHeight: 36, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md - 3, backgroundColor: on ? c.surface : undefined, boxShadow: on ? shadow.control : undefined }}>
+            <Text style={[type.callout, { fontWeight: '600', color: on ? c.ink : c['ink-2'] }]}>{o.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+export function Checkbox({ checked, onChange, label, color, disabled }: {
+  checked: boolean; onChange: (v: boolean) => void; label: string; color?: string; disabled?: boolean;
+}) {
+  const { c } = useTheme();
+  const fill = color ?? c.accent;
+  return (
+    <Pressable accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked, disabled }} disabled={disabled}
+      hitSlop={9} onPress={() => onChange(!checked)}
+      style={{ width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: checked ? fill : c['line-strong'], backgroundColor: checked ? fill : undefined, alignItems: 'center', justifyContent: 'center' }}>
+      {checked && <Icon name="check" size={16} strokeWidth={3} color={c['on-accent']} />}
+    </Pressable>
+  );
+}
+
+export function Switch({ checked, onChange, label, disabled }: {
+  checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean;
+}) {
+  const { c, shadow } = useTheme();
+  const x = useRef(new Animated.Value(checked ? 20 : 0)).current;
+  useEffect(() => {
+    Animated.timing(x, { toValue: checked ? 20 : 0, duration: 200, useNativeDriver: true }).start();
+  }, [checked, x]);
+  return (
+    <Pressable accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked, disabled }} disabled={disabled}
+      onPress={() => onChange(!checked)}
+      style={{ width: 51, height: 31, borderRadius: 999, backgroundColor: checked ? c.accent : c['line-strong'], opacity: disabled ? 0.5 : 1 }}>
+      <Animated.View style={{ position: 'absolute', top: 2, left: 2, width: 27, height: 27, borderRadius: 14, backgroundColor: c['on-accent'], boxShadow: shadow.knob, transform: [{ translateX: x }] }} />
+    </Pressable>
+  );
+}
+
+export function Avatar({ name, color, size }: { name: string; color: string; size?: 'sm' | 'lg' }) {
+  const { c } = useTheme();
+  const d = size === 'lg' ? 40 : size === 'sm' ? 20 : 30;
+  return (
+    <View accessible={false} style={{ width: d, height: d, borderRadius: d / 2, backgroundColor: color, alignItems: 'center', justifyContent: 'center', borderWidth: size === 'sm' ? 1.5 : 2, borderColor: c.paper }}>
+      <Text style={[size === 'lg' ? type.headline : type.label, { color: c['on-accent'], fontWeight: '700' }, size === 'sm' ? { fontSize: 10, lineHeight: 12 } : null]}>
+        {(name || '?').slice(0, 1).toUpperCase()}
+      </Text>
+    </View>
+  );
+}
+
+/** Overlapping avatars of the household, you first. */
+export function AvatarPair({ people, size }: { people: { id: string; name: string; color: string }[]; size?: 'sm' | 'lg' }) {
+  return (
+    <View style={{ flexDirection: 'row' }}>
+      {people.map((p, i) => <View key={p.id} style={i > 0 ? { marginLeft: -8 } : null}><Avatar name={p.name} color={p.color} size={size} /></View>)}
+    </View>
+  );
+}
+
+/** Goes back, or to `fallback` when there's nothing to go back to (opened from a link or a notification). */
+export function useBack(fallback: Href = '/') {
+  const router = useRouter();
+  return () => (router.canGoBack() ? router.back() : router.replace(fallback));
+}
+
+/**
+ * A scrolling screen on paper: an optional bar (back on the left, `right`),
+ * a large title and subtitle, then the content. `back` can name where to go
+ * when there's no history. `footer` stays pinned under the scroll (a primary button).
+ */
+export function Screen({ title, subtitle, back, right, children, footer, scroll = true, tabs, refreshControl, contentStyle }: {
+  title?: string;
+  subtitle?: string;
+  back?: boolean | Href;
+  right?: ReactNode;
+  children: ReactNode;
+  footer?: ReactNode;
+  scroll?: boolean;
+  /** Leaves room for the floating tab bar. */
+  tabs?: boolean;
+  refreshControl?: React.ComponentProps<typeof ScrollView>['refreshControl'];
+  contentStyle?: StyleProp<ViewStyle>;
+}) {
+  const { c } = useTheme();
+  const { t } = useI18n();
+  const insets = useSafeAreaInsets();
+  const goBack = useBack(typeof back === 'string' || typeof back === 'object' ? back : '/');
+  const head = (
+    <>
+      {(back || right) && (
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: touch, marginHorizontal: -space(2) }}>
+          {back ? <IconButton name="back" filled label={t('app.back')} onPress={goBack} /> : <View />}
+          {right}
+        </View>
+      )}
+      {title && <T v="title-m" accessibilityRole="header" style={{ marginTop: space(4) }}>{title}</T>}
+      {subtitle && <T v="callout" color="muted" style={{ marginTop: space(2) }}>{subtitle}</T>}
+    </>
+  );
+  const padding: ViewStyle = {
+    paddingTop: insets.top + space(4),
+    paddingHorizontal: space(7),
+    paddingBottom: (footer ? space(7) : insets.bottom + space(7)) + (tabs ? 110 : 0),
+  };
+  return (
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.paper }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      {scroll ? (
+        <ScrollView contentContainerStyle={[padding, contentStyle]} keyboardShouldPersistTaps="handled" refreshControl={refreshControl}>
+          {head}
+          {children}
+        </ScrollView>
+      ) : (
+        <View style={[{ flex: 1 }, padding, contentStyle]}>
+          {head}
+          {children}
+        </View>
+      )}
+      {footer && <View style={{ paddingHorizontal: space(7), paddingTop: space(4), paddingBottom: insets.bottom + space(5), gap: space(3) }}>{footer}</View>}
+    </KeyboardAvoidingView>
+  );
+}
+
+/** The bar of a full-screen mode (cooking, swiping): close on the left, what's on screen in the middle. */
+export function ModeBar({ title, onClose, right }: { title: ReactNode; onClose: () => void; right?: ReactNode }) {
+  const { t } = useI18n();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: touch }}>
+      <IconButton name="x" label={t('app.close')} onPress={onClose} />
+      {typeof title === 'string' ? <T v="headline" numberOfLines={1} style={{ flex: 1, textAlign: 'center' }}>{title}</T> : title}
+      <View style={{ width: touch, alignItems: 'flex-end' }}>{right}</View>
+    </View>
+  );
+}
+
+/** The top of a tab screen: an overline, the large title, and something on the right (avatars, a + button). */
+export function TabHeader({ overline, title, right }: { overline?: ReactNode; title: string; right?: ReactNode }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: space(4), marginTop: space(8), marginBottom: space(6) }}>
+      <View style={{ flexShrink: 1 }}>
+        {overline != null && (typeof overline === 'string' ? <T v="callout" color="muted" weight="500" style={{ fontSize: 15 }}>{overline}</T> : overline)}
+        <T v="title-l" accessibilityRole="header">{title}</T>
+      </View>
+      {right}
+    </View>
+  );
+}
+
+/** A heading inside a scrolling page, with an optional count badge ("Ingrédients 9"). */
+export function SectionHeading({ children, count, action }: { children: ReactNode; count?: number; action?: ReactNode }) {
+  const { c } = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3), marginTop: space(8), marginBottom: space(4) }}>
+      <T v="section" accessibilityRole="header">{children}</T>
+      {count != null && (
+        <View style={{ minWidth: 24, height: 22, paddingHorizontal: space(2), borderRadius: 999, backgroundColor: c.sunken, alignItems: 'center', justifyContent: 'center' }}>
+          <T v="caption" color="ink-2">{count}</T>
+        </View>
+      )}
+      {action && <View style={{ flex: 1 }} />}
+      {action}
+    </View>
+  );
+}
+
+export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
+  return (
+    <View style={{ gap: space(3) }}>
+      <T v="label" color="muted" style={{ marginHorizontal: space(1) }}>{label}</T>
+      {children}
+      {hint && <T v="footnote" color="muted">{hint}</T>}
+    </View>
+  );
+}
+
+/** A text box on a white card. */
+export function Input({ style, ...props }: TextInputProps) {
+  const { c, shadow, scheme } = useTheme();
+  return (
+    <TextInput placeholderTextColor={c.faint} keyboardAppearance={scheme}
+      style={[type.body, { minHeight: 50, paddingVertical: space(4), paddingHorizontal: space(5), borderRadius: radius.md, backgroundColor: c.surface, boxShadow: shadow.card, color: c.ink }, style]}
+      {...props} />
+  );
+}
+
+/** The search box: a magnifier, the field, Return to pick the first result. */
+export function SearchField({ value, onChange, placeholder, label, onEnter, onFocus, autoFocus }: {
+  value: string; onChange: (v: string) => void; placeholder: string; label: string; onEnter?: () => void; onFocus?: () => void; autoFocus?: boolean;
+}) {
+  const { c, shadow, scheme } = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3), minHeight: 50, paddingHorizontal: space(5), borderRadius: radius.md, backgroundColor: c.surface, boxShadow: shadow.card }}>
+      <Icon name="search" size={18} color={c.muted} />
+      <TextInput value={value} onChangeText={onChange} placeholder={placeholder} accessibilityLabel={label} placeholderTextColor={c.faint}
+        autoCorrect={false} autoCapitalize="none" returnKeyType="done" autoFocus={autoFocus} onFocus={onFocus} keyboardAppearance={scheme}
+        onSubmitEditing={onEnter} clearButtonMode="while-editing" style={[type.body, { flex: 1, color: c.ink, paddingVertical: space(4) }]} />
+    </View>
+  );
+}
+
+/** A thin bar filled to value / max. */
+export function ProgressBar({ value, max, color }: { value: number; max: number; color?: string }) {
+  const { c } = useTheme();
+  const pct = max > 0 ? Math.min(100, (value / max) * 100) : 0;
+  return (
+    <View style={{ height: 6, borderRadius: 3, backgroundColor: c.line, overflow: 'hidden' }}>
+      <View style={{ width: `${pct}%`, height: '100%', backgroundColor: color ?? c.accent, borderRadius: 3 }} />
+    </View>
+  );
+}
+
+export function Stepper({ value, onChange, step, min, max, unit, label, format }: {
+  value: number; onChange: (v: number) => void; step: number; min: number; max: number; unit: string; label: string; format?: (v: number) => string;
+}) {
+  return (
+    <Card style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: space(3) }}>
+      <IconButton name="down" filled label={`${label} −`} onPress={() => onChange(Math.max(min, +(value - step).toFixed(2)))} />
+      <View style={{ alignItems: 'center' }}>
+        <T v="footnote" color="muted">{label}</T>
+        <T v="title-s">{format ? format(value) : value} <T v="footnote" color="muted">{unit}</T></T>
+      </View>
+      <IconButton name="up" filled label={`${label} +`} onPress={() => onChange(Math.min(max, +(value + step).toFixed(2)))} />
+    </Card>
+  );
+}
+
+/**
+ * A sheet that slides up from the bottom over a scrim. Tap the scrim, drag
+ * the grabber down or use the system back to close it.
+ */
+export function Sheet({ open, onClose, children, label, full }: {
+  open: boolean; onClose: () => void; children: ReactNode; label: string;
+  /** Full height whatever the content. */
+  full?: boolean;
+}) {
+  const { c } = useTheme();
+  const insets = useSafeAreaInsets();
+  const [mounted, setMounted] = useState(open);
+  const shownChildren = useRef(children);
+  if (open) shownChildren.current = children;
+  const y = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    if (open) {
+      setMounted(true);
+      Animated.spring(y, { toValue: 0, useNativeDriver: true, friction: 10, tension: 70 }).start();
+    } else if (mounted) {
+      Animated.timing(y, { toValue: 1, duration: 220, useNativeDriver: true }).start(() => setMounted(false));
+    }
+  }, [open, mounted, y]);
+
+  // Drag the grabber down to close.
+  const drag = useRef(new Animated.Value(0)).current;
+  const startY = useRef(0);
+
+  if (!mounted) return null;
+  return (
+    <Modal transparent visible animationType="none" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
+      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.scrim, opacity: y.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }]}>
+        <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel={label} accessibilityRole="button" />
+      </Animated.View>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, justifyContent: 'flex-end' }} pointerEvents="box-none">
+        <Animated.View accessibilityViewIsModal accessibilityLabel={label}
+          style={{
+            maxHeight: '90%', height: full ? '90%' : undefined, backgroundColor: c.paper,
+            borderTopLeftRadius: radius['2xl'], borderTopRightRadius: radius['2xl'],
+            transform: [{ translateY: Animated.add(y.interpolate({ inputRange: [0, 1], outputRange: [0, 800] }), drag) }],
+          }}>
+          <View
+            onStartShouldSetResponder={() => true}
+            onResponderGrant={(e) => {
+              startY.current = e.nativeEvent.pageY;
+            }}
+            onResponderMove={(e) => drag.setValue(Math.max(0, e.nativeEvent.pageY - startY.current))}
+            onResponderRelease={(e) => {
+              const dy = e.nativeEvent.pageY - startY.current;
+              if (dy > 120) {
+                onClose();
+                setTimeout(() => drag.setValue(0), 260);
+              } else Animated.spring(drag, { toValue: 0, useNativeDriver: true }).start();
+            }}
+            style={{ alignItems: 'center', paddingTop: space(3), paddingBottom: space(4) }}>
+            <View style={{ width: 36, height: 5, borderRadius: 3, backgroundColor: c['line-strong'] }} />
+          </View>
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: space(7), paddingBottom: insets.bottom + space(7) }}>
+            {open ? children : shownChildren.current}
+          </ScrollView>
+        </Animated.View>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+}
+
+/** The title of a sheet and an optional line under it. */
+export function SheetHeader({ title, subtitle, action }: { title: ReactNode; subtitle?: ReactNode; action?: ReactNode }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: space(4), marginBottom: space(5) }}>
+      <View style={{ flex: 1 }}>
+        {typeof title === 'string' ? <T v="title-s" accessibilityRole="header">{title}</T> : title}
+        {subtitle != null && (typeof subtitle === 'string' ? <T v="callout" color="muted" style={{ marginTop: space(2) }}>{subtitle}</T> : subtitle)}
+      </View>
+      {action}
+    </View>
+  );
+}
+
+export function ConfirmHost() {
+  const { current, answer, cancelLabel } = useConfirmHost();
+  return (
+    <Sheet open={!!current} onClose={() => answer(false)} label={current?.question ?? ''}>
+      {current && (
+        <>
+          <SheetHeader title={current.question} subtitle={current.opts.detail} />
+          <View style={{ gap: space(3) }}>
+            <Button block variant="danger" onPress={() => answer(true)}>{current.opts.confirmLabel}</Button>
+            <Button block variant="secondary" onPress={() => answer(false)}>{cancelLabel}</Button>
+          </View>
+        </>
+      )}
+    </Sheet>
+  );
+}
+
+export function Spinner({ full }: { full?: boolean }) {
+  const { c } = useTheme();
+  const { t } = useI18n();
+  return (
+    <View style={full ? { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: c.paper } : { padding: space(8), alignItems: 'center' }}>
+      <ActivityIndicator color={c.accent} accessibilityLabel={t('app.loading')} />
+    </View>
+  );
+}
+
+/** An empty state: an icon, a line, and an optional action under it. */
+export function Empty({ icon, title, detail, action }: { icon?: IconName; title: string; detail?: string; action?: ReactNode }) {
+  const { c } = useTheme();
+  return (
+    <View style={{ alignItems: 'center', paddingVertical: space(10), paddingHorizontal: space(7), gap: space(3) }}>
+      {icon && <Icon name={icon} size={36} color={c.faint} />}
+      <T v="headline" center>{title}</T>
+      {detail && <T v="callout" color="muted" center>{detail}</T>}
+      {action}
+    </View>
+  );
+}
+
+/** Emoji placeholder for recipes without a photo, stable per title (as on the web). */
+export function recipeEmoji(title: string, tags: string[] = []): string {
+  const t = `${title} ${tags.join(' ')}`.toLowerCase();
+  const table: [RegExp, string][] = [
+    [/curry|dal|dahl/, '🍛'], [/taco|burrito|mexic/, '🌮'], [/pasta|linguine|spaghetti|pâtes|penne/, '🍝'],
+    [/salmon|saumon|cod|cabillaud|fish|poisson/, '🐟'], [/prawn|crevette|shrimp/, '🍤'], [/soup|soupe/, '🍲'],
+    [/salad|salade|bowl/, '🥗'], [/egg|œuf|oeuf|omelette|shakshuka/, '🍳'], [/chicken|poulet/, '🍗'],
+    [/beef|bœuf|boeuf|steak/, '🥩'], [/pork|porc/, '🥓'], [/tofu|noodle|nouille|stir/, '🥢'],
+    [/pizza/, '🍕'], [/burger/, '🍔'], [/rice|riz|risotto/, '🍚'], [/veg|légume|au four|oven/, '🥘'],
+  ];
+  return table.find(([re]) => re.test(t))?.[1] ?? '🍽️';
+}
+
+const WEB_ORIGIN = (process.env.EXPO_PUBLIC_WEB_ORIGIN ?? '').replace(/\/$/, '');
+
+/**
+ * The photo's URL when it can be shown: absolute URLs as they are, and seed
+ * photos the web app serves ("/recipe-photos/…") from its address (EXPO_PUBLIC_WEB_ORIGIN).
+ */
+export function photoUrl(path: string | null): string | null {
+  if (!path) return null;
+  if (/^https?:\/\//.test(path)) return path;
+  if (/^\/(?!\/)/.test(path) && WEB_ORIGIN) return WEB_ORIGIN + path;
+  return null;
+}
+
+/** The small copy of a seed photo (scripts/make_thumbnails.py); other photos as they are. */
+export function thumbUrl(path: string | null): string | null {
+  return photoUrl(path)?.replace(/\/recipe-photos\/(?!thumb\/)/, '/recipe-photos/thumb/') ?? null;
+}
+
+/** A recipe's photo, or its emoji on a warm ground. `thumb` for lists and grids. */
+export function RecipePhoto({ recipe, thumb, style, emojiSize = 40 }: {
+  recipe: { title: string; tags: string[]; image_path: string | null }; thumb?: boolean; style?: StyleProp<ViewStyle>; emojiSize?: number;
+}) {
+  const { c } = useTheme();
+  const src = thumb ? thumbUrl(recipe.image_path) : photoUrl(recipe.image_path);
+  return (
+    <View style={[{ backgroundColor: c.sunken, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }, style]}>
+      {src
+        ? <Image source={src} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} cachePolicy="disk" recyclingKey={src} />
+        : <Text style={{ fontSize: emojiSize }}>{recipeEmoji(recipe.title, recipe.tags)}</Text>}
+    </View>
+  );
+}

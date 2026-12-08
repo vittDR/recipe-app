@@ -4,7 +4,7 @@
 // when they changed. Everything here is a convenience: storage can be empty
 // or unavailable and the app still works.
 
-import { supabase } from './supabase.ts';
+import { supabase } from '@platform/supabase';
 
 const PREFIX = 'dineamite.cache.v1:';
 

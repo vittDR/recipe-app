@@ -5,7 +5,14 @@
     "lib": ["ES2023", "DOM"],
     "module": "esnext",
     "types": ["vite/client", "vite-plugin-pwa/client"],
-    "paths": { "@logic/*": ["../supabase/functions/_shared/logic/*"] },
+    "paths": {
+      "@logic/*": ["../supabase/functions/_shared/logic/*"],
+      "@platform/supabase": ["./src/lib/supabase.ts"],
+      "@platform/hooks": ["./src/lib/hooks.ts"],
+      "@platform/session": ["./src/lib/session.tsx"],
+      "@platform/i18n": ["./src/i18n/index.tsx"],
+      "@platform/env": ["./src/lib/env.ts"]
+    },
     "allowArbitraryExtensions": true,
     "skipLibCheck": true,
 

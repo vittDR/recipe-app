@@ -3,8 +3,8 @@
 import { storeKey } from '@logic/groceries.ts';
 import { groupsFrom, ProductIndex, productName, type HouseholdProduct, type IngredientGroup, type Product } from '@logic/products.ts';
 import { cachedCatalogue, forgetCatalogueVersions, peekCatalogue, readCache, writeCache } from './cache.ts';
-import { useLive } from './hooks.ts';
-import { must, supabase } from './supabase.ts';
+import { useLive } from '@platform/hooks';
+import { must, supabase } from '@platform/supabase';
 import type { Aisle, RecipeIngredient, Store } from './types.ts';
 
 /** Recipe ingredient columns plus its product's names, for display. */
