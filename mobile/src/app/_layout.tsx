@@ -1,7 +1,7 @@
 // Root: providers, the onboarding gate, toasts and confirmation sheets.
 
 import 'expo-sqlite/localStorage/install';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import { Stack, usePathname, useRouter } from 'expo-router';
 import * as Notifications from 'expo-notifications';
@@ -17,6 +17,15 @@ import { refreshPushToken } from '@/lib/push.ts';
 import { ThemeProvider, useTheme } from '@/theme/index.tsx';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
+
+/** Need a session: naming yourself and setting up or joining a household. */
+const SIGNED_IN = ['onboarding/profile', 'onboarding/household/index', 'onboarding/household/name'];
+/** Need a household: the setup steps. */
+const MEMBER = ['onboarding/invite', 'onboarding/eaters', 'onboarding/diet', 'onboarding/no-eat', 'onboarding/weeknight', 'onboarding/goals',
+  'onboarding/week', 'onboarding/notifications', 'onboarding/equipment', 'onboarding/pantry', 'onboarding/quiz', 'onboarding/done'];
+/** Need onboarding done: the app itself (plus the (tabs) group). */
+const ONBOARDED = ['recipes/new', 'recipes/[id]/index', 'recipes/[id]/cook', 'us/profile', 'us/household', 'us/invite', 'us/goals', 'us/diet',
+  'us/tastes', 'us/quiz', 'us/equipment', 'us/pantry', 'us/plan', 'us/notifications'];
 
 export default function RootLayout() {
   return (
@@ -49,12 +58,27 @@ function Gate() {
     if (!session.loading) void SplashScreen.hideAsync().catch(() => undefined);
   }, [session.loading]);
 
+  // While the session loads, the protected screens are closed and Expo Router
+  // shows another one: once it's known, go where the app was opened at (a
+  // deep link, a notification, or just /), through the gate's rules.
+  const opened = useRef(pathname);
+  const settled = useRef(false);
   useEffect(() => {
+    if (session.loading) return;
+    if (!settled.current) {
+      settled.current = true;
+      const first = gateTarget(session, opened.current) ?? opened.current;
+      if (first !== pathname) router.replace(first as never);
+      return;
+    }
     if (target && target !== pathname) router.replace(target);
-  }, [target, pathname, router]);
+  }, [session, target, pathname, router]);
+
+  const signedIn = !session.loading && !!session.session;
+  const member = signedIn && !!session.profile?.first_name && !!session.household;
+  const onboarded = member && !!session.profile?.onboarded_at;
 
   // Keep this phone's push token current once someone is signed in.
-  const signedIn = !!session.userId;
   useEffect(() => {
     if (signedIn) void refreshPushToken().catch(() => undefined);
   }, [signedIn]);
@@ -77,9 +101,27 @@ function Gate() {
   return (
     <View style={{ flex: 1, backgroundColor: c.paper }}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      {/*
+        Screens render only once what they read exists (a session, a household,
+        finished onboarding): the web app's Gate renders nothing until its
+        redirect lands, and Stack.Protected does the same here. Where to go is
+        still gateTarget's call (above).
+      */}
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.paper } }}>
-        <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
         <Stack.Screen name="welcome" options={{ animation: 'fade' }} />
+        <Stack.Screen name="signin" />
+        <Stack.Screen name="join/index" />
+        <Stack.Screen name="join/[code]" />
+        <Stack.Protected guard={signedIn}>
+          {SIGNED_IN.map((name) => <Stack.Screen key={name} name={name} />)}
+        </Stack.Protected>
+        <Stack.Protected guard={member}>
+          {MEMBER.map((name) => <Stack.Screen key={name} name={name} />)}
+        </Stack.Protected>
+        <Stack.Protected guard={onboarded}>
+          <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+          {ONBOARDED.map((name) => <Stack.Screen key={name} name={name} />)}
+        </Stack.Protected>
       </Stack>
       {(session.loading || (target && target !== pathname)) && (
         <View style={{ position: 'absolute', inset: 0 }}><Spinner full /></View>

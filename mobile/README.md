@@ -37,6 +37,7 @@ src/features/       screens' parts by area: tonight, recipes, groceries, onboard
 src/components/     UI kit, Icon, toast and confirmation sheets
 src/platform/       the @platform/* modules
 src/lib/            gate.ts (onboarding gate, same rules as the web router), push.ts (native push)
+                    (the root layout also closes screens with Stack.Protected: signed in → member → onboarded)
 src/theme/          tokens → colours (light/dark), spacing, radii, type, shadows
 scripts/gen-icons.mjs  app icons from web/public/favicon.svg
 ```

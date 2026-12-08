@@ -169,6 +169,12 @@ export default function UsHousehold() {
         </List>
       </Section>
 
+      <Section label={t('settings.programme')}>
+        <List>
+          <ListRow key="plan" href="/us/plan" tile="accent" icon={<Icon name="calendar" size={18} color={c['accent-text']} />} title={t('plan.title')} />
+        </List>
+      </Section>
+
       <Section label={t('settings.household')}>
         <View style={{ gap: space(5) }}>
           <Field label={t('settings.name')}>

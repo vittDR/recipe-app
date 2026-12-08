@@ -969,6 +969,8 @@ export const fr: Dictionary = {
     subtitle: 'Les soirs cochés chaque semaine par défaut.',
     prompt: 'Heure du rappel',
     reminder: 'Relance',
+    hour: 'Heure',
+    minutes: 'Minutes',
     days: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'],
     daysLong: ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'],
   },

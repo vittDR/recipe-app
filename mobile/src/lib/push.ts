@@ -7,6 +7,7 @@
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 import { supabase } from '@platform/supabase';
 
@@ -41,7 +42,7 @@ async function currentToken(): Promise<string> {
     // Android 13+ asks for permission only once a channel exists.
     await Notifications.setNotificationChannelAsync('default', {
       name: 'DINEAMITE',
-      importance: Notifications.AndroidImportance.HIGH,
+      importance: AndroidImportance.HIGH,
     });
   }
   return (await Notifications.getExpoPushTokenAsync({ projectId: projectId() })).data;

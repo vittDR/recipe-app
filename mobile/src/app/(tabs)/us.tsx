@@ -1,7 +1,8 @@
 // The Us tab (the web app's screens/Us.tsx, with its Preferences page
 // folded in): the household, everyone's allergies, your tastes, goals and
 // kitchen, how you like to eat (the style the decks read, settable), and your
-// profile. Notifications, the catalogue admin and the usual week come in phase 2.
+// profile and notifications. The catalogue admin stays on the web app.
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { APPLIANCES } from '@logic/facets.ts';
@@ -16,6 +17,7 @@ import { ChipRow } from '@/features/onboarding/Step.tsx';
 import { AllergiesCard } from '@/features/us/Allergies.tsx';
 import { StyleRows } from '@/features/us/StyleSummary.tsx';
 import { useStyleProfile } from '@/features/us/useStyleProfile.ts';
+import { pushState, type PushState } from '@/lib/push.ts';
 import { space, useTheme } from '@/theme/index.tsx';
 
 export default function Us() {
@@ -27,6 +29,13 @@ export default function Us() {
   const router = useRouter();
   const { data, edited, setStyle } = useStyleProfile();
   const rules = data?.rules ?? [];
+  const [push, setPush] = useState<PushState | null>(null);
+  useEffect(() => {
+    void pushState().then(setPush).catch(() => setPush('unsupported'));
+  }, []);
+  const pushMeta = push === 'on' ? t('us.notificationsOn')
+    : push === 'denied' ? t('us.notificationsDenied')
+      : push === 'unsupported' ? t('us.notificationsUnsupported') : undefined;
 
   // Rules on catalogue items read in the app's language.
   const nameOf = (r: TasteRule) => {
@@ -108,6 +117,11 @@ export default function Us() {
             </View>
           ) : data && <T v="callout" color="muted">{t('us.styleEmpty')}</T>}
         </Card>
+
+        <List>
+          <ListRow key="notifications" href="/us/notifications" tile="accent" icon={<Icon name="bell" size={18} color={c['accent-text']} />}
+            title={t('notifications.title')} meta={pushMeta} />
+        </List>
 
         <List>
           <ListRow key="profile" href="/us/profile" tile="plain" icon={<Icon name="person" size={18} color={c['ink-2']} />} title={t('profile.title')}

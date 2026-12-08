@@ -971,6 +971,8 @@ export const en = {
     subtitle: 'The evenings ticked by default each week.',
     prompt: 'Prompt time',
     reminder: 'Reminder',
+    hour: 'Hour',
+    minutes: 'Minutes',
     days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
     daysLong: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
   },

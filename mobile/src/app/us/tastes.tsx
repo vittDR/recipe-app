@@ -113,7 +113,7 @@ function RuleList({ kind, rules, catalog, groups, onAdd, onAddGroup, onCreate, o
 export default function UsTastes() {
   const { t } = useI18n();
   const { c } = useTheme();
-  const { userId, household, isCatalogAdmin } = useSession();
+  const { userId, household } = useSession();
   const router = useRouter();
   const save = useSave();
   const { data: catalog, reload: reloadCatalog } = useGroceryCatalog(household!.id);
@@ -165,7 +165,7 @@ export default function UsTastes() {
         onAdd={(p) => void add('never', p)} onAddGroup={(g) => void addGroup(g)} onCreate={(name) => setCreating({ kind: 'never', name })} onRemove={(r) => void remove(r)} />
       <RuleList kind="love" rules={rules} catalog={catalog} groups={[]}
         onAdd={(p) => void add('love', p)} onAddGroup={() => {}} onCreate={(name) => setCreating({ kind: 'love', name })} onRemove={(r) => void remove(r)} />
-      <CreateItemSheet name={creating?.name ?? null} catalog={catalog} isAdmin={isCatalogAdmin} onClose={() => setCreating(null)}
+      <CreateItemSheet name={creating?.name ?? null} catalog={catalog} onClose={() => setCreating(null)}
         createLabel={t(creating?.kind === 'never' ? 'tastes.createAndNever' : 'tastes.createAndLove')}
         onCreate={(item) => creating && void create(creating.kind, item)}
         onUseExisting={(p) => { if (creating) void add(creating.kind, p); setCreating(null); }} />

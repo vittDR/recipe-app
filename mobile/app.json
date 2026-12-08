@@ -51,6 +51,14 @@
           "icon": "./assets/notification-icon.png",
           "color": "#C24E33"
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "DINEAMITE uses your photos to add a picture to a recipe.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {
