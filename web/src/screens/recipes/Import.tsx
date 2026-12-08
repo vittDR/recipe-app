@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { DIFFICULTIES, SPECIAL_EQUIPMENT, type Difficulty } from '@logic/facets.ts';
-import { draftFromLine, IngredientEditor, type DraftIngredient } from '../../components/IngredientEditor.tsx';
+import { IngredientEditor } from '../../components/IngredientEditor.tsx';
+import { draftFromLine, type DraftIngredient } from '../../lib/draftIngredient.ts';
 import { StepEditor } from '../../components/StepEditor.tsx';
 import { TagEditor } from '../../components/Tags.tsx';
 import { Icon } from '../../components/Icon.tsx';

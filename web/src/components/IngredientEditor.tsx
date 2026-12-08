@@ -1,57 +1,13 @@
 import { useState } from 'react';
-import { parseIngredientLine, type Catalog } from '@logic/ingredients.ts';
-import { matchProduct, productName, unitsFor, type Product } from '@logic/products.ts';
+import { parseIngredientLine } from '@logic/ingredients.ts';
+import { productName, unitsFor, type Product } from '@logic/products.ts';
+import { lineText, newDraftKey as newKey, RECIPE_LINE_UNITS, type DraftIngredient } from '../lib/draftIngredient.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { searchProducts, type GroceryCatalog } from '../lib/products.ts';
 import { AmountControl, AmountSheet, Highlight, type Amount } from './GroceryControls.tsx';
 import { useAmount } from '../lib/units.ts';
 import { ProductPicker } from './ProductPicker.tsx';
 import { Button, Chip, CreateRow, Field, ListRow, SearchField, Section, Sheet, SheetHeader } from './ui.tsx';
-
-/** A recipe line being reviewed or typed, with the item it is. */
-export interface DraftIngredient {
-  key: string;
-  /** The line as written: "200 g framboises fraîches". */
-  text: string;
-  original_text?: string | null;
-  guessed: boolean;
-  /** Null with match 'new': a new household item named after the line. */
-  product_id: string | null;
-  /**
-   * exact: matched automatically. close: matched, worth a look (kept unless
-   * changed). chosen: by hand. new: a new item, maybe with a guess to confirm.
-   */
-  match: 'exact' | 'close' | 'chosen' | 'new';
-  /** A weak guess for a new item: "C'est X ?" */
-  suggestion_id?: string | null;
-}
-
-let nextKey = 0;
-const newKey = () => `ing-${++nextKey}`;
-
-/** Matches a line to the catalogue: the parser's catalogue ingredient, then any item. */
-export function draftFromLine(
-  text: string,
-  catalog: GroceryCatalog,
-  ingredients: Catalog | null,
-  extra: Partial<DraftIngredient> = {},
-): DraftIngredient {
-  const parsed = parseIngredientLine(text);
-  const ingredient = ingredients?.normalise(parsed).catalog?.name;
-  const m = parsed.name ? matchProduct(catalog.index, parsed.name, ingredient) : null;
-  const base = { key: newKey(), text: parsed.raw_text, guessed: false };
-  if (m?.confidence === 'weak') return { ...base, product_id: null, match: 'new', suggestion_id: m.product.id, ...extra };
-  return { ...base, product_id: m?.product.id ?? null, match: m?.confidence ?? 'new', ...extra };
-}
-
-/** Units a recipe line can be written in and read back from (parseIngredientLine). */
-export const RECIPE_LINE_UNITS = ['piece', 'g', 'kg', 'ml', 'cl', 'l', 'tbsp', 'tsp', 'clove', 'pinch', 'bunch', 'slice', 'can', 'pack'] as const;
-
-/** The line again from an amount and a name: "200 g framboises"; whole items as a bare count. */
-export function lineText(quantity: number | null, unit: string | null, name: string): string {
-  if (quantity === null) return name;
-  return `${quantity}${unit && unit !== 'piece' ? ` ${unit}` : ''} ${name}`;
-}
 
 /**
  * Recipe ingredients, added exactly like on the groceries list: search the
