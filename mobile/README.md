@@ -72,8 +72,10 @@ One-time setup, with an Expo account:
 
 ```bash
 npx eas-cli@latest login
-npx eas-cli@latest init        # creates the Expo project and writes its ID to app.json (push needs it)
+npx eas-cli@latest init        # done: the project is @vittodrs-team/dineamite, its ID is in app.json
 ```
+
+In a cloud session, EAS signs in with an Expo access token that the environment's network secrets send to `api.expo.dev`: run the CLI with `EXPO_TOKEN=proxy-injected`.
 
 | Profile | What for | Command |
 | --- | --- | --- |
@@ -96,4 +98,4 @@ Setting it up:
 
 ## Sharing a recipe to the app
 
-A link or text shared from another app (Safari, Chrome, Instagram, Messages…) opens the new-recipe screen with it filled in, like the web app's share target. `expo-share-intent` adds an iOS share extension (the `ShareExtension` target, sharing the `group.app.dineamite` App Group with the app) and an Android `SEND text/*` intent filter. `src/lib/share.ts` takes what was shared, and `src/app/+native-intent.tsx` keeps iOS's `dineamite://dataUrl=…` link off the router. On iOS, EAS asks for credentials for two bundle IDs: `app.dineamite` and `app.dineamite.ShareExtension`.
+A link or text shared from another app (Safari, Chrome, Instagram, Messages…) opens the new-recipe screen with it filled in, like the web app's share target. `expo-share-intent` adds an iOS share extension (the `ShareExtension` target, sharing the `group.app.dineamite` App Group with the app) and an Android `SEND text/*` intent filter. `src/lib/share.ts` takes what was shared, and `src/app/+native-intent.tsx` keeps iOS's `dineamite://dataUrl=…` link off the router. On iOS, EAS asks for credentials for two bundle IDs: `app.dineamite` and `app.dineamite.share-extension` (listed under `extra.eas` in `app.json`).
