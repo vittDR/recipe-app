@@ -582,6 +582,10 @@ export const fr: Dictionary = {
   import: {
     addPhoto: 'Ajouter une photo',
     addPhotoHint: 'Prendre ou choisir dans la galerie',
+    takePhoto: 'Prendre une photo',
+    choosePhoto: 'Choisir dans la galerie',
+    cameraDenied: 'DINEAMITE n’a pas accès à l’appareil photo.',
+    openSettings: 'Réglages',
     changePhoto: 'Changer',
     newTitle: 'Nouvelle recette',
     how: 'Comment voulez-vous l’ajouter ?',

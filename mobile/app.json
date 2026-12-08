@@ -56,8 +56,15 @@
         "expo-image-picker",
         {
           "photosPermission": "DINEAMITE uses your photos to add a picture to a recipe.",
-          "cameraPermission": false,
+          "cameraPermission": "DINEAMITE uses the camera to take a picture of a recipe.",
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-share-intent",
+        {
+          "iosActivationRules": { "NSExtensionActivationSupportsWebURLWithMaxCount": 1, "NSExtensionActivationSupportsWebPageWithMaxCount": 1, "NSExtensionActivationSupportsText": true },
+          "androidIntentFilters": ["text/*"]
         }
       ]
     ],

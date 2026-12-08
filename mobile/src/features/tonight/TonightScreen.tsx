@@ -98,7 +98,7 @@ export function TonightScreen() {
   const [rateOpen, setRateOpen] = useState<{ meal: RateMeal; stars?: number } | null>(null);
   const [pickOpen, setPickOpen] = useState(false);
 
-  // Any evening, from the strip (or a link: /?day=). The strip and This week
+  // Any evening, from the strip, the calendar or a link (/?day=). The strip and This week
   // show Monday to Sunday of its week.
   const coming = comingDays(tz);
   const params = useLocalSearchParams<{ day?: string }>();
@@ -664,6 +664,10 @@ export function TonightScreen() {
         onUsual={() => {
           setWeekOpen(false);
           router.push('/us/plan');
+        }}
+        onCalendar={() => {
+          setWeekOpen(false);
+          router.push(`/calendar?from=${selected}`);
         }} />
       {rateOpen?.meal.recipe && (
         <RateSheet open onClose={() => setRateOpen(null)} recipe={rateOpen.meal.recipe} initialStars={rateOpen.stars}

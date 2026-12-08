@@ -56,7 +56,7 @@ EXPO_PUBLIC_DEV_EMAIL=...
 EXPO_PUBLIC_DEV_PASSWORD=...
 ```
 
-Expo Go runs everything except push notifications. Push needs a development build (below).
+Expo Go runs everything except push notifications and sharing a recipe to the app from another app. Those two need a development build (below).
 
 Checks (CI runs them too):
 
@@ -93,3 +93,7 @@ Setting it up:
 2. Deploy the function: `supabase functions deploy push-dispatch`.
 3. Run `eas init` (above) so the app has a project ID, and create the push credentials with `npx eas-cli@latest credentials`: an APNs key for iOS, an FCM V1 service account for Android.
 4. Only if you turn on "enhanced push security" for the Expo project: set `EXPO_ACCESS_TOKEN` as a function secret.
+
+## Sharing a recipe to the app
+
+A link or text shared from another app (Safari, Chrome, Instagram, Messages…) opens the new-recipe screen with it filled in, like the web app's share target. `expo-share-intent` adds an iOS share extension (the `ShareExtension` target, sharing the `group.app.dineamite` App Group with the app) and an Android `SEND text/*` intent filter. `src/lib/share.ts` takes what was shared, and `src/app/+native-intent.tsx` keeps iOS's `dineamite://dataUrl=…` link off the router. On iOS, EAS asks for credentials for two bundle IDs: `app.dineamite` and `app.dineamite.ShareExtension`.

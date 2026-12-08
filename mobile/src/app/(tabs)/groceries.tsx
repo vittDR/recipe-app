@@ -107,7 +107,7 @@ export default function GroceriesScreen() {
   const { t, tn, locale } = useI18n();
   const { c, shadow } = useTheme();
   const insets = useSafeAreaInsets();
-  const { userId, household, memberName, memberColor, members } = useSession();
+  const { userId, household, memberName, memberColor, members, isCatalogAdmin: isAdmin } = useSession();
   const { amount } = useAmount();
   const hid = household!.id;
   const queue = listQueue(hid);
@@ -463,7 +463,7 @@ export default function GroceriesScreen() {
 
       <UsualsSheet open={usualsOpen} onClose={() => setUsualsOpen(false)} householdId={hid} catalog={catalog}
         onListByProduct={onListByProduct} onAdd={add} onChange={change} onRemove={remove} />
-      <CreateItemSheet name={creating} catalog={catalog} onClose={() => setCreating(null)} onCreate={create}
+      <CreateItemSheet name={creating} catalog={catalog} isAdmin={isAdmin} onClose={() => setCreating(null)} onCreate={create}
         onUseExisting={(p) => { setCreating(null); setQuery(productName(p, locale)); if (!onListByProduct.has(p.id)) add(p, typedFor(p)); }} />
       <ItemSheet item={openItem} catalog={catalog} onClose={() => setOpenId(null)} onChange={change} onRemove={remove}
         onMoved={() => void Promise.all([reload(), reloadCatalog()])} />

@@ -1,7 +1,7 @@
 // Add a recipe from a link (the import-recipe edge function reads the page's
 // structured data) or by typing it. Web: web/src/screens/recipes/Import.tsx.
 import { useEffect, useState } from 'react';
-import { ScrollView, TextInput, View } from 'react-native';
+import { Linking, ScrollView, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -19,7 +19,7 @@ import {
   Spinner, Switch, T, toast, useBack,
 } from '@/components/ui.tsx';
 import { IngredientEditor } from '@/features/recipes/IngredientEditor.tsx';
-import { pickPhoto, uploadPhoto, type PickedPhoto } from '@/features/recipes/photo.ts';
+import { CameraDenied, pickPhoto, uploadPhoto, type PhotoSource, type PickedPhoto } from '@/features/recipes/photo.ts';
 import { hostOf } from '@/features/recipes/RecipeView.tsx';
 import { StepEditor } from '@/features/recipes/StepEditor.tsx';
 import { TagEditor } from '@/features/recipes/Tags.tsx';
@@ -432,19 +432,34 @@ function PhotoPicker({ image, onPick }: { image: string | null; onPick: (photo: 
   const { t } = useI18n();
   const { c } = useTheme();
   const [busy, setBusy] = useState(false);
-  const choose = async () => {
+  const [asking, setAsking] = useState(false);
+  const take = async (source: PhotoSource) => {
+    setAsking(false);
     setBusy(true);
     try {
-      const photo = await pickPhoto();
+      const photo = await pickPhoto(source);
       if (photo) onPick(photo);
-    } catch {
-      toast(t('app.error'));
+    } catch (e) {
+      if (e instanceof CameraDenied) toast(t('import.cameraDenied'), { action: { label: t('import.openSettings'), onClick: () => void Linking.openSettings() } });
+      else toast(t('app.error'));
     } finally {
       setBusy(false);
     }
   };
+  const choose = () => setAsking(true);
+  // Camera or library, as the web's file input offers on a phone.
+  const sheet = (
+    <Sheet open={asking} onClose={() => setAsking(false)} label={t('import.addPhoto')}>
+      <SheetHeader title={t('import.addPhoto')} />
+      <List>
+        <ListRow onPress={() => void take('camera')} tile="accent" icon={<Icon name="camera" size={18} color={c['accent-text']} />} title={t('import.takePhoto')} />
+        <ListRow onPress={() => void take('library')} tile="plain" icon={<Icon name="book" size={18} color={c['ink-2']} />} title={t('import.choosePhoto')} />
+      </List>
+    </Sheet>
+  );
   if (image) {
     return (
+      <>
       <View style={{ height: 200, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: c.sunken }}>
         <Image source={image} style={{ flex: 1 }} contentFit="cover" transition={150} />
         <View style={{ position: 'absolute', right: space(4), bottom: space(4) }}>
@@ -456,9 +471,12 @@ function PhotoPicker({ image, onPick }: { image: string | null; onPick: (photo: 
           </Press>
         </View>
       </View>
+      {sheet}
+      </>
     );
   }
   return (
+    <>
     <Press onPress={() => void choose()} disabled={busy}
       style={{ alignItems: 'center', gap: space(2), paddingVertical: space(8), paddingHorizontal: space(6), borderRadius: radius.xl, borderWidth: 1.5, borderStyle: 'dashed', borderColor: c['line-strong'], backgroundColor: c['accent-wash'] }}>
       <View style={{ width: 44, height: 44, borderRadius: 22, marginBottom: space(2), alignItems: 'center', justifyContent: 'center', backgroundColor: c.surface }}>
@@ -467,6 +485,8 @@ function PhotoPicker({ image, onPick }: { image: string | null; onPick: (photo: 
       <T v="headline">{busy ? t('app.loading') : t('import.addPhoto')}</T>
       <T v="callout" color="muted" center>{t('import.addPhotoHint')}</T>
     </Press>
+    {sheet}
+    </>
   );
 }
 

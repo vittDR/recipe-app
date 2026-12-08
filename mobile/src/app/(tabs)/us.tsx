@@ -1,7 +1,7 @@
 // The Us tab (the web app's screens/Us.tsx, with its Preferences page
 // folded in): the household, everyone's allergies, your tastes, goals and
 // kitchen, how you like to eat (the style the decks read, settable), and your
-// profile and notifications. The catalogue admin stays on the web app.
+// profile and notifications, and the catalogue for catalogue admins.
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -23,7 +23,7 @@ import { space, useTheme } from '@/theme/index.tsx';
 export default function Us() {
   const { t, tn, locale } = useI18n();
   const { c } = useTheme();
-  const { members, goals, household, signOut, memberColor } = useSession();
+  const { members, goals, household, signOut, memberColor, isCatalogAdmin } = useSession();
   const { data: catalog } = useGroceryCatalog(household!.id);
   const { data: groups } = useIngredientGroups();
   const router = useRouter();
@@ -126,6 +126,10 @@ export default function Us() {
         <List>
           <ListRow key="profile" href="/us/profile" tile="plain" icon={<Icon name="person" size={18} color={c['ink-2']} />} title={t('profile.title')}
             meta={LOCALE_NAMES[locale]} />
+          {isCatalogAdmin && (
+            <ListRow key="catalog" href="/us/catalog" tile="plain" icon={<Icon name="book" size={18} color={c['ink-2']} />} title={t('admin.entry')}
+              meta={t('admin.entryHint')} />
+          )}
         </List>
 
         <Button variant="text" onPress={() => void signOut()} style={{ alignSelf: 'center' }}>{t('us.signOut')}</Button>

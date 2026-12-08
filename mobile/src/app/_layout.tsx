@@ -14,6 +14,7 @@ import { SessionProvider, useSession } from '@platform/session';
 import { ConfirmHost, Spinner, ToastHost } from '@/components/ui.tsx';
 import { gateTarget } from '@/lib/gate.ts';
 import { refreshPushToken } from '@/lib/push.ts';
+import { useSharedRecipe } from '@/lib/share.ts';
 import { ThemeProvider, useTheme } from '@/theme/index.tsx';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -25,7 +26,8 @@ const MEMBER = ['onboarding/invite', 'onboarding/eaters', 'onboarding/diet', 'on
   'onboarding/week', 'onboarding/notifications', 'onboarding/equipment', 'onboarding/pantry', 'onboarding/quiz', 'onboarding/done'];
 /** Need onboarding done: the app itself (plus the (tabs) group). */
 const ONBOARDED = ['recipes/new', 'recipes/[id]/index', 'recipes/[id]/cook', 'us/profile', 'us/household', 'us/invite', 'us/goals', 'us/diet',
-  'us/tastes', 'us/quiz', 'us/equipment', 'us/pantry', 'us/plan', 'us/notifications'];
+  'us/tastes', 'us/quiz', 'us/equipment', 'us/pantry', 'us/plan', 'us/notifications', 'us/catalog',
+  'calendar'];
 
 export default function RootLayout() {
   return (
@@ -82,6 +84,9 @@ function Gate() {
   useEffect(() => {
     if (signedIn) void refreshPushToken().catch(() => undefined);
   }, [signedIn]);
+
+  // A link or text shared from another app opens the new-recipe screen.
+  useSharedRecipe(onboarded);
 
   // A tapped notification opens its screen (the same paths as the web app's: /, /deck/<id>, /groceries).
   const ready = !session.loading && !!session.profile?.onboarded_at;

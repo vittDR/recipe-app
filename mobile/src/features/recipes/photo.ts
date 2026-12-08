@@ -1,5 +1,5 @@
-// Photos people add to a recipe, as on the web (web/src/lib/photo.ts): picked
-// from the phone's library, cropped and shrunk on the phone to the seed
+// Photos people add to a recipe, as on the web (web/src/lib/photo.ts): taken
+// with the camera or picked from the phone's library, cropped and shrunk on the phone to the seed
 // photos' size (900x675, cropped to fill), then uploaded to the recipe-photos
 // bucket under the household's folder. Returns the public URL to save as the
 // recipe's image.
@@ -31,9 +31,21 @@ async function shrinkPhoto(uri: string): Promise<PickedPhoto> {
   return { uri: saved.uri, type: 'image/webp' };
 }
 
-/** Opens the photo library; null when the person cancels. */
-export async function pickPhoto(): Promise<PickedPhoto | null> {
-  const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: 'images', quality: 1 });
+export type PhotoSource = 'camera' | 'library';
+
+/** Thrown when the camera isn't allowed: the person can allow it in Settings. */
+export class CameraDenied extends Error {}
+
+/** Opens the camera or the photo library; null when the person cancels. */
+export async function pickPhoto(source: PhotoSource = 'library'): Promise<PickedPhoto | null> {
+  let result: ImagePicker.ImagePickerResult;
+  if (source === 'camera') {
+    const permission = await ImagePicker.requestCameraPermissionsAsync();
+    if (!permission.granted) throw new CameraDenied();
+    result = await ImagePicker.launchCameraAsync({ mediaTypes: 'images', quality: 1 });
+  } else {
+    result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: 'images', quality: 1 });
+  }
   if (result.canceled || !result.assets[0]) return null;
   return shrinkPhoto(result.assets[0].uri);
 }

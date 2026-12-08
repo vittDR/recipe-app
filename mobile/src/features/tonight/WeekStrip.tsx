@@ -10,7 +10,8 @@
 //   today, not selected            terracotta number and a small dot under it
 //   selected                       terracotta fill (number states) or a solid
 //                                  terracotta ring round the dish; the badge stays
-// Which evenings are in is set in WeekSheet, from the calendar button in Ce soir's title bar.
+// Which evenings are in is set in WeekSheet, from the calendar button in Ce soir's title bar;
+// the sheet's Calendar pill opens every other evening (app/calendar.tsx).
 // Swiping drags the dates with the finger; the new week slides in from that side.
 import { useEffect, useRef } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -22,7 +23,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { isoWeekday } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { addDays } from '@web/lib/dates.ts';
-import { Checkbox, Icon, List, ListRow, Sheet, SheetHeader, T } from '@/components/ui.tsx';
+import { Checkbox, Icon, List, ListRow, Press, Sheet, SheetHeader, T } from '@/components/ui.tsx';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
 
 /** What an evening shows in the strip. */
@@ -176,12 +177,8 @@ export function DayBadge({ state, starter, cut }: { state: DayState; starter?: {
   }
 }
 
-/**
- * This week: Monday to Sunday, each switched in or out for that date only.
- * The full Calendar (This week › Calendar) is phase 2 of the native app, so
- * its link is left out here.
- */
-export function WeekSheet({ open, onClose, days, today, onToggle, onUsual }: {
+/** This week: Monday to Sunday, each switched in or out for that date only; the calendar for the rest. */
+export function WeekSheet({ open, onClose, days, today, onToggle, onUsual, onCalendar }: {
   open: boolean;
   onClose: () => void;
   days: SheetDay[];
@@ -189,6 +186,8 @@ export function WeekSheet({ open, onClose, days, today, onToggle, onUsual }: {
   onToggle: (date: string, cook: boolean) => void;
   /** Opens the regular schedule (Us). */
   onUsual: () => void;
+  /** Opens the calendar (/calendar?from=, the evening Ce soir shows). */
+  onCalendar: () => void;
 }) {
   const { t, list, locale } = useI18n();
   const { c } = useTheme();
@@ -204,7 +203,17 @@ export function WeekSheet({ open, onClose, days, today, onToggle, onUsual }: {
   const title = current || !range ? t('us.thisWeek') : range;
   return (
     <Sheet open={open} onClose={onClose} label={title}>
-      <SheetHeader title={title} subtitle={current ? range : undefined} />
+      <SheetHeader title={title} subtitle={current ? range : undefined}
+        action={(
+          <Press onPress={onCalendar} accessibilityRole="link"
+            style={{
+              flexDirection: 'row', alignItems: 'center', gap: 7, height: 40, paddingLeft: space(4), paddingRight: space(5),
+              borderRadius: radius.full, backgroundColor: c['accent-soft'],
+            }}>
+            <Icon name="calendar" size={18} color={c['accent-text']} />
+            <Text style={{ fontSize: 15, lineHeight: 18, fontWeight: '700', color: c['accent-text'] }}>{t('calendar.open')}</Text>
+          </Press>
+        )} />
       <List>
         {days.map((d) => {
           const name = names[isoWeekday(d.date) - 1];

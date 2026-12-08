@@ -3,6 +3,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { DEFAULT_AISLE_ORDER, storeKey } from '@logic/groceries.ts';
 import { ProductIndex, productName, sectionOf, suggestAisle, unitsFor, type Product } from '@logic/products.ts';
 import { dueAgain, usuals, type Purchase, type Usual } from '@logic/usuals.ts';
@@ -105,10 +106,11 @@ export function ItemSheet({
 
 const CREATE_UNITS = ['piece', 'g', 'kg', 'ml', 'l', 'pack', 'jar', 'bottle'];
 
-/** "New catalog item": name, aisle (guessed from the name), usual unit. (Editing the catalogue itself is on the web app.) */
+/** "New catalog item": name, aisle (guessed from the name), usual unit; catalogue admins can open the catalogue from here. */
 export function CreateItemSheet({
   name: initialName,
   catalog,
+  isAdmin,
   onClose,
   onCreate,
   onUseExisting,
@@ -117,6 +119,8 @@ export function CreateItemSheet({
   /** Null: closed. */
   name: string | null;
   catalog: GroceryCatalog | null;
+  /** Shows "Edit the catalog" (to Us > Catalog). */
+  isAdmin: boolean;
   onClose: () => void;
   onCreate: (item: { name: string; section: string; unit: string | null }) => void;
   onUseExisting: (p: Product) => void;
@@ -124,6 +128,7 @@ export function CreateItemSheet({
   createLabel?: string;
 }) {
   const { t, locale } = useI18n();
+  const router = useRouter();
   const title = useSectionTitle(catalog);
   const [name, setName] = useState('');
   const [section, setSection] = useState<string>('other');
@@ -185,6 +190,12 @@ export function CreateItemSheet({
           {createLabel ?? t('groceries.createAndAdd')}
         </Button>
         <Button block variant="text" onPress={onClose}>{t('app.cancel')}</Button>
+        {isAdmin && (
+          <Button block small variant="text" icon="pencil"
+            onPress={() => { onClose(); router.push({ pathname: '/us/catalog', params: { q: name.trim() } }); }}>
+            {t('groceries.editCatalog')}
+          </Button>
+        )}
       </View>
     </Sheet>
   );
