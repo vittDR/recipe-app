@@ -1,0 +1,122 @@
+// "What do you need to buy?" after a match, from a recipe or for the week's
+// meals (web/src/components/AddToListSheet.tsx). The loading and the writes
+// are shared with the web app (@web/lib/listProposals.ts).
+
+import { useEffect, useMemo, useState } from 'react';
+import { randomUUID } from 'expo-crypto';
+import { combineProposals, type ListProposal } from '@logic/groceries.ts';
+import { productName } from '@logic/products.ts';
+import { useCatalog } from '@platform/hooks';
+import { useI18n } from '@platform/i18n';
+import { useSession } from '@platform/session';
+import { learnStaples as recordChoices, loadProposalsMany, putLinesOnList, type MealForList } from '@web/lib/listProposals.ts';
+import { potQuantity } from '@web/lib/portion.ts';
+import { ingredientName, useGroceryCatalog } from '@web/lib/products.ts';
+import type { RecipeIngredient } from '@web/lib/types.ts';
+import { useAmount } from '@web/lib/units.ts';
+import { Button, Checkbox, List, ListRow, Sheet, SheetHeader, Spinner, toast } from '@/components/ui.tsx';
+import { space } from '@/theme/index.tsx';
+
+export { loadProposals, loadProposalsMany, type MealForList } from '@web/lib/listProposals.ts';
+
+/** "a, b and c" in the app's language, where the engine knows how. */
+export function listFormat(items: string[], locale: string): string {
+  const LF = (Intl as { ListFormat?: new (l: string) => { format: (x: string[]) => string } }).ListFormat;
+  return LF ? new LF(locale).format(items) : items.join(', ');
+}
+
+/**
+ * Every ingredient of the meals, one line per product and unit however many
+ * meals need it, the ones probably missing ticked (not a staple, not bought
+ * recently, not already on the list). Every ticked line goes to the list, and
+ * the meals are remembered as listed.
+ */
+export function AddToListSheet({ open, onClose, onAdded, meals }: {
+  open: boolean;
+  onClose: () => void;
+  /** After the items went to the list (the sheet closes too). */
+  onAdded?: () => void;
+  meals: MealForList[];
+}) {
+  const { t, tn, locale } = useI18n();
+  const { kitchenText } = useAmount();
+  const { userId, household } = useSession();
+  const hid = household!.id;
+  const { data: catalog } = useGroceryCatalog(hid);
+  const ingredientCatalog = useCatalog();
+  const [proposals, setProposals] = useState<ListProposal<RecipeIngredient>[][] | null>(null);
+  /** Lines (product + unit) ticked to go on the list. */
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [busy, setBusy] = useState(false);
+
+  const linesOf = (all: ListProposal<RecipeIngredient>[][]) => combineProposals(all,
+    (k, i) => potQuantity(i, meals[k].recipe.servings, { factors: meals[k].potFactors, servings: meals[k].potServings }, ingredientCatalog));
+
+  useEffect(() => {
+    if (!open) return;
+    void loadProposalsMany(hid, meals.map((m) => m.ingredients)).then((all) => {
+      setProposals(all);
+      setPicked(new Set(linesOf(all).filter((l) => l.add).map((l) => l.key)));
+    }).catch(() => toast(t('app.error')));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, hid, meals]);
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const lines = useMemo(() => (proposals ? linesOf(proposals) : []), [proposals, meals, ingredientCatalog]);
+  const toAdd = useMemo(() => lines.filter((l) => picked.has(l.key)), [lines, picked]);
+
+  const learnStaples = async () => {
+    const names = (await recordChoices(lines, picked)).flatMap((id) => {
+      const p = catalog?.index.get(id);
+      return p ? [productName(p, locale)] : [];
+    });
+    if (names.length > 0) toast(t('addToList.learned', { items: listFormat(names, locale) }));
+  };
+
+  // Through the list's queue, like every other list change (putLinesOnList).
+  const add = async () => {
+    setBusy(true);
+    const result = await putLinesOnList({ householdId: hid, userId: userId!, catalog, meals, lines: toAdd, newId: randomUUID });
+    setBusy(false);
+    if (result !== 'unread') void learnStaples().catch(() => undefined);
+    if (result !== 'ok') {
+      toast(t('app.error'));
+      return;
+    }
+    if (toAdd.length > 0) toast(t('addToList.added'));
+    onClose();
+    onAdded?.();
+  };
+
+  const several = meals.length > 1;
+  return (
+    <Sheet open={open} onClose={onClose} label={t('addToList.title')}>
+      <SheetHeader title={t('addToList.title')} subtitle={t('addToList.subtitle')} />
+      {proposals ? (
+        lines.length > 0 && (
+          <List>
+            {lines.map((l) => {
+              const name = ingredientName(l.ingredient, locale);
+              const on = picked.has(l.key);
+              const toggle = (v: boolean) => {
+                const next = new Set(picked);
+                if (v) next.add(l.key);
+                else next.delete(l.key);
+                setPicked(next);
+              };
+              return (
+                <ListRow key={l.key} title={name} onPress={() => toggle(!on)}
+                  meta={several ? l.meals.map((k) => meals[k].day).filter(Boolean).join(', ') || undefined : undefined}
+                  icon={<Checkbox checked={on} label={name} onChange={toggle} />}
+                  value={kitchenText(l.quantity, l.ingredient.unit) || undefined} />
+              );
+            })}
+          </List>
+        )
+      ) : <Spinner />}
+      <Button block style={{ marginTop: space(6) }} disabled={busy || !proposals} onPress={() => void add()}>
+        {toAdd.length === 0 && proposals ? t('addToList.nothing') : tn('addToList.add', toAdd.length)}
+      </Button>
+    </Sheet>
+  );
+}

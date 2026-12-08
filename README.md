@@ -1,12 +1,14 @@
 # DINEAMITE
 
-A small installable web app (PWA) that helps a couple pick tonight's dinner together in under two minutes and keep one shared, live grocery list. It's in English and French.
+A small installable web app (PWA), and its iOS / Android app (`mobile/`), that helps a couple pick tonight's dinner together in under two minutes and keep one shared, live grocery list. It's in English and French.
 
 Running costs are €0: Supabase free tier, Cloudflare Pages free tier and Web Push. There are no AI calls.
 
 ## How it fits together
 
 ```
+mobile/                 Expo + React Native app for iOS and Android, same backend; shares the logic, the
+                        web app's translations and platform-free libs (see mobile/README.md)
 web/                    Vite + React + TypeScript PWA (Cloudflare Pages)
   src/i18n/             en.ts is the source of truth; fr.ts must match its shape
   src/styles/tokens.css generated from design/tokens.json + tokens.app.json (npm run theme)
@@ -23,7 +25,7 @@ supabase/
   functions/            edge functions (Deno)
     deal-deck/          scores the library and deals tonight's 20 cards
     import-recipe/      reads schema.org recipe data from a link, saves recipes
-    push-dispatch/      sends queued notifications as Web Push (run by pg_cron)
+    push-dispatch/      sends queued notifications as Web Push and, through Expo, to the native app (pg_cron)
     _shared/logic/      pure TypeScript shared with the web app, with tests
   tests/                runs every migration on plain Postgres and checks the rules
 scripts/                build-seed-library.ts, export-recipes.ts (the library as one JSON list:
@@ -86,7 +88,9 @@ cd web && npm run typecheck && npm run lint
 
 To skip signing in while developing, run `scripts/dev-account.sh` once. It creates a dev account on the project in `web/.env`, with its own household (named "Dev kitchen") and onboarding already done. It saves the account's email and password in `web/.env.development.local`, which git ignores. After that, `npm run dev` opens the app already signed in as that account. Production builds never sign in automatically.
 
-CI (`.github/workflows/ci.yml`) runs the logic tests, the SQL tests, checks that `seed_library.sql` matches `recipes.json`, and builds the web app on every push and pull request.
+CI (`.github/workflows/ci.yml`) runs the logic tests, the SQL tests, checks that `seed_library.sql` matches `recipes.json`, builds the web app, and typechecks, lints and bundles the native app on every push and pull request.
+
+The native app lives in `mobile/`: `cd mobile && npm install && npx expo start`. [mobile/README.md](mobile/README.md) covers what it shares with the web app (`@platform/*`), builds and native push. A lib in `web/src/lib` that the native app imports must stay free of browser APIs; it takes Supabase, data hooks, session, i18n and online state from `@platform/*`.
 
 To query or patch the live database, `scripts/supabase-sql.sh "select 1"` (or `< file.sql`) runs SQL through the Supabase management API on the project named in `web/.env`. It needs `SUPABASE_ACCESS_TOKEN` (a personal access token) and `jq`.
 

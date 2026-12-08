@@ -1,0 +1,94 @@
+# DINEAMITE for iOS and Android
+
+The native app: Expo (SDK 58) with Expo Router, on the same Supabase project as the web app (`web/`). Accounts, households, decks and the grocery list are shared, so one person can use the PWA and their partner the native app.
+
+## Shared code
+
+Nothing is copied from the web app. Metro bundles these from where they live:
+
+| What | Alias | Where |
+| --- | --- | --- |
+| Deck, portions, products, groceries, classification, quiz… | `@logic/*` | `supabase/functions/_shared/logic` |
+| Translations (`en.ts` is the source of truth, `fr.ts` must match) and the i18n core | `@web/i18n/*` | `web/src/i18n` |
+| Platform-free libs: types, products, portion, plan, eaters, diet, tags, listQueue, units, facets, classes, dates, recipeText, invite, pantry, cache, deck options | `@web/lib/*` | `web/src/lib` |
+| Icon artwork | `@web/components/iconPaths.ts` | `web/src/components` |
+| Design tokens | `@design/*` | `design/tokens.json`, `design/tokens.app.json` |
+
+The shared libs take five things from the platform through `@platform/*`. Each app has its own versions of these:
+
+| Module | Web (`vite.config.ts`) | Native (`metro.config.js`) |
+| --- | --- | --- |
+| `@platform/supabase` | `web/src/lib/supabase.ts` | `src/platform/supabase.ts` (session in the phone's storage) |
+| `@platform/hooks` | `web/src/lib/hooks.ts` | `src/platform/hooks.ts` (foreground via AppState) |
+| `@platform/session` | `web/src/lib/session.tsx` | `src/platform/session.tsx` |
+| `@platform/i18n` | `web/src/i18n/index.tsx` | `src/platform/i18n.tsx` (phone language, expo-localization) |
+| `@platform/env` | `web/src/lib/env.ts` | `src/platform/env.ts` (online state, expo-network) |
+
+A web lib that needs something only the browser has stays web-only. To share it, move its pure part into a platform-free module and import platform things through `@platform/*`. Every package resolves from `mobile/node_modules`, so a shared file never picks up the web app's React.
+
+The theme (`src/theme`) reads the same token files as the web app's `tokens.css`, so a new `design/tokens.json` restyles both apps. The UI kit (`src/components/ui.tsx`) follows `web/src/components/ui.tsx`: the same components and props, with `onPress` for `onClick` and an Expo Router `href` for `to`.
+
+## Layout
+
+```
+src/app/            routes (Expo Router): (tabs)/ Ce soir, Recipes, Groceries, Us; deck/[id] swipes inside the tabs;
+                    welcome, signin, join, onboarding/*, recipes/[id], recipes/new, us/*
+src/features/       screens' parts by area: tonight, recipes, groceries, onboarding, us
+src/components/     UI kit, Icon, toast and confirmation sheets
+src/platform/       the @platform/* modules
+src/lib/            gate.ts (onboarding gate, same rules as the web router), push.ts (native push)
+src/theme/          tokens → colours (light/dark), spacing, radii, type, shadows
+scripts/gen-icons.mjs  app icons from web/public/favicon.svg
+```
+
+## Running it
+
+```bash
+cd mobile && npm install
+npx expo start          # then press i (iOS simulator), a (Android) or scan the QR code with Expo Go
+```
+
+`mobile/.env` has the project's public URL and publishable key, the same values as `web/.env`. It also sets `EXPO_PUBLIC_WEB_ORIGIN`, the web app's address, which serves the seed recipe photos (`/recipe-photos/…`). To open the app already signed in while developing, put the dev account from `scripts/dev-account.sh` in `mobile/.env.development.local` (git ignores it):
+
+```
+EXPO_PUBLIC_DEV_EMAIL=...
+EXPO_PUBLIC_DEV_PASSWORD=...
+```
+
+Expo Go runs everything except push notifications. Push needs a development build (below).
+
+Checks (CI runs them too):
+
+```bash
+npx tsc --noEmit
+npx expo lint
+npx expo export --platform android --platform ios --output-dir /tmp/mobile-export   # Metro resolves every shared import
+```
+
+## Builds (EAS)
+
+One-time setup, with an Expo account:
+
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest init        # creates the Expo project and writes its ID to app.json (push needs it)
+```
+
+| Profile | What for | Command |
+| --- | --- | --- |
+| `development` | A dev client on your phone, with push | `npx eas-cli@latest build --profile development --platform ios` (or `android`) |
+| `development-simulator` | The same, for the iOS Simulator | `npx eas-cli@latest build --profile development-simulator --platform ios` |
+| `preview` | An installable build for the household (Android: an APK) | `npx eas-cli@latest build --profile preview` |
+| `production` | The stores | `npx eas-cli@latest build --profile production`, then `npx eas-cli@latest submit` |
+
+iOS devices and TestFlight need an Apple Developer account ($99 a year). Android APKs can be installed without the Play Store.
+
+## Push notifications
+
+Every push the server queues (`push_outbox`) goes to the person's Web Push subscriptions and their phones in `push_devices` (`supabase/migrations/20261219000001_native_push.sql`). `push-dispatch` sends to phones through the Expo push service, and deletes tokens the service reports as unregistered. The app registers its token through `claim_push_device()` when notifications are turned on, and refreshes it on each launch. A tapped notification opens its screen: the same paths as on the web (`/`, `/deck/<id>`, `/groceries`).
+
+Setting it up:
+1. Apply the migration: `supabase db push`.
+2. Deploy the function: `supabase functions deploy push-dispatch`.
+3. Run `eas init` (above) so the app has a project ID, and create the push credentials with `npx eas-cli@latest credentials`: an APNs key for iOS, an FCM V1 service account for Android.
+4. Only if you turn on "enhanced push security" for the Expo project: set `EXPO_ACCESS_TOKEN` as a function secret.
