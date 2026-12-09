@@ -6,9 +6,14 @@ import { PLATE_PARTS, type PartMacros, type PlatePart, type PlateParts } from '.
 // parts are known (classify.ts plateParts), each plate is fitted to its
 // eater's goals part by part (planPlate), as far as each part can move:
 // - protein to their protein target (0.6–2 servings), and up further when the
-//   plate is still short of calories;
-// - the starch base to their calories and under their carbs (0.25–2
-//   servings): it's what moves first;
+//   plate is still short of calories; a fatty protein (guanciale, sausage,
+//   eggs with yolks and cheese: under LEAN_PROTEIN_SHARE of its calories from
+//   protein) isn't raised for the protein target, since more of it adds far
+//   more fat than protein: the plate falls short and doesn't fit instead;
+// - the starch base to their calories and under their carbs (0.75–2
+//   servings): it's what moves first, but never so far that the dish stops
+//   being itself (a carbonara keeps its pasta): a plate it can't bring near
+//   their calories doesn't fit, and isn't proposed;
 // - vegetables never under a full serving; up to their fibre, and up by as
 //   much starch as was taken off, so a lighter plate stays a full one;
 // - the rest (the sauce or condiment, aromatics, stock) is one serving each:
@@ -46,13 +51,19 @@ export function plateServings(e: Pick<EaterTargets, 'dinnerKcal' | 'servings'>):
 /** How far each part may move, as a multiple of the eater's servings. Fat is set for the table (TABLE_FAT). */
 export const PART_LIMITS: Record<PlatePart, [number, number]> = {
   protein: [0.6, 2],
-  starch: [0.25, 2],
+  starch: [0.75, 2],
   veg: [1, 2.5],
   fat: [1, 1],
   rest: [1, 1],
 };
 /** How much of the recipe's fat the pot may keep, tried from the top: cut only when it helps the table fit. */
 export const TABLE_FAT = [1, 0.75, 0.5] as const;
+/**
+ * A protein part is raised toward the protein target only when at least this
+ * share of its calories comes from protein (4 kcal a gram): chicken, fish,
+ * lean mince, tofu, eggs are; guanciale, sausage, a carbonara's yolks are not.
+ */
+export const LEAN_PROTEIN_SHARE = 0.2;
 /** A cut in the fat must raise the table's fit score by more than this. */
 export const TABLE_FAT_GAIN = 0.02;
 /** Part factors are rounded to this. */
@@ -182,8 +193,9 @@ export function planPlate(recipe: RecipeMacros, e: EaterTargets, fat = 1): PartF
   // The factor of part p that brings `key` to target, the others as they are.
   const solve = (p: PlatePart, key: keyof PartMacros, target: number) => f[p] + (target - total(key)) / m(p, key);
 
-  // 1. Protein up to its target (never down here: the starch goes first); vegetables to the fibre target.
-  if (m('protein', 'protein_g') > 0) f.protein = clamp(Math.max(s, solve('protein', 'protein_g', proteinTarget)), ...lim('protein'));
+  // 1. Protein up to its target (never down here: the starch goes first), if it's lean; vegetables to the fibre target.
+  const lean = m('protein', 'kcal') > 0 && (4 * m('protein', 'protein_g')) / m('protein', 'kcal') >= LEAN_PROTEIN_SHARE;
+  if (lean) f.protein = clamp(Math.max(s, solve('protein', 'protein_g', proteinTarget)), ...lim('protein'));
   if (e.dinnerFibreG && m('veg', 'fiber_g') > 0) f.veg = clamp(solve('veg', 'fiber_g', e.dinnerFibreG), ...lim('veg'));
   const starchToTarget = () => {
     if (m('starch', 'kcal') <= 0) return;

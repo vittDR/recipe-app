@@ -94,14 +94,14 @@ test('parts: no goals -> a standard dinner', () => {
 });
 
 test('parts: a lower calorie target takes it out of the starch, and vegetables keep the plate full', () => {
-  // No protein goal: a standard dinner's share for 550 kcal (33 g), which the chicken already has.
+  // No protein goal: a standard dinner's share for 550 kcal (33 g).
   const s = splitPot(byParts, [{ userId: 'a', dinnerKcal: 550, dinnerProteinG: null }])!;
   const f = s.plates[0].factors;
-  assert.equal(f.protein, 1, 'the protein is kept');
-  assert.equal(f.starch, 0.4);
-  assert.equal(f.veg, 1.5, 'more vegetables for the starch taken off');
+  assert.equal(f.starch, 0.75, 'the starch goes down only to three quarters of a serving');
+  assert.equal(f.veg, 1.25, 'more vegetables for the starch taken off');
   assert.equal(f.rest, 1, 'the sauce is one serving');
-  assert.ok(Math.abs(s.plates[0].kcal - 550) <= 10);
+  assert.ok(f.protein < 1 && s.plates[0].proteinG >= 33, 'then the protein, down to its target');
+  assert.ok(Math.abs(s.plates[0].kcal - 550) / 550 <= 0.2);
   assert.ok(s.plates[0].fits);
 });
 
@@ -118,7 +118,7 @@ test('parts: more protein comes from the protein, then the starch makes up the c
 test('parts: each part stays within its limits, so a plate can still miss', () => {
   // Far under: the least starch, then the protein trimmed to its target, the sauce untouched.
   const f = splitPot(byParts, [{ userId: 'a', dinnerKcal: 300, dinnerProteinG: null }])!.plates[0];
-  assert.equal(f.factors.starch, 0.25);
+  assert.equal(f.factors.starch, 0.75);
   assert.equal(f.factors.protein, 0.6);
   assert.equal(f.factors.rest, 1);
   assert.ok(!f.fits);
@@ -128,7 +128,7 @@ test('parts: each part stays within its limits, so a plate can still miss', () =
 
 test('parts: over the calories, protein is trimmed only down to its target', () => {
   const p = splitPot(byParts, [{ userId: 'a', dinnerKcal: 420, dinnerProteinG: 30 }])!.plates[0];
-  assert.equal(p.factors.starch, 0.25);
+  assert.equal(p.factors.starch, 0.75);
   assert.ok(p.factors.protein < 1);
   assert.ok(p.proteinG >= 30, `${p.proteinG} g`);
 });
@@ -147,15 +147,15 @@ const fatParts = {
 };
 const withFat = { ...byParts, parts: fatParts };
 
-test('a couple, 500 and 1000 kcal, from one pot: two plates of the same dish', () => {
+test('a couple, 600 and 1000 kcal, from one pot: two plates of the same dish', () => {
   const s = splitPot(withFat, [
-    { userId: 'her', dinnerKcal: 500, dinnerProteinG: 35 },
+    { userId: 'her', dinnerKcal: 600, dinnerProteinG: 35 },
     { userId: 'him', dinnerKcal: 1000, dinnerProteinG: 60 },
   ])!;
   const [her, him] = s.plates;
   assert.ok(her.fits && him.fits, `${her.kcal} / ${him.kcal}`);
   // Hers: less rice, more vegetables, her protein; his: more of the chicken and the rice.
-  assert.ok(her.factors.starch < 0.5 && her.factors.veg > 1.5 && her.proteinG >= 35);
+  assert.ok(her.factors.starch < 1 && her.factors.veg > 1 && her.proteinG >= 35);
   assert.ok(him.factors.protein > 1.5 && him.factors.starch > 1.5);
   // The sauce and the oil are one serving each: they're in the pot.
   assert.deepEqual([her.factors.rest, him.factors.rest, her.factors.fat, him.factors.fat], [1, 1, 1, 1]);
@@ -163,10 +163,10 @@ test('a couple, 500 and 1000 kcal, from one pot: two plates of the same dish', (
 });
 
 test('the fat is cut for the whole pot, only when that helps the table fit', () => {
-  // A dish whose calories sit in its oil: hers can't reach 450 kcal without cutting it.
+  // A dish whose calories sit in its oil: hers can't reach 550 kcal without cutting it.
   const oily = { ...withFat, kcalPerServing: 850, parts: { ...fatParts, fat: { kcal: 240, protein_g: 0, carbs_g: 0, fat_g: 27, fiber_g: 0 } } };
   const s = splitPot(oily, [
-    { userId: 'her', dinnerKcal: 450, dinnerProteinG: 30 },
+    { userId: 'her', dinnerKcal: 550, dinnerProteinG: 30 },
     { userId: 'him', dinnerKcal: 1000, dinnerProteinG: 60 },
   ])!;
   assert.ok(s.fat < 1);
@@ -207,4 +207,25 @@ test('parts: with a calorie goal, servings are ignored', () => {
   const f = splitPot(byParts, [{ userId: 'a', dinnerKcal: 900, dinnerProteinG: null, servings: 1.5 }])!.plates[0];
   assert.equal(f.servings, 1);
   assert.deepEqual(f.factors, { protein: 1.45, starch: 1.35, veg: 1, fat: 1, rest: 1 });
+});
+
+// A carbonara's serving: 80 g of spaghetti; guanciale and egg yolks (12 g of
+// protein in 450 kcal, 11% of it from protein); the pecorino in the sauce.
+const carbonara = {
+  parts: {
+    starch: { kcal: 285, protein_g: 10, carbs_g: 57, fat_g: 1, fiber_g: 2 },
+    protein: { kcal: 450, protein_g: 12, carbs_g: 0, fat_g: 44, fiber_g: 0 },
+    rest: { kcal: 97, protein_g: 7, carbs_g: 0, fat_g: 7, fiber_g: 0 },
+  },
+  kcalPerServing: 832, proteinGPerServing: 29,
+};
+
+test('parts: a fatty protein is not raised for the protein target, nor the pasta cut to make room for it', () => {
+  const p = splitPot(carbonara, [{ userId: 'a', dinnerKcal: 750, dinnerProteinG: 45 }])!.plates[0];
+  assert.equal(p.factors.protein, 1, 'the guanciale and eggs as written');
+  assert.equal(p.factors.starch, 0.75, 'the pasta kept at three quarters at least');
+  assert.ok(p.proteinG < 45 * (1 - 0.15));
+  assert.ok(!p.fits, 'short of protein: not proposed');
+  // A lean protein is still raised to the target.
+  assert.ok(splitPot(byParts, [{ userId: 'a', dinnerKcal: 750, dinnerProteinG: 50 }])!.plates[0].factors.protein > 1);
 });
