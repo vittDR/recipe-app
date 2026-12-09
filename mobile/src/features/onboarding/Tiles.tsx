@@ -1,36 +1,51 @@
 // A grid of ticked tiles with a drawing each: kitchen equipment and "always
-// at home" (the web app's .appliances). Two per row.
-import type { ReactNode } from 'react';
+// at home" (the web app's .appliances). Four per row, so most of a list fits
+// on one screen; a tile's hint ("sel, poivre, huile") is only read out by
+// VoiceOver, there's no room to show it.
+import { createContext, useContext, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Icon, Press, T } from '@/components/ui.tsx';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 
+const PER_ROW = 4;
+const GAP = space(2);
+
+/** Each tile's width, from the grid's: a quarter of it, less the gaps. */
+const TileWidth = createContext<number | null>(null);
+
 export function TileGrid({ children }: { children: ReactNode }) {
-  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(3) }}>{children}</View>;
+  const [width, setWidth] = useState<number | null>(null);
+  return (
+    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: GAP }}>
+      <TileWidth.Provider value={width === null ? null : Math.floor((width - GAP * (PER_ROW - 1)) / PER_ROW)}>
+        {width !== null && children}
+      </TileWidth.Provider>
+    </View>
+  );
 }
 
 export function Tile({ on, onPress, path, name, hint }: { on: boolean; onPress: () => void; path: string; name: string; hint?: string }) {
   const { c, shadow } = useTheme();
+  const width = useContext(TileWidth);
   const tint = on ? c['accent-strong'] : c['ink-2'];
   return (
     <Press onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={hint ? `${name}, ${hint}` : name}
       style={{
-        flexBasis: '47%', flexGrow: 1, minHeight: hint ? 128 : 112, padding: space(4), borderRadius: radius.lg,
+        width: width ?? undefined, minHeight: 92, paddingVertical: space(3), paddingHorizontal: space(1), borderRadius: radius.md,
         alignItems: 'center', justifyContent: 'center', gap: space(2),
         backgroundColor: on ? c['accent-soft'] : c.surface,
         boxShadow: on ? `inset 0 0 0 1.5px ${c.accent}` : shadow.card,
       }}>
       {on && (
-        <View style={{ position: 'absolute', top: space(3), right: space(3), width: 20, height: 20, borderRadius: 10, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="check" size={11} strokeWidth={3.6} color={c['on-accent']} />
+        <View style={{ position: 'absolute', top: 5, right: 5, width: 16, height: 16, borderRadius: 8, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="check" size={9} strokeWidth={3.6} color={c['on-accent']} />
         </View>
       )}
-      <Svg width={36} height={36} viewBox="0 0 32 32" fill="none" stroke={tint} strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
+      <Svg width={28} height={28} viewBox="0 0 32 32" fill="none" stroke={tint} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
         <Path d={path} />
       </Svg>
-      <T v="callout" weight="600" center color={on ? 'accent-strong' : 'ink'}>{name}</T>
-      {hint && <T v="footnote" color="muted" center>{hint}</T>}
+      <T v="footnote" weight="600" center numberOfLines={2} color={on ? 'accent-strong' : 'ink'}>{name}</T>
     </Press>
   );
 }

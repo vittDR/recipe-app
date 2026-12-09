@@ -1,19 +1,20 @@
 // A first name, when the account came without one (the web app's
-// screens/onboarding/Profile.tsx), and the app's language.
+// screens/onboarding/Profile.tsx). The language follows the phone's (it can
+// still be changed later in Profile settings).
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { LOCALE_NAMES, LOCALES, useI18n, type Locale } from '@platform/i18n';
+import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
 import { MEMBER_COLORS } from '@web/lib/colors.ts';
-import { Avatar, Button, Field, Input, Screen, Segmented } from '@/components/ui.tsx';
+import { Avatar, Button, Field, Input, Screen } from '@/components/ui.tsx';
 import { pendingInviteCode } from '@/features/onboarding/invite.ts';
 import { ErrorText } from '@/features/onboarding/Step.tsx';
 import { space, useTheme } from '@/theme/index.tsx';
 
 export default function ProfileStep() {
-  const { t, locale, setLocale } = useI18n();
+  const { t, locale } = useI18n();
   const { c } = useTheme();
   const { userId, profile, refresh } = useSession();
   const router = useRouter();
@@ -50,10 +51,6 @@ export default function ProfileStep() {
             </Field>
           </View>
         </View>
-        <Field label={t('account.language')}>
-          <Segmented<Locale> label={t('account.language')} value={locale} onChange={setLocale}
-            options={LOCALES.map((l) => ({ value: l, label: LOCALE_NAMES[l] }))} />
-        </Field>
         {error && <ErrorText>{error}</ErrorText>}
       </View>
     </Screen>

@@ -1,7 +1,9 @@
 // Notifications (the web app's screens/Notifications.tsx): one switch for all
-// of them (this phone's permission plus the person's choice, which the server
-// checks for every push), then one switch per kind. Muted kinds are stored on
-// the profile; enqueue_push skips them.
+// of them (the person's choice, which the server checks for every push), then
+// one switch per kind. Muted kinds are stored on the profile; enqueue_push
+// skips them. Turning it on also registers this phone; where it can't be (the
+// simulator, a build without push), the choice is still saved and the row says
+// this phone can't receive them yet. Only a refused permission blocks the switch.
 import { useEffect, useState } from 'react';
 import { Linking } from 'react-native';
 import { List, ListRow, Screen, Section, Spinner, Switch } from '@/components/ui.tsx';
@@ -43,13 +45,16 @@ export default function NotificationsScreen() {
     if (!(await write(supabase.from('profiles').update(next).eq('id', userId!)))) await reload();
   };
 
+  /** Registers this phone; false when the person refused the permission. */
+  const register = async () => {
+    const state = await enablePush().catch(() => 'off' as const);
+    setPush(state);
+    return state !== 'denied';
+  };
+
   const setAllowed = async (on: boolean) => {
     if (!prefs) return;
-    if (on && push !== 'on') {
-      const state = await enablePush().catch(() => 'off' as const);
-      setPush(state);
-      if (state !== 'on') return;
-    }
+    if (on && push !== 'on' && !(await register())) return;
     setPrefs(() => ({ ...prefs, push_enabled: on }));
     if (!(await write(supabase.from('profiles').update({ push_enabled: on }).eq('id', userId!)))) await reload();
   };
@@ -66,8 +71,9 @@ export default function NotificationsScreen() {
     void save({ ...prefs, push_muted: [...muted] });
   };
 
-  const allowed = push === 'on' && !!prefs?.push_enabled;
-  const blocked = push === 'unsupported' || push === 'denied';
+  const allowed = push !== 'denied' && !!prefs?.push_enabled;
+  /** On, but nothing reaches this phone yet. */
+  const undelivered = allowed && push !== 'on';
 
   return (
     <Screen back="/us" title={t('notifications.title')}>
@@ -75,11 +81,12 @@ export default function NotificationsScreen() {
         <>
           <List style={{ marginTop: 24 }}>
             <ListRow title={t('notifications.allow')}
-              meta={push === 'unsupported' ? t('notifications.unsupported')
-                : push === 'denied' ? t('notifications.denied') : t('notifications.allowHint')}
-              // Denied: the system settings are the only place to turn it back on.
-              onPress={push === 'denied' ? () => void Linking.openSettings() : undefined}
-              trailing={<Switch checked={allowed} disabled={blocked} label={t('notifications.allow')} onChange={(v) => void setAllowed(v)} />} />
+              meta={push === 'denied' ? t('notifications.denied')
+                : undelivered ? t('notifications.unavailable') : allowed ? t('notifications.allowHint') : t('notifications.allowOffHint')}
+              // Denied: the system settings are the only place to turn it back on. On but not
+              // reaching this phone: try registering it again.
+              onPress={push === 'denied' ? () => void Linking.openSettings() : undelivered ? () => void register() : undefined}
+              trailing={<Switch checked={allowed} disabled={push === 'denied'} label={t('notifications.allow')} onChange={(v) => void setAllowed(v)} />} />
           </List>
 
           {allowed && (

@@ -93,7 +93,7 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
       matches,
       missing: proposals.filter((x) => x.add).length,
       mealId: (meal.data as { id: string } | null)?.id ?? null,
-      // A recipe everyone said yes to; otherwise it came out of the tie-break.
+      // A recipe everyone said yes to; only decks settled by the old tie-break (removed) can be otherwise.
       mutual: data.deck.who_eating.length === 1 || matches.includes(recipeId),
     };
   });
