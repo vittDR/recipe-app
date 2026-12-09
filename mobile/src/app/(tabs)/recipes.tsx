@@ -80,7 +80,7 @@ export default function RecipesScreen() {
   const filters: LibraryFilter[] = ['all', ...RECIPE_COLLECTIONS];
   const header = (
     <View>
-      <TabHeader overline={data && catalog && diet ? tn('recipes.count', library.length) : undefined} title={t('recipes.title')} right={(
+      <TabHeader title={t('recipes.title')} right={(
         <Press accessibilityLabel={t('recipes.add')} onPress={() => setAdding(true)}
           style={{ width: touch, height: touch, borderRadius: touch / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: c.accent, boxShadow: shadow.accent }}>
           <Icon name="plus" size={26} strokeWidth={2.4} color={c['on-accent']} />

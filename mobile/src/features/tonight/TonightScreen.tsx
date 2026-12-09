@@ -7,6 +7,7 @@
 // log it.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { combineProposals } from '@logic/groceries.ts';
 import { filtersForDiet } from '@logic/deckFilters.ts';
@@ -171,7 +172,7 @@ export function TonightScreen() {
         forDate: selected,
         deck,
         progress: must(progress) as DeckMemberProgress[],
-        total: cards.count ?? 20,
+        total: cards.count ?? 15,
         yeses: must(yeses) as unknown as TonightData['yeses'],
         meals: must(meals) as unknown as PlannedMeal[],
         running: must(running) as Pick<Deck, 'for_date' | 'started_by'>[],
@@ -295,6 +296,8 @@ export function TonightScreen() {
       setDealing(false);
       router.push(`/deck/${res.deck_id}`);
     } catch (e) {
+      // The function's error code: shown only as "something went wrong", so keep it for development.
+      if (__DEV__) console.warn('deal-deck failed:', e instanceof Error ? e.message : e);
       setError(e instanceof Error && e.message === 'no_recipes' ? t('tonight.noRecipes') : t('app.error'));
       openSettings('main');
       setDealing(false);
@@ -339,21 +342,23 @@ export function TonightScreen() {
     <TabHeader overline={cap(longFormat.format(new Date(`${selected}T12:00:00Z`)))} title={titleOf(selected)}
       right={(
         // The calendar button; on another evening than tonight it extends into "Today".
-        <View style={{ flexDirection: 'row', alignItems: 'center', height: 40, borderRadius: 20, backgroundColor: c.surface }}>
+        // It grows and shrinks round "Today" (LinearTransition) instead of jumping; Reduce Motion skips it.
+        <Animated.View layout={LinearTransition.duration(260)}
+          style={{ flexDirection: 'row', alignItems: 'center', height: 40, borderRadius: 20, backgroundColor: c.surface, overflow: 'hidden' }}>
           <Press onPress={() => setWeekOpen(true)} accessibilityLabel={t('week.open')}
             style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="calendar" size={20} color={c['ink-2']} />
           </Press>
           {!isToday && (
-            <>
+            <Animated.View entering={FadeIn.duration(200).delay(80)} exiting={FadeOut.duration(120)} style={{ flexDirection: 'row', alignItems: 'center' }}>
               <View style={{ width: 1, height: 20, backgroundColor: c.line }} />
               <Press onPress={backToTonight} style={{ flexDirection: 'row', alignItems: 'center', gap: space(2), height: 40, paddingLeft: space(3), paddingRight: space(4) }}>
                 <Icon name="undo" size={16} strokeWidth={2.4} color={c['accent-text']} />
                 <T v="callout" color="accent-text" weight="600">{t('calendar.today')}</T>
               </Press>
-            </>
+            </Animated.View>
           )}
-        </View>
+        </Animated.View>
       )} />
   );
 
@@ -383,7 +388,7 @@ export function TonightScreen() {
   const myProgress = deck ? data?.progress.find((p) => p.user_id === userId) : undefined;
   const iAmEating = !!deck && deck.who_eating.includes(userId!);
   const iSwipe = open && iAmEating && !myProgress?.finished_at;
-  const total = data?.total || 20;
+  const total = data?.total || 15;
   const deckSummary = deck && labels.summary({
     members: deck.who_eating, eaters: deck.extra_eaters ?? [], maxMinutes: deck.max_minutes, mood: deck.mood, filters: deck.filters ?? {},
   }, table);
@@ -391,7 +396,8 @@ export function TonightScreen() {
   const markOf = (recipeId: string) => data?.marks.find((x) => x.recipe_id === recipeId) ?? null;
 
   // Each evening of the strip, as Ce soir would show it: a running deck first, then the dish.
-  const stripDays: StripDay[] = week.map((date) => {
+  // Also the weeks either side while the strip is dragged (their dishes come with that week's data).
+  const stripDay = (date: string): StripDay => {
     const meal = data?.meals.find((m) => m.for_date === date && m.status !== 'skipped' && m.recipe);
     const running = date >= today ? data?.running.find((d) => d.for_date === date) : undefined;
     if (running) {
@@ -405,7 +411,7 @@ export function TonightScreen() {
     }
     // A past evening is what happened: nothing logged reads as out.
     return { date, state: date >= today && cooksOn(date, data?.plan, data?.dates) ? 'open' : 'out' };
-  });
+  };
   // This week's sheet: the same Monday to Sunday, each evening to come switched in or out.
   const weekDays: SheetDay[] = week.map((date) => ({ date, together: cooksOn(date, data?.plan, data?.dates) }));
 
@@ -650,7 +656,7 @@ export function TonightScreen() {
       <Screen tabs>
         {header}
         <View style={{ marginBottom: space(5) }}>
-          <WeekStrip today={today} selected={selected} onSelect={selectDay} onWeek={moveWeek} days={stripDays} />
+          <WeekStrip today={today} selected={selected} onSelect={selectDay} onWeek={moveWeek} week={week} dayOf={stripDay} />
         </View>
         <View key={selected}>{main}</View>
       </Screen>

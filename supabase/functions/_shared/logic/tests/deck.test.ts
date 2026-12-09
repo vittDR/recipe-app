@@ -66,14 +66,14 @@ test('12 cards: 5 very close, 5 close, 2 wildcards at a third and three quarters
   assert.equal(deck[0].tier, 'close');
 });
 
-test('20 cards by default: 8 very close, 9 close, 3 wildcards spread through the deck', () => {
+test('15 cards by default: 6 very close, 6 close, 3 wildcards spread through the deck', () => {
   const recipes = Array.from({ length: 50 }, (_, i) => recipe(`r${i}`, { proteinGPerServing: 40 - i / 2, features: [`dish:d${i}`] }));
   const deck = buildDeck(recipes, [member()], new Map(), { random: fixed });
-  assert.equal(deck.length, 20);
-  assert.equal(new Set(deck.map((c) => c.recipeId)).size, 20);
-  assert.equal(deck.filter((c) => c.tier === 'close').length, 8);
-  assert.equal(deck.filter((c) => c.tier === 'near').length, 9);
-  assert.deepEqual(deck.filter((c) => c.tier === 'wild').map((c) => c.position), [6, 12, 18]);
+  assert.equal(deck.length, 15);
+  assert.equal(new Set(deck.map((c) => c.recipeId)).size, 15);
+  assert.equal(deck.filter((c) => c.tier === 'close').length, 6);
+  assert.equal(deck.filter((c) => c.tier === 'near').length, 6);
+  assert.deepEqual(deck.filter((c) => c.tier === 'wild').map((c) => c.position), [5, 9, 14]);
 });
 
 test('what a deck of the last few days dealt sits out, unless the deck cannot be filled without it', async () => {

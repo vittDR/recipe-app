@@ -1,5 +1,5 @@
 // Deals tonight's deck for the household: filters on everyone's hard rules,
-// scores the library and stores 20 cards plus each eater's private plate.
+// scores the library and stores 15 cards plus each eater's private plate.
 // Body: { who_eating: uuid[], extra_eaters?: uuid[], max_minutes?: number, mood?: Mood, filters?: DeckFilters, for_date?: 'YYYY-MM-DD' }
 // extra_eaters: household_eaters at the table (absent: all of them).
 

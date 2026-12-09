@@ -1,5 +1,6 @@
 -- Each part of a plate fitted on its own (migrations/20261214000001_plate_parts.sql,
--- 20261215000001_default_dinner.sql, 20261218000001_portion_fit.sql).
+-- 20261215000001_default_dinner.sql, 20261218000001_portion_fit.sql,
+-- 20261220000001_portion_limits.sql).
 -- The numbers match logic/tests/portions.test.ts: planPlate and plate_factors agree.
 \set ON_ERROR_STOP on
 
@@ -34,9 +35,9 @@ where id = :'rid';
 select pg_temp.act_as('00000000-0000-0000-0000-0000000ee001');
 
 insert into member_goals (user_id, dinner_kcal, dinner_protein_g) values (auth.uid(), 550, 0);
-select pg_temp.check((select factors = '{"protein": 1, "starch": 0.4, "veg": 1.5, "fat": 1, "rest": 1}'::jsonb
-                             and abs(kcal - 545) < 0.5 and fits from my_portion(:'rid')),
-                     'a lower calorie target comes out of the starch; vegetables keep the plate full');
+select pg_temp.check((select factors = '{"protein": 0.85, "starch": 0.75, "veg": 1.25, "fat": 1, "rest": 1}'::jsonb
+                             and abs(kcal - 607.5) < 0.5 and fits from my_portion(:'rid')),
+                     'a lower calorie target comes out of the starch, down to 0.75; vegetables keep the plate full');
 
 update member_goals set dinner_kcal = 900, dinner_protein_g = 50 where user_id = auth.uid();
 select pg_temp.check((select factors = '{"protein": 1.35, "starch": 1.45, "veg": 1, "fat": 1, "rest": 1}'::jsonb
@@ -44,12 +45,12 @@ select pg_temp.check((select factors = '{"protein": 1.35, "starch": 1.45, "veg":
                      'more protein from the protein, then the starch makes up the calories');
 
 update member_goals set dinner_kcal = 700, dinner_protein_g = 40, dinner_carbs_g = 50, dinner_fibre_g = 9 where user_id = auth.uid();
-select pg_temp.check((select factors = '{"protein": 1.5, "starch": 0.6, "veg": 1.5, "fat": 1, "rest": 1}'::jsonb from my_portion(:'rid')),
+select pg_temp.check((select factors = '{"protein": 1.25, "starch": 0.75, "veg": 1.5, "fat": 1, "rest": 1}'::jsonb from my_portion(:'rid')),
                      'a carbs ceiling trims the starch, fibre adds vegetables, protein makes up the calories');
 
 -- The pot: the member's plate plus an extra eater at their portion on every part.
 insert into household_eaters (name, age_band, portion) values ('Léa', '4-8', 0.5);
-select pg_temp.check((select pot_factors = '{"protein": 2, "starch": 1.1, "veg": 2, "fat": 1.5, "rest": 1.5}'::jsonb
+select pg_temp.check((select pot_factors = '{"protein": 1.75, "starch": 1.25, "veg": 2, "fat": 1.5, "rest": 1.5}'::jsonb
                              and pot_servings = 1.5 from my_portion(:'rid')), 'the pot sums the plates part by part');
 
 -- Parts passed by the app win over the stored ones; no parts, the plate is scaled as a whole.
@@ -68,14 +69,14 @@ update member_goals set servings = 0.75 where user_id = auth.uid();
 select pg_temp.check((select factors = '{"protein": 0.85, "starch": 0.75, "veg": 1, "fat": 0.75, "rest": 0.75}'::jsonb
                       from my_portion(:'rid')), 'a small eater still gets a full serving of vegetables');
 
--- The fat: an oily dish (240 kcal of oil a serving) and a 450 kcal goal. The oil can't be cut for one
+-- The fat: an oily dish (240 kcal of oil a serving) and a 550 kcal goal. The oil can't be cut for one
 -- plate, so it's cut in the pot, for everyone, extra eaters too (portions.test.ts, the same numbers).
 select pg_temp.act_as(null);
 update recipes set kcal_per_serving = 850 where id = :'rid';
 select pg_temp.act_as('00000000-0000-0000-0000-0000000ee001');
-update member_goals set dinner_kcal = 450, dinner_protein_g = 30, servings = 1 where user_id = auth.uid();
-select pg_temp.check((select factors = '{"protein": 0.85, "starch": 0.25, "veg": 1.75, "fat": 0.5, "rest": 1}'::jsonb
-                             and abs(kcal - 512.5) < 0.5 and fits
+update member_goals set dinner_kcal = 550, dinner_protein_g = 30, servings = 1 where user_id = auth.uid();
+select pg_temp.check((select factors = '{"protein": 0.75, "starch": 0.75, "veg": 1.25, "fat": 0.5, "rest": 1}'::jsonb
+                             and abs(kcal - 617.5) < 0.5 and fits
                              and (pot_factors ->> 'fat')::real = 0.75
                       from my_portion(:'rid', null, null, '{
     "protein": {"kcal": 200, "protein_g": 30, "carbs_g": 0, "fat_g": 8, "fiber_g": 0},
@@ -84,3 +85,21 @@ select pg_temp.check((select factors = '{"protein": 0.85, "starch": 0.25, "veg":
     "fat": {"kcal": 240, "protein_g": 0, "carbs_g": 0, "fat_g": 27, "fiber_g": 0},
     "rest": {"kcal": 60, "protein_g": 0, "carbs_g": 2, "fat_g": 6, "fiber_g": 0}}'::jsonb)),
                      'an oily dish: the pot keeps half its oil, for everyone');
+
+-- A carbonara (portions.test.ts): its protein is guanciale and yolks, 11% of their calories. It isn't
+-- raised for the protein target, nor the pasta cut under 0.75 to make room: short of protein, no fit.
+insert into recipes (household_id, title, source_type) values (:'hid', 'Carbonara', 'typed') returning id as cid \gset
+select pg_temp.act_as(null);
+update recipes set kcal_per_serving = 832, protein_g_per_serving = 29, classification = '{
+  "nutrition": {"kcal": 832, "protein_g": 29, "carbs_g": 57, "fat_g": 52, "fiber_g": 2},
+  "parts": {
+    "starch": {"kcal": 285, "protein_g": 10, "carbs_g": 57, "fat_g": 1, "fiber_g": 2},
+    "protein": {"kcal": 450, "protein_g": 12, "carbs_g": 0, "fat_g": 44, "fiber_g": 0},
+    "rest": {"kcal": 97, "protein_g": 7, "carbs_g": 0, "fat_g": 7, "fiber_g": 0}}}'
+where id = :'cid';
+select pg_temp.act_as('00000000-0000-0000-0000-0000000ee001');
+delete from household_eaters;
+update member_goals set dinner_kcal = 750, dinner_protein_g = 45 where user_id = auth.uid();
+select pg_temp.check((select (factors ->> 'protein')::real = 1 and (factors ->> 'starch')::real = 0.75 and not fits
+                      from my_portion(:'cid')),
+                     'a fatty protein is not raised, nor the pasta cut for it: the plate misses');

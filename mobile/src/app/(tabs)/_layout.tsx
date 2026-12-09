@@ -48,7 +48,9 @@ export default function TabsLayout() {
   return (
     <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: c.paper } }}>
       {TABS.map((tab) => <Tabs.Screen key={tab.name} name={tab.name} />)}
-      <Tabs.Screen name="deck/[id]" options={{ href: null }} />
+      {/* Not href: null. Expo Router redirects away from a focused hidden tab,
+          which bounced every deck straight back to Ce soir. TabBar only draws TABS. */}
+      <Tabs.Screen name="deck/[id]" />
     </Tabs>
   );
 }

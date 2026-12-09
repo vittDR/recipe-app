@@ -72,10 +72,10 @@ Without the Apple Developer account, Xcode can still install the app on your own
 
 1. Install Xcode from the Mac App Store, open it once, and sign in with your Apple ID (Xcode → Settings → Accounts).
 2. Plug in the iPhone, unlock it and tap "Trust". On the iPhone, turn on Settings → Privacy & Security → Developer Mode (it restarts).
-3. `cd mobile && npm install && npm run ios:free`, and pick the iPhone when asked. If Xcode reports a signing error, open `ios/DINEAMITEDev.xcworkspace`, select the DINEAMITEDev target → Signing & Capabilities → Team: your name (Personal Team), then run the command again.
+3. `cd mobile && npm install && npm run ios:free`, and pick the iPhone when asked. If Xcode reports a signing error, open `ios/DineamiteDev.xcworkspace`, select the DineamiteDev target → Signing & Capabilities → Team: your name (Personal Team), then run the command again.
 4. The first time, the iPhone won't open it: Settings → General → VPN & Device Management → trust your Apple ID.
 
-`app.config.js` builds this as "DINEAMITE Dev" (`app.dineamite.dev`), without push notifications and without the share extension, which a free Apple ID can't sign. Apple makes it stop opening after 7 days; run `npm run ios:free` again to renew it. It loads its JavaScript from your Mac while `npx expo start` runs, so the Mac and the iPhone need the same Wi-Fi.
+`app.config.js` builds this as "Dineamite Dev" (`app.dineamite.dev`), without push notifications and without the share extension, which a free Apple ID can't sign. Apple makes it stop opening after 7 days; run `npm run ios:free` again to renew it. It loads its JavaScript from your Mac while `npx expo start` runs, so the Mac and the iPhone need the same Wi-Fi.
 
 ## Builds (EAS)
 

@@ -17,11 +17,12 @@ import { fetchPortion, type Portion } from '@web/lib/portion.ts';
 import { INGREDIENT_SELECT } from '@web/lib/products.ts';
 import { recipeTitle } from '@web/lib/recipeText.ts';
 import type { Recipe, RecipeIngredient } from '@web/lib/types.ts';
-import { AvatarPair, Button, IconButton, RecipePhoto, T } from '@/components/ui.tsx';
+import { AvatarPair, Button, IconButton, List, ListRow, RecipePhoto, Sheet, SheetHeader, T } from '@/components/ui.tsx';
 import { AddToListSheet, loadProposals } from '@/features/groceries/AddToListSheet.tsx';
 import { RecipeFacts } from '@/features/recipes/RecipeBody.tsx';
 import { radius, space, useTheme, type Colors } from '@/theme/index.tsx';
 import { NoMatchArt } from './DeckArt.tsx';
+import { RowThumb } from './PickRecipeSheet.tsx';
 
 /** Confetti around the title: positions (on a 390 pt wide screen) and colours are decoration only. */
 const CONFETTI: { l: number; t: number; w: number; h: number; c: keyof Colors; r?: number; round?: boolean }[] = [
@@ -57,7 +58,7 @@ function Moment({ visible, onClose, children }: { visible: boolean; onClose: () 
  * The main action sends what isn't at home to the list.
  */
 export function MatchView({ data, visible }: { data: DeckData; visible: boolean }) {
-  const { t, locale } = useI18n();
+  const { t, tn, locale } = useI18n();
   const { c, shadow } = useTheme();
   const { userId, household, memberName, memberColor } = useSession();
   const router = useRouter();
@@ -66,6 +67,7 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
   const card = data.cards.find((x) => x.recipe_id === recipeId);
   const save = useSave();
   const [sheet, setSheet] = useState(false);
+  const [others, setOthers] = useState(false);
   // A little celebration when it lands.
   useEffect(() => {
     if (visible) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
@@ -93,7 +95,7 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
       matches,
       missing: proposals.filter((x) => x.add).length,
       mealId: (meal.data as { id: string } | null)?.id ?? null,
-      // A recipe everyone said yes to; otherwise it came out of the tie-break.
+      // A recipe everyone said yes to; only decks settled by the old tie-break (removed) can be otherwise.
       mutual: data.deck.who_eating.length === 1 || matches.includes(recipeId),
     };
   });
@@ -104,7 +106,15 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
   }] : []), [match]);
 
   const eaters = [userId!, ...data.deck.who_eating.filter((u) => u !== userId)];
-  const otherMatch = match?.matches.find((id) => id !== recipeId);
+  // Everyone's other yeses, best deck score first (deck_matches), from the deck's own cards.
+  const otherMatches = (match?.matches ?? []).filter((id) => id !== recipeId)
+    .map((id) => data.cards.find((x) => x.recipe_id === id)?.recipe)
+    .filter((r): r is Recipe => !!r);
+  const choose = async (id: string) => {
+    setOthers(false);
+    await save(supabase.rpc('choose_match', { p_deck: data.deck.id, p_recipe: id }));
+  };
+  const insets = useSafeAreaInsets();
   const said = !match || match.mutual
     ? eaters.length === 1 ? t('match.youYes') : eaters.length === 2 ? t('match.bothYes') : t('match.allYes')
     : t('match.pickedTogether');
@@ -119,7 +129,8 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
           transform: x.r ? [{ rotate: `${x.r}deg` }] : undefined, borderRadius: x.round ? x.w / 2 : 2,
         }} />
       ))}
-      <View style={{ position: 'absolute', top: space(9), right: space(5), zIndex: 1 }}>
+      {/* Absolute ignores the scroll padding: clear the status bar and Dynamic Island ourselves. */}
+      <View style={{ position: 'absolute', top: insets.top + space(2), right: space(5), zIndex: 1 }}>
         <IconButton name="x" filled label={t('app.close')} onPress={goHome} />
       </View>
 
@@ -142,20 +153,28 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
       </View>
 
       <View style={{ marginTop: 'auto', alignItems: 'center', gap: space(4) }}>
-        {match && match.missing === 0 && <T v="callout" color="sage-strong" center>{t('match.nothingMissing')}</T>}
-        {match && match.missing > 0 && (
-          <Button block icon="basket" onPress={() => setSheet(true)}>{t('match.addIngredients')}</Button>
-        )}
+        {/* Shown with the rest, before the pantry check lands; most matches miss something.
+            A tap before then opens the sheet once it has the ingredients. */}
+        {match && match.missing === 0
+          ? <T v="callout" color="sage-strong" center>{t('match.nothingMissing')}</T>
+          : <Button block icon="basket" onPress={() => setSheet(true)}>{t('match.addIngredients')}</Button>}
         <Button block variant="secondary" onPress={() => router.push(`/recipes/${recipe.id}`)}>{t('match.viewRecipe')}</Button>
-        {otherMatch && (
-          <Button variant="text" onPress={() => void save(supabase.rpc('choose_match', { p_deck: data.deck.id, p_recipe: otherMatch }))}>
-            {t('match.other')}
-          </Button>
+        {otherMatches.length > 0 && (
+          <Button variant="text" onPress={() => setOthers(true)}>{tn('match.other', otherMatches.length)}</Button>
         )}
       </View>
 
       {/* Once the groceries are sorted, the evening is decided: back to Ce soir. */}
-      <AddToListSheet open={sheet} onClose={() => setSheet(false)} onAdded={goHome} meals={listMeals} />
+      <AddToListSheet open={sheet && !!match} onClose={() => setSheet(false)} onAdded={goHome} meals={listMeals} />
+
+      <Sheet open={others} onClose={() => setOthers(false)} label={t('match.otherTitle')}>
+        <SheetHeader title={t('match.otherTitle')} subtitle={t('match.otherSubtitle')} />
+        <List>
+          {otherMatches.map((r) => (
+            <ListRow key={r.id} onPress={() => void choose(r.id)} icon={<RowThumb recipe={r} />} title={recipeTitle(r, locale)} />
+          ))}
+        </List>
+      </Sheet>
     </Moment>
   );
 }
