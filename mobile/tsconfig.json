@@ -6,18 +6,42 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "paths": {
-      "@/*": ["./src/*"],
-      "@logic/*": ["../supabase/functions/_shared/logic/*"],
-      "@web/*": ["../web/src/*"],
-      "@design/*": ["../design/*"],
-      "@platform/supabase": ["./src/platform/supabase.ts"],
-      "@platform/hooks": ["./src/platform/hooks.ts"],
-      "@platform/session": ["./src/platform/session.tsx"],
-      "@platform/i18n": ["./src/platform/i18n.tsx"],
-      "@platform/env": ["./src/platform/env.ts"],
-      "react": ["./node_modules/@types/react"],
-      "react/*": ["./node_modules/@types/react/*"]
+      "@/*": [
+        "./src/*"
+      ],
+      "@logic/*": [
+        "../supabase/functions/_shared/logic/*"
+      ],
+      "@web/*": [
+        "../web/src/*"
+      ],
+      "@design/*": [
+        "../design/*"
+      ],
+      "@platform/supabase": [
+        "./src/platform/supabase.ts"
+      ],
+      "@platform/hooks": [
+        "./src/platform/hooks.ts"
+      ],
+      "@platform/session": [
+        "./src/platform/session.tsx"
+      ],
+      "@platform/i18n": [
+        "./src/platform/i18n.tsx"
+      ],
+      "@platform/env": [
+        "./src/platform/env.ts"
+      ],
+      "react": [
+        "./node_modules/@types/react"
+      ],
+      "react/*": [
+        "./node_modules/@types/react/*"
+      ]
     }
   },
-  "include": ["src", "expo-env.d.ts"]
+  "include": [
+    "src"
+  ]
 }
