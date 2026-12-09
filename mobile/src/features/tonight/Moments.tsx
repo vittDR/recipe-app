@@ -105,6 +105,7 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
 
   const eaters = [userId!, ...data.deck.who_eating.filter((u) => u !== userId)];
   const otherMatch = match?.matches.find((id) => id !== recipeId);
+  const insets = useSafeAreaInsets();
   const said = !match || match.mutual
     ? eaters.length === 1 ? t('match.youYes') : eaters.length === 2 ? t('match.bothYes') : t('match.allYes')
     : t('match.pickedTogether');
@@ -119,7 +120,8 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
           transform: x.r ? [{ rotate: `${x.r}deg` }] : undefined, borderRadius: x.round ? x.w / 2 : 2,
         }} />
       ))}
-      <View style={{ position: 'absolute', top: space(9), right: space(5), zIndex: 1 }}>
+      {/* Absolute ignores the scroll padding: clear the status bar and Dynamic Island ourselves. */}
+      <View style={{ position: 'absolute', top: insets.top + space(2), right: space(5), zIndex: 1 }}>
         <IconButton name="x" filled label={t('app.close')} onPress={goHome} />
       </View>
 
@@ -142,10 +144,11 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
       </View>
 
       <View style={{ marginTop: 'auto', alignItems: 'center', gap: space(4) }}>
-        {match && match.missing === 0 && <T v="callout" color="sage-strong" center>{t('match.nothingMissing')}</T>}
-        {match && match.missing > 0 && (
-          <Button block icon="basket" onPress={() => setSheet(true)}>{t('match.addIngredients')}</Button>
-        )}
+        {/* Shown with the rest, before the pantry check lands; most matches miss something.
+            A tap before then opens the sheet once it has the ingredients. */}
+        {match && match.missing === 0
+          ? <T v="callout" color="sage-strong" center>{t('match.nothingMissing')}</T>
+          : <Button block icon="basket" onPress={() => setSheet(true)}>{t('match.addIngredients')}</Button>}
         <Button block variant="secondary" onPress={() => router.push(`/recipes/${recipe.id}`)}>{t('match.viewRecipe')}</Button>
         {otherMatch && (
           <Button variant="text" onPress={() => void save(supabase.rpc('choose_match', { p_deck: data.deck.id, p_recipe: otherMatch }))}>
@@ -155,7 +158,7 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
       </View>
 
       {/* Once the groceries are sorted, the evening is decided: back to Ce soir. */}
-      <AddToListSheet open={sheet} onClose={() => setSheet(false)} onAdded={goHome} meals={listMeals} />
+      <AddToListSheet open={sheet && !!match} onClose={() => setSheet(false)} onAdded={goHome} meals={listMeals} />
     </Moment>
   );
 }
