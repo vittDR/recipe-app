@@ -180,26 +180,31 @@ select pg_temp.check((select count(*) filter (where kind = 'partner_joined') = 1
                          and count(*) filter (where kind = 'no_match') = 2
                       from push_outbox), 'outbox has join and no-match pushes');
 
--- Second deck: mutual yes on two cards -> first in deck order wins; other offered.
+-- Second deck: mutual yes on three cards -> the best deck score wins, not the
+-- first card; the others are offered, best first.
 insert into decks (id, household_id, for_date, started_by, who_eating)
 values ('10000000-0000-0000-0000-000000000002', :'hid', current_date + 1,
         '00000000-0000-0000-0000-00000000000b',
         array['00000000-0000-0000-0000-00000000000a','00000000-0000-0000-0000-00000000000b']::uuid[]);
-insert into deck_cards (deck_id, recipe_id, position) values
-  ('10000000-0000-0000-0000-000000000002', :'r1', 1),
-  ('10000000-0000-0000-0000-000000000002', :'r2', 2);
+insert into deck_cards (deck_id, recipe_id, position, score) values
+  ('10000000-0000-0000-0000-000000000002', :'r1', 1, 1.0),
+  ('10000000-0000-0000-0000-000000000002', :'r2', 2, 1.5),
+  ('10000000-0000-0000-0000-000000000002', :'r3', 3, 2.0);
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
 insert into swipes (deck_id, recipe_id, user_id, verdict) values
   ('10000000-0000-0000-0000-000000000002', :'r1', auth.uid(), 'yes'),
-  ('10000000-0000-0000-0000-000000000002', :'r2', auth.uid(), 'must');
+  ('10000000-0000-0000-0000-000000000002', :'r2', auth.uid(), 'must'),
+  ('10000000-0000-0000-0000-000000000002', :'r3', auth.uid(), 'yes');
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000b');
 insert into swipes (deck_id, recipe_id, user_id, verdict) values
   ('10000000-0000-0000-0000-000000000002', :'r1', auth.uid(), 'yes'),
-  ('10000000-0000-0000-0000-000000000002', :'r2', auth.uid(), 'yes');
-select pg_temp.check((select matched_recipe_id = :'r1' from decks where id = '10000000-0000-0000-0000-000000000002'),
-                     'first mutual yes in deck order wins');
-select pg_temp.check((select count(*) = 2 from deck_matches('10000000-0000-0000-0000-000000000002')),
-                     'other match offered');
+  ('10000000-0000-0000-0000-000000000002', :'r2', auth.uid(), 'yes'),
+  ('10000000-0000-0000-0000-000000000002', :'r3', auth.uid(), 'yes');
+select pg_temp.check((select matched_recipe_id = :'r3' from decks where id = '10000000-0000-0000-0000-000000000002'),
+                     'best-scored mutual yes wins, not the first card');
+select pg_temp.check((select array_agg(m.recipe_id order by m.n) = array[:'r3', :'r2', :'r1']::uuid[]
+                      from deck_matches('10000000-0000-0000-0000-000000000002') with ordinality m(recipe_id, card_position, n)),
+                     'other matches offered, best score first');
 -- Ingredients sent to the list are remembered on the meal, until the dish changes.
 update meals set listed_at = now() where deck_id = '10000000-0000-0000-0000-000000000002';
 select pg_temp.check((select listed_at is not null from meals where deck_id = '10000000-0000-0000-0000-000000000002'),

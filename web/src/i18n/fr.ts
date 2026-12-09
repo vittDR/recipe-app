@@ -334,7 +334,10 @@ export const fr: Dictionary = {
     nothingMissing: 'Vous avez tout',
     addToList: 'Ajouter aux courses',
     cook: 'En cuisine',
-    other: 'Voir l’autre match',
+    other_one: 'Voir l’autre match',
+    other_other: 'Voir les {count} autres matchs',
+    otherTitle: 'Vos autres matchs',
+    otherSubtitle: 'Vous avez tous dit oui à ces plats aussi. Choisissez-en un pour ce soir.',
     viewRecipe: 'Voir la recette',
   },
   noMatch: {

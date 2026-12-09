@@ -336,7 +336,10 @@ export const en = {
     nothingMissing: 'You have everything',
     addToList: 'Add to list',
     cook: 'Cook it',
-    other: 'See other match',
+    other_one: 'See the other match',
+    other_other: 'See the {count} other matches',
+    otherTitle: 'Your other matches',
+    otherSubtitle: 'Everyone said yes to these too. Pick one for tonight instead.',
     viewRecipe: 'See the recipe',
   },
   noMatch: {
