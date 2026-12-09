@@ -1,7 +1,7 @@
 // Deck generation: hard filters from everyone's rules, then a score mixing
 // goal fit (weighted by how much each eater minds it), taste, mood, pantry
-// overlap and household history. 20 cards in three tiers: 8 very close to
-// everyone's taste, 9 close (maybe more one person's), 3 wildcards that fit
+// overlap and household history. 15 cards in three tiers: 6 very close to
+// everyone's taste, 6 close (maybe more one person's), 3 wildcards that fit
 // the goals but take liberties; kept varied, and always a few dishes of the
 // season. What a deck of the last few days dealt sits out (REST_DAYS) unless
 // the library can't fill the deck without it.
@@ -205,7 +205,7 @@ export const ROTATION_DAYS = 14;
 export const REST_DAYS = 4;
 
 /** Cards in a deck. */
-export const DECK_SIZE = 20;
+export const DECK_SIZE = 15;
 
 /**
  * A household favourite is worth this much more: about as much as a dish
@@ -218,7 +218,7 @@ export const FAVORITE_BONUS = 1;
 export const SEASON_BONUS = 0.5;
 /** A seasonal dish out of season: worth this much less, but never left out (there are imports). */
 export const OFF_SEASON_PENALTY = 0.8;
-/** At least this share of a deck is seasonal dishes in season, when the library has them (5 of 20). */
+/** At least this share of a deck is seasonal dishes in season, when the library has them (4 of 15). */
 export const SEASONAL_SHARE = 3 / 12;
 /** A meat dish loses this much for each flexitarian at the table (shared by the eaters). */
 export const FLEXITARIAN_MEAT_PENALTY = 0.6;
@@ -382,7 +382,7 @@ export const OCCASIONAL_DAYS = 14;
 
 // 5 of every 12 cards very close to everyone's taste, 2 wildcards that fit
 // everyone's goals but take liberties with taste, the rest close (one person
-// may like it more than the other): 8 / 9 / 3 in a deck of 20.
+// may like it more than the other): 6 / 6 / 3 in a deck of 15.
 export const CLOSE_SHARE = 5 / 12;
 export const WILDCARD_SHARE = 2 / 12;
 /** Taste weight for "very close" (on the least keen eater) and "close" (mostly on the keenest). */
@@ -433,7 +433,7 @@ export function tableVariety(varieties: number[]): number {
 /**
  * How strongly the deck's variety rules apply at a variety v: a quarter at 0
  * (a routine gets mostly its routine), in full at 1 (as before). Wildcards go
- * from none to 3 in 20, and the seasonal minimum from half to all of it.
+ * from none to 3 in 15, and the seasonal minimum from half to all of it.
  */
 export const varietyScale = (v: number) => 0.25 + 0.75 * v;
 

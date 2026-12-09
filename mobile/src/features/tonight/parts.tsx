@@ -43,7 +43,7 @@ export function IconTile({ name, tone = 'accent', size = 40, filled, solid }: {
   );
 }
 
-/** "Name ━━━━── 12 / 20": how far a partner is through the deck, in iris. */
+/** "Name ━━━━── 12 / 15": how far a partner is through the deck, in iris. */
 export function PersonProgress({ name, n, total }: { name?: string; n: number; total: number }) {
   const { c } = useTheme();
   return (
