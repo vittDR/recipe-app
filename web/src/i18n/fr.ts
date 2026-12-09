@@ -156,8 +156,8 @@ export const fr: Dictionary = {
     extrasOff: 'Vos objectifs couvrent tout le dîner.',
     disclaimer: 'Une estimation, pas un avis médical. Enceinte, allaitante ou avec un problème de santé ? Demandez à un médecin ou un diététicien.',
     use: 'Fixer mes objectifs',
-    applied: 'Objectifs fixés : {kcal} kcal · {protein} g de protéines, avec glucides, lipides et fibres',
-    appliedFloored: 'Objectifs fixés : {kcal} kcal (un minimum sûr) · {protein} g de protéines, avec glucides, lipides et fibres',
+    applied: 'Objectifs fixés : {kcal} kcal · {protein} g de protéines',
+    appliedFloored: 'Objectifs fixés : {kcal} kcal (un minimum sûr) · {protein} g de protéines',
     undo: 'Annuler',
   },
   tastes: {

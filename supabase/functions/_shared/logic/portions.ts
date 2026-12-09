@@ -27,9 +27,9 @@ export const KCAL_TOLERANCE = 0.2;
 /** Plate protein may fall this far short of target. */
 export const PROTEIN_SHORTFALL = 0.15;
 /** Plate fibre may fall this far short of target. */
-export const FIBRE_SHORTFALL = 0.15;
+export const FIBRE_SHORTFALL = 0.1;
 /** Plate carbs and fat may go this far over target. */
-export const CEILING_OVERSHOOT = 0.2;
+export const CEILING_OVERSHOOT = 0.1;
 export const DEFAULT_SERVINGS = 1;
 /**
  * A standard dinner: what a plate aims for when its eater has no calorie (or

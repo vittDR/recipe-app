@@ -47,12 +47,13 @@ test('carbs and fat are ceilings, fibre a floor; off or unknown never count', ()
   const fits = (over: Record<string, number | null>, r = recipe) => splitPot(r, [eater(over)])!.plates[0].fits;
 
   assert.equal(fits({}), true, 'no carbs, fat or fibre targets');
-  assert.equal(fits({ dinnerCarbsG: 80 }), true, '90 g carbs is within 20% over 80');
-  assert.equal(fits({ dinnerCarbsG: 70 }), false, '90 g carbs is too far over 70');
+  assert.equal(fits({ dinnerCarbsG: 85 }), true, '90 g carbs is within 10% over 85');
+  assert.equal(fits({ dinnerCarbsG: 80 }), false, '90 g carbs is more than 10% over 80');
   assert.equal(fits({ dinnerCarbsG: 200 }), true, 'well under a carbs ceiling is fine');
-  assert.equal(fits({ dinnerFatG: 20 }), false, '25 g fat is more than 20% over 20');
-  assert.equal(fits({ dinnerFibreG: 7 }), true, '6 g fibre is within 15% of 7');
-  assert.equal(fits({ dinnerFibreG: 10 }), false, '6 g fibre is short of 10');
+  assert.equal(fits({ dinnerFatG: 23 }), true, '25 g fat is within 10% over 23');
+  assert.equal(fits({ dinnerFatG: 22 }), false, '25 g fat is more than 10% over 22');
+  assert.equal(fits({ dinnerFibreG: 6.5 }), true, '6 g fibre is within 10% of 6.5');
+  assert.equal(fits({ dinnerFibreG: 7 }), false, '6 g fibre is more than 10% short of 7');
   assert.equal(fits({ dinnerFibreG: 3 }), true, 'more fibre is fine');
   assert.equal(fits({ dinnerCarbsG: null, dinnerFatG: null, dinnerFibreG: null }), true, 'switched off');
   assert.equal(fits({ dinnerFibreG: 30 }, { kcalPerServing: 700, proteinGPerServing: 40 }), true, 'unknown fibre is not held to it');

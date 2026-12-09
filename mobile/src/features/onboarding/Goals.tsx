@@ -4,8 +4,9 @@
 // Us > Goals (`editing`), with servings while the calorie goal is off.
 // "Not sure what you need?" opens MacroHelper's three pages inside this
 // screen: back (the bar, Android's back) steps through them and returns here
-// with the sliders as they were. Its estimate switches every goal on with its
-// numbers and sets the aim; the changed cards flash, and a toast offers Undo.
+// with the sliders as they were. Its estimate switches calories and protein on
+// with its numbers and sets the aim; carbs, fat and fibre get its numbers but
+// stay off unless they were on. The changed cards flash, and a toast offers Undo.
 import { useEffect, useState } from 'react';
 import { BackHandler, TextInput, View } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
@@ -167,7 +168,7 @@ export function GoalsScreen({ editing }: { editing?: boolean }) {
             </Card>
           </Press>
           {MACROS.map((m) => (
-            <MacroCard key={m.key} macro={m} on={state[m.key].on} value={state[m.key].value} flash={flash}
+            <MacroCard key={m.key} macro={m} on={state[m.key].on} value={state[m.key].value} flash={flash && state[m.key].on}
               onToggle={(on) => setState({ ...state, [m.key]: { ...state[m.key], on } })}
               onValue={(value) => setState({ ...state, [m.key]: { ...state[m.key], value } })} />
           ))}

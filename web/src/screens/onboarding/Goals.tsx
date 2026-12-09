@@ -7,9 +7,10 @@
 // "Not sure what you need?" opens MacroHelper's three pages, each its own
 // history entry (same path, the page number as `macroHelp` in the location
 // state), so every kind of back steps through them and returns here with the
-// sliders as they were. Its estimate switches every goal on with its numbers
-// (carbs and fat as ceilings, fibre as a floor) and sets the aim
-// (member_goals.goal). The changed cards flash, and a toast offers Undo.
+// sliders as they were. Its estimate switches calories and protein on with
+// its numbers and sets the aim (member_goals.goal); carbs, fat and fibre get
+// its numbers but stay off unless they were on, so switching one on starts
+// from them. The changed cards flash, and a toast offers Undo.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { Icon } from '../../components/Icon.tsx';
@@ -157,7 +158,7 @@ export function GoalsScreen({ editing }: { editing?: boolean }) {
           <span className="helper-entry__action">{t('macroHelp.entryAction')}</span>
         </button>
         {MACROS.map((m) => (
-          <MacroCard key={m.key} macro={m} on={state[m.key].on} value={state[m.key].value} flash={flash}
+          <MacroCard key={m.key} macro={m} on={state[m.key].on} value={state[m.key].value} flash={flash && state[m.key].on}
             onToggle={(on) => setState({ ...state, [m.key]: { ...state[m.key], on } })}
             onValue={(value) => setState({ ...state, [m.key]: { ...state[m.key], value } })} />
         ))}
