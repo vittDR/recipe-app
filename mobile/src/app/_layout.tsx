@@ -1,3 +1,4 @@
+import '@/platform/intl.ts';
 // Root: providers, the onboarding gate, toasts and confirmation sheets.
 
 import 'expo-sqlite/localStorage/install';
