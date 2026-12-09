@@ -585,7 +585,7 @@ export const fr: Dictionary = {
     addPhotoHint: 'Prendre ou choisir dans la galerie',
     takePhoto: 'Prendre une photo',
     choosePhoto: 'Choisir dans la galerie',
-    cameraDenied: 'DINEAMITE n’a pas accès à l’appareil photo.',
+    cameraDenied: '{app} n’a pas accès à l’appareil photo.',
     openSettings: 'Réglages',
     changePhoto: 'Changer',
     newTitle: 'Nouvelle recette',

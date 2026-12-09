@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "DINEAMITE",
+    "name": "Dineamite",
     "slug": "dineamite",
     "scheme": "dineamite",
     "version": "1.0.0",
@@ -55,8 +55,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "DINEAMITE uses your photos to add a picture to a recipe.",
-          "cameraPermission": "DINEAMITE uses the camera to take a picture of a recipe.",
+          "photosPermission": "Dineamite uses your photos to add a picture to a recipe.",
+          "cameraPermission": "Dineamite uses the camera to take a picture of a recipe.",
           "microphonePermission": false
         }
       ],

@@ -587,7 +587,7 @@ export const en = {
     addPhotoHint: 'Take one or choose from your library',
     takePhoto: 'Take a photo',
     choosePhoto: 'Choose from library',
-    cameraDenied: 'DINEAMITE isn’t allowed to use the camera.',
+    cameraDenied: '{app} isn’t allowed to use the camera.',
     openSettings: 'Settings',
     changePhoto: 'Change',
     newTitle: 'New recipe',
