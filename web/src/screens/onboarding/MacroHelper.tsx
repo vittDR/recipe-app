@@ -1,7 +1,7 @@
 // Goals > "Not sure what you need?": three pages (about you, how active, your
-// goal) that estimate a dinner calorie and protein target
-// (logic/macroEstimate.ts). Nothing typed here is saved or sent: it lives in
-// this component's state and is gone when the helper closes. Only the two
+// goal) that estimate dinner targets for calories, protein, carbs, fat and
+// fibre (logic/macroEstimate.ts). Nothing typed here is saved or sent: it lives
+// in this component's state and is gone when the helper closes. Only the
 // targets and the aim go back to Goals, on "Set my goals".
 //
 // Each page is a history entry of its own (Goals.tsx keeps the page number in

@@ -1,11 +1,8 @@
-// "Not sure what you need?" (Goals): a dinner calorie and protein target from
-// sex, age, height, weight, how active someone is, what they're aiming for and
-// how big dinner is in their day. Nothing here is stored: the numbers are
-// computed on the device, and only the two targets (and the aim) are kept.
-//
-// Only calories and protein: the app reads carbs and fat as ceilings and fibre
-// as a floor (portions.ts), so an expected amount set as one would filter out
-// most dinners. Those stay something people switch on themselves.
+// "Not sure what you need?" (Goals): dinner targets for calories, protein,
+// carbs, fat and fibre from sex, age, height, weight, how active someone is,
+// what they're aiming for and how big dinner is in their day. Nothing here is
+// stored: the numbers are computed on the device, and only the targets (and
+// the aim) are kept.
 //
 // Calories: Mifflin–St Jeor resting energy times a physical activity level.
 // The levels follow what doubly labelled water studies measure (FAO/WHO/UNU
@@ -26,6 +23,17 @@
 // inflated targets. Dinner takes 5 points more of the day's protein than of its
 // calories, but protein never goes over 35% of the dinner's calories: real
 // recipes rarely do, and a target they can't reach would empty the deck.
+// Carbs, fat and fibre: the app reads carbs and fat as ceilings and fibre as a
+// floor (portions.ts), so each is set as a limit, not as the amount expected,
+// and from the dinner's calories (the main dish's, with extras):
+// - carbs at most 55% of them, the upper half of the reference range (EFSA
+//   45–60% of energy);
+// - fat at most 40%, the top of ANSES's 35–40% (EFSA, WHO: 20–35%); at 35%,
+//   with the 20% leeway, about a quarter of the library would no longer fit;
+// - fibre at least 8 g per 1,000 kcal, about a third short of the day's 25 g
+//   minimum (EFSA) at an even pace: the full share (12–15 g per 1,000) would
+//   leave out a third to half of the library, so the rest of the day carries it.
+// Together about 4 in 5 recipes in the library still fit those three.
 
 export type Sex = 'female' | 'male';
 export type Activity = 'sedentary' | 'light' | 'active' | 'very';
@@ -68,6 +76,11 @@ const TRAINING_PROTEIN_BONUS = 0.2;
 /** Protein's most of the dinner's calories (4 kcal a gram). */
 const MAX_PROTEIN_KCAL_SHARE = 0.35;
 const PROTEIN_EXTRA_SHARE = 0.05;
+/** Carbs' and fat's most of the dinner's calories (4 and 9 kcal a gram). */
+export const MAX_CARBS_KCAL_SHARE = 0.55;
+export const MAX_FAT_KCAL_SHARE = 0.4;
+/** Fibre's least per 1,000 kcal of dinner. */
+export const MIN_FIBRE_PER_1000_KCAL = 8;
 
 export const MIN_DAILY_KCAL = 1200;
 /** Under this BMI, losing weight isn't offered. */
@@ -75,13 +88,21 @@ export const UNDERWEIGHT_BMI = 18.5;
 /** The share of dinner kept for a dessert or a starter. */
 export const EXTRAS_SHARE = 0.2;
 
-/** The sliders' ranges and steps (Goals.tsx). */
+/** The sliders' ranges and steps (web/src/lib/goals.ts MACROS). */
 const KCAL = { min: 300, max: 2000, step: 25 };
 const PROTEIN = { min: 10, max: 150, step: 5 };
+const CARBS = { min: 5, max: 250, step: 5 };
+const FAT = { min: 5, max: 120, step: 5 };
+const FIBRE = { min: 1, max: 50, step: 1 };
 
 export interface DinnerEstimate {
   kcal: number;
   protein: number;
+  /** At most this much (a ceiling, as the app reads it). */
+  carbs: number;
+  fat: number;
+  /** At least this much (a floor). */
+  fibre: number;
   /** Raised to the daily calorie floor. */
   floored: boolean;
   /** Cut to a slider's range. */
@@ -141,7 +162,13 @@ export function dinnerEstimate(b: Body): DinnerEstimate {
   const protein = fit(referenceWeight(b.heightCm, b.weightKg) * perKg * (share + PROTEIN_EXTRA_SHARE), PROTEIN);
   // No more than 35% of the dinner's calories, rounded down to the slider's step.
   const ceiling = Math.max(PROTEIN.min, Math.floor((kcal.value * MAX_PROTEIN_KCAL_SHARE) / 4 / PROTEIN.step) * PROTEIN.step);
-  return { kcal: kcal.value, protein: Math.min(protein.value, ceiling), floored: day.floored, capped: kcal.capped || protein.capped, extrasKcal, aim };
+  const carbs = fit((kcal.value * MAX_CARBS_KCAL_SHARE) / 4, CARBS).value;
+  const fat = fit((kcal.value * MAX_FAT_KCAL_SHARE) / 9, FAT).value;
+  const fibre = fit((kcal.value * MIN_FIBRE_PER_1000_KCAL) / 1000, FIBRE).value;
+  return {
+    kcal: kcal.value, protein: Math.min(protein.value, ceiling), carbs, fat, fibre,
+    floored: day.floored, capped: kcal.capped || protein.capped, extrasKcal, aim,
+  };
 }
 
 /** Imperial, for people who measure in feet and pounds. */

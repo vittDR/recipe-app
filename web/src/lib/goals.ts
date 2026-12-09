@@ -1,5 +1,6 @@
 // The dinner goals as the Goals step shows them: each macro's column, icon,
 // range and default (platform-free, shared with the native app).
+import type { DinnerEstimate } from '@logic/macroEstimate.ts';
 import { DEFAULT_DINNER } from '@logic/portions.ts';
 import type { IconName } from '../components/iconPaths.ts';
 import type { MessageKey } from '../i18n/core.ts';
@@ -29,4 +30,16 @@ export function initialMacros(goals: MemberGoals | null): MacroState {
     const saved = goals[MACRO_COLUMN[m.key]];
     return [m.key, { on: saved != null, value: saved ?? m.value }];
   })) as MacroState;
+}
+
+/** The calculator's estimate (logic/macroEstimate.ts) on the goals: every macro switched on with its number. */
+export function withEstimate(state: MacroState, e: DinnerEstimate): MacroState {
+  return {
+    ...state,
+    kcal: { on: true, value: e.kcal },
+    protein: { on: true, value: e.protein },
+    carbs: { on: true, value: e.carbs },
+    fat: { on: true, value: e.fat },
+    fibre: { on: true, value: e.fibre },
+  };
 }

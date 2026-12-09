@@ -1,8 +1,9 @@
 // Goals > "Not sure what you need?" (the web app's MacroHelper.tsx): three
-// pages (about you, how active and your goal, dinner) that estimate a dinner
-// calorie and protein target (logic/macroEstimate.ts). Nothing typed here is
-// saved or sent: it lives in this component's state and is gone when the
-// helper closes. Only the two targets and the aim go back to Goals, on "Set my goals".
+// pages (about you, how active and your goal, dinner) that estimate dinner
+// targets for calories, protein, carbs, fat and fibre (logic/macroEstimate.ts).
+// Nothing typed here is saved or sent: it lives in this component's state and
+// is gone when the helper closes. Only the targets and the aim go back to
+// Goals, on "Set my goals".
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { getLocales } from 'expo-localization';

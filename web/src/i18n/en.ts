@@ -158,8 +158,8 @@ export const en = {
     extrasOff: 'Your goals cover the whole dinner.',
     disclaimer: 'An estimate, not medical advice. Pregnant, breastfeeding or managing a health condition? Ask a doctor or dietitian.',
     use: 'Set my goals',
-    applied: 'Goals set: {kcal} kcal · {protein} g protein',
-    appliedFloored: 'Goals set: {kcal} kcal (a safe minimum) · {protein} g protein',
+    applied: 'Goals set: {kcal} kcal · {protein} g protein, with carbs, fat and fibre',
+    appliedFloored: 'Goals set: {kcal} kcal (a safe minimum) · {protein} g protein, with carbs, fat and fibre',
     undo: 'Undo',
   },
   tastes: {
