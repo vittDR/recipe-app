@@ -1,7 +1,7 @@
 // Your plate and the pot, part by part (logic/portions.ts planPlate, mirrored
 // by my_portion() in SQL). The parts are worked out here from the recipe's
 // lines, so a stale stored classification never decides a plate.
-import { PLATE_PARTS, plateParts, platePartOf, traitsOf, type PartMacros, type PlatePart, type PlateParts } from '@logic/classify.ts';
+import { classifyRow, PLATE_PARTS, plateParts, platePartOf, starchIsDish, traitsOf, type PartMacros, type PlatePart, type PlateParts } from '@logic/classify.ts';
 import { scaleQuantity } from '@logic/groceries.ts';
 import { gramsOf, type Catalog, type CatalogEntry } from '@logic/ingredients.ts';
 import { macrosOf as recipeMacros, plateServings, splitPot, targetsOf, type PartFactors } from '@logic/portions.ts';
@@ -23,16 +23,31 @@ export interface Portion {
   pot_factors: PartFactors | null;
 }
 
+/** The recipe as a plate needs it: what it classifies from (its title, tags, steps…). */
+type PlateRecipe = Pick<Recipe, 'title' | 'servings' | 'tags'> & Partial<Recipe>;
+
+/**
+ * A serving's macros and weight by part, from the recipe's lines, and whether
+ * its starch is the dish (the kind of dish it is, classify.ts STARCH_DISHES):
+ * what logic/portions.ts and my_portion() fit each plate with.
+ */
+export function recipeParts(recipe: PlateRecipe, ingredients: RecipeIngredient[], catalog: Catalog): PlateParts {
+  const families = classifyRow({ ...recipe, recipe_ingredients: ingredients }, catalog).dish_families;
+  return plateParts(
+    ingredients.map((i) => ({ quantity: i.quantity, unit: i.unit, catalog: catalog.find(i.name) })),
+    recipe.servings,
+    starchIsDish(families),
+  );
+}
+
 /** Your plate for a recipe, for everyone in the household or the deck's eaters. */
 export async function fetchPortion(
-  recipe: Pick<Recipe, 'id' | 'servings'>,
+  recipe: PlateRecipe & Pick<Recipe, 'id'>,
   ingredients: RecipeIngredient[],
   table?: { eaters?: string[] | null; extra?: string[] | null },
 ): Promise<Portion | null> {
   const catalog = await loadCatalog().catch(() => null);
-  const parts = catalog
-    ? plateParts(ingredients.map((i) => ({ quantity: i.quantity, unit: i.unit, catalog: catalog.find(i.name) })), recipe.servings)
-    : null;
+  const parts = catalog ? recipeParts(recipe, ingredients, catalog) : null;
   const { data } = await supabase.rpc('my_portion', {
     p_recipe: recipe.id, p_eaters: table?.eaters ?? null, p_extra: table?.extra ?? null, p_parts: parts,
   });
@@ -112,7 +127,7 @@ export interface TablePlate {
  * has no calories to work from.
  */
 export async function fetchTablePlates(
-  recipe: Pick<Recipe, 'servings' | 'kcal_per_serving' | 'protein_g_per_serving'>,
+  recipe: PlateRecipe & Pick<Recipe, 'kcal_per_serving' | 'protein_g_per_serving'>,
   ingredients: RecipeIngredient[],
   members: Member[],
   userId: string,
@@ -129,9 +144,7 @@ export async function fetchTablePlates(
     supabase.from('member_goals').select('*').in('user_id', ids),
     supabase.from('household_eaters').select('id, name, portion').eq('household_id', householdId).order('created_at'),
   ]);
-  const parts = catalog
-    ? plateParts(ingredients.map((i) => ({ quantity: i.quantity, unit: i.unit, catalog: catalog.find(i.name) })), recipe.servings)
-    : null;
+  const parts = catalog ? recipeParts(recipe, ingredients, catalog) : null;
   const byUser = new Map(((goals.data ?? []) as MemberGoals[]).map((g) => [g.user_id, g]));
   const ordered = [...members].sort((a, b) => Number(b.user_id === userId) - Number(a.user_id === userId));
   const split = splitPot(recipeMacros(recipe, null, parts), ordered.map((m) => targetsOf(m.user_id, byUser.get(m.user_id))));

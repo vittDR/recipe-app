@@ -5,15 +5,20 @@ import { PLATE_PARTS, type PartMacros, type PlatePart, type PlateParts } from '.
 // aims for that many standard dinners (DEFAULT_DINNER). When the recipe's
 // parts are known (classify.ts plateParts), each plate is fitted to its
 // eater's goals part by part (planPlate), as far as each part can move:
-// - protein to their protein target (0.6–2 servings), and up further when the
-//   plate is still short of calories; a fatty protein (guanciale, sausage,
+// - protein to their protein target (from 0.6 of a serving up to 2
+//   servings, or up to PROTEIN_MAX_G as bought where that's more: a chicken
+//   breast or a fish fillet can grow further than a heavy serving of beans or
+//   mussels in their shells), and up further when the plate is still short of calories; a fatty protein (guanciale, sausage,
 //   eggs with yolks and cheese: under LEAN_PROTEIN_SHARE of its calories from
 //   protein) isn't raised for the protein target, since more of it adds far
 //   more fat than protein: the plate falls short and doesn't fit instead;
-// - the starch base to their calories and under their carbs (0.75–2
-//   servings): it's what moves first, but never so far that the dish stops
-//   being itself (a carbonara keeps its pasta): a plate it can't bring near
-//   their calories doesn't fit, and isn't proposed;
+// - the starch base to their calories and under their carbs (up to 2
+//   servings): it's what moves first. Where the starch is the dish (pasta,
+//   noodles, a risotto, a wrap: classify.ts STARCH_DISHES) it keeps 0.75 of
+//   a serving, so the dish stays itself (a carbonara keeps its pasta); served
+//   alongside (rice with a curry, potatoes with a roast) it can go down to
+//   0.25. A plate it can't bring near their calories doesn't fit, and isn't
+//   proposed;
 // - vegetables never under a full serving; up to their fibre, and up by as
 //   much starch as was taken off, so a lighter plate stays a full one;
 // - the rest (the sauce or condiment, aromatics, stock) is one serving each:
@@ -48,7 +53,12 @@ export function plateServings(e: Pick<EaterTargets, 'dinnerKcal' | 'servings'>):
   if (e.dinnerKcal && e.dinnerKcal > 0) return 1;
   return e.servings && e.servings > 0 ? e.servings : DEFAULT_SERVINGS;
 }
-/** How far each part may move, as a multiple of the eater's servings. Fat is set for the table (TABLE_FAT). */
+/**
+ * How far each part may move, as a multiple of the eater's servings. Fat is
+ * set for the table (TABLE_FAT). The protein's top is PROTEIN_MAX_G where
+ * that's more than 2 servings; the starch's bottom is STARCH_SIDE_MIN when it's served
+ * alongside the dish.
+ */
 export const PART_LIMITS: Record<PlatePart, [number, number]> = {
   protein: [0.6, 2],
   starch: [0.75, 2],
@@ -56,6 +66,18 @@ export const PART_LIMITS: Record<PlatePart, [number, number]> = {
   fat: [1, 1],
   rest: [1, 1],
 };
+/** The starch's least, in servings, when it's served alongside rather than being the dish. */
+export const STARCH_SIDE_MIN = 0.25;
+/**
+ * How much of the protein part a plate may take, in grams as bought (about
+ * 300 g of meat or fish once cooked), where 2 servings would be less: light
+ * servings grow further, heavy ones keep their 2 servings. A ceiling at this
+ * weight would cut plates that already reach high protein goals: the median
+ * serving of the protein part is 200 g as bought, and it counts beans,
+ * yogurt and shellfish in their shells too.
+ */
+export const PROTEIN_MAX_G = 400;
+
 /** How much of the recipe's fat the pot may keep, tried from the top: cut only when it helps the table fit. */
 export const TABLE_FAT = [1, 0.75, 0.5] as const;
 /**
@@ -201,7 +223,13 @@ export function planPlate(recipe: RecipeMacros, e: EaterTargets, fat = 1): PartF
   if (!parts) return { ...uniform(s), fat: s * fat };
   const m = (p: PlatePart, key: keyof PartMacros) => parts[p]?.[key] ?? 0;
   const f: PartFactors = { protein: s, starch: s, veg: Math.max(s, 1), fat: s * fat, rest: s };
-  const lim = (p: PlatePart) => PART_LIMITS[p].map((x) => x * (p === 'veg' ? Math.max(s, 1) : s)) as [number, number];
+  const lim = (p: PlatePart): [number, number] => {
+    const [lo, hi] = PART_LIMITS[p].map((x) => x * (p === 'veg' ? Math.max(s, 1) : s));
+    if (p === 'starch' && parts.starch_is_dish === false) return [STARCH_SIDE_MIN * s, hi];
+    const grams = parts.protein?.grams ?? 0;
+    if (p === 'protein' && grams > 0) return [lo, Math.max(hi, PROTEIN_MAX_G / grams)];
+    return [lo, hi];
+  };
   const total = (key: keyof PartMacros) => PLATE_PARTS.reduce((sum, q) => sum + m(q, key) * f[q], 0);
   // The factor of part p that brings `key` to target, the others as they are.
   const solve = (p: PlatePart, key: keyof PartMacros, target: number) => f[p] + (target - total(key)) / m(p, key);

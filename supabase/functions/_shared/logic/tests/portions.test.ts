@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { macrosOf, plateServings, splitPot, targetsOf } from '../portions.ts';
+import { macrosOf, plateServings, PROTEIN_MAX_G, splitPot, STARCH_SIDE_MIN, targetsOf } from '../portions.ts';
 
 test('without parts, plates are servings times the per-serving macros', () => {
   const s = splitPot({ kcalPerServing: 500, proteinGPerServing: 40 }, [
@@ -248,4 +248,32 @@ test('parts: a fatty protein is not raised for the protein target, nor the pasta
   assert.ok(!p.fits, 'short of protein: not proposed');
   // A lean protein is still raised to the target.
   assert.ok(splitPot(byParts, [{ userId: 'a', dinnerKcal: 750, dinnerProteinG: 50 }])!.plates[0].factors.protein > 1);
+});
+
+test('parts: the starch keeps three quarters where it is the dish, a quarter where it is served alongside', () => {
+  // A light eater at 450 kcal: the starch is what goes first.
+  const light = { userId: 'a', dinnerKcal: 450, dinnerProteinG: 30 };
+  const asDish = splitPot({ ...byParts, parts: { ...parts, starch_is_dish: true } }, [light])!.plates[0];
+  const alongside = splitPot({ ...byParts, parts: { ...parts, starch_is_dish: false } }, [light])!.plates[0];
+  assert.equal(asDish.factors.starch, 0.75, 'the pasta stays');
+  assert.equal(alongside.factors.starch, STARCH_SIDE_MIN, 'the rice can go');
+  assert.ok(alongside.kcal < asDish.kcal);
+  assert.ok(Math.abs(alongside.kcalGap) <= 0.2 && alongside.fits, `${alongside.kcal} kcal`);
+  // Parts from before the flag: the dish, as before.
+  assert.equal(splitPot(byParts, [light])!.plates[0].factors.starch, 0.75);
+});
+
+test('parts: the protein goes up to 400 g as bought where 2 servings would be less', () => {
+  // 150 g of chicken a serving; a lifter at 1,100 kcal and 100 g of protein.
+  const lifter = { userId: 'b', dinnerKcal: 1100, dinnerProteinG: 100 };
+  const weighed = { ...byParts, parts: { ...parts, protein: { ...parts.protein, grams: 150 } } };
+  const p = splitPot(weighed, [lifter])!.plates[0];
+  assert.ok(p.factors.protein > 2, `${p.factors.protein} servings`);
+  assert.ok(p.factors.protein * 150 <= PROTEIN_MAX_G, `${p.factors.protein * 150} g`);
+  assert.ok(p.proteinG > splitPot(byParts, [lifter])!.plates[0].proteinG, 'more than at 2 servings');
+  // Unknown weight: 2 servings, as before.
+  assert.equal(splitPot(byParts, [lifter])!.plates[0].factors.protein, 2);
+  // A heavy serving (beans, mussels in their shells) keeps its 2 servings: nobody gets less than before.
+  const heavy = { ...byParts, parts: { ...parts, protein: { ...parts.protein, grams: 300 } } };
+  assert.equal(splitPot(heavy, [lifter])!.plates[0].factors.protein, 2);
 });
