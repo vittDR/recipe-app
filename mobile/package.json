@@ -51,7 +51,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
     "export:web": "expo export --platform web",
-    "doctor": "expo-doctor"
+    "doctor": "expo-doctor",
+    "ios:free": "DINEAMITE_FREE_SIGNING=1 expo prebuild --clean --platform ios && DINEAMITE_FREE_SIGNING=1 expo run:ios --device"
   },
   "private": true
 }
