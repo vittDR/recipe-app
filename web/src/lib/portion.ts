@@ -88,7 +88,7 @@ export function myPlate(
   return { kcal: recipe.kcal_per_serving * n, protein_g: (recipe.protein_g_per_serving ?? 0) * n };
 }
 
-/** One person's plate at the table: how much of each part, and its kcal and protein. */
+/** One person's plate at the table: how much of each part, and its macros. */
 export interface TablePlate {
   id: string;
   name: string;
@@ -98,6 +98,10 @@ export interface TablePlate {
   servings: number;
   kcal: number;
   protein_g: number;
+  /** Null when the recipe's ingredients couldn't be read. */
+  carbs_g: number | null;
+  fat_g: number | null;
+  fibre_g: number | null;
   factors: PartFactors;
 }
 
@@ -134,16 +138,21 @@ export async function fetchTablePlates(
   if (!split) return null;
   const plates: TablePlate[] = split.plates.map((p, k) => ({
     id: p.userId, name: ordered[k].profile?.first_name ?? '', color: ordered[k].profile?.color ?? null, member: true,
-    servings: p.servings, kcal: p.kcal, protein_g: p.proteinG, factors: p.factors,
+    servings: p.servings, kcal: p.kcal, protein_g: p.proteinG,
+    carbs_g: p.carbsG, fat_g: p.fatG, fibre_g: p.fibreG, factors: p.factors,
   }));
   const extras = ((extra.data ?? []) as { id: string; name: string; portion: number }[])
     .filter((e) => !table?.eaters || (table.extra ?? []).includes(e.id));
   for (const e of extras) {
+    // The pot's fat is cut for everyone, extra eaters too.
+    const factors = { protein: e.portion, starch: e.portion, veg: e.portion, fat: e.portion * split.fat, rest: e.portion };
     plates.push({
       id: e.id, name: e.name, color: null, member: false, servings: e.portion,
       kcal: kcal * e.portion, protein_g: (recipe.protein_g_per_serving ?? 0) * e.portion,
-      // The pot's fat is cut for everyone, extra eaters too.
-      factors: { protein: e.portion, starch: e.portion, veg: e.portion, fat: e.portion * split.fat, rest: e.portion },
+      carbs_g: partsTotal(parts, factors, 'carbs_g'),
+      fat_g: partsTotal(parts, factors, 'fat_g'),
+      fibre_g: partsTotal(parts, factors, 'fiber_g'),
+      factors,
     });
   }
   return plates;

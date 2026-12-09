@@ -208,3 +208,22 @@ test('parts: with a calorie goal, servings are ignored', () => {
   assert.equal(f.servings, 1);
   assert.deepEqual(f.factors, { protein: 1.45, starch: 1.35, veg: 1, fat: 1, rest: 1 });
 });
+
+test('plates carry their carbs, fat and fibre, part by part', () => {
+  const s = splitPot(byParts, [{ userId: 'a', dinnerKcal: null, dinnerProteinG: null }])!;
+  const p = s.plates[0];
+  // protein 1.15, starch 1.05, veg 1, rest 1 (the standard dinner above).
+  const near = (a: number | null, b: number) => assert.ok(a != null && Math.abs(a - b) < 1e-9, `${a} vs ${b}`);
+  near(p.carbsG, 60 * 1.05 + 8 + 2);
+  near(p.fatG, 8 * 1.15 + 1.05 + 16);
+  near(p.fibreG, 3 * 1.05 + 4);
+  // Unknown per-serving values stay unknown.
+  const plain = splitPot({ kcalPerServing: 500, proteinGPerServing: 40 }, [{ userId: 'a', dinnerKcal: 500, dinnerProteinG: null }])!;
+  assert.deepEqual([plain.plates[0].carbsG, plain.plates[0].fatG, plain.plates[0].fibreG], [null, null, null]);
+});
+
+test('macrosOf: without a classification, carbs, fat and fibre are summed over the parts', () => {
+  const m = macrosOf({ kcal_per_serving: 700, protein_g_per_serving: 40 }, null, parts);
+  assert.deepEqual([m.carbsGPerServing, m.fatGPerServing, m.fibreGPerServing], [70, 25, 7]);
+  assert.equal(macrosOf({ kcal_per_serving: 700, protein_g_per_serving: 40 }, null, null).carbsGPerServing, null);
+});

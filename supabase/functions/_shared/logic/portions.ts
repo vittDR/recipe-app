@@ -101,7 +101,16 @@ export interface RecipeMacros {
   fibreGPerServing?: number | null;
 }
 
-/** A recipe's per-serving macros: calories and protein as stored, the rest from its classification. */
+/** A serving's total of one macro over its parts; null when no ingredient could be read. */
+function partsSum(parts: PlateParts | null | undefined, key: keyof PartMacros): number | null {
+  if (!parts || PLATE_PARTS.every((p) => (parts[p]?.kcal ?? 0) === 0)) return null;
+  return PLATE_PARTS.reduce((sum, p) => sum + (parts[p]?.[key] ?? 0), 0);
+}
+
+/**
+ * A recipe's per-serving macros: calories and protein as stored, carbs, fat
+ * and fibre from its classification, else summed over its parts.
+ */
 export function macrosOf(
   row: { kcal_per_serving: number | null; protein_g_per_serving: number | null },
   nutrition?: { carbs_g?: number | null; fat_g?: number | null; fiber_g?: number | null } | null,
@@ -111,9 +120,9 @@ export function macrosOf(
     parts: parts ?? null,
     kcalPerServing: row.kcal_per_serving,
     proteinGPerServing: row.protein_g_per_serving,
-    carbsGPerServing: nutrition?.carbs_g ?? null,
-    fatGPerServing: nutrition?.fat_g ?? null,
-    fibreGPerServing: nutrition?.fiber_g ?? null,
+    carbsGPerServing: nutrition?.carbs_g ?? partsSum(parts, 'carbs_g'),
+    fatGPerServing: nutrition?.fat_g ?? partsSum(parts, 'fat_g'),
+    fibreGPerServing: nutrition?.fiber_g ?? partsSum(parts, 'fiber_g'),
   };
 }
 
@@ -121,6 +130,10 @@ export interface Plate {
   userId: string;
   kcal: number;
   proteinG: number;
+  /** Carbs, fat and fibre on the plate; null when the recipe's value is unknown. */
+  carbsG: number | null;
+  fatG: number | null;
+  fibreG: number | null;
   servings: number;
   /** How much of each part of a serving is on the plate. */
   factors: PartFactors;
@@ -224,13 +237,17 @@ function plateFor(recipe: RecipeMacros, e: EaterTargets, fat: number): Plate {
   const proteinG = value(recipe.proteinGPerServing ?? 0, 'protein_g');
   const kcalGap = gap(kcal, e.dinnerKcal);
   const proteinGap = gap(proteinG, e.dinnerProteinG);
-  const known = (perServing: number | null | undefined, key: keyof PartMacros, target: number | null | undefined) =>
-    perServing == null ? 0 : gap(value(perServing, key), target ?? null);
-  const carbsGap = known(recipe.carbsGPerServing, 'carbs_g', e.dinnerCarbsG);
-  const fatGap = known(recipe.fatGPerServing, 'fat_g', e.dinnerFatG);
-  const fibreGap = known(recipe.fibreGPerServing, 'fiber_g', e.dinnerFibreG);
+  const known = (perServing: number | null | undefined, key: keyof PartMacros) =>
+    perServing == null ? null : value(perServing, key);
+  const carbsG = known(recipe.carbsGPerServing, 'carbs_g');
+  const fatG = known(recipe.fatGPerServing, 'fat_g');
+  const fibreG = known(recipe.fibreGPerServing, 'fiber_g');
+  const unknownOr = (v: number | null, target: number | null | undefined) => (v == null ? 0 : gap(v, target ?? null));
+  const carbsGap = unknownOr(carbsG, e.dinnerCarbsG);
+  const fatGap = unknownOr(fatG, e.dinnerFatG);
+  const fibreGap = unknownOr(fibreG, e.dinnerFibreG);
   return {
-    userId: e.userId, kcal, proteinG, servings, factors, kcalGap, proteinGap, carbsGap, fatGap, fibreGap,
+    userId: e.userId, kcal, proteinG, carbsG, fatG, fibreG, servings, factors, kcalGap, proteinGap, carbsGap, fatGap, fibreGap,
     fits: Math.abs(kcalGap) <= KCAL_TOLERANCE && -proteinGap <= PROTEIN_SHORTFALL
       && carbsGap <= CEILING_OVERSHOOT && fatGap <= CEILING_OVERSHOOT && -fibreGap <= FIBRE_SHORTFALL,
   };
