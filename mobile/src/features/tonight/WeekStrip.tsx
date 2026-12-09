@@ -12,14 +12,11 @@
 //                                  terracotta ring round the dish; the badge stays
 // Which evenings are in is set in WeekSheet, from the calendar button in Ce soir's title bar;
 // the sheet's Calendar pill opens every other evening (app/calendar.tsx).
-// Swiping drags the dates with the finger; the new week slides in from that side.
-import { useEffect, useRef } from 'react';
-import { Pressable, Text, View } from 'react-native';
+// The strip is one continuous row of weeks: it follows the finger and snaps to a Monday.
+import { useLayoutEffect, useRef, useState } from 'react';
+import { Pressable, ScrollView, Text, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
 import { Image } from 'expo-image';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
-import { scheduleOnRN } from 'react-native-worklets';
 import { isoWeekday } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { addDays } from '@web/lib/dates.ts';
@@ -47,104 +44,106 @@ export interface SheetDay {
 
 const PICTURE: DayState[] = ['chosen', 'toRate', 'rated', 'favourite'];
 
-/** A horizontal swipe at least this long (pt) changes the week. */
-const SWIPE_MIN = 40;
 const CIRCLE = 34;
 /** 18 round dots spaced evenly round the ring. */
 const RING_R = 16;
 const RING_GAP = (2 * Math.PI * RING_R) / 18;
+/** The week before, this one, the week after: one page each, this one in the middle. */
+const PAGES = [-7, 0, 7] as const;
 
-export function WeekStrip({ days, today, selected, onSelect, onWeek }: {
-  days: StripDay[]; today: string; selected: string; onSelect: (date: string) => void;
-  /** Swiped: -1 the week before, 1 the week after. */
+export function WeekStrip({ week, dayOf, today, selected, onSelect, onWeek }: {
+  /** Monday to Sunday of the selected evening's week. */
+  week: string[];
+  /** How an evening shows, for this week and the ones either side. */
+  dayOf: (date: string) => StripDay;
+  today: string; selected: string; onSelect: (date: string) => void;
+  /** Swiped to a neighbouring week: -1 the week before, 1 the week after. */
   onWeek?: (step: -1 | 1) => void;
 }) {
   const { t, list, locale } = useI18n();
   const { c, shadow } = useTheme();
-  const x = useSharedValue(0);
-  const width = useRef(0);
-  // The week shown last: when it changes, the new one slides in from the side it came from.
-  const first = days[0]?.date;
-  const shown = useRef(first);
-  useEffect(() => {
-    const was = shown.current;
-    shown.current = first;
-    if (!was || !first || was === first) return;
-    const dir = first > was ? 1 : -1;
-    // From where the finger left the dates.
-    x.set(dir * Math.max(width.current, 200) + x.get());
-    x.set(withTiming(0, { duration: 320 }));
-  }, [first, x]);
+  const scroll = useRef<ScrollViewInstance>(null);
+  const [width, setWidth] = useState(0);
+  const monday = week[0];
 
-  const go = (step: -1 | 1) => onWeek?.(step);
-  const pan = Gesture.Pan()
-    .enabled(!!onWeek)
-    .activeOffsetX([-10, 10])
-    .failOffsetY([-12, 12])
-    .onUpdate((e) => {
-      x.set(e.translationX);
-    })
-    .onEnd((e) => {
-      if (Math.abs(e.translationX) >= SWIPE_MIN) {
-        scheduleOnRN(go, e.translationX < 0 ? 1 : -1);
-      } else {
-        x.set(withSpring(0));
-      }
-    });
-  const trackStyle = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }] }));
+  // A new week (swiped to, or picked elsewhere) is the middle page again. Before paint, so the
+  // dates under the finger don't move: the page it settled on now holds the same week.
+  useLayoutEffect(() => {
+    if (width) scroll.current?.scrollTo({ x: width, animated: false });
+  }, [monday, width]);
+
+  const settle = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (!width) return;
+    const page = Math.round(e.nativeEvent.contentOffset.x / width);
+    if (page !== 1) onWeek?.(page < 1 ? -1 : 1);
+  };
 
   const names = list('plan.days');
   const long = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const dayView = (d: StripDay) => {
+    const isSelected = d.date === selected;
+    const isToday = d.date === today;
+    const picture = PICTURE.includes(d.state);
+    const numberColor = isSelected ? c['on-accent'] : isToday || d.state === 'open' || d.state === 'deck' ? c['accent-strong'] : c.faint;
+    return (
+      <Pressable key={d.date} accessibilityRole="button" accessibilityState={{ selected: isSelected }}
+        accessibilityLabel={long.format(new Date(`${d.date}T12:00:00Z`))} onPress={() => onSelect(d.date)}
+        hitSlop={4} style={{ alignItems: 'center', gap: space(2) }}>
+        <Text style={{ fontSize: 11, lineHeight: 13, fontWeight: '600', color: isToday || isSelected ? c['accent-text'] : c.muted }}>
+          {names[isoWeekday(d.date) - 1].slice(0, 1)}
+        </Text>
+        <View style={{
+          width: CIRCLE, height: CIRCLE, borderRadius: CIRCLE / 2, alignItems: 'center', justifyContent: 'center',
+          backgroundColor: isSelected && !picture ? c.accent : undefined,
+          boxShadow: isSelected && picture ? `0 0 0 2.5px ${c.accent}` : undefined,
+        }}>
+          {picture && d.photo ? (
+            <Image source={d.photo} style={{ width: CIRCLE, height: CIRCLE, borderRadius: CIRCLE / 2 }} contentFit="cover" cachePolicy="disk" />
+          ) : picture ? (
+            <View style={{ width: CIRCLE, height: CIRCLE, borderRadius: CIRCLE / 2, backgroundColor: c['accent-soft'], alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ fontSize: 18 }}>{d.emoji}</Text>
+            </View>
+          ) : (
+            <Text style={{ fontSize: 14, lineHeight: 16, fontWeight: '700', fontVariant: ['tabular-nums'], color: numberColor }}>
+              {Number(d.date.slice(8))}
+            </Text>
+          )}
+          {(d.state === 'open' || d.state === 'deck') && !isSelected && (
+            <Svg width={CIRCLE} height={CIRCLE} viewBox="0 0 34 34" style={{ position: 'absolute', top: 0, left: 0, overflow: 'visible' }}>
+              <Circle cx={17} cy={17} r={RING_R} fill="none" stroke={c.accent} strokeWidth={2.6} strokeLinecap="round"
+                strokeDasharray={[0, RING_GAP]} />
+            </Svg>
+          )}
+          {isToday && !picture && !isSelected && (
+            <View style={{ position: 'absolute', bottom: 4, width: 4, height: 4, borderRadius: 2, backgroundColor: c.accent }} />
+          )}
+          <DayBadge state={d.state} starter={d.starter} />
+        </View>
+      </Pressable>
+    );
+  };
+
+  const page = (offset: number) => (
+    <View key={offset} style={{ width, flexDirection: 'row', justifyContent: 'space-between', paddingVertical: space(4), paddingHorizontal: space(5) }}>
+      {week.map((date) => dayView(dayOf(offset ? addDays(date, offset) : date)))}
+    </View>
+  );
+
   return (
-    <GestureDetector gesture={pan}>
-      <View accessibilityRole="none" accessibilityLabel={t('us.thisWeek')} onLayout={(e) => (width.current = e.nativeEvent.layout.width)}
-        style={{ overflow: 'hidden', paddingVertical: space(4), paddingHorizontal: space(5), borderRadius: radius.xl, backgroundColor: c.surface, boxShadow: shadow.card }}>
-        <Animated.View style={[{ flexDirection: 'row', justifyContent: 'space-between' }, trackStyle]}>
-          {days.map((d) => {
-            const isSelected = d.date === selected;
-            const isToday = d.date === today;
-            const picture = PICTURE.includes(d.state);
-            const numberColor = isSelected ? c['on-accent'] : isToday || d.state === 'open' || d.state === 'deck' ? c['accent-strong'] : c.faint;
-            return (
-              <Pressable key={d.date} accessibilityRole="button" accessibilityState={{ selected: isSelected }}
-                accessibilityLabel={long.format(new Date(`${d.date}T12:00:00Z`))} onPress={() => onSelect(d.date)}
-                hitSlop={4} style={{ alignItems: 'center', gap: space(2) }}>
-                <Text style={{ fontSize: 11, lineHeight: 13, fontWeight: '600', color: isToday || isSelected ? c['accent-text'] : c.muted }}>
-                  {names[isoWeekday(d.date) - 1].slice(0, 1)}
-                </Text>
-                <View style={{
-                  width: CIRCLE, height: CIRCLE, borderRadius: CIRCLE / 2, alignItems: 'center', justifyContent: 'center',
-                  backgroundColor: isSelected && !picture ? c.accent : undefined,
-                  boxShadow: isSelected && picture ? `0 0 0 2.5px ${c.accent}` : undefined,
-                }}>
-                  {picture && d.photo ? (
-                    <Image source={d.photo} style={{ width: CIRCLE, height: CIRCLE, borderRadius: CIRCLE / 2 }} contentFit="cover" cachePolicy="disk" />
-                  ) : picture ? (
-                    <View style={{ width: CIRCLE, height: CIRCLE, borderRadius: CIRCLE / 2, backgroundColor: c['accent-soft'], alignItems: 'center', justifyContent: 'center' }}>
-                      <Text style={{ fontSize: 18 }}>{d.emoji}</Text>
-                    </View>
-                  ) : (
-                    <Text style={{ fontSize: 14, lineHeight: 16, fontWeight: '700', fontVariant: ['tabular-nums'], color: numberColor }}>
-                      {Number(d.date.slice(8))}
-                    </Text>
-                  )}
-                  {(d.state === 'open' || d.state === 'deck') && !isSelected && (
-                    <Svg width={CIRCLE} height={CIRCLE} viewBox="0 0 34 34" style={{ position: 'absolute', top: 0, left: 0, overflow: 'visible' }}>
-                      <Circle cx={17} cy={17} r={RING_R} fill="none" stroke={c.accent} strokeWidth={2.6} strokeLinecap="round"
-                        strokeDasharray={[0, RING_GAP]} />
-                    </Svg>
-                  )}
-                  {isToday && !picture && !isSelected && (
-                    <View style={{ position: 'absolute', bottom: 4, width: 4, height: 4, borderRadius: 2, backgroundColor: c.accent }} />
-                  )}
-                  <DayBadge state={d.state} starter={d.starter} />
-                </View>
-              </Pressable>
-            );
-          })}
-        </Animated.View>
-      </View>
-    </GestureDetector>
+    <View accessibilityRole="none" accessibilityLabel={t('us.thisWeek')} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      style={{ overflow: 'hidden', borderRadius: radius.xl, backgroundColor: c.surface, boxShadow: shadow.card }}>
+      {width === 0 || !onWeek ? (
+        // Measuring (or nowhere to go): this week alone, laid out as it will be.
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: space(4), paddingHorizontal: space(5) }}>
+          {week.map((date) => dayView(dayOf(date)))}
+        </View>
+      ) : (
+        <ScrollView ref={scroll} horizontal pagingEnabled showsHorizontalScrollIndicator={false} directionalLockEnabled
+          contentOffset={{ x: width, y: 0 }} onMomentumScrollEnd={settle} scrollsToTop={false}>
+          {PAGES.map(page)}
+        </ScrollView>
+      )}
+    </View>
   );
 }
 

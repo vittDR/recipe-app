@@ -216,7 +216,7 @@ export function MacroHelper({ page, initialAim, onNext, onBack, onUse }: {
       action={{ onPress: onNext, disabled: !aboutDone }}>
       <View style={{ gap: space(3) }}>
         <View style={{ flexDirection: 'row', gap: space(4), padding: space(5), borderRadius: radius.xl, backgroundColor: c['sage-soft'] }}>
-          <Icon name="phone" size={20} color={c['sage-strong']} />
+          <Icon name="shield" size={20} color={c['sage-strong']} />
           <View style={{ flex: 1, gap: 2 }}>
             <T weight="600" color="sage-strong">{t('macroHelp.privacyTitle')}</T>
             <T v="callout" color="ink-2">{t('macroHelp.privacy')}</T>

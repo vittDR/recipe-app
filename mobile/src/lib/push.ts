@@ -10,6 +10,7 @@ import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 import { supabase } from '@platform/supabase';
+import { APP_NAME } from '@web/brand.ts';
 
 export type PushState = 'unsupported' | 'denied' | 'off' | 'on';
 
@@ -41,7 +42,7 @@ async function currentToken(): Promise<string> {
   if (Platform.OS === 'android') {
     // Android 13+ asks for permission only once a channel exists.
     await Notifications.setNotificationChannelAsync('default', {
-      name: 'DINEAMITE',
+      name: APP_NAME,
       importance: AndroidImportance.HIGH,
     });
   }

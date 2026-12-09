@@ -10,7 +10,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useI18n } from '@platform/i18n';
 import { supabase } from '@platform/supabase';
 import { ACCOUNT_FAN } from '@web/lib/onboardingArt.ts';
-import { Button, Checkbox, Field, Input, Press, T } from '@/components/ui.tsx';
+import { Button, Field, Input, PasswordInput, T } from '@/components/ui.tsx';
 import { PROVIDERS, signInWithProvider, type Provider } from '@/features/onboarding/auth.ts';
 import { Fan } from '@/features/onboarding/Fan.tsx';
 import { ErrorText, Step, StepBar } from '@/features/onboarding/Step.tsx';
@@ -30,7 +30,6 @@ export default function SignIn() {
   const [firstName, setFirstName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -101,16 +100,11 @@ export default function SignIn() {
               placeholder={t('account.emailPlaceholder')} value={email} onChangeText={setEmail} accessibilityLabel={t('account.email')} />
           </Field>
           <Field label={t('account.password')} hint={signingIn ? undefined : t('account.passwordHint')}>
-            <Input secureTextEntry={!show} autoCapitalize="none" autoCorrect={false}
+            <PasswordInput showLabel={t('account.showPassword')} hideLabel={t('account.hidePassword')}
               autoComplete={signingIn ? 'current-password' : 'new-password'} textContentType={signingIn ? 'password' : 'newPassword'}
               value={password} onChangeText={setPassword} accessibilityLabel={t('account.password')}
               returnKeyType="go" onSubmitEditing={() => ready && void submit()} />
           </Field>
-          <Press onPress={() => setShow(!show)} accessibilityRole="checkbox" accessibilityState={{ checked: show }}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
-            <Checkbox checked={show} onChange={setShow} label={t('account.showPassword')} />
-            <T v="callout" color="muted">{t('account.showPassword')}</T>
-          </Press>
           {error && <ErrorText>{error}</ErrorText>}
         </View>
       </Step>

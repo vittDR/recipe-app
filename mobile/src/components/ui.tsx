@@ -499,6 +499,22 @@ export function Input({ style, ...props }: TextInputProps) {
   );
 }
 
+/** A password box with an eye at its end that shows or hides what's typed. */
+export function PasswordInput({ showLabel, hideLabel, ...props }: Omit<TextInputProps, 'secureTextEntry'> & { showLabel: string; hideLabel: string }) {
+  const { c, shadow, scheme } = useTheme();
+  const [shown, setShown] = useState(false);
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 50, borderRadius: radius.md, backgroundColor: c.surface, boxShadow: shadow.card }}>
+      <TextInput placeholderTextColor={c.faint} keyboardAppearance={scheme} secureTextEntry={!shown} autoCapitalize="none" autoCorrect={false}
+        style={[type.body, { flex: 1, paddingVertical: space(4), paddingLeft: space(5), color: c.ink }]} {...props} />
+      <Press onPress={() => setShown(!shown)} accessibilityLabel={shown ? hideLabel : showLabel} hitSlop={8}
+        style={{ alignSelf: 'stretch', justifyContent: 'center', paddingHorizontal: space(4) }}>
+        <Icon name={shown ? 'eyeOff' : 'eye'} size={20} color={c.muted} />
+      </Press>
+    </View>
+  );
+}
+
 /** The search box: a magnifier, the field, Return to pick the first result. */
 export function SearchField({ value, onChange, placeholder, label, onEnter, onFocus, autoFocus }: {
   value: string; onChange: (v: string) => void; placeholder: string; label: string; onEnter?: () => void; onFocus?: () => void; autoFocus?: boolean;

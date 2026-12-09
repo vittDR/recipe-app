@@ -13,7 +13,7 @@ import { Modal, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { classifyRow, CLASSIFY_COLUMNS, type ClassifiableRow, type RecipeClassification } from '@logic/classify.ts';
@@ -41,7 +41,7 @@ import { Button, Icon, Press, RecipePhoto, Screen, Spinner, T, type IconName } f
 import { RecipeFacts } from '@/features/recipes/RecipeBody.tsx';
 import { RecipeView } from '@/features/recipes/RecipeView.tsx';
 import { radius, space, useTheme } from '@/theme/index.tsx';
-import { Fan } from './Fan.tsx';
+import { FAN_OPEN_MS, Fan } from './Fan.tsx';
 import { useSetup } from './setup.ts';
 import { SkipButton, StepBar, StepFooter } from './Step.tsx';
 
@@ -223,9 +223,13 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
         <View style={{ flex: 1, paddingHorizontal: space(7) }}>
           <StepBar back={editing ? true : false} progress={editing ? undefined : { index: setup.index, count: setup.count, fill: 0 }}
             right={!editing ? <SkipButton onPress={finish} /> : undefined} />
-          <Fan art={QUIZ_FAN} />
-          <T v="title-m" center accessibilityRole="header">{t('quiz.introTitle')}</T>
-          <T color="ink-2" center style={{ marginTop: space(3) }}>{t('quiz.introText')}</T>
+          <Fan art={QUIZ_FAN} open />
+          <Animated.View entering={FadeInDown.delay(FAN_OPEN_MS - 120).duration(480)}>
+            <T v="title-m" center accessibilityRole="header">{t('quiz.introTitle')}</T>
+          </Animated.View>
+          <Animated.View entering={FadeInDown.delay(FAN_OPEN_MS + 40).duration(480)}>
+            <T color="ink-2" center style={{ marginTop: space(3) }}>{t('quiz.introText')}</T>
+          </Animated.View>
         </View>
         <StepFooter><Button block onPress={() => setStarted(true)}>{t('quiz.start')}</Button></StepFooter>
       </View>
