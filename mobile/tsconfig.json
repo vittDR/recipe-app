@@ -14,7 +14,9 @@
       "@platform/hooks": ["./src/platform/hooks.ts"],
       "@platform/session": ["./src/platform/session.tsx"],
       "@platform/i18n": ["./src/platform/i18n.tsx"],
-      "@platform/env": ["./src/platform/env.ts"]
+      "@platform/env": ["./src/platform/env.ts"],
+      "react": ["./node_modules/@types/react"],
+      "react/*": ["./node_modules/@types/react/*"]
     }
   },
   "include": ["src", "expo-env.d.ts"]
