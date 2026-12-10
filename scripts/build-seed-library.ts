@@ -9,7 +9,8 @@
 //   node scripts/build-seed-library.ts --check  # check and report only
 //   node scripts/build-seed-library.ts --file drafts.json [--rules]
 //     # check a draft file on its own (never writes); --rules also holds each
-//     # recipe to the batch rules (BATCH_RULES, docs/recipe-batch-2026-12.md)
+//     # recipe to the batch rules (BATCH_RULES, docs/recipe-batch-2026-12.md);
+//     # --rules=20 uses the 20-minute batch's (docs/recipe-batch-2027-01-20min.md)
 // Exits 1 when a line doesn't match the catalogue or a recipe is malformed.
 
 import { execFileSync } from 'node:child_process';
@@ -60,10 +61,14 @@ const LANGUAGES = ['en', 'fr', 'it'] as const;
 
 const root = new URL('..', import.meta.url).pathname;
 const fileArg = process.argv.includes('--file') ? process.argv[process.argv.indexOf('--file') + 1] : null;
-const checkRules = process.argv.includes('--rules');
+const checkRules = process.argv.some((a) => a === '--rules' || a.startsWith('--rules='));
+/** --rules=20: the 20-minute batch (docs/recipe-batch-2027-01-20min.md); 20–21 min counts as 20. */
+const twentyMin = process.argv.includes('--rules=20');
 const checkOnly = process.argv.includes('--check') || !!fileArg;
 /** The weeknight rules plus "almost no effort" (docs/recipe-batch-2026-12.md), per serving. */
-const BATCH_RULES = { maxMin: 30, minProteinG: 30, minProteinShare: 0.25, kcal: [480, 750], maxLines: 8, minVegG: 100, maxEffort: 1 } as const;
+const BATCH_RULES = twentyMin
+  ? { maxMin: 21, minProteinG: 30, minProteinShare: 0.25, kcal: [450, 750], maxLines: 7, minVegG: 100, maxEffort: 2 } as const
+  : { maxMin: 30, minProteinG: 30, minProteinShare: 0.25, kcal: [480, 750], maxLines: 8, minVegG: 100, maxEffort: 1 } as const;
 const rules: string[] = [];
 const db = process.env.PGDATABASE ?? 'dineamite_test';
 
