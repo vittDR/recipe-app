@@ -1,5 +1,6 @@
 // Light / dark / follow-the-phone. Stored per device; tokens.css reads
 // <html data-theme>, and with no attribute it follows prefers-color-scheme.
+import { readLocal, removeLocal, writeLocal } from './storage.ts';
 
 export type Theme = 'system' | 'light' | 'dark';
 export const THEMES: Theme[] = ['system', 'light', 'dark'];
@@ -8,13 +9,8 @@ const STORAGE_KEY = 'dineamite.theme';
 const PAPER = { light: '#F8F5F0', dark: '#181614' } as const;
 
 export function getTheme(): Theme {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === 'light' || saved === 'dark') return saved;
-  } catch {
-    // storage unavailable
-  }
-  return 'system';
+  const saved = readLocal(STORAGE_KEY);
+  return saved === 'light' || saved === 'dark' ? saved : 'system';
 }
 
 export function applyTheme(theme: Theme) {
@@ -31,10 +27,6 @@ export function applyTheme(theme: Theme) {
 
 export function setTheme(theme: Theme) {
   applyTheme(theme);
-  try {
-    if (theme === 'system') localStorage.removeItem(STORAGE_KEY);
-    else localStorage.setItem(STORAGE_KEY, theme);
-  } catch {
-    // storage unavailable
-  }
+  if (theme === 'system') removeLocal(STORAGE_KEY);
+  else writeLocal(STORAGE_KEY, theme);
 }

@@ -9,10 +9,11 @@ import { Image } from 'expo-image';
 import type { FilterEffort } from '@logic/deckFilters.ts';
 import { useI18n } from '@platform/i18n';
 import { isoWeekday } from '@platform/hooks';
-import { addDays, monthDays, monthStart } from '@web/lib/dates.ts';
+import { monthDays, monthStart, noonUTC } from '@web/lib/dates.ts';
 import {
   effortLevel, EFFORTS, type Level, MOOD_CHOICES, MOOD_ICON, TIMES, timeLevel, useDeckLabels, WEEKDAY_FORMAT,
 } from '@web/lib/deckOptions.ts';
+import { cap } from '@web/lib/text.ts';
 import type { Mood } from '@web/lib/types.ts';
 import { space, useTheme, type Colors } from '@/theme/index.tsx';
 import { Icon } from './Icon.tsx';
@@ -289,7 +290,7 @@ export function DateSheet({ open, onClose, title, subtitle, today, meals, initia
   const names = useWeekdayNames();
   const days = monthDays(month);
   const monthName = new Intl.DateTimeFormat(locale, { month: 'long', ...(month.slice(0, 4) !== today.slice(0, 4) ? { year: 'numeric' } : {}), timeZone: 'UTC' })
-    .format(new Date(`${month}T12:00:00Z`));
+    .format(noonUTC(month));
   const long = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
   const canBack = month > monthStart(today);
   const message = picked && note ? note(picked) : null;
@@ -302,7 +303,7 @@ export function DateSheet({ open, onClose, title, subtitle, today, meals, initia
       <SheetHeader title={title} subtitle={subtitle} />
       <View style={{ gap: space(4) }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
-          <T v="headline" style={{ flex: 1 }} accessibilityRole="header">{monthName.charAt(0).toUpperCase() + monthName.slice(1)}</T>
+          <T v="headline" style={{ flex: 1 }} accessibilityRole="header">{cap(monthName)}</T>
           <Press onPress={() => setMonth(monthStart(month, -1))} disabled={!canBack} accessibilityLabel={t('dateSheet.previous')}
             style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', opacity: canBack ? 1 : 0.35 }}>
             <Icon name="back" size={20} color={c.ink} />
@@ -326,7 +327,7 @@ export function DateSheet({ open, onClose, title, subtitle, today, meals, initia
                 return (
                   <View key={date} style={{ flex: 1, alignItems: 'center' }}>
                     <Press onPress={() => setPicked(date)} disabled={past} accessibilityState={{ selected: picked === date, disabled: past }}
-                      accessibilityLabel={[long.format(new Date(`${date}T12:00:00Z`)), meal?.title].filter(Boolean).join(', ')}
+                      accessibilityLabel={[long.format(noonUTC(date)), meal?.title].filter(Boolean).join(', ')}
                       style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
                       <DayCell date={date} meal={meal} today={date === today} past={past} selected={picked === date} />
                     </Press>
@@ -341,18 +342,6 @@ export function DateSheet({ open, onClose, title, subtitle, today, meals, initia
       </View>
     </Sheet>
   );
-}
-
-/** "Saturday 12" for a button, "Saturday" for a note. */
-export function useDayNames() {
-  const { locale } = useI18n();
-  return useMemo(() => {
-    // Weekday then number in both languages ("Saturday 12", "samedi 12"): Intl's "en" would write "12 Saturday".
-    const day = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
-    const at = (d: string) => new Date(`${d}T12:00:00Z`);
-    const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-    return { dayNum: (d: string) => cap(`${day.format(at(d))} ${Number(d.slice(8))}`), day: (d: string) => cap(day.format(at(d))), tomorrow: (today: string) => addDays(today, 1) };
-  }, [locale]);
 }
 
 

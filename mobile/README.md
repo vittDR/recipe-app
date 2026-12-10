@@ -4,13 +4,15 @@ The native app: Expo (SDK 58) with Expo Router, on the same Supabase project as 
 
 ## Shared code
 
-Nothing is copied from the web app. Metro bundles these from where they live:
+Nothing is copied from the web app: where both apps need the same logic, the native app's version is the reference and the shared copy lives under `web/src/lib`. Metro bundles these from where they live:
 
 | What | Alias | Where |
 | --- | --- | --- |
 | Deck, portions, products, groceries, classification, quiz… | `@logic/*` | `supabase/functions/_shared/logic` |
 | Translations (`en.ts` is the source of truth, `fr.ts` must match) and the i18n core | `@web/i18n/*` | `web/src/i18n` |
 | Platform-free libs: types, products, portion, plan, eaters, diet, tags, listQueue, units, facets, classes, dates, recipeText, invite, pantry, cache, deck options | `@web/lib/*` | `web/src/lib` |
+| Screen logic both apps draw (router, toasts, haptics and photos passed in): Ce soir (`tonight.ts`: `useTonight`), the deck's order and save/undo queue (`swipeQueue.ts`), card details and badges (`deckData.ts`), the taste quiz (`quizPool.ts`), the grocery list (`groceryList.ts`), recipe import (`recipeImport.ts`), the recipe page's data (`recipeView.ts`), the week strip's types (`weekStrip.ts`) | `@web/lib/*` | `web/src/lib` |
+| Shared infrastructure behind `@platform/*`: data hooks (`live.ts`: `useLive`, `useSave`, catalogue), the session (`sessionCore.tsx`, `sessionContext.ts`), the onboarding gate (`gate.ts`), `callFunction`/`must` (`api.ts`), safe storage (`storage.ts`), text helpers (`text.ts`) | `@web/lib/*` | `web/src/lib` |
 | Icon artwork | `@web/components/iconPaths.ts` | `web/src/components` |
 | Design tokens | `@design/*` | `design/tokens.json`, `design/tokens.app.json` |
 
@@ -19,10 +21,10 @@ The shared libs take five things from the platform through `@platform/*`. Each a
 | Module | Web (`vite.config.ts`) | Native (`metro.config.js`) |
 | --- | --- | --- |
 | `@platform/supabase` | `web/src/lib/supabase.ts` | `src/platform/supabase.ts` (session in the phone's storage) |
-| `@platform/hooks` | `web/src/lib/hooks.ts` | `src/platform/hooks.ts` (foreground via AppState) |
-| `@platform/session` | `web/src/lib/session.tsx` | `src/platform/session.tsx` |
+| `@platform/hooks` | `web/src/lib/hooks.ts` | `src/platform/hooks.ts` (re-exports `live.ts`; its own toast and keep-awake) |
+| `@platform/session` | `web/src/lib/session.tsx` | `src/platform/session.tsx` (wraps `sessionCore.tsx`: dev sign-in, colours, push off on sign-out) |
 | `@platform/i18n` | `web/src/i18n/index.tsx` | `src/platform/i18n.tsx` (phone language, expo-localization) |
-| `@platform/env` | `web/src/lib/env.ts` | `src/platform/env.ts` (online state, expo-network) |
+| `@platform/env` | `web/src/lib/env.ts` | `src/platform/env.ts` (online state via expo-network, foreground via AppState) |
 
 A web lib that needs something only the browser has stays web-only. To share it, move its pure part into a platform-free module and import platform things through `@platform/*`. Every package resolves from `mobile/node_modules`, so a shared file never picks up the web app's React.
 
@@ -36,7 +38,8 @@ src/app/            routes (Expo Router): (tabs)/ Ce soir, Recipes, Groceries, U
 src/features/       screens' parts by area: tonight, recipes, groceries, onboarding, us
 src/components/     UI kit, Icon, toast and confirmation sheets
 src/platform/       the @platform/* modules
-src/lib/            gate.ts (onboarding gate, same rules as the web router), push.ts (native push)
+src/lib/            gate.ts (re-exports the onboarding gate shared with the web router), push.ts (native push),
+                    share.ts (a recipe shared from another app)
                     (the root layout also closes screens with Stack.Protected: signed in → member → onboarded)
 src/theme/          tokens → colours (light/dark), spacing, radii, type, shadows
 scripts/gen-icons.mjs  app icons from web/public/favicon.svg

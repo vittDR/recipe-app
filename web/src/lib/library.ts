@@ -17,6 +17,9 @@ export const LIBRARY_FILTERS: LibraryFilter[] = ['all', 'original', 'web', 'our_
 const fromSocial = (r: Pick<Recipe, 'source_type'>) => r.source_type === 'instagram' || r.source_type === 'tiktok';
 export type LibraryRow = Recipe & { recipe_ingredients: ClassifiableRow['recipe_ingredients'] };
 
+/** A household's rating and heart on a recipe (household_recipes), as the rating sheet and Ce soir read it. */
+export const HOUSEHOLD_RECIPE = 'recipe_id, stars, rated_by, rated_at, favorite';
+
 /** What the library list selects: the recipe and the ingredient columns search and facets read. */
 export const LIBRARY_SELECT = '*, recipe_ingredients(name, quantity, unit, optional, is_staple, guessed)';
 

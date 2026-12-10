@@ -19,3 +19,16 @@ export function recipeSteps(r: Texts, locale: string): string[] {
 export function allTitles(r: Texts): string[] {
   return [r.title, ...Object.values(r.translations ?? {}).flatMap((t) => (t ? [t.title] : []))];
 }
+
+/** Emoji placeholder for recipes without a photo, stable per title. */
+export function recipeEmoji(title: string, tags: string[] = []): string {
+  const t = `${title} ${tags.join(' ')}`.toLowerCase();
+  const table: [RegExp, string][] = [
+    [/curry|dal|dahl/, '🍛'], [/taco|burrito|mexic/, '🌮'], [/pasta|linguine|spaghetti|pâtes|penne/, '🍝'],
+    [/salmon|saumon|cod|cabillaud|fish|poisson/, '🐟'], [/prawn|crevette|shrimp/, '🍤'], [/soup|soupe/, '🍲'],
+    [/salad|salade|bowl/, '🥗'], [/egg|œuf|oeuf|omelette|shakshuka/, '🍳'], [/chicken|poulet/, '🍗'],
+    [/beef|bœuf|boeuf|steak/, '🥩'], [/pork|porc/, '🥓'], [/tofu|noodle|nouille|stir/, '🥢'],
+    [/pizza/, '🍕'], [/burger/, '🍔'], [/rice|riz|risotto/, '🍚'], [/veg|légume|au four|oven/, '🥘'],
+  ];
+  return table.find(([re]) => re.test(t))?.[1] ?? '🍽️';
+}

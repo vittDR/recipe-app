@@ -5,35 +5,22 @@
 // or unavailable and the app still works.
 
 import { supabase } from '@platform/supabase';
+import { readLocalJson, removeLocalPrefix, writeLocalJson } from './storage.ts';
 
 const PREFIX = 'dineamite.cache.v1:';
 
 export function readCache<T>(key: string): T | null {
-  try {
-    const raw = localStorage.getItem(PREFIX + key);
-    return raw ? (JSON.parse(raw) as T) : null;
-  } catch {
-    return null;
-  }
+  return readLocalJson<T>(PREFIX + key);
 }
 
 export function writeCache(key: string, value: unknown): void {
-  try {
-    localStorage.setItem(PREFIX + key, JSON.stringify(value));
-  } catch {
-    // full or unavailable: the next load downloads again
-  }
+  // Full or unavailable: the next load downloads again.
+  writeLocalJson(PREFIX + key, value);
 }
 
 /** Drops the household's copies, e.g. on sign-out; shared catalogues stay. */
 export function clearHouseholdCache(): void {
-  try {
-    for (const k of Object.keys(localStorage)) {
-      if (k.startsWith(`${PREFIX}household:`)) localStorage.removeItem(k);
-    }
-  } catch {
-    // unavailable
-  }
+  removeLocalPrefix(`${PREFIX}household:`);
 }
 
 type Catalogue = 'products' | 'ingredients' | 'tags';

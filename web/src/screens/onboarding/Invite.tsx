@@ -1,6 +1,6 @@
 // 04c Invite (creator): a 6-character code, valid 48 h, single use, shared
 // with the share sheet. Also Us > Invite someone (`editing`).
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Icon } from '../../components/Icon.tsx';
 import { Avatar, Button, toast } from '../../components/ui.tsx';
@@ -24,7 +24,12 @@ export function InviteScreen({ editing }: { editing?: boolean }) {
     else setInvite((data as { code: string; expires_at: string }[])[0]);
   }, [t]);
 
+  // One code per visit: StrictMode's second effect run (or a language change)
+  // must not create another.
+  const asked = useRef(false);
   useEffect(() => {
+    if (asked.current) return;
+    asked.current = true;
     void newCode();
   }, [newCode]);
 

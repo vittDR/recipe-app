@@ -14,6 +14,7 @@ import { dailyOrder, LIBRARY_FILTERS, LIBRARY_SELECT, searchLibrary, type Librar
 import { useDiet } from '../../lib/diet.ts';
 import { todayIn, useCatalog, useLive } from '../../lib/hooks.ts';
 import { useSession } from '../../lib/session.tsx';
+import { toggled } from '../../lib/sets.ts';
 import { must, supabase } from '../../lib/supabase.ts';
 import { useTags } from '../../lib/tags.ts';
 
@@ -39,7 +40,8 @@ export function RecipesScreen() {
     must(await supabase.from('library_recipes').select(LIBRARY_SELECT).order('created_at', { ascending: false })) as Row[],
   [{ table: 'recipes', filter: `household_id=eq.${household!.id}` }]);
 
-  const day = useMemo(() => todayIn(household!.timezone), [household]);
+  // Per render, not memoised: the day changes at midnight with the screen open.
+  const day = todayIn(household!.timezone);
   // Only what this person eats: a vegetarian never sees the household's steak. The catalogue keeps every ingredient.
   const diet = useDiet();
   const library = useMemo(() => (data && catalog && diet
@@ -54,11 +56,7 @@ export function RecipesScreen() {
     [ordered, query, filter, facets, catalog, tags],
   );
 
-  const toggle = (f: RecipeFilter) => setFacets((cur) => {
-    const next = new Set(cur);
-    if (!next.delete(f)) next.add(f);
-    return next;
-  });
+  const toggle = (f: RecipeFilter) => setFacets((cur) => toggled(cur, f));
 
   const filters: Filter[] = LIBRARY_FILTERS;
   return (

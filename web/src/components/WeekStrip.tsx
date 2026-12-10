@@ -16,47 +16,11 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useI18n } from '../i18n/index.tsx';
 import { useWeekdayNames } from './Choice.tsx';
-import { addDays } from '../lib/dates.ts';
+import { addDays, noonUTC } from '../lib/dates.ts';
 import { isoWeekday } from '../lib/hooks.ts';
 import { Icon } from './Icon.tsx';
 import { Checkbox, ListRow, Sheet, SheetHeader } from './ui.tsx';
-
-/** What an evening shows in the strip. */
-export type DayState = 'out' | 'open' | 'deck' | 'chosen' | 'toRate' | 'rated' | 'favourite';
-
-export interface StripDay {
-  date: string;
-  state: DayState;
-  /** The dish's thumbnail (picture states); its emoji when it has no photo. */
-  photo?: string | null;
-  emoji?: string;
-  /** Who launched the evening's deck (deck state). */
-  starter?: { name: string; color: string };
-  /** The household's rating (rated state), for the badge's label. */
-  stars?: number;
-}
-
-/** What an evening's badge says to a screen reader ("Cooked, rated 4"); null when it has none. */
-export function useBadgeLabel() {
-  const { t } = useI18n();
-  return (d: Pick<StripDay, 'state' | 'starter' | 'stars'>): string | null => {
-    switch (d.state) {
-      case 'open': return t('tonight.badges.open');
-      case 'deck': return d.starter ? t('tonight.partnerLaunched', { name: d.starter.name }) : t('tonight.badges.open');
-      case 'chosen': return t('tonight.badges.chosen');
-      case 'toRate': return t('tonight.badges.toRate');
-      case 'rated': return d.stars ? t('tonight.badges.rated', { n: d.stars }) : t('tonight.badges.toRate');
-      case 'favourite': return t('tonight.badges.favourite');
-      default: return null;
-    }
-  };
-}
-
-/** An evening This week switches in or out. */
-export interface SheetDay {
-  date: string;
-  together: boolean;
-}
+import { type DayState, type SheetDay, type StripDay, useBadgeLabel } from '../lib/weekStrip.ts';
 
 const PICTURE: DayState[] = ['chosen', 'toRate', 'rated', 'favourite'];
 
@@ -154,7 +118,7 @@ export function WeekStrip({ days, today, selected, onSelect, onWeek }: {
       d.date === today && 'week-strip__day--today', isSelected && 'week-strip__day--selected'].filter(Boolean).join(' ');
     return (
       <button key={d.date} type="button" className={cls} aria-pressed={isSelected} tabIndex={live ? undefined : -1}
-        aria-label={[long.format(new Date(`${d.date}T12:00:00Z`)), badgeLabel(d)].filter(Boolean).join(', ')}
+        aria-label={[long.format(noonUTC(d.date)), badgeLabel(d)].filter(Boolean).join(', ')}
         onClick={live ? () => { if (!swiped.current) onSelect(d.date); swiped.current = false; } : undefined}>
         <span className="week-strip__letter" aria-hidden>{names[isoWeekday(d.date) - 1]}</span>
         <span className="week-strip__circle" aria-hidden>
@@ -227,7 +191,7 @@ export function WeekSheet({ open, onClose, days, today, selected, onToggle, back
   const dayMonth = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone: 'UTC' });
   // "Nov 30 – Dec 6": the week the list switches; "This week" over it when it is this one.
   const range = days.length ? new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' })
-    .formatRange(new Date(`${days[0].date}T12:00:00Z`), new Date(`${days[days.length - 1].date}T12:00:00Z`)) : undefined;
+    .formatRange(noonUTC(days[0].date), noonUTC(days[days.length - 1].date)) : undefined;
   const current = days.some((d) => d.date === today);
   const title = current || !range ? t('us.thisWeek') : range;
   return (
@@ -250,7 +214,7 @@ export function WeekSheet({ open, onClose, days, today, selected, onToggle, back
                 <span className="headline">{Number(d.date.slice(8))}</span>
               </span>}
               meta={d.date === today ? t('week.today') : d.date === addDays(today, 1) ? t('week.tomorrow') : undefined}
-              trailing={<Checkbox checked={d.together} label={`${name} ${dayMonth.format(new Date(`${d.date}T12:00:00Z`))}`}
+              trailing={<Checkbox checked={d.together} label={`${name} ${dayMonth.format(noonUTC(d.date))}`}
                 disabled={past} onChange={(v) => onToggle(d.date, v)} color="var(--accent)" />} />
           );
         })}

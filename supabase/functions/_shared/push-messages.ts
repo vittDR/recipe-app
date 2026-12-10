@@ -1,5 +1,7 @@
 // Push notification copy, by outbox kind and profile locale.
 
+import { daysBetween, isIsoDate, noonUTC } from './logic/time.ts';
+
 type Locale = 'en' | 'fr';
 type Payload = Record<string, unknown>;
 
@@ -18,7 +20,6 @@ const who = (p: Payload, l: Locale) =>
 const recipe = (p: Payload, l: Locale) =>
   String((l === 'fr' ? p.recipe_fr || p.recipe_en : p.recipe_en || p.recipe_fr) ?? '').trim();
 
-const DAY_MS = 86_400_000;
 /**
  * An evening as people say it: the weekday within the next 6 days ("Saturday",
  * "samedi"), otherwise a short date ("Sat 19 Dec", "sam. 19 déc."). `today` is
@@ -26,15 +27,14 @@ const DAY_MS = 86_400_000;
  * midnight UTC still counts from the right day); without it, today in UTC.
  */
 export function evening(date: string, l: Locale, today?: string): { text: string; weekday: boolean } {
-  const at = (d: string) => Date.parse(`${d}T12:00:00Z`);
-  const from = today && /^\d{4}-\d{2}-\d{2}$/.test(today) ? today : new Date().toISOString().slice(0, 10);
-  const days = Math.round((at(date) - at(from)) / DAY_MS);
+  const from = isIsoDate(today) ? today : new Date().toISOString().slice(0, 10);
+  const days = daysBetween(from, date);
   const locale = l === 'fr' ? 'fr-FR' : 'en-GB';
   if (days >= 0 && days <= 6) {
-    return { text: new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }).format(at(date)), weekday: true };
+    return { text: new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }).format(noonUTC(date)), weekday: true };
   }
   const parts = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
-    .formatToParts(at(date));
+    .formatToParts(noonUTC(date));
   // "Sat 19 Dec" (en-GB puts a comma after the weekday).
   return { text: parts.filter((x) => x.type !== 'literal').map((x) => x.value).join(' '), weekday: false };
 }

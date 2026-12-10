@@ -130,7 +130,7 @@ export function TastesScreen({ editing }: { editing?: boolean }) {
 
   const diet = (rules.find((r) => r.kind === 'diet')?.value ?? 'everything') as Diet;
   const setDiet = async (d: Diet) => {
-    await saveDiet(userId!, d);
+    await save(saveDiet(userId!, d));
     await reload();
   };
   const addRule = async (kind: 'never' | 'love', value: string, productId: string) => {

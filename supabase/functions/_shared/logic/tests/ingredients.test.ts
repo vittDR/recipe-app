@@ -113,3 +113,29 @@ test('packs are a unit in every language', () => {
     assert.equal(p.name, 'lardons', line);
   }
 });
+
+test('names match whatever their ligatures or punctuation: "œufs" finds the "oeufs" alias', () => {
+  const eggs = new Catalog([{ name: 'egg', name_fr: 'œuf', aliases: ['oeufs'], default_aisle: 'dairy_eggs', is_staple: false, diet_class: 'veg' }]);
+  assert.equal(eggs.find('œufs')?.name, 'egg');
+  assert.equal(eggs.find('oeufs')?.name, 'egg');
+  assert.equal(eggs.find('Œufs (bio)')?.name, 'egg');
+  assert.equal(catalog.find('épinards, frais')?.name, 'spinach');
+});
+
+test('a zero denominator is no amount, not infinity', () => {
+  assert.equal(parseIngredientLine('1/0 cup sugar').quantity, null);
+  assert.equal(parseIngredientLine('1 1/0 cup sugar').quantity, null);
+  assert.equal(parseIngredientLine('1/2 cup sugar').quantity, 0.5);
+});
+
+test('a recipe with nothing measured has unknown calories, not zero', () => {
+  const lines = ['Salt', 'Garlic'].map((l) => catalog.normalise(parseIngredientLine(l)));
+  const m = estimateMacros(lines, 2);
+  assert.equal(m.kcalPerServing, null);
+  assert.deepEqual(m.unknown, []);
+});
+
+test('combining amounts never divides by a weightless line', () => {
+  const r = combineAmounts([{ quantity: 2, unit: 'clove' }, { quantity: 1, unit: 'tsp' }], { name: 'x', default_aisle: 'other', is_staple: false });
+  assert.ok(r && Number.isFinite(r.quantity));
+});

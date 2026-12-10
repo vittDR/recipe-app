@@ -8,10 +8,6 @@ export function isStandalone(): boolean {
     (navigator as Navigator & { standalone?: boolean }).standalone === true;
 }
 
-export function isIosBrowserTab(): boolean {
-  return /iPhone|iPad|iPod/.test(navigator.userAgent) && !isStandalone();
-}
-
 export type PushState = 'unsupported' | 'denied' | 'off' | 'on';
 
 export function pushSupported(): boolean {
@@ -53,6 +49,23 @@ export async function enablePush(userId: string): Promise<PushState> {
   });
   if (error) throw new Error(error.message);
   return 'on';
+}
+
+/**
+ * Stops pushes to this browser (sign-out): forgets its subscription on the
+ * server, while still signed in (RLS), and unsubscribes it, so the next
+ * account here starts from "off". Permission stays with the browser.
+ */
+export async function disablePush(): Promise<PushState> {
+  if (!pushSupported()) return 'unsupported';
+  // getRegistration, not .ready: that never resolves without a service worker (dev).
+  const reg = await navigator.serviceWorker.getRegistration();
+  const sub = await reg?.pushManager.getSubscription();
+  if (!sub) return 'off';
+  const { error } = await supabase.from('push_subscriptions').delete().eq('endpoint', sub.endpoint);
+  await sub.unsubscribe().catch(() => false);
+  if (error) throw new Error(error.message);
+  return 'off';
 }
 
 /**

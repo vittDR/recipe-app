@@ -32,9 +32,9 @@ import { askedFor, type DeckFilters, filterCount } from './deckFilters.ts';
 import { classificationFeatures, isClassFeature, type RecipeClassification } from './classify.ts';
 import type { Mood } from './deck.ts';
 import type { Verdict } from './preferences.ts';
+import { DAY_MS, decay } from './time.ts';
 
 export type PassReason = 'not_tonight' | 'too_long' | 'had_recently' | 'not_for_me';
-export const PASS_REASONS: PassReason[] = ['not_tonight', 'too_long', 'had_recently', 'not_for_me'];
 /** Reasons about tonight rather than the dish. */
 export const TEMPORARY_REASONS = new Set<PassReason>(['not_tonight', 'too_long', 'had_recently']);
 
@@ -46,7 +46,6 @@ export const TEMPORARY_REASONS = new Set<PassReason>(['not_tonight', 'too_long',
 export type StarterVerdict = Verdict | 'sometimes';
 
 export type Rating = 'loved' | 'fine' | 'not_again' | 'not_eaten';
-export const RATINGS: Rating[] = ['loved', 'fine', 'not_again'];
 
 /** The household's stars (household_recipes), on the old scale: 5 loved, 4–3 fine, 2–1 not again. */
 export function ratingOfStars(stars: number): Rating {
@@ -146,14 +145,14 @@ export function buildProfile(signals: Signal[], now: number = Date.now()): Taste
   for (const s of signals) {
     const { weight, features } = signalWeight(s);
     if (weight === 0) continue; // "not tonight": nothing about taste
-    const decay = 0.5 ** (Math.max(0, (now - Date.parse(s.at)) / 86_400_000) / PROFILE_HALF_LIFE_DAYS);
-    const w = weight * decay;
+    const fade = decay((now - Date.parse(s.at)) / DAY_MS, PROFILE_HALF_LIFE_DAYS);
+    const w = weight * fade;
     for (const f of new Set(features)) {
       const e = sums.get(f) ?? { sum: 0, abs: 0, n: 0 };
       e.sum += w;
       // Every choice is at least one unit of evidence, so many weak signals (passes the diet
       // explains) stay weak instead of adding up to a strong opinion.
-      e.abs += Math.max(Math.abs(weight), 1) * decay;
+      e.abs += Math.max(Math.abs(weight), 1) * fade;
       e.n += 1;
       sums.set(f, e);
     }
@@ -167,16 +166,6 @@ export function buildProfile(signals: Signal[], now: number = Date.now()): Taste
 }
 
 export const weightsOf = (p: TasteProfile) => new Map([...p].map(([f, e]) => [f, e.weight]));
-
-/** The clearest likes and dislikes, for showing a person their profile. */
-export function profileHighlights(p: TasteProfile, opts: { limit?: number; minEvidence?: number; minWeight?: number } = {}) {
-  const { limit = 6, minEvidence = 2, minWeight = 0.2 } = opts;
-  const clear = [...p].filter(([, e]) => e.evidence >= minEvidence && Math.abs(e.weight) >= minWeight);
-  const by = (sign: 1 | -1) => clear.filter(([, e]) => Math.sign(e.weight) === sign)
-    .sort((a, b) => sign * (b[1].weight - a[1].weight) || b[1].evidence - a[1].evidence)
-    .slice(0, limit).map(([feature, e]) => ({ feature, ...e }));
-  return { likes: by(1), dislikes: by(-1) };
-}
 
 // ---------------------------------------------------------------------------
 // Taste quiz: which recipes to show first
@@ -350,7 +339,7 @@ export function occasionalKinds(signals: Signal[]): Set<string> {
   for (const s of signals) {
     if (s.kind !== 'starter' || s.verdict !== 'sometimes') continue;
     for (const f of s.features) if (f.startsWith('dish:') && f !== 'dish:other' && f !== 'dish:plated') kinds.add(f);
-    if (s.recipeId) kinds.add(`recipe:${s.recipeId}`);
+    if (s.recipeId) kinds.add(dishFeature(s.recipeId));
   }
   return kinds;
 }
@@ -360,5 +349,5 @@ export const dishFeature = (recipeId: string) => `recipe:${recipeId}`;
 
 /** The keys a recipe is matched on against occasionalKinds. */
 export function kindKeys(recipeId: string, features: string[] | undefined): string[] {
-  return [`recipe:${recipeId}`, ...(features ?? []).filter((f) => f.startsWith('dish:'))];
+  return [dishFeature(recipeId), ...(features ?? []).filter((f) => f.startsWith('dish:'))];
 }

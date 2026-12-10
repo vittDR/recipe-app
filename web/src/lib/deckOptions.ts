@@ -29,7 +29,7 @@ export const EFFORTS = [...FILTER_EFFORTS, 'any'] as const;
 export type EffortChoice = (typeof EFFORTS)[number];
 
 /** A weeknight dinner, the deck's defaults (handoff redesign §1.4): 30 min, a little effort, any mood. */
-export const DEFAULT_MINUTES = 30;
+const DEFAULT_MINUTES = 30;
 export const DEFAULT_EFFORT = 'some' as const;
 
 /** A time or effort level, 1 to 3 (the level icons: green, amber, terracotta); null = Any. */

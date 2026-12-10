@@ -1,15 +1,15 @@
 // 05 Diet: one of five, each with an icon. Saved as the taste rule 'diet'
 // (no rule = eats everything); filters every deck this person eats from.
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Icon } from '../../components/Icon.tsx';
 import { Button, Screen } from '../../components/ui.tsx';
 import { useI18n } from '../../i18n/index.tsx';
 import { useSetup } from '../../lib/onboarding.ts';
 import { useNavigate } from 'react-router';
-import { useLive } from '../../lib/hooks.ts';
+import { useLive, useSave } from '../../lib/hooks.ts';
 import { useSession } from '../../lib/session.tsx';
-import { must, supabase } from '../../lib/supabase.ts';
-import { DIET_ICONS, saveDiet } from '../../lib/diet.ts';
+import { DIET_ICONS, loadDiet, saveDiet } from '../../lib/diet.ts';
+import { useAsync } from '../../lib/useAsync.ts';
 import { DIETS, type Diet } from '../../lib/types.ts';
 import { Step } from './Step.tsx';
 
@@ -36,25 +36,24 @@ export function DietScreen() {
   const { t } = useI18n();
   const { userId } = useSession();
   const setup = useSetup('diet');
-  const [diet, setDiet] = useState<Diet>('everything');
+  const save = useSave();
+  // Back from a later step: show what was saved, unless the person already tapped one.
+  const saved = useAsync(() => loadDiet(userId!), [userId]);
+  const [picked, setPicked] = useState<Diet | null>(null);
+  const diet = picked ?? saved.data ?? 'everything';
   const [busy, setBusy] = useState(false);
-
-  // Back from a later step: show what was saved.
-  useEffect(() => {
-    void supabase.from('taste_rules').select('value').eq('user_id', userId!).eq('kind', 'diet').maybeSingle()
-      .then(({ data }) => { if (data && DIETS.includes(data.value as Diet)) setDiet(data.value as Diet); });
-  }, [userId]);
 
   const next = async () => {
     setBusy(true);
-    await saveDiet(userId!, diet);
+    const ok = await save(saveDiet(userId!, diet));
     setBusy(false);
-    setup.next();
+    if (ok) setup.next();
   };
 
   return (
-    <Step back={setup.back} progress={setup} title={t('ob.diet.title')} action={{ onClick: () => void next(), disabled: busy }}>
-      <DietOptions value={diet} onChange={setDiet} />
+    // Saving before the saved diet loads would replace it with the default.
+    <Step back={setup.back} progress={setup} title={t('ob.diet.title')} action={{ onClick: () => void next(), disabled: busy || (saved.loading && !picked) }}>
+      <DietOptions value={diet} onChange={setPicked} />
     </Step>
   );
 }
@@ -64,15 +63,13 @@ export function DietEditScreen() {
   const { t } = useI18n();
   const { userId } = useSession();
   const navigate = useNavigate();
-  const { data, reload } = useLive<Diet>(`diet:${userId}`, async () => {
-    const row = must(await supabase.from('taste_rules').select('value').eq('user_id', userId!).eq('kind', 'diet').maybeSingle()) as { value: string } | null;
-    return row && DIETS.includes(row.value as Diet) ? row.value as Diet : 'everything';
-  });
+  const save = useSave();
+  const { data, reload } = useLive<Diet>(`diet:${userId}`, () => loadDiet(userId!));
   const [picked, setPicked] = useState<Diet | null>(null);
   const value = picked ?? data ?? 'everything';
   const choose = async (d: Diet) => {
     setPicked(d);
-    await saveDiet(userId!, d);
+    if (!(await save(saveDiet(userId!, d)))) setPicked(null);
     await reload();
   };
   return (

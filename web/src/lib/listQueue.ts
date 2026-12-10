@@ -9,6 +9,7 @@ import { useSyncExternalStore } from 'react';
 import { applyQueue, enqueue, retryDelay, SHOW_ERROR_AFTER, type ListOp, type QueuedOp } from '@logic/listsync.ts';
 import { isOnline, onForeground, onOnline } from '@platform/env';
 import { supabase } from '@platform/supabase';
+import { readLocalJson, removeLocal, removeLocalPrefix, writeLocalJson } from './storage.ts';
 import type { GroceryRow } from './types.ts';
 
 export type SyncStatus = 'idle' | 'syncing' | 'error';
@@ -53,15 +54,24 @@ class ListQueue {
   private listeners = new Set<() => void>();
   private snapshot: QueueSnapshot;
   private key: string;
+  private disposed = false;
+  private stop: (() => void)[];
 
   constructor(key: string) {
     this.key = key;
     this.queue = this.read();
     this.seq = Math.max(0, ...this.queue.map((q) => q.seq)) + 1;
     this.snapshot = this.build();
-    onOnline(() => this.kick());
-    onForeground(() => this.kick());
+    this.stop = [onOnline(() => this.kick()), onForeground(() => this.kick())];
     this.kick();
+  }
+
+  /** Stops for good (sign-out): no more sends, retries or writes to storage. */
+  dispose() {
+    this.disposed = true;
+    clearTimeout(this.timer);
+    this.stop.forEach((off) => off());
+    this.listeners.clear();
   }
 
   subscribe = (fn: () => void) => {
@@ -108,6 +118,7 @@ class ListQueue {
   }
 
   private kick() {
+    if (this.disposed) return;
     clearTimeout(this.timer);
     this.timer = undefined;
     void this.run();
@@ -118,13 +129,14 @@ class ListQueue {
     this.running = true;
     try {
       while (this.queue.length) {
-        if (!isOnline()) return; // the 'online' event picks it up
+        if (this.disposed || !isOnline()) return; // the 'online' event picks it up
         const head = { ...this.queue[0], sending: true };
         this.queue = [head, ...this.queue.slice(1)];
         this.persist();
         try {
           await send(head.op);
         } catch {
+          if (this.disposed) return;
           this.queue = this.queue.map((q) => (q.seq === head.seq ? { ...q, sending: false } : q));
           if (isOnline()) this.failures += 1;
           this.changed();
@@ -151,27 +163,22 @@ class ListQueue {
   }
 
   private changed() {
+    if (this.disposed) return;
     this.persist();
     this.snapshot = this.build();
     for (const fn of this.listeners) fn();
   }
 
   private read(): QueuedOp[] {
-    try {
-      const raw = localStorage.getItem(this.key);
-      return raw ? (JSON.parse(raw) as QueuedOp[]).map((q) => ({ ...q, sending: false })) : [];
-    } catch {
-      return [];
-    }
+    const stored = readLocalJson<QueuedOp[]>(this.key);
+    return Array.isArray(stored) ? stored.map((q) => ({ ...q, sending: false })) : [];
   }
 
   private persist() {
-    try {
-      if (this.queue.length) localStorage.setItem(this.key, JSON.stringify(this.queue));
-      else localStorage.removeItem(this.key);
-    } catch {
-      // storage full or unavailable: the queue still runs in memory
-    }
+    if (this.disposed) return;
+    // Storage full or unavailable: the queue still runs in memory.
+    if (this.queue.length) writeLocalJson(this.key, this.queue);
+    else removeLocal(this.key);
   }
 }
 
@@ -187,8 +194,18 @@ export function listQueue(householdId: string): ListQueue {
   return q;
 }
 
+/**
+ * Drops every household's queue, in memory and in storage (sign-out: the
+ * next account on this device must not send the last one's changes).
+ */
+export function clearListQueues(): void {
+  for (const q of queues.values()) q.dispose();
+  queues.clear();
+  removeLocalPrefix(STORAGE_PREFIX);
+}
+
 /** A list row for an item the server doesn't have yet. */
-export function rowFromAdd(op: Extract<ListOp, { kind: 'add' }>, householdId: string): GroceryRow {
+function rowFromAdd(op: Extract<ListOp, { kind: 'add' }>, householdId: string): GroceryRow {
   return {
     id: op.id,
     household_id: householdId,

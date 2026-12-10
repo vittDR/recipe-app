@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { durationToMinutes, extractJsonLdRecipe } from '../jsonld.ts';
+import { decodeEntities, durationToMinutes, extractJsonLdRecipe, totalMinutes } from '../jsonld.ts';
 
 const page = `<html lang="fr"><head>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
@@ -42,4 +42,20 @@ test('durations', () => {
   assert.equal(durationToMinutes('PT45M'), 45);
   assert.equal(durationToMinutes('PT2H'), 120);
   assert.equal(durationToMinutes('nonsense'), null);
+});
+
+test('numeric entities past Unicode or lone surrogates do not throw', () => {
+  assert.equal(decodeEntities('a&#99999999;b&#xD800;c&#233;'), 'a�b�cé');
+});
+
+test('a relative image is made absolute against the page', () => {
+  const html = '<script type="application/ld+json">{"@type":"Recipe","name":"X","recipeIngredient":["1 egg"],"image":"/img/x.jpg"}</script>';
+  assert.equal(extractJsonLdRecipe(html, 'https://site.example/recettes/x')!.imageUrl, 'https://site.example/img/x.jpg');
+  assert.equal(extractJsonLdRecipe(html)!.imageUrl, '/img/x.jpg');
+});
+
+test('total time falls back to preparation plus cooking', () => {
+  assert.equal(totalMinutes(null, 10, 20), 30);
+  assert.equal(totalMinutes(45, 10, 20), 45);
+  assert.equal(totalMinutes(0, null, null), null);
 });

@@ -12,7 +12,7 @@ import type { HouseholdRecipe, Recipe } from '../lib/types.ts';
 import { Icon } from './Icon.tsx';
 import { Avatar, Button, RecipeThumb, Sheet } from './ui.tsx';
 
-export const HOUSEHOLD_RECIPE = 'recipe_id, stars, rated_by, rated_at, favorite';
+export { HOUSEHOLD_RECIPE } from '../lib/library.ts';
 
 /** Saves the heart; the rating, if any, stays as it is. */
 export async function saveFavorite(householdId: string, recipeId: string, favorite: boolean) {

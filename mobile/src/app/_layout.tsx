@@ -10,13 +10,13 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { I18nProvider } from '@platform/i18n';
+import { I18nProvider, useI18n } from '@platform/i18n';
 import { SessionProvider, useSession } from '@platform/session';
-import { ConfirmHost, Spinner, ToastHost } from '@/components/ui.tsx';
-import { gateTarget } from '@/lib/gate.ts';
-import { refreshPushToken } from '@/lib/push.ts';
+import { Button, ConfirmHost, Spinner, T, ToastHost } from '@/components/ui.tsx';
+import { gateTarget, sessionUnavailable } from '@/lib/gate.ts';
+import { refreshPushToken, watchPushToken } from '@/lib/push.ts';
 import { useSharedRecipe } from '@/lib/share.ts';
-import { ThemeProvider, useTheme } from '@/theme/index.tsx';
+import { space, ThemeProvider, useTheme } from '@/theme/index.tsx';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
@@ -48,11 +48,15 @@ export default function RootLayout() {
 
 /**
  * Sends people to the first onboarding step they haven't finished, like the
- * web app's router Gate (lib/gate.ts has the rules).
+ * web app's router Gate (lib/gate.ts has the rules). Signed in but unable to
+ * load anything yet (offline start), it offers a retry rather than
+ * onboarding; with something loaded before, a failed refresh keeps it.
  */
 function Gate() {
   const { c, scheme } = useTheme();
+  const { t } = useI18n();
   const session = useSession();
+  const unavailable = sessionUnavailable(session);
   const pathname = usePathname();
   const router = useRouter();
   const target = gateTarget(session, pathname);
@@ -67,7 +71,8 @@ function Gate() {
   const opened = useRef(pathname);
   const settled = useRef(false);
   useEffect(() => {
-    if (session.loading) return;
+    // Nothing known yet (loading, or offline with nothing loaded): keep where the app was opened at.
+    if (session.loading || unavailable) return;
     if (!settled.current) {
       settled.current = true;
       const first = gateTarget(session, opened.current) ?? opened.current;
@@ -75,24 +80,25 @@ function Gate() {
       return;
     }
     if (target && target !== pathname) router.replace(target);
-  }, [session, target, pathname, router]);
+  }, [session, unavailable, target, pathname, router]);
 
   const signedIn = !session.loading && !!session.session;
   const member = signedIn && !!session.profile?.first_name && !!session.household;
   const onboarded = member && !!session.profile?.onboarded_at;
 
-  // Keep this phone's push token current once someone is signed in.
+  // Keep this phone's push token current once someone is signed in, and claim it again when the system rotates it.
   useEffect(() => {
-    if (signedIn) void refreshPushToken().catch(() => undefined);
+    if (!signedIn) return;
+    void refreshPushToken().catch(() => undefined);
+    return watchPushToken();
   }, [signedIn]);
 
   // A link or text shared from another app opens the new-recipe screen.
   useSharedRecipe(onboarded);
 
   // A tapped notification opens its screen (the same paths as the web app's: /, /deck/<id>, /groceries).
-  const ready = !session.loading && !!session.profile?.onboarded_at;
   useEffect(() => {
-    if (!ready) return;
+    if (!onboarded) return;
     const open = (n: Notifications.Notification) => {
       const url = n.request.content.data?.url;
       if (typeof url === 'string' && url.startsWith('/')) router.push(url as never);
@@ -102,7 +108,7 @@ function Gate() {
     if (last) open(last.notification);
     const sub = Notifications.addNotificationResponseReceivedListener((r) => open(r.notification));
     return () => sub.remove();
-  }, [ready, router]);
+  }, [onboarded, router]);
 
   return (
     <View style={{ flex: 1, backgroundColor: c.paper }}>
@@ -131,6 +137,12 @@ function Gate() {
       </Stack>
       {(session.loading || (target && target !== pathname)) && (
         <View style={{ position: 'absolute', inset: 0 }}><Spinner full /></View>
+      )}
+      {unavailable && (
+        <View style={{ position: 'absolute', inset: 0, backgroundColor: c.paper, alignItems: 'center', justifyContent: 'center', gap: space(4), padding: space(6) }}>
+          <T center color="muted">{t('app.error')}</T>
+          <Button onPress={() => void session.refresh()}>{t('app.retry')}</Button>
+        </View>
       )}
       <ToastHost />
       <ConfirmHost />

@@ -3,6 +3,8 @@
 // month, so the most-bought rise to the top and one-offs fade out. The last
 // shop is always there, so after one trip Usuals is that list.
 
+import { decay, DAY_MS } from './time.ts';
+
 export interface Purchase {
   product_id: string;
   quantity: number | null;
@@ -34,8 +36,7 @@ export const USUALS_HALF_LIFE_DAYS = 30;
 /** Below this a product drops off: one purchase about a month old. */
 export const USUALS_MIN_SCORE = 0.5;
 
-const DAY = 86_400_000;
-const dayOf = (iso: string) => Math.floor(Date.parse(iso) / DAY);
+const dayOf = (iso: string) => Math.floor(Date.parse(iso) / DAY_MS);
 
 function median(xs: number[]): number {
   const s = [...xs].sort((a, b) => a - b);
@@ -50,7 +51,7 @@ export function frequencyOf(gapDays: number): Frequency {
 /** Usuals, best first. */
 export function usuals(purchases: Purchase[], now: Date = new Date()): Usual[] {
   if (purchases.length === 0) return [];
-  const today = Math.floor(now.getTime() / DAY);
+  const today = Math.floor(now.getTime() / DAY_MS);
   const lastShop = Math.max(...purchases.map((p) => dayOf(p.bought_at)));
   const byProduct = new Map<string, Purchase[]>();
   for (const p of purchases) byProduct.set(p.product_id, [...(byProduct.get(p.product_id) ?? []), p]);
@@ -58,7 +59,7 @@ export function usuals(purchases: Purchase[], now: Date = new Date()): Usual[] {
   const out: Usual[] = [];
   for (const [product_id, list] of byProduct) {
     const days = [...new Set(list.map((p) => dayOf(p.bought_at)))].sort((a, b) => a - b);
-    const score = days.reduce((s, d) => s + 0.5 ** (Math.max(0, today - d) / USUALS_HALF_LIFE_DAYS), 0);
+    const score = days.reduce((s, d) => s + decay(today - d, USUALS_HALF_LIFE_DAYS), 0);
     const last = days[days.length - 1];
     if (score < USUALS_MIN_SCORE && last !== lastShop) continue;
     const gaps = days.slice(1).map((d, i) => d - days[i]);

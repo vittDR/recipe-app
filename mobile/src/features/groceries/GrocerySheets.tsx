@@ -11,6 +11,7 @@ import { useI18n } from '@platform/i18n';
 import { must, supabase } from '@platform/supabase';
 import type { GroceryCatalog } from '@web/lib/products.ts';
 import type { Aisle, GroceryRow } from '@web/lib/types.ts';
+import { useAsync } from '@web/lib/useAsync.ts';
 import { Button, Card, Chip, Field, Input, List, ListRow, SearchField, Section, Sheet, SheetHeader, T, Tag } from '@/components/ui.tsx';
 import { space } from '@/theme/index.tsx';
 import { AmountControl, type Amount } from './GroceryControls.tsx';
@@ -202,6 +203,7 @@ export function CreateItemSheet({
 }
 
 type UsualsFilter = 'due' | 'all' | string;
+const NO_PURCHASES: Purchase[] = [];
 
 /** "Your usuals": what the household buys, with + / module to add it. */
 export function UsualsSheet({
@@ -226,7 +228,6 @@ export function UsualsSheet({
 }) {
   const { t, tn, locale } = useI18n();
   const title = useSectionTitle(catalog);
-  const [purchases, setPurchases] = useState<Purchase[] | null>(null);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<UsualsFilter | null>(null);
 
@@ -234,14 +235,16 @@ export function UsualsSheet({
     if (!open) return;
     setQuery('');
     setFilter(null);
+  }, [open]);
+  // A year of purchases, loaded each time the sheet opens (none if that fails).
+  const loaded = useAsync<Purchase[]>(open ? async () => {
     const since = new Date(Date.now() - 365 * 86_400_000).toISOString();
-    void (async () => {
-      const rows = must(await supabase.from('grocery_items').select('product_id, quantity, unit, cleared_at')
-        .eq('household_id', householdId).not('checked_at', 'is', null).not('product_id', 'is', null)
-        .gte('cleared_at', since)) as { product_id: string; quantity: number | null; unit: string | null; cleared_at: string }[];
-      setPurchases(rows.map((r) => ({ product_id: r.product_id, quantity: r.quantity, unit: r.unit, bought_at: r.cleared_at })));
-    })().catch(() => setPurchases([]));
-  }, [open, householdId]);
+    const rows = must(await supabase.from('grocery_items').select('product_id, quantity, unit, cleared_at')
+      .eq('household_id', householdId).not('checked_at', 'is', null).not('product_id', 'is', null)
+      .gte('cleared_at', since)) as { product_id: string; quantity: number | null; unit: string | null; cleared_at: string }[];
+    return rows.map((r) => ({ product_id: r.product_id, quantity: r.quantity, unit: r.unit, bought_at: r.cleared_at }));
+  } : null, [open, householdId]);
+  const purchases = loaded.data ?? (loaded.error ? NO_PURCHASES : null);
 
   const all = useMemo(() => {
     if (!purchases || !catalog) return [];

@@ -9,9 +9,10 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
-import { supabase } from '@platform/supabase';
+import { useSave } from '@platform/hooks';
+import { loadDiet } from '@web/lib/diet.ts';
 import { DONE_FAN } from '@web/lib/onboardingArt.ts';
-import { DIETS, type Diet } from '@web/lib/types.ts';
+import { useAsync } from '@web/lib/useAsync.ts';
 import { Button, T } from '@/components/ui.tsx';
 import { FAN_OPEN_MS, Fan } from '@/features/onboarding/Fan.tsx';
 import { finishOnboarding } from '@/features/onboarding/setup.ts';
@@ -72,16 +73,16 @@ export default function DoneStep() {
   const still = useReducedMotion();
   const { userId, refresh } = useSession();
   const router = useRouter();
+  const save = useSave();
   const [busy, setBusy] = useState(false);
-  const [diet, setDiet] = useState<Diet>('everything');
-  useEffect(() => {
-    void supabase.from('taste_rules').select('value').eq('user_id', userId!).eq('kind', 'diet').maybeSingle()
-      .then(({ data }) => { if (data && DIETS.includes(data.value as Diet)) setDiet(data.value as Diet); });
-  }, [userId]);
+  const diet = useAsync(() => loadDiet(userId!), [userId]).data ?? 'everything';
 
   const start = async () => {
     setBusy(true);
-    await finishOnboarding(userId!);
+    if (!(await save(finishOnboarding(userId!)))) {
+      setBusy(false);
+      return;
+    }
     await refresh();
     router.replace('/');
   };

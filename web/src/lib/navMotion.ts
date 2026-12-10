@@ -22,7 +22,7 @@ const depth = (path: string) => (TABS.includes(path) ? 0 : path.split('/').filte
 
 const step = (path: string) => ONBOARDING.findIndex((p) => path === p || path.startsWith(`${p}/`));
 
-export function navDirection(from: string, to: string): 'forward' | 'back' | 'fade' {
+function navDirection(from: string, to: string): 'forward' | 'back' | 'fade' {
   const a = step(from);
   const b = step(to);
   if (a >= 0 && b >= 0 && a !== b) return b > a ? 'forward' : 'back';

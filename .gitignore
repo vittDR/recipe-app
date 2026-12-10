@@ -5,3 +5,4 @@ supabase/.branches/
 supabase/.temp/
 supabase/functions/.env
 supabase/.env
+supabase/functions/node_modules/

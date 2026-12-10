@@ -4,6 +4,7 @@
 // effort, any mood until changed. They prefill every deck's settings
 // (households.deck_defaults, web/src/lib/deckSettings.ts).
 import { useState } from 'react';
+import { useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
@@ -17,14 +18,15 @@ export default function WeeknightStep() {
   const { household, refresh } = useSession();
   const setup = useSetup('weeknight');
   const [d, setD] = useState<HouseholdDefaults>(() => householdDefaults(household));
+  const save = useSave();
   const [busy, setBusy] = useState(false);
 
   const next = async () => {
     setBusy(true);
-    await supabase.from('households').update({ deck_defaults: toDeckDefaults(d) }).eq('id', household!.id);
-    await refresh();
+    const ok = await save(supabase.from('households').update({ deck_defaults: toDeckDefaults(d) }).eq('id', household!.id));
+    if (ok) await refresh();
     setBusy(false);
-    setup.next();
+    if (ok) setup.next();
   };
 
   return (
