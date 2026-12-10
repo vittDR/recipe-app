@@ -662,7 +662,7 @@ export function ConfirmHost() {
         <>
           <SheetHeader title={current.question} subtitle={current.opts.detail} />
           <div className="stack sheet__actions">
-            <Button block variant="danger" onClick={() => answer(true)}>{current.opts.confirmLabel}</Button>
+            <Button block onClick={() => answer(true)}>{current.opts.confirmLabel}</Button>
             <Button block variant="secondary" onClick={() => answer(false)}>{t('app.cancel')}</Button>
           </div>
         </>

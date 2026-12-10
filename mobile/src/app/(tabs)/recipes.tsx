@@ -176,7 +176,7 @@ export default function RecipesScreen() {
             onPress={() => { setAdding(false); router.push('/recipes/new?mode=link'); }}
             title={(
               <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space(2) }}>
-                <T>{t('import.fromLink')}</T>
+                <T weight="600">{t('import.fromLink')}</T>
                 <Tag tone="success">{t('import.fastest')}</Tag>
               </View>
             )}

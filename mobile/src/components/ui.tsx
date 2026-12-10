@@ -668,7 +668,7 @@ export function ConfirmHost() {
         <>
           <SheetHeader title={current.question} subtitle={current.opts.detail} />
           <View style={{ gap: space(3) }}>
-            <Button block variant="danger" onPress={() => answer(true)}>{current.opts.confirmLabel}</Button>
+            <Button block onPress={() => answer(true)}>{current.opts.confirmLabel}</Button>
             <Button block variant="secondary" onPress={() => answer(false)}>{cancelLabel}</Button>
           </View>
         </>
