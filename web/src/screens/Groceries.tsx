@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { groupGroceries, splitCart, type GroupMode } from '@logic/groceries.ts';
 import { parseIngredientLine } from '@logic/ingredients.ts';
 import type { ListOp } from '@logic/listsync.ts';
@@ -330,7 +330,7 @@ export function GroceriesScreen() {
                   <div className="list">
                     {section.items.map((item) => (
                       <SwipeRow key={item.id} label={item.display} onRemove={() => remove(item)}
-                        style={{ viewTransitionName: `grocery-${item.id}` }}>
+                        className="vt-move" style={{ '--vt': `grocery-${item.id}` } as CSSProperties}>
                         <Checkbox ring checked={false} label={item.display} onChange={(v) => toggle(item, v)} />
                         <button type="button" className="list-row__main list-row__tap" onClick={() => setOpenId(item.id)}>
                           <span className="list-row__title grocery-row__name">
@@ -361,7 +361,7 @@ export function GroceriesScreen() {
                     {cart.map((item) => {
                       const by = members.find((m) => m.user_id === item.checked_by);
                       return (
-                        <div key={item.id} className="list-row list-row--checked" style={{ viewTransitionName: `grocery-${item.id}` }}>
+                        <div key={item.id} className="list-row list-row--checked vt-move" style={{ '--vt': `grocery-${item.id}` } as CSSProperties}>
                           {/* Sage whoever ticked it: the avatar says who. */}
                           <Checkbox ring checked label={item.display} onChange={(v) => toggle(item, v)} />
                           <button type="button" className="list-row__main list-row__tap" onClick={() => toggle(item, false)}>

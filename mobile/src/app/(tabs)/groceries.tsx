@@ -4,8 +4,7 @@
 // list queue (@web/lib/listQueue.ts): shown at once, saved in the background.
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AppState, Keyboard, LayoutAnimation, Pressable, SectionList, View } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
+import { AccessibilityInfo, AppState, Keyboard, LayoutAnimation, Pressable, SectionList, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { randomUUID } from 'expo-crypto';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -136,7 +135,13 @@ export default function GroceriesScreen() {
   const [creating, setCreating] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [amountId, setAmountId] = useState<string | null>(null);
-  const still = useReducedMotion();
+  // Reduce Motion, followed while the app is open.
+  const [still, setStill] = useState(false);
+  useEffect(() => {
+    void AccessibilityInfo.isReduceMotionEnabled().then(setStill);
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setStill);
+    return () => sub.remove();
+  }, []);
 
   const { data: catalog, reload: reloadCatalog } = useGroceryCatalog(hid);
   const sectionTitleOf = useSectionTitle(catalog);

@@ -32,13 +32,18 @@ export function navDirection(from: string, to: string): 'forward' | 'back' | 'fa
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
+/** Moves under way, and the direction the last navigation left, to put back after the last one. */
+let moving = 0;
+let navBefore: string | undefined;
+
 /**
  * Runs a change to what's on screen as a view transition, for elements that
- * move within a screen (a grocery line going to the bag): each one with a
- * view-transition-name glides to its new place. data-nav reads "list" while
- * it runs, so the rest of the screen crossfades instead of sliding like the
- * last navigation did. Without view transitions, or with reduced motion, the
- * change just happens.
+ * move within a screen (a grocery line going to the bag). data-nav reads
+ * "list" while it runs: that names the moving elements (app.css, .vt-move,
+ * each with its own --vt), so each glides to its new place, and the rest of
+ * the screen crossfades instead of sliding like the last navigation did.
+ * Several in a row (quick ticks) put the direction back only after the last.
+ * Without view transitions, or with reduced motion, the change just happens.
  */
 export function withMotion(update: () => void) {
   const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
@@ -47,13 +52,22 @@ export function withMotion(update: () => void) {
     return;
   }
   const root = document.documentElement;
-  const nav = root.dataset.nav;
+  if (moving === 0) navBefore = root.dataset.nav;
+  moving += 1;
   root.dataset.nav = 'list';
-  void doc.startViewTransition(() => flushSync(update)).finished.finally(() => {
+  void doc.startViewTransition(() => {
+    try {
+      flushSync(update);
+    } catch (e) {
+      // Not lost in the transition's promise: reported as the click's would be.
+      reportError(e);
+    }
+  }).finished.finally(() => {
+    moving -= 1;
     // A navigation meanwhile set its own direction: leave that.
-    if (root.dataset.nav !== 'list') return;
-    if (nav === undefined) delete root.dataset.nav;
-    else root.dataset.nav = nav;
+    if (moving > 0 || root.dataset.nav !== 'list') return;
+    if (navBefore === undefined) delete root.dataset.nav;
+    else root.dataset.nav = navBefore;
   });
 }
 

@@ -1297,6 +1297,17 @@ a.notice {
   animation-name: nav-in-left;
 }
 
+/* Moves within a screen (navMotion.ts, withMotion): only then are the moving
+   elements named, so a navigation still slides them with the rest. Taps go
+   through to the page while one runs. */
+:root[data-nav='list'] .vt-move {
+  view-transition-name: var(--vt);
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
 :root[data-nav='fade']::view-transition-old(root),
 :root[data-nav='fade']::view-transition-new(root) {
   animation-duration: 0.18s;
