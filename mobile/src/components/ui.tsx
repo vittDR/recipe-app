@@ -240,9 +240,12 @@ export function List({ children, style }: { children: ReactNode; style?: StylePr
  * of detail, then trailing controls or a chevron. A link with `href`, a
  * button with `onPress`, otherwise a plain row (its controls are in `trailing`).
  */
-export function ListRow({ icon, title, meta, href, onPress, trailing, chevron = !!href, accent, value, tile, checked, numberOfLines }: {
+export function ListRow({ icon, title, badge, meta, href, onPress, trailing, chevron = !!href, accent, value, tile, checked, numberOfLines }: {
   icon?: ReactNode;
+  /** Pass a string: the row then styles it (bold when there is a meta line). */
   title: ReactNode;
+  /** A tag after the title ("Le plus rapide"); keeps the title's card-heading weight. */
+  badge?: ReactNode;
   meta?: ReactNode;
   href?: Href;
   onPress?: () => void;
@@ -268,10 +271,15 @@ export function ListRow({ icon, title, meta, href, onPress, trailing, chevron = 
         ? <View style={{ width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: tiles[tile][0] }}>{icon}</View>
         : <View style={{ minWidth: 24, alignItems: 'center', justifyContent: 'center' }}>{icon}</View>)}
       <View style={{ flex: 1, minWidth: 0 }}>
-        {typeof title === 'string'
-          ? <T numberOfLines={numberOfLines} color={accent ? 'accent-text' : checked ? 'muted' : 'ink'} weight={accent || meta != null ? '600' : undefined}
-              style={checked ? { textDecorationLine: 'line-through' } : null}>{title}</T>
-          : title}
+        {(() => {
+          const text = typeof title === 'string'
+            ? <T numberOfLines={numberOfLines} color={accent ? 'accent-text' : checked ? 'muted' : 'ink'} weight={accent || meta != null ? '600' : undefined}
+                style={checked ? { textDecorationLine: 'line-through' } : null}>{title}</T>
+            : title;
+          return badge
+            ? <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space(2) }}>{text}{badge}</View>
+            : text;
+        })()}
         {meta != null && (typeof meta === 'string' ? <T v="footnote" color="muted">{meta}</T> : meta)}
       </View>
       {value != null && (typeof value === 'string' || typeof value === 'number' ? <T v="callout" color="muted">{value}</T> : value)}

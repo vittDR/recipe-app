@@ -116,7 +116,7 @@ export function RecipesScreen() {
         {/* The same menu card as on Nous: rows in one list, each with its icon tile. */}
         <div className="list">
           <ListRow tile="accent" icon={<Icon name="link" size={18} />} onClick={() => navigate('/recipes/new?mode=link')}
-            title={<span className="row">{t('import.fromLink')} <Tag tone="success">{t('import.fastest')}</Tag></span>}
+            title={t('import.fromLink')} badge={<Tag tone="success">{t('import.fastest')}</Tag>}
             meta={t('import.fromLinkHint')} chevron />
           <ListRow tile="accent" icon={<Icon name="pencil" size={18} />} onClick={() => navigate('/recipes/new?mode=type')}
             title={t('import.write')} meta={t('import.writeHint')} chevron />

@@ -82,6 +82,7 @@ export function Tag({ children, tone }: { children: ReactNode; tone?: 'success' 
 export function ListRow({
   icon,
   title,
+  badge,
   meta,
   to,
   state,
@@ -97,6 +98,8 @@ export function ListRow({
 }: {
   icon?: ReactNode;
   title: ReactNode;
+  /** A tag after the title ("Le plus rapide"); keeps the title's card-heading weight. */
+  badge?: ReactNode;
   meta?: ReactNode;
   to?: string;
   /** Router state for `to`, e.g. `{ back: '/' }` to override the next screen's back target. */
@@ -119,7 +122,7 @@ export function ListRow({
     <>
       {icon && (tile ? <span className={`icon-tile icon-tile--${tile}`}>{icon}</span> : <span className="list-row__icon">{icon}</span>)}
       <span className="list-row__main">
-        <span className="list-row__title">{title}</span>
+        <span className={`list-row__title${meta ? ' list-row__title--heading' : ''}`}>{badge ? <span className="row">{title}{badge}</span> : title}</span>
         {meta && <span className="list-row__meta">{meta}</span>}
       </span>
       {value != null && <span className="list-row__value">{value}</span>}

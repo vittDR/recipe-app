@@ -174,12 +174,7 @@ export default function RecipesScreen() {
         <List>
           <ListRow tile="accent" icon={<Icon name="link" size={18} color={c['accent-text']} />} chevron
             onPress={() => { setAdding(false); router.push('/recipes/new?mode=link'); }}
-            title={(
-              <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space(2) }}>
-                <T weight="600">{t('import.fromLink')}</T>
-                <Tag tone="success">{t('import.fastest')}</Tag>
-              </View>
-            )}
+            title={t('import.fromLink')} badge={<Tag tone="success">{t('import.fastest')}</Tag>}
             meta={t('import.fromLinkHint')} />
           <ListRow tile="accent" icon={<Icon name="pencil" size={18} color={c['accent-text']} />} chevron
             onPress={() => { setAdding(false); router.push('/recipes/new?mode=type'); }}
