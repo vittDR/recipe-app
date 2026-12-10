@@ -68,6 +68,19 @@ export const everyone = (table: Table) => ({ members: table.members.map((m) => m
 export const tablePortions = (s: Pick<DeckSettings, 'members' | 'eaters'>, table: Table) =>
   s.members.length + table.eaters.filter((e) => s.eaters.includes(e.id)).reduce((sum, e) => sum + e.portion, 0);
 
+/**
+ * "Others eating with you" set to `n` (the deck sheet's stepper): the first
+ * `n` of the household's extra eaters, in their order, are at the table. The
+ * eaters already on stay on as long as the count allows, so a choice made
+ * before (Léa but not Tom) survives a step up or down where it can.
+ */
+export function withOthers<S extends Pick<DeckSettings, 'eaters'>>(s: S, table: Table, n: number): S {
+  const count = Math.max(0, Math.min(n, table.eaters.length));
+  const on = table.eaters.filter((e) => s.eaters.includes(e.id)).map((e) => e.id);
+  const off = table.eaters.filter((e) => !s.eaters.includes(e.id)).map((e) => e.id);
+  return { ...s, eaters: [...on, ...off].slice(0, count) };
+}
+
 /** Adds or removes `v` from a row of choices; an emptied row is no filter. */
 export function toggle<T extends string>(list: T[] | undefined, v: T): T[] | undefined {
   const next = list?.includes(v) ? list.filter((x) => x !== v) : [...(list ?? []), v];

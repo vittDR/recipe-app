@@ -16,9 +16,9 @@ export function cooksOn(date: string, usual: PlanDay[] | null | undefined, dates
     ?? true;
 }
 
-/** Ce soir for one evening of the week: today is plain "/", another day "/?day=…". */
+/** Ce soir for one evening of the week: today is plain "/", another day "/?date=…" (Ce soir still reads the older "/?day=…"). */
 export function eveningPath(date: string, today: string): string {
-  return date === today ? '/' : `/?day=${date}`;
+  return date === today ? '/' : `/?date=${date}`;
 }
 
 /** "Tonight", "Tomorrow" or the weekday's name, for an evening of the week. */

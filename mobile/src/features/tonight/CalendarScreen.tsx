@@ -1,56 +1,56 @@
-// Calendar (web/src/screens/Calendar.tsx, design/calendar/HANDOFF.md §3):
-// every evening, month by month. Starts on this month; earlier months are
-// above, back to the household's first logged dinner. Tapping a date opens
-// Ce soir for that evening; Today scrolls back to today.
+// Calendar (web/src/screens/Calendar.tsx, design/calendar/HANDOFF.md §3,
+// design/HANDOFF-redesign §8): every evening, month by month. Starts on this
+// month; earlier months are above, back to the household's first logged
+// dinner. Tapping any date opens Ce soir on that evening (?date=); Today
+// scrolls back to today. Every cell is the same height (52) and draws "a day"
+// with the shared DayCell:
 //   today                          filled terracotta circle
-//   past, dinner logged            the dish, round, its number under it
-//   future, dish decided           the dish with a terracotta ring
-//   future, at home, not decided   dotted terracotta ring (as on the week strip)
-//   eating out / nothing logged    a plain grey number
+//   dinner planned                 its photo in a 2px sage ring
+//   dinner cooked (or past)        its photo, no ring
+//   at home, nothing decided       dotted terracotta ring, this week and next only
+//   later, or eating out           a plain ink-2 number
+//   past, nothing logged           a muted number
 //   the date you came from         a dark ring
 // with the week strip's badges on the top right: who launched a running deck,
-// a check on a dish decided, and on a dish eaten an empty star (to rate), a
-// gold star (rated) or a heart (favourite).
+// a check on a dish decided, and on a dish eaten an empty star (to rate), an
+// outline star in star-text (rated) or a heart (favourite).
 // No legend, on purpose.
 // The months are one FlatList whose heights are known up front (every row of
 // dates is the same height), so it opens on this month with initialScrollIndex.
 import { memo, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
-import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle } from 'react-native-svg';
 import { isoWeekday, todayIn, useLive } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
-import { addDays, isDate, monthDays, monthStart } from '@web/lib/dates.ts';
+import { addDays, isDate, monthDays, monthStart, weekOf } from '@web/lib/dates.ts';
 import { cooksOn, eveningPath } from '@web/lib/plan.ts';
 import type { Deck, HouseholdRecipe, PlanDate, PlanDay, Recipe } from '@web/lib/types.ts';
-import { IconButton, Spinner, T, thumbUrl, useBack } from '@/components/ui.tsx';
+import { DayCell, type DayMeal, useWeekdayNames } from '@/components/Choice.tsx';
+import { IconButton, Spinner, T, useBack } from '@/components/ui.tsx';
 import { HOUSEHOLD_RECIPE } from '@/features/recipes/Rating.tsx';
 import { space, touch, type, useTheme } from '@/theme/index.tsx';
-import { DayBadge, type DayState } from './WeekStrip.tsx';
+import { DayBadge, type DayState, useBadgeLabel } from './WeekStrip.tsx';
 
 /** How far ahead the calendar goes, in months after this one. */
 const MONTHS_AHEAD = 3;
 /** How far back it can go at most, in months. */
 const MONTHS_BACK = 24;
 
-const CIRCLE = 40;
-/** A date's cell: the circle, and the number under a dish. */
-const CELL = 60;
+/** A date's cell, the same with a photo or a number, so the numbers never shift. */
+const CELL = 52;
 const ROW_GAP = space(3);
 /** Above a month's dates: its padding and name. */
 const MONTH_HEAD = space(7) + (type['title-s'].lineHeight ?? 28) + space(5);
-/** 18 round dots spaced evenly round the ring (viewBox 34, r 16). */
-const RING_R = 16;
-const RING_GAP = (2 * Math.PI * RING_R) / 18;
+/** At-home evenings get the dotted ring this many days from this week's Monday: this week and next. */
+const RINGED_DAYS = 14;
 
-type DayMeal = { for_date: string; status: string; recipe_id: string; recipe: Pick<Recipe, 'title' | 'tags' | 'image_path'> | null };
+type CalendarMeal = { for_date: string; status: string; recipe_id: string; recipe: Pick<Recipe, 'title' | 'tags' | 'image_path'> | null };
 interface CalendarData {
-  meals: DayMeal[];
+  meals: CalendarMeal[];
   plan: PlanDay[];
   dates: PlanDate[];
   /** The household's ratings and hearts. */
@@ -59,12 +59,13 @@ interface CalendarData {
   running: Pick<Deck, 'for_date' | 'started_by'>[];
 }
 
-type CellState = 'today' | 'eaten' | 'decided' | 'open' | 'plain';
+type CellState = 'today' | 'meal' | 'open' | 'plain';
 interface Cell {
   date: string;
   state: CellState;
-  src: string | null;
-  badge: { state: DayState; starter?: { name: string; color: string } } | null;
+  past: boolean;
+  meal: DayMeal | null;
+  badge: { state: DayState; starter?: { name: string; color: string }; stars?: number } | null;
 }
 
 /** Rows of dates in a month: from its first weekday to its last day. */
@@ -75,7 +76,7 @@ const monthHeight = (first: string) => {
 };
 
 export function CalendarScreen() {
-  const { t, list, locale } = useI18n();
+  const { t, locale } = useI18n();
   const { c } = useTheme();
   const { household, memberName, memberColor } = useSession();
   const router = useRouter();
@@ -99,7 +100,7 @@ export function CalendarScreen() {
         .gte('for_date', today).order('created_at', { ascending: false }),
     ]);
     return {
-      meals: must(meals) as unknown as DayMeal[],
+      meals: must(meals) as unknown as CalendarMeal[],
       plan: must(plan) as PlanDay[],
       dates: must(dates) as PlanDate[],
       marks: must(marks) as HouseholdRecipe[],
@@ -141,17 +142,21 @@ export function CalendarScreen() {
       if (!meal) return null;
       if (date >= today && meal.status !== 'cooked') return { state: 'chosen' };
       const mark = data?.marks.find((x) => x.recipe_id === meal.recipe_id);
-      return { state: mark?.favorite ? 'favourite' : mark?.stars ? 'rated' : 'toRate' };
+      return { state: mark?.favorite ? 'favourite' : mark?.stars ? 'rated' : 'toRate', stars: mark?.stars ?? undefined };
     };
+    const ringedUntil = addDays(weekOf(today)[0], RINGED_DAYS);
     return new Map(months.map((m) => [m, monthDays(m).map((date): Cell => {
       const meal = meals.get(date);
       const past = date < today;
       const badge = badgeOf(date);
       const state: CellState = date === today ? 'today'
         : badge?.state === 'deck' ? 'open'
-          : meal ? (past ? 'eaten' : 'decided')
-            : !past && cooksOn(date, data?.plan, data?.dates) ? 'open' : 'plain';
-      return { date, state, badge, src: meal?.recipe ? thumbUrl(meal.recipe.image_path) : null };
+          : meal?.recipe ? 'meal'
+            : !past && date < ringedUntil && cooksOn(date, data?.plan, data?.dates) ? 'open' : 'plain';
+      return {
+        date, state, past, badge,
+        meal: meal?.recipe ? { title: meal.recipe.title, image_path: meal.recipe.image_path, cooked: past || meal.status === 'cooked' } : null,
+      };
     })]));
   }, [data, months, today, memberName, memberColor]);
 
@@ -170,7 +175,7 @@ export function CalendarScreen() {
   const monthYear = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const long = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
   const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-  const letters = list('plan.days').map((d) => d.slice(0, 1));
+  const weekdays = useWeekdayNames();
   const thisYear = today.slice(0, 4);
   const open = (date: string) => router.dismissTo(eveningPath(date, today) as never);
 
@@ -193,8 +198,8 @@ export function CalendarScreen() {
           </View>
         </View>
         <View style={{ flexDirection: 'row', paddingTop: space(4), paddingBottom: space(3) }} importantForAccessibility="no-hide-descendants">
-          {letters.map((l, i) => (
-            <Text key={i} style={{ flex: 1, textAlign: 'center', fontSize: 12, lineHeight: 12, fontWeight: '600', color: c.muted }}>{l}</Text>
+          {weekdays.map((l) => (
+            <Text key={l} style={{ flex: 1, textAlign: 'center', fontSize: 12, lineHeight: 12, fontWeight: '600', color: c.muted }}>{l}</Text>
           ))}
         </View>
       </View>
@@ -246,34 +251,28 @@ const Month = memo(function Month({ label, first, cells, from, long, onOpen }: {
 
 function Day({ cell, from, label, onOpen }: { cell: Cell; from: boolean; label: string; onOpen: (date: string) => void }) {
   const { c } = useTheme();
-  const { date, state, src, badge } = cell;
-  const dish = state === 'eaten' || state === 'decided';
-  const day = Number(date.slice(8));
-  // The rings round the circle, the paper between: the date you came from, a dish decided.
-  const ring = from && state !== 'today' ? c.ink : state === 'decided' ? c.accent : null;
-  const numberColor = state === 'today' ? c['on-accent'] : dish ? c['ink-2'] : state === 'open' ? c['accent-strong'] : c.faint;
+  const badgeLabel = useBadgeLabel();
+  const { date, state, past, meal, badge } = cell;
+  const badgeView = badge && <DayBadge state={badge.state} starter={badge.starter} cut={c.paper} />;
   return (
-    <Pressable onPress={() => onOpen(date)} accessibilityRole="button" accessibilityLabel={label}
+    <Pressable onPress={() => onOpen(date)} accessibilityRole="button"
+      accessibilityLabel={[label, meal?.title, badge && badgeLabel(badge)].filter(Boolean).join(', ')}
       accessibilityState={{ selected: state === 'today' }}
-      style={({ pressed }) => ({ flex: 1, height: CELL, alignItems: 'center', gap: 7, opacity: pressed ? 0.7 : 1 })}>
-      <View style={{
-        width: CIRCLE, height: CIRCLE, borderRadius: CIRCLE / 2, alignItems: 'center', justifyContent: 'center',
-        backgroundColor: state === 'today' ? c.accent : dish ? c.sunken : undefined,
-        boxShadow: ring ? `0 0 0 2px ${c.paper}, 0 0 0 4px ${ring}` : undefined,
-      }}>
-        {dish && src ? (
-          <Image source={src} style={{ width: CIRCLE, height: CIRCLE, borderRadius: CIRCLE / 2 }} contentFit="cover" cachePolicy="disk" recyclingKey={src} />
+      style={({ pressed }) => ({ flex: 1, height: CELL, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
+      {/* The date you came from: a dark ring, the paper between. */}
+      <View style={{ borderRadius: 20, boxShadow: from && state !== 'today' ? `0 0 0 2px ${c.paper}, 0 0 0 4px ${c.ink}` : undefined }}>
+        {state === 'plain' && !past ? (
+          // Later at home, or out: a plain ink-2 number, the badge (a running deck) still on it.
+          <View style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ fontSize: 16, fontWeight: '600', fontVariant: ['tabular-nums'], color: c['ink-2'] }}>{Number(date.slice(8))}</Text>
+            {badgeView}
+          </View>
         ) : (
-          <Text style={{ fontSize: 15, lineHeight: 17, fontWeight: '700', fontVariant: ['tabular-nums'], color: numberColor }}>{day}</Text>
+          <DayCell date={date} past={past} selected={state === 'today'} open={state === 'open'} meal={state === 'meal' ? meal : null}>
+            {badgeView}
+          </DayCell>
         )}
-        {state === 'open' && (
-          <Svg width={CIRCLE} height={CIRCLE} viewBox="0 0 34 34" style={{ position: 'absolute', top: 0, left: 0, overflow: 'visible' }}>
-            <Circle cx={17} cy={17} r={RING_R} fill="none" stroke={c.accent} strokeWidth={2.2} strokeLinecap="round" strokeDasharray={[0, RING_GAP]} />
-          </Svg>
-        )}
-        {badge && <DayBadge state={badge.state} starter={badge.starter} cut={c.paper} />}
       </View>
-      {dish && src && <Text style={{ fontSize: 11, lineHeight: 11, fontWeight: '600', color: c.muted }}>{day}</Text>}
     </Pressable>
   );
 }

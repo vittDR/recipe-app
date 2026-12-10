@@ -22,10 +22,10 @@ import { Button, Press, Sheet, SheetHeader, T, thumbUrl } from './ui.tsx';
 export const levelColor = (c: Colors, level: Level) => (level === 1 ? c['sage-strong'] : level === 2 ? c.amber : c.accent);
 
 /** "Any": a dashed circle in muted, the same everywhere a setting can be Any. */
-export function AnyIcon({ size = 24 }: { size?: number }) {
+export function AnyIcon({ size = 24, color }: { size?: number; color?: string }) {
   const { c } = useTheme();
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={c.muted} strokeWidth={2} strokeLinecap="round" accessible={false}>
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color ?? c.muted} strokeWidth={2} strokeLinecap="round" accessible={false}>
       <Circle cx="12" cy="12" r="8" strokeDasharray="2.4 3.2" />
     </Svg>
   );

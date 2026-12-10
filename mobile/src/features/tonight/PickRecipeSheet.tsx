@@ -1,5 +1,6 @@
 // "What did you eat?" (web/src/components/PickRecipeSheet.tsx): a past evening
-// with no dinner logged gets one. Dishes the household has had come first,
+// with no dinner logged gets one; tonight or a later evening, "Choose a
+// dinner" plans one without a deck. Dishes the household has had come first,
 // then the rest of the library A to Z.
 import { useMemo, useState } from 'react';
 import { useLive } from '@platform/hooks';
@@ -16,11 +17,18 @@ const normalise = (s: string) => s.toLowerCase().normalize('NFD').replace(/[Ì€-Í
 /** Rows shown at once: enough to scroll, few enough to stay quick. */
 const SHOWN = 60;
 
-export function PickRecipeSheet({ open, onClose, onPick }: { open: boolean; onClose: () => void; onPick: (recipeId: string) => void }) {
+export function PickRecipeSheet({ open, onClose, onPick, title }: {
+  open: boolean;
+  onClose: () => void;
+  onPick: (recipeId: string) => void;
+  /** The sheet's title; "What did you eat?" by default. */
+  title?: string;
+}) {
   const { t } = useI18n();
+  const heading = title ?? t('calendar.pickTitle');
   return (
-    <Sheet open={open} onClose={onClose} label={t('calendar.pickTitle')} full>
-      {open && <PickList onPick={onPick} />}
+    <Sheet open={open} onClose={onClose} label={heading} full>
+      {open && <PickList onPick={onPick} title={heading} />}
     </Sheet>
   );
 }
@@ -30,7 +38,7 @@ export function RowThumb({ recipe, size = 40 }: { recipe: { title: string; tags:
   return <RecipePhoto recipe={recipe} thumb emojiSize={size / 2} style={{ width: size, height: size, borderRadius: size >= 44 ? 12 : 10 }} />;
 }
 
-function PickList({ onPick }: { onPick: (recipeId: string) => void }) {
+function PickList({ onPick, title }: { onPick: (recipeId: string) => void; title: string }) {
   const { t, locale } = useI18n();
   const { household } = useSession();
   const [query, setQuery] = useState('');
@@ -56,7 +64,7 @@ function PickList({ onPick }: { onPick: (recipeId: string) => void }) {
 
   return (
     <>
-      <SheetHeader title={t('calendar.pickTitle')} />
+      <SheetHeader title={title} />
       <SearchField value={query} onChange={setQuery} placeholder={t('calendar.search')} label={t('calendar.search')}
         onEnter={() => shown[0] && onPick(shown[0].id)} />
       {!data ? <Spinner /> : shown.length === 0 ? <T color="muted" style={{ marginTop: space(5) }}>{t('calendar.noResults')}</T> : (
