@@ -1,5 +1,5 @@
 // People (the web app's components/People.tsx): your card at the top of Us,
-// which opens your preferences, and another member's card on their page
+// which opens your account, and another member's card on their page
 // (Household > the member): their diet, no-eats and allergies in their own
 // colour. Nothing on it can be changed.
 import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
@@ -19,7 +19,7 @@ export function YouCard({ person, favourites }: { person: Person; favourites: nu
     tn('us.favourites', favourites),
   ].filter(Boolean).join(' · ');
   return (
-    <Press onPress={() => router.push('/us/preferences')} accessibilityRole="link" accessibilityLabel={`${person.name}, ${meta}`}>
+    <Press onPress={() => router.push('/us/account')} accessibilityRole="link" accessibilityLabel={`${person.name}, ${meta}`}>
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space(4) }}>
         <Avatar name={person.name} color={person.color} size="lg" />
         <View style={{ flex: 1 }}>

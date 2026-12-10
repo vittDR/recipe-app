@@ -2053,7 +2053,7 @@ button.grocery-row__amount {
 /* Rated: an outline star in star-text (the gold is 2.2:1 on white). */
 .day-badge--star {
   background: var(--star-soft);
-  color: var(--star-text);
+  color: var(--star);
 }
 
 /* Eaten, not rated: an outline star on solid grey, readable on white and on paper. */

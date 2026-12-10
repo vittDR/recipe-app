@@ -18,7 +18,7 @@ import type { TasteVerdict } from '../lib/tasteSheet.ts';
 import type { TasteRule } from '../lib/types.ts';
 
 /**
- * The Nous tab: your card first, then the settings behind
+ * The Nous tab: your card first (it opens your account), then the settings behind
  * (design/HANDOFF-redesign.md §7). The other members are in Household. `preferences` is its sub-menu: allergies,
  * tastes and goals.
  */
@@ -28,7 +28,7 @@ export function UsScreen({ view = 'main' }: { view?: 'main' | 'preferences' }) {
 
 function UsMain() {
   const { t, tn, locale } = useI18n();
-  const { session, members, household, isCatalogAdmin } = useSession();
+  const { members, household, isCatalogAdmin } = useSession();
   const { me, rules } = usePeople();
   const { data: eaters } = useEaters();
   const [push, setPush] = useState<PushState | null>(null);
@@ -71,8 +71,6 @@ function UsMain() {
         <div className="list">
           <ListRow to="/us/profile" tile="plain" icon={<Icon name="gear" size={18} />} title={t('profile.title')}
             meta={`${LOCALE_NAMES[locale]} · ${t(`profile.themeSummary.${getTheme()}`)}`} />
-          <ListRow to="/us/account" tile="plain" icon={<Icon name="key" size={18} />} title={t('us.account')}
-            meta={session?.user.email} />
           {isCatalogAdmin && (
             <ListRow to="/us/catalog" tile="plain" icon={<Icon name="book" size={18} />} title={t('admin.entry')} meta={t('admin.entryHint')} />
           )}

@@ -1,5 +1,5 @@
 // People (design/HANDOFF-redesign.md §7): your card at the top of Us, which
-// opens your preferences, and another member's card on their page (Household >
+// opens your account, and another member's card on their page (Household >
 // the member): their diet, no-eats and allergies in their own colour. Nothing
 // on it can be changed.
 import { Link } from 'react-router';
@@ -23,7 +23,7 @@ export function YouCard({ person, favourites }: { person: Person; favourites: nu
     tn('us.favourites', favourites),
   ].filter(Boolean).join(' · ');
   return (
-    <Link to="/us/preferences" className="card person-card person-card--link">
+    <Link to="/us/account" className="card person-card person-card--link">
       <Avatar name={person.name} color={person.color} size="lg" />
       <span className="grow">
         <span className="card__title d-block">{person.name}</span>

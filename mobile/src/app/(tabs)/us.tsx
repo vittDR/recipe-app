@@ -1,7 +1,7 @@
-// The Us tab (the web app's screens/Us.tsx): your card first, then the
-// settings behind: the household (where the other members are), Preferences (us/preferences:
-// allergies, tastes, goals), notifications, app settings, your account and,
-// for catalogue admins, the catalogue.
+// The Us tab (the web app's screens/Us.tsx): your card first, which opens your
+// account, then the settings behind: the household (where the other members
+// are), Preferences (us/preferences: allergies, tastes, goals), notifications,
+// app settings and, for catalogue admins, the catalogue.
 import { useCallback, useState } from 'react';
 import { Linking, Platform, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
@@ -19,7 +19,7 @@ import { radius, space, useTheme } from '@/theme/index.tsx';
 export default function Us() {
   const { t, tn, locale } = useI18n();
   const { c, shadow, pref } = useTheme();
-  const { userId, session, members, household, isCatalogAdmin } = useSession();
+  const { userId, members, household, isCatalogAdmin } = useSession();
   const { me, rules, reload: reloadPeople } = usePeople();
   const { data: eaters } = useEaters();
   const [push, setPush] = useState<PushState | null>(null);
@@ -67,8 +67,6 @@ export default function Us() {
         <List>
           <ListRow key="app" href="/us/profile" tile="plain" icon={<Icon name="gear" size={18} color={c['ink-2']} />} title={t('profile.title')}
             meta={`${LOCALE_NAMES[locale]} · ${t(`profile.themeSummary.${pref}`)}`} />
-          <ListRow key="account" href="/us/account" tile="plain" icon={<Icon name="key" size={18} color={c['ink-2']} />} title={t('us.account')}
-            meta={session?.user.email} />
           {isCatalogAdmin && (
             <ListRow key="catalog" href="/us/catalog" tile="plain" icon={<Icon name="book" size={18} color={c['ink-2']} />} title={t('admin.entry')}
               meta={t('admin.entryHint')} />
