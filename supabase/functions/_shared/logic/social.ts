@@ -21,46 +21,108 @@ export interface SocialPost {
   author: string | null;
 }
 
+/** The hosts each app's pages are on: links and their redirects must stay on them. */
+export function isSocialHost(platform: SocialPlatform, host: string): boolean {
+  const h = host.toLowerCase().replace(/\.$/, '');
+  return platform === 'instagram'
+    ? /(^|\.)instagram\.com$/.test(h) || h === 'instagr.am'
+    : /(^|\.)tiktok\.com$/.test(h);
+}
+
+/** The CDNs the posts' pictures are on: the only picture hosts the import downloads from. */
+export function isSocialImageHost(host: string): boolean {
+  return /(^|\.)(cdninstagram\.com|fbcdn\.net|tiktokcdn(-[a-z]{2,3})?\.com|ibyteimg\.com|byteimg\.com)$/.test(host.toLowerCase());
+}
+
 /** Which app a link is from, or null for any other page. */
 export function socialPlatform(url: string): SocialPlatform | null {
-  let host: string;
+  let u: URL;
   try {
-    host = new URL(url).hostname.toLowerCase();
+    u = new URL(url);
   } catch {
     return null;
   }
-  if (/(^|\.)(instagram\.com|instagr\.am)$/.test(host)) return 'instagram';
-  if (/(^|\.)tiktok\.com$/.test(host)) return 'tiktok';
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+  if (isSocialHost('instagram', u.hostname)) return 'instagram';
+  if (isSocialHost('tiktok', u.hostname)) return 'tiktok';
   return null;
 }
 
-/** The embed page of an Instagram post or reel, which shows its caption without signing in. */
-export function instagramEmbedUrl(url: string): string | null {
-  const m = url.match(/instagr(?:am\.com|\.am)\/(?:[\w.]+\/)?(?:p|reels?|tv)\/([\w-]+)/i);
-  return m ? `https://www.instagram.com/p/${m[1]}/embed/captioned/` : null;
+export interface SocialRef {
+  platform: SocialPlatform;
+  /** The post's id (Instagram's shortcode, TikTok's number), or null when the link doesn't name one. */
+  id: string | null;
+  /** The post's own address, the same however it was shared (no tracking parameters). */
+  canonical: string | null;
+  /** Where its caption is read: Instagram's embed page, TikTok's video page. */
+  page: string | null;
+  /** A short or share link, which only names the post once followed. */
+  redirects: boolean;
+}
+
+/**
+ * What a link points to, from its path alone (never from its query: a login
+ * page's "?next=/p/…" isn't the post). Null for other sites.
+ */
+export function socialRef(url: string): SocialRef | null {
+  const platform = socialPlatform(url);
+  if (!platform) return null;
+  const u = new URL(url);
+  const parts = u.pathname.split('/').filter(Boolean);
+  const none = { platform, id: null, canonical: null, page: null };
+  if (platform === 'instagram') {
+    // /p/CODE, /reel/CODE, /reels/CODE, /tv/CODE, or the same after a username.
+    // instagram.com/share/reel/TOKEN: the token is a share id, not the post's code.
+    const shared = parts[0]?.toLowerCase() === 'share';
+    const at = shared ? -1 : parts.findIndex((p) => /^(p|reels?|tv)$/i.test(p));
+    const code = at >= 0 && at <= 1 ? parts[at + 1] : undefined;
+    if (code && /^[A-Za-z0-9_-]{5,64}$/.test(code)) {
+      const canonical = `https://www.instagram.com/p/${code}/`;
+      return { platform, id: code, canonical, page: `${canonical}embed/captioned/`, redirects: false };
+    }
+    // instagram.com/share/…, instagr.am short links.
+    return { ...none, redirects: shared || u.hostname.toLowerCase() === 'instagr.am' };
+  }
+  // /@user/video/ID, /@user/photo/ID, /v/ID.html, m.tiktok.com/v/ID.html
+  const vid = parts.findIndex((p) => /^(video|photo)$/i.test(p));
+  let id = vid >= 1 && parts[vid - 1].startsWith('@') ? parts[vid + 1] : undefined;
+  if (!id && parts[0] === 'v') id = parts[1]?.replace(/\.html$/, '');
+  if (id && /^\d{6,25}$/.test(id)) {
+    const user = vid >= 1 ? parts[vid - 1] : '@_';
+    const kind = vid >= 1 ? parts[vid].toLowerCase() : 'video';
+    const canonical = `https://www.tiktok.com/${encodeURIComponent(user).replace('%40', '@')}/${kind}/${id}`;
+    return { platform, id, canonical, page: canonical, redirects: false };
+  }
+  // vm.tiktok.com/CODE, vt.tiktok.com/CODE, tiktok.com/t/CODE
+  const short = /^(vm|vt)\.tiktok\.com$/i.test(u.hostname) || parts[0] === 't';
+  return { ...none, redirects: short && parts.length >= 1 };
 }
 
 function htmlToText(html: string): string {
+  // [^<>] keeps each tag match to one tag: linear even on "<a <a <a…" with no ">".
   return decodeEntities(
     html
       .replace(/<br\s*\/?>/gi, '\n')
       .replace(/<\/(p|div|li)>/gi, '\n')
-      .replace(/<[^>]+>/g, ''),
+      .replace(/<[^<>]*>/g, ''),
   ).replace(/[ \t]+\n/g, '\n').trim();
 }
 
+/** The longest caption read: Instagram allows 2,200 characters, TikTok 4,000. */
+export const MAX_CAPTION = 10_000;
+
 /** The caption, picture and author of an Instagram embed page. */
 export function instagramPostFromEmbed(html: string): SocialPost | null {
-  const start = html.search(/class="Caption"/);
+  const start = html.indexOf('class="Caption"');
   if (start < 0) return null;
   let body = html.slice(html.indexOf('>', start) + 1);
   const end = body.search(/<div class="CaptionComments"|<\/div>/);
-  if (end >= 0) body = body.slice(0, end);
-  const user = body.match(/class="CaptionUsername"[^>]*>([^<]+)<\/a>/);
-  body = body.replace(/<a class="CaptionUsername"[^>]*>[^<]*<\/a>/, '');
-  const caption = htmlToText(body);
+  body = (end >= 0 ? body.slice(0, end) : body).slice(0, MAX_CAPTION * 4);
+  const user = body.match(/class="CaptionUsername"[^<>]*>([^<]{1,60})<\/a>/);
+  body = body.replace(/<a class="CaptionUsername"[^<>]*>[^<]*<\/a>/, '');
+  const caption = htmlToText(body).slice(0, MAX_CAPTION);
   if (!caption) return null;
-  const img = html.match(/class="EmbeddedMediaImage"[^>]*?src="([^"]+)"/);
+  const img = html.match(/class="EmbeddedMediaImage"[^<>]*?src="([^"<>]+)"/);
   return {
     caption,
     imageUrl: img ? decodeEntities(img[1]) : null,
@@ -79,16 +141,17 @@ export function tiktokPostFromPage(html: string): SocialPost | null {
         const item = scope[key]?.itemInfo?.itemStruct;
         if (item && typeof item.desc === 'string' && item.desc.trim()) {
           return {
-            caption: item.desc.trim(),
-            imageUrl: item.video?.cover || item.video?.originCover || null,
-            author: item.author?.uniqueId ? `@${item.author.uniqueId}` : null,
+            caption: item.desc.trim().slice(0, MAX_CAPTION),
+            imageUrl: typeof item.video?.cover === 'string' ? item.video.cover
+              : typeof item.video?.originCover === 'string' ? item.video.originCover : null,
+            author: typeof item.author?.uniqueId === 'string' ? `@${item.author.uniqueId.slice(0, 60)}` : null,
           };
         }
       }
     } catch { /* fall through to the meta tag */ }
   }
-  const meta = html.match(/<meta[^>]+(?:property|name)="(?:og:)?description"[^>]+content="([^"]*)"/i);
-  if (meta && meta[1].trim()) return { caption: decodeEntities(meta[1]).trim(), imageUrl: null, author: null };
+  const meta = html.match(/<meta[^<>]+(?:property|name)="(?:og:)?description"[^<>]+content="([^"<>]*)"/i);
+  if (meta && meta[1].trim()) return { caption: decodeEntities(meta[1]).trim().slice(0, MAX_CAPTION), imageUrl: null, author: null };
   return null;
 }
 
@@ -109,8 +172,10 @@ function stripDecoration(line: string): string {
     .trim();
 }
 
+/** "#pasta #dinner", "@chef, @friend": tags and mentions only (word by word: no regex backtracking). */
 function isHashtagLine(line: string): boolean {
-  return /^(?:[#@][\p{L}\p{N}_.]+[\s,.]*)+$/u.test(line);
+  const words = line.split(/[\s,]+/).filter(Boolean);
+  return words.length > 0 && words.every((w) => /^[#@][\p{L}\p{N}_.]+$/u.test(w));
 }
 
 const QUANTITY_START = /^(?:\d|[½¼¾⅓⅔⅛]|a\s+(?:pinch|handful|splash|dash|few|knob|clove|bunch)\b|une?\s+(?:pincée|poignée|filet|gousse|botte)\b|un\s+pizzico\b|q\.?b\.?\b)/i;
@@ -165,6 +230,10 @@ function titleFrom(line: string): string {
   return t;
 }
 
+/** At most this many ingredients or steps, each step at most MAX_STEP characters. */
+export const MAX_LINES = 60;
+export const MAX_STEP = 1000;
+
 export interface CaptionRecipe extends ExtractedRecipe {
   /** True when the steps were the caption's prose rather than a list (worth a look). */
   loose: boolean;
@@ -176,6 +245,7 @@ export interface CaptionRecipe extends ExtractedRecipe {
  * recipe spoken in the video).
  */
 export function recipeFromCaption(caption: string, imageUrl: string | null = null): CaptionRecipe | null {
+  caption = caption.slice(0, MAX_CAPTION);
   const tags = [...new Set((caption.match(/#[\p{L}\p{N}_]+/gu) ?? []).map((h) => h.slice(1).toLowerCase()))]
     .filter((t) => !/^(fyp|foryou|foryoupage|viral|reels?|explore|tiktok\w*|instagood|recipe|recipes|recette|ricetta)$/.test(t));
   const lines = caption.split(/\r?\n/).map((l) => l.trim());
@@ -260,17 +330,18 @@ export function recipeFromCaption(caption: string, imageUrl: string | null = nul
     }
   }
 
-  const cleanIngredients = ingredients.map((i) => i.trim()).filter((i) => i.length > 1 && i.length < 160);
+  const cleanIngredients = ingredients.map((i) => i.trim()).filter((i) => i.length > 1 && i.length < 160).slice(0, MAX_LINES);
   if (cleanIngredients.length < 2) return null;
   // Without any header, two amount-looking lines in a story caption aren't enough.
   if (!sawHeader && cleanIngredients.length < 3) return null;
 
   let loose = false;
-  let cleanSteps = steps.filter((s) => s.length > 2);
+  let cleanSteps = steps.filter((s) => s.length > 2).map((s) => s.slice(0, MAX_STEP)).slice(0, MAX_LINES);
   if (cleanSteps.length === 0) {
     // No method list: the prose after the opening line, if it reads like instructions.
     const prose = intro.slice(1).join(' ');
-    cleanSteps = prose.split(/(?<=[.!])\s+(?=\p{Lu})/u).map((s) => s.trim()).filter((s) => s.length > 15);
+    cleanSteps = prose.split(/(?<=[.!])\s+(?=\p{Lu})/u).map((s) => s.trim()).filter((s) => s.length > 15)
+      .map((s) => s.slice(0, MAX_STEP)).slice(0, MAX_LINES);
     loose = true;
   }
 

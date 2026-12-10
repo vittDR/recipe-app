@@ -9,17 +9,19 @@
 //                                   catalogue, estimates macros from them and
 //                                   saves the recipe to the caller's household.
 // Pages without structured data return { error: 'no_recipe_data' }, posts whose
-// caption holds no recipe { error: 'no_caption_recipe' }, and the app falls back
-// to typing the recipe in.
+// caption holds no recipe { error: 'no_caption_recipe' }, posts that can't be read
+// (private, deleted, blocked) { error: 'post_unavailable' }, and the app falls back
+// to typing the recipe in. A social link that isn't a post gives 'not_a_post', an
+// address that isn't public 'bad_url', a site that doesn't answer 'fetch_failed'.
+// Every fetch goes through logic/safeFetch.ts (see fetching.ts).
 
 import { corsHeaders, json, requireMember, serviceClient, type Caller } from '../_shared/http.ts';
 import { classifyRecipe } from '../_shared/logic/classify.ts';
 import { extractJsonLdRecipe, type ExtractedRecipe } from '../_shared/logic/jsonld.ts';
-import {
-  instagramEmbedUrl, instagramPostFromEmbed, recipeFromCaption, socialPlatform, tiktokPostFromPage,
-  type SocialPlatform, type SocialPost,
-} from '../_shared/logic/social.ts';
+import { isPublicHttpUrl } from '../_shared/logic/safeFetch.ts';
+import { recipeFromCaption, socialPlatform, type SocialRef } from '../_shared/logic/social.ts';
 import { aiEnabled, aiRecipeFromCaption } from './ai.ts';
+import { isSocialImageUrl, keepSocialImage, readPage, readPost, ReadFailure, resolvePost } from './fetching.ts';
 import { DIFFICULTIES, normaliseEquipment, type Difficulty, type Equipment } from '../_shared/logic/facets.ts';
 import {
   Catalog, estimateMacros, parseIngredientLine, toMetric, type CatalogEntry, type NormalisedIngredient,
@@ -27,8 +29,12 @@ import {
 import { productKey } from '../_shared/logic/products.ts';
 import { TagCatalog, type TagEntry } from '../_shared/logic/tags.ts';
 
-const FETCH_TIMEOUT_MS = 10_000;
-const MAX_HTML_BYTES = 3_000_000;
+/** How long a post's reading is reused: its picture link expires within days. */
+const SOCIAL_CACHE_MS = 24 * 3_600_000;
+/** Bumped when the caption parser changes, so older readings are read again. */
+const SOCIAL_CACHE_VERSION = 'v2';
+/** Claude reads at most this many captions a day, all households together (env AI_DAILY_LIMIT). */
+const AI_DAILY_LIMIT = Number(Deno.env.get('AI_DAILY_LIMIT') ?? 200);
 type Source = 'web' | 'instagram' | 'tiktok' | 'photo' | 'typed' | 'ai';
 
 interface SaveBody {
@@ -72,58 +78,6 @@ async function sha256(s: string): Promise<string> {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-// Public http(s) pages only: no localhost or private-network addresses.
-function isPublicHttpUrl(s: unknown): s is string {
-  try {
-    const u = new URL(String(s));
-    if (u.protocol !== 'https:' && u.protocol !== 'http:') return false;
-    const h = u.hostname.toLowerCase();
-    if (h === 'localhost' || h.endsWith('.local') || h.endsWith('.internal') || h.includes(':')) return false;
-    if (/^(10|127|0)\./.test(h) || /^192\.168\./.test(h) || /^169\.254\./.test(h)) return false;
-    if (/^172\.(1[6-9]|2\d|3[01])\./.test(h)) return false;
-    return h.includes('.');
-  } catch {
-    return false;
-  }
-}
-
-async function fetchPage(url: string): Promise<string> {
-  return (await fetchFinal(url)).html;
-}
-
-/** The page and the address it ended on (share links redirect to the post). */
-async function fetchFinal(url: string): Promise<{ html: string; url: string }> {
-  const res = await fetch(url, {
-    redirect: 'follow',
-    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-    headers: {
-      // Some recipe sites serve JSON-LD only to browser-like agents.
-      'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
-      'Accept': 'text/html,application/xhtml+xml',
-      'Accept-Language': 'fr-FR,fr;q=0.9,en;q=0.8',
-    },
-  });
-  if (!res.ok) throw new Error(`fetch_failed_${res.status}`);
-  const text = await res.text();
-  return { html: text.slice(0, MAX_HTML_BYTES), url: res.url || url };
-}
-
-/** The post's caption, picture and author, and the post's own address. */
-async function readSocialPost(platform: SocialPlatform, url: string): Promise<{ post: SocialPost | null; url: string }> {
-  if (platform === 'tiktok') {
-    // vm.tiktok.com short links redirect to the video page, which carries the caption.
-    const page = await fetchFinal(url);
-    const canonical = page.url.split('?')[0];
-    return { post: tiktokPostFromPage(page.html), url: socialPlatform(canonical) ? canonical : url };
-  }
-  // instagram.com/share/… links only say which post once followed.
-  let embed = instagramEmbedUrl(url);
-  if (!embed) embed = instagramEmbedUrl((await fetchFinal(url)).url);
-  if (!embed) return { post: null, url };
-  const post = instagramPostFromEmbed(await fetchPage(embed));
-  return { post, url: embed.replace(/embed\/captioned\/$/, '') };
-}
-
 /** A household item named after the line, or the one it already has with that name. */
 async function createItem(caller: Caller, name: string): Promise<string | null> {
   const { data, error } = await caller.db.from('products')
@@ -151,24 +105,51 @@ async function saveTags(caller: Caller, raw: string[], language: string): Promis
   return tags;
 }
 
-/** A post's recipe from its caption: the plain parser first, then Claude if it's set up. */
-async function previewSocial(platform: SocialPlatform, url: string, admin: ReturnType<typeof serviceClient>): Promise<Response> {
-  const hash = await sha256(`social:${url}`);
-  const { data: cached } = await admin.from('ai_cache').select('result').eq('input_hash', hash).maybeSingle();
-  if (cached) return json({ recipe: cached.result, cached: true });
+/** The error the app is told, with the detail kept in the logs only. */
+function failure(e: unknown): Response {
+  const f = e instanceof ReadFailure ? e : new ReadFailure('fetch_failed', String(e));
+  console.warn(`import-recipe: ${f.message}`);
+  const status = { bad_url: 400, not_a_post: 422, post_unavailable: 422, fetch_failed: 502 }[f.code];
+  return json({ error: f.code }, status);
+}
 
-  let read: Awaited<ReturnType<typeof readSocialPost>>;
+/** Claude's readings in the last day, to keep its cost bounded. */
+async function aiUsedToday(admin: ReturnType<typeof serviceClient>): Promise<number> {
+  const { count } = await admin.from('ai_cache').select('input_hash', { count: 'exact', head: true })
+    .in('kind', ['social_ai', 'social_ai_none'])
+    .gte('created_at', new Date(Date.now() - 86_400_000).toISOString());
+  return count ?? 0;
+}
+
+/** A post's recipe from its caption: the plain parser first, then Claude if it's set up. */
+async function previewSocial(url: string, admin: ReturnType<typeof serviceClient>): Promise<Response> {
+  let ref: SocialRef;
   try {
-    read = await readSocialPost(platform, url);
+    ref = await resolvePost(url);
   } catch (e) {
-    return json({ error: 'fetch_failed', detail: String(e) }, 502);
+    return failure(e);
   }
-  const { post } = read;
-  if (!post) return json({ error: 'no_caption_recipe' }, 422);
+  // One reading per post, however it was shared, and only for a day.
+  const hash = await sha256(`social:${SOCIAL_CACHE_VERSION}:${ref.platform}:${ref.id}`);
+  const { data: cached } = await admin.from('ai_cache').select('result, created_at').eq('input_hash', hash).maybeSingle();
+  if (cached && Date.now() - Date.parse(cached.created_at) < SOCIAL_CACHE_MS) {
+    const result = cached.result as { error?: string };
+    return result.error ? json({ error: result.error }, 422) : json({ recipe: result, cached: true });
+  }
+  const remember = (kind: string, result: unknown) =>
+    admin.from('ai_cache').upsert({ input_hash: hash, kind, result, created_at: new Date().toISOString() });
+
+  let post;
+  try {
+    post = await readPost(ref);
+  } catch (e) {
+    return failure(e); // not remembered: the next try may work
+  }
 
   let extracted: ExtractedRecipe | null = null;
   let readBy: 'caption' | 'ai' = 'caption';
   let check = false;
+  let aiTried = false;
   const parsed = recipeFromCaption(post.caption, post.imageUrl);
   if (parsed) {
     const { loose, ...rest } = parsed;
@@ -177,19 +158,28 @@ async function previewSocial(platform: SocialPlatform, url: string, admin: Retur
   }
   // A caption the parser can't lay out, or one whose method it had to guess at.
   if ((!extracted || check) && aiEnabled()) {
-    const ai = await aiRecipeFromCaption(post.caption, post.imageUrl, parsed?.tags ?? []);
-    if (ai) {
-      extracted = ai;
-      readBy = 'ai';
-      check = true;
+    if (await aiUsedToday(admin) < AI_DAILY_LIMIT) {
+      aiTried = true;
+      const ai = await aiRecipeFromCaption(post.caption, post.imageUrl, parsed?.tags ?? []);
+      if (ai) {
+        extracted = ai;
+        readBy = 'ai';
+        check = true;
+      }
+    } else {
+      console.warn(`import-recipe: AI daily limit (${AI_DAILY_LIMIT}) reached, caption parser only`);
     }
   }
-  if (!extracted) return json({ error: 'no_caption_recipe' }, 422);
+  if (!extracted) {
+    // Remembered, so a post without a recipe isn't fetched (or sent to Claude) again today.
+    await remember(aiTried ? 'social_ai_none' : 'social_none', { error: 'no_caption_recipe' });
+    return json({ error: 'no_caption_recipe' }, 422);
+  }
 
   const recipe = {
-    ...extracted, source_url: read.url, source_type: platform, source_name: post.author, read_by: readBy, check,
+    ...extracted, source_url: ref.canonical, source_type: ref.platform, source_name: post.author, read_by: readBy, check,
   };
-  await admin.from('ai_cache').upsert({ input_hash: hash, kind: readBy === 'ai' ? 'social_ai' : 'social', result: recipe });
+  await remember(readBy === 'ai' ? 'social_ai' : 'social', recipe);
   return json({ recipe, cached: false });
 }
 
@@ -201,19 +191,18 @@ Deno.serve(async (req) => {
   const body = await req.json().catch(() => ({}));
 
   if (body.action === 'preview') {
-    if (!isPublicHttpUrl(body.url)) return json({ error: 'bad_url' }, 400);
-    const url = String(body.url).trim();
-    const platform = socialPlatform(url);
-    if (platform) return previewSocial(platform, url, admin);
+    const url = typeof body.url === 'string' ? body.url.trim() : '';
+    if (url.length > 2048 || !isPublicHttpUrl(url)) return json({ error: 'bad_url' }, 400);
+    if (socialPlatform(url)) return previewSocial(url, admin);
     const hash = await sha256(`jsonld:${url}`);
     const { data: cached } = await admin.from('ai_cache').select('result').eq('input_hash', hash).maybeSingle();
     if (cached) return json({ recipe: cached.result, cached: true });
 
     let html: string;
     try {
-      html = await fetchPage(url);
+      html = await readPage(url);
     } catch (e) {
-      return json({ error: 'fetch_failed', detail: String(e) }, 502);
+      return failure(e);
     }
     const extracted = extractJsonLdRecipe(html);
     if (!extracted) return json({ error: 'no_recipe_data' }, 422);
@@ -272,12 +261,16 @@ Deno.serve(async (req) => {
     const cookMin = minutes(r.cook_min);
     const totalMin = minutes(r.total_min) || (prepMin ?? 0) + (cookMin ?? 0) || null;
 
+    // A post's picture link expires within days: it's copied once the recipe is saved (below).
+    const socialImage = r.image_url && isSocialImageUrl(r.image_url) ? r.image_url : null;
+    const imagePath = socialImage ? null : r.image_url ?? null;
+
     const { data: saved, error } = await caller.db.from('recipes').insert({
       household_id: caller.householdId,
       title: r.title.trim().slice(0, 200),
       source_type: r.source_type ?? (r.source_url ? 'web' : 'typed'),
       source_url: r.source_url ?? null,
-      image_path: r.image_url ?? null,
+      image_path: imagePath,
       servings,
       total_min: totalMin,
       prep_min: prepMin,
@@ -310,6 +303,10 @@ Deno.serve(async (req) => {
     if (ingErr) {
       await caller.db.from('recipes').delete().eq('id', saved.id);
       return json({ error: ingErr.message }, 500);
+    }
+    if (socialImage) {
+      const kept = await keepSocialImage(admin, caller.householdId, socialImage);
+      if (kept) await caller.db.from('recipes').update({ image_path: kept }).eq('id', saved.id);
     }
     // Nothing to store: the classification is worked out wherever it's used. It's returned so the
     // app can show what the recipe was understood as (logic/classify.ts).

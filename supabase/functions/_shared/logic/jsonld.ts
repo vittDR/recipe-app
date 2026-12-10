@@ -29,10 +29,12 @@ function isRecipe(node: Json): node is Record<string, Json> {
   return asArray(t as string | string[]).some((x) => typeof x === 'string' && x.toLowerCase() === 'recipe');
 }
 
-function findRecipe(node: Json): Record<string, Json> | null {
+function findRecipe(node: Json, depth = 0): Record<string, Json> | null {
+  // Real pages nest a few levels; a deeper tree is not worth the stack.
+  if (depth > 12) return null;
   if (Array.isArray(node)) {
     for (const n of node) {
-      const r = findRecipe(n);
+      const r = findRecipe(n, depth + 1);
       if (r) return r;
     }
     return null;
@@ -42,7 +44,7 @@ function findRecipe(node: Json): Record<string, Json> | null {
   const obj = node as Record<string, Json>;
   for (const key of ['@graph', 'mainEntity', 'mainEntityOfPage', 'itemListElement', 'item']) {
     if (obj[key]) {
-      const r = findRecipe(obj[key]);
+      const r = findRecipe(obj[key], depth + 1);
       if (r) return r;
     }
   }
@@ -55,15 +57,21 @@ const ENTITIES: Record<string, string> = {
   '&ecirc;': 'ê', '&ucirc;': 'û', '&oelig;': 'œ', '&frac12;': '½', '&frac14;': '¼', '&frac34;': '¾',
 };
 
+/** The character for a numeric entity, or null for a number that isn't one (it would throw). */
+function codePoint(n: number): string | null {
+  return n > 0 && n <= 0x10ffff && !(n >= 0xd800 && n <= 0xdfff) ? String.fromCodePoint(n) : null;
+}
+
 export function decodeEntities(s: string): string {
   return s
-    .replace(/&#(\d+);/g, (_m, d) => String.fromCodePoint(Number(d)))
-    .replace(/&#x([0-9a-f]+);/gi, (_m, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d{1,7});/g, (m, d) => codePoint(Number(d)) ?? m)
+    .replace(/&#x([0-9a-f]{1,6});/gi, (m, h) => codePoint(parseInt(h, 16)) ?? m)
     .replace(/&[a-z]+;/gi, (m) => ENTITIES[m.toLowerCase()] ?? m);
 }
 
 function clean(s: string): string {
-  return decodeEntities(s.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+  // [^<>]: one tag per match, linear even on a page full of unclosed "<".
+  return decodeEntities(s.replace(/<[^<>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
 }
 
 /** ISO 8601 duration ("PT1H15M") to minutes. */
@@ -127,9 +135,24 @@ function parseTags(r: Record<string, Json>): string[] {
   return [...new Set(raw)].slice(0, 12);
 }
 
+/** The JSON-LD blocks of a page, found with indexOf: linear, whatever the page (a
+ *  lazy regex per "<script" goes quadratic on a page of unclosed tags). */
+function jsonLdBlocks(html: string): string[] {
+  const lower = html.toLowerCase();
+  const blocks: string[] = [];
+  for (let at = lower.indexOf('<script'); at >= 0 && blocks.length < 50; at = lower.indexOf('<script', at + 7)) {
+    const tagEnd = lower.indexOf('>', at);
+    if (tagEnd < 0) break;
+    const close = lower.indexOf('</script', tagEnd);
+    if (close < 0) break; // nothing further can close either
+    if (/type=["']application\/ld\+json["']/.test(lower.slice(at, tagEnd))) blocks.push(html.slice(tagEnd + 1, close));
+    at = close;
+  }
+  return blocks;
+}
+
 export function extractJsonLdRecipe(html: string): ExtractedRecipe | null {
-  const scripts = html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi);
-  for (const [, body] of scripts) {
+  for (const body of jsonLdBlocks(html)) {
     let data: Json;
     try {
       data = JSON.parse(body.trim());

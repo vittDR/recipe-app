@@ -101,7 +101,8 @@ export function ImportScreen() {
     setNotice(null);
     const link = url.match(/https?:\/\/\S+/)?.[0] ?? url.trim();
     try {
-      const { recipe } = await callFunction<{ recipe: Preview }>('import-recipe', { action: 'preview', url: link });
+      // A post sent to the AI fallback can take a while; past this, say so rather than spin.
+      const { recipe } = await callFunction<{ recipe: Preview }>('import-recipe', { action: 'preview', url: link }, 90_000);
       setDraft({
         ...EMPTY,
         title: recipe.title,
@@ -121,13 +122,16 @@ export function ImportScreen() {
       if (recipe.check) setNotice(t('import.checkCaption'));
     } catch (e) {
       const code = e instanceof Error ? e.message : '';
-      if (code === 'no_recipe_data' || code === 'no_caption_recipe') {
-        setNotice(t(code === 'no_caption_recipe' ? 'import.noCaptionRecipe' : 'import.noData'));
+      // Nothing to read, but the link is right: type the recipe in, with the link kept.
+      const fallback = { no_recipe_data: 'import.noData', no_caption_recipe: 'import.noCaptionRecipe', post_unavailable: 'import.postUnavailable' } as const;
+      if (code in fallback) {
+        setNotice(t(fallback[code as keyof typeof fallback]));
         setDraft({ ...EMPTY, source_url: link, source_type: sourceOf(link) });
         setMode('type');
         setReviewing(true);
       } else {
-        setNotice(t('import.fetchFailed'));
+        // The link itself needs changing (a profile, not a post; not a web address), or the site didn't answer.
+        setNotice(t(code === 'not_a_post' ? 'import.notAPost' : code === 'bad_url' ? 'import.badUrl' : 'import.fetchFailed'));
       }
     } finally {
       setBusy(false);

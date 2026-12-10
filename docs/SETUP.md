@@ -251,6 +251,7 @@ npx supabase secrets set \
 | `PUBLISHABLE_KEY` | The functions check who's calling with it. Falls back to the built-in `SUPABASE_ANON_KEY` if unset. |
 | `SECRET_KEY` | Server-side writes (dealing decks, saving imports). Falls back to the built-in `SUPABASE_SERVICE_ROLE_KEY` if unset. |
 | `ANTHROPIC_API_KEY` (optional) | Leave it out to keep the app free. If set, `import-recipe` asks Claude to read an Instagram or TikTok caption that the built-in parser couldn't lay out as a recipe (a few cents at most per post; results are cached). Only the caption's text is sent, never the video. |
+| `AI_DAILY_LIMIT` (optional) | With `ANTHROPIC_API_KEY`: the most captions Claude reads in a day, all households together (default 200). Past it, imports use the built-in parser only. |
 
 Check with `npx supabase secrets list`. It shows the names, not the values.
 
