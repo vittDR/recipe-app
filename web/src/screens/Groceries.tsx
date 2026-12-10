@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { groupGroceries, splitCart, type GroupMode } from '@logic/groceries.ts';
 import { parseIngredientLine } from '@logic/ingredients.ts';
 import type { ListOp } from '@logic/listsync.ts';
@@ -11,6 +11,7 @@ import { useI18n } from '../i18n/index.tsx';
 import { recipeTitle } from '../lib/recipeText.ts';
 import { useLive } from '../lib/hooks.ts';
 import { listQueue, useListQueue, withQueue } from '../lib/listQueue.ts';
+import { withMotion } from '../lib/navMotion.ts';
 import { searchProducts, useGroceryCatalog } from '../lib/products.ts';
 import { useSession } from '../lib/session.tsx';
 import { must, supabase } from '../lib/supabase.ts';
@@ -182,10 +183,11 @@ export function GroceriesScreen() {
   const change = (item: ListItem, a: Amount) => queue.push({ kind: 'patch', id: item.id, fields: { quantity: a.quantity, unit: a.unit } });
   const toggle = (item: ListItem, checked: boolean) => {
     navigator.vibrate?.(8);
-    queue.push({
-      kind: 'patch', id: item.id,
-      fields: { checked_at: checked ? new Date().toISOString() : null, checked_by: checked ? userId : null },
-    });
+    const at = new Date().toISOString();
+    // At once: the line glides into the bag (or back), the others close the gap.
+    withMotion(() => queue.push({
+      kind: 'patch', id: item.id, fields: { checked_at: checked ? at : null, checked_by: checked ? userId : null },
+    }));
   };
   const remove = (item: ListItem) => {
     queue.push({ kind: 'remove', id: item.id });
@@ -327,7 +329,8 @@ export function GroceriesScreen() {
                       : section.key}>
                   <div className="list">
                     {section.items.map((item) => (
-                      <SwipeRow key={item.id} label={item.display} onRemove={() => remove(item)}>
+                      <SwipeRow key={item.id} label={item.display} onRemove={() => remove(item)}
+                        className="vt-move" style={{ '--vt': `grocery-${item.id}` } as CSSProperties}>
                         <Checkbox ring checked={false} label={item.display} onChange={(v) => toggle(item, v)} />
                         <button type="button" className="list-row__main list-row__tap" onClick={() => setOpenId(item.id)}>
                           <span className="list-row__title grocery-row__name">
@@ -358,7 +361,7 @@ export function GroceriesScreen() {
                     {cart.map((item) => {
                       const by = members.find((m) => m.user_id === item.checked_by);
                       return (
-                        <div key={item.id} className="list-row list-row--checked">
+                        <div key={item.id} className="list-row list-row--checked vt-move" style={{ '--vt': `grocery-${item.id}` } as CSSProperties}>
                           {/* Sage whoever ticked it: the avatar says who. */}
                           <Checkbox ring checked label={item.display} onChange={(v) => toggle(item, v)} />
                           <button type="button" className="list-row__main list-row__tap" onClick={() => toggle(item, false)}>

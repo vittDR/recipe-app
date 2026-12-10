@@ -2,7 +2,7 @@
 // module, the amount sheet (unit pills over a keypad), swipe to remove, the sync
 // icon and the bold match in search results.
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { GROCERY_UNITS } from '@logic/products.ts';
 import { useI18n } from '../i18n/index.tsx';
 import type { SyncStatus } from '../lib/listQueue.ts';
@@ -202,11 +202,12 @@ export function AmountSheet({ open, title, value, units, allUnits, onClose, onDo
 const SWIPE_REMOVE = 90;
 
 /** A list row that swipes left to remove. Taps inside still work. */
-export function SwipeRow({ children, onRemove, label, className = '' }: {
+export function SwipeRow({ children, onRemove, label, className = '', style }: {
   children: ReactNode;
   onRemove: () => void;
   label: string;
   className?: string;
+  style?: CSSProperties;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; dx: number; active: boolean; id: number } | null>(null);
@@ -222,7 +223,7 @@ export function SwipeRow({ children, onRemove, label, className = '' }: {
   };
 
   return (
-    <div className={`swipe ${className}`}>
+    <div className={`swipe ${className}`} style={style}>
       <div className="swipe__behind" aria-hidden><Icon name="trash" /></div>
       <div
         ref={ref}
