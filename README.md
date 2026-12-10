@@ -79,6 +79,8 @@ Key rules from the handover, and where they live:
 
 Follow **[docs/SETUP.md](docs/SETUP.md)** step by step to run your own copy: Supabase project and database, email + password sign-in (no emails sent), functions and notifications, Cloudflare Pages, installing on phones, and keep-alive. It also documents the database structure and how to add recipes and ingredients.
 
+Before going to real users, work through **[docs/LAUNCH-TODO.md](docs/LAUNCH-TODO.md)**: database security, auth, push credentials (Firebase and APNs), store requirements and GDPR.
+
 ## Development
 
 ```bash
