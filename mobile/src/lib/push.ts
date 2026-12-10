@@ -55,15 +55,18 @@ export async function enablePush(): Promise<PushState> {
   const { status } = await Notifications.requestPermissionsAsync();
   if (status !== 'granted') return status === 'denied' ? 'denied' : 'off';
   const token = await currentToken();
-  const { error } = await supabase.rpc('claim_push_device', { p_token: token, p_platform: Platform.OS });
-  if (error) throw new Error(error.message);
+  await claim(token);
   return 'on';
 }
 
 /** Stops pushes to this phone (permission stays with the system settings). */
 export async function disablePush(): Promise<PushState> {
+  if (!pushSupported()) return 'unsupported';
   const token = await currentToken().catch(() => null);
-  if (token) await supabase.from('push_devices').delete().eq('token', token);
+  if (token) {
+    const { error } = await supabase.from('push_devices').delete().eq('token', token);
+    if (error) throw new Error(error.message);
+  }
   return 'off';
 }
 
@@ -76,5 +79,27 @@ export async function refreshPushToken(): Promise<void> {
   const { status } = await Notifications.getPermissionsAsync();
   if (status !== 'granted') return;
   const token = await currentToken();
-  await supabase.rpc('claim_push_device', { p_token: token, p_platform: Platform.OS });
+  await claim(token);
+}
+
+async function claim(token: string): Promise<void> {
+  const { error } = await supabase.rpc('claim_push_device', { p_token: token, p_platform: Platform.OS });
+  if (error) throw new Error(error.message);
+}
+
+/**
+ * Re-claims the token when the system rotates it (while signed in and
+ * allowed). Returns a function that stops listening.
+ */
+export function watchPushToken(): () => void {
+  if (!pushSupported()) return () => undefined;
+  // The listener gets the device's native token; the Expo token is derived from it.
+  const sub = Notifications.addPushTokenListener(() => {
+    void Notifications.getPermissionsAsync()
+      .then(async ({ status }) => {
+        if (status === 'granted') await claim(await currentToken());
+      })
+      .catch(() => undefined);
+  });
+  return () => sub.remove();
 }

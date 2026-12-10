@@ -39,6 +39,7 @@ import { DeckSettingsBar, DeckSettingsSheet, Notice } from './DeckSettings.tsx';
 import { GlassBadge, IconTile, PersonProgress } from './parts.tsx';
 import { PickRecipeSheet, RowThumb } from './PickRecipeSheet.tsx';
 import { WeekSheet, WeekStrip, type DayState, type SheetDay, type StripDay } from './WeekStrip.tsx';
+import { cap } from '@web/lib/text.ts';
 
 type MealRecipe = Pick<Recipe, 'id' | 'title' | 'language' | 'translations' | 'image_path' | 'tags' | 'total_min' | 'difficulty'
   | 'kcal_per_serving' | 'protein_g_per_serving' | 'servings'>;
@@ -369,7 +370,6 @@ export function TonightScreen() {
   const openRecipe = (id: string) => router.push(`/recipes/${id}`);
 
   const longFormat = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
-  const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   // Coming up: "Tomorrow · Thu 10", "Fri 11".
   const dayLabel = (date: string) => {
     const short = `${weekdayNames[isoWeekday(date) - 1]} ${Number(date.slice(8))}`;

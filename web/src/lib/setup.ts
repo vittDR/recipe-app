@@ -55,7 +55,8 @@ export function previousStep(step: SetupStep, creator: boolean, canPush: boolean
   return creator ? '/onboarding/eaters' : '/onboarding/profile';
 }
 
-/** The last tap of onboarding: from now on the app opens on Ce soir. */
-export async function finishOnboarding(userId: string) {
-  await supabase.from('profiles').update({ onboarded_at: new Date().toISOString() }).eq('id', userId);
+/** The last tap of onboarding: from now on the app opens on Ce soir. Resolves with the write's error, for `useSave()`. */
+export async function finishOnboarding(userId: string): Promise<{ error: { message: string } | null }> {
+  const { error } = await supabase.from('profiles').update({ onboarded_at: new Date().toISOString() }).eq('id', userId);
+  return { error };
 }

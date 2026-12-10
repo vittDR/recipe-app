@@ -28,6 +28,7 @@ import { cooksOn, eveningPath } from '../lib/plan.ts';
 import { useSession } from '../lib/session.tsx';
 import { must, supabase } from '../lib/supabase.ts';
 import type { Deck, HouseholdRecipe, PlanDate, PlanDay, Recipe } from '../lib/types.ts';
+import { cap } from '../lib/text.ts';
 
 /** How far ahead the calendar goes, in months after this one. */
 const MONTHS_AHEAD = 3;
@@ -115,7 +116,6 @@ export function CalendarScreen() {
   const monthName = new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC' });
   const monthYear = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const long = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
-  const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   const weekdays = useWeekdayNames();
   const badgeLabel = useBadgeLabel();
   const ringedUntil = addDays(weekOf(today)[0], RINGED_DAYS);

@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { DeckFields } from '../../components/Choice.tsx';
 import { useI18n } from '../../i18n/index.tsx';
 import { householdDefaults, toDeckDefaults, type HouseholdDefaults } from '../../lib/deckSettings.ts';
+import { useSave } from '../../lib/hooks.ts';
 import { useSetup } from '../../lib/onboarding.ts';
 import { useSession } from '../../lib/session.tsx';
 import { supabase } from '../../lib/supabase.ts';
@@ -16,14 +17,15 @@ export function WeeknightScreen() {
   const { household, refresh } = useSession();
   const setup = useSetup('weeknight');
   const [d, setD] = useState<HouseholdDefaults>(() => householdDefaults(household));
+  const save = useSave();
   const [busy, setBusy] = useState(false);
 
   const next = async () => {
     setBusy(true);
-    await supabase.from('households').update({ deck_defaults: toDeckDefaults(d) }).eq('id', household!.id);
-    await refresh();
+    const ok = await save(supabase.from('households').update({ deck_defaults: toDeckDefaults(d) }).eq('id', household!.id));
+    if (ok) await refresh();
     setBusy(false);
-    setup.next();
+    if (ok) setup.next();
   };
 
   return (

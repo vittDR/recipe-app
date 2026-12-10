@@ -34,6 +34,7 @@ import { IconButton, Spinner, T, useBack } from '@/components/ui.tsx';
 import { HOUSEHOLD_RECIPE } from '@/features/recipes/Rating.tsx';
 import { space, touch, type, useTheme } from '@/theme/index.tsx';
 import { DayBadge, type DayState, useBadgeLabel } from './WeekStrip.tsx';
+import { cap } from '@web/lib/text.ts';
 
 /** How far ahead the calendar goes, in months after this one. */
 const MONTHS_AHEAD = 3;
@@ -174,7 +175,6 @@ export function CalendarScreen() {
   const monthName = new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC' });
   const monthYear = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const long = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
-  const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   const weekdays = useWeekdayNames();
   const thisYear = today.slice(0, 4);
   const open = (date: string) => router.dismissTo(eveningPath(date, today) as never);

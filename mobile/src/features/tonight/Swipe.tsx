@@ -350,6 +350,14 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
   const pull = useSharedValue(0);
   // Saves that failed: their card is already back, so undo must not take back another.
   const failed = useRef(new Set<string>());
+  // The leave animations' timers, cleared if the screen closes mid-swipe.
+  const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
+  useEffect(() => {
+    const pending = timers.current;
+    return () => {
+      for (const id of pending) clearTimeout(id);
+    };
+  }, []);
 
   // Fetch every card's photo up front, so each card shows at once when it comes to the top.
   useEffect(() => {
@@ -413,12 +421,14 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
     failed.current.delete(id);
     const saved = save(id, verdict);
     const last = remaining.length === 1;
-    setTimeout(() => {
+    const timer = setTimeout(() => {
+      timers.current.delete(timer);
       setSwiped((s) => new Set(s).add(id));
       setHistory((h) => [...h, { id, verdict }]);
       setLeaving(null);
       if (last) void saved.then(onDone);
     }, verdict === 'must' ? FAV_MS : LEAVE_MS);
+    timers.current.add(timer);
   };
 
   const undo = async () => {

@@ -8,6 +8,7 @@ import { APPLIANCES, type Appliance } from '@logic/facets.ts';
 import { APPLIANCE_LABEL, APPLIANCE_PATHS as PATHS, DEFAULT_EQUIPMENT as DEFAULTS } from '../../lib/equipment.ts';
 import { Icon } from '../../components/Icon.tsx';
 import { useI18n } from '../../i18n/index.tsx';
+import { useSave } from '../../lib/hooks.ts';
 import { useSetup } from '../../lib/onboarding.ts';
 import { useSession } from '../../lib/session.tsx';
 import { supabase } from '../../lib/supabase.ts';
@@ -20,6 +21,7 @@ export function EquipmentScreen({ editing }: { editing?: boolean }) {
   const setup = useSetup('equipment');
   const saved = household?.equipment as Appliance[] | null | undefined;
   const [have, setHave] = useState<Set<Appliance>>(() => new Set(saved ?? DEFAULTS));
+  const save = useSave();
   const [busy, setBusy] = useState(false);
 
   const toggle = (a: Appliance) => setHave((h) => {
@@ -31,9 +33,10 @@ export function EquipmentScreen({ editing }: { editing?: boolean }) {
 
   const next = async () => {
     setBusy(true);
-    await supabase.from('households').update({ equipment: APPLIANCES.filter((a) => have.has(a)) }).eq('id', household!.id);
-    await refresh();
+    const ok = await save(supabase.from('households').update({ equipment: APPLIANCES.filter((a) => have.has(a)) }).eq('id', household!.id));
+    if (ok) await refresh();
     setBusy(false);
+    if (!ok) return;
     if (editing) navigate(-1);
     else setup.next();
   };

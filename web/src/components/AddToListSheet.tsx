@@ -8,6 +8,7 @@ import { potQuantity } from '../lib/portion.ts';
 import { ingredientName, useGroceryCatalog } from '../lib/products.ts';
 import { useSession } from '../lib/session.tsx';
 import { useAmount } from '../lib/units.ts';
+import { useAsync } from '../lib/useAsync.ts';
 import type { RecipeIngredient } from '../lib/types.ts';
 import { Button, Checkbox, ListRow, Sheet, SheetHeader, toast } from './ui.tsx';
 
@@ -32,25 +33,25 @@ export function AddToListSheet({ open, onClose, onAdded, meals }: {
   const hid = household!.id;
   const { data: catalog } = useGroceryCatalog(hid);
   const ingredientCatalog = useCatalog();
-  const [proposals, setProposals] = useState<ListProposal<RecipeIngredient>[][] | null>(null);
-  /** Lines (product + unit) ticked to go on the list. */
-  const [picked, setPicked] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
 
   const linesOf = (all: ListProposal<RecipeIngredient>[][]) => combineProposals(all,
     (k, i) => potQuantity(i, meals[k].recipe.servings, { factors: meals[k].potFactors, servings: meals[k].potServings }, ingredientCatalog));
 
-  useEffect(() => {
-    if (!open) return;
-    void loadProposalsMany(hid, meals.map((m) => m.ingredients)).then((all) => {
-      setProposals(all);
-      setPicked(new Set(linesOf(all).filter((l) => l.add).map((l) => l.key)));
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, hid, meals]);
+  // Loaded each time the sheet opens; the same meals in a new array (a parent's
+  // re-render) are not a reason to load again and reset the ticks.
+  const mealsKey = meals.map((m) => `${m.mealId ?? m.recipe.id}:${m.ingredients.map((i) => i.id).join('.')}`).join(',');
+  const loaded = useAsync(open ? () => loadProposalsMany(hid, meals.map((m) => m.ingredients)) : null, [open, hid, mealsKey]);
+  const proposals = loaded.data;
+  useEffect(() => { if (loaded.error) toast(t('app.error')); }, [loaded.error, t]);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const lines = useMemo(() => (proposals ? linesOf(proposals) : []), [proposals, meals, ingredientCatalog]);
+  /** Lines (product + unit) ticked to go on the list: the ones probably missing, until the person taps one. */
+  const [ticks, setTicks] = useState<{ of: typeof proposals; keys: Set<string> } | null>(null);
+  const picked = useMemo(() => (ticks && ticks.of === proposals ? ticks.keys : new Set(lines.filter((l) => l.add).map((l) => l.key))),
+    [ticks, proposals, lines]);
+  const setPicked = (keys: Set<string>) => setTicks({ of: proposals, keys });
   const toAdd = useMemo(() => lines.filter((l) => picked.has(l.key)), [lines, picked]);
 
   // Through the list's queue, like every other list change (putLinesOnList).

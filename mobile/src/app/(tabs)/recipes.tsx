@@ -72,7 +72,8 @@ export default function RecipesScreen() {
     must(await supabase.from('library_recipes').select(LIBRARY_SELECT).order('created_at', { ascending: false })) as LibraryRow[],
   [{ table: 'recipes', filter: `household_id=eq.${household!.id}` }]);
 
-  const day = useMemo(() => todayIn(household!.timezone), [household]);
+  // Per render, not memoised: the day changes at midnight with the screen open.
+  const day = todayIn(household!.timezone);
   // Only what this person eats: a vegetarian never sees the household's steak. The catalogue keeps every ingredient.
   const diet = useDiet();
   const library = useMemo(() => (data && catalog && diet

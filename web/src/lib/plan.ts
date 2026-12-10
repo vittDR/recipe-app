@@ -2,12 +2,13 @@
 // usual week's weekday, otherwise yes. Mirrors is_cook_day() on the server.
 
 import { useI18n } from '@platform/i18n';
-import { isoWeekday, todayIn } from '@platform/hooks';
+import { addDays, isoWeekday, todayIn } from './dates.ts';
 import type { PlanDate, PlanDay } from './types.ts';
 
 /** Today and the six days after it, in the household's time zone. */
 export function comingDays(timeZone: string): string[] {
-  return Array.from({ length: 7 }, (_, i) => todayIn(timeZone, i));
+  const today = todayIn(timeZone);
+  return Array.from({ length: 7 }, (_, i) => addDays(today, i));
 }
 
 export function cooksOn(date: string, usual: PlanDay[] | null | undefined, dates: PlanDate[] | null | undefined): boolean {
@@ -27,9 +28,7 @@ export function useEveningName(): (date: string, today: string) => string {
   const names = list('plan.daysLong');
   return (date, today) => {
     if (date === today) return t('tonight.title');
-    if (date === todayAfter(today)) return t('tonight.tomorrow');
+    if (date === addDays(today, 1)) return t('tonight.tomorrow');
     return names[isoWeekday(date) - 1];
   };
 }
-
-const todayAfter = (date: string) => new Date(Date.parse(`${date}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10);

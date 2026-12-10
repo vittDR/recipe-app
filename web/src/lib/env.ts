@@ -6,12 +6,17 @@ export function isOnline(): boolean {
   return navigator.onLine;
 }
 
-/** Calls `fn` when the device is back online. */
-export function onOnline(fn: () => void): void {
+/** Calls `fn` when the device is back online. Returns a function that stops it. */
+export function onOnline(fn: () => void): () => void {
   window.addEventListener('online', fn);
+  return () => window.removeEventListener('online', fn);
 }
 
-/** Calls `fn` when the app comes back to the foreground. */
-export function onForeground(fn: () => void): void {
-  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && fn());
+/** Calls `fn` when the app comes back to the foreground. Returns a function that stops it. */
+export function onForeground(fn: () => void): () => void {
+  const onVisible = () => {
+    if (document.visibilityState === 'visible') fn();
+  };
+  document.addEventListener('visibilitychange', onVisible);
+  return () => document.removeEventListener('visibilitychange', onVisible);
 }

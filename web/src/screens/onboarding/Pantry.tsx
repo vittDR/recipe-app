@@ -6,12 +6,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Icon } from '../../components/Icon.tsx';
+import { toast } from '../../components/ui.tsx';
 import { useI18n } from '../../i18n/index.tsx';
+import { useSave } from '../../lib/hooks.ts';
 import { useSetup } from '../../lib/onboarding.ts';
 import { PANTRY_GROUPS, PANTRY_ITEMS, PANTRY_PATHS, type PantryGroup } from '../../lib/pantry.ts';
 import { useGroceryCatalog } from '../../lib/products.ts';
 import { useSession } from '../../lib/session.tsx';
 import { must, supabase } from '../../lib/supabase.ts';
+import { useAsync } from '../../lib/useAsync.ts';
 import { Step } from './Step.tsx';
 
 export function PantryScreen({ editing }: { editing?: boolean }) {
@@ -21,14 +24,17 @@ export function PantryScreen({ editing }: { editing?: boolean }) {
   const hid = household!.id;
   const setup = useSetup('pantry');
   const { data: catalog } = useGroceryCatalog(hid);
-  const [staples, setStaples] = useState<Set<string> | null>(null);
+  const save = useSave();
   const [have, setHave] = useState<Set<PantryGroup> | null>(null);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    void supabase.from('household_staples').select('product_id').eq('household_id', hid)
-      .then((r) => setStaples(new Set((must(r) as { product_id: string }[]).map((x) => x.product_id))));
-  }, [hid]);
+  // Not loaded: start from nothing kept rather than leave Save disabled for good.
+  const staples = useAsync(() => Promise.resolve(supabase.from('household_staples').select('product_id').eq('household_id', hid))
+    .then((r) => new Set((must(r) as { product_id: string }[]).map((x) => x.product_id)))
+    .catch(() => {
+      toast(t('app.error'));
+      return new Set<string>();
+    }), [hid]).data;
 
   /** Each tile's shared catalogue products. */
   const products = useMemo(() => {
@@ -60,11 +66,12 @@ export function PantryScreen({ editing }: { editing?: boolean }) {
     setBusy(true);
     const add = PANTRY_GROUPS.filter((g) => have.has(g) && !initial.has(g)).flatMap((g) => products[g]);
     const remove = PANTRY_GROUPS.filter((g) => !have.has(g) && initial.has(g)).flatMap((g) => products[g]);
-    await Promise.all([
-      add.length ? supabase.from('household_staples').upsert(add.map((product_id) => ({ household_id: hid, product_id }))) : null,
-      remove.length ? supabase.from('household_staples').delete().eq('household_id', hid).in('product_id', remove) : null,
+    const saved = await Promise.all([
+      add.length ? save(supabase.from('household_staples').upsert(add.map((product_id) => ({ household_id: hid, product_id })))) : true,
+      remove.length ? save(supabase.from('household_staples').delete().eq('household_id', hid).in('product_id', remove)) : true,
     ]);
     setBusy(false);
+    if (!saved.every(Boolean)) return;
     if (editing) navigate(-1);
     else setup.next();
   };

@@ -1,8 +1,9 @@
 import { useRef } from 'react';
 import { createBrowserRouter, Navigate, NavLink, Outlet, useLocation } from 'react-router';
 import { Icon } from './components/Icon.tsx';
-import { ConfirmHost, Spinner, ToastHost } from './components/ui.tsx';
+import { Button, ConfirmHost, Screen, Spinner, ToastHost } from './components/ui.tsx';
 import { useI18n } from './i18n/index.tsx';
+import { gateTarget, PUBLIC_PATHS, sessionUnavailable } from './lib/gate.ts';
 import { enableNavMotion, useNavDirection } from './lib/navMotion.ts';
 import { useScrollMemory } from './lib/scrollMemory.ts';
 import { useSession } from './lib/session.tsx';
@@ -42,45 +43,37 @@ import { SettingsScreen } from './screens/Settings.tsx';
 import { TonightScreen } from './screens/Tonight.tsx';
 import { UsScreen } from './screens/Us.tsx';
 
-const PUBLIC = ['/welcome', '/install', '/signin', '/join'];
-
-const startsWithAny = (path: string, list: string[]) => list.some((p) => path === p || path.startsWith(`${p}/`));
+const PUBLIC = [...PUBLIC_PATHS, '/install'];
 
 /**
  * Sends people to the first onboarding step they haven't finished
- * (design/onboarding/HANDOFF.md): landing and install signed out, then a
- * first name if the account came without one, a household, and the setup
- * steps until Done stamps profiles.onboarded_at. Each state allows the screens
- * around it, so a step can save, refresh and move on (or go back) without the
- * gate bouncing it somewhere else mid-way.
+ * (design/onboarding/HANDOFF.md; lib/gate.ts has the rules, shared with the
+ * native app). Signed in but unable to load anything yet (offline start), it
+ * offers a retry rather than onboarding; with something loaded before, a
+ * failed refresh keeps it and the app stays as it was.
  */
 function Gate() {
-  const { loading, session, profile, household } = useSession();
+  const session = useSession();
+  const { t } = useI18n();
   const { pathname } = useLocation();
   const scroller = useRef<HTMLDivElement>(null);
   useNavDirection();
   useScrollMemory(scroller);
 
-  let target: string | null = null;
-  if (!loading) {
-    if (!session) {
-      if (!startsWithAny(pathname, PUBLIC)) target = '/welcome';
-    } else if (!profile?.first_name) {
-      if (pathname !== '/onboarding/profile') target = '/onboarding/profile';
-    } else if (!household) {
-      if (!startsWithAny(pathname, ['/onboarding/profile', '/onboarding/household', '/join'])) target = '/onboarding/household';
-    } else if (!profile.onboarded_at) {
-      // A returning user with a household skips to Ce soir; anyone else finishes setting up.
-      if (!startsWithAny(pathname, ['/onboarding', '/join'])) target = '/onboarding/diet';
-    } else if (startsWithAny(pathname, ['/welcome', '/install', '/signin', '/onboarding', '/join'])) {
-      target = '/';
-    }
-  }
+  const target = gateTarget(session, pathname, PUBLIC);
+  const body = session.loading ? <Spinner />
+    : sessionUnavailable(session) ? (
+      <Screen>
+        <p className="notice">{t('app.error')}</p>
+        <Button onClick={() => void session.refresh()}>{t('app.retry')}</Button>
+      </Screen>
+    )
+    : target && target !== pathname ? <Navigate to={target} replace /> : <Outlet />;
 
   return (
     <div className="scroller" ref={scroller}>
       <div className="app">
-        {loading ? <Spinner /> : target && target !== pathname ? <Navigate to={target} replace /> : <Outlet />}
+        {body}
         <ToastHost />
         <ConfirmHost />
       </div>

@@ -1,54 +1,9 @@
-// Recipe tags in the app's language: shown on a recipe (a household's own tag
-// with no label in this language can be translated in place) and picked when
-// adding a recipe. Rules live in @logic/tags.ts.
+// Recipe tags in the app's language, picked when adding a recipe. Rules live
+// in @logic/tags.ts.
 import { useState } from 'react';
 import { MAX_TAGS, newTagName, tagKey, type TagCatalog } from '@logic/tags.ts';
 import { useI18n } from '../i18n/index.tsx';
-import { supabase } from '../lib/supabase.ts';
-import { Icon } from './Icon.tsx';
-import { Button, Chip, Field, Sheet, SheetHeader, Tag, toast } from './ui.tsx';
-
-export function RecipeTags({ names, tags, householdId, onTranslated }: {
-  names: string[];
-  tags: TagCatalog | null;
-  householdId: string;
-  onTranslated: () => void;
-}) {
-  const { t, locale } = useI18n();
-  const [open, setOpen] = useState<string | null>(null);
-  const [text, setText] = useState('');
-  const label = (name: string) => tags?.label(name, locale) ?? name;
-
-  const save = async () => {
-    if (!open || !text.trim()) return;
-    const { error } = await supabase.from('tag_catalog')
-      .update(locale === 'fr' ? { name_fr: text.trim() } : { name_en: text.trim() })
-      .eq('household_id', householdId).eq('name', open);
-    if (error) toast(t('app.error'));
-    else onTranslated();
-    setOpen(null);
-  };
-
-  return (
-    <>
-      {names.map((name) => tags?.untranslated(name, locale) ? (
-        <button key={name} type="button" className="chip chip--tag" aria-label={t('tags.translateTitle', { tag: label(name) })}
-          onClick={() => { setOpen(name); setText(''); }}>
-          {label(name)} <Icon name="pencil" size={14} />
-        </button>
-      ) : <Tag key={name}>{label(name)}</Tag>)}
-      <Sheet open={!!open} onClose={() => setOpen(null)} label={open ? t('tags.translateTitle', { tag: label(open) }) : ''}>
-        <form className="stack" onSubmit={(e) => { e.preventDefault(); void save(); }}>
-          {open && <SheetHeader title={t('tags.translateTitle', { tag: label(open) })} />}
-          <Field label={t(locale === 'fr' ? 'tags.inFrench' : 'tags.inEnglish')}>
-            <input className="input" autoFocus value={text} onChange={(e) => setText(e.target.value)} />
-          </Field>
-          <Button block type="submit" disabled={!text.trim()}>{t('tags.save')}</Button>
-        </form>
-      </Sheet>
-    </>
-  );
-}
+import { Chip } from './ui.tsx';
 
 /** Picks a recipe's tags: catalogue tags by their label in either language,
  *  or new words, which become the household's own tags on save. */

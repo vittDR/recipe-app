@@ -591,7 +591,8 @@ export function Sheet({ open, onClose, children, label, full }: {
       setMounted(true);
       Animated.spring(y, { toValue: 0, useNativeDriver: true, friction: 10, tension: 70 }).start();
     } else if (mounted) {
-      Animated.timing(y, { toValue: 1, duration: 220, useNativeDriver: true }).start(() => setMounted(false));
+      // Only once it's all the way down: reopened mid-close, the spring above stops this.
+      Animated.timing(y, { toValue: 1, duration: 220, useNativeDriver: true }).start(({ finished }) => finished && setMounted(false));
     }
   }, [open, mounted, y]);
 

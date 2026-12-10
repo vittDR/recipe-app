@@ -30,6 +30,7 @@ import { callFunction, must, supabase } from '../lib/supabase.ts';
 import type {
   Deck, DeckMemberProgress, HouseholdRecipe, Meal, PlanDate, PlanDay, Recipe, RecipeIngredient, Verdict,
 } from '../lib/types.ts';
+import { cap } from '../lib/text.ts';
 
 type MealRecipe = Pick<Recipe, 'id' | 'title' | 'language' | 'translations' | 'image_path' | 'tags' | 'total_min' | 'difficulty'
   | 'kcal_per_serving' | 'protein_g_per_serving' | 'servings'>;
@@ -361,7 +362,6 @@ export function TonightScreen() {
   };
 
   const longFormat = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
-  const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   // Coming up: "Tomorrow · Thu 10", "Fri 11".
   function dayLabel(date: string) {
     const short = `${weekdayNames[isoWeekday(date) - 1]} ${Number(date.slice(8))}`;

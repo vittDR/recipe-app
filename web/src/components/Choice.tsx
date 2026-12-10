@@ -6,7 +6,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import type { FilterEffort } from '@logic/deckFilters.ts';
 import { isoWeekday } from '@platform/hooks';
 import { useI18n } from '../i18n/index.tsx';
-import { addDays, monthDays, monthStart } from '../lib/dates.ts';
+import { monthDays, monthStart } from '../lib/dates.ts';
 import {
   effortLevel, EFFORTS, type Level, MOOD_CHOICES, MOOD_ICON, TIMES, timeLevel, useDeckLabels, WEEKDAY_FORMAT,
 } from '../lib/deckOptions.ts';
@@ -302,16 +302,4 @@ export function DateSheet({ open, onClose, title, subtitle, today, meals, initia
       </div>
     </Sheet>
   );
-}
-
-/** "Saturday 12" for a button, "Saturday" for a note. */
-export function useDayNames() {
-  const { locale } = useI18n();
-  return useMemo(() => {
-    // Weekday then number in both languages ("Saturday 12", "samedi 12"): Intl's "en" would write "12 Saturday".
-    const day = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
-    const at = (d: string) => new Date(`${d}T12:00:00Z`);
-    const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-    return { dayNum: (d: string) => cap(`${day.format(at(d))} ${Number(d.slice(8))}`), day: (d: string) => cap(day.format(at(d))), tomorrow: (today: string) => addDays(today, 1) };
-  }, [locale]);
 }

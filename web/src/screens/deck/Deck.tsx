@@ -14,7 +14,7 @@ export function DeckScreen() {
   const { id } = useParams();
   const { userId, household } = useSession();
   const { t } = useI18n();
-  const { data, loading, error, reload } = useLive<DeckData>(
+  const { data, loading, reload } = useLive<DeckData>(
     id ? `deck:${id}` : null,
     () => loadDeck(id!, userId!),
     [
@@ -24,7 +24,7 @@ export function DeckScreen() {
   );
 
   if (loading && !data) return <Screen back="/"><Spinner /></Screen>;
-  if (error || !data) return <Screen back="/"><p className="notice">{t('app.error')}</p></Screen>;
+  if (!data) return <Screen back="/"><p className="notice">{t('app.error')}</p></Screen>;
 
   const { deck } = data;
   // Back to Ce soir on this deck's evening.

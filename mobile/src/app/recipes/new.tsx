@@ -143,14 +143,16 @@ export default function ImportScreen() {
   // Imported lines arrive pre-matched: exact matches, suggestions to check, new items.
   useEffect(() => {
     if (!draft?.pendingLines || !catalog || !ingredientCatalog) return;
-    const lines = draft.pendingLines.map((l) => l.trim()).filter(Boolean);
-    setDraft({ ...draft, pendingLines: null, ingredients: lines.map((l) => draftFromLine(l, catalog, ingredientCatalog)) });
+    // Functional: the tags effect below may update the same draft in this commit.
+    setDraft((d) => (d?.pendingLines
+      ? { ...d, pendingLines: null, ingredients: d.pendingLines.map((l) => l.trim()).filter(Boolean).map((l) => draftFromLine(l, catalog, ingredientCatalog)) }
+      : d));
   }, [draft, catalog, ingredientCatalog]);
 
   // Page tags in any language land on catalogue tags; ingredients and filler words go.
   useEffect(() => {
     if (!draft?.pendingTags || !tagCatalog) return;
-    setDraft({ ...draft, pendingTags: null, tags: tagCatalog.normalise(draft.pendingTags).tags });
+    setDraft((d) => (d?.pendingTags ? { ...d, pendingTags: null, tags: tagCatalog.normalise(d.pendingTags).tags } : d));
   }, [draft, tagCatalog]);
 
   const save = async () => {
