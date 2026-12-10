@@ -4,7 +4,8 @@
 // dinner target. The answers and their words live in @web/lib/macroCalc.ts,
 // the maths in logic/macroEstimate.ts. Nothing typed here is saved or sent:
 // it lives in this component's state and is gone when the calculator closes.
-// Only kcal, protein and the aim go back to Goals, on "Set my goals".
+// The targets (calories, protein, and carbs, fat and fibre to switch on) and
+// the aim go back to Goals, on "Set my goals".
 import { useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, TextInput, View } from 'react-native';
 import Animated, { FadeIn, ReduceMotion, SlideInLeft, SlideInRight, useReducedMotion } from 'react-native-reanimated';

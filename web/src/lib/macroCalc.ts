@@ -5,7 +5,7 @@
 // and the words each question and answer shows. Platform-free.
 import { useState } from 'react';
 import {
-  ACTIVITIES, AIMS, BODY_LIMITS, bmi, cmFromIn, DEFAULT_AGE, DEFAULT_BUILD, DEFAULT_DINNER_SIZE, DINNER_SIZES, dinnerEstimate, dinnerSplit, fieldIssue,
+  ACTIVITIES, AIMS, BODY_LIMITS, bmi, cmFromIn, DEFAULT_AGE, DEFAULT_BUILD, DEFAULT_DINNER_SIZE, DINNER_SIZES, dinnerEstimate, fieldIssue,
   inFromCm, isUnderweight, kgFromLb, lbFromKg, SEXES, weightIssue,
   type Activity, type Aim, type DinnerEstimate, type DinnerSize, type Sex,
 } from '@logic/macroEstimate.ts';
@@ -205,10 +205,9 @@ export function useMacroCalc({ initialAim, imperial }: { initialAim: Aim; imperi
   };
 }
 
-/** The result's four macro cards: protein from the estimate, the rest from its calories. */
+/** The result's four macro cards: the estimate's protein, carbs and fat (at most) and fibre (at least). */
 function split(e: DinnerEstimate): { key: 'protein' | 'carbs' | 'fat' | 'fibre'; grams: number }[] {
-  const s = dinnerSplit(e.kcal, e.protein);
-  return [{ key: 'protein', grams: e.protein }, { key: 'carbs', grams: s.carbs }, { key: 'fat', grams: s.fat }, { key: 'fibre', grams: s.fibre }];
+  return [{ key: 'protein', grams: e.protein }, { key: 'carbs', grams: e.carbs }, { key: 'fat', grams: e.fat }, { key: 'fibre', grams: e.fibre }];
 }
 
 const unitKeys = {

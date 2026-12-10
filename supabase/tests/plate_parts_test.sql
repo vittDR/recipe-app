@@ -1,6 +1,6 @@
 -- Each part of a plate fitted on its own (migrations/20261214000001_plate_parts.sql,
 -- 20261215000001_default_dinner.sql, 20261218000001_portion_fit.sql,
--- 20261220000001_portion_limits.sql).
+-- 20261220000001_portion_limits.sql, 20261223000001_couple_plates.sql).
 -- The numbers match logic/tests/portions.test.ts: planPlate and plate_factors agree.
 \set ON_ERROR_STOP on
 
@@ -103,3 +103,26 @@ update member_goals set dinner_kcal = 750, dinner_protein_g = 45 where user_id =
 select pg_temp.check((select (factors ->> 'protein')::real = 1 and (factors ->> 'starch')::real = 0.75 and not fits
                       from my_portion(:'cid')),
                      'a fatty protein is not raised, nor the pasta cut for it: the plate misses');
+
+-- Couples far apart (migrations/20261223000001_couple_plates.sql), the parts passed as the app does.
+-- Served alongside, the starch goes down to a quarter; as the dish, three quarters (portions.test.ts).
+insert into recipes (household_id, title, source_type) values (:'hid', 'Poulet riz', 'typed') returning id as kid \gset
+select pg_temp.act_as(null);
+update recipes set kcal_per_serving = 700, protein_g_per_serving = 40,
+  classification = '{"nutrition": {"kcal": 700, "protein_g": 40, "carbs_g": 70, "fat_g": 25, "fiber_g": 7}}' where id = :'kid';
+select pg_temp.act_as('00000000-0000-0000-0000-0000000ee001');
+update member_goals set dinner_kcal = 450, dinner_protein_g = 30, dinner_carbs_g = null, dinner_fat_g = null, dinner_fibre_g = null,
+  servings = 1 where user_id = auth.uid();
+\set side_parts '{"starch_is_dish": false, "protein": {"kcal": 200, "protein_g": 30, "carbs_g": 0, "fat_g": 8, "fiber_g": 0}, "starch": {"kcal": 300, "protein_g": 8, "carbs_g": 60, "fat_g": 1, "fiber_g": 3}, "veg": {"kcal": 50, "protein_g": 2, "carbs_g": 8, "fat_g": 0, "fiber_g": 4}, "rest": {"kcal": 150, "protein_g": 0, "carbs_g": 2, "fat_g": 16, "fiber_g": 0}}'
+select pg_temp.check((select factors = '{"protein": 0.85, "starch": 0.25, "veg": 1.75, "fat": 1, "rest": 1}'::jsonb
+                             and abs(kcal - 482.5) < 0.5 and fits from my_portion(:'kid', null, null, :'side_parts'::jsonb)),
+                     'rice with a curry: the starch goes down to a quarter, and a light plate fits');
+select pg_temp.check((select factors = '{"protein": 0.75, "starch": 0.75, "veg": 1.25, "fat": 1, "rest": 1}'::jsonb and not fits
+                      from my_portion(:'kid', null, null, jsonb_set(:'side_parts'::jsonb, '{starch_is_dish}', 'true'))),
+                     'pasta: the starch keeps three quarters');
+-- The protein up to 400 g as bought: 150 g a serving goes to 2.65 servings, not 2.
+update member_goals set dinner_kcal = 1100, dinner_protein_g = 100 where user_id = auth.uid();
+select pg_temp.check((select factors = '{"protein": 2.65, "starch": 1.2, "veg": 1, "fat": 1, "rest": 1}'::jsonb
+                             and abs(protein_g - 91.1) < 0.1 and fits
+                      from my_portion(:'kid', null, null, jsonb_set(:'side_parts'::jsonb, '{protein,grams}', '150'))),
+                     'a high protein goal: a light serving goes past 2, up to 400 g, so the plate reaches it');

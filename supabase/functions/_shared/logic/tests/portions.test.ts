@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { macrosOf, plateServings, splitPot, targetsOf } from '../portions.ts';
+import { macrosOf, plateServings, PROTEIN_MAX_G, splitPot, STARCH_SIDE_MIN, targetsOf } from '../portions.ts';
 
 test('without parts, plates are servings times the per-serving macros', () => {
   const s = splitPot({ kcalPerServing: 500, proteinGPerServing: 40 }, [
@@ -47,12 +47,13 @@ test('carbs and fat are ceilings, fibre a floor; off or unknown never count', ()
   const fits = (over: Record<string, number | null>, r = recipe) => splitPot(r, [eater(over)])!.plates[0].fits;
 
   assert.equal(fits({}), true, 'no carbs, fat or fibre targets');
-  assert.equal(fits({ dinnerCarbsG: 80 }), true, '90 g carbs is within 20% over 80');
-  assert.equal(fits({ dinnerCarbsG: 70 }), false, '90 g carbs is too far over 70');
+  assert.equal(fits({ dinnerCarbsG: 85 }), true, '90 g carbs is within 10% over 85');
+  assert.equal(fits({ dinnerCarbsG: 80 }), false, '90 g carbs is more than 10% over 80');
   assert.equal(fits({ dinnerCarbsG: 200 }), true, 'well under a carbs ceiling is fine');
-  assert.equal(fits({ dinnerFatG: 20 }), false, '25 g fat is more than 20% over 20');
-  assert.equal(fits({ dinnerFibreG: 7 }), true, '6 g fibre is within 15% of 7');
-  assert.equal(fits({ dinnerFibreG: 10 }), false, '6 g fibre is short of 10');
+  assert.equal(fits({ dinnerFatG: 23 }), true, '25 g fat is within 10% over 23');
+  assert.equal(fits({ dinnerFatG: 22 }), false, '25 g fat is more than 10% over 22');
+  assert.equal(fits({ dinnerFibreG: 6.5 }), true, '6 g fibre is within 10% of 6.5');
+  assert.equal(fits({ dinnerFibreG: 7 }), false, '6 g fibre is more than 10% short of 7');
   assert.equal(fits({ dinnerFibreG: 3 }), true, 'more fibre is fine');
   assert.equal(fits({ dinnerCarbsG: null, dinnerFatG: null, dinnerFibreG: null }), true, 'switched off');
   assert.equal(fits({ dinnerFibreG: 30 }, { kcalPerServing: 700, proteinGPerServing: 40 }), true, 'unknown fibre is not held to it');
@@ -209,6 +210,25 @@ test('parts: with a calorie goal, servings are ignored', () => {
   assert.deepEqual(f.factors, { protein: 1.45, starch: 1.35, veg: 1, fat: 1, rest: 1 });
 });
 
+test('plates carry their carbs, fat and fibre, part by part', () => {
+  const s = splitPot(byParts, [{ userId: 'a', dinnerKcal: null, dinnerProteinG: null }])!;
+  const p = s.plates[0];
+  // protein 1.15, starch 1.05, veg 1, rest 1 (the standard dinner above).
+  const near = (a: number | null, b: number) => assert.ok(a != null && Math.abs(a - b) < 1e-9, `${a} vs ${b}`);
+  near(p.carbsG, 60 * 1.05 + 8 + 2);
+  near(p.fatG, 8 * 1.15 + 1.05 + 16);
+  near(p.fibreG, 3 * 1.05 + 4);
+  // Unknown per-serving values stay unknown.
+  const plain = splitPot({ kcalPerServing: 500, proteinGPerServing: 40 }, [{ userId: 'a', dinnerKcal: 500, dinnerProteinG: null }])!;
+  assert.deepEqual([plain.plates[0].carbsG, plain.plates[0].fatG, plain.plates[0].fibreG], [null, null, null]);
+});
+
+test('macrosOf: without a classification, carbs, fat and fibre are summed over the parts', () => {
+  const m = macrosOf({ kcal_per_serving: 700, protein_g_per_serving: 40 }, null, parts);
+  assert.deepEqual([m.carbsGPerServing, m.fatGPerServing, m.fibreGPerServing], [70, 25, 7]);
+  assert.equal(macrosOf({ kcal_per_serving: 700, protein_g_per_serving: 40 }, null, null).carbsGPerServing, null);
+});
+
 // A carbonara's serving: 80 g of spaghetti; guanciale and egg yolks (12 g of
 // protein in 450 kcal, 11% of it from protein); the pecorino in the sauce.
 const carbonara = {
@@ -228,4 +248,32 @@ test('parts: a fatty protein is not raised for the protein target, nor the pasta
   assert.ok(!p.fits, 'short of protein: not proposed');
   // A lean protein is still raised to the target.
   assert.ok(splitPot(byParts, [{ userId: 'a', dinnerKcal: 750, dinnerProteinG: 50 }])!.plates[0].factors.protein > 1);
+});
+
+test('parts: the starch keeps three quarters where it is the dish, a quarter where it is served alongside', () => {
+  // A light eater at 450 kcal: the starch is what goes first.
+  const light = { userId: 'a', dinnerKcal: 450, dinnerProteinG: 30 };
+  const asDish = splitPot({ ...byParts, parts: { ...parts, starch_is_dish: true } }, [light])!.plates[0];
+  const alongside = splitPot({ ...byParts, parts: { ...parts, starch_is_dish: false } }, [light])!.plates[0];
+  assert.equal(asDish.factors.starch, 0.75, 'the pasta stays');
+  assert.equal(alongside.factors.starch, STARCH_SIDE_MIN, 'the rice can go');
+  assert.ok(alongside.kcal < asDish.kcal);
+  assert.ok(Math.abs(alongside.kcalGap) <= 0.2 && alongside.fits, `${alongside.kcal} kcal`);
+  // Parts from before the flag: the dish, as before.
+  assert.equal(splitPot(byParts, [light])!.plates[0].factors.starch, 0.75);
+});
+
+test('parts: the protein goes up to 400 g as bought where 2 servings would be less', () => {
+  // 150 g of chicken a serving; a lifter at 1,100 kcal and 100 g of protein.
+  const lifter = { userId: 'b', dinnerKcal: 1100, dinnerProteinG: 100 };
+  const weighed = { ...byParts, parts: { ...parts, protein: { ...parts.protein, grams: 150 } } };
+  const p = splitPot(weighed, [lifter])!.plates[0];
+  assert.ok(p.factors.protein > 2, `${p.factors.protein} servings`);
+  assert.ok(p.factors.protein * 150 <= PROTEIN_MAX_G, `${p.factors.protein * 150} g`);
+  assert.ok(p.proteinG > splitPot(byParts, [lifter])!.plates[0].proteinG, 'more than at 2 servings');
+  // Unknown weight: 2 servings, as before.
+  assert.equal(splitPot(byParts, [lifter])!.plates[0].factors.protein, 2);
+  // A heavy serving (beans, mussels in their shells) keeps its 2 servings: nobody gets less than before.
+  const heavy = { ...byParts, parts: { ...parts, protein: { ...parts.protein, grams: 300 } } };
+  assert.equal(splitPot(heavy, [lifter])!.plates[0].factors.protein, 2);
 });

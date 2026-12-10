@@ -1,7 +1,7 @@
 // Who eats what: each plate's share of every part of the dish as served
 // (the turkey in its sauce, the purée, the broccoli), with about how much it
 // weighs; for a recipe without parts, its core lines (protein, starch,
-// vegetables). Each plate has its kcal and protein.
+// vegetables). Each plate has its kcal, protein, carbs, fat and fibre.
 import { useI18n } from '../i18n/index.tsx';
 import { EATER_COLOR, portionText } from '../lib/eaters.ts';
 import { useCatalog } from '../lib/hooks.ts';
@@ -51,6 +51,9 @@ export function PortionSplit({ open, onClose, plates, recipe, ingredients }: {
                       !p.member && tn('recipe.servings', p.servings, { count: portionText(p.servings) }),
                       t('recipe.kcal', { n: Math.round(p.kcal) }),
                       t('recipe.protein', { n: Math.round(p.protein_g) }),
+                      p.carbs_g != null && t('recipe.carbs', { n: Math.round(p.carbs_g) }),
+                      p.fat_g != null && t('recipe.fat', { n: Math.round(p.fat_g) }),
+                      p.fibre_g != null && t('recipe.fibre', { n: Math.round(p.fibre_g) }),
                     ].filter(Boolean).join(' · ')}
                   </span>
                 </span>

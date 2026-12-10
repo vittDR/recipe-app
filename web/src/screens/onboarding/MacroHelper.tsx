@@ -4,7 +4,8 @@
 // and their words live in lib/macroCalc.ts (shared with the native app), the
 // maths in logic/macroEstimate.ts. Nothing typed here is saved or sent: it
 // lives in this component's state and is gone when the calculator closes.
-// Only kcal, protein and the aim go back to Goals, on "Set my goals".
+// The targets (calories, protein, and carbs, fat and fibre to switch on) and
+// the aim go back to Goals, on "Set my goals".
 //
 // Each question is a history entry of its own (Goals.tsx keeps the page number
 // in the location state), so back, a swipe back and Android's back step through
