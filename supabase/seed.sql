@@ -523,6 +523,22 @@ values
   ('za''atar', 'zaatar', 'za''atar', '{"zaatar","zahtar"}', 'spices', true, 330, 10, null, 'veg')
 on conflict (name) do nothing;
 
+
+-- Specialty jars and spices: one jar, many dinners (supabase/seed/specialty-jars.json).
+insert into public.ingredient_catalog
+  (name, name_fr, name_it, aliases, default_aisle, is_staple, kcal_100g, protein_100g, grams_per_unit, diet_class)
+values
+  ('baharat', 'baharat', 'baharat', '{"seven spice","lebanese seven spice","sept épices"}', 'spices', true, 300, 11, null, 'veg'),
+  ('dried shiitake', 'shiitakés séchés', 'funghi shiitake secchi', '{"dried shiitake mushrooms","dried shiitakes","shiitake séchés"}', 'pantry', false, 296, 9.6, null, 'veg'),
+  ('dukkah', 'dukkah', 'dukkah', '{"duqqa","dukka"}', 'spices', true, 520, 18, null, 'veg'),
+  ('labneh', 'labneh', 'labneh', '{"labne","labaneh","lebneh"}', 'dairy_eggs', false, 160, 8, 200, 'veg'),
+  ('nori', 'nori', 'alga nori', '{"nori sheets","feuilles de nori","roasted seaweed"}', 'pantry', false, 188, 41, 3, 'veg'),
+  ('rice vinegar', 'vinaigre de riz', 'aceto di riso', '{"rice wine vinegar","vinaigre de riz","aceto di riso"}', 'pantry', true, 18, 0.3, null, 'veg'),
+  ('rose harissa', 'harissa à la rose', 'harissa alla rosa', '{"harissa rose","harissa à la rose"}', 'pantry', true, 110, 2.5, null, 'veg'),
+  ('sambal oelek', 'sambal oelek', 'sambal oelek', '{"sambal ulek","sambal"}', 'pantry', true, 50, 1.5, null, 'veg'),
+  ('shichimi', 'shichimi togarashi', 'shichimi togarashi', '{"shichimi togarashi","togarashi","japanese seven spice"}', 'spices', true, 330, 12, null, 'veg')
+on conflict (name) do nothing;
+
 -- Exotic: not sold in most French supermarkets, so it needs an Asian or
 -- specialty shop (or online). Recipes keep the real ingredient; the flag
 -- drives the "Everyday ingredients" filter. Mirin is sold in supermarkets.
@@ -535,7 +551,8 @@ update public.ingredient_catalog set exotic = (name in (
   'kecap manis', 'kefalotyri', 'khmeli suneli', 'kielbasa', 'kimchi', 'korean rice cakes', 'moong dal', 'msg',
   'nasi goreng paste', 'nigella seeds', 'perilla leaves', 'pomegranate molasses', 'queso fresco',
   'red pepper paste', 'rice syrup', 'rice wine', 'scotch bonnet', 'sev', 'sichuan pepper', 'ssamjang',
-  'tamarind paste', 'tempeh', 'thai basil', 'water chestnuts', 'wood ear mushrooms'
+  'tamarind paste', 'tempeh', 'thai basil', 'water chestnuts', 'wood ear mushrooms',
+  'baharat', 'dried shiitake', 'dukkah', 'labneh', 'nori', 'rose harissa', 'sambal oelek', 'shichimi'
 ));
 
 -- Seasonal ingredients: only the produce people think of as seasonal, the
@@ -915,7 +932,16 @@ from (values
   ('smoked tofu', 'ac3f7186-70a3-5f41-9d48-4294d451686f'::uuid),
   ('soy milk', 'd9135824-d114-538f-8220-17d3972b3371'::uuid),
   ('soy mince', 'ca3472f1-98ea-5cbf-9d79-1d89728ce565'::uuid),
-  ('za''atar', '8e34cc00-b189-5544-877e-d41a2b84659c'::uuid)
+  ('za''atar', '8e34cc00-b189-5544-877e-d41a2b84659c'::uuid),
+  ('baharat', 'ecad40b5-7e52-5df7-92bc-25e4ba173525'::uuid),
+  ('dried shiitake', '27657769-bc5c-5475-988c-136a44a71bfd'::uuid),
+  ('dukkah', '56557bba-4927-53f3-8c11-2dc173f6eab2'::uuid),
+  ('labneh', 'e4af8f95-4c0a-53af-b3f9-c7c3cedbbc11'::uuid),
+  ('nori', 'f226674f-816a-515c-8530-f1271d368d17'::uuid),
+  ('rice vinegar', '43cd2b95-438d-5eee-b819-6162e59a76f3'::uuid),
+  ('rose harissa', '7bc99eb7-1760-5693-8ea7-f5034ee92133'::uuid),
+  ('sambal oelek', '8603da87-b2bc-5171-83a9-6f3d97e31fae'::uuid),
+  ('shichimi', '643cdeec-0b6f-55fd-8dca-b344405bd4cc'::uuid)
 ) as v(name, id)
 where c.name = v.name and c.id <> v.id;
 
@@ -1403,7 +1429,16 @@ from (values
   ('smoked tofu', 10, 2, 1, '{protein:soy}'),
   ('soy milk', 2, 1, 0.6, '{liquid}'),
   ('soy mince', 9, 5, 4, '{protein:soy}'),
-  ('za''atar', 18, 35, 15, '{}')
+  ('za''atar', 18, 35, 15, '{}'),
+  ('baharat', 12, 55, 25, '{}'),
+  ('dried shiitake', 1, 64, 11.5, '{}'),
+  ('dukkah', 42, 18, 10, '{}'),
+  ('labneh', 11, 4, 0, '{sauce:yogurt}'),
+  ('nori', 3, 5, 36, '{}'),
+  ('rice vinegar', 0, 4, 0, '{}'),
+  ('rose harissa', 7, 10, 4, '{sauce:chilli_based,heat:0.15}'),
+  ('sambal oelek', 1, 8, 3, '{sauce:chilli_based,heat:0.3}'),
+  ('shichimi', 15, 50, 25, '{heat:0.2}')
 ) as v(name, fat, carbs, fiber, traits)
 where c.name = v.name
   and (c.fat_100g, c.carbs_100g, c.fiber_100g, c.traits) is distinct from (v.fat::real, v.carbs::real, v.fiber::real, v.traits::text[]);
@@ -1760,7 +1795,16 @@ from (values
   ('wood ear mushrooms', 10, 0.1),
   ('worcestershire sauce', 1000, 0.0),
   ('za''atar', 20, 3.1),
-  ('zucchini', 10, 0.1)
+  ('zucchini', 10, 0.1),
+  ('baharat', 30, 1.5),
+  ('dried shiitake', 13, 0.2),
+  ('dukkah', 600, 4),
+  ('labneh', 350, 7),
+  ('nori', 500, 0.5),
+  ('rice vinegar', 5, 0),
+  ('rose harissa', 1200, 1),
+  ('sambal oelek', 2000, 0.1),
+  ('shichimi', 30, 2)
 ) as v(name, sodium, sat_fat)
 where c.name = v.name
   and (c.sodium_mg_100g, c.sat_fat_100g) is distinct from (v.sodium::real, v.sat_fat::real);
@@ -1812,7 +1856,8 @@ from (values
   ('soy', 'tempeh'),
   ('sulphites', 'marsala'), ('gluten', 'pizza dough'),
   ('milk', 'cottage cheese'), ('gluten', 'seitan'), ('milk', 'skyr'), ('soy', 'smoked tofu'),
-  ('soy', 'soy milk'), ('soy', 'soy mince'), ('sesame', 'za''atar')
+  ('soy', 'soy milk'), ('soy', 'soy mince'), ('sesame', 'za''atar'),
+  ('milk', 'labneh'), ('nuts', 'dukkah'), ('sesame', 'dukkah'), ('sesame', 'shichimi')
 ) as v(allergen, ingredient)
 join public.ingredient_catalog c on c.name = v.ingredient
 on conflict do nothing;
@@ -1872,6 +1917,8 @@ from (values
   ('chilli', 'sweet chilli sauce'), ('chilli', 'gochujang'), ('chilli', 'doubanjiang'), ('chilli', 'curry paste'),
   ('chilli', 'nasi goreng paste'), ('chilli', 'aji amarillo paste'), ('chilli', 'berbere'), ('chilli', 'cajun seasoning'),
   ('chilli', 'jerk seasoning'), ('chilli', 'curry powder'), ('chilli', 'sichuan pepper'),
+  ('chilli', 'sambal oelek'), ('chilli', 'rose harissa'), ('chilli', 'shichimi'),
+  ('mushrooms', 'dried shiitake'), ('garlic', 'rose harissa'), ('cow_milk', 'labneh'), ('dairy', 'labneh'),
   ('onions', 'onion'), ('onions', 'shallot'), ('onions', 'pearl onions'), ('onions', 'spring onion'), ('onions', 'leek'),
   ('onions', 'chives'),
   ('garlic', 'garlic'), ('garlic', 'pesto'), ('garlic', 'harissa'), ('garlic', 'jerk seasoning'),
