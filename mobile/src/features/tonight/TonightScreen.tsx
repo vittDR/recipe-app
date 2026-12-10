@@ -316,8 +316,9 @@ export function TonightScreen() {
   // A decided dinner can change (design/HANDOFF-redesign §3). Days inside a sentence
   // ("Move to Saturday 12", "Déplacer au samedi 12"): as the locale writes them mid-sentence.
   const at = (d: string) => new Date(`${d}T12:00:00Z`);
-  const dayNum = (d: string) => new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', timeZone: 'UTC' }).format(at(d));
   const weekday = (d: string) => new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }).format(at(d));
+  // Built by hand: Intl writes "12 Saturday" in some English locales.
+  const dayNum = (d: string) => `${weekday(d)} ${Number(d.slice(8))}`;
   const changeMeal = async (meal: PlannedMeal) => {
     const detail = isToday ? t('tonight.changeDetailTonight')
       : selected === coming[1] ? t('tonight.changeDetailTomorrow') : t('tonight.changeDetailOn', { day: weekday(selected) });
