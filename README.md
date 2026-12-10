@@ -2,7 +2,7 @@
 
 A small installable web app (PWA), and its iOS / Android app (`mobile/`), that helps a couple pick tonight's dinner together in under two minutes and keep one shared, live grocery list. It's in English and French.
 
-Running costs are €0: Supabase free tier, Cloudflare Pages free tier and Web Push. There are no AI calls.
+Running costs are €0: Supabase free tier, Cloudflare Pages free tier and Web Push. There are no AI calls unless you opt in (an optional fallback for reading Instagram and TikTok captions, see below).
 
 ## How it fits together
 
@@ -24,7 +24,8 @@ supabase/
   seed/                 the seed library source: recipes.json + review sheet
   functions/            edge functions (Deno)
     deal-deck/          scores the library and deals tonight's 15 cards
-    import-recipe/      reads schema.org recipe data from a link, saves recipes
+    import-recipe/      reads schema.org recipe data from a link, or an Instagram / TikTok post's caption
+                        (ai.ts: optional Claude fallback, only with ANTHROPIC_API_KEY), saves recipes
     push-dispatch/      sends queued notifications as Web Push and, through Expo, to the native app (pg_cron)
     _shared/logic/      pure TypeScript shared with the web app, with tests
   tests/                runs every migration on plain Postgres and checks the rules
@@ -69,6 +70,7 @@ Key rules from the handover, and where they live:
 | Cook days: the next 7 evenings are switched in This week, a sheet from Ce soir's title bar; a date left alone follows the usual week (Us > Usual week) | `plan_dates`, `plan_days`, `is_cook_day()`, `web/src/lib/plan.ts`, `WeekSheet` |
 | Calendar (design/calendar/HANDOFF.md): This week › Calendar shows every evening month by month (dish eaten, dish decided, at home, out); any date opens Ce soir for it (`/?day=`), with a Back to tonight pill. A past evening shows what was eaten, who ate and the household's rating, or "No dinner logged" with a recipe picker; a future one deals a deck for that date. One rating per household and dish, 1–5 stars, set by whoever rates first and changed by either (last edit wins), never shared outside the household; a household favourite (the heart on the rate sheet and the recipe screen) ranks higher in decks (`FAVORITE_BONUS`) but still follows rotation and the filters | `household_recipes`, `screens/Calendar.tsx`, `components/Rating.tsx`, `screens/Tonight.tsx`, `logic/profile.ts` `signalsFor()` |
 | Catalogues (ingredients, products, tags) stay on the phone and are re-downloaded only when `catalog_version()` changes; recipe photos (900×675 WebP) are cached by the service worker | `web/src/lib/cache.ts`, `catalog_version()`, `src/sw.ts` |
+| Sharing an Instagram or TikTok post to the app (share sheet, PWA share target, or a pasted link) reads it straight away: the caption is taken from Instagram's public embed page or TikTok's page data and parsed without AI (an ingredients list in EN/FR/IT, with or without a header, numbered or keycap steps, servings, times, hashtags as tags); the creator's @handle becomes the source. A caption it can't lay out goes to Claude only when `ANTHROPIC_API_KEY` is set; a caption with no recipe falls back to typing it in. Results are cached in `ai_cache`; the recipe is reviewed before it's saved | `logic/social.ts`, `import-recipe/ai.ts`, `mobile/src/lib/share.ts`, `screens/recipes/Import.tsx` |
 | Language and light / dark / automatic theme live in Us > App settings (the theme is saved per device); email, password, sign out and Delete account in Us > Account (the `delete-account` function) | `web/src/lib/theme.ts`, `screens/ProfileSettings.tsx`, `screens/AccountSettings.tsx` |
 | Onboarding (design/onboarding/HANDOFF.md): landing with a self-swiping deck → add to the Home Screen first on iOS (one screen per browser: Safari 26+, Safari 18, Chrome, anything else sent to Safari; "continue in the browser" skips it) → account (Apple / Google when set up, e-mail) → create a household (name, invite code) or join with a code → diet (four: everything, flexitarian (leans away from meat), pescatarian, vegetarian), "I don't eat" (allergens + never items), weeknight deck defaults (creator), goals per dinner with each macro switchable, this week's evenings (creator), notifications (installed app only), taste quiz → done. Joiners skip the two household steps. Done stamps `profiles.onboarded_at`, which the router gate reads | `router.tsx` `Gate`, `lib/onboarding.ts`, `screens/onboarding/`, `households.deck_defaults` |
 | Screens are built from the shared components in `components/ui.tsx` (TabHeader, ListRow with icon tiles, Chip and fact chips, Section, SectionHeading, SheetHeader, confirmation sheet) and `RecipeBody.tsx`; spacing and colours come from tokens, never inline. Colour = meaning (design/README.md): terracotta for tonight and actions, sage for groceries and at home, iris for the partner, star yellow only for indispensable; you are always `person-1` and the partner `iris` | `components/ui.tsx`, `styles/app.css` |
@@ -103,7 +105,7 @@ To query or patch the live database, `scripts/supabase-sql.sh "select 1"` (or `<
 
 ## Not built yet
 
-- Recipe import from Instagram captions and photos. Without AI, Instagram links fall back to typing the recipe in, with the link pre-filled.
+- Recipes only spoken or shown in an Instagram / TikTok video (no transcription); those fall back to typing the recipe in, with the link pre-filled.
 - An AI fallback for pages that don't publish recipe data.
 - Recipe editing and empty-state polish. Dark tokens come from the design system, but screens haven't had a dark-mode design pass.
 - From the design handoff: "Photograph a recipe" (needs OCR). Not planned: a cooking reminder, and "suggest it tonight" after saving a recipe.

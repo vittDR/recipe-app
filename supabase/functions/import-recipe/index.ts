@@ -1,15 +1,25 @@
-// Recipe import without AI.
+// Recipe import.
 //   { action: 'preview', url }  -> reads the page's schema.org Recipe data and
 //                                   returns it for review (nothing is saved).
+//                                   Instagram and TikTok posts have none: their
+//                                   caption is read instead (logic/social.ts), and
+//                                   only if that fails and ANTHROPIC_API_KEY is set,
+//                                   by Claude (ai.ts).
 //   { action: 'save', recipe }   -> normalises ingredients against the
 //                                   catalogue, estimates macros from them and
 //                                   saves the recipe to the caller's household.
-// Pages without structured data return { error: 'no_recipe_data' } and the
-// app falls back to typing the recipe in.
+// Pages without structured data return { error: 'no_recipe_data' }, posts whose
+// caption holds no recipe { error: 'no_caption_recipe' }, and the app falls back
+// to typing the recipe in.
 
 import { corsHeaders, json, requireMember, serviceClient, type Caller } from '../_shared/http.ts';
 import { classifyRecipe } from '../_shared/logic/classify.ts';
-import { extractJsonLdRecipe } from '../_shared/logic/jsonld.ts';
+import { extractJsonLdRecipe, type ExtractedRecipe } from '../_shared/logic/jsonld.ts';
+import {
+  instagramEmbedUrl, instagramPostFromEmbed, recipeFromCaption, socialPlatform, tiktokPostFromPage,
+  type SocialPlatform, type SocialPost,
+} from '../_shared/logic/social.ts';
+import { aiEnabled, aiRecipeFromCaption } from './ai.ts';
 import { DIFFICULTIES, normaliseEquipment, type Difficulty, type Equipment } from '../_shared/logic/facets.ts';
 import {
   Catalog, estimateMacros, parseIngredientLine, toMetric, type CatalogEntry, type NormalisedIngredient,
@@ -19,7 +29,7 @@ import { TagCatalog, type TagEntry } from '../_shared/logic/tags.ts';
 
 const FETCH_TIMEOUT_MS = 10_000;
 const MAX_HTML_BYTES = 3_000_000;
-type Source = 'web' | 'instagram' | 'photo' | 'typed' | 'ai';
+type Source = 'web' | 'instagram' | 'tiktok' | 'photo' | 'typed' | 'ai';
 
 interface SaveBody {
   title: string;
@@ -78,6 +88,11 @@ function isPublicHttpUrl(s: unknown): s is string {
 }
 
 async function fetchPage(url: string): Promise<string> {
+  return (await fetchFinal(url)).html;
+}
+
+/** The page and the address it ended on (share links redirect to the post). */
+async function fetchFinal(url: string): Promise<{ html: string; url: string }> {
   const res = await fetch(url, {
     redirect: 'follow',
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
@@ -90,7 +105,23 @@ async function fetchPage(url: string): Promise<string> {
   });
   if (!res.ok) throw new Error(`fetch_failed_${res.status}`);
   const text = await res.text();
-  return text.slice(0, MAX_HTML_BYTES);
+  return { html: text.slice(0, MAX_HTML_BYTES), url: res.url || url };
+}
+
+/** The post's caption, picture and author, and the post's own address. */
+async function readSocialPost(platform: SocialPlatform, url: string): Promise<{ post: SocialPost | null; url: string }> {
+  if (platform === 'tiktok') {
+    // vm.tiktok.com short links redirect to the video page, which carries the caption.
+    const page = await fetchFinal(url);
+    const canonical = page.url.split('?')[0];
+    return { post: tiktokPostFromPage(page.html), url: socialPlatform(canonical) ? canonical : url };
+  }
+  // instagram.com/share/… links only say which post once followed.
+  let embed = instagramEmbedUrl(url);
+  if (!embed) embed = instagramEmbedUrl((await fetchFinal(url)).url);
+  if (!embed) return { post: null, url };
+  const post = instagramPostFromEmbed(await fetchPage(embed));
+  return { post, url: embed.replace(/embed\/captioned\/$/, '') };
 }
 
 /** A household item named after the line, or the one it already has with that name. */
@@ -120,6 +151,48 @@ async function saveTags(caller: Caller, raw: string[], language: string): Promis
   return tags;
 }
 
+/** A post's recipe from its caption: the plain parser first, then Claude if it's set up. */
+async function previewSocial(platform: SocialPlatform, url: string, admin: ReturnType<typeof serviceClient>): Promise<Response> {
+  const hash = await sha256(`social:${url}`);
+  const { data: cached } = await admin.from('ai_cache').select('result').eq('input_hash', hash).maybeSingle();
+  if (cached) return json({ recipe: cached.result, cached: true });
+
+  let read: Awaited<ReturnType<typeof readSocialPost>>;
+  try {
+    read = await readSocialPost(platform, url);
+  } catch (e) {
+    return json({ error: 'fetch_failed', detail: String(e) }, 502);
+  }
+  const { post } = read;
+  if (!post) return json({ error: 'no_caption_recipe' }, 422);
+
+  let extracted: ExtractedRecipe | null = null;
+  let readBy: 'caption' | 'ai' = 'caption';
+  let check = false;
+  const parsed = recipeFromCaption(post.caption, post.imageUrl);
+  if (parsed) {
+    const { loose, ...rest } = parsed;
+    extracted = rest;
+    check = loose;
+  }
+  // A caption the parser can't lay out, or one whose method it had to guess at.
+  if ((!extracted || check) && aiEnabled()) {
+    const ai = await aiRecipeFromCaption(post.caption, post.imageUrl, parsed?.tags ?? []);
+    if (ai) {
+      extracted = ai;
+      readBy = 'ai';
+      check = true;
+    }
+  }
+  if (!extracted) return json({ error: 'no_caption_recipe' }, 422);
+
+  const recipe = {
+    ...extracted, source_url: read.url, source_type: platform, source_name: post.author, read_by: readBy, check,
+  };
+  await admin.from('ai_cache').upsert({ input_hash: hash, kind: readBy === 'ai' ? 'social_ai' : 'social', result: recipe });
+  return json({ recipe, cached: false });
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   const caller = await requireMember(req);
@@ -130,6 +203,8 @@ Deno.serve(async (req) => {
   if (body.action === 'preview') {
     if (!isPublicHttpUrl(body.url)) return json({ error: 'bad_url' }, 400);
     const url = String(body.url).trim();
+    const platform = socialPlatform(url);
+    if (platform) return previewSocial(platform, url, admin);
     const hash = await sha256(`jsonld:${url}`);
     const { data: cached } = await admin.from('ai_cache').select('result').eq('input_hash', hash).maybeSingle();
     if (cached) return json({ recipe: cached.result, cached: true });
@@ -142,8 +217,7 @@ Deno.serve(async (req) => {
     }
     const extracted = extractJsonLdRecipe(html);
     if (!extracted) return json({ error: 'no_recipe_data' }, 422);
-    const isInstagram = /(^|\.)instagram\.com$/i.test(new URL(url).hostname);
-    const recipe = { ...extracted, source_url: url, source_type: isInstagram ? 'instagram' : 'web' };
+    const recipe = { ...extracted, source_url: url, source_type: 'web' };
     await admin.from('ai_cache').upsert({ input_hash: hash, kind: 'jsonld', result: recipe });
     return json({ recipe, cached: false });
   }
