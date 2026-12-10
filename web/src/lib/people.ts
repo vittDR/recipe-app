@@ -9,7 +9,6 @@ import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
 import { groupName, useGroceryCatalog, useIngredientGroups } from './products.ts';
-import { useTags } from './tags.ts';
 import type { Diet, TasteRule } from './types.ts';
 
 interface Allergy {
@@ -38,15 +37,13 @@ export interface Person {
 /** "Mushrooms (all)" reads "mushrooms" in a chip. */
 const short = (s: string, locale: string) => s.replace(/\s*\(.*\)$/, '').toLocaleLowerCase(locale);
 
-/** A rule's name: its group, catalogue item or tag in the app's language, else the text it was saved with. */
+/** A rule's name: its group or catalogue item in the app's language, else the text it was saved with. */
 export function useRuleName() {
   const { locale } = useI18n();
   const { household } = useSession();
   const { data: catalog } = useGroceryCatalog(household!.id);
   const { data: groups } = useIngredientGroups();
-  const { tags } = useTags(household!.id);
-  return (r: Pick<TasteRule, 'group_key' | 'product_id' | 'tag' | 'value'>) => {
-    if (r.tag) return tags?.label(r.tag, locale) ?? r.value;
+  return (r: Pick<TasteRule, 'group_key' | 'product_id' | 'value'>) => {
     const g = r.group_key ? groups?.find((x) => x.key === r.group_key) : undefined;
     if (g) return groupName(g, locale);
     const p = r.product_id ? catalog?.index.get(r.product_id) : undefined;

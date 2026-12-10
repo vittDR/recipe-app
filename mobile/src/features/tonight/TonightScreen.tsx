@@ -1,6 +1,6 @@
 // Ce soir (web/src/screens/Tonight.tsx): one evening at a time, tonight by
 // default, another from the week strip or the calendar (?date=). No deck: deal
-// one, with its settings a bar away, or pick a recipe. A deck running: start
+// one, with its settings a bar away. A deck running: start
 // or continue swiping. Done swiping: who's still swiping, my yeses, the
 // nudge. Decided: the dish, with Change, Move and Remove; what's coming up,
 // and one groceries card for the planned meals not yet sent to the list. A
@@ -299,18 +299,12 @@ export function TonightScreen() {
     }
   };
 
-  // A recipe picked for the evening. A past one is what was eaten, as cooked (it was);
-  // tonight or later it is planned (plan_meal tells the others).
   const logMeal = async (recipeId: string) => {
     setPickOpen(false);
-    if (isPast) {
-      await save(supabase.from('meals').upsert(
-        { household_id: household!.id, for_date: selected, recipe_id: recipeId, status: 'cooked' },
-        { onConflict: 'household_id,for_date' },
-      ));
-    } else if (await save(supabase.rpc('plan_meal', { p_recipe: recipeId, p_date: selected }))) {
-      await reload();
-    }
+    await save(supabase.from('meals').upsert(
+      { household_id: household!.id, for_date: selected, recipe_id: recipeId, status: 'cooked' },
+      { onConflict: 'household_id,for_date' },
+    ));
   };
 
   // A decided dinner can change (design/HANDOFF-redesign §3). Days inside a sentence
@@ -701,8 +695,6 @@ export function TonightScreen() {
           <Button block disabled={dealing} onPress={() => void deal()}>{dealing ? t('tonight.dealing') : t('tonight.deal')}</Button>
         </Card>
         {error && !settingsOpen && <Notice>{error}</Notice>}
-        {/* Already know what to cook: plan it without a deck. */}
-        <Button variant="text" onPress={() => setPickOpen(true)} style={{ marginTop: -space(2) }}>{t('tonight.pickRecipe')}</Button>
         {!shared && (
           <List>
             <ListRow href="/us/invite" tile="accent" icon={<Icon name="people" size={18} color={c['accent-text']} />} title={t('tonight.noPartner')} />
@@ -741,8 +733,7 @@ export function TonightScreen() {
         <RateSheet open onClose={() => setRateOpen(null)} recipe={rateOpen.meal.recipe} initialStars={rateOpen.stars}
           dateLabel={cap(longFormat.format(new Date(`${rateOpen.meal.for_date}T12:00:00Z`)))} rating={markOf(rateOpen.meal.recipe_id)} />
       )}
-      <PickRecipeSheet open={pickOpen} onClose={() => setPickOpen(false)} onPick={(id) => void logMeal(id)}
-        title={isPast ? undefined : t('tonight.pickTitle')} />
+      <PickRecipeSheet open={pickOpen} onClose={() => setPickOpen(false)} onPick={(id) => void logMeal(id)} />
       {dayMeal?.recipe && (
         <DateSheet open={moveOpen} onClose={() => setMoveOpen(false)} title={t('tonight.moveTitle')} subtitle={recipeTitle(dayMeal.recipe, locale)}
           today={today} meals={moveMeals ?? new Map()} busy={moving || !moveMeals}

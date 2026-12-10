@@ -5,9 +5,7 @@
 --    (member_allergies_select); taste rules were private to their owner. The
 --    household now reads each other's diet and "never" rules (they cook for
 --    each other), not what they love. Writes stay with the owner (taste_all).
--- 2. Tastes can be a cuisine or a kind of dish ("I like… Japanese, Risotto"):
---    a rule on a recipe tag (tag_catalog.name), next to item and group rules.
--- 3. Deleting an account (the delete-account function): the household passes
+-- 2. Deleting an account (the delete-account function): the household passes
 --    to the member who joined first, or goes if nobody is left, as when
 --    leaving; then the auth user goes and everything personal cascades.
 
@@ -24,22 +22,7 @@ create policy taste_rules_household_read on public.taste_rules for select to aut
   );
 
 -- ---------------------------------------------------------------------------
--- 2. Rules on a cuisine or a kind of dish
--- ---------------------------------------------------------------------------
-
-alter table public.taste_rules add column if not exists tag text;
-comment on column public.taste_rules.tag is
-  'A recipe tag (tag_catalog.name: a cuisine such as "japanese" or a dish such as "risotto") the rule is about.';
-alter table public.taste_rules drop constraint if exists taste_rules_item;
-alter table public.taste_rules add constraint taste_rules_item check (
-  case when kind = 'diet' then product_id is null and group_key is null and tag is null
-       else num_nonnulls(product_id, group_key, tag) = 1 end
-);
-create unique index if not exists taste_rules_one_per_tag on public.taste_rules (user_id, kind, tag)
-  where tag is not null;
-
--- ---------------------------------------------------------------------------
--- 3. Deleting an account
+-- 2. Deleting an account
 -- ---------------------------------------------------------------------------
 
 -- Run by the delete-account function (service role) before it deletes the auth

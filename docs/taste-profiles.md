@@ -488,8 +488,7 @@ answers about it take over as they come. A household's copy of a library
 dish counts for the dish. deal-deck deals without it if the call fails.
 
 **Nothing learned is shown.** The Us screen's "Your tastes" lists only what
-people said themselves (diet, never and love rules, on items, groups, cuisines
-or dishes). The "How you like to eat" page (Preferences › Advanced) was
+people said themselves (diet, never and love rules, on items or groups). The "How you like to eat" page (Preferences › Advanced) was
 removed in the Dec 2026 redesign; style edits already saved still count.
 
 **Results.** `node scripts/taste-sim.ts --features` compares the v1 features

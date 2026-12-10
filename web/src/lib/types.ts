@@ -61,8 +61,6 @@ export interface TasteRule {
   product_id: string | null;
   /** Or the ingredient group it is about ("pork": every pork item). */
   group_key: string | null;
-  /** Or a cuisine or kind of dish: a recipe tag ("japanese", "risotto"). */
-  tag: string | null;
   source: 'manual' | 'learned';
 }
 
