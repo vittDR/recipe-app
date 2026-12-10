@@ -26,7 +26,7 @@ const SIGNED_IN = ['onboarding/profile', 'onboarding/household/index', 'onboardi
 const MEMBER = ['onboarding/invite', 'onboarding/eaters', 'onboarding/diet', 'onboarding/no-eat', 'onboarding/weeknight', 'onboarding/goals',
   'onboarding/week', 'onboarding/notifications', 'onboarding/equipment', 'onboarding/pantry', 'onboarding/quiz', 'onboarding/done'];
 /** Need onboarding done: the app itself (plus the (tabs) group). */
-const ONBOARDED = ['recipes/new', 'recipes/[id]/index', 'recipes/[id]/cook', 'us/profile', 'us/account', 'us/household', 'us/invite', 'us/goals', 'us/diet',
+const ONBOARDED = ['recipes/new', 'recipes/[id]/index', 'recipes/[id]/cook', 'us/profile', 'us/account', 'us/household', 'us/member/[id]', 'us/invite', 'us/goals', 'us/diet',
   'us/preferences', 'us/tastes', 'us/quiz', 'us/equipment', 'us/pantry', 'us/plan', 'us/notifications', 'us/catalog',
   'calendar'];
 

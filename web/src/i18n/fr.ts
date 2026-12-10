@@ -930,7 +930,6 @@ export const fr: Dictionary = {
     favourites_one: '{count} favori',
     favourites_other: '{count} favoris',
     joined: 'A rejoint le foyer {when}',
-    viewOnly: 'Lecture seule',
     allergic: 'Allergie : {item}',
     quizAgain: 'Refaire le quiz des goûts',
     quizMeta: 'Une trentaine de plats, 4 minutes',

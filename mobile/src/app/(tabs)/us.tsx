@@ -1,7 +1,7 @@
-// The Us tab (the web app's screens/Us.tsx): you and the other members first,
-// then the settings behind: the household, Preferences (us/preferences:
-// allergies, tastes, goals), notifications, app settings, your account and,
-// for catalogue admins, the catalogue.
+// The Us tab (the web app's screens/Us.tsx): your card first, which opens your
+// account, then the settings behind: the household (where the other members
+// are), Preferences (us/preferences: allergies, tastes, goals), notifications,
+// app settings and, for catalogue admins, the catalogue.
 import { useCallback, useState } from 'react';
 import { Linking, Platform, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
@@ -13,14 +13,14 @@ import { useEaters } from '@web/lib/eaters.ts';
 import { usePeople } from '@web/lib/people.ts';
 import { Icon, List, ListRow, Press, Screen, TabHeader, T } from '@/components/ui.tsx';
 import { pushState, type PushState } from '@/lib/push.ts';
-import { MemberCard, YouCard } from '@/features/us/People.tsx';
+import { YouCard } from '@/features/us/People.tsx';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 
 export default function Us() {
   const { t, tn, locale } = useI18n();
   const { c, shadow, pref } = useTheme();
-  const { userId, session, members, household, isCatalogAdmin } = useSession();
-  const { me, others, rules, reload: reloadPeople } = usePeople();
+  const { userId, members, household, isCatalogAdmin } = useSession();
+  const { me, rules, reload: reloadPeople } = usePeople();
   const { data: eaters } = useEaters();
   const [push, setPush] = useState<PushState | null>(null);
   // The person's choice (us/notifications saves it): read again each time the tab shows.
@@ -42,10 +42,7 @@ export default function Us() {
     <Screen tabs>
       <TabHeader title={household?.name || t('us.title')} />
       <View style={{ gap: space(5) }}>
-        <View style={{ gap: space(3) }}>
-          {me && <YouCard person={me} favourites={rules.filter((r) => r.kind === 'love').length} />}
-          {others.map((p) => <MemberCard key={p.userId} person={p} />)}
-        </View>
+        {me && <YouCard person={me} favourites={rules.filter((r) => r.kind === 'love').length} />}
         {members.length < 2 && (
           <List>
             <ListRow href="/us/invite" accent chevron={false} icon={<Icon name="plus" color={c['accent-text']} />} title={t('settings.invite')} />
@@ -70,8 +67,6 @@ export default function Us() {
         <List>
           <ListRow key="app" href="/us/profile" tile="plain" icon={<Icon name="gear" size={18} color={c['ink-2']} />} title={t('profile.title')}
             meta={`${LOCALE_NAMES[locale]} · ${t(`profile.themeSummary.${pref}`)}`} />
-          <ListRow key="account" href="/us/account" tile="plain" icon={<Icon name="key" size={18} color={c['ink-2']} />} title={t('us.account')}
-            meta={session?.user.email} />
           {isCatalogAdmin && (
             <ListRow key="catalog" href="/us/catalog" tile="plain" icon={<Icon name="book" size={18} color={c['ink-2']} />} title={t('admin.entry')}
               meta={t('admin.entryHint')} />

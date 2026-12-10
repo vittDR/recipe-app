@@ -2053,7 +2053,7 @@ button.grocery-row__amount {
 /* Rated: an outline star in star-text (the gold is 2.2:1 on white). */
 .day-badge--star {
   background: var(--star-soft);
-  color: var(--star-text);
+  color: var(--star);
 }
 
 /* Eaten, not rated: an outline star on solid grey, readable on white and on paper. */
@@ -3436,15 +3436,8 @@ body:has(.moment) .tabbar {
   padding: var(--space-4) var(--space-5);
 }
 
-.person-card__lock {
-  flex: none;
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  margin-top: var(--space-1);
-  font: var(--t-footnote);
-  color: var(--muted);
+.person-card-page {
+  margin-top: var(--space-4);
 }
 
 /* A member's diet, no-eats and allergies, in their colour (set inline). */

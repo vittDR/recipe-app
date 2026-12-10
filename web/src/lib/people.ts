@@ -1,6 +1,7 @@
-// The people at the top of Us (design/HANDOFF-redesign.md §7), shared with the
-// native app: you, and each other member as a view-only card with their diet,
-// what they never eat and their allergies. Others' diet and "never" rules are
+// The household's people (design/HANDOFF-redesign.md §7), shared with the
+// native app: you, on your card at the top of Us, and each other member, on
+// their page under Household, with their diet, what they never eat and their
+// allergies. Others' diet and "never" rules are
 // readable by the household (taste_rules_household_read), their allergies too
 // (member_allergies_select); what they love stays theirs.
 import { productName } from '@logic/products.ts';
