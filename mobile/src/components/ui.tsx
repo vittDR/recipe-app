@@ -322,16 +322,19 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
   );
 }
 
-export function Checkbox({ checked, onChange, label, color, disabled }: {
+export function Checkbox({ checked, onChange, label, color, disabled, ring }: {
   checked: boolean; onChange: (v: boolean) => void; label: string; color?: string; disabled?: boolean;
+  /** A 24px box with a muted ring that reads on white, ticked in sage (the grocery list), not the faint default. */
+  ring?: boolean;
 }) {
   const { c } = useTheme();
-  const fill = color ?? c.accent;
+  const fill = color ?? (ring ? c.sage : c.accent);
+  const d = ring ? 24 : 26;
   return (
     <Pressable accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked, disabled }} disabled={disabled}
-      hitSlop={9} onPress={() => onChange(!checked)}
-      style={{ width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: checked ? fill : c['line-strong'], backgroundColor: checked ? fill : undefined, alignItems: 'center', justifyContent: 'center' }}>
-      {checked && <Icon name="check" size={16} strokeWidth={3} color={c['on-accent']} />}
+      hitSlop={ring ? 10 : 9} onPress={() => onChange(!checked)}
+      style={{ width: d, height: d, borderRadius: d / 2, borderWidth: 2, borderColor: checked ? fill : ring ? c.muted : c['line-strong'], backgroundColor: checked ? fill : undefined, alignItems: 'center', justifyContent: 'center' }}>
+      {checked && <Icon name="check" size={ring ? 14 : 16} strokeWidth={ring ? 2.6 : 3} color={c['on-accent']} />}
     </Pressable>
   );
 }
@@ -530,12 +533,12 @@ export function SearchField({ value, onChange, placeholder, label, onEnter, onFo
   );
 }
 
-/** A thin bar filled to value / max. */
-export function ProgressBar({ value, max, color }: { value: number; max: number; color?: string }) {
+/** A thin bar filled to value / max. `track` tints the empty part (default `line`). */
+export function ProgressBar({ value, max, color, track }: { value: number; max: number; color?: string; track?: string }) {
   const { c } = useTheme();
   const pct = max > 0 ? Math.min(100, (value / max) * 100) : 0;
   return (
-    <View style={{ height: 6, borderRadius: 3, backgroundColor: c.line, overflow: 'hidden' }}>
+    <View style={{ height: 6, borderRadius: 3, backgroundColor: track ?? c.line, overflow: 'hidden' }}>
       <View style={{ width: `${pct}%`, height: '100%', backgroundColor: color ?? c.accent, borderRadius: 3 }} />
     </View>
   );

@@ -681,7 +681,7 @@ export const fr: Dictionary = {
     addNamed: 'Ajouter {name}',
     addPlaceholder: 'Ajouter un article…',
     searchHint: 'Tapez un article. Une quantité devant (« 2 citrons ») est reprise.',
-    closeSearch: 'OK',
+    closeSearch: 'Terminé',
     empty: 'Votre liste est vide.',
     emptyHint: 'Ajoutez des articles avec le champ ci-dessus, ou touchez l’horloge pour vos habitudes.',
     noRecipe: 'Autres',

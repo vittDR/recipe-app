@@ -683,7 +683,7 @@ export const en = {
     addNamed: 'Add {name}',
     addPlaceholder: 'Add an item…',
     searchHint: 'Type an item. A quantity first (“2 lemons”) fills it in.',
-    closeSearch: 'OK',
+    closeSearch: 'Done',
     empty: 'Your list is empty.',
     emptyHint: 'Add items with the field above, or tap the clock for your usuals.',
     noRecipe: 'Other',
