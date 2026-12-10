@@ -46,7 +46,7 @@ export function Tile({ on, onPress, path, name, hint }: { on: boolean; onPress: 
       </Svg>
       <View style={{ gap: 2 }}>
         <T v="footnote" weight="600" center numberOfLines={2} color={on ? 'accent-strong' : 'ink'}>{name}</T>
-        {hint && <T v="caption" weight="400" center color={on ? 'accent-strong' : 'muted'}>{hint}</T>}
+        {hint ? <T v="caption" weight="400" center color={on ? 'accent-strong' : 'muted'}>{hint}</T> : null}
       </View>
     </Press>
   );
