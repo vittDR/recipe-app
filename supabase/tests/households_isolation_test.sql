@@ -34,6 +34,8 @@ begin
   raise notice 'ok - % (no rows)', p_msg;
 end $$;
 
+-- starter_staples() is internal (only create_household calls it): count as the owner.
+select count(*) as n_staples from starter_staples() \gset
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000000e1', 'anna@example.com', '{"first_name":"Anna"}'),
   ('00000000-0000-0000-0000-0000000000e2', 'boris@example.com', '{"first_name":"Boris"}');
@@ -83,7 +85,7 @@ select pg_temp.check((select count(*) = 0 from grocery_items), 'lists are privat
 select pg_temp.check((select count(*) = 0 from meals), 'meals are private');
 select pg_temp.check((select count(*) = 7 from plan_days), 'B sees only its own plan');
 select pg_temp.check((select count(*) = 0 from plan_dates), 'this week''s days are private');
-select pg_temp.check((select count(*) = (select count(*) from starter_staples()) from household_staples),
+select pg_temp.check((select count(*) = :n_staples from household_staples),
                      'B sees only its own staples');
 select pg_temp.check((select count(*) = 0 from decks) and (select count(*) = 0 from deck_cards)
                      and (select count(*) = 0 from deck_members), 'decks are private');
