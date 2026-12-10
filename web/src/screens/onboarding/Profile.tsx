@@ -1,16 +1,22 @@
+// A first name, when the account came without one: the first step under the
+// progress bar. Back signs out to the account screen (the gate keeps a
+// signed-in person without a name here).
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Avatar, Button, Field, Screen, Segmented } from '../../components/ui.tsx';
+import { Avatar, Field, Segmented } from '../../components/ui.tsx';
 import { LOCALE_NAMES, LOCALES, useI18n, type Locale } from '../../i18n/index.tsx';
 import { pendingInviteCode } from '../../lib/invite.ts';
 import { MEMBER_COLORS } from '../../lib/colors.ts';
+import { useStepProgress } from '../../lib/onboarding.ts';
 import { useSession } from '../../lib/session.tsx';
 import { supabase } from '../../lib/supabase.ts';
+import { Step } from './Step.tsx';
 
 export function ProfileScreen() {
   const { t, locale, setLocale } = useI18n();
-  const { userId, profile, refresh } = useSession();
+  const { userId, profile, household, refresh, signOut } = useSession();
   const navigate = useNavigate();
+  const progress = useStepProgress('profile');
   const [name, setName] = useState(profile?.first_name ?? '');
   const color = profile?.color ?? MEMBER_COLORS[0];
   const [busy, setBusy] = useState(false);
@@ -27,12 +33,19 @@ export function ProfileScreen() {
     }
     await refresh();
     const code = pendingInviteCode();
-    navigate(code ? `/join/${code}` : '/onboarding/household', { replace: true });
+    // Back here from a later step: on to where they were (a joiner's code is spent).
+    const next = code ? `/join/${code}` : household && household.owner_id !== userId ? '/onboarding/diet' : '/onboarding/household';
+    navigate(next, { replace: true });
+  };
+  const back = async () => {
+    await signOut();
+    navigate('/signin', { replace: true });
   };
 
   return (
-    <Screen title={t('account.profileTitle')} plain>
-      <form className="stack stack--lg" onSubmit={(e) => { e.preventDefault(); void save(); }}>
+    <Step back={() => void back()} progress={progress} title={t('account.profileTitle')}
+      action={{ onClick: () => void save(), disabled: busy || !name.trim() }}>
+      <form className="stack stack--lg" onSubmit={(e) => { e.preventDefault(); if (name.trim()) void save(); }}>
         <div className="row">
           <Avatar name={name} color="var(--person-1)" size="lg" />
           <Field label={t('account.firstName')}>
@@ -46,8 +59,7 @@ export function ProfileScreen() {
             options={LOCALES.map((l) => ({ value: l, label: LOCALE_NAMES[l] }))} />
         </div>
         {error && <p className="error">{error}</p>}
-        <Button block type="submit" disabled={busy || !name.trim()}>{t('app.continue')}</Button>
       </form>
-    </Screen>
+    </Step>
   );
 }

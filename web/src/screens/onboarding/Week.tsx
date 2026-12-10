@@ -47,7 +47,7 @@ export function WeekScreen() {
   };
 
   return (
-    <Step back progress={setup} title={t('ob.week.title')} action={{ onClick: () => void next(), disabled: busy }}>
+    <Step back={setup.back} progress={setup} title={t('ob.week.title')} action={{ onClick: () => void next(), disabled: busy }}>
       <div className="stack">
         <div className="list">
           {days.map((day, i) => {

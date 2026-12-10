@@ -34,5 +34,5 @@ export const APPLIANCE_LABEL = {
   barbecue: 'barbecue',
 } as const satisfies Record<Appliance, string>;
 
-/** As in the design: the oven, air fryer, microwave and hand blender start ticked. */
-export const DEFAULT_EQUIPMENT: Appliance[] = ['oven', 'air fryer', 'microwave', 'hand blender'];
+/** Only the oven starts ticked: nearly every kitchen has one, the rest is asked. */
+export const DEFAULT_EQUIPMENT: Appliance[] = ['oven'];

@@ -24,8 +24,8 @@ import { type EaterTargets, type PotSplit, type RecipeMacros, splitPot } from '.
 import type { Plate } from './plate.ts';
 import type { StyleModel } from './style.ts';
 
-/** Flexitarian filters nothing but leans away from meat. */
-export type Diet = 'everything' | 'flexitarian' | 'pescatarian' | 'vegetarian';
+/** Flexitarian filters nothing but leans away from meat; vegan keeps only recipes tagged vegan. */
+export type Diet = 'everything' | 'flexitarian' | 'pescatarian' | 'vegetarian' | 'vegan';
 export type Mood = 'any' | 'comfort' | 'light' | 'healthy' | 'quick' | 'fancy';
 
 export interface CandidateRecipe extends RecipeMacros {
@@ -233,8 +233,14 @@ export function seasonFit(recipe: Pick<CandidateRecipe, 'seasons'>, season: Seas
 const usesProduct = (productIds: string[] | undefined, ids: string[]) =>
   ids.length > 0 && !!productIds?.some((id) => ids.includes(id));
 
-/** Whether a dish of this diet class suits someone on this diet; flexitarians eat meat, just less of it. */
-export function fitsDiet(dietClass: 'veg' | 'fish' | 'meat', diet: Diet): boolean {
+/**
+ * Whether a dish of this diet class suits someone on this diet; flexitarians
+ * eat meat, just less of it. Vegan rests on the recipe's `vegan` tag (the
+ * ingredient catalogue can't tell eggs and butter from plants): without the
+ * tags, a vegan is only sure of the veg class.
+ */
+export function fitsDiet(dietClass: 'veg' | 'fish' | 'meat', diet: Diet, tags?: string[]): boolean {
+  if (diet === 'vegan') return dietClass === 'veg' && (!tags || tags.includes('vegan'));
   if (diet === 'vegetarian') return dietClass === 'veg';
   if (diet === 'pescatarian') return dietClass !== 'meat';
   return true;
@@ -250,7 +256,7 @@ export function passesHardFilters(recipe: CandidateRecipe, members: DeckMember[]
   const essential = recipe.productIds?.filter((id) => !recipe.optionalProductIds?.includes(id));
   const names = recipe.allIngredients ?? recipe.ingredientNames;
   for (const m of members) {
-    if (!fitsDiet(recipe.dietClass, m.diet)) return false;
+    if (!fitsDiet(recipe.dietClass, m.diet, recipe.tags)) return false;
     if (usesProduct(essential, m.never)) return false;
     if (m.allergies?.length && names.some((n) => m.allergies!.includes(n.toLowerCase()))) return false;
   }

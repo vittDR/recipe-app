@@ -50,7 +50,7 @@ export default function WeekStep() {
   };
 
   return (
-    <Step back progress={setup} title={t('ob.week.title')} action={{ onPress: () => void next(), disabled: busy }}>
+    <Step back={setup.back} progress={setup} title={t('ob.week.title')} action={{ onPress: () => void next(), disabled: busy }}>
       <View style={{ gap: space(5) }}>
         <List>
           {days.map((day, i) => {

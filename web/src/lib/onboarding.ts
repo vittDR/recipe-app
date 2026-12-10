@@ -4,7 +4,9 @@
 import { useNavigate } from 'react-router';
 import { isStandalone, pushSupported } from './push.ts';
 import { useSession } from './session.tsx';
-import { APP_HOST, finishOnboarding, setupSteps as stepsFor, stepPath, type SetupStep } from './setup.ts';
+import {
+  APP_HOST, finishOnboarding, headerProgress, previousStep, setupSteps as stepsFor, stepPath, type HeaderStep, type SetupStep,
+} from './setup.ts';
 
 export { APP_HOST, finishOnboarding, stepPath, type SetupStep };
 
@@ -39,16 +41,29 @@ export function setupSteps(creator: boolean, canPush = pushSupported()): SetupSt
   return stepsFor(creator, canPush);
 }
 
-/** This person's steps, where `step` sits in them, and how to move on. */
-export function useSetup(step: SetupStep) {
+/** Whether this person is setting up the household (or will: no household yet). */
+function useCreator() {
   const { userId, household } = useSession();
+  return !household || household.owner_id === userId;
+}
+
+/** Where a screen before the setup steps sits on the progress bar. */
+export function useStepProgress(step: HeaderStep) {
+  return headerProgress(step, useCreator(), pushSupported());
+}
+
+/**
+ * This person's steps: where `step` sits on the progress bar (index, count),
+ * where back goes, and how to move on.
+ */
+export function useSetup(step: SetupStep) {
+  const creator = useCreator();
   const navigate = useNavigate();
-  const steps = setupSteps(!!household && household.owner_id === userId);
-  const index = Math.max(0, steps.indexOf(step));
-  const next = steps[index + 1] ?? 'done';
+  const steps = setupSteps(creator);
+  const next = steps[steps.indexOf(step) + 1] ?? 'done';
   return {
-    index,
-    count: steps.length,
+    ...headerProgress(step, creator, pushSupported()),
+    back: previousStep(step, creator, pushSupported()),
     next: () => navigate(stepPath(next)),
   };
 }

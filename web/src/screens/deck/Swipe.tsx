@@ -15,14 +15,14 @@ import { must, supabase } from '../../lib/supabase.ts';
 import type { DeckCard, RecipeIngredient, Verdict } from '../../lib/types.ts';
 import type { DeckData } from '../../lib/deckData.ts';
 
-const SWIPE_X = 100;
-const SWIPE_UP = 120;
+export const SWIPE_X = 100;
+export const SWIPE_UP = 120;
 /** Moved less than this (px) between press and release: a tap, which opens the card. */
-const TAP = 8;
+export const TAP = 8;
 const SAVE_TIMEOUT_MS = 15_000;
 /** How long a card takes to leave (matches .swipe-card--leaving / --fav in app.css). */
-const LEAVE_MS = 300;
-const FAV_MS = 780;
+export const LEAVE_MS = 300;
+export const FAV_MS = 780;
 const SAVE_RETRIES = 2;
 
 /** Aborts a request that hangs, so a stalled connection fails fast and is retried. */
@@ -134,8 +134,8 @@ function CardFace({ card, data, details, drag }: {
   );
 }
 
-/** Undo, pass, like, indispensable: the same row under the card and over the expanded recipe. */
-function Actions({ onDecide, onUndo, canUndo }: { onDecide: (v: Verdict) => void; onUndo: () => void; canUndo: boolean }) {
+/** Undo, pass, like, indispensable: the same row under the card and over the expanded recipe (and the taste quiz's). */
+export function Actions({ onDecide, onUndo, canUndo }: { onDecide: (v: Verdict) => void; onUndo: () => void; canUndo: boolean }) {
   const { t } = useI18n();
   return (
     <div className="swipe-actions">
@@ -156,7 +156,7 @@ function Actions({ onDecide, onUndo, canUndo }: { onDecide: (v: Verdict) => void
 }
 
 /** Where a card ends up when it leaves for a verdict: the way it was dragged, or straight out. */
-function offFor(verdict: Verdict, drag: { dx: number; dy: number } | null) {
+export function offFor(verdict: Verdict, drag: { dx: number; dy: number } | null) {
   const w = window.innerWidth;
   const h = window.innerHeight;
   if (verdict === 'must') return { x: drag?.dx ?? 0, y: -h * 1.15, r: 0 };

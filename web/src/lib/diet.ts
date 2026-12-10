@@ -25,8 +25,9 @@ export async function saveDiet(userId: string, d: Diet) {
 
 /** Each diet's icon, in a tile tinted by meaning: sage for the plant-based ones. */
 export const DIET_ICONS: Record<Diet, { icon: IconName; tile: 'accent' | 'sage' | 'iris' }> = {
-  everything: { icon: 'utensils', tile: 'accent' },
+  everything: { icon: 'steak', tile: 'accent' },
   flexitarian: { icon: 'flexi', tile: 'sage' },
   pescatarian: { icon: 'fish', tile: 'iris' },
   vegetarian: { icon: 'leaf', tile: 'sage' },
+  vegan: { icon: 'sprout', tile: 'sage' },
 };

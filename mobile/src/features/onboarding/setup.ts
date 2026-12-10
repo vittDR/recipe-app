@@ -5,7 +5,7 @@
 // and there is no install screen: the app is installed.
 import { useRouter, type Href } from 'expo-router';
 import { useSession } from '@platform/session';
-import { setupSteps, stepPath, type SetupStep } from '@web/lib/setup.ts';
+import { headerProgress, previousStep, setupSteps, stepPath, type HeaderStep, type SetupStep } from '@web/lib/setup.ts';
 import { pushSupported } from '@/lib/push.ts';
 
 export { finishOnboarding, stepPath, type SetupStep } from '@web/lib/setup.ts';
@@ -13,16 +13,29 @@ export { finishOnboarding, stepPath, type SetupStep } from '@web/lib/setup.ts';
 /** Whether this phone can get pushes; the notifications step is left out otherwise. */
 export const CAN_PUSH = pushSupported();
 
-/** This person's steps, where `step` sits in them, and how to move on. */
-export function useSetup(step: SetupStep) {
+/** Whether this person is setting up the household (or will: no household yet). */
+function useCreator() {
   const { userId, household } = useSession();
+  return !household || household.owner_id === userId;
+}
+
+/** Where a screen before the setup steps sits on the progress bar. */
+export function useStepProgress(step: HeaderStep) {
+  return headerProgress(step, useCreator(), CAN_PUSH);
+}
+
+/**
+ * This person's steps: where `step` sits on the progress bar (index, count),
+ * where back goes, and how to move on.
+ */
+export function useSetup(step: SetupStep) {
+  const creator = useCreator();
   const router = useRouter();
-  const steps = setupSteps(!!household && household.owner_id === userId, CAN_PUSH);
-  const index = Math.max(0, steps.indexOf(step));
-  const next = steps[index + 1] ?? 'done';
+  const steps = setupSteps(creator, CAN_PUSH);
+  const next = steps[steps.indexOf(step) + 1] ?? 'done';
   return {
-    index,
-    count: steps.length,
+    ...headerProgress(step, creator, CAN_PUSH),
+    back: previousStep(step, creator, CAN_PUSH) as Href,
     next: () => router.push(stepPath(next) as Href),
   };
 }

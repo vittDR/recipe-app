@@ -39,4 +39,5 @@ export const DONE_FAN: Record<Diet, Fan> = {
   flexitarian: [mushroomRisotto, herbOmelette, salmon],
   pescatarian: [pokeBowl, herbOmelette, salmon],
   vegetarian: [greekSalad, herbOmelette, mushroomRisotto],
+  vegan: [springRolls, pasta, mushroomRisotto],
 };

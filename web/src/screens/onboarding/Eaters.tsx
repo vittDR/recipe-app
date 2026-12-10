@@ -1,5 +1,4 @@
-// 04e "Qui mange à la maison ?" (creator, after the invite; no progress bar,
-// like the other household screens): who chooses the recipes (members, and
+// 04e "Qui mange à la maison ?" (creator, after the invite): who chooses the recipes (members, and
 // the invitation sent), who also eats (extra eaters, lib/eaters.ts), and the
 // portions recipes are worked out for, live.
 import { useNavigate } from 'react-router';
@@ -8,6 +7,7 @@ import { Icon } from '../../components/Icon.tsx';
 import { Avatar, ListRow } from '../../components/ui.tsx';
 import { useI18n } from '../../i18n/index.tsx';
 import { useEaters, usePortionTotal } from '../../lib/eaters.ts';
+import { useStepProgress } from '../../lib/onboarding.ts';
 import { useSession } from '../../lib/session.tsx';
 import { Step } from './Step.tsx';
 
@@ -15,6 +15,7 @@ export function EatersScreen() {
   const { t } = useI18n();
   const { userId, household, members, memberColor } = useSession();
   const navigate = useNavigate();
+  const progress = useStepProgress('eaters');
   const { data: eaters } = useEaters();
   const portions = usePortionTotal();
   const next = () => navigate('/onboarding/diet');
@@ -24,7 +25,7 @@ export function EatersScreen() {
   const total = members.length + (pending ? 1 : 0) + (eaters ?? []).reduce((s, e) => s + e.portion, 0);
 
   return (
-    <Step back="/onboarding/invite" overline={household?.name} title={t('eaters.title')} subtitle={t('eaters.subtitle')}
+    <Step back="/onboarding/invite" progress={progress} overline={household?.name} title={t('eaters.title')}
       action={{ onClick: next }}>
       <div className="stack">
         <section className="ob-group">

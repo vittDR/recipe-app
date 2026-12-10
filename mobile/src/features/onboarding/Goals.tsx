@@ -150,7 +150,7 @@ export function GoalsScreen({ editing }: { editing?: boolean }) {
   return (
     <>
       {gesture}
-      <Step back progress={editing ? undefined : setup} onSkip={editing ? undefined : setup.next}
+      <Step back={editing ? true : setup.back} progress={editing ? undefined : setup}
         title={t('goals.title')}
         action={{ label: editing ? t('app.save') : undefined, onPress: () => void save(), disabled: busy }}>
         <View style={{ gap: space(3) }}>

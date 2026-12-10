@@ -59,7 +59,7 @@ export default function RecipesScreen() {
   // Only what this person eats: a vegetarian never sees the household's steak. The catalogue keeps every ingredient.
   const diet = useDiet();
   const library = useMemo(() => (data && catalog && diet
-    ? data.filter((r) => fitsDiet(dietClassOf(r.recipe_ingredients.map((i) => catalog.find(i.name))), diet))
+    ? data.filter((r) => fitsDiet(dietClassOf(r.recipe_ingredients.map((i) => catalog.find(i.name))), diet, r.tags))
     : []), [data, catalog, diet]);
   const ordered = useMemo(() => dailyOrder(library, day), [library, day]);
   // Facet chips that would show everything (veggie for a vegetarian) or nothing (fish for one) are left out.
