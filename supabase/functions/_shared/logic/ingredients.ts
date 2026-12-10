@@ -23,6 +23,9 @@ export interface CatalogEntry {
   fat_100g?: number | null;
   carbs_100g?: number | null;
   fiber_100g?: number | null;
+  /** Reference only: not counted in estimateMacros, the healthy rule or the classification. */
+  sodium_mg_100g?: number | null;
+  sat_fat_100g?: number | null;
   /** Classification traits (protein:fish, starch:rice, sauce:coconut, heat:1.5, liquid): see classify.ts. */
   traits?: string[] | null;
   grams_per_unit?: number | null;
