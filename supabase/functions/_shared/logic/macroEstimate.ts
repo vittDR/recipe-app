@@ -20,11 +20,16 @@
 // who often has a dessert or a starter keeps 20% of it for that, so the target
 // is the main dish's; its protein stays, the main dish carries it.
 // Protein: 1.2 g/kg to maintain, 1.6 to lose or gain (to keep or build
-// muscle), 0.2 more for people who train; on a reference weight (over a BMI of
-// 25, the weight at 25 plus 40% of the excess) so heavier bodies don't get
-// inflated targets. Dinner takes 5 points more of the day's protein than of its
-// calories, but protein never goes over 35% of the dinner's calories: real
-// recipes rarely do, and a target they can't reach would empty the deck.
+// muscle), 0.4 more for people who train (active, very active): 1.6 to
+// maintain and 2.0 to lose or gain, inside the 1.6–2.2 g/kg that sports
+// nutrition position stands (ISSN 2017, ACSM 2016) and the Morton 2018
+// meta-analysis give for people who train. Counted on a reference weight (over
+// a BMI of 25, the weight at 25 plus 40% of the excess) so heavier bodies don't
+// get inflated targets. The day's protein never goes over 35% of the day's
+// calories, the top of the acceptable range (IOM 2005, AMDR 10–35%): that's a
+// limit on the day, not on one meal, so dinner isn't capped on its own. Dinner
+// takes 5 points more of the day's protein than of its calories, since
+// breakfast usually carries less.
 // Carbs, fat and fibre (dinnerLimits): the reference intakes for adults,
 // applied to the dinner's calories (the main dish's, with extras). The app
 // reads carbs and fat as ceilings and fibre as a floor (portions.ts), and fits
@@ -94,9 +99,9 @@ const SEX_OFFSET: Record<Sex, number> = { female: -161, male: 5, unsaid: -78 };
 /** Protein per kg of reference weight per day. */
 const PROTEIN_PER_KG: Record<Aim, number> = { lean: 1.6, maintain: 1.2, build: 1.6 };
 /** For people who train (active, very active). */
-const TRAINING_PROTEIN_BONUS = 0.2;
-/** Protein's most of the dinner's calories (4 kcal a gram). */
-const MAX_PROTEIN_KCAL_SHARE = 0.35;
+const TRAINING_PROTEIN_BONUS = 0.4;
+/** Protein's most of the day's calories (4 kcal a gram): the top of the IOM's 10–35%. */
+export const MAX_PROTEIN_KCAL_SHARE = 0.35;
 const PROTEIN_EXTRA_SHARE = 0.05;
 /** Carbs' and fat's most of the dinner's calories (4 and 9 kcal a gram): ANSES and EFSA. */
 export const MAX_CARBS_KCAL_SHARE = 0.55;
@@ -198,12 +203,12 @@ export function dinnerEstimate(b: Body): DinnerEstimate {
   const perKg = PROTEIN_PER_KG[aim] + (trains ? TRAINING_PROTEIN_BONUS : 0);
   const kcal = fit(dinner * (b.extras ? 1 - EXTRAS_SHARE : 1), KCAL);
   const extrasKcal = b.extras ? Math.round((dinner * EXTRAS_SHARE) / 5) * 5 : 0;
-  const protein = fit(referenceWeight(b.heightCm, b.weightKg) * perKg * (share + PROTEIN_EXTRA_SHARE), PROTEIN);
-  // No more than 35% of the dinner's calories, rounded down to the slider's step.
-  const ceiling = Math.max(PROTEIN.min, Math.floor((kcal.value * MAX_PROTEIN_KCAL_SHARE) / 4 / PROTEIN.step) * PROTEIN.step);
+  // The day's protein, no more than 35% of the day's calories.
+  const dayProtein = Math.min(referenceWeight(b.heightCm, b.weightKg) * perKg, (day.kcal * MAX_PROTEIN_KCAL_SHARE) / 4);
+  const protein = fit(dayProtein * (share + PROTEIN_EXTRA_SHARE), PROTEIN);
   const { carbs, fat, fibre } = dinnerLimits(kcal.value);
   return {
-    kcal: kcal.value, protein: Math.min(protein.value, ceiling), carbs, fat, fibre,
+    kcal: kcal.value, protein: protein.value, carbs, fat, fibre,
     floored: day.floored, capped: kcal.capped || protein.capped, extrasKcal, aim,
     dayKcal: Math.round(day.kcal / 10) * 10, dinnerShare: share,
   };
