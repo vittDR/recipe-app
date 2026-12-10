@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { CopiedLink } from '../../components/CopiedLink.tsx';
 import { Icon } from '../../components/Icon.tsx';
 import { Button, Chip, ListRow, RecipeThumb, Screen, SearchField, Sheet, SheetHeader, Spinner, TabHeader, Tag } from '../../components/ui.tsx';
 import { useI18n } from '../../i18n/index.tsx';
@@ -9,13 +10,12 @@ import { fitsDiet } from '@logic/deck.ts';
 import { RECIPE_FILTERS, type RecipeFilter } from '@logic/facets.ts';
 import { dietClassOf } from '@logic/ingredients.ts';
 import { effortLabels } from '../../lib/facets.ts';
-import { dailyOrder, LIBRARY_SELECT, searchLibrary, type LibraryFilter as Filter, type LibraryRow as Row } from '../../lib/library.ts';
+import { dailyOrder, LIBRARY_FILTERS, LIBRARY_SELECT, searchLibrary, type LibraryFilter as Filter, type LibraryRow as Row } from '../../lib/library.ts';
 import { useDiet } from '../../lib/diet.ts';
 import { todayIn, useCatalog, useLive } from '../../lib/hooks.ts';
 import { useSession } from '../../lib/session.tsx';
 import { must, supabase } from '../../lib/supabase.ts';
 import { useTags } from '../../lib/tags.ts';
-import { RECIPE_COLLECTIONS } from '../../lib/types.ts';
 
 export function RecipesScreen() {
   const i18n = useI18n();
@@ -60,7 +60,7 @@ export function RecipesScreen() {
     return next;
   });
 
-  const filters: Filter[] = ['all', ...RECIPE_COLLECTIONS];
+  const filters: Filter[] = LIBRARY_FILTERS;
   return (
     <Screen>
       <TabHeader overline={data && catalog && diet ? tn('recipes.count', library.length) : undefined} title={t('recipes.title')} right={
@@ -114,6 +114,7 @@ export function RecipesScreen() {
       </div>
       <Sheet open={adding} onClose={() => setAdding(false)} label={t('import.newTitle')}>
         <SheetHeader title={t('import.newTitle')} subtitle={t('import.how')} />
+        <CopiedLink open={adding} onImport={(url) => navigate(`/recipes/new?url=${encodeURIComponent(url)}`)} />
         {/* The same menu card as on Nous: rows in one list, each with its icon tile. */}
         <div className="list">
           <ListRow tile="accent" icon={<Icon name="link" size={18} />} onClick={() => navigate('/recipes/new?mode=link')}

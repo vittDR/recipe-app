@@ -8,7 +8,13 @@ import { facetsOf } from './facets.ts';
 import { allTitles } from './recipeText.ts';
 import type { Recipe, RecipeCollection } from './types.ts';
 
-export type LibraryFilter = 'all' | RecipeCollection;
+/** 'social': recipes imported from an Instagram or TikTok post, whatever their collection. */
+export type LibraryFilter = 'all' | RecipeCollection | 'social';
+
+/** The collection chips, in order: the social chip sits beside the imports it's part of. */
+export const LIBRARY_FILTERS: LibraryFilter[] = ['all', 'original', 'web', 'our_import', 'social', 'our_recipe'];
+
+const fromSocial = (r: Pick<Recipe, 'source_type'>) => r.source_type === 'instagram' || r.source_type === 'tiktok';
 export type LibraryRow = Recipe & { recipe_ingredients: ClassifiableRow['recipe_ingredients'] };
 
 /** What the library list selects: the recipe and the ingredient columns search and facets read. */
@@ -53,7 +59,7 @@ export function searchLibrary<T extends LibraryRow>(rows: T[], { query, filter, 
 }): T[] {
   const words = normalise(query).split(/\s+/).filter(Boolean);
   return rows.filter((r) => {
-    if (filter !== 'all' && r.collection !== filter) return false;
+    if (filter === 'social' ? !fromSocial(r) : filter !== 'all' && r.collection !== filter) return false;
     if (facets.size && !matchesFilters(facetsOf(r, r.recipe_ingredients, catalog), facets)) return false;
     const hay = normalise([
       ...allTitles(r),
