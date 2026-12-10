@@ -3436,15 +3436,30 @@ body:has(.moment) .tabbar {
   padding: var(--space-4) var(--space-5);
 }
 
-.person-card__lock {
-  flex: none;
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  margin-top: var(--space-1);
-  font: var(--t-footnote);
-  color: var(--muted);
+.person-card-page {
+  margin-top: var(--space-4);
+}
+
+/* Household's members (components/Members.tsx): a member's link, and the
+   owner's Remove button beside its chevron, outside the link. */
+.member-row {
+  position: relative;
+}
+
+.member-row:not(:first-child),
+.member-row + .list-row {
+  box-shadow: inset 0 1px 0 var(--line);
+}
+
+.member-row .list-row {
+  padding-right: calc(var(--space-6) + 120px);
+}
+
+.member-row__remove {
+  position: absolute;
+  top: 50%;
+  right: calc(var(--space-6) + 26px);
+  transform: translateY(-50%);
 }
 
 /* A member's diet, no-eats and allergies, in their colour (set inline). */

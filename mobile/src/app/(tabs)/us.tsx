@@ -1,5 +1,5 @@
-// The Us tab (the web app's screens/Us.tsx): you and the other members first,
-// then the settings behind: the household, Preferences (us/preferences:
+// The Us tab (the web app's screens/Us.tsx): your card first, then the
+// settings behind: the household (where the other members are), Preferences (us/preferences:
 // allergies, tastes, goals), notifications, app settings, your account and,
 // for catalogue admins, the catalogue.
 import { useCallback, useState } from 'react';
@@ -13,14 +13,14 @@ import { useEaters } from '@web/lib/eaters.ts';
 import { usePeople } from '@web/lib/people.ts';
 import { Icon, List, ListRow, Press, Screen, TabHeader, T } from '@/components/ui.tsx';
 import { pushState, type PushState } from '@/lib/push.ts';
-import { MemberCard, YouCard } from '@/features/us/People.tsx';
+import { YouCard } from '@/features/us/People.tsx';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 
 export default function Us() {
   const { t, tn, locale } = useI18n();
   const { c, shadow, pref } = useTheme();
   const { userId, session, members, household, isCatalogAdmin } = useSession();
-  const { me, others, rules, reload: reloadPeople } = usePeople();
+  const { me, rules, reload: reloadPeople } = usePeople();
   const { data: eaters } = useEaters();
   const [push, setPush] = useState<PushState | null>(null);
   // The person's choice (us/notifications saves it): read again each time the tab shows.
@@ -42,10 +42,7 @@ export default function Us() {
     <Screen tabs>
       <TabHeader title={household?.name || t('us.title')} />
       <View style={{ gap: space(5) }}>
-        <View style={{ gap: space(3) }}>
-          {me && <YouCard person={me} favourites={rules.filter((r) => r.kind === 'love').length} />}
-          {others.map((p) => <MemberCard key={p.userId} person={p} />)}
-        </View>
+        {me && <YouCard person={me} favourites={rules.filter((r) => r.kind === 'love').length} />}
         {members.length < 2 && (
           <List>
             <ListRow href="/us/invite" accent chevron={false} icon={<Icon name="plus" color={c['accent-text']} />} title={t('settings.invite')} />

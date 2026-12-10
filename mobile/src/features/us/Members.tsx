@@ -1,5 +1,5 @@
-// The household's members, as listed in Us and in Household settings (the web
-// app's components/Members.tsx).
+// The household's members, as listed in Household settings (the web app's
+// components/Members.tsx). Another member's row opens their page (us/member/[id]).
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { Avatar, Button, Icon, List, ListRow } from '@/components/ui.tsx';
@@ -22,6 +22,7 @@ export function MemberList({ onRemove, invite = true }: {
           icon={<Avatar name={m.profile.first_name} color={memberColor(m.user_id)} />}
           title={m.user_id === userId ? `${m.profile.first_name} (${t('app.you')})` : m.profile.first_name}
           meta={m.user_id === household?.owner_id ? t('settings.owner') : undefined}
+          href={m.user_id === userId ? undefined : `/us/member/${m.user_id}`}
           trailing={onRemove && isOwner && m.user_id !== userId && (
             <Button small variant="danger" onPress={() => onRemove(m.user_id, m.profile.first_name)}>{t('settings.remove')}</Button>
           )} />

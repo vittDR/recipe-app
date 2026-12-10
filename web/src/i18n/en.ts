@@ -933,7 +933,6 @@ export const en = {
     favourites_one: '{count} favourite',
     favourites_other: '{count} favourites',
     joined: 'Joined {when}',
-    viewOnly: 'View only',
     allergic: 'Allergic to {item}',
     quizAgain: 'Retake the taste quiz',
     quizMeta: 'About 30 dishes, 4 minutes',

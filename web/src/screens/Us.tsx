@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { AllergiesCard } from '../components/Allergies.tsx';
 import { Icon } from '../components/Icon.tsx';
-import { MemberCard, YouCard } from '../components/People.tsx';
+import { YouCard } from '../components/People.tsx';
 import { PushFixSheet } from '../components/PushFix.tsx';
 import { TasteSheet } from '../components/TasteSheet.tsx';
 import { Button, ListRow, Screen, TabHeader } from '../components/ui.tsx';
@@ -18,8 +18,8 @@ import type { TasteVerdict } from '../lib/tasteSheet.ts';
 import type { TasteRule } from '../lib/types.ts';
 
 /**
- * The Nous tab: you and the other members first, then the settings behind
- * (design/HANDOFF-redesign.md §7). `preferences` is its sub-menu: allergies,
+ * The Nous tab: your card first, then the settings behind
+ * (design/HANDOFF-redesign.md §7). The other members are in Household. `preferences` is its sub-menu: allergies,
  * tastes and goals.
  */
 export function UsScreen({ view = 'main' }: { view?: 'main' | 'preferences' }) {
@@ -29,7 +29,7 @@ export function UsScreen({ view = 'main' }: { view?: 'main' | 'preferences' }) {
 function UsMain() {
   const { t, tn, locale } = useI18n();
   const { session, members, household, isCatalogAdmin } = useSession();
-  const { me, others, rules } = usePeople();
+  const { me, rules } = usePeople();
   const { data: eaters } = useEaters();
   const [push, setPush] = useState<PushState | null>(null);
   const [fixing, setFixing] = useState(false);
@@ -45,10 +45,7 @@ function UsMain() {
     <Screen>
       <TabHeader title={household?.name || t('us.title')} />
       <div className="stack stack--blocks">
-        <div className="stack">
-          {me && <YouCard person={me} favourites={rules.filter((r) => r.kind === 'love').length} />}
-          {others.map((p) => <MemberCard key={p.userId} person={p} />)}
-        </div>
+        {me && <YouCard person={me} favourites={rules.filter((r) => r.kind === 'love').length} />}
         {members.length < 2 && (
           <div className="list">
             <ListRow to="/us/invite" accent chevron={false} icon={<Icon name="plus" />} title={t('settings.invite')} />

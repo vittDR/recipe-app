@@ -1,7 +1,7 @@
-// The top of Us (design/HANDOFF-redesign.md §7): your card, which opens your
-// preferences, then a view-only card for each other member with their diet,
-// no-eats and allergies in their own colour. Nothing on another member's card
-// can be changed from here.
+// People (design/HANDOFF-redesign.md §7): your card at the top of Us, which
+// opens your preferences, and another member's card on their page (Household >
+// the member): their diet, no-eats and allergies in their own colour. Nothing
+// on it can be changed.
 import { Link } from 'react-router';
 import { useI18n } from '../i18n/index.tsx';
 import { joinedAgo, type Person } from '../lib/people.ts';
@@ -34,18 +34,17 @@ export function YouCard({ person, favourites }: { person: Person; favourites: nu
   );
 }
 
-export function MemberCard({ person }: { person: Person }) {
+export function MemberCard({ person, className = '' }: { person: Person; className?: string }) {
   const { t, locale } = useI18n();
   const style = tint(person.color);
   return (
-    <section className="card stack person-card-wrap" aria-label={person.name}>
+    <section className={`card stack person-card-wrap ${className}`} aria-label={person.name}>
       <div className="person-card">
         <Avatar name={person.name} color={person.color} size="lg" />
         <span className="grow">
           <span className="card__title d-block">{person.name}</span>
           <span className="list-row__meta">{t('us.joined', { when: joinedAgo(person.joinedAt, locale) })}</span>
         </span>
-        <span className="person-card__lock"><Icon name="lock" size={14} />{t('us.viewOnly')}</span>
       </div>
       {person.chips.length > 0 && (
         <div className="chips">
