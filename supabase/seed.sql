@@ -1443,7 +1443,7 @@ from (values
 where c.name = v.name
   and (c.fat_100g, c.carbs_100g, c.fiber_100g, c.traits) is distinct from (v.fat::real, v.carbs::real, v.fiber::real, v.traits::text[]);
 
--- Sodium and saturated fat (migrations/20261225000001_catalog_sodium_sat_fat.sql),
+-- Sodium and saturated fat (migrations/20261228000001_catalog_sodium_sat_fat.sql),
 -- per 100 g as sold (stock per 100 ml as prepared, canned pulses drained).
 -- Approximate: CIQUAL / USDA and typical French supermarket labels; an
 -- ingredient without a figure of its own takes its aisle's (meat 70 mg,
