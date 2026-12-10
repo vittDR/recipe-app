@@ -30,7 +30,10 @@ import { PLATE_PARTS, type PartMacros, type PlatePart, type PlateParts } from '.
 // carries enough protein and fibre (more is fine) and stays under their carbs
 // and fat (less is fine). Each target is optional: switched off (null), it
 // doesn't count. A recipe whose carbs, fat or fibre aren't known isn't held
-// to those targets. Mirrors public.my_portion() in the SQL migrations.
+// to those targets. Mirrors public.my_portion() in the SQL migrations
+// (plate_factors, plate_eval, table_fat, table_pot): both are held to the
+// same cases by supabase/tests/fixtures/portions.json (tests/portionParity.test.ts
+// and supabase/tests/portion_parity_test.sql).
 
 /** Plate calories may be this far from target, either way. */
 export const KCAL_TOLERANCE = 0.2;
@@ -86,8 +89,19 @@ export const TABLE_FAT = [1, 0.75, 0.5] as const;
  * lean mince, tofu, eggs are; guanciale, sausage, a carbonara's yolks are not.
  */
 export const LEAN_PROTEIN_SHARE = 0.2;
+/** Most guests at a table (decks.guests check; my_portion() clamps to it too). */
+export const MAX_GUESTS = 20;
+/** Guests as a table counts them: a whole number from 0 to MAX_GUESTS. */
+export const tableGuests = (n: number | null | undefined) =>
+  Math.max(0, Math.min(MAX_GUESTS, Math.round(Number.isFinite(n) ? n! : 0)));
 /** A cut in the fat must raise the table's fit score by more than this. */
 export const TABLE_FAT_GAIN = 0.02;
+/**
+ * Over or under a target means by more than this. A plate exactly on target
+ * then reads the same here (floating point) and in plate_factors() (numeric),
+ * whose last digits differ.
+ */
+const KNIFE_EDGE = 1e-6;
 /** Part factors are rounded to this. */
 export const FACTOR_STEP = 0.05;
 
@@ -198,7 +212,9 @@ const gap = (value: number, target: number | null) => (target && target > 0 ? (v
 const within = (miss: number, tolerance: number) =>
   miss <= tolerance ? 1 : Math.max(0, 1 - (miss - tolerance) / (2 * tolerance));
 
-const round = (x: number) => Math.round(Math.round(x / FACTOR_STEP) * FACTOR_STEP * 100) / 100;
+// Halves round up, as exact arithmetic does (plate_factors() in SQL works in numeric): 1.525 is 1.55,
+// though 1.525 / 0.05 comes out a hair under 30.5 in floating point.
+const round = (x: number) => Math.round(Math.round(x / FACTOR_STEP + 1e-9) * FACTOR_STEP * 100) / 100;
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
 const ceilStep = (x: number) => Math.round(Math.ceil(x / FACTOR_STEP - 1e-9) * FACTOR_STEP * 100) / 100;
 const uniform = (servings: number): PartFactors => ({ protein: servings, starch: servings, veg: servings, fat: servings, rest: servings });
@@ -241,7 +257,7 @@ export function planPlate(recipe: RecipeMacros, e: EaterTargets, fat = 1): PartF
   const starchToTarget = () => {
     if (m('starch', 'kcal') <= 0) return;
     f.starch = clamp(solve('starch', 'kcal', kcalTarget), ...lim('starch'));
-    if (e.dinnerCarbsG && m('starch', 'carbs_g') > 0 && total('carbs_g') > e.dinnerCarbsG) {
+    if (e.dinnerCarbsG && m('starch', 'carbs_g') > 0 && total('carbs_g') > e.dinnerCarbsG + KNIFE_EDGE) {
       f.starch = clamp(Math.min(f.starch, solve('starch', 'carbs_g', e.dinnerCarbsG)), ...lim('starch'));
     }
   };
@@ -253,16 +269,16 @@ export function planPlate(recipe: RecipeMacros, e: EaterTargets, fat = 1): PartF
     starchToTarget();
   }
   // 4. Still over at the least starch: less protein, but never under the protein target.
-  if (m('protein', 'kcal') > 0 && total('kcal') > kcalTarget) {
+  if (m('protein', 'kcal') > 0 && total('kcal') > kcalTarget + KNIFE_EDGE) {
     // Rounded up to a step, so rounding never takes it under the target.
     const floor = ceilStep(Math.max(lim('protein')[0], m('protein', 'protein_g') > 0
       ? f.protein + (proteinTarget - total('protein_g')) / m('protein', 'protein_g') : 0));
     if (floor < f.protein) f.protein = ceilStep(clamp(solve('protein', 'kcal', kcalTarget), floor, f.protein));
   }
   // 5. Still short at the most starch: more protein, then more vegetables.
-  if (total('kcal') < kcalTarget) {
+  if (total('kcal') < kcalTarget - KNIFE_EDGE) {
     if (m('protein', 'kcal') > 0) f.protein = clamp(Math.max(f.protein, solve('protein', 'kcal', kcalTarget)), ...lim('protein'));
-    if (m('veg', 'kcal') > 0 && total('kcal') < kcalTarget) f.veg = clamp(Math.max(f.veg, solve('veg', 'kcal', kcalTarget)), ...lim('veg'));
+    if (m('veg', 'kcal') > 0 && total('kcal') < kcalTarget - KNIFE_EDGE) f.veg = clamp(Math.max(f.veg, solve('veg', 'kcal', kcalTarget)), ...lim('veg'));
   }
   for (const p of PLATE_PARTS) f[p] = round(f[p]);
   return f;
@@ -325,4 +341,42 @@ export function splitPot(recipe: RecipeMacros, eaters: EaterTargets[]): PotSplit
   const potServings = plates.reduce((sum, p) => sum + p.servings, 0);
   const potFactors = Object.fromEntries(PLATE_PARTS.map((p) => [p, plates.reduce((sum, x) => sum + x.factors[p], 0)])) as PartFactors;
   return { potServings, potFactors, plates, fitsAll: plates.every((p) => p.fits), fitScore, fat };
+}
+
+/** A plate that isn't fitted to goals (an extra eater, the guests): `portion` of every part, the fat as cut for the pot. */
+export interface PlainPlate {
+  servings: number;
+  factors: PartFactors;
+  kcal: number;
+  proteinG: number;
+  /** Null when the recipe's value is unknown. */
+  carbsG: number | null;
+  fatG: number | null;
+  fibreG: number | null;
+}
+
+export function plainPlate(recipe: RecipeMacros, portion: number, fat = 1): PlainPlate {
+  const factors: PartFactors = { ...uniform(portion), fat: portion * fat };
+  const value = (perServing: number | null | undefined, key: keyof PartMacros) =>
+    perServing == null ? null : plateValue(perServing, recipe.parts, factors, portion, key);
+  return {
+    servings: portion, factors,
+    kcal: value(recipe.kcalPerServing ?? 0, 'kcal')!,
+    proteinG: value(recipe.proteinGPerServing ?? 0, 'protein_g')!,
+    carbsG: value(recipe.carbsGPerServing, 'carbs_g'),
+    fatG: value(recipe.fatGPerServing, 'fat_g'),
+    fibreG: value(recipe.fibreGPerServing, 'fiber_g'),
+  };
+}
+
+/**
+ * The whole pot: the members' plates (splitPot) plus the plain plates of the
+ * extra eaters and guests, part by part (my_portion() pot_servings, pot_factors).
+ */
+export function tablePot(split: Pick<PotSplit, 'plates'>, others: Pick<PlainPlate, 'servings' | 'factors'>[]): { potServings: number; potFactors: PartFactors } {
+  const all = [...split.plates, ...others];
+  return {
+    potServings: all.reduce((sum, p) => sum + p.servings, 0),
+    potFactors: Object.fromEntries(PLATE_PARTS.map((p) => [p, all.reduce((sum, x) => sum + x.factors[p], 0)])) as PartFactors,
+  };
 }

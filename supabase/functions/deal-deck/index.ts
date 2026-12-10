@@ -2,7 +2,7 @@
 // scores the library and stores 15 cards plus each eater's private plate.
 // Body: { who_eating: uuid[], extra_eaters?: uuid[], guests?: number, max_minutes?: number, mood?: Mood, filters?: DeckFilters, for_date?: 'YYYY-MM-DD' }
 // extra_eaters: household_eaters at the table (absent: all of them).
-// guests: people eating here exceptionally, one plain portion each (0 to MAX_GUESTS; absent: none).
+// guests: people eating here exceptionally, one plain portion each (0 to portions.ts MAX_GUESTS; absent: none).
 
 import { json, requireMember, serve, serviceClient } from '../_shared/http.ts';
 import { buildDeck, OCCASIONAL_DAYS, ROTATION_DAYS, type CandidateRecipe, type DeckMember, type Diet, type Mood, type RecipeHistory } from '../_shared/logic/deck.ts';
@@ -11,7 +11,7 @@ import { normaliseEquipment } from '../_shared/logic/facets.ts';
 import { classifyColumns, classifyRow, isHealthy, seasonOfMonth, storedClassification, type ClassifiableRow } from '../_shared/logic/classify.ts';
 import { Catalog, type CatalogEntry } from '../_shared/logic/ingredients.ts';
 import { recipeFeatures } from '../_shared/logic/preferences.ts';
-import { macrosOf, type RecipeMacros, splitPot, targetsOf } from '../_shared/logic/portions.ts';
+import { macrosOf, type RecipeMacros, splitPot, tableGuests, targetsOf } from '../_shared/logic/portions.ts';
 import {
   buildProfile, signalsFor, weightsOf, type HouseholdRatingRow, type MealRow, type PortionRow, type SwipeRow, type TasteSignalRow, kindKeys, occasionalKinds } from '../_shared/logic/profile.ts';
 import { dietAdherence } from '../_shared/logic/recommend.ts';
@@ -24,8 +24,6 @@ import { addDays, DAY_MS, daysBetween, isIsoDate } from '../_shared/logic/time.t
 const MOODS: Mood[] = ['any', 'comfort', 'light', 'healthy', 'quick', 'fancy'];
 const RECENT_COOK_DAYS = 10;
 const PANTRY_DAYS = 7;
-/** Most guests a deck takes (decks.guests check). */
-const MAX_GUESTS = 20;
 /** Built from classify.ts's columns (the client can't type a built select: RecipeRow says what comes back). */
 const RECIPE_COLUMNS = `id, kcal_per_serving, protein_g_per_serving, household_id, copied_from, ${classifyColumns('product_id')}`;
 type RecipeRow = Omit<ClassifiableRow, 'recipe_ingredients'> & {
@@ -66,7 +64,7 @@ serve(async (req) => {
   const maxMinutes = (num(body.max_minutes) ?? 0) > 0 ? Math.round(num(body.max_minutes)!) : null;
   const filters = normaliseFilters(body.filters);
   // Guests only add portions: no goals, no exclusions, they never swipe.
-  const guests = Math.max(0, Math.min(MAX_GUESTS, Math.round(num(body.guests) ?? 0)));
+  const guests = tableGuests(num(body.guests));
 
   if (body.for_date != null && !isIsoDate(body.for_date)) return json({ error: 'bad_date' }, 400);
 
