@@ -3331,6 +3331,11 @@ body:has(.moment) .tabbar {
   margin-top: var(--space-6);
 }
 
+/* A row with a meta line is a card heading: its title is semibold (design/components/ListRow.md). */
+.list-row__title--heading {
+  font-weight: 600;
+}
+
 /* Settings-style rows (with an icon tile) have a semibold title. */
 .icon-tile + .list-row__main .list-row__title {
   font: var(--t-callout);
