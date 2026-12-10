@@ -17,10 +17,11 @@ import { useSession } from '../lib/session.tsx';
 import { must, supabase } from '../lib/supabase.ts';
 
 /** What people switch, and the outbox kinds each switch covers. */
-const KINDS: { key: 'deck' | 'waiting' | 'result' | 'joined' | 'groceries'; kinds: string[] }[] = [
+const KINDS: { key: 'deck' | 'waiting' | 'result' | 'plans' | 'joined' | 'groceries'; kinds: string[] }[] = [
   { key: 'deck', kinds: ['deck_dealt'] },
   { key: 'waiting', kinds: ['partner_finished', 'nudge'] },
   { key: 'result', kinds: ['match', 'no_match'] },
+  { key: 'plans', kinds: ['meal_planned', 'meal_moved', 'meal_removed'] },
   { key: 'joined', kinds: ['partner_joined'] },
   { key: 'groceries', kinds: ['groceries_added'] },
 ];

@@ -1000,6 +1000,8 @@ export const en = {
     waitingHint: 'They finished swiping, or nudged you',
     result: 'Deck results',
     resultHint: 'A match, or no match this time',
+    plans: 'Dinner plans',
+    plansHint: 'A dinner planned, moved or cleared',
     joined: 'Someone joins',
     joinedHint: 'A new member in the household',
     groceries: 'Groceries added',

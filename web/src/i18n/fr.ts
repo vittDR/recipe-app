@@ -997,6 +997,8 @@ export const fr: Dictionary = {
     waitingHint: 'Il ou elle a fini de swiper, ou vous relance',
     result: 'Résultat du deck',
     resultHint: 'Un match, ou pas de match cette fois',
+    plans: 'Dîners prévus',
+    plansHint: 'Un dîner prévu, déplacé ou retiré',
     joined: 'Quelqu’un rejoint le foyer',
     joinedHint: 'Un nouveau membre dans le foyer',
     groceries: 'Articles ajoutés aux courses',

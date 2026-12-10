@@ -18,10 +18,11 @@ import { must, supabase } from '@platform/supabase';
 import { useWaitingLabel } from '@web/lib/people.ts';
 
 /** What people switch, and the outbox kinds each switch covers (as on the web). */
-const KINDS: { key: 'deck' | 'waiting' | 'result' | 'joined' | 'groceries'; kinds: string[] }[] = [
+const KINDS: { key: 'deck' | 'waiting' | 'result' | 'plans' | 'joined' | 'groceries'; kinds: string[] }[] = [
   { key: 'deck', kinds: ['deck_dealt'] },
   { key: 'waiting', kinds: ['partner_finished', 'nudge'] },
   { key: 'result', kinds: ['match', 'no_match'] },
+  { key: 'plans', kinds: ['meal_planned', 'meal_moved', 'meal_removed'] },
   { key: 'joined', kinds: ['partner_joined'] },
   { key: 'groceries', kinds: ['groceries_added'] },
 ];
