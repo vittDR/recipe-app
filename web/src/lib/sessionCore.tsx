@@ -8,7 +8,7 @@ import type { Session } from '@supabase/supabase-js';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useI18n } from '@platform/i18n';
 import { supabase } from '@platform/supabase';
-import { clearHouseholdCache } from './cache.ts';
+import { clearHouseholdCache, readCache, writeCache } from './cache.ts';
 import { clearListQueues } from './listQueue.ts';
 import { clearLiveMemory } from './live.ts';
 import { SessionContext, type SessionState } from './sessionContext.ts';
@@ -24,6 +24,19 @@ export interface SessionData {
 }
 
 const EMPTY: SessionData = { profile: null, household: null, members: [], goals: null, isCatalogAdmin: false };
+
+/**
+ * The last session data loaded, kept on the device so the app opens at once
+ * and offline (refreshed from the server right after). Under the household
+ * prefix, so sign-out clears it; tagged with whose it is.
+ */
+const SESSION_CACHE = 'household:session';
+interface CachedSession { uid: string; data: SessionData }
+
+function cachedSessionFor(uid: string): SessionData | null {
+  const c = readCache<CachedSession>(SESSION_CACHE);
+  return c && c.uid === uid && c.data ? c.data : null;
+}
 
 function check<T extends { error: { message: string } | null }>(res: T): T {
   if (res.error) throw new Error(res.error.message);
@@ -90,14 +103,24 @@ export function SessionCoreProvider({ options, children }: { options: SessionOpt
       setLoading(false);
       return;
     }
+    // Someone new on this screen: start from their copy on the device, if any,
+    // and show the app right away; the server's answer replaces it below.
+    if (dataFor.current !== uid) {
+      const cached = cachedSessionFor(uid);
+      dataFor.current = cached ? uid : null;
+      setData(cached ?? EMPTY);
+      if (cached) setLoading(false);
+    }
     try {
       const next = await loadSessionData(uid);
       if (mine !== seq.current) return;
       dataFor.current = uid;
       setData(next);
       setError(null);
+      writeCache(SESSION_CACHE, { uid, data: next } satisfies CachedSession);
     } catch (e) {
       if (mine !== seq.current) return;
+      // Kept: what was loaded (or cached) for this person; nothing is kept for anyone else.
       if (dataFor.current !== uid) {
         dataFor.current = null;
         setData(EMPTY);

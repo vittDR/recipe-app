@@ -77,11 +77,70 @@ function isPrivateIpv4([a, b]: number[]): boolean {
     || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || a >= 224;
 }
 
+/** An IPv6 address that isn't on the public internet: loopback, unspecified, unique-local, link-local, mapped/translated IPv4. */
+function isPrivateIpv6(addr: string): boolean {
+  const a = addr.toLowerCase();
+  if (a === '::' || a === '::1') return true;
+  const mapped = a.match(/^(?:::ffff:|64:ff9b::)(\d+\.\d+\.\d+\.\d+)$/);
+  if (mapped) {
+    const v4 = ipv4(mapped[1]);
+    return !v4 || isPrivateIpv4(v4);
+  }
+  if (a.startsWith('::ffff:') || a.startsWith('64:ff9b:')) return true; // mapped, written in hex: refuse
+  const first = parseInt(a.split(':')[0] || '0', 16);
+  return (first & 0xfe00) === 0xfc00 // fc00::/7
+    || (first & 0xffc0) === 0xfe80 // fe80::/10
+    || (first & 0xff00) === 0xff00; // multicast
+}
+
+let dnsUnavailableLogged = false;
+
+/**
+ * Whether the host's addresses are all public, looked up before each request
+ * (a public name can point at 10.0.0.1 or the cloud metadata address). An IP
+ * literal was already checked by isPublicHttpUrl. When the runtime can't
+ * resolve names at all, the request goes ahead (logged once) rather than
+ * breaking every import; a name with no address here isn't fetched.
+ * What remains is DNS rebinding between this lookup and fetch's own, which
+ * needs an attacker-run DNS server with a near-zero TTL.
+ */
+async function resolvesPublic(hostname: string): Promise<boolean> {
+  const h = hostname.toLowerCase().replace(/\.$/, '');
+  if (ipv4(h)) return true;
+  const resolve = (Deno as { resolveDns?: typeof Deno.resolveDns }).resolveDns;
+  if (typeof resolve !== 'function') {
+    if (!dnsUnavailableLogged) console.warn('import-recipe: Deno.resolveDns unavailable, host addresses not checked');
+    dnsUnavailableLogged = true;
+    return true;
+  }
+  const lookup = async (type: 'A' | 'AAAA'): Promise<string[] | null> => {
+    try {
+      return await resolve(h, type);
+    } catch (e) {
+      if (e instanceof Deno.errors.NotFound) return [];
+      const name = (e as Error)?.name;
+      if (name === 'PermissionDenied' || name === 'NotCapable' || name === 'NotSupported') return null;
+      return []; // no such record, timeout…: nothing to check for this family
+    }
+  };
+  const [a, aaaa] = await Promise.all([lookup('A'), lookup('AAAA')]);
+  if (a === null && aaaa === null) {
+    if (!dnsUnavailableLogged) console.warn('import-recipe: DNS lookups not permitted, host addresses not checked');
+    dnsUnavailableLogged = true;
+    return true;
+  }
+  // No address at all (or one family failing and the other empty): not fetched,
+  // since fetch's own lookup could still find one this one didn't see.
+  if (!(a ?? []).length && !(aaaa ?? []).length) return false;
+  return (a ?? []).every((ip) => { const v4 = ipv4(ip); return !!v4 && !isPrivateIpv4(v4); })
+    && (aaaa ?? []).every((ip) => !isPrivateIpv6(ip));
+}
+
 /**
  * Public http(s) pages only: no localhost, internal names or private-network
  * addresses (the URL parser has already turned "0x7f.1" or "2130706433" into
- * 127.0.0.1). Names are not resolved: a public name pointing at a private
- * address is a residual risk (Deno.resolveDns isn't available everywhere).
+ * 127.0.0.1). The name's addresses are checked separately, before each
+ * request (resolvesPublic).
  */
 function isPublicHttpUrl(s: unknown): s is string {
   if (typeof s !== 'string') return false;
@@ -112,6 +171,7 @@ async function fetchPage(start: string): Promise<string> {
   let url = start;
   let res: Response | null = null;
   for (let hop = 0; ; hop++) {
+    if (!(await resolvesPublic(new URL(url).hostname))) throw new FetchError('private_address');
     res = await fetch(url, {
       redirect: 'manual',
       signal,
