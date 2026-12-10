@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  bodyIsValid, bmi, cmFromIn, isUnderweight, dailyKcal, dinnerEstimate, inFromCm, kgFromLb, lbFromKg, referenceWeight, restingKcal, type Body,
+  bodyIsValid, bmi, cmFromIn, isUnderweight, dailyKcal, DEFAULT_BUILD, dinnerEstimate, dinnerSplit, fieldIssue, inFromCm, kgFromLb, lbFromKg,
+  referenceWeight, restingKcal, weightIssue, type Body,
 } from '../macroEstimate.ts';
 
 const man: Body = { heightCm: 175, weightKg: 70, age: 30, sex: 'male', activity: 'active', aim: 'maintain' };
@@ -26,7 +27,9 @@ test('daily needs land in the published reference ranges', () => {
 
 test('maintaining: dinner is 35% of the day, rounded to the slider steps', () => {
   // 1320.25 × 1.4 × 0.35 = 647 → 650. Protein 60 × 1.2 × 0.4 = 28.8 → 30.
-  assert.deepEqual(dinnerEstimate(woman), { kcal: 650, protein: 30, floored: false, capped: false, extrasKcal: 0, aim: 'maintain' });
+  assert.deepEqual(dinnerEstimate(woman), {
+    kcal: 650, protein: 30, floored: false, capped: false, extrasKcal: 0, aim: 'maintain', dayKcal: 1850, dinnerShare: 0.35,
+  });
 });
 
 test('losing and gaining are a share of the day, the same for every size', () => {
@@ -122,4 +125,32 @@ test('a dessert or a starter keeps 20% of dinner aside, protein stays with the m
   assert.equal(extras.extrasKcal, 135); // 671 × 0.2 = 134
   assert.equal(extras.protein, plain.protein);
   assert.equal(plain.extrasKcal, 0);
+});
+
+test('without a sex, the constant is the mean of the two', () => {
+  const unsaid = { ...woman, sex: 'unsaid' as const };
+  assert.equal(restingKcal(unsaid), (restingKcal(woman) + restingKcal({ ...woman, sex: 'male' })) / 2);
+  assert.deepEqual(DEFAULT_BUILD.unsaid, { heightCm: 170, weightKg: 68 });
+});
+
+test('a dinner splits into protein, fat (30%), carbs (the rest) and fibre (14 g per 1,000 kcal)', () => {
+  // The design's example: 640 kcal with 38 g protein.
+  assert.deepEqual(dinnerSplit(640, 38), { carbs: 72, fat: 22, fibre: 9 });
+  for (const [kcal, protein] of [[300, 10], [650, 30], [1200, 90], [2000, 150]]) {
+    const s = dinnerSplit(kcal, protein);
+    assert.ok(protein * 4 + s.fat * 9 + s.carbs * 4 <= kcal, String(kcal));
+    assert.ok(s.carbs >= 0);
+  }
+});
+
+test('the number questions explain what they can’t use', () => {
+  assert.equal(fieldIssue('age', 34), null);
+  assert.equal(fieldIssue('age', 16), 'minor');
+  assert.equal(fieldIssue('age', 120), 'range');
+  assert.equal(fieldIssue('heightCm', Number.NaN), 'range');
+  assert.equal(weightIssue(170, 68), null);
+  assert.equal(weightIssue(170, 20), 'range');
+  assert.equal(weightIssue(230, 31), 'bmi'); // a BMI of 5.9
+  assert.equal(weightIssue(120, 240), 'bmi'); // 166.7
+  assert.equal(weightIssue(100, 60), null); // the height is the height question's problem
 });
