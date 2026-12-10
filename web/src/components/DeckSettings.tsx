@@ -1,5 +1,6 @@
 // Tonight's deck settings (design/HANDOFF-redesign §2.6): who eats (the
-// members as main cards, the others as a stepper under them), DeckFields
+// members, then the household's extra eaters, as main cards; guests as a
+// stepper under them), DeckFields
 // (time, effort, mood as tiles), and "more filters" (protein, cuisine, base,
 // spice, calories and protein per serving) in a second view of the same
 // sheet. Apply saves and closes; dealing stays on the hero. On Ce soir a bar
@@ -12,9 +13,9 @@ import type { Diet } from '../lib/types.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { AnyIcon, DeckFields, TimeIcon } from './Choice.tsx';
 import { Icon, type IconName } from './Icon.tsx';
-import { usePortionTotal } from '../lib/eaters.ts';
+import { EATER_COLOR, usePortionTotal } from '../lib/eaters.ts';
 import {
-  type DeckSettings, hasOthers, MOOD_ICON, type Table, tablePortions, timeLevel, toggle, useDeckLabels, withOthers,
+  type DeckSettings, hasOthers, MAX_GUESTS, MOOD_ICON, othersCount, type Table, tablePortions, timeLevel, toggle, useDeckLabels,
 } from '../lib/deckOptions.ts';
 import { Avatar, Button, Chip, Section, Sheet, SheetHeader } from './ui.tsx';
 
@@ -26,7 +27,7 @@ const BAR_FACES = 3;
 
 /**
  * Tonight's settings as a bar in the deal card: who eats (the members'
- * faces, "+N" for the others; when there is anyone else), time (its timer)
+ * faces, "+N" for the extra eaters and guests; when there is anyone else), time (its timer)
  * and mood (its icon) each open the sheet; the sliders open its more
  * filters, badged with how many are on.
  */
@@ -38,14 +39,14 @@ export function DeckSettingsBar({ settings, table, onOpen }: {
   const { t } = useI18n();
   const labels = useDeckLabels();
   const faces = table.members.filter((m) => settings.members.includes(m.id));
-  const others = settings.eaters.length;
+  const others = othersCount(settings);
   const count = filterCount(settings.filters);
   const m = settings.maxMinutes;
   const level = timeLevel(m);
   const mood = settings.mood;
   return (
     <div className="card deck-bar">
-      {hasOthers(table) && (
+      {(hasOthers(table) || settings.guests > 0) && (
         <button type="button" className="deck-bar__cell" onClick={() => onOpen('main')}
           aria-label={`${t('tonight.whoShort')}: ${labels.who(settings, table)}`}>
           <span className="deck-bar__label" aria-hidden>{t('tonight.whoShort')}</span>
@@ -179,7 +180,6 @@ export function DeckSettingsSheet({ open, onClose, title, settings, onApply, tab
 }) {
   const { t } = useI18n();
   const portions = usePortionTotal();
-  const shared = hasOthers(table);
   // Null until the person moves between views: the sheet shows `startOn`.
   const [moved, setView] = useState<'main' | 'filters' | null>(null);
   const view = moved ?? startOn;
@@ -199,7 +199,8 @@ export function DeckSettingsSheet({ open, onClose, title, settings, onApply, tab
   const f = current.filters;
   const setFilters = (next: DeckFilters) => onChange({ ...current, filters: next });
   const count = filterCount(f);
-  const others = current.eaters.length;
+  const guests = current.guests;
+  const setGuests = (n: number) => onChange({ ...current, guests: Math.max(0, Math.min(MAX_GUESTS, n)) });
 
   if (view === 'filters') {
     // A list that only selects: "Done" in the title row takes you back to the
@@ -263,41 +264,49 @@ export function DeckSettingsSheet({ open, onClose, title, settings, onApply, tab
   return (
     <Sheet open={open} onClose={close} label={title}>
       <SheetHeader title={title} action={<span className="deck-sheet__portions tabular">{portions(tablePortions(current, table))}</span>} />
-      {shared && (
-        <Section label={t('tonight.whoEating')} flush>
-          <div className="who-cards">
-            {table.members.map((m) => {
-              const on = current.members.includes(m.id);
-              // You deal, so you swipe: your card stays on. Leaving the others out makes a solo deck.
-              const fixed = m.id === table.me;
-              return (
-                <button key={m.id} type="button" className="who-card" aria-pressed={on} aria-disabled={fixed}
-                  onClick={() => !fixed && onChange({ ...current, members: on ? current.members.filter((x) => x !== m.id) : [...current.members, m.id] })}>
-                  <Avatar name={m.name} color={m.color} />
-                  <span className="who-card__name">{fixed ? t('app.you') : m.name}</span>
-                  <span className="who-card__check" aria-hidden>{on && <Icon name="check" size={12} strokeWidth={3.2} />}</span>
-                </button>
-              );
-            })}
-          </div>
-          {table.eaters.length > 0 && (
-            // The household's extra eaters, counted rather than named: switched on in their order.
-            <div className="others-line" role="group" aria-label={t('tonight.others')}>
-              <span className="others-line__label">{t('tonight.others')}</span>
-              <button type="button" className="others-line__step" aria-label={`${t('tonight.others')} −`} disabled={others === 0}
-                onClick={() => onChange(withOthers(current, table, others - 1))}>
-                <Icon name="minus" size={16} />
+      <Section label={t('tonight.whoEating')} flush>
+        <div className="who-cards">
+          {table.members.map((m) => {
+            const on = current.members.includes(m.id);
+            // You deal, so you swipe: your card stays on. Leaving the others out makes a solo deck.
+            const fixed = m.id === table.me;
+            return (
+              <button key={m.id} type="button" className="who-card" aria-pressed={on} aria-disabled={fixed}
+                onClick={() => !fixed && onChange({ ...current, members: on ? current.members.filter((x) => x !== m.id) : [...current.members, m.id] })}>
+                <Avatar name={m.name} color={m.color} />
+                <span className="who-card__name">{fixed ? t('app.you') : m.name}</span>
+                <span className="who-card__check" aria-hidden>{on && <Icon name="check" size={12} strokeWidth={3.2} />}</span>
               </button>
-              <span className="others-line__value tabular" aria-live="polite">{others}</span>
-              <button type="button" className="others-line__step" aria-label={`${t('tonight.others')} +`} disabled={others >= table.eaters.length}
-                onClick={() => onChange(withOthers(current, table, others + 1))}>
-                <Icon name="plus" size={16} />
+            );
+          })}
+          {table.eaters.map((e) => {
+            // The household's extra eaters: they change portions, never swipe.
+            const on = current.eaters.includes(e.id);
+            return (
+              <button key={e.id} type="button" className="who-card" aria-pressed={on}
+                onClick={() => onChange({ ...current, eaters: on ? current.eaters.filter((x) => x !== e.id) : [...current.eaters, e.id] })}>
+                <Avatar name={e.name} color={EATER_COLOR} />
+                <span className="who-card__name">{e.name}</span>
+                <span className="who-card__check" aria-hidden>{on && <Icon name="check" size={12} strokeWidth={3.2} />}</span>
               </button>
-            </div>
-          )}
-        </Section>
-      )}
-      <div className={shared ? 'deck-sheet__fields' : undefined}>
+            );
+          })}
+        </div>
+        {/* Guests, eating here exceptionally: a portion each, nothing else. */}
+        <div className="others-line" role="group" aria-label={t('tonight.others')}>
+          <span className="others-line__label">{t('tonight.others')}</span>
+          <button type="button" className="others-line__step" aria-label={`${t('tonight.others')} −`} disabled={guests === 0}
+            onClick={() => setGuests(guests - 1)}>
+            <Icon name="minus" size={16} />
+          </button>
+          <span className="others-line__value tabular" aria-live="polite">{guests}</span>
+          <button type="button" className="others-line__step" aria-label={`${t('tonight.others')} +`} disabled={guests >= MAX_GUESTS}
+            onClick={() => setGuests(guests + 1)}>
+            <Icon name="plus" size={16} />
+          </button>
+        </div>
+      </Section>
+      <div className="deck-sheet__fields">
         <DeckFields value={{ maxMinutes: current.maxMinutes, effort: f.effort, mood: current.mood }}
           onChange={(v) => onChange({ ...current, maxMinutes: v.maxMinutes, mood: v.mood, filters: { ...f, effort: v.effort } })} />
       </div>

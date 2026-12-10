@@ -406,6 +406,8 @@ export const en = {
     split: 'Prep {prep} min · cooking {cook} min',
     splitOpen: 'Breakdown',
     splitTitle: 'Who eats what',
+    /** The guests' plate in Who eats what (the deck sheet's "Others eating with you"). */
+    splitGuests: 'Guests',
     splitSubtitle: 'The protein, starch and vegetables on each plate. Sauces and seasonings to share.',
     splitPartsSubtitle: 'Each person’s share of every part of the dish, once cooked. Weights are estimates.',
     aboutGrams: '≈ {n} g',

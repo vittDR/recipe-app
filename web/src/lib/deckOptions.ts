@@ -11,6 +11,8 @@ export interface DeckSettings {
   members: string[];
   /** Extra eaters at the table (household_eaters ids): they change portions, never swipe. */
   eaters: string[];
+  /** Guests eating here exceptionally ("Others eating with you"): one portion each, never remembered. */
+  guests: number;
   maxMinutes: number | null;
   mood: Mood;
   filters: DeckFilters;
@@ -64,22 +66,15 @@ export const hasOthers = (table: Table) => table.members.length > 1 || table.eat
 /** Everyone in the household: the first deck's selection. */
 export const everyone = (table: Table) => ({ members: table.members.map((m) => m.id), eaters: table.eaters.map((e) => e.id) });
 
-/** Portions at the table: 1 per member, each extra eater their portion. */
-export const tablePortions = (s: Pick<DeckSettings, 'members' | 'eaters'>, table: Table) =>
-  s.members.length + table.eaters.filter((e) => s.eaters.includes(e.id)).reduce((sum, e) => sum + e.portion, 0);
+/** Most guests the deck sheet's stepper offers (the database takes up to 20). */
+export const MAX_GUESTS = 10;
 
-/**
- * "Others eating with you" set to `n` (the deck sheet's stepper): the first
- * `n` of the household's extra eaters, in their order, are at the table. The
- * eaters already on stay on as long as the count allows, so a choice made
- * before (Léa but not Tom) survives a step up or down where it can.
- */
-export function withOthers<S extends Pick<DeckSettings, 'eaters'>>(s: S, table: Table, n: number): S {
-  const count = Math.max(0, Math.min(n, table.eaters.length));
-  const on = table.eaters.filter((e) => s.eaters.includes(e.id)).map((e) => e.id);
-  const off = table.eaters.filter((e) => !s.eaters.includes(e.id)).map((e) => e.id);
-  return { ...s, eaters: [...on, ...off].slice(0, count) };
-}
+/** Portions at the table: 1 per member, each extra eater their portion, 1 per guest. */
+export const tablePortions = (s: Pick<DeckSettings, 'members' | 'eaters' | 'guests'>, table: Table) =>
+  s.members.length + table.eaters.filter((e) => s.eaters.includes(e.id)).reduce((sum, e) => sum + e.portion, 0) + s.guests;
+
+/** Who eats besides the members, as the hero's "+N": the extra eaters on and the guests. */
+export const othersCount = (s: Pick<DeckSettings, 'eaters' | 'guests'>) => s.eaters.length + s.guests;
 
 /** Adds or removes `v` from a row of choices; an emptied row is no filter. */
 export function toggle<T extends string>(list: T[] | undefined, v: T): T[] | undefined {
@@ -96,13 +91,13 @@ export function useDeckLabels() {
   /**
    * Who eats, in a word (handoff v2 §4): exactly two members and no one else
    * "Nous deux", everyone with extra eaters "Tout le monde", only you "Juste
-   * moi", anything else "N personnes" (heads, not portions).
+   * moi", anything else "N personnes" (heads, not portions; guests count).
    */
-  const who = (s: Pick<DeckSettings, 'members' | 'eaters'>, table: Table) => {
-    const heads = s.members.length + s.eaters.length;
+  const who = (s: Pick<DeckSettings, 'members' | 'eaters' | 'guests'>, table: Table) => {
+    const heads = s.members.length + othersCount(s);
     if (heads === 1 && s.members.includes(table.me)) return t('tonight.justMe');
-    if (s.eaters.length === 0 && s.members.length === 2) return t('tonight.both');
-    const all = table.members.every((m) => s.members.includes(m.id)) && table.eaters.every((e) => s.eaters.includes(e.id));
+    if (othersCount(s) === 0 && s.members.length === 2) return t('tonight.both');
+    const all = s.guests === 0 && table.members.every((m) => s.members.includes(m.id)) && table.eaters.every((e) => s.eaters.includes(e.id));
     if (all) return t('tonight.everyone');
     return tn('tonight.people', heads);
   };
@@ -130,6 +125,6 @@ export function useDeckLabels() {
     filters,
     /** "Nous deux · Moins d'1 h · Réconfort · Poulet"; who only when there is someone to eat with. Effort is left out. */
     summary: (s: DeckSettings, table: Table) =>
-      [hasOthers(table) && who(s, table), time(s.maxMinutes), mood(s.mood), filters(s.filters)].filter(Boolean).join(' · '),
+      [(hasOthers(table) || s.guests > 0) && who(s, table), time(s.maxMinutes), mood(s.mood), filters(s.filters)].filter(Boolean).join(' · '),
   };
 }

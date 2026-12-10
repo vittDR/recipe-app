@@ -44,50 +44,54 @@ export function PortionSplit({ open, onClose, plates, recipe, ingredients }: {
     <Sheet open={open} onClose={onClose} label={t('recipe.splitTitle')}>
       <SheetHeader title={t('recipe.splitTitle')} subtitle={t(shares ? 'recipe.splitPartsSubtitle' : 'recipe.splitSubtitle')} />
       <View style={{ gap: space(7) }}>
-        {plates.map((p) => (
-          <View key={p.id} style={{ gap: space(3) }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(4) }}>
-              {/* Colour = meaning: members in their colour (you, the partner in iris), extra eaters in sage. */}
-              <Avatar name={p.name} color={p.member ? memberColor(p.id) : c.sage} />
-              <View style={{ flex: 1 }}>
-                <T v="headline">{p.name}</T>
-                <T v="label" color="muted">
-                  {[
-                    // A member's plate is sized part by part, so a count of servings would mislead.
-                    !p.member && tn('recipe.servings', p.servings, { count: portionText(p.servings) }),
-                    t('recipe.kcal', { n: Math.round(p.kcal) }),
-                    t('recipe.protein', { n: Math.round(p.protein_g) }),
-                  ].filter(Boolean).join(' · ')}
-                </T>
+        {plates.map((p) => {
+          // The guests' plate has no name of its own.
+          const name = p.guests ? t('recipe.splitGuests') : p.name;
+          return (
+            <View key={p.id} style={{ gap: space(3) }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(4) }}>
+                {/* Colour = meaning: members in their colour (you, the partner in iris), extra eaters in sage. */}
+                <Avatar name={name} color={p.member ? memberColor(p.id) : c.sage} />
+                <View style={{ flex: 1 }}>
+                  <T v="headline">{name}</T>
+                  <T v="label" color="muted">
+                    {[
+                      // A member's plate is sized part by part, so a count of servings would mislead.
+                      !p.member && tn('recipe.servings', p.servings, { count: portionText(p.servings) }),
+                      t('recipe.kcal', { n: Math.round(p.kcal) }),
+                      t('recipe.protein', { n: Math.round(p.protein_g) }),
+                    ].filter(Boolean).join(' · ')}
+                  </T>
+                </View>
               </View>
-            </View>
-            {shares && (
-              <List>
-                {shares.get(p.id)!.map((part) => (
-                  <View key={part.index} style={row}>
-                    <T style={{ flex: 1 }}>{partName(part.index)}</T>
-                    <T weight="600" style={{ fontVariant: ['tabular-nums'] }}>{shareFraction(part.share)}</T>
-                    <T color="muted" style={{ minWidth: 64, textAlign: 'right' }}>{part.grams ? grams(part.grams) : ''}</T>
-                  </View>
-                ))}
-              </List>
-            )}
-            {groups.length > 0 && (
-              <List>
-                {groups.map((g) => {
-                  const plate = { factors: p.factors, servings: p.servings };
-                  const lines = g.map((l) => ({ ...l, quantity: potQuantity(l, recipeServings, plate, catalog) }));
-                  return (
-                    <View key={g[0].id} style={row}>
-                      <T weight="600" numberOfLines={1} style={{ width: 84, fontVariant: ['tabular-nums'] }}>{linesAmount(lines, catalog?.find(g[0].name))}</T>
-                      <T style={{ flex: 1 }}>{ingredientName(g[0], locale)}</T>
+              {shares && (
+                <List>
+                  {shares.get(p.id)!.map((part) => (
+                    <View key={part.index} style={row}>
+                      <T style={{ flex: 1 }}>{partName(part.index)}</T>
+                      <T weight="600" style={{ fontVariant: ['tabular-nums'] }}>{shareFraction(part.share)}</T>
+                      <T color="muted" style={{ minWidth: 64, textAlign: 'right' }}>{part.grams ? grams(part.grams) : ''}</T>
                     </View>
-                  );
-                })}
-              </List>
-            )}
-          </View>
-        ))}
+                  ))}
+                </List>
+              )}
+              {groups.length > 0 && (
+                <List>
+                  {groups.map((g) => {
+                    const plate = { factors: p.factors, servings: p.servings };
+                    const lines = g.map((l) => ({ ...l, quantity: potQuantity(l, recipeServings, plate, catalog) }));
+                    return (
+                      <View key={g[0].id} style={row}>
+                        <T weight="600" numberOfLines={1} style={{ width: 84, fontVariant: ['tabular-nums'] }}>{linesAmount(lines, catalog?.find(g[0].name))}</T>
+                        <T style={{ flex: 1 }}>{ingredientName(g[0], locale)}</T>
+                      </View>
+                    );
+                  })}
+                </List>
+              )}
+            </View>
+          );
+        })}
       </View>
     </Sheet>
   );

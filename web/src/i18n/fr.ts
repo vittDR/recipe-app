@@ -404,6 +404,7 @@ export const fr: Dictionary = {
     split: 'Préparation {prep} min · cuisson {cook} min',
     splitOpen: 'Répartition',
     splitTitle: 'Qui mange quoi',
+    splitGuests: 'Invités',
     splitSubtitle: 'La viande, les féculents et les légumes de chaque assiette. Sauces et assaisonnements à partager.',
     splitPartsSubtitle: 'La part de chaque plat, une fois cuisiné. Les poids sont estimés.',
     aboutGrams: '≈ {n} g',

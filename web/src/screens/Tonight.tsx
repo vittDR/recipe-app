@@ -33,7 +33,7 @@ import type {
 
 type MealRecipe = Pick<Recipe, 'id' | 'title' | 'language' | 'translations' | 'image_path' | 'tags' | 'total_min' | 'difficulty'
   | 'kcal_per_serving' | 'protein_g_per_serving' | 'servings'>;
-type PlannedMeal = Meal & { listed_at: string | null; recipe: MealRecipe | null; deck: { who_eating: string[]; extra_eaters: string[] } | null };
+type PlannedMeal = Meal & { listed_at: string | null; recipe: MealRecipe | null; deck: { who_eating: string[]; extra_eaters: string[]; guests: number } | null };
 type RateMeal = { id: string; recipe_id: string; for_date: string; recipe: MealRecipe | null };
 
 interface TonightData {
@@ -133,7 +133,7 @@ export function TonightScreen() {
       const [decks, meals, plan, dates, marks, mine, lastAny, running] = await Promise.all([
         supabase.from('decks').select('*').eq('household_id', household!.id).eq('for_date', selected)
           .neq('status', 'closed').order('created_at', { ascending: false }).limit(1),
-        supabase.from('meals').select(`id, for_date, recipe_id, status, deck_id, listed_at, deck:decks(who_eating, extra_eaters), recipe:recipes(${MEAL_RECIPE})`)
+        supabase.from('meals').select(`id, for_date, recipe_id, status, deck_id, listed_at, deck:decks(who_eating, extra_eaters, guests), recipe:recipes(${MEAL_RECIPE})`)
           .eq('household_id', household!.id).in('for_date', days),
         supabase.from('plan_days').select('*').eq('household_id', household!.id),
         supabase.from('plan_dates').select('*').eq('household_id', household!.id).in('for_date', days),
@@ -205,8 +205,8 @@ export function TonightScreen() {
   const last = [remembered, data?.lastDeck].filter((x): x is LastSettings => !!x && Date.parse(x.at) >= since)
     .sort((a, b) => b.at.localeCompare(a.at))[0];
   const chosen: DeckSettings = picked ?? (last
-    ? { ...who, maxMinutes: last.maxMinutes, mood: last.mood, filters: last.filters }
-    : { ...who, ...householdDefaults(household) });
+    ? { ...who, guests: 0, maxMinutes: last.maxMinutes, mood: last.mood, filters: last.filters }
+    : { ...who, guests: 0, ...householdDefaults(household) });
   // A protein picked before the diet changed (chicken, now vegetarian) would leave nothing to deal.
   const settings: DeckSettings = { ...chosen, filters: filtersForDiet(chosen.filters, diet ?? 'everything') };
   const pick = (s: DeckSettings) => {
@@ -233,7 +233,7 @@ export function TonightScreen() {
       const linesOf = (m: (typeof unlisted)[number]) => ingredients.filter((i) => i.recipe_id === m.recipe_id);
       const [pots, catalog] = await Promise.all([
         Promise.all(unlisted.map((m) => fetchPortion(m.recipe as Recipe, linesOf(m), {
-          eaters: m.deck?.who_eating ?? members.map((x) => x.user_id), extra: m.deck?.extra_eaters ?? null,
+          eaters: m.deck?.who_eating ?? members.map((x) => x.user_id), extra: m.deck?.extra_eaters ?? null, guests: m.deck?.guests ?? 0,
         }))),
         loadCatalog().catch(() => null),
       ]);
@@ -277,7 +277,7 @@ export function TonightScreen() {
     setError(null);
     try {
       const res = await callFunction<{ deck_id: string }>('deal-deck', {
-        who_eating: settings.members, extra_eaters: settings.eaters, max_minutes: settings.maxMinutes, mood: settings.mood, filters: settings.filters, for_date: selected,
+        who_eating: settings.members, extra_eaters: settings.eaters, guests: settings.guests, max_minutes: settings.maxMinutes, mood: settings.mood, filters: settings.filters, for_date: selected,
       }, 30_000);
       navigate(`/deck/${res.deck_id}`);
     } catch (e) {
@@ -425,7 +425,7 @@ export function TonightScreen() {
   const iSwipe = open && iAmEating && !myProgress?.finished_at;
   const total = data?.total || 15;
   const deckSummary = deck && labels.summary({
-    members: deck.who_eating, eaters: deck.extra_eaters ?? [], maxMinutes: deck.max_minutes, mood: deck.mood, filters: deck.filters ?? {},
+    members: deck.who_eating, eaters: deck.extra_eaters ?? [], guests: deck.guests ?? 0, maxMinutes: deck.max_minutes, mood: deck.mood, filters: deck.filters ?? {},
   }, table);
 
   const markOf = (recipeId: string) => data?.marks.find((x) => x.recipe_id === recipeId) ?? null;
@@ -499,7 +499,7 @@ export function TonightScreen() {
     const r = dayMeal.recipe!;
     const mark = markOf(r.id);
     const ate = dayMeal.deck?.who_eating ?? members.map((m) => m.user_id);
-    const portions = ate.length + (dayMeal.deck?.extra_eaters?.length ?? 0);
+    const portions = ate.length + (dayMeal.deck?.extra_eaters?.length ?? 0) + (dayMeal.deck?.guests ?? 0);
     const facts = [r.total_min && t('swipe.minutes', { n: r.total_min }), portions > 0 && tn('calendar.portions', portions)]
       .filter(Boolean).join(' · ');
     const eaters = ate.map((id) => ({ id, name: memberName(id), color: memberColor(id) }));

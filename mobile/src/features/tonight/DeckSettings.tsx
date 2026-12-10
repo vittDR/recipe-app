@@ -1,6 +1,6 @@
 // Tonight's deck settings (web/src/components/DeckSettings.tsx, design/
-// HANDOFF-redesign §2.6): who eats (the members as main cards, the others as
-// a stepper under them), DeckFields (time, effort, mood as tiles), and "more
+// HANDOFF-redesign §2.6): who eats (the members, then the household's extra
+// eaters, as main cards; guests as a stepper under them), DeckFields (time, effort, mood as tiles), and "more
 // filters" (protein, nutrition, cuisine, base, spice) in a second view of the
 // same sheet. Apply saves and closes; dealing stays on the hero. On Ce soir a
 // bar in the deal card shows who, time and mood and opens them. The settings,
@@ -12,7 +12,7 @@ import {
 } from '@logic/deckFilters.ts';
 import { useI18n } from '@platform/i18n';
 import {
-  type DeckSettings, hasOthers, MOOD_ICON, type Table, tablePortions, timeLevel, toggle, useDeckLabels, withOthers,
+  type DeckSettings, hasOthers, MAX_GUESTS, MOOD_ICON, othersCount, type Table, tablePortions, timeLevel, toggle, useDeckLabels,
 } from '@web/lib/deckOptions.ts';
 import { usePortionTotal } from '@web/lib/eaters.ts';
 import type { Diet } from '@web/lib/types.ts';
@@ -36,7 +36,7 @@ export function Chips({ children }: { children: React.ReactNode }) {
 
 /**
  * Tonight's settings as a bar: who eats (the members' faces, "+N" for the
- * others; when there is anyone else), time (its timer) and mood (its icon)
+ * extra eaters and guests; when there is anyone else), time (its timer) and mood (its icon)
  * each open the sheet; the sliders open its more filters, badged with how
  * many are on. `inCard`: on a soft tint inside the deal card.
  */
@@ -50,7 +50,7 @@ export function DeckSettingsBar({ settings, table, onOpen, inCard }: {
   const { c, shadow } = useTheme();
   const labels = useDeckLabels();
   const faces = table.members.filter((m) => settings.members.includes(m.id));
-  const others = settings.eaters.length;
+  const others = othersCount(settings);
   const count = filterCount(settings.filters);
   const m = settings.maxMinutes;
   const level = timeLevel(m);
@@ -64,7 +64,7 @@ export function DeckSettingsBar({ settings, table, onOpen, inCard }: {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2), minHeight: 26 }}>{content}</View>
     </Press>
   );
-  const shared = hasOthers(table);
+  const shared = hasOthers(table) || settings.guests > 0;
   return (
     <View style={{
       flexDirection: 'row', alignItems: 'stretch', overflow: 'hidden',
@@ -192,7 +192,6 @@ export function DeckSettingsSheet({ open, onClose, title, settings, onApply, tab
   const { t } = useI18n();
   const { c, shadow } = useTheme();
   const portions = usePortionTotal();
-  const shared = hasOthers(table);
   // Null until the person moves between views: the sheet shows `startOn`.
   const [moved, setView] = useState<'main' | 'filters' | null>(null);
   const view = moved ?? startOn;
@@ -212,7 +211,8 @@ export function DeckSettingsSheet({ open, onClose, title, settings, onApply, tab
   const f = current.filters;
   const setFilters = (next: DeckFilters) => onChange({ ...current, filters: next });
   const count = filterCount(f);
-  const others = current.eaters.length;
+  const guests = current.guests;
+  const setGuests = (n: number) => onChange({ ...current, guests: Math.max(0, Math.min(MAX_GUESTS, n)) });
 
   if (view === 'filters') {
     // A list that only selects: "Done" in the title row takes you back to the
@@ -275,7 +275,7 @@ export function DeckSettingsSheet({ open, onClose, title, settings, onApply, tab
   const whoCard = (key: string, on: boolean, name: string, color: string, onPress: (() => void) | undefined) => (
     <Press key={key} onPress={onPress} disabled={!onPress} accessibilityRole="checkbox" accessibilityLabel={name} accessibilityState={{ checked: on }}
       style={{
-        flexBasis: '47%', flexGrow: 1, height: 64, flexDirection: 'row', alignItems: 'center', gap: space(3), paddingHorizontal: space(4),
+        flex: 1, minWidth: 0, height: 64, flexDirection: 'row', alignItems: 'center', gap: space(3), paddingHorizontal: space(4),
         borderRadius: radius.lg, backgroundColor: on ? c['accent-wash'] : c.surface,
         boxShadow: on ? `inset 0 0 0 1.5px ${c.accent}` : shadow.control,
       }}>
@@ -290,39 +290,51 @@ export function DeckSettingsSheet({ open, onClose, title, settings, onApply, tab
     </Press>
   );
   const step = (name: IconName, a11y: string, n: number, disabled: boolean) => (
-    <Press onPress={() => onChange(withOthers(current, table, n))} disabled={disabled} accessibilityLabel={a11y} hitSlop={8}
+    <Press onPress={() => setGuests(n)} disabled={disabled} accessibilityLabel={a11y} hitSlop={8}
       style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: c.sunken, opacity: disabled ? 0.4 : 1 }}>
       <Icon name={name} size={16} color={c.ink} />
     </Press>
   );
 
+  // Members first (you deal, so you swipe: your card stays on; leaving the
+  // others out makes a solo deck), then the extra eaters, who never swipe.
+  const cards = [
+    ...table.members.map((m) => {
+      const on = current.members.includes(m.id);
+      const fixed = m.id === table.me;
+      return { key: m.id, card: whoCard(m.id, on, fixed ? t('app.you') : m.name, m.color, fixed ? undefined
+        : () => onChange({ ...current, members: on ? current.members.filter((x) => x !== m.id) : [...current.members, m.id] })) };
+    }),
+    ...table.eaters.map((e) => {
+      const on = current.eaters.includes(e.id);
+      return { key: e.id, card: whoCard(e.id, on, e.name, c.sage,
+        () => onChange({ ...current, eaters: on ? current.eaters.filter((x) => x !== e.id) : [...current.eaters, e.id] })) };
+    }),
+  ];
+
   return (
     <Sheet open={open} onClose={close} label={title}>
       <SheetHeader title={title} action={<T color="muted" style={{ marginTop: 6, fontVariant: ['tabular-nums'] }}>{portions(tablePortions(current, table))}</T>} />
-      {shared && (
-        <Section label={t('tonight.whoEating')} flush>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(3) }}>
-            {table.members.map((m) => {
-              const on = current.members.includes(m.id);
-              // You deal, so you swipe: your card stays on. Leaving the others out makes a solo deck.
-              const fixed = m.id === table.me;
-              return whoCard(m.id, on, fixed ? t('app.you') : m.name, m.color, fixed ? undefined
-                : () => onChange({ ...current, members: on ? current.members.filter((x) => x !== m.id) : [...current.members, m.id] }));
-            })}
-          </View>
-          {table.eaters.length > 0 && (
-            // The household's extra eaters, counted rather than named: switched on in their order.
-            <View accessibilityLabel={t('tonight.others')}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: space(3), minHeight: touch, marginTop: space(3), paddingHorizontal: space(1) }}>
-              <T color="ink-2" style={{ flex: 1 }}>{t('tonight.others')}</T>
-              {step('minus', `${t('tonight.others')} −`, others - 1, others === 0)}
-              <T v="headline" center style={{ minWidth: 24, fontVariant: ['tabular-nums'] }}>{String(others)}</T>
-              {step('plus', `${t('tonight.others')} +`, others + 1, others >= table.eaters.length)}
+      <Section label={t('tonight.whoEating')} flush>
+        <View style={{ gap: space(3) }}>
+          {rows(cards, 2).map((row) => (
+            <View key={row[0].key} style={{ flexDirection: 'row', gap: space(3) }}>
+              {row.map((x) => x.card)}
+              {/* A last card alone keeps half the row, as the web grid does. */}
+              {row.length === 1 && <View style={{ flex: 1 }} />}
             </View>
-          )}
-        </Section>
-      )}
-      <View style={shared ? { marginTop: space(6) } : null}>
+          ))}
+        </View>
+        {/* Guests, eating here exceptionally: a portion each, nothing else. */}
+        <View accessibilityLabel={t('tonight.others')}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: space(3), minHeight: touch, marginTop: space(3), paddingHorizontal: space(1) }}>
+          <T color="ink-2" style={{ flex: 1 }}>{t('tonight.others')}</T>
+          {step('minus', `${t('tonight.others')} −`, guests - 1, guests === 0)}
+          <T v="headline" center style={{ minWidth: 24, fontVariant: ['tabular-nums'] }}>{String(guests)}</T>
+          {step('plus', `${t('tonight.others')} +`, guests + 1, guests >= MAX_GUESTS)}
+        </View>
+      </Section>
+      <View style={{ marginTop: space(6) }}>
         <DeckFields value={{ maxMinutes: current.maxMinutes, effort: f.effort, mood: current.mood }}
           onChange={(v) => onChange({ ...current, maxMinutes: v.maxMinutes, mood: v.mood, filters: { ...f, effort: v.effort } })} />
       </View>
@@ -338,6 +350,13 @@ export function DeckSettingsSheet({ open, onClose, title, settings, onApply, tab
       <Button block style={{ marginTop: space(6) }} onPress={apply}>{t('tonight.apply')}</Button>
     </Sheet>
   );
+}
+
+/** `list` cut into rows of `n`. */
+function rows<X>(list: X[], n: number): X[][] {
+  const out: X[][] = [];
+  for (let i = 0; i < list.length; i += n) out.push(list.slice(i, i + n));
+  return out;
 }
 
 /** A short message in the flow of a screen (the web's .notice): an error, mostly. */

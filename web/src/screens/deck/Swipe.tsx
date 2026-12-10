@@ -397,7 +397,7 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
         <div className="expanded" role="dialog" aria-modal="true" aria-label={recipeTitle(top.recipe, locale)}>
           <div className="expanded__scroll">
             {/* The same recipe page as from the Recipes tab, for this deck's eaters. */}
-            <RecipeView id={top.recipe_id} preview={top.recipe} table={{ eaters: data.deck.who_eating, extra: data.deck.extra_eaters }}
+            <RecipeView id={top.recipe_id} preview={top.recipe} table={{ eaters: data.deck.who_eating, extra: data.deck.extra_eaters, guests: data.deck.guests }}
               leading={(
                 <button type="button" className="icon-btn icon-btn--glass recipe-photo__left" aria-label={t('swipe.collapse')} onClick={() => setExpanded(false)}>
                   <Icon name="caret" />

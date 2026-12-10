@@ -493,7 +493,7 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
         {top && (
           <View style={{ flex: 1, backgroundColor: c.paper }} accessibilityLabel={recipeTitle(top.recipe, locale)}>
             {/* The same recipe page as from the Recipes tab, for this deck's eaters. */}
-            <RecipeView id={top.recipe_id} preview={top.recipe} table={{ eaters: data.deck.who_eating, extra: data.deck.extra_eaters }}
+            <RecipeView id={top.recipe_id} preview={top.recipe} table={{ eaters: data.deck.who_eating, extra: data.deck.extra_eaters, guests: data.deck.guests }}
               bottomInset={ACTIONS_H}
               leading={(
                 <Press onPress={() => setExpanded(false)} accessibilityLabel={t('swipe.collapse')}

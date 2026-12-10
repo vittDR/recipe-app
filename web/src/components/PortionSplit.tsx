@@ -36,49 +36,53 @@ export function PortionSplit({ open, onClose, plates, recipe, ingredients }: {
     <Sheet open={open} onClose={onClose} label={t('recipe.splitTitle')}>
       <SheetHeader title={t('recipe.splitTitle')} subtitle={t(shares ? 'recipe.splitPartsSubtitle' : 'recipe.splitSubtitle')} />
       <div className="stack stack--blocks">
-        {plates.map((p) => (
-          <section key={p.id} className="portion-split">
-            <header className="portion-split__head">
-              <Avatar name={p.name} color={p.color ?? EATER_COLOR} />
-              <span className="portion-split__who">
-                <span className="card__title d-block">{p.name}</span>
-                <span className="t-label muted d-block">
-                  {[
-                    // A member's plate is sized part by part, so a count of servings would mislead.
-                    !p.member && tn('recipe.servings', p.servings, { count: portionText(p.servings) }),
-                    t('recipe.kcal', { n: Math.round(p.kcal) }),
-                    t('recipe.protein', { n: Math.round(p.protein_g) }),
-                  ].filter(Boolean).join(' · ')}
+        {plates.map((p) => {
+          // The guests' plate has no name of its own.
+          const name = p.guests ? t('recipe.splitGuests') : p.name;
+          return (
+            <section key={p.id} className="portion-split">
+              <header className="portion-split__head">
+                <Avatar name={name} color={p.color ?? EATER_COLOR} />
+                <span className="portion-split__who">
+                  <span className="card__title d-block">{name}</span>
+                  <span className="t-label muted d-block">
+                    {[
+                      // A member's plate is sized part by part, so a count of servings would mislead.
+                      !p.member && tn('recipe.servings', p.servings, { count: portionText(p.servings) }),
+                      t('recipe.kcal', { n: Math.round(p.kcal) }),
+                      t('recipe.protein', { n: Math.round(p.protein_g) }),
+                    ].filter(Boolean).join(' · ')}
+                  </span>
                 </span>
-              </span>
-            </header>
-            {shares && (
-              <div className="list ingredient-list">
-                {shares.get(p.id)!.map((part) => (
-                  <div key={part.index} className="ingredient-row">
-                    <span className="ingredient-row__name">{partName(part.index)}</span>
-                    <span className="portion-split__share">{shareFraction(part.share)}</span>
-                    <span className="portion-split__grams muted">{part.grams ? grams(part.grams) : ''}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-            {groups.length > 0 && (
-              <div className="list ingredient-list">
-                {groups.map((g) => {
-                  const plate = { factors: p.factors, servings: p.servings };
-                  const lines = g.map((l) => ({ ...l, quantity: potQuantity(l, recipeServings, plate, catalog) }));
-                  return (
-                    <div key={g[0].id} className="ingredient-row">
-                      <span className="ingredient-row__qty">{linesAmount(lines, catalog?.find(g[0].name))}</span>
-                      <span className="ingredient-row__name">{ingredientName(g[0], locale)}</span>
+              </header>
+              {shares && (
+                <div className="list ingredient-list">
+                  {shares.get(p.id)!.map((part) => (
+                    <div key={part.index} className="ingredient-row">
+                      <span className="ingredient-row__name">{partName(part.index)}</span>
+                      <span className="portion-split__share">{shareFraction(part.share)}</span>
+                      <span className="portion-split__grams muted">{part.grams ? grams(part.grams) : ''}</span>
                     </div>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-        ))}
+                  ))}
+                </div>
+              )}
+              {groups.length > 0 && (
+                <div className="list ingredient-list">
+                  {groups.map((g) => {
+                    const plate = { factors: p.factors, servings: p.servings };
+                    const lines = g.map((l) => ({ ...l, quantity: potQuantity(l, recipeServings, plate, catalog) }));
+                    return (
+                      <div key={g[0].id} className="ingredient-row">
+                        <span className="ingredient-row__qty">{linesAmount(lines, catalog?.find(g[0].name))}</span>
+                        <span className="ingredient-row__name">{ingredientName(g[0], locale)}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          );
+        })}
       </div>
     </Sheet>
   );
