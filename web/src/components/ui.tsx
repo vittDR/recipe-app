@@ -206,12 +206,15 @@ export function Checkbox({
   label,
   color,
   disabled,
+  ring,
 }: {
   checked: boolean;
   onChange: (v: boolean) => void;
   label: string;
   color?: string;
   disabled?: boolean;
+  /** A 24px box with a muted ring that reads on white (the grocery list), not the faint default. */
+  ring?: boolean;
 }) {
   return (
     <button
@@ -223,8 +226,9 @@ export function Checkbox({
       disabled={disabled}
       onClick={() => onChange(!checked)}
     >
-      <span className="checkbox" aria-checked={checked} style={color ? ({ '--check-color': color } as React.CSSProperties) : undefined}>
-        {checked && <Icon name="check" size={16} strokeWidth={3} />}
+      <span className={ring ? 'checkbox checkbox--ring' : 'checkbox'} aria-checked={checked}
+        style={color ? ({ '--check-color': color } as React.CSSProperties) : undefined}>
+        {checked && <Icon name="check" size={ring ? 14 : 16} strokeWidth={ring ? 2.6 : 3} />}
       </span>
     </button>
   );

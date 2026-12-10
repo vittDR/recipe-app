@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { StatPills } from '../../components/Choice.tsx';
 import { Icon } from '../../components/Icon.tsx';
 import { Button, Chip, ListRow, RecipeThumb, Screen, SearchField, Sheet, SheetHeader, Spinner, TabHeader, Tag } from '../../components/ui.tsx';
 import { useI18n } from '../../i18n/index.tsx';
@@ -28,8 +29,6 @@ export function RecipesScreen() {
   const [facets, setFacets] = useState<Set<RecipeFilter>>(new Set());
   const catalog = useCatalog();
   const [adding, setAdding] = useState(false);
-  // My plate, as on the recipe page: the recipe's serving times my servings.
-  const plateProtein = (r: Row) => myPlate(r, goals)?.protein_g;
 
   const { data, loading } = useLive<Row[]>(`recipes:${household!.id}`, async () =>
     must(await supabase.from('library_recipes').select(LIBRARY_SELECT).order('created_at', { ascending: false })) as Row[],
@@ -39,7 +38,7 @@ export function RecipesScreen() {
   // Only what this person eats: a vegetarian never sees the household's steak. The catalogue keeps every ingredient.
   const diet = useDiet();
   const library = useMemo(() => (data && catalog && diet
-    ? data.filter((r) => fitsDiet(dietClassOf(r.recipe_ingredients.map((i) => catalog.find(i.name))), diet))
+    ? data.filter((r) => fitsDiet(dietClassOf(r.recipe_ingredients.map((i) => catalog.find(i.name))), diet, r.tags))
     : []), [data, catalog, diet]);
   const ordered = useMemo(() => dailyOrder(library, day), [library, day]);
   // Facet chips that would show everything (veggie for a vegetarian) or nothing (fish for one) are left out.
@@ -66,10 +65,10 @@ export function RecipesScreen() {
       } />
       <div className="stack">
         <SearchField value={query} onChange={setQuery} placeholder={t('recipes.search')} label={t('recipes.search')} />
-        <div className="chips chips--scroll">
+        <div className="chips chips--scroll chips--fade">
           {filters.map((f) => <Chip key={f} pressed={filter === f} onClick={() => setFilter(f)}>{t(f === 'all' ? 'recipes.all' : `collection.${f}`)}</Chip>)}
         </div>
-        <div className="chips chips--scroll" role="group" aria-label={t('recipes.filters')}>
+        <div className="chips chips--scroll chips--fade" role="group" aria-label={t('recipes.filters')}>
           {facetChoices.map((f) => <Chip key={f} pressed={facets.has(f)} onClick={() => toggle(f)}>{t(`recipes.${f}`)}</Chip>)}
         </div>
         {(loading && !data) || !catalog || !diet ? <Spinner /> : (
@@ -82,26 +81,27 @@ export function RecipesScreen() {
             )}
             {shown.length === 0 ? <p className="muted center">{t('recipes.empty')}</p> : (
               <div className="grid">
-                {shown.map((r) => (
-                  <Link key={r.id} to={`/recipes/${r.id}`} className="tile">
-                    <div className="tile__image">
-                      <RecipeThumb recipe={r} />
-                      {(r.collection === 'our_import' || r.collection === 'our_recipe') && (
-                        <span className="tile__badge">{t(r.collection === 'our_recipe' ? 'recipes.ours' : 'recipes.imported')}</span>
-                      )}
-                    </div>
-                    <div className="tile__body">
-                      <span className="tile__title">{recipeTitle(r, i18n.locale)}</span>
-                      <span className="t-callout muted">
-                        {[r.total_min && `${r.total_min} min`,
-                          plateProtein(r) && t('recipe.protein', { n: Math.round(plateProtein(r)!) })].filter(Boolean).join(' · ')}
-                      </span>
-                      {effortLabels(r.equipment, i18n).length > 0 && (
-                        <span className="t-caption muted">{effortLabels(r.equipment, i18n).join(' · ')}</span>
-                      )}
-                    </div>
-                  </Link>
-                ))}
+                {shown.map((r) => {
+                  // My plate, as on the recipe page: the recipe's serving times my servings.
+                  const plate = myPlate(r, goals);
+                  const effort = effortLabels(r.equipment, i18n);
+                  return (
+                    <Link key={r.id} to={`/recipes/${r.id}`} className="tile">
+                      <div className="tile__image">
+                        <RecipeThumb recipe={r} />
+                        {(r.collection === 'our_import' || r.collection === 'our_recipe') && (
+                          <span className="tile__badge">{t(r.collection === 'our_recipe' ? 'recipes.ours' : 'recipes.imported')}</span>
+                        )}
+                      </div>
+                      <div className="tile__body">
+                        <span className="tile__title">{recipeTitle(r, i18n.locale)}</span>
+                        <StatPills minutes={r.total_min} difficulty={r.difficulty} kcal={plate?.kcal} protein={plate?.protein_g} />
+                        {/* Always there, empty or not, so every card has the same structure. */}
+                        <span className="tile__gear t-caption muted">{effort.join(' · ')}</span>
+                      </div>
+                    </Link>
+                  );
+                })}
               </div>
             )}
           </>

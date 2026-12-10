@@ -70,13 +70,15 @@ export function Press({ onPress, disabled, style, children, accessibilityLabel, 
  */
 export type ButtonVariant = 'primary' | 'dark' | 'secondary' | 'iris' | 'sage' | 'text' | 'danger';
 
-export function Button({ variant = 'primary', block, small, disabled, onPress, icon, children, accessibilityLabel, style }: {
+export function Button({ variant = 'primary', block, small, disabled, onPress, icon, strokeWidth, children, accessibilityLabel, style }: {
   variant?: ButtonVariant;
   block?: boolean;
   small?: boolean;
   disabled?: boolean;
   onPress?: () => void;
   icon?: IconName;
+  /** The icon's stroke, where a page draws heavier (the recipe page: 2.5). */
+  strokeWidth?: number;
   children: ReactNode;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
@@ -104,7 +106,7 @@ export function Button({ variant = 'primary', block, small, disabled, onPress, i
         boxShadow: disabled ? undefined : l.shadow,
         alignSelf: block ? 'stretch' : 'auto',
       }, style]}>
-      {icon && <Icon name={icon} size={20} color={l.fg} />}
+      {icon && <Icon name={icon} size={20} color={l.fg} strokeWidth={strokeWidth} />}
       {typeof children === 'string' ? (
         <Text style={[small || plain ? type.callout : type.body, { color: l.fg, fontWeight: small ? '700' : plain ? '500' : '600' },
           plain ? { fontSize: 15 } : null]}>{children}</Text>
@@ -114,8 +116,8 @@ export function Button({ variant = 'primary', block, small, disabled, onPress, i
 }
 
 /** A round icon button: plain (44 pt) or `filled` (a white 38 pt disc, for bars over content). */
-export function IconButton({ name, onPress, label, filled, color, size = 22 }: {
-  name: IconName; onPress: () => void; label: string; filled?: boolean; color?: string; size?: number;
+export function IconButton({ name, onPress, label, filled, color, size = 22, strokeWidth }: {
+  name: IconName; onPress: () => void; label: string; filled?: boolean; color?: string; size?: number; strokeWidth?: number;
 }) {
   const { c, shadow } = useTheme();
   return (
@@ -125,7 +127,7 @@ export function IconButton({ name, onPress, label, filled, color, size = 22 }: {
         alignItems: 'center', justifyContent: 'center',
         backgroundColor: filled ? c.surface : undefined, boxShadow: filled ? shadow.card : undefined,
       }}>
-      <Icon name={name} size={size} color={color ?? c['ink-2']} />
+      <Icon name={name} size={size} color={color ?? c['ink-2']} strokeWidth={strokeWidth} />
     </Press>
   );
 }
@@ -135,7 +137,7 @@ export function IconButton({ name, onPress, label, filled, color, size = 22 }: {
  * options; `suggested`: a value the app filled in; `fact`: a recipe fact
  * (time, difficulty, kcal, protein), read-only.
  */
-export function Chip({ pressed, onPress, children, onRemove, removeLabel, variant, icon }: {
+export function Chip({ pressed, onPress, children, onRemove, removeLabel, variant, icon, iconSize = 16 }: {
   pressed?: boolean;
   onPress?: () => void;
   children: ReactNode;
@@ -143,6 +145,8 @@ export function Chip({ pressed, onPress, children, onRemove, removeLabel, varian
   removeLabel?: string;
   variant?: 'dashed' | 'suggested' | 'fact';
   icon?: IconName;
+  /** 18 for the line icons of "I don't eat…". */
+  iconSize?: number;
 }) {
   const { c, shadow } = useTheme();
   const fact = variant === 'fact';
@@ -157,7 +161,7 @@ export function Chip({ pressed, onPress, children, onRemove, removeLabel, varian
   };
   const label = (
     <>
-      {icon && <Icon name={icon} size={16} color={fact ? c.accent : fg} />}
+      {icon && <Icon name={icon} size={iconSize} color={fact ? c.accent : fg} />}
       {typeof children === 'string' || typeof children === 'number'
         ? <Text style={[type.callout, { color: variant === 'dashed' ? c['ink-2'] : fg, fontWeight: '600' }]}>{children}</Text>
         : children}
@@ -322,16 +326,19 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
   );
 }
 
-export function Checkbox({ checked, onChange, label, color, disabled }: {
+export function Checkbox({ checked, onChange, label, color, disabled, ring }: {
   checked: boolean; onChange: (v: boolean) => void; label: string; color?: string; disabled?: boolean;
+  /** A 24px box with a muted ring that reads on white, ticked in sage (the grocery list), not the faint default. */
+  ring?: boolean;
 }) {
   const { c } = useTheme();
-  const fill = color ?? c.accent;
+  const fill = color ?? (ring ? c.sage : c.accent);
+  const d = ring ? 24 : 26;
   return (
     <Pressable accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked, disabled }} disabled={disabled}
-      hitSlop={9} onPress={() => onChange(!checked)}
-      style={{ width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: checked ? fill : c['line-strong'], backgroundColor: checked ? fill : undefined, alignItems: 'center', justifyContent: 'center' }}>
-      {checked && <Icon name="check" size={16} strokeWidth={3} color={c['on-accent']} />}
+      hitSlop={ring ? 10 : 9} onPress={() => onChange(!checked)}
+      style={{ width: d, height: d, borderRadius: d / 2, borderWidth: 2, borderColor: checked ? fill : ring ? c.muted : c['line-strong'], backgroundColor: checked ? fill : undefined, alignItems: 'center', justifyContent: 'center' }}>
+      {checked && <Icon name="check" size={ring ? 14 : 16} strokeWidth={ring ? 2.6 : 3} color={c['on-accent']} />}
     </Pressable>
   );
 }
@@ -530,12 +537,12 @@ export function SearchField({ value, onChange, placeholder, label, onEnter, onFo
   );
 }
 
-/** A thin bar filled to value / max. */
-export function ProgressBar({ value, max, color }: { value: number; max: number; color?: string }) {
+/** A thin bar filled to value / max. `track` tints the empty part (default `line`). */
+export function ProgressBar({ value, max, color, track }: { value: number; max: number; color?: string; track?: string }) {
   const { c } = useTheme();
   const pct = max > 0 ? Math.min(100, (value / max) * 100) : 0;
   return (
-    <View style={{ height: 6, borderRadius: 3, backgroundColor: c.line, overflow: 'hidden' }}>
+    <View style={{ height: 6, borderRadius: 3, backgroundColor: track ?? c.line, overflow: 'hidden' }}>
       <View style={{ width: `${pct}%`, height: '100%', backgroundColor: color ?? c.accent, borderRadius: 3 }} />
     </View>
   );

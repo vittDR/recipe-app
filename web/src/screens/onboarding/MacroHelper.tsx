@@ -1,237 +1,287 @@
-// Goals > "Not sure what you need?": three pages (about you, how active, your
-// goal) that estimate dinner targets for calories, protein, carbs, fat and
-// fibre (logic/macroEstimate.ts). Nothing typed here is saved or sent: it lives
-// in this component's state and is gone when the helper closes. Only the
-// targets and the aim go back to Goals, on "Set my goals".
+// Goals > "Not sure what you need?": the macro calculator, one question per
+// screen (design/HANDOFF-redesign.md 1.5): Sex → Age → Height → Weight →
+// Activity → Goal → Dinner size (optional) → the dinner target. The answers
+// and their words live in lib/macroCalc.ts (shared with the native app), the
+// maths in logic/macroEstimate.ts. Nothing typed here is saved or sent: it
+// lives in this component's state and is gone when the calculator closes.
+// The targets (calories, protein, and carbs, fat and fibre to switch on) and
+// the aim go back to Goals, on "Set my goals".
 //
-// Each page is a history entry of its own (Goals.tsx keeps the page number in
-// the location state), so back, a swipe back and Android's back step through
-// the pages and then return to Goals, with the answers kept along the way.
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+// Each question is a history entry of its own (Goals.tsx keeps the page number
+// in the location state), so back, a swipe back and Android's back step through
+// them, with the answers kept. × and the answer pills move through the same
+// history, so it stays in step.
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Icon } from '../../components/Icon.tsx';
-import { Segmented } from '../../components/ui.tsx';
-import {
-  ACTIVITIES, AIMS, BODY_LIMITS, isUnderweight, DEFAULT_DINNER_SHARE, DINNER_SHARES, cmFromIn, dinnerEstimate, inFromCm, inRange, kgFromLb, lbFromKg,
-  type Activity, type Aim, type DinnerEstimate, type DinnerShare, type Sex,
-} from '@logic/macroEstimate.ts';
+import { Button, Segmented } from '../../components/ui.tsx';
+import { type Aim, type DinnerEstimate } from '@logic/macroEstimate.ts';
 import { useI18n } from '../../i18n/index.tsx';
-import { Step } from './Step.tsx';
-
-export const HELPER_PAGES = 3;
+import { MACRO_ICONS } from '../../lib/goals.ts';
+import {
+  CALC_DOTS, CALC_STEPS, dotIndex, isNumberStep, useMacroCalc, type CalcChoice, type CalcPart, type CalcStep,
+} from '../../lib/macroCalc.ts';
 
 /** Feet and pounds where people measure in them, from the browser's region. */
 const usesImperial = () => /^en-(US|LR)$|^my\b/i.test(navigator.language);
 
-/** − value + on one row. Held down, the buttons repeat; the value can be typed unless `format` is given. */
-function StepperRow({ label, value, unit, min, max, onChange, format, error }: {
-  label: string; value: number; unit?: string; min: number; max: number; onChange: (v: number) => void;
-  /** Shown instead of a typeable number (height in feet and inches). */
-  format?: (v: number) => string;
-  error?: ReactNode;
-}) {
-  const { t, locale } = useI18n();
-  const [draft, setDraft] = useState<string | null>(null);
-  const field = useRef<HTMLInputElement>(null);
-  const latest = useRef(value);
-  useEffect(() => { latest.current = value; }, [value]);
-  const timer = useRef<number | undefined>(undefined);
-  const stop = () => window.clearTimeout(timer.current);
-  useEffect(() => stop, []);
+/**
+ * How far the on-screen keyboard covers the page, so "Next" can sit on top of
+ * it: iOS Safari keeps the layout viewport under the keyboard, and only the
+ * visual viewport shrinks.
+ */
+function useKeyboardInset() {
+  const [inset, setInset] = useState(0);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const update = () => setInset(Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)));
+    vv.addEventListener('resize', update);
+    vv.addEventListener('scroll', update);
+    update();
+    return () => {
+      vv.removeEventListener('resize', update);
+      vv.removeEventListener('scroll', update);
+    };
+  }, []);
+  return inset;
+}
 
-  // A tap moves one; held, it repeats after a moment, then faster.
-  const press = (dir: 1 | -1) => {
-    const step = () => {
-      const next = Math.min(max, Math.max(min, latest.current + dir));
-      if (next === latest.current) return false;
-      latest.current = next;
-      onChange(next);
-      return true;
-    };
-    step();
-    let n = 0;
-    const repeat = () => {
-      if (!step()) return;
-      n += 1;
-      timer.current = window.setTimeout(repeat, n < 6 ? 150 : 60);
-    };
-    timer.current = window.setTimeout(repeat, 450);
-  };
-  const button = (dir: 1 | -1) => (
-    <button type="button" className="stepper-row__btn" aria-label={`${label} ${dir > 0 ? '+' : '−'}`}
-      disabled={dir > 0 ? value >= max : value <= min}
-      onPointerDown={(e) => { e.preventDefault(); stop(); press(dir); }}
-      onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onChange(Math.min(max, Math.max(min, value + dir))); } }}>
-      <Icon name={dir > 0 ? 'plus' : 'minus'} size={16} strokeWidth={2.5} />
-    </button>
-  );
-  const commit = () => {
-    if (draft === null) return;
-    const n = Number.parseInt(draft, 10);
-    // Out of range is kept and flagged, not clamped: a typed 15 isn't silently 18.
-    if (Number.isFinite(n)) onChange(Math.min(999, n));
-    setDraft(null);
-  };
-  const shown = draft ?? value.toLocaleString(locale);
+/** Six dots; the current one is a pill. */
+function Dots({ index }: { index: number }) {
+  const { t } = useI18n();
   return (
-    <div className="stepper-row">
-      <div className="stepper-row__main">
-        <span className="stepper-row__label">{label}</span>
-        {button(-1)}
-        {format ? (
-          <span className="stepper-row__value tabular" aria-live="polite">{format(value)}</span>
-        ) : (
-          <span className="stepper-row__value">
-            <input ref={field} className="tabular" type="text" inputMode="numeric" pattern="[0-9]*" enterKeyHint="done" autoComplete="off"
-              aria-label={unit ? `${label} (${unit})` : label} aria-invalid={!!error || undefined}
-              value={shown} style={{ width: `${Math.max(2, shown.length) + 0.3}ch` }}
-              onFocus={(e) => { setDraft(String(value)); e.target.select(); }}
-              onChange={(e) => setDraft(e.target.value.replace(/\D/g, '').slice(0, 3))}
-              onBlur={commit}
-              onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
-            {unit && <span className="stepper-row__unit">{unit}</span>}
-          </span>
-        )}
-        {button(1)}
-      </div>
-      {error && <p className="stepper-row__error" role="alert">{error}</p>}
-      <span className="sr-only">{t('macroHelp.range', { min, max })}</span>
+    <div className="macro-calc__dots" role="progressbar" aria-valuemin={1} aria-valuemax={CALC_DOTS} aria-valuenow={index + 1}
+      aria-label={t('macroHelp.progress', { n: index + 1, total: CALC_DOTS })}>
+      {Array.from({ length: CALC_DOTS }, (_, i) => (
+        <span key={i} className={i === index ? 'now' : i < index ? 'on' : undefined} />
+      ))}
     </div>
   );
 }
 
-export function MacroHelper({ page, initialAim, onNext, onBack, onUse }: {
-  /** 1 about you, 2 activity, 3 goal. */
+/** Big cards, two a row: a tap answers and moves on. */
+function ChoiceCards({ label, options, selected, onPick }: {
+  label: string; options: CalcChoice[]; selected: string | null; onPick: (v: string) => void;
+}) {
+  return (
+    <div className="macro-calc__cards" role="radiogroup" aria-label={label}>
+      {options.map((o) => (
+        <button key={o.value} type="button" role="radio" aria-checked={o.value === selected} aria-disabled={o.disabled || undefined}
+          className="macro-calc__card" onClick={() => { if (!o.disabled) onPick(o.value); }}>
+          <span className="macro-calc__card-icon" aria-hidden><Icon name={o.icon} size={28} /></span>
+          <span className="macro-calc__card-text">
+            <span className="macro-calc__card-title">{o.label}</span>
+            {o.meta && <span className="macro-calc__card-meta">{o.meta}</span>}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * One huge number (or feet and inches), selected on arrival so typing replaces
+ * it. What can't be used is explained under it once Next is tapped.
+ */
+function BigNumber({ parts, onChange, onEnter }: {
+  parts: CalcPart[]; onChange: (i: number, v: number) => void; onEnter: () => void;
+}) {
+  const [drafts, setDrafts] = useState(() => parts.map((p) => (Number.isFinite(p.value) ? String(p.value) : '')));
+  const fields = useRef<(HTMLInputElement | null)[]>([]);
+  useEffect(() => {
+    const first = fields.current[0];
+    first?.focus({ preventScroll: true });
+    first?.select();
+  }, []);
+  return (
+    <div className="macro-calc__number">
+      {parts.map((p, i) => (
+        <span key={i} className="macro-calc__part">
+          <input ref={(el) => { fields.current[i] = el; }} className="tabular" type="text" inputMode="numeric" pattern="[0-9]*"
+            enterKeyHint="next" autoComplete="off" aria-label={`${p.label} (${p.unit})`} value={drafts[i]}
+            style={{ width: `${Math.max(1, drafts[i].length) + 0.15}ch` }}
+            onFocus={(e) => e.target.select()}
+            onChange={(e) => {
+              const v = e.target.value.replace(/\D/g, '').slice(0, p.digits);
+              setDrafts((d) => d.map((x, j) => (j === i ? v : x)));
+              onChange(i, v === '' ? Number.NaN : Number(v));
+              // Feet are one digit: then on to the inches.
+              if (v.length === p.digits && fields.current[i + 1]) fields.current[i + 1]?.focus();
+            }}
+            onKeyDown={(e) => { if (e.key === 'Enter') onEnter(); }} />
+          <span className="macro-calc__unit">{p.unit}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** The result's ring: dinner's share of the day. */
+function Ring({ share, kcal }: { share: number; kcal: string }) {
+  const { t } = useI18n();
+  const r = 89;
+  const around = 2 * Math.PI * r;
+  return (
+    <div className="macro-calc__ring">
+      <svg width="196" height="196" viewBox="0 0 196 196" aria-hidden>
+        <circle cx="98" cy="98" r={r} fill="none" stroke="var(--accent-soft)" strokeWidth="14" />
+        <circle cx="98" cy="98" r={r} fill="none" stroke="var(--accent)" strokeWidth="14" strokeLinecap="round"
+          strokeDasharray={`${share * around} ${around}`} transform="rotate(-90 98 98)"
+          style={{ '--around': around } as CSSProperties} />
+      </svg>
+      <div className="macro-calc__ring-text">
+        <Icon name="bolt" size={22} strokeWidth={2.2} />
+        <span className="macro-calc__kcal tabular">{kcal}</span>
+        <span className="macro-calc__per">{t('macroHelp.perDinner')}</span>
+      </div>
+    </div>
+  );
+}
+
+export function MacroHelper({ page, initialAim, onPage, onClose, onUse }: {
+  /** The question shown, from 1 (sex) to 8 (the result). */
   page: number;
   /** The aim saved on Goals, to start from. */
   initialAim: Aim;
-  onNext: () => void;
-  onBack: () => void;
+  /** Go to another question (1-based). */
+  onPage: (page: number) => void;
+  onClose: () => void;
   onUse: (e: DinnerEstimate, aim: Aim) => void;
 }) {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const [imperial] = useState(usesImperial);
-  const [sex, setSex] = useState<Sex | null>(null);
-  const [age, setAge] = useState(30);
-  // Kept in the unit shown, so stepping moves by one of it.
-  const [height, setHeight] = useState(() => (imperial ? 67 : 170));
-  const [weight, setWeight] = useState(() => (imperial ? 155 : 70));
-  const [activity, setActivity] = useState<Activity | null>(null);
-  const [aim, setAim] = useState<Aim>(initialAim);
-  const [share, setShare] = useState<DinnerShare>(DEFAULT_DINNER_SHARE);
-  const [extras, setExtras] = useState(false);
+  const calc = useMacroCalc({ initialAim, imperial });
+  const keyboard = useKeyboardInset();
+  // A question can't show before the ones it needs (after a reload, say).
+  const index = calc.reachable(Math.max(0, page - 1));
+  const step: CalcStep = CALC_STEPS[index];
+  // Forward slides in from the right, back from the left.
+  const [shown, setShown] = useState({ index, back: false });
+  if (shown.index !== index) setShown({ index, back: index < shown.index });
+  const [tried, setTried] = useState(-1);
+  const go = (i: number) => { if (i !== index) onPage(i + 1); };
 
-  // Each page opens at the top.
-  useEffect(() => { document.querySelector('.scroller')?.scrollTo(0, 0); }, [page]);
+  // Each question opens at the top.
+  useEffect(() => { document.querySelector('.scroller')?.scrollTo(0, 0); }, [index]);
 
-  const heightCm = imperial ? cmFromIn(height) : height;
-  const weightKg = imperial ? kgFromLb(weight) : weight;
-  const lim = {
-    height: imperial ? { min: inFromCm(BODY_LIMITS.heightCm.min), max: inFromCm(BODY_LIMITS.heightCm.max) } : BODY_LIMITS.heightCm,
-    weight: imperial ? { min: lbFromKg(BODY_LIMITS.weightKg.min), max: lbFromKg(BODY_LIMITS.weightKg.max) } : BODY_LIMITS.weightKg,
+  const next = () => {
+    if (isNumberStep(step) && calc.issue(step)) {
+      setTried(index);
+      return;
+    }
+    if (step === 'height' || step === 'weight') calc.markBuilt();
+    go(index + 1);
   };
-  const between = (r: { min: number; max: number }, unit = '') => t('macroHelp.between', { min: r.min, max: r.max, unit });
-  const ageError = inRange('age', age) ? null : age < BODY_LIMITS.age.min ? t('macroHelp.minor') : between(BODY_LIMITS.age);
-  const heightError = inRange('heightCm', heightCm) ? null : between(lim.height, imperial ? 'in' : 'cm');
-  const weightError = inRange('weightKg', weightKg) ? null : between(lim.weight, imperial ? 'lb' : 'kg');
-  const aboutDone = !!sex && !ageError && !heightError && !weightError;
 
-  const progress = { index: page - 1, count: HELPER_PAGES };
+  const title = (text: string, sub?: string) => (
+    <>
+      <h1 className="macro-calc__title">{text}</h1>
+      {sub && <p className="macro-calc__sub">{sub}</p>}
+    </>
+  );
 
-  // Under a BMI of 18.5, losing isn't offered (the estimate maintains instead).
-  const under = isUnderweight(heightCm, weightKg);
-  const shownAim: Aim = under && aim === 'lean' ? 'maintain' : aim;
-
-  // Pages 2 and 3 ask their questions the same way: a label, a choice, one line under it.
-  if (page === 2) {
-    return (
-      <Step className="macro-helper" back={onBack} progress={progress} title={t('macroHelp.activityGoalTitle')}
-        action={{ onClick: onNext, disabled: !activity }}>
-        <div className="stack stack--sm">
-          <h2 className="helper-label">{t('macroHelp.activity')}</h2>
-          <div className="card choice-list" role="radiogroup" aria-label={t('macroHelp.activity')}>
-            {ACTIVITIES.map((a) => (
-              <button key={a} type="button" role="radio" aria-checked={activity === a} className="choice-row" onClick={() => setActivity(a)}>
-                <span className="choice-row__text">
-                  <span className="choice-row__title">{t(`macroHelp.activities.${a}`)}</span>
-                  <span className="choice-row__meta">{t(`macroHelp.activityMeta.${a}`)}</span>
-                </span>
-                <span className="option__radio">{activity === a && <Icon name="check" size={14} strokeWidth={3} />}</span>
-              </button>
+  let body;
+  let foot = null;
+  if (isNumberStep(step)) {
+    const { parts, set } = calc.parts(step);
+    const issue = tried === index ? calc.issue(step) : null;
+    const unit = step === 'height' ? calc.heightUnit : step === 'weight' ? calc.weightUnit : null;
+    body = (
+      <>
+        {title(t(`macroHelp.${step}Title`))}
+        <div className="macro-calc__value">
+          <BigNumber key={`${step}-${unit}`} parts={parts} onChange={set} onEnter={next} />
+          {step === 'height' && (
+            <Segmented label={t('macroHelp.unitLabel')} value={calc.heightUnit} onChange={calc.setHeightUnit}
+              options={(['cm', 'ftin'] as const).map((u) => ({ value: u, label: t(`macroHelp.units.${u}`) }))} />
+          )}
+          {step === 'weight' && (
+            <Segmented label={t('macroHelp.unitLabel')} value={calc.weightUnit} onChange={calc.setWeightUnit}
+              options={(['kg', 'lb'] as const).map((u) => ({ value: u, label: t(`macroHelp.units.${u}`) }))} />
+          )}
+          <p className="macro-calc__issue" role="alert">{issue}</p>
+        </div>
+      </>
+    );
+    // Held down, Next would take the focus and close the keyboard before the next question opens it again.
+    foot = <Button block onPointerDown={(e) => e.preventDefault()} onClick={next}>{t('app.next')}</Button>;
+  } else if (step === 'result') {
+    const est = calc.estimate;
+    if (est) {
+      const split = calc.split(est);
+      body = (
+        <div className="macro-calc__result">
+          <p className="macro-calc__label">{t('macroHelp.resultTitle')}</p>
+          <Ring share={est.dinnerShare} kcal={calc.formatNumber(est.kcal)} />
+          <p className="macro-calc__day">
+            {t('macroHelp.dayShare', { share: calc.percent(est.dinnerShare), kcal: calc.formatNumber(est.dayKcal), aim: t(`macroHelp.aims.${est.aim}`) })}
+          </p>
+          {calc.sex === 'unsaid' && <p className="macro-calc__note">{t('macroHelp.unsaidNote')}</p>}
+          {est.extrasKcal > 0 && <p className="macro-calc__note">{t('macroHelp.extrasOn', { kcal: est.extrasKcal })}</p>}
+          <div className="macro-calc__macros">
+            {split.map((m) => (
+              <div key={m.key} className={`macro-calc__macro macro-calc__macro--${m.key}`}>
+                <span className="macro-calc__macro-icon" aria-hidden><Icon name={MACRO_ICONS[m.key]} size={19} strokeWidth={2.1} /></span>
+                <span className="macro-calc__macro-value tabular">{m.grams} {t('goals.gramsUnit')}</span>
+                <span className="macro-calc__macro-label">{t(`goals.${m.key}`)}</span>
+              </div>
             ))}
           </div>
-          <p className="helper-hint">{t('macroHelp.activitySub')}</p>
-
-          <h2 className="helper-label helper-label--spaced">{t('macroHelp.goal')}</h2>
-          <Segmented<Aim> label={t('macroHelp.goal')} value={shownAim} onChange={setAim}
-            options={AIMS.filter((a) => !under || a !== 'lean').map((a) => ({ value: a, label: t(`macroHelp.aims.${a}`) }))} />
-          <p className="helper-hint">{under ? t('macroHelp.underweight') : t(`macroHelp.aimHint.${shownAim}`)}</p>
+          <div className="macro-calc__inputs">
+            <span>{calc.inputsLine}</span>
+            <button type="button" onClick={() => go(0)}>{t('macroHelp.edit')}</button>
+          </div>
         </div>
-      </Step>
+      );
+      foot = (
+        <>
+          <Button block onClick={() => onUse(est, est.aim)}>{t('macroHelp.use')}</Button>
+          <p className="macro-calc__disclaimer">{t('macroHelp.disclaimer')}</p>
+        </>
+      );
+    }
+  } else {
+    const c = calc.choices(step);
+    const text = {
+      sex: [t('macroHelp.sexTitle'), t('macroHelp.privacy')],
+      activity: [t('macroHelp.activity'), t('macroHelp.activitySub')],
+      goal: [t('macroHelp.goal'), undefined],
+      size: [t('macroHelp.sizeTitle'), t('macroHelp.sizeSub')],
+    }[step];
+    body = (
+      <>
+        {title(text[0]!, text[1])}
+        <ChoiceCards label={text[0]!} options={c.options} selected={c.selected} onPick={(v) => { c.pick(v); go(index + 1); }} />
+      </>
     );
   }
 
-  if (page === 3) {
-    const estimate = aboutDone && sex && activity
-      ? dinnerEstimate({ heightCm, weightKg, age, sex, activity, aim: shownAim, dinnerShare: share, extras })
-      : null;
-    return (
-      <Step className="macro-helper" back={onBack} progress={progress} title={t('macroHelp.dinnerTitle')}
-        action={{
-          label: t('macroHelp.use'),
-          disabled: !estimate,
-          onClick: () => { if (estimate) onUse(estimate, estimate.aim); },
-        }}
-        footer={<p className="helper-disclaimer">{t('macroHelp.disclaimer')}</p>}>
-        <div className="stack stack--sm">
-          <h2 className="helper-label">
-            {t('macroHelp.dinnerSize')} <span className="helper-label__optional">· {t('macroHelp.optional')}</span>
-          </h2>
-          <Segmented<string> label={t('macroHelp.dinnerSize')} value={String(share)} onChange={(v) => setShare(Number(v) as DinnerShare)}
-            options={DINNER_SHARES.map((s) => ({ value: String(s), label: `${Math.round(s * 100)}${locale === 'fr' ? ' %' : '%'}` }))} />
-          <p className="helper-hint">{t('macroHelp.dinnerSizeHint')}</p>
-
-          <h2 className="helper-label helper-label--spaced">
-            {t('macroHelp.extras')} <span className="helper-label__optional">· {t('macroHelp.optional')}</span>
-          </h2>
-          <Segmented<'rarely' | 'often'> label={t('macroHelp.extras')} value={extras ? 'often' : 'rarely'}
-            onChange={(v) => setExtras(v === 'often')}
-            options={[{ value: 'rarely', label: t('macroHelp.extrasRarely') }, { value: 'often', label: t('macroHelp.extrasOften') }]} />
-          <p className="helper-hint">
-            {extras && estimate ? t('macroHelp.extrasOn', { kcal: estimate.extrasKcal }) : t('macroHelp.extrasOff')}
-          </p>
-        </div>
-      </Step>
-    );
-  }
-
+  const answers = step === 'result' ? [] : CALC_STEPS.slice(0, index);
   return (
-    <Step className="macro-helper" back={onBack} progress={progress} title={t('macroHelp.title')} subtitle={t('macroHelp.subtitle')}
-      action={{ onClick: onNext, disabled: !aboutDone }}>
-      <div className="stack stack--sm">
-        <div className="privacy-card">
-          <span className="privacy-card__icon" aria-hidden><Icon name="phone" size={20} /></span>
-          <span>
-            <strong className="privacy-card__title">{t('macroHelp.privacyTitle')}</strong>
-            <span className="privacy-card__text">{t('macroHelp.privacy')}</span>
-          </span>
-        </div>
-
-        <h2 className="helper-label helper-label--spaced">{t('macroHelp.about')}</h2>
-        <Segmented<Sex | ''> label={t('macroHelp.sex')} value={sex ?? ''} onChange={(v) => setSex(v || null)} options={[
-          { value: 'female', label: t('macroHelp.female') },
-          { value: 'male', label: t('macroHelp.male') },
-        ]} />
-        <div className="card stepper-card">
-          <StepperRow label={t('macroHelp.age')} unit={t('macroHelp.years')} value={age} onChange={setAge}
-            min={BODY_LIMITS.age.min} max={BODY_LIMITS.age.max} error={ageError} />
-          <StepperRow label={t('macroHelp.height')} unit={imperial ? undefined : 'cm'} value={height} onChange={setHeight}
-            min={lim.height.min} max={lim.height.max} error={heightError}
-            format={imperial ? (v) => `${Math.floor(v / 12)}′ ${v % 12}″` : undefined} />
-          <StepperRow label={t('macroHelp.weight')} unit={imperial ? 'lb' : 'kg'} value={weight} onChange={setWeight}
-            min={lim.weight.min} max={lim.weight.max} error={weightError} />
-        </div>
+    <main className="screen screen--plain macro-calc" style={{ '--kb': `${keyboard}px` } as CSSProperties}>
+      <div className="macro-calc__bar">
+        <button type="button" className="icon-btn icon-btn--filled" aria-label={t('app.close')} onClick={onClose}>
+          <Icon name="x" />
+        </button>
+        <Dots index={dotIndex(index)} />
+        {step === 'size'
+          ? <button type="button" className="macro-calc__skip" onClick={() => go(index + 1)}>{t('ob.skip')}</button>
+          : <span className="macro-calc__bar-gap" />}
       </div>
-    </Step>
+      {answers.length > 0 && (
+        <div className="macro-calc__answers">
+          {answers.map((s, i) => {
+            const answer = calc.answerText(s);
+            return answer && (
+              <button key={s} type="button" className="macro-calc__answer" aria-label={t('macroHelp.change', { answer })} onClick={() => go(i)}>
+                {answer}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <div key={index} className={`macro-calc__q${shown.back ? ' macro-calc__q--back' : ''}`}>{body}</div>
+      {foot && <div className="macro-calc__foot">{foot}</div>}
+    </main>
   );
 }

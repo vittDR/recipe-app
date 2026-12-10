@@ -12,6 +12,7 @@ import { APP_HOST } from '@web/lib/setup.ts';
 import { Avatar, Button, Card, T, toast } from '@/components/ui.tsx';
 import { space } from '@/theme/index.tsx';
 import { CodeBoxes } from './CodeBoxes.tsx';
+import { useStepProgress } from './setup.ts';
 import { ErrorText, Step } from './Step.tsx';
 
 /** Where invite links point: the web app, whose /join/CODE opens the app or the site. */
@@ -21,6 +22,7 @@ export function InviteScreen({ editing }: { editing?: boolean }) {
   const { t } = useI18n();
   const { household, partners, memberColor } = useSession();
   const router = useRouter();
+  const progress = useStepProgress('invite');
   const [invite, setInvite] = useState<{ code: string; expires_at: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -49,7 +51,7 @@ export function InviteScreen({ editing }: { editing?: boolean }) {
   const code = invite?.code ?? '';
 
   return (
-    <Step back={editing ? true : false} overline={household?.name} title={t('invite.title')} subtitle={t('invite.subtitle')}
+    <Step back={editing ? true : '/onboarding/household/name'} progress={editing ? undefined : progress} overline={household?.name} title={t('invite.title')} subtitle={t('invite.subtitle')}
       action={{ label: editing ? t('app.done') : undefined, onPress: () => (editing ? router.back() : router.push('/onboarding/eaters')) }}>
       <View style={{ gap: space(5) }}>
         <View accessible accessibilityLabel={code.split('').join(' ')} accessibilityLiveRegion="polite" style={{ gap: space(3), alignItems: 'center' }}>

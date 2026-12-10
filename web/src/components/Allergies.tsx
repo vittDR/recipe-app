@@ -2,40 +2,19 @@
 // own: the EU's 14 allergens, an ingredient group ("Cheese (all)") or any
 // catalogue item. Each allergen stands for
 // its linked ingredients and preparations; the screens never explain that.
+// NoEatPicker is the "I don't eat…" step's picker, shared with Us.
 import { useState } from 'react';
 import { productName, searchGroups, type IngredientGroup } from '@logic/products.ts';
 import { useI18n } from '../i18n/index.tsx';
-import { useLive, useSave } from '../lib/hooks.ts';
+import { useSave } from '../lib/hooks.ts';
+import { useAllergies, useNoEat, type MemberAllergy, type NoEatExtra } from '../lib/noEat.ts';
 import { groupName, searchProducts, useGroceryCatalog, useIngredientGroups } from '../lib/products.ts';
 import { useSession } from '../lib/session.tsx';
-import { must, supabase } from '../lib/supabase.ts';
+import { supabase } from '../lib/supabase.ts';
 import { Icon } from './Icon.tsx';
 import { Avatar, Button, Chip, ListRow, SearchField, Section, Sheet, SheetHeader, Tag, toast } from './ui.tsx';
 
-interface Allergen {
-  key: string;
-  name_fr: string;
-  name_en: string;
-}
-
-interface MemberAllergy {
-  id: string;
-  user_id: string;
-  allergen: string | null;
-  ingredient: string | null;
-  group_key: string | null;
-}
-
-export function useAllergies() {
-  const { household } = useSession();
-  return useLive<{ allergens: Allergen[]; mine: MemberAllergy[] }>(`allergies:${household!.id}`, async () => {
-    const [a, m] = await Promise.all([
-      supabase.from('allergens').select('key, name_fr, name_en').order('position'),
-      supabase.from('member_allergies').select('id, user_id, allergen, ingredient, group_key').order('created_at'),
-    ]);
-    return { allergens: must(a) as Allergen[], mine: must(m) as MemberAllergy[] };
-  }, [{ table: 'member_allergies' }]);
-}
+export { useAllergies };
 
 export function AllergiesCard() {
   const { t, locale } = useI18n();
@@ -155,5 +134,68 @@ function AllergiesSheet({ open, onClose, label }: { open: boolean; onClose: () =
         </div>
       </Section>
     </Sheet>
+  );
+}
+
+/**
+ * "I don't eat…": a search for anything, then two groups of one-tap chips,
+ * each with its line icon: Allergies (the nine common allergens) and Often
+ * skipped. Picks found by search show on, after the chips, with a remove
+ * button. Used by the onboarding step and Us > Preferences > Allergies.
+ */
+export function NoEatPicker() {
+  const { t, locale } = useI18n();
+  const [query, setQuery] = useState('');
+  const noEat = useNoEat(query, () => toast(t('app.error')));
+  const { groups, products } = noEat.results;
+  const extras = noEat.extras(locale);
+  const pick = (run: Promise<void>) => { setQuery(''); void run; };
+
+  const extraChip = (x: NoEatExtra) => (
+    <Chip key={x.id} pressed onRemove={() => void x.remove()} removeLabel={`${t('app.delete')} ${x.label}`}>{x.label}</Chip>
+  );
+
+  return (
+    <div className="stack no-eat">
+      <SearchField value={query} onChange={setQuery} placeholder={t('allergies.searchAny')} label={t('allergies.searchAny')}
+        onEnter={() => (groups[0] ? pick(noEat.addGroup(groups[0])) : products[0] && pick(noEat.addProduct(products[0])))} />
+      {query.trim() && (
+        groups.length + products.length > 0 ? (
+          <div className="list" role="listbox" aria-label={t('allergies.searchAny')}>
+            {groups.map((g) => (
+              <ListRow key={g.key} role="option" title={groupName(g, locale)} meta={t('tastes.groupMeta', { n: g.ingredients.length })}
+                trailing={<Icon name="plus" size={20} />} onClick={() => pick(noEat.addGroup(g))} />
+            ))}
+            {products.map((p) => (
+              <ListRow key={p.id} role="option" title={productName(p, locale)} trailing={<Icon name="plus" size={20} />}
+                onClick={() => pick(noEat.addProduct(p))} />
+            ))}
+          </div>
+        ) : <p className="small muted">{t('allergies.noResult')}</p>
+      )}
+      <section className="ob-group">
+        <h2 className="ob-group__label">{t('allergies.title')}</h2>
+        <div className="chips">
+          {noEat.allergyChips.map((c) => (
+            <Chip key={c.key} pressed={c.on} onClick={() => void noEat.toggle(c)}>
+              <Icon name={c.icon} size={18} />{t(`allergies.chips.${c.key}`)}
+            </Chip>
+          ))}
+          {extras.allergies.map(extraChip)}
+        </div>
+      </section>
+      <section className="ob-group">
+        <h2 className="ob-group__label">{t('allergies.often')}</h2>
+        <div className="chips">
+          {noEat.oftenChips.map((c) => (
+            <Chip key={c.key} pressed={c.on} onClick={() => void noEat.toggle(c)}>
+              <Icon name={c.icon} size={18} />{t(`allergies.chips.${c.key}`)}
+            </Chip>
+          ))}
+          {extras.never.map(extraChip)}
+        </div>
+        {noEat.garlic && <p className="small muted" role="status">{t('tastes.garlicWarning')}</p>}
+      </section>
+    </div>
   );
 }

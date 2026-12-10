@@ -392,6 +392,12 @@ a {
   display: none;
 }
 
+/* A sideways row fades out at its edges (over its padding), so a chip running
+   off the screen reads as "more this way" rather than clipped. */
+.chips--fade {
+  mask-image: linear-gradient(to right, transparent, #000 var(--space-7), #000 calc(100% - var(--space-7)), transparent);
+}
+
 .chip {
   display: inline-flex;
   align-items: center;
@@ -576,6 +582,12 @@ a {
 .checkbox[aria-checked='true'] {
   border-color: var(--check-color, var(--sage));
   background: var(--check-color, var(--sage));
+}
+
+.checkbox--ring {
+  width: 24px;
+  height: 24px;
+  border-color: var(--muted);
 }
 
 .checkbox-hit {
@@ -1344,7 +1356,7 @@ a.notice {
 }
 
 .grocery-mode {
-  margin: var(--space-6) 0;
+  margin: var(--space-4) 0;
 }
 
 .grocery-search .input {
@@ -1360,14 +1372,24 @@ a.notice {
   width: 52px;
   height: 52px;
   border: 0;
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  box-shadow: var(--shadow-card);
-  color: var(--accent);
+  border-radius: var(--radius-lg);
+  background: var(--sage-soft);
+  color: var(--sage-strong);
 }
 
 .usuals-btn:active {
-  background: var(--sunken);
+  background: color-mix(in srgb, var(--sage-soft) 80%, var(--sage));
+}
+
+/* The clear × of the search field: muted, not the browser's blue. */
+.grocery-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  background: var(--muted);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center / contain no-repeat;
+  cursor: pointer;
 }
 
 .grocery-results {
@@ -1489,8 +1511,17 @@ button.grocery-row__amount {
 
 .grocery-progress {
   display: grid;
-  gap: var(--space-1);
-  margin-top: var(--space-3);
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+/* Sage on the list only here: the bar, the usuals tile and ticked boxes. */
+.grocery-progress .progress {
+  background: var(--sage-soft);
+}
+
+.grocery-progress .progress > div {
+  background: var(--sage);
 }
 
 .new-dot {
@@ -1512,11 +1543,13 @@ button.grocery-row__amount {
   overflow: hidden;
 }
 
-.swipe + .swipe {
+/* On the front: the wrapper's own line would sit under it. */
+.swipe + .swipe > .swipe__front {
   box-shadow: inset 0 1px 0 var(--line);
 }
 
 .swipe__behind {
+  visibility: hidden;
   position: absolute;
   inset: 0;
   display: flex;
@@ -1525,6 +1558,10 @@ button.grocery-row__amount {
   padding-right: var(--space-7);
   background: var(--danger);
   color: var(--on-accent);
+}
+
+.swipe--moving > .swipe__behind {
+  visibility: visible;
 }
 
 .swipe__front {
@@ -2013,9 +2050,10 @@ button.grocery-row__amount {
   color: var(--on-accent);
 }
 
+/* Rated: an outline star in star-text (the gold is 2.2:1 on white). */
 .day-badge--star {
-  background: var(--star);
-  color: var(--surface);
+  background: var(--star-soft);
+  color: var(--star-text);
 }
 
 /* Eaten, not rated: an outline star on solid grey, readable on white and on paper. */
@@ -2089,10 +2127,11 @@ button.grocery-row__amount {
   border-radius: var(--radius-2xl);
 }
 
-/* The deck art: what height the card has left; the cards scale to it. */
+/* The deck art: what height the card has left, at most 150px; the cards scale to it. */
 .deal-hero {
   flex: 1 1 0;
   min-height: 140px;
+  max-height: 150px;
   position: relative;
   overflow: hidden;
   container-type: size;
@@ -2205,10 +2244,11 @@ button.grocery-row__amount {
   font-size: 16px;
 }
 
+/* Faces in scale with "30 min": 22px, 10px initials. */
 .deal-card .deck-bar__value .avatar {
-  width: 24px;
-  height: 24px;
-  font-size: 11px;
+  width: 22px;
+  height: 22px;
+  font-size: 10px;
 }
 
 .deal-card .deck-bar__filters {
@@ -2442,6 +2482,34 @@ button.grocery-row__amount {
 
 .decided__body .btn {
   margin-top: var(--space-3);
+}
+
+/* Change, Move, Remove: a quiet row under the primary button, a hairline above, no containers. */
+.decided__actions {
+  display: flex;
+  margin-top: var(--space-2);
+  border-top: 1px solid var(--line);
+}
+
+.decided__action {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: 44px;
+  margin-top: var(--space-2);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--ink-2);
+  font: 600 15px/1 var(--font-sans);
+  cursor: pointer;
+}
+
+.decided__action:active {
+  background: var(--sunken);
 }
 
 .glass-badge {
@@ -2705,21 +2773,10 @@ button.grocery-row__amount {
   padding: var(--space-6);
 }
 
-/* Four facts on a card (time, difficulty, kcal, protein): a little smaller, to fit a 375px phone.
-   A card can't scroll sideways (that's a swipe), so a row too long still wraps rather than hides. */
-.swipe-card .facts {
+/* A card can't scroll sideways (that's a swipe), so stats too long for a narrow phone wrap rather than hide. */
+.swipe-card .stat-pills.recipe-stats {
   flex-wrap: wrap;
-  gap: 4px;
-}
-
-.swipe-card .facts .chip--fact {
-  padding: 0 6px;
-  font-size: 13px;
-}
-
-.swipe-card .facts .chip--fact svg {
-  width: 13px;
-  height: 13px;
+  overflow: visible;
 }
 
 .swipe-card__home {
@@ -2937,10 +2994,31 @@ button.grocery-row__amount {
   display: none;
 }
 
-.recipe-sheet .chip--fact,
-.recipe-body .chip--fact {
-  background: var(--surface);
-  box-shadow: var(--shadow-card);
+/* StatPills on one line; on a phone too narrow for them, they scroll rather than wrap.
+   The padding keeps their shadow from being clipped by the scroller. */
+.stat-pills.recipe-stats {
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: -3px -4px;
+  padding: 3px 4px;
+}
+
+.stat-pills.recipe-stats::-webkit-scrollbar {
+  display: none;
+}
+
+/* "at home" on an ingredient that's probably there already (no legend). */
+.ingredient-row__home {
+  flex: none;
+  color: var(--sage-strong);
+  font: var(--t-callout);
+  font-weight: 500;
+}
+
+/* "Add to groceries" on the Ingredients heading: green, like the groceries. */
+.btn--text.recipe-groceries {
+  color: var(--sage-strong);
+  font-weight: 600;
 }
 
 .ingredient-row {
@@ -2968,16 +3046,6 @@ button.grocery-row__amount {
 .ingredient-row__name {
   flex: 1;
   min-width: 0;
-}
-
-.legend {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: calc(-1 * var(--space-1)) var(--space-1) 0;
-  font: var(--t-caption);
-  font-weight: 500;
-  font-size: 13px;
 }
 
 .step-list-read {
@@ -3176,6 +3244,24 @@ body:has(.moment) .tabbar {
   font: var(--t-headline);
 }
 
+/* Every card has the same structure: title, stats, then the gear line, empty or not, at the bottom. */
+.tile .tile__body {
+  flex: 1;
+}
+
+.tile .stat-pills {
+  flex-wrap: wrap;
+  margin-top: var(--space-1);
+}
+
+.tile__gear {
+  min-height: 1lh;
+  margin-top: auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .grid {
   gap: var(--space-5) var(--space-4);
 }
@@ -3185,6 +3271,13 @@ body:has(.moment) .tabbar {
 .recipe-page {
   min-height: 100dvh;
   padding-bottom: calc(env(safe-area-inset-bottom) + 110px);
+}
+
+/* Cook (white) beside the primary Plan for a day. */
+.recipe-page__actions {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-4);
 }
 
 .recipe-page__more {
@@ -3330,13 +3423,151 @@ body:has(.moment) .tabbar {
   align-self: center;
 }
 
-.household-row {
+/* Us: you and each other member (components/People.tsx). */
+.person-card {
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  padding: var(--space-4) var(--space-5);
   text-decoration: none;
   color: inherit;
+}
+
+.person-card--link {
+  padding: var(--space-4) var(--space-5);
+}
+
+.person-card__lock {
+  flex: none;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+  font: var(--t-footnote);
+  color: var(--muted);
+}
+
+/* A member's diet, no-eats and allergies, in their colour (set inline). */
+.person-chip {
+  min-height: 28px;
+  font: var(--t-footnote);
+  font-weight: 500;
+}
+
+/* Us > Notifications row with its fix beside the chevron (How to fix). */
+.push-row {
+  position: relative;
+  box-shadow: inset 0 1px 0 var(--line);
+}
+
+.push-row--fix .list-row {
+  padding-right: calc(var(--space-6) + 120px);
+}
+
+.push-row__problem {
+  color: var(--danger);
+}
+
+.push-row__fix {
+  position: absolute;
+  top: 50%;
+  right: calc(var(--space-6) + 26px);
+  transform: translateY(-50%);
+  min-height: 32px;
+  padding: 0 var(--space-4);
+  color: var(--accent-text);
+}
+
+.push-fix {
+  margin: 0;
+  padding-left: var(--space-6);
+  display: grid;
+  gap: var(--space-3);
+  font: var(--t-body);
+}
+
+/* Your tastes: likes in accent with a heart, avoids sunken with "ban"; a tap removes one. */
+.taste-chip {
+  min-height: 32px;
+  padding: 0 var(--space-4);
+  gap: var(--space-1);
+  box-shadow: none;
+  font-weight: 500;
+}
+
+.taste-chip--love {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.taste-chip--never {
+  background: var(--sunken);
+  color: var(--ink-2);
+}
+
+.taste-buttons > .btn {
+  flex: 1;
+}
+
+.tastes-card__head {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* Us › Account: a password with its eye, the live length check, sign out in ink, delete in danger. */
+.password-field {
+  display: flex;
+  align-items: center;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-right: var(--space-1);
+}
+
+.password-field:focus-within {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.password-field input {
+  flex: 1;
+  min-width: 0;
+  min-height: 50px;
+  border: 0;
+  outline: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+}
+
+.password-rule {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font: var(--t-footnote);
+  color: var(--muted);
+}
+
+.password-rule svg {
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--line-strong);
+  color: var(--surface);
+}
+
+.password-rule--ok svg {
+  background: var(--sage-strong);
+}
+
+.btn--text.account-signout {
+  color: var(--ink-2);
+}
+
+/* The "I like…" sheet keeps Done at the bottom whatever the search shows. */
+.taste-sheet .taste-sheet__done {
+  position: sticky;
+  bottom: 0;
+  padding-top: var(--space-4);
+  background: linear-gradient(transparent, var(--paper) var(--space-4));
 }
 
 .accent-link {
@@ -3482,7 +3713,13 @@ body:has(.moment) .tabbar {
 
 
 .groceries .section-label {
-  margin: var(--space-6) var(--space-1) var(--space-2);
+  margin: var(--space-4) var(--space-1) var(--space-2);
+}
+
+/* Dense rows, about ten above the tab bar: 46px, the amount's 44px target fits inside. */
+.groceries .section .list-row {
+  min-height: 46px;
+  padding: 0 var(--space-5);
 }
 
 .groceries .tab-header {
@@ -3503,19 +3740,6 @@ body:has(.moment) .tabbar {
 
 .list-row:has(> .icon-tile) .list-row__meta {
   margin-top: 2px;
-}
-
-/* How often, by kind of plate: three levels on one line each, the longest label ("De temps en temps") widest. */
-.style-rows .segmented button {
-  flex: 1 1 auto;
-  padding: 0 var(--space-3);
-  white-space: nowrap;
-}
-
-@media (max-width: 360px) {
-  .style-rows .segmented button {
-    padding: 0 var(--space-1);
-  }
 }
 
 /* Deck filters: calories and protein per serving, a − value + stepper per row (unset: a "No limit" pill). */
@@ -3600,33 +3824,34 @@ body:has(.moment) .tabbar {
   flex-shrink: 0;
 }
 
+/* One continuous bar: line-strong track, accent fill grown from the step before. */
 .ob__progress {
   flex: 1;
-  display: flex;
-  gap: var(--space-1);
-}
-
-.ob__progress span {
-  flex: 1;
-  height: 4px;
-  border-radius: 2px;
+  height: 5px;
+  border-radius: 3px;
   background: var(--line-strong);
-}
-
-.ob__progress span.on {
-  background: var(--accent);
-}
-
-/* The segment in progress, filled part way. */
-.ob__progress span {
   overflow: hidden;
 }
 
-.ob__progress span i {
+.ob__progress i {
   display: block;
   height: 100%;
+  border-radius: inherit;
   background: var(--accent);
-  transition: width 0.25s ease;
+  transition: width 250ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ob__progress i {
+    transition: none;
+  }
+}
+
+.ob__bar .ob__back {
+  width: var(--touch);
+  height: var(--touch);
+  margin: 0;
+  flex-shrink: 0;
 }
 
 .ob__skip {
@@ -3658,6 +3883,7 @@ body:has(.moment) .tabbar {
   font: var(--t-callout);
   color: var(--muted);
   margin: calc(-1 * var(--space-4)) 0 var(--space-6);
+  text-wrap: pretty;
 }
 
 
@@ -3980,208 +4206,418 @@ body:has(.moment) .tabbar {
   .macro--flash { animation: none; }
 }
 
-/* The helper's pages. */
-.privacy-card {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-4);
-  padding: var(--space-5);
-  border-radius: var(--radius-xl);
-  background: var(--sage-soft);
-  color: var(--sage-strong);
+/* Goals > the macro calculator: one question per screen (design/HANDOFF-redesign.md 1.5). */
+.macro-calc {
+  padding-bottom: 0;
 }
 
-.privacy-card__icon {
-  flex: none;
-  display: inline-flex;
+.macro-calc__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--touch);
+  margin: 0 calc(-1 * var(--space-1));
+}
+
+.macro-calc__bar .icon-btn {
+  color: var(--ink);
+}
+
+.macro-calc__bar-gap {
+  width: var(--touch);
+}
+
+.macro-calc__skip {
+  min-width: var(--touch);
+  min-height: var(--touch);
+  border: 0;
+  background: none;
+  font: var(--t-callout);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.macro-calc__dots {
+  display: flex;
+  gap: 5px;
+}
+
+.macro-calc__dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--line-strong);
+  transition: width 240ms ease-out, background-color 240ms ease-out;
+}
+
+.macro-calc__dots .on {
+  background: var(--accent);
+}
+
+.macro-calc__dots .now {
+  width: 22px;
+  background: var(--accent);
+}
+
+.macro-calc__answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.macro-calc__answer {
+  height: 32px;
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-chip);
+  background: var(--sunken);
+  font: var(--t-callout);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.macro-calc__q {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  animation: macro-calc-in 240ms ease-out;
+}
+
+.macro-calc__q--back {
+  animation-name: macro-calc-back;
+}
+
+@keyframes macro-calc-in {
+  from { transform: translateX(40%); opacity: 0; }
+}
+
+@keyframes macro-calc-back {
+  from { transform: translateX(-40%); opacity: 0; }
+}
+
+@keyframes macro-calc-fade {
+  from { opacity: 0; }
+}
+
+.macro-calc__title {
+  margin: var(--space-8) 0 0;
+  font-size: 30px;
+  line-height: 36px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.macro-calc__sub {
+  margin: var(--space-2) 0 0;
+  font: var(--t-callout);
+  color: var(--muted);
+}
+
+/* Numbers: one huge value, its unit beside it, the unit switch under it. */
+.macro-calc__value {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: var(--surface);
+  gap: var(--space-8);
+  padding: var(--space-8) 0;
 }
 
-.privacy-card__title {
-  display: block;
-  font: var(--t-headline);
+.macro-calc__value .segmented {
+  width: 150px;
 }
 
-.privacy-card__text {
-  display: block;
-  font: var(--t-footnote);
+.macro-calc__number {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
 }
 
-.helper-label {
-  margin: 0 var(--space-1);
-  font: var(--t-callout);
+.macro-calc__part {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.macro-calc__part input {
+  min-width: 1ch;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font-size: 84px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  caret-color: var(--accent);
+  text-align: center;
+}
+
+.macro-calc__part input:focus {
+  outline: none;
+}
+
+.macro-calc__part input::selection {
+  background: var(--accent-soft);
+}
+
+.macro-calc__unit {
+  font-size: 24px;
   font-weight: 600;
   color: var(--muted);
 }
 
-.helper-label--spaced {
-  margin-top: var(--space-4);
+.macro-calc__issue {
+  min-height: 36px;
+  max-width: 320px;
+  margin: 0;
+  font: var(--t-callout);
+  color: var(--muted);
+  text-align: center;
 }
 
-.helper-label__optional {
-  font-weight: 400;
-  color: var(--faint);
+/* Choices: big cards, two a row; a tap answers. */
+.macro-calc__cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+  margin-top: var(--space-8);
 }
 
-.helper-hint {
-  margin: 0 var(--space-1);
-  font: var(--t-footnote);
+.macro-calc__card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+  min-height: 150px;
+  padding: 18px var(--space-6);
+  border: 2px solid transparent;
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  text-align: left;
+  color: var(--ink);
+  transition: transform 120ms ease-out;
+}
+
+.macro-calc__card:active {
+  transform: scale(0.98);
+}
+
+.macro-calc__card[aria-checked='true'] {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+}
+
+.macro-calc__card[aria-disabled='true'] {
+  opacity: 0.55;
+}
+
+.macro-calc__card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-lg);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.macro-calc__card[aria-checked='true'] .macro-calc__card-icon {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.macro-calc__card-text {
+  display: flex;
+  flex-direction: column;
+  margin-top: auto;
+}
+
+.macro-calc__card-title {
+  font: var(--t-headline);
+}
+
+.macro-calc__card-meta {
+  font: var(--t-callout);
   color: var(--muted);
 }
 
-.helper-disclaimer {
+/* The result. */
+.macro-calc__result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: var(--space-3);
+}
+
+.macro-calc__label {
+  margin: 0;
+  font: var(--t-label);
+  color: var(--muted);
+}
+
+.macro-calc__ring {
+  position: relative;
+  width: 196px;
+  height: 196px;
+  margin-top: var(--space-3);
+}
+
+.macro-calc__ring circle + circle {
+  animation: macro-calc-ring 700ms ease-out;
+}
+
+@keyframes macro-calc-ring {
+  from { stroke-dasharray: 0 var(--around); }
+}
+
+.macro-calc__ring-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+}
+
+.macro-calc__kcal {
+  margin-top: 2px;
+  font-size: 46px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.macro-calc__per {
+  margin-top: var(--space-1);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.macro-calc__day,
+.macro-calc__note {
+  margin: var(--space-2) 0 0;
+  font: var(--t-callout);
+  color: var(--muted);
+  text-align: center;
+}
+
+.macro-calc__note {
+  margin-top: var(--space-1);
+  font: var(--t-footnote);
+}
+
+.macro-calc__macros {
+  display: flex;
+  gap: var(--space-3);
+  align-self: stretch;
+  margin-top: var(--space-5);
+}
+
+.macro-calc__macro {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-4) 10px;
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.macro-calc__macro-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+}
+
+.macro-calc__macro--protein .macro-calc__macro-icon { background: var(--iris-soft); color: var(--iris-strong); }
+.macro-calc__macro--carbs .macro-calc__macro-icon { background: var(--amber-soft); color: var(--amber); }
+.macro-calc__macro--fat .macro-calc__macro-icon { background: var(--blue-soft); color: var(--blue); }
+.macro-calc__macro--fibre .macro-calc__macro-icon { background: var(--sage-soft); color: var(--sage-strong); }
+
+.macro-calc__macro-value {
+  margin-top: 2px;
+  font-size: 18px;
+  line-height: 22px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.macro-calc__macro-label {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.macro-calc__inputs {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+  padding: 11px var(--space-6);
+  border-radius: var(--radius-md);
+  background: var(--sunken);
+  font: var(--t-callout);
+  color: var(--muted);
+}
+
+.macro-calc__inputs button {
+  flex: none;
+  min-height: var(--touch);
+  margin: -12px 0;
+  border: 0;
+  background: none;
+  font: var(--t-callout);
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+/* "Next" sits at the bottom, on top of the keyboard once it opens (--kb). */
+.macro-calc__foot {
+  position: sticky;
+  bottom: var(--kb, 0px);
+  margin: 0 calc(-1 * var(--space-7));
+  padding: var(--space-4) var(--space-7) calc(env(safe-area-inset-bottom) + var(--space-5));
+  background: var(--paper);
+}
+
+.macro-calc__disclaimer {
   margin: var(--space-4) var(--space-1) 0;
   font: var(--t-footnote);
   color: var(--muted);
   text-align: center;
 }
 
-.stepper-card {
-  padding: 0;
-}
+@media (prefers-reduced-motion: reduce) {
+  .macro-calc__q,
+  .macro-calc__q--back {
+    animation-name: macro-calc-fade;
+  }
 
-.stepper-row + .stepper-row {
-  box-shadow: inset 0 1px 0 var(--line);
-}
-
-.stepper-row__main {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 64px;
-  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-5);
-}
-
-.stepper-row__label {
-  flex: 1;
-  font: var(--t-headline);
-}
-
-.stepper-row__btn {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--paper);
-  color: var(--ink);
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.stepper-row__btn:disabled {
-  color: var(--faint);
-}
-
-.stepper-row__value {
-  min-width: 76px;
-  display: inline-flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 3px;
-  font: var(--t-title-s);
-  font-weight: 700;
-}
-
-.stepper-row__value input {
-  min-width: 2ch;
-  padding: 0 2px;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  text-align: center;
-}
-
-.stepper-row__value input:focus {
-  outline: none;
-  background: var(--accent-soft);
-  box-shadow: inset 0 -2px 0 var(--accent);
-}
-
-.stepper-row__value input[aria-invalid='true'] {
-  color: var(--danger);
-}
-
-.stepper-row__unit {
-  font: var(--t-footnote);
-  font-weight: 400;
-  color: var(--muted);
-}
-
-.stepper-row__error {
-  margin: calc(-1 * var(--space-2)) var(--space-5) 0;
-  padding-bottom: var(--space-3);
-  font: var(--t-footnote);
-  font-weight: 600;
-  color: var(--danger);
-}
-
-.choice-list {
-  padding: 0;
-  overflow: hidden;
-}
-
-.choice-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  width: 100%;
-  min-height: 64px;
-  padding: var(--space-3) var(--space-5);
-  border: 0;
-  background: none;
-  text-align: left;
-  color: var(--ink);
-}
-
-.choice-row + .choice-row {
-  box-shadow: inset 0 1px 0 var(--line);
-}
-
-.choice-row[aria-checked='true'] {
-  background: var(--accent-soft);
-  box-shadow: inset 0 0 0 1.5px var(--accent);
-}
-
-.choice-row[aria-checked='true'] .choice-row__title {
-  color: var(--accent-text);
-}
-
-.choice-row[aria-checked='true'] .option__radio {
-  border-color: var(--accent);
-  background: var(--accent);
-}
-
-.choice-row__text {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.choice-row__title {
-  font: var(--t-headline);
-}
-
-.choice-row__meta {
-  font: var(--t-footnote);
-  color: var(--muted);
-}
-
-.macro-helper .segmented button {
-  padding: 0 var(--space-2);
+  .macro-calc__ring circle + circle,
+  .macro-calc__dots span {
+    animation: none;
+    transition: none;
+  }
 }
 
 .sr-only {
@@ -4825,8 +5261,8 @@ body:has(.moment) .tabbar {
   }
 }
 
-/* Taste quiz: the deck's screen, with one line in place of its header (the
-   room goes to the answers' labels) and the deck's buttons, each named. */
+/* Taste quiz: the deck's screen and buttons, with one line in place of its
+   header: where it is in the quiz, and the way out. */
 .quiz-top {
   display: flex;
   align-items: center;
@@ -4841,48 +5277,6 @@ body:has(.moment) .tabbar {
   color: var(--muted);
 }
 
-.quiz-actions {
-  align-items: flex-start;
-  gap: var(--space-3);
-}
-
-.quiz-answer {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  width: 76px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink-2);
-  font: inherit;
-}
-
-/* One height for every button, so they and their labels line up. */
-.quiz-answer__slot {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 62px;
-}
-
-.quiz-answer:active .swipe-btn {
-  transform: scale(0.92);
-}
-
-.quiz-answer__label {
-  font: var(--t-caption);
-  font-weight: 600;
-  text-align: center;
-  line-height: 1.2;
-}
-
-.swipe-btn--sometimes {
-  background: var(--sage-soft);
-  color: var(--sage-strong);
-}
-
 .quiz-intro__title {
   text-align: center;
   margin-bottom: var(--space-3);
@@ -4894,6 +5288,99 @@ body:has(.moment) .tabbar {
   text-align: center;
   font: var(--t-body);
   color: var(--ink-2);
+}
+
+/* "Building your profile": the bowl in two soft rings, then three lines
+   that tick, each a sage circle growing in (ProfileLoader.tsx). */
+.profile-loader {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.profile-loader__art {
+  display: grid;
+  place-items: center;
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  background: var(--accent-wash);
+}
+
+.profile-loader__art span {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.profile-loader__title {
+  margin: var(--space-9) 0 var(--space-8);
+  font: var(--t-title-m);
+  letter-spacing: var(--t-title-m-tracking);
+}
+
+.profile-loader__lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+  font: var(--t-headline);
+  color: var(--muted);
+}
+
+.profile-loader__lines li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.profile-loader__lines li.on {
+  color: var(--ink);
+}
+
+.profile-loader__tick {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2.5px solid var(--accent-soft);
+  color: var(--on-accent);
+}
+
+.profile-loader__tick--working {
+  border-top-color: var(--accent);
+  animation: spin 0.8s linear infinite;
+}
+
+.profile-loader__tick--on {
+  border: 0;
+  background: var(--sage);
+  animation: tick-in 200ms ease-out;
+}
+
+@keyframes tick-in {
+  from {
+    transform: scale(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-loader__tick--on {
+    animation: none;
+  }
+}
+
+.profile-loader__error {
+  width: 100%;
+  margin-top: var(--space-8);
 }
 
 /* Kitchen equipment: tiles three to a row; a ticked one is accent, with a check. */
@@ -4956,8 +5443,7 @@ body:has(.moment) .tabbar {
 }
 
 .appliance[aria-pressed='true'] .appliance__hint {
-  color: var(--accent);
-  opacity: 0.8;
+  color: var(--accent-text);
 }
 
 /* ---------- Extra eaters (handoff v2 §4) ---------- */
@@ -4997,7 +5483,7 @@ body:has(.moment) .tabbar {
   align-items: center;
   gap: 8px;
   margin: 0;
-  color: var(--sage-strong);
+  color: var(--muted);
   font: var(--t-label);
   font-weight: 600;
 }
@@ -5070,39 +5556,156 @@ body:has(.moment) .tabbar {
   font-variant-numeric: tabular-nums;
 }
 
-.who-count {
+/* The deck sheet (DeckSettings.tsx): portions on the title's line. */
+.deck-sheet__portions {
+  flex: none;
+  margin-top: 6px;
   color: var(--muted);
-  font: var(--t-label);
+  font: var(--t-callout);
 }
 
-.who-tiles {
+.deck-sheet__fields {
+  margin-top: var(--space-6);
+}
+
+/* Who's eating: one main card per member, side by side. */
+.who-cards {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
 }
 
-.who-tile {
-  position: relative;
+.who-card {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-3);
   min-width: 0;
-  padding: 10px 4px 8px;
-  border: 1.5px solid var(--line);
-  border-radius: 14px;
+  height: 64px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-lg);
   background: var(--surface);
+  box-shadow: var(--shadow-control);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.who-card[aria-pressed='true'] {
+  background: var(--accent-wash);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+.who-card[aria-pressed='false'] .avatar {
+  opacity: 0.4;
+}
+
+.who-card[aria-disabled='true'] {
+  cursor: default;
+}
+
+.who-card__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--t-headline);
+}
+
+.who-card__check {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  color: var(--on-accent);
+}
+
+.who-card[aria-pressed='true'] .who-card__check {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+/* Others eating with you: a plain line with a small stepper, no container. */
+.others-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch);
+  margin-top: var(--space-3);
+  padding: 0 var(--space-1);
+}
+
+.others-line__label {
+  flex: 1;
+  color: var(--ink-2);
+  font: var(--t-body);
+}
+
+.others-line__step {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sunken);
   color: var(--ink);
   cursor: pointer;
 }
 
-.who-tile[aria-pressed='false'] .avatar {
-  opacity: 0.4;
+/* A 44px target round the 28px circle. */
+.others-line__step::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
 }
 
-.who-tile[aria-pressed='false'] .who-tile__name {
-  color: var(--muted);
+.others-line__step:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
+
+.others-line__value {
+  min-width: 1.5em;
+  text-align: center;
+  font: var(--t-headline);
+}
+
+/* More filters: a plain row, no card. */
+.filters-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: 56px;
+  margin-top: var(--space-4);
+  padding: 0 var(--space-1);
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  text-align: left;
+  cursor: pointer;
+}
+
+.filters-row__label {
+  flex: 1;
+  font: var(--t-headline);
+}
+
+.filters-row__count {
+  color: var(--muted);
+  font: var(--t-body);
+}
+
 
 .who-tile[aria-pressed='true'] {
   border-color: var(--accent);
@@ -5143,12 +5746,6 @@ body:has(.moment) .tabbar {
   min-height: 108px;
   gap: var(--space-2);
   padding: var(--space-3) var(--space-2);
-}
-
-/* Us > Preferences: the whole tastes summary opens Your tastes. */
-.tastes-card {
-  text-decoration: none;
-  color: inherit;
 }
 
 /* ---------- Ratings and favourites (components/Rating.tsx) ---------- */
@@ -5404,12 +6001,12 @@ body:has(.moment) .tabbar {
   row-gap: var(--space-3);
 }
 
+/* One height for every cell (52px), photo or not, so the numbers never shift. */
 .calendar__day {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 7px;
-  min-height: 60px;
+  justify-content: center;
+  height: 52px;
   padding: 0;
   border: 0;
   background: none;
@@ -5419,70 +6016,12 @@ body:has(.moment) .tabbar {
   -webkit-tap-highlight-color: transparent;
 }
 
-.calendar__circle {
-  position: relative;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: visible;
-  font: 700 15px/1 var(--font-sans);
-  font-variant-numeric: tabular-nums;
-  color: var(--faint);
-}
-
-.calendar__circle img {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.calendar__num {
-  display: block;
-  text-box: trim-both cap alphabetic;
-}
-
-.calendar__under {
-  font: 600 11px/1 var(--font-sans);
-  color: var(--muted);
-}
-
-.calendar__day--today .calendar__circle {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.calendar__day--eaten .calendar__circle,
-.calendar__day--decided .calendar__circle {
-  background: var(--sunken);
+/* At home later on, or out: a plain ink-2 number (DayCell mutes the past ones). */
+.calendar__day--plain .day-cell:not(.day-cell--past) {
   color: var(--ink-2);
 }
 
-.calendar__day--decided .calendar__circle {
-  box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent);
-}
-
-.calendar__day--open .calendar__circle {
-  color: var(--accent-strong);
-}
-
-.calendar__ring {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-dasharray: 0 1;
-}
-
-.calendar__day--from .calendar__circle {
+.calendar__day--from .day-cell {
   box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink);
 }
 
@@ -5490,7 +6029,7 @@ body:has(.moment) .tabbar {
   outline: none;
 }
 
-.calendar__day:focus-visible .calendar__circle {
+.calendar__day:focus-visible .day-cell {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
@@ -5720,18 +6259,7 @@ body:has(.moment) .tabbar {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- About this dish: macros, tags, source (the "i" on the photo, or kcal and protein) ---------- */
-
-.facts__macros {
-  display: flex;
-  gap: var(--space-2);
-  flex-shrink: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  cursor: pointer;
-}
+/* ---------- About this dish: macros, tags, source (the chart on the photo) ---------- */
 
 .macros-sheet {
   display: flex;
@@ -5770,4 +6298,204 @@ body:has(.moment) .tabbar {
 
 .about-sheet__source a {
   color: inherit;
+}
+
+/* ---------------------------------------------------------------------------
+   Redesign (Dec 2026) shared pieces: components/Choice.tsx.
+   --------------------------------------------------------------------------- */
+
+/* ChoiceTiles: one white group, four equal cells; only the selected one is drawn. */
+.choice-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-control);
+}
+
+.choice-tiles__cell {
+  height: 66px;
+  min-width: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 2px;
+  color: var(--ink-2);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .15s ease-out, box-shadow .15s ease-out;
+}
+
+.choice-tiles__cell:active { transform: scale(.97); }
+
+.choice-tiles__cell--on {
+  background: var(--accent-wash);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  color: var(--ink);
+}
+
+.choice-tiles__icon {
+  display: flex;
+  width: 24px;
+  height: 24px;
+}
+
+.choice-tiles__label {
+  font: 600 12.5px/16px var(--font-sans);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.deck-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.deck-fields__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.deck-fields__label {
+  margin: 0;
+  font: var(--t-label);
+  letter-spacing: var(--t-label-tracking);
+  color: var(--muted);
+}
+
+/* StatPills: four white pills on one line, no wrapping, no labels. */
+.stat-pills {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.stat-pill {
+  flex: none;
+  height: 30px;
+  border-radius: 10px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line), var(--shadow-control);
+  font: 600 13.5px/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.stat-pill svg { flex: none; display: block; }
+.stat-pill__icon { display: flex; }
+.stat-pill__icon--kcal { color: var(--accent); }
+.stat-pill__icon--protein { color: var(--iris-strong); }
+
+/* The day cell: a dinner's photo in a sage ring, or the day's number. */
+.day-cell {
+  position: relative;
+  width: var(--day-size, 40px);
+  height: var(--day-size, 40px);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 600 16px/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  flex: none;
+}
+
+.day-cell__num { display: block; text-box: trim-both cap alphabetic; }
+.day-cell--past { color: var(--muted); }
+.day-cell--open { color: var(--accent-strong); }
+.day-cell--today { box-shadow: inset 0 0 0 2px var(--ink); }
+.day-cell--selected { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+
+.day-cell__photo {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.day-cell--meal { background: var(--sunken); }
+.day-cell--meal .day-cell__photo { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--sage); width: calc(100% - 4px); height: calc(100% - 4px); }
+.day-cell--meal.day-cell--cooked { background: transparent; }
+.day-cell--meal.day-cell--cooked .day-cell__photo { box-shadow: none; width: 100%; height: 100%; }
+
+.day-cell__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0 1;
+}
+
+/* DateSheet: a month grid. */
+.date-sheet { display: flex; flex-direction: column; gap: var(--space-4); }
+
+.date-sheet__bar { display: flex; align-items: center; gap: var(--space-2); }
+
+.date-sheet__month {
+  flex: 1;
+  margin: 0;
+  font: var(--t-headline);
+}
+
+.date-sheet__weekdays,
+.date-sheet__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-items: center;
+}
+
+.date-sheet__weekdays span {
+  font: 500 13px/18px var(--font-sans);
+  color: var(--muted);
+}
+
+.date-sheet__grid { row-gap: var(--space-3); }
+
+.date-sheet__day {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  padding: 0;
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.date-sheet__day:disabled { cursor: default; }
+
+.date-sheet__note {
+  margin: 0;
+  font: var(--t-callout);
+  color: var(--ink-2);
+  text-wrap: pretty;
 }

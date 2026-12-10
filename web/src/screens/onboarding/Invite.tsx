@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router';
 import { Icon } from '../../components/Icon.tsx';
 import { Avatar, Button, toast } from '../../components/ui.tsx';
 import { useI18n } from '../../i18n/index.tsx';
+import { useStepProgress } from '../../lib/onboarding.ts';
 import { useSession } from '../../lib/session.tsx';
 import { supabase } from '../../lib/supabase.ts';
 import { Step } from './Step.tsx';
@@ -13,6 +14,7 @@ export function InviteScreen({ editing }: { editing?: boolean }) {
   const { t } = useI18n();
   const { household, partners, memberColor } = useSession();
   const navigate = useNavigate();
+  const progress = useStepProgress('invite');
   const [invite, setInvite] = useState<{ code: string; expires_at: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -42,7 +44,7 @@ export function InviteScreen({ editing }: { editing?: boolean }) {
   const code = invite?.code ?? '';
 
   return (
-    <Step back={editing ? true : false} overline={household?.name} title={t('invite.title')} subtitle={t('invite.subtitle')}
+    <Step back={editing ? true : '/onboarding/household/name'} progress={editing ? undefined : progress} overline={household?.name} title={t('invite.title')} subtitle={t('invite.subtitle')}
       action={{ label: editing ? t('app.done') : undefined, onClick: () => (editing ? navigate(-1) : navigate('/onboarding/eaters')) }}>
       <div className="stack">
         <div className="invite-code" aria-live="polite" aria-label={code}>

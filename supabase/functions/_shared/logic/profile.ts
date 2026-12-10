@@ -38,7 +38,11 @@ export const PASS_REASONS: PassReason[] = ['not_tonight', 'too_long', 'had_recen
 /** Reasons about tonight rather than the dish. */
 export const TEMPORARY_REASONS = new Set<PassReason>(['not_tonight', 'too_long', 'had_recently']);
 
-/** A quiz answer: a swipe verdict, or "I like it, but not often". */
+/**
+ * A quiz answer: a swipe verdict, or "I like it, but not often". The quiz now
+ * answers with the deck's buttons only (no, yes, favourite); 'sometimes' is
+ * no longer written but still read from earlier answers.
+ */
 export type StarterVerdict = Verdict | 'sometimes';
 
 export type Rating = 'loved' | 'fine' | 'not_again' | 'not_eaten';

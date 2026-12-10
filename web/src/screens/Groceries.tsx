@@ -261,7 +261,7 @@ export function GroceriesScreen() {
           <Button small variant="text" onClick={closeSearch}>{t('groceries.closeSearch')}</Button>
         ) : (
           <button type="button" className="usuals-btn" aria-label={t('groceries.usualsOpen')} onClick={() => setUsualsOpen(true)}>
-            <Icon name="history" />
+            <Icon name="repeat" size={22} />
           </button>
         )}
       </div>
@@ -328,7 +328,7 @@ export function GroceriesScreen() {
                   <div className="list">
                     {section.items.map((item) => (
                       <SwipeRow key={item.id} label={item.display} onRemove={() => remove(item)}>
-                        <Checkbox checked={false} label={item.display} onChange={(v) => toggle(item, v)} />
+                        <Checkbox ring checked={false} label={item.display} onChange={(v) => toggle(item, v)} />
                         <button type="button" className="list-row__main list-row__tap" onClick={() => setOpenId(item.id)}>
                           <span className="list-row__title grocery-row__name">
                             {isNew(item) && (
@@ -359,7 +359,8 @@ export function GroceriesScreen() {
                       const by = members.find((m) => m.user_id === item.checked_by);
                       return (
                         <div key={item.id} className="list-row list-row--checked">
-                          <Checkbox checked label={item.display} color={memberColor(item.checked_by)} onChange={(v) => toggle(item, v)} />
+                          {/* Sage whoever ticked it: the avatar says who. */}
+                          <Checkbox ring checked label={item.display} onChange={(v) => toggle(item, v)} />
                           <button type="button" className="list-row__main list-row__tap" onClick={() => toggle(item, false)}>
                             <span className="list-row__title grocery-row__name">{item.display}</span>
                             {notSaved(item.id) && <span className="list-row__meta not-saved">{t('groceries.notSaved')}</span>}

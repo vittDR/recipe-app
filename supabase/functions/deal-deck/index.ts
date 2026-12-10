@@ -1,7 +1,8 @@
 // Deals tonight's deck for the household: filters on everyone's hard rules,
 // scores the library and stores 15 cards plus each eater's private plate.
-// Body: { who_eating: uuid[], extra_eaters?: uuid[], max_minutes?: number, mood?: Mood, filters?: DeckFilters, for_date?: 'YYYY-MM-DD' }
+// Body: { who_eating: uuid[], extra_eaters?: uuid[], guests?: number, max_minutes?: number, mood?: Mood, filters?: DeckFilters, for_date?: 'YYYY-MM-DD' }
 // extra_eaters: household_eaters at the table (absent: all of them).
+// guests: people eating here exceptionally, one plain portion each (0 to MAX_GUESTS; absent: none).
 
 import { corsHeaders, json, requireMember, serviceClient } from '../_shared/http.ts';
 import { buildDeck, OCCASIONAL_DAYS, ROTATION_DAYS, type CandidateRecipe, type DeckMember, type Diet, type Mood, type RecipeHistory } from '../_shared/logic/deck.ts';
@@ -22,6 +23,8 @@ import { groupsFrom, ruleProductIds } from '../_shared/logic/products.ts';
 const MOODS: Mood[] = ['any', 'comfort', 'light', 'healthy', 'quick', 'fancy'];
 const RECENT_COOK_DAYS = 10;
 const PANTRY_DAYS = 7;
+/** Most guests a deck takes (decks.guests check). */
+const MAX_GUESTS = 20;
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
@@ -34,6 +37,8 @@ Deno.serve(async (req) => {
   const mood: Mood = MOODS.includes(body.mood) ? body.mood : 'any';
   const maxMinutes = Number.isFinite(body.max_minutes) && body.max_minutes > 0 ? Math.round(body.max_minutes) : null;
   const filters = normaliseFilters(body.filters);
+  // Guests only add portions: no goals, no exclusions, they never swipe.
+  const guests = Number.isFinite(body.guests) ? Math.max(0, Math.min(MAX_GUESTS, Math.round(body.guests))) : 0;
 
   const { data: household } = await admin.from('households').select('timezone, equipment').eq('id', householdId).single();
   const forDate: string = /^\d{4}-\d{2}-\d{2}$/.test(body.for_date ?? '')
@@ -313,7 +318,7 @@ Deno.serve(async (req) => {
 
   const { data: deck, error: deckErr } = await admin.from('decks').insert({
     household_id: householdId, for_date: forDate, started_by: userId, who_eating: eaters,
-    extra_eaters: extraEaters.map((e) => e.id),
+    extra_eaters: extraEaters.map((e) => e.id), guests,
     max_minutes: maxMinutes, mood, filters,
   }).select('id').single();
   if (deckErr) return json({ error: deckErr.message }, 500);

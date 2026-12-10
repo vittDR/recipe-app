@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  bodyIsValid, bmi, cmFromIn, dinnerLimits, isUnderweight, dailyKcal, dinnerEstimate, inFromCm, kgFromLb, lbFromKg, referenceWeight, restingKcal, type Body,
+  bodyIsValid, bmi, cmFromIn, DEFAULT_BUILD, dinnerLimits, isUnderweight, dailyKcal, dinnerEstimate, fieldIssue, inFromCm, kgFromLb, lbFromKg,
+  referenceWeight, restingKcal, weightIssue, type Body,
 } from '../macroEstimate.ts';
 
 const man: Body = { heightCm: 175, weightKg: 70, age: 30, sex: 'male', activity: 'active', aim: 'maintain' };
@@ -29,6 +30,7 @@ test('maintaining: dinner is 35% of the day, rounded to the slider steps', () =>
   // Carbs 650 × 0.55 / 4 = 89 → 90, fat 650 × 0.35 / 9 = 25.3 → 25, fibre 650 × 15 / 1000 = 9.75 → 10.
   assert.deepEqual(dinnerEstimate(woman), {
     kcal: 650, protein: 30, carbs: 90, fat: 25, fibre: 10, floored: false, capped: false, extrasKcal: 0, aim: 'maintain',
+    dayKcal: 1850, dinnerShare: 0.35,
   });
 });
 
@@ -148,4 +150,22 @@ test('carbs, fat and fibre are the EFSA / ANSES amounts for the dinner’s calor
   assert.deepEqual([extras.carbs, extras.fat, extras.fibre], [70, 20, 8]); // 525 kcal
   // A standard 750 kcal dinner, the goals screen's defaults.
   assert.deepEqual(dinnerLimits(750), { carbs: 105, fat: 30, fibre: 11 });
+});
+
+test('without a sex, the constant is the mean of the two', () => {
+  const unsaid = { ...woman, sex: 'unsaid' as const };
+  assert.equal(restingKcal(unsaid), (restingKcal(woman) + restingKcal({ ...woman, sex: 'male' })) / 2);
+  assert.deepEqual(DEFAULT_BUILD.unsaid, { heightCm: 170, weightKg: 68 });
+});
+
+test('the number questions explain what they can’t use', () => {
+  assert.equal(fieldIssue('age', 34), null);
+  assert.equal(fieldIssue('age', 16), 'minor');
+  assert.equal(fieldIssue('age', 120), 'range');
+  assert.equal(fieldIssue('heightCm', Number.NaN), 'range');
+  assert.equal(weightIssue(170, 68), null);
+  assert.equal(weightIssue(170, 20), 'range');
+  assert.equal(weightIssue(230, 31), 'bmi'); // a BMI of 5.9
+  assert.equal(weightIssue(120, 240), 'bmi'); // 166.7
+  assert.equal(weightIssue(100, 60), null); // the height is the height question's problem
 });

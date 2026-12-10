@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { APPLIANCES } from '@logic/facets.ts';
 import { storeKey } from '@logic/groceries.ts';
 import { productName, type Product } from '@logic/products.ts';
 import { useNavigate } from 'react-router';
@@ -7,6 +8,7 @@ import { EaterList } from '../components/EaterList.tsx';
 import { MemberList } from '../components/Members.tsx';
 import { Button, Chip, confirmSheet, Field, ListRow, Screen, SearchField, Section, Sheet, SheetHeader, Spinner } from '../components/ui.tsx';
 import { useI18n } from '../i18n/index.tsx';
+import { APPLIANCE_LABEL } from '../lib/equipment.ts';
 import { useLive, useSave } from '../lib/hooks.ts';
 import { searchProducts, useGroceryCatalog } from '../lib/products.ts';
 import { useSession } from '../lib/session.tsx';
@@ -31,9 +33,14 @@ export function SettingsScreen() {
   const hid = household!.id;
   const [newStore, setNewStore] = useState('');
   const [stapleQuery, setStapleQuery] = useState('');
-  const [open, setOpen] = useState<'staples' | 'aisles' | null>(null);
+  const [zoneQuery, setZoneQuery] = useState('');
+  const [open, setOpen] = useState<'staples' | 'aisles' | 'timezone' | null>(null);
   const { data: catalog } = useGroceryCatalog(hid);
-  const zones = typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : [household!.timezone];
+  const allZones = typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : [];
+  const zones = open === 'timezone'
+    ? (allZones.includes(household!.timezone) ? allZones : [household!.timezone, ...allZones])
+      .filter((z) => z.toLowerCase().includes(zoneQuery.trim().toLowerCase().replace(/ /g, '_'))).slice(0, 60)
+    : [];
 
   const { data, reload } = useLive<SettingsData>(`settings:${hid}`, async () => {
     const [aisles, stores, staples, plan] = await Promise.all([
@@ -121,6 +128,12 @@ export function SettingsScreen() {
     navigate('/onboarding/household', { replace: true });
   };
 
+  const equipmentMeta = household?.equipment
+    ? (household.equipment.length
+      ? APPLIANCES.filter((a) => household.equipment!.includes(a)).map((a) => t(`ob.equipment.items.${APPLIANCE_LABEL[a]}`)).join(', ')
+      : t('us.equipmentNone'))
+    : t('us.equipmentAll');
+
   const days = list('plan.days');
   const together = (data?.plan ?? []).filter((d) => d.cook_at_home).map((d) => days[d.weekday - 1]);
 
@@ -137,10 +150,17 @@ export function SettingsScreen() {
         <EaterList />
       </Section>
 
-      <Section label={t('settings.groceries')}>
+      {/* The kitchen belongs to the household, not to one person (it was under Preferences). */}
+      <Section label={t('settings.kitchen')}>
         <div className="list">
+          <ListRow to="/us/equipment" tile="sage" icon={<Icon name="pot" size={18} />} title={t('us.equipment')} meta={equipmentMeta} />
           <ListRow tile="sage" icon={<Icon name="home" size={18} />} title={t('settings.staplesRow')}
             value={tn('settings.items', staples.length)} chevron onClick={() => setOpen('staples')} />
+        </div>
+      </Section>
+
+      <Section label={t('settings.groceries')}>
+        <div className="list">
           <ListRow tile="sage" icon={<Icon name="basket" size={18} />} title={t('settings.aisleOrder')}
             value={sections.length || undefined} chevron onClick={() => setOpen('aisles')} />
         </div>
@@ -160,9 +180,9 @@ export function SettingsScreen() {
               onBlur={(e) => e.target.value.trim() && e.target.value !== household!.name && void update({ name: e.target.value.trim() })} />
           </Field>
           <Field label={t('settings.timezone')}>
-            <select className="input" value={household!.timezone} onChange={(e) => void update({ timezone: e.target.value })}>
-              {zones.map((z) => <option key={z} value={z}>{z}</option>)}
-            </select>
+            <div className="list">
+              <ListRow title={household!.timezone.replace(/_/g, ' ')} chevron onClick={() => { setZoneQuery(''); setOpen('timezone'); }} />
+            </div>
           </Field>
         </div>
       </Section>
@@ -223,6 +243,19 @@ export function SettingsScreen() {
             onChange={(e) => setNewStore(e.target.value)} aria-label={t('settings.addStore')} />
           <Button small variant="secondary" type="submit" disabled={!newStore.trim()}>{t('settings.addStore')}</Button>
         </form>
+      </Sheet>
+      <Sheet open={open === 'timezone'} onClose={() => setOpen(null)} label={t('settings.timezone')} className="sheet--fixed">
+        <SheetHeader title={t('settings.timezone')} action={<Button small variant="text" onClick={() => setOpen(null)}>{t('app.done')}</Button>} />
+        <div className="stack">
+          <SearchField value={zoneQuery} onChange={setZoneQuery} placeholder={t('settings.timezone')} label={t('settings.timezone')} />
+          <div className="list" role="listbox" aria-label={t('settings.timezone')}>
+            {zones.map((z) => (
+              <ListRow key={z} role="option" selected={z === household!.timezone} title={z.replace(/_/g, ' ')}
+                trailing={z === household!.timezone ? <span className="text-accent"><Icon name="check" size={18} /></span> : undefined}
+                onClick={() => { setOpen(null); if (z !== household!.timezone) void update({ timezone: z }); }} />
+            ))}
+          </div>
+        </div>
       </Sheet>
     </Screen>
   );

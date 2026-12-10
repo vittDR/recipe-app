@@ -217,6 +217,8 @@ export function SwipeRow({ children, onRemove, label, className = '' }: {
     if (!el) return;
     el.style.transition = animate ? 'transform 0.2s ease' : 'none';
     el.style.transform = x ? `translateX(${x}px)` : '';
+    // The red layer shows only while the row moves: at rest it would tint the card's rounded corners.
+    if (x) el.parentElement?.classList.add('swipe--moving');
   };
 
   return (
@@ -259,6 +261,9 @@ export function SwipeRow({ children, onRemove, label, className = '' }: {
         onPointerCancel={() => {
           drag.current = null;
           place(0, true);
+        }}
+        onTransitionEnd={(e) => {
+          if (!e.currentTarget.style.transform) e.currentTarget.parentElement?.classList.remove('swipe--moving');
         }}
         onClickCapture={(e) => {
           // The click that ends a swipe isn't a tap.

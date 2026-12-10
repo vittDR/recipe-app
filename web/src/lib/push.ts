@@ -54,3 +54,26 @@ export async function enablePush(userId: string): Promise<PushState> {
   if (error) throw new Error(error.message);
   return 'on';
 }
+
+/**
+ * What stops notifications here, named with its fix (Us, Notifications):
+ * blocked in the browser (a sheet says how to allow them again), or a plain
+ * tab, where reminders need the app installed first.
+ */
+export function pushProblem(state: PushState | null): 'blocked' | 'install' | null {
+  if (state === 'denied') return 'blocked';
+  if (state !== null && state !== 'on' && !isStandalone()) return 'install';
+  return null;
+}
+
+/** Whose steps "How to fix" shows. */
+export type BrowserKind = 'ios' | 'android' | 'chrome' | 'safari' | 'firefox';
+
+export function browserKind(): BrowserKind {
+  const ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod/.test(ua)) return 'ios';
+  if (/Android/.test(ua)) return 'android';
+  if (/Firefox\//.test(ua)) return 'firefox';
+  if (/Safari\//.test(ua) && !/Chrome\/|Chromium\/|Edg\//.test(ua)) return 'safari';
+  return 'chrome';
+}

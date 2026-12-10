@@ -3,22 +3,26 @@
 // one switch per kind. Muted kinds are stored on the profile; enqueue_push
 // skips them. Turning it on also registers this phone; where it can't be (the
 // simulator, a build without push), the choice is still saved and the row says
-// this phone can't receive them yet. Only a refused permission blocks the switch.
+// this phone can't receive them yet. Only a refused permission blocks the switch:
+// the row then names the place ("Off in iPhone Settings") with a "Turn on" chip.
+// The two evening notifications and their times live here only.
 import { useEffect, useState } from 'react';
-import { Linking } from 'react-native';
-import { List, ListRow, Screen, Section, Spinner, Switch } from '@/components/ui.tsx';
+import { Linking, Platform } from 'react-native';
+import { Button, List, ListRow, Screen, Section, Spinner, Switch, T } from '@/components/ui.tsx';
 import { TimedNotifications } from '@/features/us/TimedNotifications.tsx';
 import { enablePush, pushState, type PushState } from '@/lib/push.ts';
 import { useLive, useSave } from '@platform/hooks';
 import { useI18n, type MessageKey } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
+import { useWaitingLabel } from '@web/lib/people.ts';
 
 /** What people switch, and the outbox kinds each switch covers (as on the web). */
-const KINDS: { key: 'deck' | 'waiting' | 'result' | 'joined' | 'groceries'; kinds: string[] }[] = [
+const KINDS: { key: 'deck' | 'waiting' | 'result' | 'plans' | 'joined' | 'groceries'; kinds: string[] }[] = [
   { key: 'deck', kinds: ['deck_dealt'] },
   { key: 'waiting', kinds: ['partner_finished', 'nudge'] },
   { key: 'result', kinds: ['match', 'no_match'] },
+  { key: 'plans', kinds: ['meal_planned', 'meal_moved', 'meal_removed'] },
   { key: 'joined', kinds: ['partner_joined'] },
   { key: 'groceries', kinds: ['groceries_added'] },
 ];
@@ -33,6 +37,7 @@ export default function NotificationsScreen() {
   const { userId } = useSession();
   const write = useSave();
   const [push, setPush] = useState<PushState | null>(null);
+  const waiting = useWaitingLabel();
   const { data: prefs, set: setPrefs, reload } = useLive<Prefs>(`notifications:${userId}`, async () =>
     must(await supabase.from('profiles').select('push_enabled, push_muted').eq('id', userId!).single()) as Prefs);
 
@@ -81,12 +86,14 @@ export default function NotificationsScreen() {
         <>
           <List style={{ marginTop: 24 }}>
             <ListRow title={t('notifications.allow')}
-              meta={push === 'denied' ? t('notifications.denied')
+              meta={push === 'denied' ? <T v="footnote" color="danger">{t(Platform.OS === 'ios' ? 'us.notificationsOffIos' : 'us.notificationsOffAndroid')}</T>
                 : undelivered ? t('notifications.unavailable') : allowed ? t('notifications.allowHint') : t('notifications.allowOffHint')}
               // Denied: the system settings are the only place to turn it back on. On but not
               // reaching this phone: try registering it again.
               onPress={push === 'denied' ? () => void Linking.openSettings() : undelivered ? () => void register() : undefined}
-              trailing={<Switch checked={allowed} disabled={push === 'denied'} label={t('notifications.allow')} onChange={(v) => void setAllowed(v)} />} />
+              trailing={push === 'denied'
+                ? <Button small variant="secondary" onPress={() => void Linking.openSettings()}>{t('us.turnOn')}</Button>
+                : <Switch checked={allowed} label={t('notifications.allow')} onChange={(v) => void setAllowed(v)} />} />
           </List>
 
           {allowed && (
@@ -99,7 +106,7 @@ export default function NotificationsScreen() {
               <List>
                 {KINDS.map(({ key, kinds }) => {
                   const on = !kinds.some((k) => prefs.push_muted.includes(k));
-                  const label = t(`notifications.${key}` as MessageKey);
+                  const label = key === 'waiting' ? waiting : t(`notifications.${key}` as MessageKey);
                   return (
                     <ListRow key={key} title={label} meta={t(`notifications.${key}Hint` as MessageKey)}
                       trailing={<Switch checked={on} label={label} onChange={(v) => void setKind(kinds, v)} />} />

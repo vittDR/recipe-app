@@ -20,8 +20,9 @@ export type FilterProtein = (typeof FILTER_PROTEINS)[number];
 const MEAT_PROTEINS: FilterProtein[] = ['chicken', 'turkey', 'beef', 'pork', 'lamb'];
 const FISH_PROTEINS: FilterProtein[] = ['fish', 'prawns'];
 
-/** The protein choices that make sense for a diet: no meat for pescatarians, no meat or fish for vegetarians. */
+/** The protein choices that make sense for a diet: no meat for pescatarians, no meat or fish for vegetarians, only plants for vegans. */
 export function proteinsForDiet(diet: Diet): FilterProtein[] {
+  if (diet === 'vegan') return FILTER_PROTEINS.filter((p) => p === 'tofu' || p === 'pulses');
   if (diet === 'vegetarian') return FILTER_PROTEINS.filter((p) => !MEAT_PROTEINS.includes(p) && !FISH_PROTEINS.includes(p));
   if (diet === 'pescatarian') return FILTER_PROTEINS.filter((p) => !MEAT_PROTEINS.includes(p));
   return [...FILTER_PROTEINS];

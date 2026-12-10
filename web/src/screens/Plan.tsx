@@ -1,5 +1,4 @@
-import { TimedNotifications } from '../components/TimedNotifications.tsx';
-import { Checkbox, ListRow, Screen, Section } from '../components/ui.tsx';
+import { Checkbox, ListRow, Screen } from '../components/ui.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import { useLive, useSave } from '../lib/hooks.ts';
 import { useSession } from '../lib/session.tsx';
@@ -33,9 +32,6 @@ export function PlanScreen() {
           );
         })}
       </div>
-      <Section label={t('notifications.title')}>
-        <TimedNotifications />
-      </Section>
     </Screen>
   );
 }

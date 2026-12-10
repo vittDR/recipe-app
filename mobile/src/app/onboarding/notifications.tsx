@@ -48,7 +48,7 @@ export default function NotifyStep() {
   };
 
   return (
-    <Step back progress={setup} title={t('ob.notify.title')} subtitle={t('ob.notify.subtitle')}
+    <Step back={setup.back} progress={setup} onSkip={setup.next} title={t('ob.notify.title')} subtitle={t('ob.notify.subtitle')}
       action={{ label: t('ob.notify.enable'), icon: 'bell', onPress: () => void enable(), disabled: busy }}
       footer={<Button block variant="text" onPress={setup.next}>{t('ob.notify.later')}</Button>}>
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ marginTop: space(9) }}>

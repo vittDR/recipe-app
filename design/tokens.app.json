@@ -1,9 +1,13 @@
 {
-  "$description": "App-only tokens that Household Warm v2 (tokens.json) doesn't define: destructive red, member colours for a third person and beyond, larger spacing steps, one regular-weight small text style, the tab bar shadow and control shadows. Same shape rules as tokens.json; run `npm run theme` in web/ after editing.",
+  "$description": "App-only tokens that Household Warm v2 (tokens.json) doesn't define: destructive red, amber (the middle level of time and effort; carbs) and blue (fat), member colours for a third person and beyond, larger spacing steps, one regular-weight small text style, the tab bar shadow and control shadows. Same shape rules as tokens.json; run `npm run theme` in web/ after editing.",
   "color": {
-    "danger": { "light": "#b3261e", "dark": "#f2857c" }
+    "danger": { "light": "#b3261e", "dark": "#f2857c" },
+    "amber": { "light": "#b7812a", "dark": "#e0b25e" },
+    "amber-soft": { "light": "#f6ecd9", "dark": "#3a2f1c" },
+    "blue": { "light": "#3d6f8c", "dark": "#93c0da" },
+    "blue-soft": { "light": "#e1edf3", "dark": "#1d2c35" }
   },
-  "member": ["#e07a5f", "#6f7fd6", "#5e8a45", "#8c5a9e", "#b7812a", "#2f8a86"],
+  "member": ["#c4603f", "#5563c8", "#5e8a45", "#8c5a9e", "#b7812a", "#2f8a86"],
   "spacing": { "space-8": "24px", "space-9": "32px", "space-10": "40px" },
   "type": {
     "footnote": { "fontSize": "13px", "lineHeight": "18px", "fontWeight": 400 }

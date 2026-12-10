@@ -30,6 +30,16 @@ test('hard filters: never list, diet, time, recently cooked', () => {
   assert.deepEqual(deck.map((c) => c.recipeId).sort(), ['dal', 'salmon']);
 });
 
+test('a vegan gets only recipes tagged vegan, and only plant ones', () => {
+  const recipes = [
+    recipe('dal', { tags: ['vegan'] }),
+    recipe('omelette'),
+    recipe('odd tag', { dietClass: 'fish', tags: ['vegan'] }),
+  ];
+  const deck = buildDeck(recipes, [member(), member({ userId: 'v', diet: 'vegan' })], new Map(), { random: fixed });
+  assert.deepEqual(deck.map((c) => c.recipeId), ['dal']);
+});
+
 test('advanced filters are hard filters; a recipe that can\'t be read is left out of a filtered deck', () => {
   const facets = (proteins: ('chicken' | 'prawns')[]) => ({ proteins, cuisines: [], bases: [], heat: 0 });
   const recipes = [recipe('teriyaki chicken', { facets: facets(['chicken']) }), recipe('prawn curry', { facets: facets(['prawns']) }), recipe('unread')];

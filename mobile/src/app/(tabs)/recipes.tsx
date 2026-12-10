@@ -19,18 +19,32 @@ import { myPlate } from '@web/lib/portion.ts';
 import { recipeTitle } from '@web/lib/recipeText.ts';
 import { useTags } from '@web/lib/tags.ts';
 import { RECIPE_COLLECTIONS } from '@web/lib/types.ts';
+import { StatPills } from '@/components/Choice.tsx';
 import {
   Button, Chip, Icon, List, ListRow, Press, RecipePhoto, SearchField, Sheet, SheetHeader, Spinner, T, TabHeader, Tag,
 } from '@/components/ui.tsx';
 import { radius, space, touch, useTheme } from '@/theme/index.tsx';
 
-/** A row of chips that scrolls sideways, edge to edge. */
+/**
+ * A row of chips that scrolls sideways, edge to edge. It fades out at both
+ * edges (over its padding), so a chip running off the screen reads as "more
+ * this way" rather than clipped. Web: .chips--fade.
+ */
 function ChipRow({ children, label }: { children: React.ReactNode; label?: string }) {
+  const { c } = useTheme();
+  const fade = (side: 'left' | 'right') => ({
+    position: 'absolute' as const, top: 0, bottom: 0, [side]: 0, width: space(7),
+    backgroundImage: `linear-gradient(to ${side === 'left' ? 'right' : 'left'}, ${c.paper}, ${c.paper}00)`,
+  });
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel={label}
-      style={{ marginHorizontal: -space(7), flexGrow: 0 }} contentContainerStyle={{ gap: space(2), paddingHorizontal: space(7), paddingVertical: 3 }}>
-      {children}
-    </ScrollView>
+    <View style={{ marginHorizontal: -space(7) }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel={label}
+        style={{ flexGrow: 0 }} contentContainerStyle={{ gap: space(2), paddingHorizontal: space(7), paddingVertical: 3 }}>
+        {children}
+      </ScrollView>
+      <View pointerEvents="none" style={fade('left')} />
+      <View pointerEvents="none" style={fade('right')} />
+    </View>
   );
 }
 
@@ -48,8 +62,6 @@ export default function RecipesScreen() {
   const catalog = useCatalog();
   const [adding, setAdding] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  // My plate, as on the recipe page: the recipe's serving times my servings.
-  const plateProtein = (r: LibraryRow) => myPlate(r, goals)?.protein_g;
 
   const { data, loading, reload } = useLive<LibraryRow[]>(`recipes:${household!.id}`, async () =>
     must(await supabase.from('library_recipes').select(LIBRARY_SELECT).order('created_at', { ascending: false })) as LibraryRow[],
@@ -59,7 +71,7 @@ export default function RecipesScreen() {
   // Only what this person eats: a vegetarian never sees the household's steak. The catalogue keeps every ingredient.
   const diet = useDiet();
   const library = useMemo(() => (data && catalog && diet
-    ? data.filter((r) => fitsDiet(dietClassOf(r.recipe_ingredients.map((i) => catalog.find(i.name))), diet))
+    ? data.filter((r) => fitsDiet(dietClassOf(r.recipe_ingredients.map((i) => catalog.find(i.name))), diet, r.tags))
     : []), [data, catalog, diet]);
   const ordered = useMemo(() => dailyOrder(library, day), [library, day]);
   // Facet chips that would show everything (veggie for a vegetarian) or nothing (fish for one) are left out.
@@ -126,7 +138,8 @@ export default function RecipesScreen() {
         initialNumToRender={8}
         renderItem={({ item: r }) => {
           if (!r) return <View style={{ flex: 1 }} />;
-          const protein = plateProtein(r);
+          // My plate, as on the recipe page: the recipe's serving times my servings.
+          const plate = myPlate(r, goals);
           const effort = effortLabels(r.equipment, i18n);
           return (
             <Press accessibilityRole="link" onPress={() => router.push(`/recipes/${r.id}`)}
@@ -139,12 +152,12 @@ export default function RecipesScreen() {
                   </View>
                 )}
               </View>
-              <View style={{ padding: space(4), gap: 2 }}>
+              <View style={{ flex: 1, padding: space(4), gap: space(2) }}>
                 <T v="callout" weight="600" numberOfLines={2}>{recipeTitle(r, i18n.locale)}</T>
-                <T v="callout" color="muted">
-                  {[r.total_min && `${r.total_min} min`, protein && t('recipe.protein', { n: Math.round(protein) })].filter(Boolean).join(' · ')}
-                </T>
-                {effort.length > 0 && <T v="caption" color="muted">{effort.join(' · ')}</T>}
+                {/* A tile is too narrow for four pills on one line: here they wrap. */}
+                <StatPills minutes={r.total_min} difficulty={r.difficulty} kcal={plate?.kcal} protein={plate?.protein_g} style={{ flexWrap: 'wrap' }} />
+                {/* Always there, empty or not, so every card has the same structure. */}
+                <T v="caption" color="muted" numberOfLines={1} style={{ marginTop: 'auto' }}>{effort.join(' · ') || ' '}</T>
               </View>
             </Press>
           );

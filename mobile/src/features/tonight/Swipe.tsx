@@ -30,15 +30,15 @@ import { RecipeView } from '@/features/recipes/RecipeView.tsx';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 import { GlassBadge } from './parts.tsx';
 
-const SWIPE_X = 100;
-const SWIPE_UP = 120;
+export const SWIPE_X = 100;
+export const SWIPE_UP = 120;
 const SAVE_TIMEOUT_MS = 15_000;
 /** How long a card takes to leave. */
-const LEAVE_MS = 300;
-const FAV_MS = 780;
+export const LEAVE_MS = 300;
+export const FAV_MS = 780;
 const SAVE_RETRIES = 2;
 /** The action row's height, kept clear under the expanded recipe. */
-const ACTIONS_H = 62 + 2 * space(8);
+export const ACTIONS_H = 62 + 2 * space(8);
 
 /** Aborts a request that hangs, so a stalled connection fails fast and is retried. */
 function timeoutSignal(ms: number): AbortSignal {
@@ -107,8 +107,8 @@ function Badge({ card, data, inline }: { card: DeckCard; data: DeckData; inline?
     : <GlassBadge icon="dot" style={style}>{badge}</GlassBadge>;
 }
 
-/** The stamps a card shows as it goes towards a verdict. */
-function Stamps({ x, y }: { x: SharedValue<number>; y: SharedValue<number> }) {
+/** The stamps a card shows as it goes towards a verdict (also the taste quiz's cards). */
+export function Stamps({ x, y }: { x: SharedValue<number>; y: SharedValue<number> }) {
   const { t } = useI18n();
   const { c } = useTheme();
   const yes = useAnimatedStyle(() => ({ opacity: Math.max(0, Math.min(1, x.get() / SWIPE_X)) }));
@@ -299,7 +299,7 @@ function SwipeCard({ card, role, leaving, returnFrom, pull, data, details, onVer
 }
 
 /** Undo, pass, like, indispensable: the same row under the card and over the expanded recipe. */
-function Actions({ onDecide, onUndo, canUndo }: { onDecide: (v: Verdict) => void; onUndo: () => void; canUndo: boolean }) {
+export function Actions({ onDecide, onUndo, canUndo }: { onDecide: (v: Verdict) => void; onUndo: () => void; canUndo: boolean }) {
   const { t } = useI18n();
   const { c, shadow } = useTheme();
   const btn = (icon: IconName, label: string, onPress: () => void, look: { size: number; bg: string; fg: string; shadow: string; icon: number; filled?: boolean; stroke?: number }, disabled?: boolean) => (
@@ -319,7 +319,7 @@ function Actions({ onDecide, onUndo, canUndo }: { onDecide: (v: Verdict) => void
 }
 
 /** Where a card went for a verdict, for undo to bring it back from. */
-function offFor(verdict: Verdict, width: number, height: number) {
+export function offFor(verdict: Verdict, width: number, height: number) {
   if (verdict === 'must') return { x: 0, y: -height * 1.15 };
   const sign = verdict === 'yes' ? 1 : -1;
   return { x: sign * (width * 1.15 + 120), y: -40 };
@@ -493,7 +493,7 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
         {top && (
           <View style={{ flex: 1, backgroundColor: c.paper }} accessibilityLabel={recipeTitle(top.recipe, locale)}>
             {/* The same recipe page as from the Recipes tab, for this deck's eaters. */}
-            <RecipeView id={top.recipe_id} preview={top.recipe} table={{ eaters: data.deck.who_eating, extra: data.deck.extra_eaters }}
+            <RecipeView id={top.recipe_id} preview={top.recipe} table={{ eaters: data.deck.who_eating, extra: data.deck.extra_eaters, guests: data.deck.guests }}
               bottomInset={ACTIONS_H}
               leading={(
                 <Press onPress={() => setExpanded(false)} accessibilityLabel={t('swipe.collapse')}

@@ -1,9 +1,9 @@
 // A recipe, the same wherever it opens: from the Recipes tab (RecipeScreen) or
 // from a card in a deck (the expanded card in Swipe). Photo with its buttons
-// (back or close on the left; "i" and the heart on the right; the deck's badge
-// at the bottom), then the body: facts, portions and who eats what, cookware,
-// ingredients for everyone at the table, steps. Macros, tags and source are in
-// the "i" sheet. What happens at the bottom (cook, or swipe) is the caller's.
+// (back or close on the left; the macros chart and the heart on the right; the
+// deck's badge at the bottom), then the body: stats, portions and who eats what,
+// cookware, ingredients for everyone at the table, steps. Macros, tags and
+// source are in the chart's sheet. What happens at the bottom (cook, or swipe) is the caller's.
 import { useMemo, useState, type ReactNode } from 'react';
 import { classifyRow, plateParts } from '@logic/classify.ts';
 import { dietClassOf } from '@logic/ingredients.ts';
@@ -28,6 +28,8 @@ import { Button, Spinner, imageStyle, recipeEmoji } from './ui.tsx';
 export interface Table {
   eaters: string[];
   extra?: string[] | null;
+  /** Guests at the table: a plain portion each. */
+  guests?: number | null;
 }
 
 interface RecipeData {
@@ -43,7 +45,7 @@ interface RecipeData {
   mark: HouseholdRecipe | null;
 }
 
-export function RecipeView({ id, preview, table, leading, badge, children }: {
+export function RecipeView({ id, preview, table, leading, badge, children, bottom }: {
   id: string;
   /** The recipe as already known (a deck card), for the photo while the rest loads. */
   preview?: Pick<Recipe, 'title' | 'tags' | 'image_path'>;
@@ -54,6 +56,8 @@ export function RecipeView({ id, preview, table, leading, badge, children }: {
   badge?: ReactNode;
   /** After the steps, given the recipe: e.g. Remove recipe. */
   children?: (recipe: Recipe) => ReactNode;
+  /** The pinned bar at the bottom, given the recipe once loaded: e.g. Cook and Plan for a day. */
+  bottom?: (recipe: Recipe | null) => ReactNode;
 }) {
   const { t, tn, locale } = useI18n();
   const catalog = useCatalog();
@@ -63,7 +67,7 @@ export function RecipeView({ id, preview, table, leading, badge, children }: {
   const [splitOpen, setSplitOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const today = todayIn(household!.timezone);
-  const tableKey = table ? `:${[...table.eaters].sort().join(',')}+${[...(table.extra ?? [])].sort().join(',')}` : '';
+  const tableKey = table ? `:${[...table.eaters].sort().join(',')}+${[...(table.extra ?? [])].sort().join(',')}+${table.guests ?? 0}` : '';
   const { data, reload, set } = useLive<RecipeData>(`recipe:${id}${tableKey}`, async () => {
     const [r, ings, cooked, mark] = await Promise.all([
       supabase.from('recipes').select('*').eq('id', id).single(),
@@ -77,7 +81,7 @@ export function RecipeView({ id, preview, table, leading, badge, children }: {
     const recipe = must(r) as Recipe;
     const ingredients = must(ings) as RecipeIngredient[];
     // Everyone at the table, each plate scaled part by part.
-    const at = table && { eaters: table.eaters, extra: table.extra ?? [] };
+    const at = table && { eaters: table.eaters, extra: table.extra ?? [], guests: table.guests ?? 0 };
     const [proposals, portion, plates] = await Promise.all([
       loadProposals(household!.id, ingredients),
       fetchPortion(recipe, ingredients, at),
@@ -106,6 +110,7 @@ export function RecipeView({ id, preview, table, leading, badge, children }: {
           {badge}
         </div>
         <div className="recipe-sheet"><Spinner /></div>
+        {bottom?.(null)}
       </>
     );
   }
@@ -144,7 +149,7 @@ export function RecipeView({ id, preview, table, leading, badge, children }: {
         {leading}
         <span className="recipe-photo__right">
           <button type="button" className="icon-btn icon-btn--glass" aria-label={t('macros.open')} onClick={() => setAboutOpen(true)}>
-            <Icon name="info" />
+            <Icon name="chart" strokeWidth={2.6} />
           </button>
           <HeartButton glass on={favorite} onChange={(on) => void toggleFavorite(on)} />
         </span>
@@ -155,9 +160,10 @@ export function RecipeView({ id, preview, table, leading, badge, children }: {
           onPortions={data.plates && data.plates.length > 1 ? () => setSplitOpen(true) : undefined} atHome={data.atHome}
           plate={portion && { kcal: portion.kcal, protein_g: portion.protein_g }}
           overline={overline || undefined}
-          onMacros={() => setAboutOpen(true)}
           ingredientsAction={(
-            <Button small variant="text" onClick={() => setListOpen(true)}><Icon name="basket" size={18} /> {t('tonight.groceries')}</Button>
+            <Button small variant="text" className="recipe-groceries" onClick={() => setListOpen(true)}>
+              <Icon name="basket" size={18} strokeWidth={2.5} /> {t('recipe.addToGroceries')}
+            </Button>
           )}>
           {children?.(recipe)}
         </RecipeBody>
@@ -177,6 +183,7 @@ export function RecipeView({ id, preview, table, leading, badge, children }: {
           <a href={recipe.source_url} target="_blank" rel="noreferrer">{recipe.source_name ?? new URL(recipe.source_url).hostname}</a>
         )} />
       <AddToListSheet open={listOpen} onClose={() => { setListOpen(false); void reload(); }} meals={listMeals} />
+      {bottom?.(recipe)}
     </>
   );
 }

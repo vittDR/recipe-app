@@ -105,7 +105,7 @@ interface ListSection {
 
 export default function GroceriesScreen() {
   const { t, tn, locale } = useI18n();
-  const { c, shadow } = useTheme();
+  const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const { userId, household, memberName, memberColor, members, isCatalogAdmin: isAdmin } = useSession();
   const { amount } = useAmount();
@@ -294,13 +294,14 @@ export default function GroceriesScreen() {
   // --- rows ----------------------------------------------------------------
 
   const card = { backgroundColor: c.surface };
-  const rowStyle = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: space(4), minHeight: 52, paddingVertical: space(3), paddingHorizontal: space(6) };
+  // Dense rows, about ten above the tab bar on a 390x844 phone.
+  const rowStyle = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: space(4), minHeight: 46, paddingVertical: space(1), paddingHorizontal: space(5) };
 
   const renderItem = ({ item, section, index: i }: { item: ListItem; section: ListSection; index: number }) => {
     const last = i === section.data.length - 1;
     const edge = [
       card,
-      i > 0 ? { borderTopWidth: 0.5, borderTopColor: c.line } : null,
+      i > 0 ? { borderTopWidth: 0.5, borderTopColor: c.line } : { borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, overflow: 'hidden' as const },
       last ? { borderBottomLeftRadius: radius.xl, borderBottomRightRadius: radius.xl, overflow: 'hidden' as const } : null,
     ];
     const name = (struck: boolean) => (
@@ -320,7 +321,8 @@ export default function GroceriesScreen() {
       const by = members.find((m) => m.user_id === item.checked_by);
       return (
         <View style={[edge, rowStyle]}>
-          <Checkbox checked label={item.display} color={memberColor(item.checked_by)} onChange={(v) => toggle(item, v)} />
+          {/* Sage whoever ticked it: the avatar says who. */}
+          <Checkbox ring checked label={item.display} onChange={(v) => toggle(item, v)} />
           <Pressable style={{ flex: 1, minWidth: 0 }} accessibilityRole="button" accessibilityLabel={item.display} onPress={() => toggle(item, false)}>
             {name(true)}
           </Pressable>
@@ -337,14 +339,14 @@ export default function GroceriesScreen() {
       <View style={edge}>
         <SwipeRow label={item.display} onRemove={() => remove(item)}>
           <View style={rowStyle}>
-            <Checkbox checked={false} label={item.display} onChange={(v) => toggle(item, v)} />
+            <Checkbox ring checked={false} label={item.display} onChange={(v) => toggle(item, v)} />
             <Pressable style={{ flex: 1, minWidth: 0, alignSelf: 'stretch', justifyContent: 'center' }} accessibilityRole="button"
               accessibilityLabel={item.display} onPress={() => setOpenId(item.id)}>
               {name(false)}
             </Pressable>
             {item.quantity !== null && (
               <Press onPress={() => setAmountId(item.id)} accessibilityLabel={t('groceries.amountOf', { name: item.display })} hitSlop={8}>
-                <T v="callout" color="ink-2">{amount(item.quantity, item.unit)}</T>
+                <T v="callout" color="muted">{amount(item.quantity, item.unit)}</T>
               </Press>
             )}
           </View>
@@ -353,12 +355,12 @@ export default function GroceriesScreen() {
     );
   };
 
+  // The label sits above its card, not inside it.
   const renderSectionHeader = ({ section }: { section: ListSection }) => (
-    <View style={[card, {
-      marginTop: space(5), borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl,
-      flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 40,
-      paddingTop: space(4), paddingHorizontal: space(6), paddingBottom: space(1),
-    }]}>
+    <View style={{
+      marginTop: space(4), marginBottom: space(2), marginHorizontal: space(1), minHeight: 18,
+      flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    }}>
       <T v="label" color="muted" accessibilityRole="header" style={{ flexShrink: 1 }}>{section.title}</T>
       {section.cart && <Button small variant="text" onPress={clearCart}>{t('groceries.clear')}</Button>}
     </View>
@@ -379,8 +381,8 @@ export default function GroceriesScreen() {
           <Button small variant="text" onPress={closeSearch}>{t('groceries.closeSearch')}</Button>
         ) : (
           <Press onPress={() => setUsualsOpen(true)} accessibilityLabel={t('groceries.usualsOpen')}
-            style={{ width: 50, height: 50, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: c.surface, boxShadow: shadow.card }}>
-            <Icon name="history" color={c['accent-text']} />
+            style={{ width: 50, height: 50, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', backgroundColor: c['sage-soft'] }}>
+            <Icon name="repeat" size={22} color={c['sage-strong']} />
           </Press>
         )}
       </View>
@@ -415,22 +417,22 @@ export default function GroceriesScreen() {
 
       {showList && (
         <>
-          <View style={{ marginTop: space(6) }}>
+          {total > 0 && (
+            <View accessibilityLabel={t('groceries.progress', { n: cart.length, total })} style={{ gap: space(2), marginTop: space(4) }}>
+              <T v="callout" color="muted">
+                {cart.length > 0 ? t('groceries.progress', { n: cart.length, total }) : tn('groceries.onList', total)}
+              </T>
+              {/* Sage on the list only here: the bar, the usuals tile and ticked boxes. */}
+              <ProgressBar value={cart.length} max={total} color={c.sage} track={c['sage-soft']} />
+            </View>
+          )}
+          <View style={{ marginTop: space(4) }}>
             <Segmented<GroupMode> label={t('groceries.by')} value={mode} onChange={setMode} options={[
               { value: 'aisle', label: t('groceries.aisle') },
               { value: 'recipe', label: t('groceries.recipe') },
               { value: 'az', label: t('groceries.az') },
             ]} />
           </View>
-          {total > 0 && (
-            <View accessibilityLabel={t('groceries.progress', { n: cart.length, total })}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: space(5), marginTop: space(6), marginHorizontal: space(1) }}>
-              <View style={{ flex: 1 }}><ProgressBar value={cart.length} max={total} /></View>
-              <T v="callout" weight="600">
-                {cart.length > 0 ? t('groceries.progress', { n: cart.length, total }) : tn('groceries.onList', total)}
-              </T>
-            </View>
-          )}
         </>
       )}
     </View>

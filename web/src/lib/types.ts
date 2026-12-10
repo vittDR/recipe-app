@@ -8,7 +8,7 @@ export type Verdict = 'pass' | 'yes' | 'must';
 export type Mood = 'any' | 'comfort' | 'light' | 'healthy' | 'quick' | 'fancy';
 export type DeckStatus = 'open' | 'matched' | 'no_match' | 'closed';
 export type Goal = 'lean' | 'maintain' | 'build';
-export const DIETS = ['everything', 'flexitarian', 'pescatarian', 'vegetarian'] as const;
+export const DIETS = ['everything', 'flexitarian', 'pescatarian', 'vegetarian', 'vegan'] as const;
 export type Diet = (typeof DIETS)[number];
 
 export interface Profile {
@@ -131,6 +131,8 @@ export interface Deck {
   who_eating: string[];
   /** Extra eaters at the table (household_eaters ids). */
   extra_eaters: string[];
+  /** Guests eating here exceptionally: one plain portion each (0 to 20). */
+  guests: number;
   max_minutes: number | null;
   mood: Mood;
   /** Advanced filters (logic/deckFilters.ts); {} when none. */

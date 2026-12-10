@@ -5,11 +5,13 @@ import { Icon } from '../../components/Icon.tsx';
 import { ListRow } from '../../components/ui.tsx';
 import { useI18n } from '../../i18n/index.tsx';
 import { pendingInviteCode } from '../../lib/invite.ts';
+import { useStepProgress } from '../../lib/onboarding.ts';
 import { Step } from './Step.tsx';
 
 export function HouseholdScreen() {
   const { t } = useI18n();
   const navigate = useNavigate();
+  const progress = useStepProgress('household');
   // Opened from an invite link: straight to joining with that code.
   useEffect(() => {
     const code = pendingInviteCode();
@@ -17,7 +19,7 @@ export function HouseholdScreen() {
   }, [navigate]);
 
   return (
-    <Step back={false} title={t('household.title')} subtitle={t('household.subtitle')}>
+    <Step back="/onboarding/profile" progress={progress} title={t('household.title')} subtitle={t('household.subtitle')}>
       <div className="stack stack--sm">
         <ListRow className="card ob-choice" tile="accent" icon={<Icon name="home" size={20} />} chevron
           title={t('household.createRow')} meta={t('household.createMeta')} onClick={() => navigate('/onboarding/household/name')} />

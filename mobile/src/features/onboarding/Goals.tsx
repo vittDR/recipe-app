@@ -2,11 +2,12 @@
 // with the household. Calories and protein on by default; carbs, fat and fibre
 // off, their slider shows once switched on. Off = no target (null). Also
 // Us > Goals (`editing`), with servings while the calorie goal is off.
-// "Not sure what you need?" opens MacroHelper's three pages inside this
-// screen: back (the bar, Android's back) steps through them and returns here
-// with the sliders as they were. Its estimate switches calories and protein on
-// with its numbers and sets the aim; carbs, fat and fibre get its numbers but
-// stay off unless they were on. The changed cards flash, and a toast offers Undo.
+// "Not sure what you need?" opens the macro calculator (MacroHelper), one
+// question at a time inside this screen: Android's back steps back through
+// them, × returns here with the sliders as they were. Its estimate switches
+// calories and protein on with its numbers and sets the aim; carbs, fat and
+// fibre get its numbers but stay off unless they were on. The changed cards
+// flash, and a toast offers Undo.
 import { useEffect, useState } from 'react';
 import { BackHandler, TextInput, View } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
@@ -99,7 +100,7 @@ export function GoalsScreen({ editing }: { editing?: boolean }) {
     return () => clearTimeout(timer);
   }, [flash]);
 
-  // Android's back steps back through the helper's pages first.
+  // Android's back steps back through the calculator's questions first.
   useEffect(() => {
     if (!helpPage) return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -126,14 +127,14 @@ export function GoalsScreen({ editing }: { editing?: boolean }) {
     else setup.next();
   };
 
-  // While the helper is open, the swipe back would leave Goals: the bar's back steps through it instead.
+  // While the calculator is open, the swipe back would leave Goals: its × closes it instead.
   const gesture = <Stack.Screen options={{ gestureEnabled: helpPage === 0 }} />;
 
   if (helpPage) {
     return (
       <>
         {gesture}
-        <MacroHelper page={helpPage} initialAim={aim} onNext={() => setHelpPage(helpPage + 1)} onBack={() => setHelpPage(helpPage - 1)}
+        <MacroHelper page={helpPage} initialAim={aim} onPage={setHelpPage} onClose={() => setHelpPage(0)}
           onUse={(est, newAim) => {
             const before = { state, aim };
             setState(withEstimate(state, est));
@@ -151,7 +152,7 @@ export function GoalsScreen({ editing }: { editing?: boolean }) {
   return (
     <>
       {gesture}
-      <Step back progress={editing ? undefined : setup} onSkip={editing ? undefined : setup.next}
+      <Step back={editing ? true : setup.back} progress={editing ? undefined : setup}
         title={t('goals.title')}
         action={{ label: editing ? t('app.save') : undefined, onPress: () => void save(), disabled: busy }}>
         <View style={{ gap: space(3) }}>

@@ -39,7 +39,7 @@ export function NotifyScreen() {
   };
 
   return (
-    <Step back progress={setup} title={t('ob.notify.title')} subtitle={t('ob.notify.subtitle')}
+    <Step back={setup.back} progress={setup} onSkip={setup.next} title={t('ob.notify.title')} subtitle={t('ob.notify.subtitle')}
       action={{ label: t('ob.notify.enable'), icon: <Icon name="bell" size={18} />, onClick: () => void enable(), disabled: busy }}
       footer={<Button block variant="text" onClick={setup.next}>{t('ob.notify.later')}</Button>}>
       <div className="notif-preview" aria-hidden>

@@ -1,4 +1,4 @@
-// 05 Diet: one of four, each with an icon. Saved as the taste rule 'diet'
+// 05 Diet: one of five, each with an icon. Saved as the taste rule 'diet'
 // (no rule = eats everything); filters every deck this person eats from.
 import { useEffect, useState } from 'react';
 import { useI18n } from '@platform/i18n';
@@ -31,7 +31,7 @@ export default function DietStep() {
   };
 
   return (
-    <Step back={false} progress={setup} title={t('ob.diet.title')} action={{ onPress: () => void next(), disabled: busy }}>
+    <Step back={setup.back} progress={setup} title={t('ob.diet.title')} action={{ onPress: () => void next(), disabled: busy }}>
       <DietOptions value={diet} onChange={setDiet} />
     </Step>
   );

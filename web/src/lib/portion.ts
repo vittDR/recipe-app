@@ -23,6 +23,22 @@ export interface Portion {
   pot_factors: PartFactors | null;
 }
 
+/**
+ * Who's at the table: the members eating (null: everyone), the extra eaters
+ * (household_eaters ids; null: all of them) and how many guests (one plain
+ * portion each; none when left out). A deck's who_eating, extra_eaters, guests.
+ */
+export interface TableAt {
+  eaters?: string[] | null;
+  extra?: string[] | null;
+  guests?: number | null;
+}
+
+/** A deck's table, as fetchPortion and fetchTablePlates take it. */
+export const deckTable = (deck: { who_eating: string[]; extra_eaters?: string[] | null; guests?: number | null }): TableAt =>
+  ({ eaters: deck.who_eating, extra: deck.extra_eaters ?? [], guests: deck.guests ?? 0 });
+
+
 /** The recipe as a plate needs it: what it classifies from (its title, tags, steps…). */
 type PlateRecipe = Pick<Recipe, 'title' | 'servings' | 'tags'> & Partial<Recipe>;
 
@@ -44,12 +60,13 @@ export function recipeParts(recipe: PlateRecipe, ingredients: RecipeIngredient[]
 export async function fetchPortion(
   recipe: PlateRecipe & Pick<Recipe, 'id'>,
   ingredients: RecipeIngredient[],
-  table?: { eaters?: string[] | null; extra?: string[] | null },
+  table?: TableAt,
 ): Promise<Portion | null> {
   const catalog = await loadCatalog().catch(() => null);
   const parts = catalog ? recipeParts(recipe, ingredients, catalog) : null;
   const { data } = await supabase.rpc('my_portion', {
     p_recipe: recipe.id, p_eaters: table?.eaters ?? null, p_extra: table?.extra ?? null, p_parts: parts,
+    p_guests: table?.guests ?? 0,
   });
   return ((data ?? []) as Portion[])[0] ?? null;
 }
@@ -110,6 +127,8 @@ export interface TablePlate {
   color: string | null;
   /** A household member (with goals) or an extra eater (a fixed portion). */
   member: boolean;
+  /** The guests, together on one plate (a portion each, no goals); name it on screen. */
+  guests?: boolean;
   servings: number;
   kcal: number;
   protein_g: number;
@@ -123,8 +142,9 @@ export interface TablePlate {
 /**
  * Everyone's plate at the table, the caller first: members scaled part by
  * part to their goals (logic/portions.ts, as my_portion() does), extra eaters
- * at their portion of every part. Their sum is the pot. Null when the recipe
- * has no calories to work from.
+ * at their portion of every part, the guests (one plate for all of them) a
+ * plain portion each. Their sum is the pot. Null when the recipe has no
+ * calories to work from.
  */
 export async function fetchTablePlates(
   recipe: PlateRecipe & Pick<Recipe, 'kcal_per_serving' | 'protein_g_per_serving'>,
@@ -133,7 +153,7 @@ export async function fetchTablePlates(
   userId: string,
   householdId: string,
   /** Who's at the table (a deck's eaters); everyone in the household when left out. */
-  table?: { eaters?: string[] | null; extra?: string[] | null },
+  table?: TableAt,
 ): Promise<TablePlate[] | null> {
   const kcal = recipe.kcal_per_serving ?? 0;
   if (kcal <= 0) return null;
@@ -156,18 +176,21 @@ export async function fetchTablePlates(
   }));
   const extras = ((extra.data ?? []) as { id: string; name: string; portion: number }[])
     .filter((e) => !table?.eaters || (table.extra ?? []).includes(e.id));
-  for (const e of extras) {
-    // The pot's fat is cut for everyone, extra eaters too.
-    const factors = { protein: e.portion, starch: e.portion, veg: e.portion, fat: e.portion * split.fat, rest: e.portion };
-    plates.push({
-      id: e.id, name: e.name, color: null, member: false, servings: e.portion,
-      kcal: kcal * e.portion, protein_g: (recipe.protein_g_per_serving ?? 0) * e.portion,
+  const plain = (id: string, name: string, portion: number): TablePlate => {
+    // The pot's fat is cut for everyone, extra eaters and guests too.
+    const factors = { protein: portion, starch: portion, veg: portion, fat: portion * split.fat, rest: portion };
+    return {
+      id, name, color: null, member: false, servings: portion,
+      kcal: kcal * portion, protein_g: (recipe.protein_g_per_serving ?? 0) * portion,
       carbs_g: partsTotal(parts, factors, 'carbs_g'),
       fat_g: partsTotal(parts, factors, 'fat_g'),
       fibre_g: partsTotal(parts, factors, 'fiber_g'),
       factors,
-    });
-  }
+    };
+  };
+  for (const e of extras) plates.push(plain(e.id, e.name, e.portion));
+  const guests = Math.max(0, table?.guests ?? 0);
+  if (guests > 0) plates.push({ ...plain('guests', '', guests), guests: true });
   return plates;
 }
 

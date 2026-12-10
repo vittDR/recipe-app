@@ -1025,16 +1025,23 @@ from (values
   ('bread', '{baguette,pain frais}'),
   ('tuna', '{thon en boîte}'),
   ('frozen peas', '{petits pois}'),
-  ('lettuce', '{laitue,salade verte}')
+  ('lettuce', '{laitue,salade verte}'),
+  ('spring onion', '{spring onion}')
 ) as v(ingredient, extra)
 where p.ingredient = v.ingredient;
 
 -- English item names that the lowercase catalogue key gets wrong on screen:
 -- "chili flakes" also stands for fresh, dried and chipotle chillies (French
 -- already says just "piment"), and proper nouns and acronyms keep their capitals.
+-- One spelling, "chilli", as in the recipes' steps and the other chilli items.
+-- US names for vegetables, as in the steps: eggplant, zucchini and scallion
+-- ("spring onion" stays the catalogue key and a product alias, above).
 update public.products p set name_en = v.name_en
 from (values
-  ('chili flakes', 'chili'),
+  ('chili flakes', 'chilli'),
+  ('chili powder', 'chilli powder'),
+  ('kashmiri chili powder', 'Kashmiri chilli powder'),
+  ('spring onion', 'scallion'),
   ('msg', 'MSG'),
   ('herbes de provence', 'herbes de Provence'),
   ('prosciutto', 'cured ham')

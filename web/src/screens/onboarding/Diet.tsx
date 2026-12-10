@@ -1,4 +1,4 @@
-// 05 Diet: one of four, each with an icon. Saved as the taste rule 'diet'
+// 05 Diet: one of five, each with an icon. Saved as the taste rule 'diet'
 // (no rule = eats everything); filters every deck this person eats from.
 import { useEffect, useState } from 'react';
 import { Icon } from '../../components/Icon.tsx';
@@ -13,7 +13,7 @@ import { DIET_ICONS, saveDiet } from '../../lib/diet.ts';
 import { DIETS, type Diet } from '../../lib/types.ts';
 import { Step } from './Step.tsx';
 
-/** The four diets as radio cards; shared with Us > Tastes. */
+/** The diets as radio cards; shared with Us > Tastes. */
 export function DietOptions({ value, onChange }: { value: Diet; onChange: (d: Diet) => void }) {
   const { t } = useI18n();
   return (
@@ -53,13 +53,13 @@ export function DietScreen() {
   };
 
   return (
-    <Step back={false} progress={setup} title={t('ob.diet.title')} action={{ onClick: () => void next(), disabled: busy }}>
+    <Step back={setup.back} progress={setup} title={t('ob.diet.title')} action={{ onClick: () => void next(), disabled: busy }}>
       <DietOptions value={diet} onChange={setDiet} />
     </Step>
   );
 }
 
-/** Us > Preferences > Your tastes > Diet: the same four options, saved as they're tapped. */
+/** Us > Preferences > Your tastes > Diet: the same options, saved as they're tapped. */
 export function DietEditScreen() {
   const { t } = useI18n();
   const { userId } = useSession();
