@@ -2051,12 +2051,12 @@ button.grocery-row__amount {
 }
 
 /* One white card holds the deal: the art, the question, the settings bar and
-   the button. It takes the height the screen has left, so the button stays
-   above the tab bar; only the art gives way. */
+   the button. It hugs its content: grown to fill a tall screen (an installed
+   PWA), the art stopped at its 150px cap and left a gap under the button. */
 .deal-card {
   /* The question's size follows the card's width. */
   container-type: inline-size;
-  flex: 1 1 auto;
+  flex: none;
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
@@ -2064,11 +2064,10 @@ button.grocery-row__amount {
   border-radius: var(--radius-2xl);
 }
 
-/* The deck art: what height the card has left, at most 150px; the cards scale to it. */
+/* The deck art: 150px; the cards scale to it. */
 .deal-hero {
-  flex: 1 1 0;
-  min-height: 140px;
-  max-height: 150px;
+  flex: none;
+  height: 150px;
   position: relative;
   overflow: hidden;
   container-type: size;
