@@ -1,0 +1,1224 @@
+{
+  "about": "Portion cases logic/portions.ts and the SQL (plate_eval, table_fat, table_pot under my_portion()) must agree on. Inputs are written by hand; each case's expected block comes from portions.ts: regenerate with UPDATE_PORTION_FIXTURES=1 npm run test:logic, then check the diff. Read by supabase/functions/_shared/logic/tests/portionParity.test.ts and supabase/tests/portion_parity_test.sql.",
+  "cases": [
+    {
+      "name": "no parts: servings times per-serving macros",
+      "recipe": {
+        "kcal_per_serving": 500,
+        "protein_g_per_serving": 40
+      },
+      "eaters": [
+        {
+          "dinner_protein_g": 55,
+          "servings": 1.5
+        },
+        {
+          "dinner_kcal": 500,
+          "dinner_protein_g": 30
+        }
+      ],
+      "expected": {
+        "fat": 1,
+        "pot_servings": 2.5,
+        "pot_factors": {
+          "protein": 2.5,
+          "starch": 2.5,
+          "veg": 2.5,
+          "fat": 2.5,
+          "rest": 2.5
+        },
+        "plates": [
+          {
+            "servings": 1.5,
+            "factors": {
+              "protein": 1.5,
+              "starch": 1.5,
+              "veg": 1.5,
+              "fat": 1.5,
+              "rest": 1.5
+            },
+            "kcal": 750,
+            "protein_g": 60,
+            "carbs_g": null,
+            "fat_g": null,
+            "fibre_g": null,
+            "fits": true
+          },
+          {
+            "servings": 1,
+            "factors": {
+              "protein": 1,
+              "starch": 1,
+              "veg": 1,
+              "fat": 1,
+              "rest": 1
+            },
+            "kcal": 500,
+            "protein_g": 40,
+            "carbs_g": null,
+            "fat_g": null,
+            "fibre_g": null,
+            "fits": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "no parts, a member without goals, stored nutrition",
+      "recipe": {
+        "kcal_per_serving": 650,
+        "protein_g_per_serving": 35,
+        "nutrition": {
+          "carbs_g": 70,
+          "fat_g": 22,
+          "fiber_g": 6
+        }
+      },
+      "eaters": [
+        null,
+        {
+          "dinner_kcal": 700,
+          "dinner_carbs_g": 60
+        }
+      ],
+      "expected": {
+        "fat": 1,
+        "pot_servings": 2,
+        "pot_factors": {
+          "protein": 2,
+          "starch": 2,
+          "veg": 2,
+          "fat": 2,
+          "rest": 2
+        },
+        "plates": [
+          {
+            "servings": 1,
+            "factors": {
+              "protein": 1,
+              "starch": 1,
+              "veg": 1,
+              "fat": 1,
+              "rest": 1
+            },
+            "kcal": 650,
+            "protein_g": 35,
+            "carbs_g": 70,
+            "fat_g": 22,
+            "fibre_g": 6,
+            "fits": true
+          },
+          {
+            "servings": 1,
+            "factors": {
+              "protein": 1,
+              "starch": 1,
+              "veg": 1,
+              "fat": 1,
+              "rest": 1
+            },
+            "kcal": 650,
+            "protein_g": 35,
+            "carbs_g": 70,
+            "fat_g": 22,
+            "fibre_g": 6,
+            "fits": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "pasta: lean protein, the starch is the dish",
+      "recipe": {
+        "kcal_per_serving": 640,
+        "protein_g_per_serving": 32,
+        "parts": {
+          "protein": {
+            "kcal": 180,
+            "protein_g": 26,
+            "carbs_g": 0,
+            "fat_g": 8,
+            "fiber_g": 0,
+            "grams": 120
+          },
+          "starch": {
+            "kcal": 300,
+            "protein_g": 10,
+            "carbs_g": 60,
+            "fat_g": 1.5,
+            "fiber_g": 3,
+            "grams": 85
+          },
+          "veg": {
+            "kcal": 40,
+            "protein_g": 2,
+            "carbs_g": 6,
+            "fat_g": 0.3,
+            "fiber_g": 3,
+            "grams": 150
+          },
+          "fat": {
+            "kcal": 90,
+            "protein_g": 0,
+            "carbs_g": 0,
+            "fat_g": 10,
+            "fiber_g": 0,
+            "grams": 10
+          },
+          "rest": {
+            "kcal": 30,
+            "protein_g": 1,
+            "carbs_g": 5,
+            "fat_g": 0.5,
+            "fiber_g": 1,
+            "grams": 60
+          },
+          "starch_is_dish": true
+        }
+      },
+      "eaters": [
+        {
+          "dinner_kcal": 700,
+          "dinner_protein_g": 45
+        }
+      ],
+      "expected": {
+        "fat": 1,
+        "pot_servings": 1,
+        "pot_factors": {
+          "protein": 1.25,
+          "starch": 1.05,
+          "veg": 1,
+          "fat": 1,
+          "rest": 1
+        },
+        "plates": [
+          {
+            "servings": 1,
+            "factors": {
+              "protein": 1.25,
+              "starch": 1.05,
+              "veg": 1,
+              "fat": 1,
+              "rest": 1
+            },
+            "kcal": 700,
+            "protein_g": 39,
+            "carbs_g": 74,
+            "fat_g": 22.375,
+            "fibre_g": 7.15,
+            "fits": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "curry with rice on the side: a light plate takes the rice down to a quarter",
+      "recipe": {
+        "kcal_per_serving": 720,
+        "protein_g_per_serving": 38,
+        "parts": {
+          "protein": {
+            "kcal": 220,
+            "protein_g": 30,
+            "carbs_g": 0,
+            "fat_g": 10,
+            "fiber_g": 0,
+            "grams": 150
+          },
+          "starch": {
+            "kcal": 260,
+            "protein_g": 5,
+            "carbs_g": 57,
+            "fat_g": 0.5,
+            "fiber_g": 1,
+            "grams": 75
+          },
+          "veg": {
+            "kcal": 60,
+            "protein_g": 3,
+            "carbs_g": 9,
+            "fat_g": 0.5,
+            "fiber_g": 4,
+            "grams": 200
+          },
+          "fat": {
+            "kcal": 120,
+            "protein_g": 0,
+            "carbs_g": 0,
+            "fat_g": 13,
+            "fiber_g": 0,
+            "grams": 14
+          },
+          "rest": {
+            "kcal": 60,
+            "protein_g": 0,
+            "carbs_g": 6,
+            "fat_g": 4,
+            "fiber_g": 1,
+            "grams": 100
+          },
+          "starch_is_dish": false
+        }
+      },
+      "eaters": [
+        {
+          "dinner_kcal": 450,
+          "dinner_protein_g": 35
+        }
+      ],
+      "expected": {
+        "fat": 0.75,
+        "pot_servings": 1,
+        "pot_factors": {
+          "protein": 0.95,
+          "starch": 0.25,
+          "veg": 1.75,
+          "fat": 0.75,
+          "rest": 1
+        },
+        "plates": [
+          {
+            "servings": 1,
+            "factors": {
+              "protein": 0.95,
+              "starch": 0.25,
+              "veg": 1.75,
+              "fat": 0.75,
+              "rest": 1
+            },
+            "kcal": 529,
+            "protein_g": 35,
+            "carbs_g": 36,
+            "fat_g": 24.25,
+            "fibre_g": 8.25,
+            "fits": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "fibre goal: more vegetables",
+      "recipe": {
+        "kcal_per_serving": 560,
+        "protein_g_per_serving": 30,
+        "parts": {
+          "protein": {
+            "kcal": 160,
+            "protein_g": 24,
+            "carbs_g": 0,
+            "fat_g": 6,
+            "fiber_g": 0,
+            "grams": 110
+          },
+          "starch": {
+            "kcal": 220,
+            "protein_g": 4,
+            "carbs_g": 48,
+            "fat_g": 0.5,
+            "fiber_g": 2,
+            "grams": 250
+          },
+          "veg": {
+            "kcal": 50,
+            "protein_g": 2,
+            "carbs_g": 8,
+            "fat_g": 0.3,
+            "fiber_g": 5,
+            "grams": 180
+          },
+          "fat": {
+            "kcal": 100,
+            "protein_g": 0,
+            "carbs_g": 0,
+            "fat_g": 11,
+            "fiber_g": 0,
+            "grams": 12
+          },
+          "rest": {
+            "kcal": 30,
+            "protein_g": 0,
+            "carbs_g": 4,
+            "fat_g": 1,
+            "fiber_g": 1,
+            "grams": 40
+          }
+        }
+      },
+      "eaters": [
+        {
+          "dinner_kcal": 650,
+          "dinner_protein_g": 40,
+          "dinner_fibre_g": 14
+        }
+      ],
+      "expected": {
+        "fat": 1,
+        "pot_servings": 1,
+        "pot_factors": {
+          "protein": 1.4,
+          "starch": 0.85,
+          "veg": 2.2,
+          "fat": 1,
+          "rest": 1
+        },
+        "plates": [
+          {
+            "servings": 1,
+            "factors": {
+              "protein": 1.4,
+              "starch": 0.85,
+              "veg": 2.2,
+              "fat": 1,
+              "rest": 1
+            },
+            "kcal": 651,
+            "protein_g": 41.4,
+            "carbs_g": 62.4,
+            "fat_g": 21.485,
+            "fibre_g": 13.7,
+            "fits": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "carbs ceiling: the starch comes down under it",
+      "recipe": {
+        "kcal_per_serving": 700,
+        "protein_g_per_serving": 30,
+        "parts": {
+          "protein": {
+            "kcal": 170,
+            "protein_g": 24,
+            "carbs_g": 0,
+            "fat_g": 8,
+            "fiber_g": 0,
+            "grams": 130
+          },
+          "starch": {
+            "kcal": 380,
+            "protein_g": 4,
+            "carbs_g": 80,
+            "fat_g": 1,
+            "fiber_g": 3,
+            "grams": 110
+          },
+          "veg": {
+            "kcal": 40,
+            "protein_g": 2,
+            "carbs_g": 6,
+            "fat_g": 0.3,
+            "fiber_g": 3,
+            "grams": 150
+          },
+          "fat": {
+            "kcal": 80,
+            "protein_g": 0,
+            "carbs_g": 0,
+            "fat_g": 9,
+            "fiber_g": 0,
+            "grams": 9
+          },
+          "rest": {
+            "kcal": 30,
+            "protein_g": 0,
+            "carbs_g": 6,
+            "fat_g": 0.5,
+            "fiber_g": 1,
+            "grams": 50
+          },
+          "starch_is_dish": false
+        }
+      },
+      "eaters": [
+        {
+          "dinner_kcal": 750,
+          "dinner_protein_g": 45,
+          "dinner_carbs_g": 55
+        }
+      ],
+      "expected": {
+        "fat": 1,
+        "pot_servings": 1,
+        "pot_factors": {
+          "protein": 2.3,
+          "starch": 0.5,
+          "veg": 1.45,
+          "fat": 1,
+          "rest": 1
+        },
+        "plates": [
+          {
+            "servings": 1,
+            "factors": {
+              "protein": 2.3,
+              "starch": 0.5,
+              "veg": 1.45,
+              "fat": 1,
+              "rest": 1
+            },
+            "kcal": 749,
+            "protein_g": 60.1,
+            "carbs_g": 54.7,
+            "fat_g": 28.835,
+            "fibre_g": 6.85,
+            "fits": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "fatty protein: not raised for a protein goal, falls short",
+      "recipe": {
+        "kcal_per_serving": 680,
+        "protein_g_per_serving": 24,
+        "parts": {
+          "protein": {
+            "kcal": 260,
+            "protein_g": 11,
+            "carbs_g": 1,
+            "fat_g": 24,
+            "fiber_g": 0,
+            "grams": 70
+          },
+          "starch": {
+            "kcal": 320,
+            "protein_g": 11,
+            "carbs_g": 64,
+            "fat_g": 1.5,
+            "fiber_g": 3,
+            "grams": 90
+          },
+          "veg": {
+            "kcal": 0,
+            "protein_g": 0,
+            "carbs_g": 0,
+            "fat_g": 0,
+            "fiber_g": 0,
+            "grams": 0
+          },
+          "fat": {
+            "kcal": 60,
+            "protein_g": 0,
+            "carbs_g": 0,
+            "fat_g": 7,
+            "fiber_g": 0,
+            "grams": 7
+          },
+          "rest": {
+            "kcal": 40,
+            "protein_g": 2,
+            "carbs_g": 1,
+            "fat_g": 3,
+            "fiber_g": 0,
+            "grams": 20
+          },
+          "starch_is_dish": true
+        }
+      },
+      "eaters": [
+        {
+          "dinner_kcal": 800,
+          "dinner_protein_g": 60
+        }
+      ],
+      "expected": {
+        "fat": 1,
+        "pot_servings": 1,
+        "pot_factors": {
+          "protein": 1,
+          "starch": 1.4,
+          "veg": 1,
+          "fat": 1,
+          "rest": 1
+        },
+        "plates": [
+          {
+            "servings": 1,
+            "factors": {
+              "protein": 1,
+              "starch": 1.4,
+              "veg": 1,
+              "fat": 1,
+              "rest": 1
+            },
+            "kcal": 808,
+            "protein_g": 28.4,
+            "carbs_g": 91.6,
+            "fat_g": 36.1,
+            "fibre_g": 4.2,
+            "fits": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "light protein grows past two servings to 400 g as bought",
+      "recipe": {
+        "kcal_per_serving": 420,
+        "protein_g_per_serving": 25,
+        "parts": {
+          "protein": {
+            "kcal": 90,
+            "protein_g": 18,
+            "carbs_g": 0,
+            "fat_g": 1.5,
+            "fiber_g": 0,
+            "grams": 90
+          },
+          "starch": {
+            "kcal": 200,
+            "protein_g": 4,
+            "carbs_g": 44,
+            "fat_g": 0.5,
+            "fiber_g": 2,
+            "grams": 230
+          },
+          "veg": {
+            "kcal": 40,
+            "protein_g": 2,
+            "carbs_g": 6,
+            "fat_g": 0.3,
+            "fiber_g": 3,
+            "grams": 150
+          },
+          "fat": {
+            "kcal": 70,
+            "protein_g": 0,
+            "carbs_g": 0,
+            "fat_g": 8,
+            "fiber_g": 0,
+            "grams": 8
+          },
+          "rest": {
+            "kcal": 20,
+            "protein_g": 1,
+            "carbs_g": 3,
+            "fat_g": 0.2,
+            "fiber_g": 1,
+            "grams": 30
+          },
+          "starch_is_dish": false
+        }
+      },
+      "eaters": [
+        {
+          "dinner_kcal": 750,
+          "dinner_protein_g": 70
+        }
+      ],
+      "expected": {
+        "fat": 1,
+        "pot_servings": 1,
+        "pot_factors": {
+          "protein": 3.5,
+          "starch": 1.55,
+          "veg": 1,
+          "fat": 1,
+          "rest": 1
+        },
+        "plates": [
+          {
+            "servings": 1,
+            "factors": {
+              "protein": 3.5,
+              "starch": 1.55,
+              "veg": 1,
+              "fat": 1,
+              "rest": 1
+            },
+            "kcal": 755,
+            "protein_g": 72.2,
+            "carbs_g": 77.2,
+            "fat_g": 14.525,
+            "fibre_g": 7.1,
+            "fits": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "fat goals: the pot's fat is cut for the table",
+      "recipe": {
+        "kcal_per_serving": 760,
+        "protein_g_per_serving": 34,
+        "parts": {
+          "protein": {
+            "kcal": 200,
+            "protein_g": 28,
+            "carbs_g": 0,
+            "fat_g": 9,
+            "fiber_g": 0,
+            "grams": 140
+          },
+          "starch": {
+            "kcal": 240,
+            "protein_g": 5,
+            "carbs_g": 50,
+            "fat_g": 1,
+            "fiber_g": 3,
+            "grams": 250
+          },
+          "veg": {
+            "kcal": 50,
+            "protein_g": 2,
+            "carbs_g": 8,
+            "fat_g": 0.4,
+            "fiber_g": 4,
+            "grams": 180
+          },
+          "fat": {
+            "kcal": 240,
+            "protein_g": 0,
+            "carbs_g": 0,
+            "fat_g": 27,
+            "fiber_g": 0,
+            "grams": 27
+          },
+          "rest": {
+            "kcal": 30,
+            "protein_g": 0,
+            "carbs_g": 4,
+            "fat_g": 1,
+            "fiber_g": 1,
+            "grams": 40
+          },
+          "starch_is_dish": false
+        }
+      },
+      "eaters": [
+        {
+          "dinner_kcal": 650,
+          "dinner_protein_g": 40,
+          "dinner_fat_g": 22
+        },
+        {
+          "dinner_kcal": 600,
+          "dinner_fat_g": 20
+        }
+      ],
+      "expected": {
+        "fat": 0.5,
+        "pot_servings": 2,
+        "pot_factors": {
+          "protein": 2.25,
+          "starch": 1.6,
+          "veg": 2.3,
+          "fat": 1,
+          "rest": 2
+        },
+        "plates": [
+          {
+            "servings": 1,
+            "factors": {
+              "protein": 1.2,
+              "starch": 0.85,
+              "veg": 1.1,
+              "fat": 0.5,
+              "rest": 1
+            },
+            "kcal": 649,
+            "protein_g": 39.05,
+            "carbs_g": 55.3,
+            "fat_g": 26.59,
+            "fibre_g": 7.95,
+            "fits": false
+          },
+          {
+            "servings": 1,
+            "factors": {
+              "protein": 1.05,
+              "starch": 0.75,
+              "veg": 1.2,
+              "fat": 0.5,
+              "rest": 1
+            },
+            "kcal": 600,
+            "protein_g": 34.55,
+            "carbs_g": 51.1,
+            "fat_g": 25.18,
+            "fibre_g": 8.05,
+            "fits": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "stored nutrition wins over the parts' sum",
+      "recipe": {
+        "kcal_per_serving": 600,
+        "protein_g_per_serving": 30,
+        "nutrition": {
+          "carbs_g": 40,
+          "fat_g": 20,
+          "fiber_g": 9
+        },
+        "parts": {
+          "protein": {
+            "kcal": 180,
+            "protein_g": 26,
+            "carbs_g": 0,
+            "fat_g": 8,
+            "fiber_g": 0,
+            "grams": 120
+          },
+          "starch": {
+            "kcal": 300,
+            "protein_g": 3,
+            "carbs_g": 66,
+            "fat_g": 1,
+            "fiber_g": 2,
+            "grams": 90
+          },
+          "veg": {
+            "kcal": 40,
+            "protein_g": 1,
+            "carbs_g": 6,
+            "fat_g": 0.3,
+            "fiber_g": 3,
+            "grams": 150
+          },
+          "fat": {
+            "kcal": 60,
+            "protein_g": 0,
+            "carbs_g": 0,
+            "fat_g": 7,
+            "fiber_g": 0,
+            "grams": 7
+          },
+          "rest": {
+            "kcal": 20,
+            "protein_g": 0,
+            "carbs_g": 3,
+            "fat_g": 0.2,
+            "fiber_g": 1,
+            "grams": 30
+          },
+          "starch_is_dish": true
+        }
+      },
+      "eaters": [
+        {
+          "dinner_kcal": 650,
+          "dinner_protein_g": 40,
+          "dinner_carbs_g": 60,
+          "dinner_fibre_g": 8
+        }
+      ],
+      "expected": {
+        "fat": 1,
+        "pot_servings": 1,
+        "pot_factors": {
+          "protein": 1.55,
+          "starch": 0.75,
+          "veg": 1.65,
+          "fat": 1,
+          "rest": 1
+        },
+        "plates": [
+          {
+            "servings": 1,
+            "factors": {
+              "protein": 1.55,
+              "starch": 0.75,
+              "veg": 1.65,
+              "fat": 1,
+              "rest": 1
+            },
+            "kcal": 650,
+            "protein_g": 44.2,
+            "carbs_g": 27.4,
+            "fat_g": 24.345,
+            "fibre_g": 10.45,
+            "fits": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "no stored nutrition: held to carbs by the parts' sum",
+      "recipe": {
+        "kcal_per_serving": 600,
+        "protein_g_per_serving": 30,
+        "parts": {
+          "protein": {
+            "kcal": 180,
+            "protein_g": 26,
+            "carbs_g": 0,
+            "fat_g": 8,
+            "fiber_g": 0,
+            "grams": 120
+          },
+          "starch": {
+            "kcal": 300,
+            "protein_g": 3,
+            "carbs_g": 66,
+            "fat_g": 1,
+            "fiber_g": 2,
+            "grams": 90
+          },
+          "veg": {
+            "kcal": 40,
+            "protein_g": 1,
+            "carbs_g": 6,
+            "fat_g": 0.3,
+            "fiber_g": 3,
+            "grams": 150
+          },
+          "fat": {
+            "kcal": 60,
+            "protein_g": 0,
+            "carbs_g": 0,
+            "fat_g": 7,
+            "fiber_g": 0,
+            "grams": 7
+          },
+          "rest": {
+            "kcal": 20,
+            "protein_g": 0,
+            "carbs_g": 3,
+            "fat_g": 0.2,
+            "fiber_g": 1,
+            "grams": 30
+          },
+          "starch_is_dish": true
+        }
+      },
+      "eaters": [
+        {
+          "dinner_kcal": 650,
+          "dinner_protein_g": 40,
+          "dinner_carbs_g": 50,
+          "dinner_fibre_g": 8
+        }
+      ],
+      "expected": {
+        "fat": 1,
+        "pot_servings": 1,
+        "pot_factors": {
+          "protein": 1.55,
+          "starch": 0.75,
+          "veg": 1.65,
+          "fat": 1,
+          "rest": 1
+        },
+        "plates": [
+          {
+            "servings": 1,
+            "factors": {
+              "protein": 1.55,
+              "starch": 0.75,
+              "veg": 1.65,
+              "fat": 1,
+              "rest": 1
+            },
+            "kcal": 650,
+            "protein_g": 44.2,
+            "carbs_g": 62.4,
+            "fat_g": 20.845,
+            "fibre_g": 7.45,
+            "fits": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "a couple, an extra eater and guests, the fat cut for everyone",
+      "recipe": {
+        "kcal_per_serving": 760,
+        "protein_g_per_serving": 34,
+        "parts": {
+          "protein": {
+            "kcal": 200,
+            "protein_g": 28,
+            "carbs_g": 0,
+            "fat_g": 9,
+            "fiber_g": 0,
+            "grams": 140
+          },
+          "starch": {
+            "kcal": 240,
+            "protein_g": 5,
+            "carbs_g": 50,
+            "fat_g": 1,
+            "fiber_g": 3,
+            "grams": 250
+          },
+          "veg": {
+            "kcal": 50,
+            "protein_g": 2,
+            "carbs_g": 8,
+            "fat_g": 0.4,
+            "fiber_g": 4,
+            "grams": 180
+          },
+          "fat": {
+            "kcal": 240,
+            "protein_g": 0,
+            "carbs_g": 0,
+            "fat_g": 27,
+            "fiber_g": 0,
+            "grams": 27
+          },
+          "rest": {
+            "kcal": 30,
+            "protein_g": 0,
+            "carbs_g": 4,
+            "fat_g": 1,
+            "fiber_g": 1,
+            "grams": 40
+          },
+          "starch_is_dish": false
+        }
+      },
+      "eaters": [
+        {
+          "dinner_kcal": 900,
+          "dinner_protein_g": 60,
+          "dinner_fat_g": 30
+        },
+        {
+          "dinner_kcal": 550,
+          "dinner_protein_g": 30,
+          "dinner_fat_g": 18
+        }
+      ],
+      "extra": 1.5,
+      "guests": 3,
+      "expected": {
+        "fat": 0.5,
+        "pot_servings": 6.5,
+        "pot_factors": {
+          "protein": 7.4,
+          "starch": 6.4,
+          "veg": 6.9,
+          "fat": 3.25,
+          "rest": 6.5
+        },
+        "plates": [
+          {
+            "servings": 1,
+            "factors": {
+              "protein": 1.9,
+              "starch": 1.35,
+              "veg": 1,
+              "fat": 0.5,
+              "rest": 1
+            },
+            "kcal": 904,
+            "protein_g": 60.95,
+            "carbs_g": 79.5,
+            "fat_g": 33.35,
+            "fibre_g": 9.05,
+            "fits": false
+          },
+          {
+            "servings": 1,
+            "factors": {
+              "protein": 1,
+              "starch": 0.55,
+              "veg": 1.4,
+              "fat": 0.5,
+              "rest": 1
+            },
+            "kcal": 552,
+            "protein_g": 32.55,
+            "carbs_g": 42.7,
+            "fat_g": 24.61,
+            "fibre_g": 8.25,
+            "fits": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "servings without a calorie goal; guests over the cap count as 20",
+      "recipe": {
+        "kcal_per_serving": 640,
+        "protein_g_per_serving": 32,
+        "parts": {
+          "protein": {
+            "kcal": 180,
+            "protein_g": 26,
+            "carbs_g": 0,
+            "fat_g": 8,
+            "fiber_g": 0,
+            "grams": 120
+          },
+          "starch": {
+            "kcal": 300,
+            "protein_g": 10,
+            "carbs_g": 60,
+            "fat_g": 1.5,
+            "fiber_g": 3,
+            "grams": 85
+          },
+          "veg": {
+            "kcal": 40,
+            "protein_g": 2,
+            "carbs_g": 6,
+            "fat_g": 0.3,
+            "fiber_g": 3,
+            "grams": 150
+          },
+          "fat": {
+            "kcal": 90,
+            "protein_g": 0,
+            "carbs_g": 0,
+            "fat_g": 10,
+            "fiber_g": 0,
+            "grams": 10
+          },
+          "rest": {
+            "kcal": 30,
+            "protein_g": 1,
+            "carbs_g": 5,
+            "fat_g": 0.5,
+            "fiber_g": 1,
+            "grams": 60
+          }
+        }
+      },
+      "eaters": [
+        {
+          "servings": 2
+        },
+        null
+      ],
+      "guests": 25,
+      "expected": {
+        "fat": 1,
+        "pot_servings": 23,
+        "pot_factors": {
+          "protein": 23.7,
+          "starch": 23.7,
+          "veg": 23,
+          "fat": 23,
+          "rest": 23
+        },
+        "plates": [
+          {
+            "servings": 2,
+            "factors": {
+              "protein": 2.45,
+              "starch": 2.45,
+              "veg": 2,
+              "fat": 2,
+              "rest": 2
+            },
+            "kcal": 1496,
+            "protein_g": 80.2,
+            "carbs_g": 169,
+            "fat_g": 44.875,
+            "fibre_g": 15.35,
+            "fits": true
+          },
+          {
+            "servings": 1,
+            "factors": {
+              "protein": 1.25,
+              "starch": 1.25,
+              "veg": 1,
+              "fat": 1,
+              "rest": 1
+            },
+            "kcal": 760,
+            "protein_g": 41,
+            "carbs_g": 86,
+            "fat_g": 22.675,
+            "fibre_g": 7.75,
+            "fits": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "no fat part: never cut; negative guests count as none",
+      "recipe": {
+        "kcal_per_serving": 480,
+        "protein_g_per_serving": 28,
+        "parts": {
+          "protein": {
+            "kcal": 200,
+            "protein_g": 24,
+            "carbs_g": 2,
+            "fat_g": 11,
+            "fiber_g": 0,
+            "grams": 150
+          },
+          "starch": {
+            "kcal": 0,
+            "protein_g": 0,
+            "carbs_g": 0,
+            "fat_g": 0,
+            "fiber_g": 0,
+            "grams": 0
+          },
+          "veg": {
+            "kcal": 220,
+            "protein_g": 4,
+            "carbs_g": 30,
+            "fat_g": 8,
+            "fiber_g": 9,
+            "grams": 400
+          },
+          "fat": {
+            "kcal": 0,
+            "protein_g": 0,
+            "carbs_g": 0,
+            "fat_g": 0,
+            "fiber_g": 0,
+            "grams": 0
+          },
+          "rest": {
+            "kcal": 60,
+            "protein_g": 0,
+            "carbs_g": 3,
+            "fat_g": 5,
+            "fiber_g": 0,
+            "grams": 30
+          }
+        }
+      },
+      "eaters": [
+        {
+          "dinner_kcal": 500,
+          "dinner_protein_g": 35,
+          "dinner_fat_g": 15
+        }
+      ],
+      "extra": 0.5,
+      "guests": -2,
+      "expected": {
+        "fat": 1,
+        "pot_servings": 1.5,
+        "pot_factors": {
+          "protein": 1.8,
+          "starch": 1.5,
+          "veg": 1.5,
+          "fat": 1.5,
+          "rest": 1.5
+        },
+        "plates": [
+          {
+            "servings": 1,
+            "factors": {
+              "protein": 1.3,
+              "starch": 1,
+              "veg": 1,
+              "fat": 1,
+              "rest": 1
+            },
+            "kcal": 540,
+            "protein_g": 35.2,
+            "carbs_g": 35.6,
+            "fat_g": 27.3,
+            "fibre_g": 9,
+            "fits": false
+          }
+        ]
+      }
+    }
+  ]
+}

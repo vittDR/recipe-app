@@ -1,10 +1,10 @@
 // Your plate and the pot, part by part (logic/portions.ts planPlate, mirrored
 // by my_portion() in SQL). The parts are worked out here from the recipe's
 // lines, so a stale stored classification never decides a plate.
-import { classifyRow, PLATE_PARTS, plateParts, platePartOf, starchIsDish, traitsOf, type PartMacros, type PlatePart, type PlateParts } from '@logic/classify.ts';
+import { classifyRow, type Nutrition, PLATE_PARTS, plateParts, platePartOf, starchIsDish, traitsOf, type PartMacros, type PlatePart, type PlateParts } from '@logic/classify.ts';
 import { scaleQuantity } from '@logic/groceries.ts';
 import { gramsOf, type Catalog, type CatalogEntry } from '@logic/ingredients.ts';
-import { macrosOf as recipeMacros, plateServings, splitPot, targetsOf, type PartFactors } from '@logic/portions.ts';
+import { macrosOf as recipeMacros, plainPlate, plateServings, splitPot, tableGuests, targetsOf, type PartFactors } from '@logic/portions.ts';
 import { loadCatalog } from '@platform/hooks';
 import { supabase } from '@platform/supabase';
 import type { Member, MemberGoals, Recipe, RecipeIngredient } from './types.ts';
@@ -147,7 +147,7 @@ export interface TablePlate {
  * calories to work from.
  */
 export async function fetchTablePlates(
-  recipe: PlateRecipe & Pick<Recipe, 'kcal_per_serving' | 'protein_g_per_serving'>,
+  recipe: PlateRecipe & Pick<Recipe, 'kcal_per_serving' | 'protein_g_per_serving'> & { classification?: { nutrition?: Nutrition | null } | null },
   ingredients: RecipeIngredient[],
   members: Member[],
   userId: string,
@@ -167,29 +167,28 @@ export async function fetchTablePlates(
   const parts = catalog ? recipeParts(recipe, ingredients, catalog) : null;
   const byUser = new Map(((goals.data ?? []) as MemberGoals[]).map((g) => [g.user_id, g]));
   const ordered = [...members].sort((a, b) => Number(b.user_id === userId) - Number(a.user_id === userId));
-  const split = splitPot(recipeMacros(recipe, null, parts), ordered.map((m) => targetsOf(m.user_id, byUser.get(m.user_id))));
+  // Carbs, fat and fibre as my_portion() reads them: the stored classification's, else summed over the parts.
+  const macros = recipeMacros(recipe, recipe.classification?.nutrition ?? null, parts);
+  const split = splitPot(macros, ordered.map((m) => targetsOf(m.user_id, byUser.get(m.user_id))));
   if (!split) return null;
   const plates: TablePlate[] = split.plates.map((p, k) => ({
     id: p.userId, name: ordered[k].profile?.first_name ?? '', color: ordered[k].profile?.color ?? null, member: true,
     servings: p.servings, kcal: p.kcal, protein_g: p.proteinG,
     carbs_g: p.carbsG, fat_g: p.fatG, fibre_g: p.fibreG, factors: p.factors,
   }));
+  // The extra eaters at the table: all of them unless the table says which (as my_portion()'s p_extra).
   const extras = ((extra.data ?? []) as { id: string; name: string; portion: number }[])
-    .filter((e) => !table?.eaters || (table.extra ?? []).includes(e.id));
+    .filter((e) => table?.extra == null || table.extra.includes(e.id));
+  // The pot's fat is cut for everyone, extra eaters and guests too.
   const plain = (id: string, name: string, portion: number): TablePlate => {
-    // The pot's fat is cut for everyone, extra eaters and guests too.
-    const factors = { protein: portion, starch: portion, veg: portion, fat: portion * split.fat, rest: portion };
+    const p = plainPlate(macros, portion, split.fat);
     return {
-      id, name, color: null, member: false, servings: portion,
-      kcal: kcal * portion, protein_g: (recipe.protein_g_per_serving ?? 0) * portion,
-      carbs_g: partsTotal(parts, factors, 'carbs_g'),
-      fat_g: partsTotal(parts, factors, 'fat_g'),
-      fibre_g: partsTotal(parts, factors, 'fiber_g'),
-      factors,
+      id, name, color: null, member: false, servings: p.servings, kcal: p.kcal, protein_g: p.proteinG,
+      carbs_g: p.carbsG, fat_g: p.fatG, fibre_g: p.fibreG, factors: p.factors,
     };
   };
   for (const e of extras) plates.push(plain(e.id, e.name, e.portion));
-  const guests = Math.max(0, table?.guests ?? 0);
+  const guests = tableGuests(table?.guests);
   if (guests > 0) plates.push({ ...plain('guests', '', guests), guests: true });
   return plates;
 }
