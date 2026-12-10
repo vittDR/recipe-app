@@ -43,23 +43,37 @@ test('losing and gaining are a share of the day, the same for every size', () =>
   assert.deepEqual([dinnerEstimate({ ...woman, aim: 'lean' }).kcal, dinnerEstimate({ ...woman, aim: 'build' }).kcal], [550, 700]);
 });
 
-test('protein: 1.2 g/kg to maintain, 1.6 to lose or gain, 0.2 more for people who train', () => {
+test('protein: 1.2 g/kg to maintain, 1.6 to lose or gain, 0.4 more for people who train', () => {
   assert.equal(dinnerEstimate({ ...woman, aim: 'lean' }).protein, 40); // 60 × 1.6 × 0.4 = 38.4
-  assert.equal(dinnerEstimate(man).protein, 40); // 70 × 1.4 × 0.4 = 39.2
+  assert.equal(dinnerEstimate(man).protein, 45); // 70 × 1.6 × 0.4 = 44.8
+  assert.equal(dinnerEstimate({ ...man, aim: 'build' }).protein, 55); // 70 × 2.0 × 0.4 = 56
+  // 187 cm, 85 kg, 32, training: 136 g a day to maintain, 170 g to build.
+  const lifter: Body = { heightCm: 187, weightKg: 85, age: 32, sex: 'male', activity: 'active', aim: 'maintain' };
+  assert.equal(dinnerEstimate(lifter).protein, 55); // 85 × 1.6 × 0.4 = 54.4
+  assert.equal(dinnerEstimate({ ...lifter, aim: 'build' }).protein, 70); // 85 × 2.0 × 0.4 = 68
 });
 
-test('protein never goes over 35% of the dinner’s calories', () => {
+test('the day’s protein never goes over 35% of the day’s calories', () => {
   const bodies: Body[] = [];
   for (const sex of ['female', 'male'] as const)
     for (const weightKg of [45, 60, 80, 120])
-      for (const age of [20, 45, 80])
-        for (const activity of ['sedentary', 'light', 'active', 'very'] as const)
-          for (const aim of ['lean', 'maintain', 'build'] as const)
-            bodies.push({ sex, heightCm: 168, weightKg, age, activity, aim });
+      for (const age of [20, 45, 80, 95])
+        for (const heightCm of [150, 168, 190])
+          for (const activity of ['sedentary', 'light', 'active', 'very'] as const)
+            for (const aim of ['lean', 'maintain', 'build'] as const)
+              bodies.push({ sex, heightCm, weightKg, age, activity, aim });
   for (const b of bodies) {
     const e = dinnerEstimate(b);
-    assert.ok(e.protein * 4 <= e.kcal * 0.35 + 1e-9, JSON.stringify({ b, e }));
+    const dayProtein = e.protein / (e.dinnerShare + 0.05);
+    // Half a slider step of rounding.
+    assert.ok((dayProtein - 2.5 / 0.4) * 4 <= dailyKcal(b).kcal * 0.35 + 1e-9, JSON.stringify({ b, e }));
   }
+  // It only binds for small, very old bodies on a deficit who train: 2.0 g/kg
+  // would be 116 g, over 35% of their 1,260 kcal day (110 g).
+  const small: Body = { heightCm: 150, weightKg: 60, age: 90, sex: 'female', activity: 'active', aim: 'lean' };
+  assert.equal(Math.round(dailyKcal(small).kcal), 1260);
+  assert.ok(referenceWeight(150, 60) * 2 * 4 > dailyKcal(small).kcal * 0.35);
+  assert.equal(dinnerEstimate(small).protein, 45); // 110 × 0.4 = 44
 });
 
 test('never under resting energy or 1,200 kcal a day', () => {
