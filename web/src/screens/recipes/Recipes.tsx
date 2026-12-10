@@ -61,7 +61,7 @@ export function RecipesScreen() {
   const filters: Filter[] = LIBRARY_FILTERS;
   return (
     <Screen>
-      <TabHeader overline={data && catalog && diet ? tn('recipes.count', library.length) : undefined} title={t('recipes.title')} right={
+      <TabHeader title={t('recipes.title')} right={
         <button type="button" className="fab" aria-label={t('recipes.add')} onClick={() => setAdding(true)}>
           <Icon name="plus" size={26} strokeWidth={2.4} />
         </button>
