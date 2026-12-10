@@ -1,6 +1,6 @@
 // Add a recipe from a link (the import-recipe edge function reads the page's
 // structured data) or by typing it. Web: web/src/screens/recipes/Import.tsx.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Linking, ScrollView, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
@@ -40,7 +40,9 @@ interface Draft {
   /** Tags read from the page, matched once the tag catalogue has loaded. */
   pendingTags: string[] | null;
   source_url: string | null;
-  source_type: 'web' | 'instagram' | 'typed';
+  source_type: 'web' | 'instagram' | 'tiktok' | 'typed';
+  /** Who posted it ("@name" for Instagram and TikTok), shown as the source. */
+  source_name: string | null;
   image_url: string | null;
   /** A photo picked on the phone, shrunk, uploaded on save. */
   photo: PickedPhoto | null;
@@ -52,9 +54,16 @@ interface Draft {
   special: string[];
 }
 
+/** Where a link is from, for a recipe typed in after its page couldn't be read. */
+function sourceOf(link: string): Draft['source_type'] {
+  if (/(^|\.)(instagram\.com|instagr\.am)\//.test(link.replace(/^https?:\/\//, ''))) return 'instagram';
+  if (/(^|\.)tiktok\.com\//.test(link.replace(/^https?:\/\//, ''))) return 'tiktok';
+  return 'web';
+}
+
 const EMPTY: Draft = {
   title: '', servings: '2', minutes: '', prep: '', cook: '', ingredients: [], pendingLines: null, steps: [], tags: [], pendingTags: null,
-  source_url: null, source_type: 'typed', image_url: null, photo: null, language: null,
+  source_url: null, source_type: 'typed', source_name: null, image_url: null, photo: null, language: null,
   difficulty: null, pots: 0, oven: false, special: [],
 };
 
@@ -70,7 +79,10 @@ interface Preview {
   tags: string[];
   language: string | null;
   source_url: string;
-  source_type: 'web' | 'instagram';
+  source_type: 'web' | 'instagram' | 'tiktok';
+  source_name?: string | null;
+  /** Read from a caption loosely or by AI: worth a look before saving. */
+  check?: boolean;
 }
 
 /** A bit of text on a photo, like the web's glass badge. */
@@ -122,14 +134,16 @@ export default function ImportScreen() {
         pendingTags: recipe.tags,
         source_url: recipe.source_url,
         source_type: recipe.source_type,
+        source_name: recipe.source_name ?? null,
         image_url: recipe.imageUrl,
         language: recipe.language,
       });
+      if (recipe.check) setNotice(t('import.checkCaption'));
     } catch (e) {
       const code = e instanceof Error ? e.message : '';
-      if (code === 'no_recipe_data') {
-        setNotice(t('import.noData'));
-        setDraft({ ...EMPTY, source_url: link, source_type: /instagram\.com/.test(link) ? 'instagram' : 'web' });
+      if (code === 'no_recipe_data' || code === 'no_caption_recipe') {
+        setNotice(t(code === 'no_caption_recipe' ? 'import.noCaptionRecipe' : 'import.noData'));
+        setDraft({ ...EMPTY, source_url: link, source_type: sourceOf(link) });
         setMode('type');
         setReviewing(true);
       } else {
@@ -139,6 +153,15 @@ export default function ImportScreen() {
       setBusy(false);
     }
   };
+
+  // A link shared from another app (Instagram, TikTok, a browser) is read straight away.
+  const autoRead = useRef(false);
+  useEffect(() => {
+    if (autoRead.current || mode !== 'link' || !/https?:\/\//.test((params.url || params.text) ?? '')) return;
+    autoRead.current = true;
+    void read();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Imported lines arrive pre-matched: exact matches, suggestions to check, new items.
   useEffect(() => {
@@ -166,6 +189,7 @@ export default function ImportScreen() {
           title: draft.title,
           source_type: draft.source_type,
           source_url: draft.source_url,
+          source_name: draft.source_name,
           image_url: imageUrl,
           servings: Number(draft.servings) || 2,
           total_min: minutes(draft.minutes),
