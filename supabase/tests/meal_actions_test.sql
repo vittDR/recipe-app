@@ -90,6 +90,14 @@ select move_meal(:'m1', :'today');
 select pg_temp.check((select for_date = :'today'::date from meals where id = :'m1'), 'a dinner can move to tonight');
 select pg_temp.refused(format('select move_meal(%L, %L)', :'m1', :'today'::date - 1), 'no moving to a past evening');
 select pg_temp.check((select for_date = :'today'::date from meals where id = :'m1'), 'a refused move changes nothing');
+-- A dinner gone by can't swap with a planned one: the other would land on a past evening.
+select pg_temp.act_as(null);
+insert into meals (household_id, for_date, recipe_id, status) values (:'hl', :'today'::date - 2, :'r1', 'cooked') returning id as mpast \gset
+select pg_temp.act_as('00000000-0000-0000-0000-0000000ac001');
+select pg_temp.refused(format('select move_meal(%L, %L)', :'mpast', :'today'::date + 2), 'no swap that puts a dinner on a past evening');
+select pg_temp.act_as(null);
+delete from meals where id = :'mpast';
+select pg_temp.act_as('00000000-0000-0000-0000-0000000ac001');
 select pg_temp.act_as(null);
 select pg_temp.check((select count(*) = 3 from push_outbox
                       where kind = 'meal_moved' and user_id = '00000000-0000-0000-0000-0000000ac002'),

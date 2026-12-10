@@ -136,6 +136,10 @@ begin
   where household_id = v_meal.household_id and for_date = p_to
   for update;
   if found then
+    -- A swap would put the other dinner on the moved one's evening: never on one gone by.
+    if v_meal.for_date < public.household_today(v_meal.household_id) then
+      raise exception 'past_date';
+    end if;
     update public.meals set for_date = '-infinity' where id = v_meal.id;
     update public.meals set for_date = v_meal.for_date where id = v_other.id;
   end if;
