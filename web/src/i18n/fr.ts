@@ -224,7 +224,7 @@ export const fr: Dictionary = {
     minutes: '{n} min',
     mood: 'Envie',
     moods: {
-      any: 'Tout',
+      any: 'Peu importe',
       comfort: 'Réconfort',
       light: 'Léger',
       healthy: 'Healthy',
@@ -1114,6 +1114,19 @@ export const fr: Dictionary = {
       groups: { basics: 'Les bases', spices: 'Épices', herbs: 'Herbes séchées', oils: 'Huiles et vinaigres', stocks: 'Bouillons', asian: 'Sauces asiatiques', condiments: 'Condiments', baking: 'Pâtisserie', fresh: 'Frais' },
       examples: { basics: 'sel, poivre, huile', spices: 'cumin, paprika, curry', herbs: 'thym, laurier', oils: 'sésame, balsamique', stocks: 'volaille, légumes', asian: 'soja, nuoc-mâm', condiments: 'moutarde, ketchup', baking: 'levure, maïzena', fresh: 'ail, oignons, beurre' },
     },
+  },
+  stats: {
+    label: 'Temps, effort, calories et protéines',
+    time: '{n} minutes',
+    effort: 'Effort : {level}',
+    kcal: '{n} kcal par portion',
+    kcalShort: '{n} kcal',
+    protein: '{n} g de protéines par portion',
+    proteinShort: '{n} g',
+  },
+  dateSheet: {
+    previous: 'Mois précédent',
+    next: 'Mois suivant',
   },
   eaters: {
     title: 'Qui mange à la maison ?',

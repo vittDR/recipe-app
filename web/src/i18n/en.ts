@@ -226,7 +226,7 @@ export const en = {
     minutes: '{n} min',
     mood: 'Mood',
     moods: {
-      any: 'Anything',
+      any: 'Any',
       comfort: 'Comfort',
       light: 'Light',
       healthy: 'Healthy',
@@ -272,7 +272,7 @@ export const en = {
     noPartner: 'Invite your partner to decide together.',
     off: 'Out',
     effortLabel: 'Effort',
-    efforts: { minimum: 'The minimum', some: 'A little', involved: 'Going all out', any: 'Any' },
+    efforts: { minimum: 'The minimum', some: 'A little', involved: 'All out', any: 'Any' },
     everyone: 'Everyone',
     people_one: '{count} person',
     people_other: '{count} people',
@@ -1117,6 +1117,19 @@ export const en = {
       groups: { basics: 'The basics', spices: 'Spices', herbs: 'Dried herbs', oils: 'Oils and vinegars', stocks: 'Stock', asian: 'Asian sauces', condiments: 'Condiments', baking: 'Baking', fresh: 'Fresh' },
       examples: { basics: 'salt, pepper, oil', spices: 'cumin, paprika, curry', herbs: 'thyme, bay leaf', oils: 'sesame, balsamic', stocks: 'chicken, vegetable', asian: 'soy, fish sauce', condiments: 'mustard, ketchup', baking: 'yeast, cornflour', fresh: 'garlic, onions, butter' },
     },
+  },
+  stats: {
+    label: 'Time, effort, calories and protein',
+    time: '{n} minutes',
+    effort: 'Effort: {level}',
+    kcal: '{n} kcal per portion',
+    kcalShort: '{n} kcal',
+    protein: '{n} g protein per portion',
+    proteinShort: '{n} g',
+  },
+  dateSheet: {
+    previous: 'Previous month',
+    next: 'Next month',
   },
   eaters: {
     title: 'Who eats at home?',

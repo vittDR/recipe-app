@@ -1,8 +1,8 @@
 // The deck settings this person last picked, so the next deck starts from
 // them (Tonight.tsx). Kept on this device; the last deck they dealt covers
 // the others.
-import { normaliseFilters } from '@logic/deckFilters.ts';
-import { MOODS, TIMES, type DeckSettings } from './deckOptions.ts';
+import { type DeckFilters, FILTER_EFFORTS, type FilterEffort, normaliseFilters } from '@logic/deckFilters.ts';
+import { DEFAULT_EFFORT, MOODS, normaliseMinutes, type DeckSettings } from './deckOptions.ts';
 import type { Mood } from './types.ts';
 
 /** What a deck starts from: the time, mood and filters this person last picked. Who eats is not remembered. */
@@ -17,7 +17,7 @@ export function loadLastSettings(userId: string): LastSettings | null {
     if (!raw || typeof raw.at !== 'string') return null;
     return {
       at: raw.at,
-      maxMinutes: (TIMES as readonly (number | null)[]).includes(raw.maxMinutes ?? null) ? raw.maxMinutes ?? null : 60,
+      maxMinutes: normaliseMinutes(raw.maxMinutes),
       mood: MOODS.includes(raw.mood as Mood) ? raw.mood as Mood : 'any',
       filters: normaliseFilters(raw.filters),
     };
@@ -40,14 +40,34 @@ export function saveLastSettings(userId: string, s: DeckSettings): LastSettings 
 /** The household's weeknight defaults (onboarding step 07, households.deck_defaults). */
 export type HouseholdDefaults = Pick<DeckSettings, 'maxMinutes' | 'mood' | 'filters'>;
 
-/** Read from the household row; under an hour, a little effort, any mood when not set. */
+/**
+ * Read from the household row: exactly what the deck sheet holds (time, effort, mood, filters; "Any" = the key absent).
+ * 30 min, a little effort, any mood when not set. Older rows kept effort in `filters`; both are read.
+ */
 export function householdDefaults(household: { deck_defaults?: unknown } | null | undefined): HouseholdDefaults {
   const raw = (household?.deck_defaults ?? {}) as Partial<Record<keyof HouseholdDefaults, unknown>>;
   const set = Object.keys(raw).length > 0;
   return {
-    maxMinutes: 'maxMinutes' in raw && (TIMES as readonly (number | null)[]).includes(raw.maxMinutes as number | null)
-      ? raw.maxMinutes as number | null : 60,
+    maxMinutes: !set ? normaliseMinutes(undefined) : 'maxMinutes' in raw ? normaliseMinutes(raw.maxMinutes, null) : null,
     mood: MOODS.includes(raw.mood as Mood) ? raw.mood as Mood : 'any',
-    filters: set ? normaliseFilters(raw.filters) : { effort: 'some' },
+    filters: !set ? { effort: DEFAULT_EFFORT } : withEffort(normaliseFilters(raw.filters), (raw as { effort?: unknown }).effort),
+  };
+}
+
+/** Effort is a top-level key of deck_defaults (like the sheet); older rows had it in the filters. */
+function withEffort(filters: DeckFilters, effort: unknown): DeckFilters {
+  const { effort: inFilters, ...rest } = filters;
+  const e = (FILTER_EFFORTS as readonly unknown[]).includes(effort) ? effort as FilterEffort : inFilters;
+  return e ? { ...rest, effort: e } : rest;
+}
+
+/** The household row for these settings: {maxMinutes, effort, mood, filters}, "Any" left out. */
+export function toDeckDefaults(s: HouseholdDefaults): Record<string, unknown> {
+  const { effort, ...filters } = s.filters;
+  return {
+    ...(s.maxMinutes !== null ? { maxMinutes: s.maxMinutes } : {}),
+    ...(effort ? { effort } : {}),
+    ...(s.mood !== 'any' ? { mood: s.mood } : {}),
+    filters,
   };
 }

@@ -5771,3 +5771,203 @@ body:has(.moment) .tabbar {
 .about-sheet__source a {
   color: inherit;
 }
+
+/* ---------------------------------------------------------------------------
+   Redesign (Dec 2026) shared pieces: components/Choice.tsx.
+   --------------------------------------------------------------------------- */
+
+/* ChoiceTiles: one white group, four equal cells; only the selected one is drawn. */
+.choice-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-control);
+}
+
+.choice-tiles__cell {
+  height: 66px;
+  min-width: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 2px;
+  color: var(--ink-2);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .15s ease-out, box-shadow .15s ease-out;
+}
+
+.choice-tiles__cell:active { transform: scale(.97); }
+
+.choice-tiles__cell--on {
+  background: var(--accent-wash);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  color: var(--ink);
+}
+
+.choice-tiles__icon {
+  display: flex;
+  width: 24px;
+  height: 24px;
+}
+
+.choice-tiles__label {
+  font: 600 12.5px/16px var(--font-sans);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.deck-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.deck-fields__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.deck-fields__label {
+  margin: 0;
+  font: var(--t-label);
+  letter-spacing: var(--t-label-tracking);
+  color: var(--muted);
+}
+
+/* StatPills: four white pills on one line, no wrapping, no labels. */
+.stat-pills {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.stat-pill {
+  flex: none;
+  height: 30px;
+  border-radius: 10px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line), var(--shadow-control);
+  font: 600 13.5px/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.stat-pill svg { flex: none; display: block; }
+.stat-pill__icon { display: flex; }
+.stat-pill__icon--kcal { color: var(--accent); }
+.stat-pill__icon--protein { color: var(--iris-strong); }
+
+/* The day cell: a dinner's photo in a sage ring, or the day's number. */
+.day-cell {
+  position: relative;
+  width: var(--day-size, 40px);
+  height: var(--day-size, 40px);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 600 16px/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  flex: none;
+}
+
+.day-cell__num { display: block; text-box: trim-both cap alphabetic; }
+.day-cell--past { color: var(--muted); }
+.day-cell--open { color: var(--accent-strong); }
+.day-cell--today { box-shadow: inset 0 0 0 2px var(--ink); }
+.day-cell--selected { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+
+.day-cell__photo {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.day-cell--meal { background: var(--sunken); }
+.day-cell--meal .day-cell__photo { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--sage); width: calc(100% - 4px); height: calc(100% - 4px); }
+.day-cell--meal.day-cell--cooked { background: transparent; }
+.day-cell--meal.day-cell--cooked .day-cell__photo { box-shadow: none; width: 100%; height: 100%; }
+
+.day-cell__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0 1;
+}
+
+/* DateSheet: a month grid. */
+.date-sheet { display: flex; flex-direction: column; gap: var(--space-4); }
+
+.date-sheet__bar { display: flex; align-items: center; gap: var(--space-2); }
+
+.date-sheet__month {
+  flex: 1;
+  margin: 0;
+  font: var(--t-headline);
+}
+
+.date-sheet__weekdays,
+.date-sheet__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-items: center;
+}
+
+.date-sheet__weekdays span {
+  font: 500 13px/18px var(--font-sans);
+  color: var(--muted);
+}
+
+.date-sheet__grid { row-gap: var(--space-3); }
+
+.date-sheet__day {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  padding: 0;
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.date-sheet__day:disabled { cursor: default; }
+
+.date-sheet__note {
+  margin: 0;
+  font: var(--t-callout);
+  color: var(--ink-2);
+  text-wrap: pretty;
+}

@@ -16,10 +16,40 @@ export interface DeckSettings {
   filters: DeckFilters;
 }
 
-export const TIMES = [20, 30, 40, 60, null] as const;
+/** Time choices (DeckFields): three levels and Any (null = no limit). */
+export const TIMES = [20, 30, 40, null] as const;
+/** Every mood a deck can still carry (older decks used light and quick); the ones offered are MOOD_CHOICES. */
 export const MOODS: Mood[] = ['any', 'comfort', 'light', 'healthy', 'quick', 'fancy'];
-/** How much work: the minimum (easy only), some (nothing hard), anything. Kept in the filters. */
+/** Mood choices (DeckFields): three moods and Any, last. */
+export const MOOD_CHOICES: Mood[] = ['healthy', 'comfort', 'fancy', 'any'];
+/** How much work: the minimum (easy only), some (nothing hard), all out, anything. Kept in the filters. */
 export const EFFORTS = [...FILTER_EFFORTS, 'any'] as const;
+export type EffortChoice = (typeof EFFORTS)[number];
+
+/** A weeknight dinner, the deck's defaults (handoff redesign §1.4): 30 min, a little effort, any mood. */
+export const DEFAULT_MINUTES = 30;
+export const DEFAULT_EFFORT = 'some' as const;
+
+/** A time or effort level, 1 to 3 (the level icons: green, amber, terracotta); null = Any. */
+export type Level = 1 | 2 | 3;
+export const timeLevel = (m: number | null | undefined): Level | null =>
+  m === null || m === undefined ? null : m <= 20 ? 1 : m <= 30 ? 2 : 3;
+export const effortLevel = (e: string | null | undefined): Level | null =>
+  e === 'minimum' || e === 'easy' ? 1 : e === 'some' || e === 'medium' ? 2 : e === 'involved' || e === 'hard' ? 3 : null;
+
+/** Each mood's icon (DeckFields, the hero). Any is the shared dashed circle, drawn by AnyIcon. */
+export const MOOD_ICON = { healthy: 'leaf', comfort: 'bowlSteam', fancy: 'wine', light: 'leaf', quick: 'clock' } as const;
+
+/** A stored time that is no longer offered (60 min) reads as the nearest choice. */
+export function normaliseMinutes(m: unknown, fallback: number | null = DEFAULT_MINUTES): number | null {
+  if (m === null) return null;
+  if (typeof m !== 'number' || !Number.isFinite(m)) return fallback;
+  if ((TIMES as readonly (number | null)[]).includes(m)) return m;
+  return m > 40 ? null : m <= 20 ? 20 : m <= 30 ? 30 : 40;
+}
+
+/** Days of the week as three letters (Mon, Tue / lun., mar.) rather than one: an experiment, kept behind this constant. */
+export const WEEKDAY_FORMAT: 'short' | 'narrow' = 'short';
 
 /** Everyone who could eat tonight: the members (you first), then the household's extra eaters. */
 export interface Table {
@@ -49,7 +79,7 @@ const NAMED_FILTERS = 2;
 
 export function useDeckLabels() {
   const { t, tn } = useI18n();
-  const time = (m: number | null) => (m === null ? t('tonight.anyTime') : m >= 60 ? t('tonight.underHour') : t('tonight.upTo', { n: m }));
+  const time = (m: number | null) => (m === null ? t('tonight.anyTime') : t('tonight.minutes', { n: m }));
   /**
    * Who eats, in a word (handoff v2 §4): exactly two members and no one else
    * "Nous deux", everyone with extra eaters "Tout le monde", only you "Juste
@@ -64,6 +94,7 @@ export function useDeckLabels() {
     return tn('tonight.people', heads);
   };
   const mood = (m: Mood) => t(`tonight.moods.${m}`);
+  const effort = (e: EffortChoice | undefined) => t(`tonight.efforts.${e ?? 'any'}`);
   /** Every choice made, by name, in the sheet's order. */
   const filterNames = (f: DeckFilters | null | undefined) => [
     ...(f?.proteins ?? []).map((p) => t(`tonight.filters.proteins.${p}`)),
@@ -82,6 +113,7 @@ export function useDeckLabels() {
     time,
     who,
     mood,
+    effort,
     filters,
     /** "Nous deux · Moins d'1 h · Réconfort · Poulet"; who only when there is someone to eat with. Effort is left out. */
     summary: (s: DeckSettings, table: Table) =>
