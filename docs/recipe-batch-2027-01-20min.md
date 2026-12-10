@@ -41,6 +41,17 @@ The [weeknight rules](recipe-library-plan.md#weeknight-rules), tightened for spe
 - **Numbers:** at least 30 g of protein and 25 % of the calories from it;
   450–750 kcal a serving; 2 servings.
 - **Ingredients:** only what the catalogue has and doesn't flag `exotic`.
+- **A dish, not a template:** most titles are dishes people recognise
+  (oyakodon, chicken Milanese, merluza en salsa verde, steak au poivre…), not
+  "protein with carb and vegetables".
+- **Sauces:** lemon in at most 5 % of titles and yogurt-based sauces in at
+  most 8 %, both overused in the library (63 and 78 titles). Prefer sauces the
+  library rarely uses (gremolata, romesco, sauce vierge, salmoriglio, gribiche)
+  and original ones that aren't complex but aren't the obvious choice either
+  (pea and mint pesto, caper-raisin dressing, coriander-peanut pesto,
+  tomato-chilli jam, anchovy-garlic sauce, tahini-orange).
+- **Cuisines:** East and South-East Asian at most 20 %: the library is already
+  at 25 % Asian or Indian.
 - **No near-copies** of the library, especially the 17 existing 20-minute
   dinners (prawn pittas, tuna-chickpea pittas, bulgogi wraps…). Each condiment
   at most 3 times in the batch, never twice with the same protein and cuisine.
@@ -93,31 +104,32 @@ gets most of the soups.
 Checked against the library for near-copies (titles too close to an existing
 recipe were replaced) and against the catalogue's `exotic` flags. Protein mix:
 48 chicken or turkey, 32 oily fish, 20 white fish, 20 prawns, 22 eggs, 28 tofu
-or soy, 18 beef or pork, 12 pulses.
+or soy, 18 beef or pork, 12 pulses. Lemon is in 9 titles and a yogurt sauce in
+11; about 40 titles lean East or South-East Asian.
 
 **Rice, quinoa and grain bowls (48)**
 
-1. Chicken, chickpea and spinach pilaf with lemon yogurt
-2. Turkey and courgette rice bowls with lemon-tahini sauce
-3. Smoky chicken, black bean and pepper rice bowls with lime yogurt
-4. Lemon-pepper chicken with herby quinoa, peas and feta
+1. Chicken, chickpea and spinach pilaf with toasted almond and herb sauce
+2. Turkey and courgette rice bowls with tahini-orange sauce
+3. Smoky chicken, black bean and pepper rice bowls with charred corn salsa
+4. Chicken with pea and mint pesto, quinoa and feta
 5. Chicken satay rice bowls with cucumber and peanut sauce
 6. Caribbean-spiced turkey with rice, kidney beans and pineapple salsa
 7. Madras-spiced chicken with spinach rice and cucumber yogurt
-8. Chicken with Greek lemon rice, courgette and tzatziki
+8. Chicken with Greek lemon rice, courgette and olive-oregano salsa
 9. Honey-mustard chicken with quinoa, green beans and carrot
-10. Turkey with smoky sweet potato, quinoa and lime yogurt
-11. Lemongrass chicken rice bowls with cucumber and carrot pickle
-12. Oregano chicken with olive-tomato bulgur and cucumber yogurt
+10. Turkey, sweet potato and kale quinoa bowl with tahini-maple dressing
+11. Chicken with green coriander-feta sauce, rice and corn
+12. Oregano chicken with tomato bulgur and roasted pepper-feta sauce
 13. Sticky ginger trout with rice, edamame and carrot ribbons
 14. Smoked mackerel bulgur bowl with apple, celery and dill yogurt
 15. Seared salmon rice bowls with cucumber, edamame, avocado and soy-sesame dressing
 16. Harissa salmon with couscous, courgette and mint yogurt
-17. Tuna steak with sesame rice, broccoli and ginger dressing
-18. Sardine and tomato couscous with lemon and parsley
-19. Trout with dill quinoa, cucumber and yogurt
-20. Mackerel with tomato-cumin rice and coriander yogurt
-21. Lemon-herb cod with quinoa, peas and courgette
+17. Tuna steak with salmoriglio, cannellini and green beans
+18. Sardine and tomato couscous with caper-raisin dressing
+19. Trout with dill quinoa, cucumber and beetroot relish
+20. Mackerel with tomato-cumin rice and coriander-peanut pesto
+21. Cod with green olive and parsley salsa, quinoa and courgette
 22. Blackened hake with rice, black beans and lime
 23. Ginger-soy cod with rice and stir-fried cabbage
 24. Ras el hanout cod with couscous, carrot and chickpeas
@@ -133,9 +145,9 @@ or soy, 18 beef or pork, 12 pulses.
 34. Japanese-style omelette rice with peas and edamame
 35. Smoked paprika eggs with white bean and tomato bulgur
 36. Sweet and sour tofu with peppers, pineapple and rice
-37. Lemon-pepper tofu with quinoa, asparagus and peas
+37. Tofu with smoked paprika-honey glaze, quinoa and asparagus
 38. Smoked tofu jambalaya-style rice with peppers
-39. Soy mince chilli with rice and lime yogurt
+39. Soy mince chilli with rice and pickled red onion
 40. Tofu and pea korma-style curry with rice
 41. Tofu and broccoli quinoa bowl with miso-ginger dressing
 42. Hoisin tofu rice bowls with cucumber and spring onion
@@ -149,39 +161,39 @@ or soy, 18 beef or pork, 12 pulses.
 **Stir-fries and noodle pans (35)**
 
 49. Sesame chicken udon with broccoli and spring onion
-50. Turkey, mushroom and spinach stir-fry with rice
-51. Garlic chicken and green bean stir-fry with egg noodles
+50. Oyakodon (Japanese chicken and egg rice bowl)
+51. Pollo alla diavola with rocket and crushed potatoes
 52. Chilli-garlic chicken with courgette and rice noodles
-53. Lemon chicken stir-fry with mangetout and rice
+53. Chicken Milanese with rocket, tomato and new potatoes
 54. Chicken and asparagus stir-fry with black pepper and rice
-55. Turkey and cabbage stir-fry with ginger and rice noodles
-56. Hoisin turkey with peppers and egg noodles
-57. Oyster sauce chicken with mushrooms and pak choi on rice
+55. Turkey steaks with charred broccoli, anchovy-garlic sauce and potatoes
+56. Turkey steaks alla pizzaiola with green beans and bread
+57. Chicken alla cacciatora with peppers, olives and soft polenta
 58. Honey-soy salmon and broccoli stir-fry with rice noodles
-59. Ginger trout with stir-fried greens and egg noodles
-60. Tuna steak stir-fry with green beans and black pepper rice
+59. Trout with crushed peas, crispy bacon and new potatoes
+60. Tuna tataki with sesame rice and cucumber
 61. Salmon fried rice with peas and spring onion
-62. Cod and pak choi stir-fry with ginger and rice
-63. Chilli-garlic hake with green beans and noodles
-64. Sweet chilli cod with mangetout and rice noodles
-65. Prawn and pak choi noodles with oyster sauce
+62. Cod with mojo rojo, rice and green beans
+63. Merluza en salsa verde (Basque hake in parsley sauce) with potatoes
+64. Cod with sauce vierge, courgette and couscous
+65. Prawn and green bean noodles with tomato-chilli jam
 66. Prawn pad thai-style rice noodles with egg and bean sprouts
-67. Prawn, egg and spring onion fried noodles
+67. Prawn and chorizo rice with peas
 68. Singapore-style prawn noodles with curry powder and peppers
-69. Prawn and courgette stir-fry with chilli and egg noodles
+69. Camarones a la diabla (spicy Mexican prawns) with rice
 70. Egg foo yong with mushrooms and rice
-71. Soy-garlic egg and mushroom noodles with spring onion
-72. Egg and smoked tofu noodles with cabbage
-73. Tofu and broccoli stir-fry with ginger-garlic sauce and rice
+71. Gallo pinto (rice and black beans) with fried eggs and charred peppers
+72. Eggs and peppers piperade with smoked tofu and bread
+73. Smoked tofu and white bean cassoulet-style skillet with bread
 74. Garlic tofu and aubergine stir-fry with rice
 75. Smoked tofu and green bean noodles with peanut sauce
 76. Tofu and mushroom udon with black pepper sauce
-77. Seitan and pepper stir-fry with hoisin and rice
+77. Seitan with chimichurri, rice and black beans
 78. Edamame, tofu and cabbage fried rice
-79. Ginger pork with leeks, carrots and rice
-80. Beef, pepper and spring onion noodles with ginger-soy
+79. Pork tenderloin with paprika onions and rice
+80. Bistec a la mexicana with rice and black beans
 81. Pork and spinach udon with sesame-ginger sauce
-82. Cumin beef with peppers, onions and rice
+82. Gyudon (Japanese beef and onion rice bowl)
 83. Edamame and white bean stir-fry with egg noodles and chilli
 
 **One-pan plates (35)**
@@ -189,36 +201,36 @@ or soy, 18 beef or pork, 12 pulses.
 84. Chicken piccata with lemon-caper sauce, green beans and new potatoes
 85. Turkey and chickpea skillet with harissa tomatoes and herb couscous
 86. Chicken with tarragon-yogurt sauce, peas and new potatoes
-87. Chicken and pepper paprikash with yogurt and rice
-88. Turkey escalopes with lemon, mushrooms and crushed potatoes
+87. Chicken Diane with mushrooms, mustard and green beans
+88. Turkey with Tuscan white beans, tomatoes and rosemary
 89. Chicken saltimbocca with sage, ham and green beans
 90. Spiced chicken with carrots, apricots and couscous
-91. One-pan chicken, courgette and lemon rice with feta
-92. Pan-fried mackerel with almond green beans and lemon couscous
-93. Salmon with lemon-dill yogurt, peas and new potatoes
-94. Trout with capers, parsley and crushed potatoes
+91. One-pan chicken, courgette and dill rice with feta
+92. Pan-fried mackerel with almond green beans and orange couscous
+93. Saumon à l'unilatérale with sauce vierge and crushed potatoes
+94. Trout grenobloise with capers, croutons and crushed potatoes
 95. Sardines with garlic tomatoes, white beans and sourdough
 96. Salmon puttanesca with olives, capers and couscous
 97. Tuna steak with tomato-olive salsa, green beans and potatoes
 98. Cod with leeks, mustard and new potatoes
 99. Hake with lemon-garlic green beans and crushed potatoes
 100. Basque-style cod with peppers and rice
-101. Sea bass with ginger-spring onion dressing and rice
-102. Prawns with lemon, peas and herby bulgur
+101. Sea bass with pistachio gremolata, green beans and rice
+102. Prawns with tomato, peas and herby bulgur
 103. Prawn and cherry tomato curry with rice
 104. Prawn and courgette orzotto with lemon
 105. Turkish-style eggs on garlic skyr with spinach and sourdough
 106. Pea, mint and cottage cheese frittata with new potatoes
 107. Huevos rancheros with black beans and tortillas
-108. Mushroom and spinach omelette with cottage cheese and toast
+108. Omelette aux fines herbes with cottage cheese, salad and sourdough
 109. Asparagus with soft eggs, parmesan and herby quinoa
 110. Smoked tofu, potato and cabbage skillet with mustard
-111. Tofu and spinach curry with rice and yogurt
-112. Seitan with paprika peppers, rice and yogurt
+111. Tofu and spinach curry with rice and tomato-coconut chutney
+112. Seitan with paprika peppers, rice and parsley-garlic oil
 113. Provençal tofu with tomato, olives and couscous
-114. Seared steak with peppercorn yogurt sauce, green beans and new potatoes
+114. Steak au poivre with green beans and new potatoes
 115. Pork medallions with apple, mustard, cabbage and new potatoes
-116. Beef picadillo with tomato, peppers and rice
+116. Steak with red pepper-walnut sauce, bulgur and rocket
 117. Smoky butter beans with feta, spinach and sourdough
 118. Spiced black bean and cottage cheese skillet with tortillas
 
@@ -226,7 +238,7 @@ or soy, 18 beef or pork, 12 pulses.
 
 119. Chicken, orzo, cucumber and feta salad with lemon-oregano dressing
 120. Chicken Caesar-style salad with yogurt dressing and sourdough croutons
-121. Warm chicken, new potato and green bean salad with tarragon
+121. Cobb salad with chicken, eggs and avocado
 122. Coronation-style chicken rice salad with apple and yogurt
 123. Chicken, avocado and black bean quinoa salad with lime
 124. Turkey tabbouleh with mint, cucumber and lemon
@@ -236,37 +248,37 @@ or soy, 18 beef or pork, 12 pulses.
 128. Smoked mackerel and quinoa salad with orange and fennel
 129. Seared salmon salad with rice noodles, cucumber and ginger dressing
 130. Sardine panzanella with tomato and cucumber
-131. Trout, asparagus and quinoa salad with lemon-chive dressing
+131. Trout, asparagus and quinoa salad with chive-mustard dressing
 132. Warm cod salad with chickpeas, peppers and paprika
 133. Hake and couscous salad with orange, olives and mint
 134. Prawn, avocado and corn rice salad with smoked paprika-lime dressing
 135. Prawn and rice noodle salad with lime and peanuts
-136. Prawn, white bean and rocket salad with lemon
-137. Egg, asparagus and new potato salad with mustard yogurt
-138. Egg and black bean taco salad with lime yogurt
+136. Prawn, white bean and rocket salad with basil-almond dressing
+137. Egg, asparagus and new potato salad with gribiche dressing
+138. Egg and black bean taco salad with avocado-lime dressing
 139. Chopped Greek salad with eggs, feta and bulgur
-140. Curried egg and rice salad with peas and yogurt
+140. Curried egg and rice salad with peas and apple-raisin chutney
 141. Smoked tofu and potato salad with gherkins and dill
 142. Crispy tofu rice noodle salad with peanuts and herbs
 143. Thai-style tofu salad with cucumber, carrot, rice and lime-chilli dressing
-144. Edamame, smoked tofu and couscous salad with lemon and mint
-145. Thai-style beef salad with rice noodles, cucumber and mint
-146. Steak and quinoa salad with tomatoes, rocket and parmesan
-147. Chickpea, edamame and feta salad with lemon and herbs
-148. Lentil, beetroot and feta salad with skyr dressing
+144. Edamame, smoked tofu and couscous salad with carrot-ginger dressing
+145. Nam tok (Thai beef salad) with rice noodles and mint
+146. Seared steak, potato and green bean salad with anchovy-herb dressing
+147. Chickpea, edamame and feta salad with sumac onions and herbs
+148. Lentil, beetroot and feta salad with walnut-mustard dressing
 
 **Pasta and gnocchi (22)**
 
 149. Chicken and broccoli penne with garlic, chilli and parmesan
 150. Chicken, mushroom and thyme orzotto with parmesan
 151. Turkey, fennel and tomato rigatoni
-152. Chicken and kale rigatoni with lemon and parmesan
-153. Cajun chicken pasta with peppers and yogurt
+152. Penne alla boscaiola with chicken, mushrooms and peas
+153. Cajun chicken pasta with peppers and charred corn
 154. Tuna, cherry tomato and courgette penne with basil
 155. Salmon and asparagus orzo with lemon and dill
 156. Sardine and fennel pasta with toasted breadcrumbs
 157. Tuna and olive spaghetti puttanesca
-158. Cod and cherry tomato spaghetti with lemon and parsley
+158. Cod and cherry tomato spaghetti with saffron and fennel
 159. Smoky cod and pepper fusilli
 160. Prawn, lemon and rocket spaghetti
 161. Prawn arrabbiata with penne
@@ -282,9 +294,9 @@ or soy, 18 beef or pork, 12 pulses.
 
 **Quick soups and broths (18)**
 
-171. Chicken, egg and lemon orzo soup
+171. Avgolemono (Greek chicken, egg and lemon soup) with orzo
 172. Chicken tortilla soup with black beans and corn
-173. Ginger chicken and rice noodle broth with pak choi
+173. Sopa de lima (Yucatán chicken and lime soup)
 174. Turkey, white bean and kale soup
 175. Miso salmon broth with udon and spinach
 176. Salmon, leek and potato soup with dill
@@ -298,13 +310,13 @@ or soy, 18 beef or pork, 12 pulses.
 184. Edamame and pea soup with crispy tofu
 185. Beef, tomato and egg noodle soup
 186. Harira-style chickpea and lentil soup with eggs
-187. Black bean soup with feta and lime yogurt
+187. Black bean soup with feta and pickled onions
 188. Tuscan white bean soup with parmesan and toast
 
 **Wraps, pittas and tacos (12)**
 
 189. Harissa chicken flatbreads with cucumber, tomato and whipped feta
-190. Smoky turkey soft tacos with charred corn and lime yogurt
+190. Smoky turkey soft tacos with charred corn and pickled cabbage
 191. Peri-peri chicken wraps with slaw
 192. Spiced salmon tacos with avocado and lime slaw
 193. Smoked mackerel pittas with beetroot and horseradish yogurt
@@ -313,7 +325,7 @@ or soy, 18 beef or pork, 12 pulses.
 196. Masala omelette wraps with tomato and coriander
 197. Tofu banh mi-style baguettes with pickled carrot
 198. Soy mince tacos with salsa and cabbage
-199. Steak, rocket and mustard yogurt sourdough sandwiches
+199. Steak sandwiches with rocket and charred spring onion sauce
 200. Cuban-style pork sandwiches with pickles and mustard
 
 ## How it is written and checked
