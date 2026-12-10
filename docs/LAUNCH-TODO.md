@@ -17,6 +17,7 @@ Items marked *(check)* are suspicions from a read of the code, not confirmed pro
 - [ ] 🟠 Migrations reach production from CI (`supabase db push`, triggered by hand like `deploy.yml`), never from a laptop.
 - [ ] 🟠 Run the dashboard's **Security Advisor** and **Performance Advisor** on production; fix what they flag.
 - [ ] 🟡 Squash the migrations into one baseline for the new project (L11 in [AUDIT-2026-10.md](AUDIT-2026-10.md)).
+- [ ] 🟠 **Seed recipe photos in Supabase Storage, not only in the web bundle.** Today the 1248 photos and their thumbnails (`web/public/recipe-photos/`, about 165 MB) ship with the web app, and the mobile app loads them from the web address (`EXPO_PUBLIC_WEB_ORIGIN`), so a new photo needs a web deploy before any phone sees it. Upload them to the public `recipe-photos` bucket under the same names (one-year cache header), keep `image_path` as `/recipe-photos/<name>.webp` and resolve it to the bucket's public URL in `photoUrl` (web and mobile); load photos with `seed_library.sql`. Then drop them from the web bundle. Mind the egress: the free plan's 5 GB a month is about 50,000 full photos (Pro, or Cloudflare R2 with free egress, beyond that).
 
 ## 2. Database security
 
