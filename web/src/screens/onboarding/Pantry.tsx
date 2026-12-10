@@ -13,6 +13,7 @@ import { useSetup } from '../../lib/onboarding.ts';
 import { PANTRY_GROUPS, PANTRY_ITEMS, PANTRY_PATHS, type PantryGroup } from '../../lib/pantry.ts';
 import { useGroceryCatalog } from '../../lib/products.ts';
 import { useSession } from '../../lib/session.tsx';
+import { toggled } from '../../lib/sets.ts';
 import { must, supabase } from '../../lib/supabase.ts';
 import { useAsync } from '../../lib/useAsync.ts';
 import { Step } from './Step.tsx';
@@ -54,12 +55,7 @@ export function PantryScreen({ editing }: { editing?: boolean }) {
     if (initial && !have) setHave(new Set(initial));
   }, [initial, have]);
 
-  const toggle = (g: PantryGroup) => setHave((h) => {
-    const next = new Set(h);
-    if (next.has(g)) next.delete(g);
-    else next.add(g);
-    return next;
-  });
+  const toggle = (g: PantryGroup) => setHave((h) => toggled(h, g));
 
   const next = async () => {
     if (!have || !initial) return;

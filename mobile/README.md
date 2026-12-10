@@ -11,6 +11,7 @@ Nothing is copied from the web app: where both apps need the same logic, the nat
 | Deck, portions, products, groceries, classification, quiz… | `@logic/*` | `supabase/functions/_shared/logic` |
 | Translations (`en.ts` is the source of truth, `fr.ts` must match) and the i18n core | `@web/i18n/*` | `web/src/i18n` |
 | Platform-free libs: types, products, portion, plan, eaters, diet, tags, listQueue, units, facets, classes, dates, recipeText, invite, pantry, cache, deck options | `@web/lib/*` | `web/src/lib` |
+| Screen logic both apps draw (router, toasts, haptics and photos passed in): Ce soir (`tonight.ts`: `useTonight`), the deck's order and save/undo queue (`swipeQueue.ts`), card details and badges (`deckData.ts`), the taste quiz (`quizPool.ts`), the grocery list (`groceryList.ts`), recipe import (`recipeImport.ts`), the recipe page's data (`recipeView.ts`), the week strip's types (`weekStrip.ts`) | `@web/lib/*` | `web/src/lib` |
 | Shared infrastructure behind `@platform/*`: data hooks (`live.ts`: `useLive`, `useSave`, catalogue), the session (`sessionCore.tsx`, `sessionContext.ts`), the onboarding gate (`gate.ts`), `callFunction`/`must` (`api.ts`), safe storage (`storage.ts`), text helpers (`text.ts`) | `@web/lib/*` | `web/src/lib` |
 | Icon artwork | `@web/components/iconPaths.ts` | `web/src/components` |
 | Design tokens | `@design/*` | `design/tokens.json`, `design/tokens.app.json` |

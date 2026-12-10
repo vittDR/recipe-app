@@ -15,7 +15,7 @@ export type InstallVariant = 'safari26' | 'safari18' | 'chrome' | 'other';
 export const INSTALL_VARIANTS: InstallVariant[] = ['safari26', 'safari18', 'chrome', 'other'];
 
 /** iPhone, iPod, or an iPad (which reports a Mac user agent but has touch). */
-export function isIos(ua = navigator.userAgent, touchPoints = navigator.maxTouchPoints): boolean {
+function isIos(ua = navigator.userAgent, touchPoints = navigator.maxTouchPoints): boolean {
   return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && touchPoints > 1);
 }
 

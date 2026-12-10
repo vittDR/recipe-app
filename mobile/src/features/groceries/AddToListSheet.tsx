@@ -12,6 +12,7 @@ import { useSession } from '@platform/session';
 import { learnStaples as recordChoices, loadProposalsMany, putLinesOnList, type MealForList } from '@web/lib/listProposals.ts';
 import { potQuantity } from '@web/lib/portion.ts';
 import { ingredientName, useGroceryCatalog } from '@web/lib/products.ts';
+import { toggled } from '@web/lib/sets.ts';
 import type { RecipeIngredient } from '@web/lib/types.ts';
 import { useAmount } from '@web/lib/units.ts';
 import { useAsync } from '@web/lib/useAsync.ts';
@@ -99,12 +100,7 @@ export function AddToListSheet({ open, onClose, onAdded, meals }: {
             {lines.map((l) => {
               const name = ingredientName(l.ingredient, locale);
               const on = picked.has(l.key);
-              const toggle = (v: boolean) => {
-                const next = new Set(picked);
-                if (v) next.add(l.key);
-                else next.delete(l.key);
-                setPicked(next);
-              };
+              const toggle = (v: boolean) => setPicked(toggled(picked, l.key, v));
               return (
                 <ListRow key={l.key} title={name} onPress={() => toggle(!on)}
                   meta={several ? l.meals.map((k) => meals[k].day).filter(Boolean).join(', ') || undefined : undefined}

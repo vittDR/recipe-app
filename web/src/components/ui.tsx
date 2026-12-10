@@ -7,6 +7,10 @@ import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useI18n } from '../i18n/index.tsx';
 import { Icon } from './Icon.tsx';
+import { recipeEmoji } from '../lib/recipeText.ts';
+
+/** Emoji placeholder for recipes without a photo (lib/recipeText.ts), for the screens that draw it. */
+export { recipeEmoji };
 
 /**
  * One `primary` per screen. `secondary` is the alternative under it, `iris`
@@ -726,18 +730,6 @@ export function Spinner() {
   return <div className="spinner" role="progressbar" aria-label={t('app.loading')} />;
 }
 
-/** Emoji placeholder for recipes without a photo, stable per title. */
-export function recipeEmoji(title: string, tags: string[] = []): string {
-  const t = `${title} ${tags.join(' ')}`.toLowerCase();
-  const table: [RegExp, string][] = [
-    [/curry|dal|dahl/, '🍛'], [/taco|burrito|mexic/, '🌮'], [/pasta|linguine|spaghetti|pâtes|penne/, '🍝'],
-    [/salmon|saumon|cod|cabillaud|fish|poisson/, '🐟'], [/prawn|crevette|shrimp/, '🍤'], [/soup|soupe/, '🍲'],
-    [/salad|salade|bowl/, '🥗'], [/egg|œuf|oeuf|omelette|shakshuka/, '🍳'], [/chicken|poulet/, '🍗'],
-    [/beef|bœuf|boeuf|steak/, '🥩'], [/pork|porc/, '🥓'], [/tofu|noodle|nouille|stir/, '🥢'],
-    [/pizza/, '🍕'], [/burger/, '🍔'], [/rice|riz|risotto/, '🍚'], [/veg|légume|au four|oven/, '🥘'],
-  ];
-  return table.find(([re]) => re.test(t))?.[1] ?? '🍽️';
-}
 
 /** The photo's URL when it can be shown: absolute URLs, or photos served by the app itself ("/recipe-photos/…"). */
 export function photoUrl(path: string | null): string | null {

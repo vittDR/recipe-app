@@ -3,6 +3,7 @@
 // the others.
 import { type DeckFilters, FILTER_EFFORTS, type FilterEffort, normaliseFilters } from '@logic/deckFilters.ts';
 import { DEFAULT_EFFORT, MOODS, normaliseMinutes, type DeckSettings } from './deckOptions.ts';
+import { readLocalJson, writeLocalJson } from './storage.ts';
 import type { Mood } from './types.ts';
 
 /** What a deck starts from: the time, mood and filters this person last picked. Who eats is not remembered. */
@@ -12,28 +13,21 @@ const lastKey = (userId: string) => `dineamite.deckSettings.${userId}`;
 
 /** The last choice made on this device; null when none or unreadable. */
 export function loadLastSettings(userId: string): LastSettings | null {
-  try {
-    const raw = JSON.parse(localStorage.getItem(lastKey(userId)) ?? 'null') as Partial<LastSettings> | null;
-    if (!raw || typeof raw.at !== 'string') return null;
-    return {
-      at: raw.at,
-      maxMinutes: normaliseMinutes(raw.maxMinutes),
-      mood: MOODS.includes(raw.mood as Mood) ? raw.mood as Mood : 'any',
-      filters: normaliseFilters(raw.filters),
-    };
-  } catch {
-    return null;
-  }
+  const raw = readLocalJson<Partial<LastSettings>>(lastKey(userId));
+  if (!raw || typeof raw !== 'object' || typeof raw.at !== 'string') return null;
+  return {
+    at: raw.at,
+    maxMinutes: normaliseMinutes(raw.maxMinutes),
+    mood: MOODS.includes(raw.mood as Mood) ? raw.mood as Mood : 'any',
+    filters: normaliseFilters(raw.filters),
+  };
 }
 
 /** Remembers a choice on this device and returns it, stamped. */
 export function saveLastSettings(userId: string, s: DeckSettings): LastSettings {
   const last: LastSettings = { maxMinutes: s.maxMinutes, mood: s.mood, filters: s.filters, at: new Date().toISOString() };
-  try {
-    localStorage.setItem(lastKey(userId), JSON.stringify(last));
-  } catch {
-    // Private mode or storage full: remembered for this visit only.
-  }
+  // Private mode or storage full: remembered for this visit only.
+  writeLocalJson(lastKey(userId), last);
   return last;
 }
 

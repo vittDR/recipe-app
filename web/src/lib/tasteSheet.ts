@@ -10,6 +10,7 @@ import { useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
+import { toggled } from './sets.ts';
 import { groupName, searchProducts, useGroceryCatalog, useIngredientGroups } from './products.ts';
 import { TASTE_GROUP_SECTION, TASTE_SECTIONS, type TasteSection } from './tasteLists.ts';
 import type { TasteRule } from './types.ts';
@@ -92,12 +93,7 @@ export function useTasteSheet(kind: TasteVerdict, rules: TasteRule[], open: bool
 
   const toggle = (x: TasteItem) => {
     if (!shown.has(x.key)) setPicked((cur) => [...cur, x]);
-    setSelected((cur) => {
-      const next = new Set(cur);
-      if (next.has(x.key)) next.delete(x.key);
-      else next.add(x.key);
-      return next;
-    });
+    setSelected((cur) => toggled(cur, x.key));
   };
 
   /** Saves what changed; false when a write failed (the sheet stays open). */

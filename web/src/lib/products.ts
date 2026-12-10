@@ -85,7 +85,7 @@ function buildCatalog(shared: Product[], h: HouseholdRows): GroceryCatalog {
   };
 }
 
-export async function loadGroceryCatalog(hid: string): Promise<GroceryCatalog> {
+async function loadGroceryCatalog(hid: string): Promise<GroceryCatalog> {
   const [shared, own, prefs, stores, aisles] = await Promise.all([
     loadSharedProducts(),
     supabase.from('products').select('*').eq('household_id', hid),

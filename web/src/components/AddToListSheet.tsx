@@ -7,6 +7,7 @@ import { learnStaples as recordChoices, loadProposalsMany, putLinesOnList, type 
 import { potQuantity } from '../lib/portion.ts';
 import { ingredientName, useGroceryCatalog } from '../lib/products.ts';
 import { useSession } from '../lib/session.tsx';
+import { toggled } from '../lib/sets.ts';
 import { useAmount } from '../lib/units.ts';
 import { useAsync } from '../lib/useAsync.ts';
 import type { RecipeIngredient } from '../lib/types.ts';
@@ -90,12 +91,7 @@ export function AddToListSheet({ open, onClose, onAdded, meals }: {
               <ListRow key={l.key} title={name}
                 meta={several ? l.meals.map((k) => meals[k].day).filter(Boolean).join(', ') || undefined : undefined}
                 icon={(
-                  <Checkbox checked={on} label={name} onChange={(v) => {
-                    const next = new Set(picked);
-                    if (v) next.add(l.key);
-                    else next.delete(l.key);
-                    setPicked(next);
-                  }} />
+                  <Checkbox checked={on} label={name} onChange={(v) => setPicked(toggled(picked, l.key, v))} />
                 )}
                 value={kitchenText(l.quantity, l.ingredient.unit) || undefined} />
             );

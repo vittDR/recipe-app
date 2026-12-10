@@ -10,6 +10,7 @@ import { Icon } from '../../components/Icon.tsx';
 import { useI18n } from '../../i18n/index.tsx';
 import { useSave } from '../../lib/hooks.ts';
 import { useSetup } from '../../lib/onboarding.ts';
+import { toggled } from '../../lib/sets.ts';
 import { useSession } from '../../lib/session.tsx';
 import { supabase } from '../../lib/supabase.ts';
 import { Step } from './Step.tsx';
@@ -24,12 +25,7 @@ export function EquipmentScreen({ editing }: { editing?: boolean }) {
   const save = useSave();
   const [busy, setBusy] = useState(false);
 
-  const toggle = (a: Appliance) => setHave((h) => {
-    const next = new Set(h);
-    if (next.has(a)) next.delete(a);
-    else next.add(a);
-    return next;
-  });
+  const toggle = (a: Appliance) => setHave((h) => toggled(h, a));
 
   const next = async () => {
     setBusy(true);

@@ -17,6 +17,7 @@ import { effortLabels } from '@web/lib/facets.ts';
 import { dailyOrder, LIBRARY_SELECT, searchLibrary, type LibraryFilter, type LibraryRow } from '@web/lib/library.ts';
 import { myPlate } from '@web/lib/portion.ts';
 import { recipeTitle } from '@web/lib/recipeText.ts';
+import { toggled } from '@web/lib/sets.ts';
 import { useTags } from '@web/lib/tags.ts';
 import { RECIPE_COLLECTIONS } from '@web/lib/types.ts';
 import {
@@ -88,11 +89,7 @@ export default function RecipesScreen() {
     [ordered, query, filter, facets, catalog, tags],
   );
 
-  const toggle = (f: RecipeFilter) => setFacets((cur) => {
-    const next = new Set(cur);
-    if (!next.delete(f)) next.add(f);
-    return next;
-  });
+  const toggle = (f: RecipeFilter) => setFacets((cur) => toggled(cur, f));
 
   const ready = !((loading && !data) || !catalog || !diet);
   const filters: LibraryFilter[] = ['all', ...RECIPE_COLLECTIONS];

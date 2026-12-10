@@ -11,6 +11,9 @@ import type { Recipe, RecipeCollection } from './types.ts';
 export type LibraryFilter = 'all' | RecipeCollection;
 export type LibraryRow = Recipe & { recipe_ingredients: ClassifiableRow['recipe_ingredients'] };
 
+/** A household's rating and heart on a recipe (household_recipes), as the rating sheet and Ce soir read it. */
+export const HOUSEHOLD_RECIPE = 'recipe_id, stars, rated_by, rated_at, favorite';
+
 /** What the library list selects: the recipe and the ingredient columns search and facets read. */
 export const LIBRARY_SELECT = '*, recipe_ingredients(name, quantity, unit, optional, is_staple, guessed)';
 

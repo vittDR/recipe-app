@@ -13,6 +13,7 @@ import { dailyOrder, LIBRARY_SELECT, searchLibrary, type LibraryFilter as Filter
 import { useDiet } from '../../lib/diet.ts';
 import { todayIn, useCatalog, useLive } from '../../lib/hooks.ts';
 import { useSession } from '../../lib/session.tsx';
+import { toggled } from '../../lib/sets.ts';
 import { must, supabase } from '../../lib/supabase.ts';
 import { useTags } from '../../lib/tags.ts';
 import { RECIPE_COLLECTIONS } from '../../lib/types.ts';
@@ -55,11 +56,7 @@ export function RecipesScreen() {
     [ordered, query, filter, facets, catalog, tags],
   );
 
-  const toggle = (f: RecipeFilter) => setFacets((cur) => {
-    const next = new Set(cur);
-    if (!next.delete(f)) next.add(f);
-    return next;
-  });
+  const toggle = (f: RecipeFilter) => setFacets((cur) => toggled(cur, f));
 
   const filters: Filter[] = ['all', ...RECIPE_COLLECTIONS];
   return (

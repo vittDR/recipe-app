@@ -65,7 +65,6 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
   const recipeId = data.deck.matched_recipe_id!;
   const home = eveningPath(data.deck.for_date, todayIn(household!.timezone));
   const card = data.cards.find((x) => x.recipe_id === recipeId);
-  const save = useSave();
   const [sheet, setSheet] = useState(false);
   const [others, setOthers] = useState(false);
   // A little celebration when it lands.
@@ -114,7 +113,9 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
     .filter((r): r is Recipe => !!r);
   const choose = async (id: string) => {
     setOthers(false);
-    await save(supabase.rpc('choose_match', { p_deck: data.deck.id, p_recipe: id }));
+    const { error } = await supabase.rpc('choose_match', { p_deck: data.deck.id, p_recipe: id });
+    // meal_changed: that evening's dinner was replaced by hand since the match; it stays.
+    if (error) toast(t(error.message.includes('meal_changed') ? 'match.mealChanged' : 'app.saveFailed'));
   };
   const insets = useSafeAreaInsets();
   const said = !match || match.mutual

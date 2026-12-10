@@ -31,7 +31,7 @@ export type HeaderStep = 'profile' | 'household' | 'household/name' | 'invite' |
  * before the quiz: a creator names the household, invites and says who eats;
  * a joiner types a code. Before the household exists, a creator's list.
  */
-export function headerSteps(creator: boolean, canPush: boolean): HeaderStep[] {
+function headerSteps(creator: boolean, canPush: boolean): HeaderStep[] {
   const before: HeaderStep[] = creator ? ['profile', 'household', 'household/name', 'invite', 'eaters'] : ['profile', 'household', 'join'];
   return [...before, ...setupSteps(creator, canPush).filter((s): s is Exclude<SetupStep, 'quiz'> => s !== 'quiz')];
 }

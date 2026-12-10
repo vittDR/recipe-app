@@ -3,6 +3,7 @@
 // Adding a language = one more dictionary typed as Dictionary.
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { readLocal, writeLocal } from '../lib/storage.ts';
 import { pickLocale, translator, type Locale, type Translator } from './core.ts';
 
 export * from './core.ts';
@@ -10,12 +11,8 @@ export * from './core.ts';
 const STORAGE_KEY = 'dineamite.locale';
 
 export function detectLocale(): Locale {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === 'en' || saved === 'fr') return saved;
-  } catch {
-    // storage unavailable
-  }
+  const saved = readLocal(STORAGE_KEY);
+  if (saved === 'en' || saved === 'fr') return saved;
   // Otherwise the browser's language: the first of its preferred languages we
   // have, and English when it prefers none of them.
   const preferred = typeof navigator === 'undefined' ? [] : navigator.languages?.length ? navigator.languages : [navigator.language];
@@ -39,11 +36,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const setLocale = useCallback((l: Locale) => {
     setLocaleState(l);
     document.documentElement.lang = l;
-    try {
-      localStorage.setItem(STORAGE_KEY, l);
-    } catch {
-      // storage unavailable
-    }
+    writeLocal(STORAGE_KEY, l);
   }, []);
 
   const value = useMemo<I18n>(() => ({ ...translator(locale), setLocale }), [locale, setLocale]);

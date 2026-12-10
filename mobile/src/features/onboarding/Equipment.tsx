@@ -9,6 +9,7 @@ import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
 import { APPLIANCE_LABEL, APPLIANCE_PATHS, DEFAULT_EQUIPMENT } from '@web/lib/equipment.ts';
+import { toggled } from '@web/lib/sets.ts';
 import { useSetup } from './setup.ts';
 import { Step } from './Step.tsx';
 import { Tile, TileGrid } from './Tiles.tsx';
@@ -23,12 +24,7 @@ export function EquipmentScreen({ editing }: { editing?: boolean }) {
   const save = useSave();
   const [busy, setBusy] = useState(false);
 
-  const toggle = (a: Appliance) => setHave((h) => {
-    const next = new Set(h);
-    if (next.has(a)) next.delete(a);
-    else next.add(a);
-    return next;
-  });
+  const toggle = (a: Appliance) => setHave((h) => toggled(h, a));
 
   const next = async () => {
     setBusy(true);

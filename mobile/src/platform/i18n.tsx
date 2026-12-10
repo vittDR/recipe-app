@@ -5,18 +5,15 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { getLocales } from 'expo-localization';
 import { pickLocale, translator, type Locale, type Translator } from '@web/i18n/core.ts';
+import { readLocal, writeLocal } from '@web/lib/storage.ts';
 
 export * from '@web/i18n/core.ts';
 
 const STORAGE_KEY = 'dineamite.locale';
 
 export function detectLocale(): Locale {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === 'en' || saved === 'fr') return saved;
-  } catch {
-    // storage unavailable
-  }
+  const saved = readLocal(STORAGE_KEY);
+  if (saved === 'en' || saved === 'fr') return saved;
   return pickLocale(getLocales().map((l) => l.languageTag));
 }
 
@@ -30,11 +27,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>(detectLocale);
   const setLocale = useCallback((l: Locale) => {
     setLocaleState(l);
-    try {
-      localStorage.setItem(STORAGE_KEY, l);
-    } catch {
-      // storage unavailable
-    }
+    writeLocal(STORAGE_KEY, l);
   }, []);
   const value = useMemo<I18n>(() => ({ ...translator(locale), setLocale }), [locale, setLocale]);
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

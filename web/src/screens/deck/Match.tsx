@@ -5,7 +5,7 @@ import { Icon } from '../../components/Icon.tsx';
 import { RecipeFacts } from '../../components/RecipeBody.tsx';
 import { AvatarPair, Button, imageStyle, ListRow, RecipeThumb, recipeEmoji, Sheet, SheetHeader, toast } from '../../components/ui.tsx';
 import { useI18n } from '../../i18n/index.tsx';
-import { todayIn, useLive, useSave } from '../../lib/hooks.ts';
+import { todayIn, useLive } from '../../lib/hooks.ts';
 import { eveningPath } from '../../lib/plan.ts';
 import { recipeTitle } from '../../lib/recipeText.ts';
 import { useSession } from '../../lib/session.tsx';
@@ -38,7 +38,6 @@ export function MatchView({ data }: { data: DeckData }) {
   const recipeId = data.deck.matched_recipe_id!;
   const home = eveningPath(data.deck.for_date, todayIn(household!.timezone));
   const card = data.cards.find((c) => c.recipe_id === recipeId);
-  const save = useSave();
   const [sheet, setSheet] = useState(false);
   const [others, setOthers] = useState(false);
   const { data: match, error: matchError } = useLive<{
@@ -81,7 +80,9 @@ export function MatchView({ data }: { data: DeckData }) {
     .filter((r): r is Recipe => !!r);
   const choose = async (id: string) => {
     setOthers(false);
-    await save(supabase.rpc('choose_match', { p_deck: data.deck.id, p_recipe: id }));
+    const { error } = await supabase.rpc('choose_match', { p_deck: data.deck.id, p_recipe: id });
+    // meal_changed: that evening's dinner was replaced by hand since the match; it stays.
+    if (error) toast(t(error.message.includes('meal_changed') ? 'match.mealChanged' : 'app.saveFailed'));
   };
   const said = !match || match.mutual
     ? eaters.length === 1 ? t('match.youYes') : eaters.length === 2 ? t('match.bothYes') : t('match.allYes')

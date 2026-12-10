@@ -205,7 +205,7 @@ export function clearListQueues(): void {
 }
 
 /** A list row for an item the server doesn't have yet. */
-export function rowFromAdd(op: Extract<ListOp, { kind: 'add' }>, householdId: string): GroceryRow {
+function rowFromAdd(op: Extract<ListOp, { kind: 'add' }>, householdId: string): GroceryRow {
   return {
     id: op.id,
     household_id: householdId,

@@ -9,6 +9,7 @@ import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { GROCERY_UNITS } from '@logic/products.ts';
 import { useI18n } from '@platform/i18n';
 import type { SyncStatus } from '@web/lib/listQueue.ts';
+import { readLocalJson, writeLocalJson } from '@web/lib/storage.ts';
 import { useAmount } from '@web/lib/units.ts';
 import { Button, Chip, Icon, IconButton, Input, Press, Sheet, SheetHeader, T } from '@/components/ui.tsx';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
@@ -89,20 +90,11 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'sep', '0', 'back'] a
 const CUSTOM_UNITS_KEY = 'dineamite.customUnits';
 
 const readCustomUnits = (): string[] => {
-  try {
-    const v = JSON.parse(localStorage.getItem(CUSTOM_UNITS_KEY) ?? '[]');
-    return Array.isArray(v) ? v.filter((u): u is string => typeof u === 'string') : [];
-  } catch {
-    return [];
-  }
+  const v = readLocalJson<unknown>(CUSTOM_UNITS_KEY);
+  return Array.isArray(v) ? v.filter((u): u is string => typeof u === 'string') : [];
 };
-const writeCustomUnits = (units: string[]) => {
-  try {
-    localStorage.setItem(CUSTOM_UNITS_KEY, JSON.stringify(units));
-  } catch {
-    // storage unavailable: the new unit lasts until the sheet closes
-  }
-};
+// Storage unavailable: the new unit lasts until the sheet closes.
+const writeCustomUnits = (units: string[]) => writeLocalJson(CUSTOM_UNITS_KEY, units);
 
 /**
  * Quantity and unit in one sheet: the units as pills (the item's suggested
