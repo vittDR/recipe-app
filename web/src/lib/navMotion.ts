@@ -4,6 +4,7 @@
 // the right, between tabs and other screens at the same level crossfades.
 
 import { useLayoutEffect, useRef } from 'react';
+import { flushSync } from 'react-dom';
 import { useLocation } from 'react-router';
 
 type Router = { navigate: (...args: never[]) => Promise<void> };
@@ -30,6 +31,31 @@ export function navDirection(from: string, to: string): 'forward' | 'back' | 'fa
 }
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
+/**
+ * Runs a change to what's on screen as a view transition, for elements that
+ * move within a screen (a grocery line going to the bag): each one with a
+ * view-transition-name glides to its new place. data-nav reads "list" while
+ * it runs, so the rest of the screen crossfades instead of sliding like the
+ * last navigation did. Without view transitions, or with reduced motion, the
+ * change just happens.
+ */
+export function withMotion(update: () => void) {
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
+  if (!doc.startViewTransition || reducedMotion()) {
+    update();
+    return;
+  }
+  const root = document.documentElement;
+  const nav = root.dataset.nav;
+  root.dataset.nav = 'list';
+  void doc.startViewTransition(() => flushSync(update)).finished.finally(() => {
+    // A navigation meanwhile set its own direction: leave that.
+    if (root.dataset.nav !== 'list') return;
+    if (nav === undefined) delete root.dataset.nav;
+    else root.dataset.nav = nav;
+  });
+}
 
 /**
  * Turns on view transitions for every navigation the app makes (links,

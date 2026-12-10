@@ -4,7 +4,8 @@
 // list queue (@web/lib/listQueue.ts): shown at once, saved in the background.
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AppState, Keyboard, Pressable, SectionList, View } from 'react-native';
+import { AppState, Keyboard, LayoutAnimation, Pressable, SectionList, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import { useFocusEffect } from 'expo-router';
 import { randomUUID } from 'expo-crypto';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -135,6 +136,7 @@ export default function GroceriesScreen() {
   const [creating, setCreating] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [amountId, setAmountId] = useState<string | null>(null);
+  const still = useReducedMotion();
 
   const { data: catalog, reload: reloadCatalog } = useGroceryCatalog(hid);
   const sectionTitleOf = useSectionTitle(catalog);
@@ -212,6 +214,8 @@ export default function GroceriesScreen() {
   const change = (item: ListItem, a: Amount) => queue.push({ kind: 'patch', id: item.id, fields: { quantity: a.quantity, unit: a.unit } });
   const toggle = (item: ListItem, checked: boolean) => {
     tick();
+    // At once: the line leaves for the bag (or back), the ones under it close the gap.
+    if (!still) LayoutAnimation.configureNext(LayoutAnimation.create(260, 'easeInEaseOut', 'opacity'));
     queue.push({
       kind: 'patch', id: item.id,
       fields: { checked_at: checked ? new Date().toISOString() : null, checked_by: checked ? userId : null },

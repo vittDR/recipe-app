@@ -1580,6 +1580,12 @@ button.grocery-row__amount {
   color: var(--muted);
 }
 
+/* 44px to tap, but only the title's 36px line in the header's layout, so it
+   doesn't grow, and the page jump, while a change saves. */
+.tab-header .sync-icon {
+  margin-block: calc((36px - var(--touch)) / 2);
+}
+
 .sync-icon--busy svg {
   animation: spin 1.2s linear infinite;
 }
