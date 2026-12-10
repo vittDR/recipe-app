@@ -183,6 +183,9 @@ for (const r of recipes) {
   if (r.image_url?.startsWith('/')) {
     // Photos the app serves itself live in web/public.
     if (!existsSync(`${root}web/public${r.image_url}`)) errors.push(`${where} photo ${r.image_url} not found in web/public`);
+    // Lists and grids show the small copy (scripts/make_thumbnails.py).
+    const thumb = r.image_url.replace('/recipe-photos/', '/recipe-photos/thumb/');
+    if (!existsSync(`${root}web/public${thumb}`)) errors.push(`${where} thumbnail ${thumb} not found: run python3 scripts/make_thumbnails.py web/public/recipe-photos`);
   } else if (r.image_url && !r.image_url.startsWith('https://')) errors.push(`${where} image_url must be https:// or /recipe-photos/…`);
   for (const k of ['prep_min', 'cook_min'] as const) {
     if (!Number.isInteger(r[k]) || r[k] < 0) errors.push(`${where} ${k} must be a whole number of minutes`);
