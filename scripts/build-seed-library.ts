@@ -9,7 +9,9 @@
 //   node scripts/build-seed-library.ts --check  # check and report only
 //   node scripts/build-seed-library.ts --file drafts.json [--rules]
 //     # check a draft file on its own (never writes); --rules also holds each
-//     # recipe to the batch rules (BATCH_RULES, docs/recipe-batch-2026-12.md)
+//     # recipe to the batch rules (BATCH_RULES, docs/recipe-batch-2026-12.md);
+//     # --rules=20 uses the 20-minute batch's (docs/recipe-batch-2027-01-20min.md);
+//     # --allow-exotic accepts specialty-shop ingredients (supabase/seed/specialty-jars.json)
 // Exits 1 when a line doesn't match the catalogue or a recipe is malformed.
 
 import { execFileSync } from 'node:child_process';
@@ -60,10 +62,16 @@ const LANGUAGES = ['en', 'fr', 'it'] as const;
 
 const root = new URL('..', import.meta.url).pathname;
 const fileArg = process.argv.includes('--file') ? process.argv[process.argv.indexOf('--file') + 1] : null;
-const checkRules = process.argv.includes('--rules');
+const checkRules = process.argv.some((a) => a === '--rules' || a.startsWith('--rules='));
+/** --rules=20: the 20-minute batch (docs/recipe-batch-2027-01-20min.md); up to 24 min is accepted. */
+const twentyMin = process.argv.includes('--rules=20');
+/** --allow-exotic: specialty-shop ingredients are fine (supabase/seed/specialty-jars.json). */
+const allowExotic = process.argv.includes('--allow-exotic');
 const checkOnly = process.argv.includes('--check') || !!fileArg;
 /** The weeknight rules plus "almost no effort" (docs/recipe-batch-2026-12.md), per serving. */
-const BATCH_RULES = { maxMin: 30, minProteinG: 30, minProteinShare: 0.25, kcal: [480, 750], maxLines: 8, minVegG: 100, maxEffort: 1 } as const;
+const BATCH_RULES = twentyMin
+  ? { maxMin: 24, minProteinG: 30, minProteinShare: 0.25, kcal: [450, 750], maxLines: 7, minVegG: 100, maxEffort: 2 } as const
+  : { maxMin: 30, minProteinG: 30, minProteinShare: 0.25, kcal: [480, 750], maxLines: 8, minVegG: 100, maxEffort: 1 } as const;
 const rules: string[] = [];
 const db = process.env.PGDATABASE ?? 'dineamite_test';
 
@@ -242,10 +250,11 @@ for (const r of recipes) {
     if (kcal < BATCH_RULES.kcal[0] || kcal > BATCH_RULES.kcal[1]) miss.push(`${kcal} kcal (${BATCH_RULES.kcal.join('–')})`);
     if (lines > BATCH_RULES.maxLines) miss.push(`${lines} lines that aren't staples or optional (max ${BATCH_RULES.maxLines})`);
     if ((c.veg_g ?? 0) < BATCH_RULES.minVegG) miss.push(`${c.veg_g ?? 0} g vegetables (min ${BATCH_RULES.minVegG})`);
-    if (exotic.length) miss.push(`exotic: ${exotic.join(', ')}`);
+    if (exotic.length && !allowExotic) miss.push(`exotic: ${exotic.join(', ')}`);
     if (r.difficulty !== 'easy') miss.push(`difficulty ${r.difficulty}`);
     if ((c.effort_level ?? 3) > BATCH_RULES.maxEffort) miss.push(`effort level ${c.effort_level} (max ${BATCH_RULES.maxEffort})`);
-    if (!c.condiment) miss.push(`no condiment read (sauces: ${c.sauce_families?.join(', ') || 'none'}, texture ${c.sauce_level})`);
+    // In the 20-minute batch a soup's broth carries it: the classifier always reads a soup as brothy, never as having a condiment.
+    if (!c.condiment && !(twentyMin && c.dish_families?.includes('soup'))) miss.push(`no condiment read (sauces: ${c.sauce_families?.join(', ') || 'none'}, texture ${c.sauce_level})`);
     rules.push(`${miss.length ? 'FAIL' : 'ok  '}  ${kcal} kcal ${protein} g ${c.veg_g} g veg ${lines} lines L${c.effort_level}  ${r.title}${miss.length ? `\n        ${miss.join('\n        ')}` : ''}`);
     if (miss.length) errors.push(`${where} breaks the batch rules (see above)`);
   }
