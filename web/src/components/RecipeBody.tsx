@@ -37,7 +37,7 @@ export function RecipeBody({ recipe, ingredients, portions, onPortions, atHome, 
   portions?: number | null;
   /** Opens who eats what; without it the portions are plain text. */
   onPortions?: () => void;
-  /** Ingredient ids probably at home: "at home" in sage on the row. */
+  /** Ingredient ids probably at home: a small sage house on the row. */
   atHome?: Set<string>;
   plate?: Plate | null;
   overline?: ReactNode;
@@ -54,7 +54,7 @@ export function RecipeBody({ recipe, ingredients, portions, onPortions, atHome, 
   // Only the gear the recipe uses; nothing it doesn't ("no oven").
   const cookware = equipmentLabels(recipe.equipment, i18n).map((e) => e.label);
   const lines = groupIngredients(ingredients);
-  // One row per item: quantity in its column, name, notes; "at home" when it's probably there.
+  // One row per item: quantity in its column, name, notes; the house when it's probably at home.
   const ingredientRow = (group: RecipeIngredient[]) => {
     const i = group[0];
     const notes = [
@@ -69,11 +69,12 @@ export function RecipeBody({ recipe, ingredients, portions, onPortions, atHome, 
           {ingredientName(i, locale)}
           {notes.length > 0 && <span className="list-row__meta">{notes.join(' · ')}</span>}
         </span>
-        {group.some((l) => atHome?.has(l.id)) && <span className="ingredient-row__home">{t('recipe.atHome')}</span>}
+        {group.some((l) => atHome?.has(l.id)) && <span className="text-sage"><Icon name="home" size={16} label={t('recipe.probablyHome')} /></span>}
       </div>
     );
   };
   const steps = recipeSteps(recipe, locale);
+  const anyHome = lines.some((g) => g.some((l) => atHome?.has(l.id)));
   const split = recipe.prep_min != null && recipe.cook_min ? t('recipe.split', { prep: recipe.prep_min, cook: recipe.cook_min }) : null;
 
   return (
@@ -100,6 +101,7 @@ export function RecipeBody({ recipe, ingredients, portions, onPortions, atHome, 
           <div className="list ingredient-list">
             {lines.map(ingredientRow)}
           </div>
+          {anyHome && <p className="legend text-sage"><Icon name="home" size={14} /> {t('recipe.probablyHome')}</p>}
         </>
       )}
 

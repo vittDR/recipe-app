@@ -422,7 +422,7 @@ export const fr: Dictionary = {
     estimated: 'Macros estimées',
     guessed: 'Quantité devinée, à vérifier',
     onList: 'Sur la liste',
-    atHome: 'à la maison',
+    probablyHome: 'sûrement à la maison',
     addToGroceries: 'Ajouter aux courses',
     cookNow: 'Cuisiner',
     planForDay: 'Prévoir pour un jour',
