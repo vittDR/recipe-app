@@ -292,18 +292,12 @@ export function TonightScreen() {
     }
   };
 
-  // A recipe picked for the evening. A past one is what was eaten, as cooked (it was);
-  // tonight or later it is planned (plan_meal tells the others).
   const logMeal = async (recipeId: string) => {
     setPickOpen(false);
-    if (isPast) {
-      await save(supabase.from('meals').upsert(
-        { household_id: household!.id, for_date: selected, recipe_id: recipeId, status: 'cooked' },
-        { onConflict: 'household_id,for_date' },
-      ));
-    } else if (await save(supabase.rpc('plan_meal', { p_recipe: recipeId, p_date: selected }))) {
-      await reload();
-    }
+    await save(supabase.from('meals').upsert(
+      { household_id: household!.id, for_date: selected, recipe_id: recipeId, status: 'cooked' },
+      { onConflict: 'household_id,for_date' },
+    ));
   };
 
   // A decided dinner can change (design/HANDOFF-redesign §3). Days inside a sentence
@@ -702,8 +696,6 @@ export function TonightScreen() {
           </Button>
         </section>
         {error && !settingsOpen && <p className="notice">{error}</p>}
-        {/* Already know what to cook: plan it without a deck. */}
-        <Button variant="text" onClick={() => setPickOpen(true)}>{t('tonight.pickRecipe')}</Button>
         {!shared && (
           <div className="list">
             <ListRow to="/us/invite" tile="accent" icon={<Icon name="people" size={18} />} title={t('tonight.noPartner')} />
@@ -732,8 +724,7 @@ export function TonightScreen() {
         <RateSheet open onClose={() => setRateOpen(null)} recipe={rateOpen.meal.recipe} initialStars={rateOpen.stars}
           dateLabel={cap(longFormat.format(new Date(`${rateOpen.meal.for_date}T12:00:00Z`)))} rating={markOf(rateOpen.meal.recipe_id)} />
       )}
-      <PickRecipeSheet open={pickOpen} onClose={() => setPickOpen(false)} onPick={(id) => void logMeal(id)}
-        title={isPast ? undefined : t('tonight.pickTitle')} />
+      <PickRecipeSheet open={pickOpen} onClose={() => setPickOpen(false)} onPick={(id) => void logMeal(id)} />
       {dayMeal?.recipe && (
         <DateSheet open={moveOpen} onClose={() => setMoveOpen(false)} title={t('tonight.moveTitle')} subtitle={recipeTitle(dayMeal.recipe, locale)}
           today={today} meals={moveMeals ?? new Map()} busy={moving || !moveMeals}

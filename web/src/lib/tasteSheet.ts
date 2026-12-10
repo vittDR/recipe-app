@@ -1,8 +1,9 @@
 // The "I like…" / "I avoid…" sheet on Us › Preferences, shared with the
-// native app (each draws it): a search, then suggested chips in three groups
-// (cuisines, ingredients, dishes). Tapping toggles; Done saves the difference
-// as `love` (or `never`) taste rules, the same rules Your tastes writes, so
-// decks use them right away. Cuisines and dishes are rules on a recipe tag.
+// native app (each draws it): a search, then suggested ingredients in three
+// groups (proteins, vegetables and herbs, pantry and other). Tapping toggles;
+// Done saves the difference as `love` (or `never`) taste rules on a catalogue
+// item or an ingredient group, the same rules Your tastes writes, so decks
+// use them right away.
 import { useMemo, useState } from 'react';
 import { productName, searchGroups } from '@logic/products.ts';
 import { useSave } from '@platform/hooks';
@@ -10,8 +11,7 @@ import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
 import { groupName, searchProducts, useGroceryCatalog, useIngredientGroups } from './products.ts';
-import { useTags } from './tags.ts';
-import { TASTE_CUISINES, TASTE_DISHES, TASTE_SUGGESTED, TASTE_SUGGESTED_GROUPS } from './tasteLists.ts';
+import { TASTE_GROUP_SECTION, TASTE_SECTIONS, type TasteSection } from './tasteLists.ts';
 import type { TasteRule } from './types.ts';
 
 export type TasteVerdict = 'love' | 'never';
@@ -20,11 +20,11 @@ export type TasteVerdict = 'love' | 'never';
 export interface TasteItem {
   key: string;
   label: string;
-  rule: { value: string; product_id?: string; group_key?: string; tag?: string };
+  rule: { value: string; product_id?: string; group_key?: string };
 }
 
-const keyOf = (r: Pick<TasteRule, 'product_id' | 'group_key' | 'tag'>) =>
-  r.tag ? `t:${r.tag}` : r.group_key ? `g:${r.group_key}` : `p:${r.product_id}`;
+const keyOf = (r: Pick<TasteRule, 'product_id' | 'group_key'>) =>
+  r.group_key ? `g:${r.group_key}` : `p:${r.product_id}`;
 
 const RESULTS = 6;
 
@@ -34,7 +34,6 @@ export function useTasteSheet(kind: TasteVerdict, rules: TasteRule[], open: bool
   const save = useSave();
   const { data: catalog } = useGroceryCatalog(household!.id);
   const { data: groups } = useIngredientGroups();
-  const { tags } = useTags(household!.id);
   const [query, setQuery] = useState('');
   const mine = useMemo(() => rules.filter((r) => r.kind === kind), [rules, kind]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -53,10 +52,6 @@ export function useTasteSheet(kind: TasteVerdict, rules: TasteRule[], open: bool
     }
   }
 
-  const tagItem = (name: string): TasteItem => {
-    const e = tags?.find(name);
-    return { key: `t:${name}`, label: tags?.label(name, locale) ?? name, rule: { value: e?.name_fr ?? name, tag: name } };
-  };
   const productItem = (id: string): TasteItem | null => {
     const p = catalog?.index.get(id);
     return p ? { key: `p:${p.id}`, label: productName(p, locale), rule: { value: p.name_fr, product_id: p.id } } : null;
@@ -65,38 +60,33 @@ export function useTasteSheet(kind: TasteVerdict, rules: TasteRule[], open: bool
     const g = groups?.find((x) => x.key === k);
     return g ? { key: `g:${g.key}`, label: groupName(g, locale), rule: { value: g.name_fr, group_key: g.key } } : null;
   };
-  const itemOf = (r: TasteRule) => (r.tag ? tagItem(r.tag) : r.group_key ? groupItem(r.group_key) : r.product_id ? productItem(r.product_id) : null);
-
-  // Saved rules (and chips picked from the search) stay in their group so they can be untapped.
-  const saved = [...mine.map(itemOf), ...picked].filter((x): x is TasteItem => !!x);
-  const isTag = (x: TasteItem, list: string[]) => !!x.rule.tag && list.includes(x.rule.tag);
-  const withSaved = (items: (TasteItem | null)[], belongs: (x: TasteItem) => boolean) => {
-    const list = items.filter((x): x is TasteItem => !!x);
-    const have = new Set(list.map((x) => x.key));
-    return [...list, ...saved.filter((x) => belongs(x) && !have.has(x.key))];
+  const itemOf = (r: TasteRule) => (r.group_key ? groupItem(r.group_key) : r.product_id ? productItem(r.product_id) : null);
+  /** The group a saved chip the lists don't offer goes in. */
+  const sectionOf = (x: TasteItem): TasteSection['key'] => {
+    if (x.rule.group_key) return TASTE_GROUP_SECTION[x.rule.group_key] ?? 'pantry';
+    const aisle = x.rule.product_id ? catalog?.index.get(x.rule.product_id)?.default_aisle : undefined;
+    return aisle === 'meat_fish' ? 'proteins' : aisle === 'produce' ? 'vegetables' : 'pantry';
   };
-  const suggestedProducts = TASTE_SUGGESTED[kind]
-    .map((n) => catalog?.index.find(n))
-    .map((p) => (p ? productItem(p.id) : null));
-  const sections = [
-    { key: 'cuisines', label: t('us.cuisines'), items: withSaved(TASTE_CUISINES.map(tagItem), (x) => isTag(x, TASTE_CUISINES)) },
-    {
-      key: 'ingredients',
-      label: t('us.ingredients'),
-      items: withSaved([...(kind === 'never' ? TASTE_SUGGESTED_GROUPS.map(groupItem) : []), ...suggestedProducts],
-        (x) => !x.rule.tag),
-    },
-    { key: 'dishes', label: t('us.dishes'), items: withSaved(TASTE_DISHES.map(tagItem), (x) => isTag(x, TASTE_DISHES)) },
-  ];
-  // Other tags someone saved (from an older search) still show, with the dishes.
+
+  const sections = TASTE_SECTIONS[kind].map((sec) => ({
+    key: sec.key,
+    label: t(`us.${sec.key}`),
+    items: [
+      ...sec.groups.map(groupItem),
+      ...sec.items.map((n) => catalog?.index.find(n)).map((p) => (p ? productItem(p.id) : null)),
+    ].filter((x): x is TasteItem => !!x),
+  }));
+  // Saved rules (and chips picked from the search) stay in their group so they can be untapped.
   const shown = new Set(sections.flatMap((s) => s.items.map((x) => x.key)));
-  sections[2].items.push(...saved.filter((x) => !shown.has(x.key)));
+  for (const x of [...mine.map(itemOf), ...picked]) {
+    if (!x || shown.has(x.key)) continue;
+    shown.add(x.key);
+    sections.find((s) => s.key === sectionOf(x))?.items.push(x);
+  }
 
   const typed = query.trim();
   const results: TasteItem[] = typed ? [
-    ...(tags?.choices(locale) ?? []).filter((c) => c.label.toLocaleLowerCase(locale).includes(typed.toLocaleLowerCase(locale)))
-      .slice(0, RESULTS).map((c) => tagItem(c.name)),
-    ...(kind === 'never' ? searchGroups(groups ?? [], typed).map((g) => groupItem(g.key)) : []),
+    ...searchGroups(groups ?? [], typed).map((g) => groupItem(g.key)),
     ...searchProducts(catalog, typed, { limit: RESULTS }).results.map((p) => productItem(p.id)),
   ].filter((x): x is TasteItem => !!x) : [];
 

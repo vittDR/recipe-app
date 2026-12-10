@@ -59,19 +59,12 @@ update household_members set joined_at = now() - interval '3 days' where user_id
 update household_members set joined_at = now() - interval '2 days' where user_id = '00000000-0000-0000-0000-0000000007d2';
 update household_members set joined_at = now() - interval '1 day' where user_id = '00000000-0000-0000-0000-0000000007d3';
 
--- Noa's rules: a diet, a no-eat group, a love on a cuisine, a no-eat dish.
+-- Noa's rules: a diet, two no-eat groups, a love on a group.
 select pg_temp.act_as('00000000-0000-0000-0000-0000000007d2');
 insert into taste_rules (user_id, kind, value) values (auth.uid(), 'diet', 'pescatarian');
 insert into taste_rules (user_id, kind, value, group_key) values (auth.uid(), 'never', 'Champignons (tous)', 'mushrooms');
-insert into taste_rules (user_id, kind, value, tag) values (auth.uid(), 'love', 'Japonais', 'japanese');
-insert into taste_rules (user_id, kind, value, tag) values (auth.uid(), 'never', 'Curry', 'curry');
-select pg_temp.check((select count(*) = 1 from taste_rules where tag = 'japanese' and kind = 'love'), 'a love rule on a cuisine');
-select pg_temp.refused($$insert into taste_rules (user_id, kind, value, tag) values (auth.uid(), 'love', 'Japonais encore', 'japanese')$$,
-                       'one rule per tag and kind');
-select pg_temp.refused($$insert into taste_rules (user_id, kind, value, tag, group_key) values (auth.uid(), 'never', 'Both', 'thai', 'pork')$$,
-                       'a rule is about one thing');
-select pg_temp.refused($$insert into taste_rules (user_id, kind, value, tag) values (auth.uid(), 'diet', 'vegetarian', 'thai')$$,
-                       'a diet has no tag');
+insert into taste_rules (user_id, kind, value, group_key) values (auth.uid(), 'never', 'Piment et épicé', 'chilli');
+insert into taste_rules (user_id, kind, value, group_key) values (auth.uid(), 'love', 'Fromage (tout)', 'cheese');
 
 -- Sam sees Noa's diet and no-eats, not what Noa loves, and can't write them.
 select pg_temp.act_as('00000000-0000-0000-0000-0000000007d1');
@@ -83,7 +76,7 @@ select pg_temp.refused($$update taste_rules set value = 'vegetarian' where user_
                        'a member can''t edit another''s rules');
 select pg_temp.refused($$delete from taste_rules where user_id = '00000000-0000-0000-0000-0000000007d2'$$,
                        'or delete them');
-select pg_temp.refused($$insert into taste_rules (user_id, kind, value, tag) values ('00000000-0000-0000-0000-0000000007d2', 'never', 'Thaï', 'thai')$$,
+select pg_temp.refused($$insert into taste_rules (user_id, kind, value, group_key) values ('00000000-0000-0000-0000-0000000007d2', 'never', 'Porc (tout)', 'pork')$$,
                        'or add to them');
 
 -- An outsider reads none of it.

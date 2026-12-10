@@ -172,18 +172,6 @@ test('rules are catalogue items: they match the recipe’s ingredient products, 
   assert.equal(buildDeck(named, [member({ never: ['p-mushroom'] })], new Map(), { random: fixed }).length, 1);
 });
 
-test('rules on a cuisine or dish match the recipe’s tags', () => {
-  const recipes = [
-    recipe('ramen', { tags: ['japanese', 'soup'] }),
-    recipe('curry', { tags: ['indian', 'curry'] }),
-    recipe('plain', { tags: ['french'] }),
-  ];
-  const deck = buildDeck(recipes, [member({ loveTags: ['japanese'], neverTags: ['curry'] })], new Map(), { random: fixed });
-  assert.ok(!deck.some((c) => c.recipeId === 'curry'));
-  const scores = Object.fromEntries(deck.map((c) => [c.recipeId, c.score]));
-  assert.ok(scores.ramen > scores.plain);
-});
-
 test('moods match on what the dish is for when it is classified', () => {
   const recipes = [
     recipe('curry', { tags: ['curry'], intents: ['light'] }),

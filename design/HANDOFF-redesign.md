@@ -168,7 +168,7 @@ Canvas board: *Us + Preferences*.
    - Settings rows are list rows with icons; selections inside them use ChoiceTiles or chips, never both on one screen.
    - Your tastes: likes are `accent-soft` chips with a heart; avoids are `sunken` chips with the **ban** icon (not an ×, which reads as "remove"). The "I avoid…" button uses the same icon.
    - Your tastes, empty state: "Nothing yet." + two buttons, **I like…** and **I avoid…**.
-   - **"I like…" sheet** (and "I avoid…", the same with the other verdict): a search field, then suggested chips in three groups (Cuisines, Ingredients, Dishes); tapping toggles; the button reads "Done · 3". Saves `love` (or `never`) rows in `taste_rules`.
+   - **"I like…" sheet** (and "I avoid…", the same with the other verdict): a search field, then suggested ingredient chips in three groups (Proteins, Vegetables & herbs, Pantry & other: catalogue items and ingredient groups, no cuisines or dishes); tapping toggles; the button reads "Done · 3". Saves `love` (or `never`) rows in `taste_rules` on an item or a group.
    - Goals use a **target** icon (the star means "indispensable" only).
    - **Remove the "Advanced" row and its page**: web route `/us/preferences/advanced` and `UsScreen view="advanced"`; mobile `app/us/advanced.tsx`. Delete `StyleSummary` and its i18n keys if nothing else uses them.
 5. **Household** (no new design):

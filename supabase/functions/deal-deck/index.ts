@@ -70,7 +70,7 @@ Deno.serve(async (req) => {
   const since = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
   const [goals, rules, swipes, recipes, meals, pantry, catalog, signals, allergies, allergenLinks, groupRows, groupLinks, groupProducts, population, ratings] = await Promise.all([
     admin.from('member_goals').select('*').in('user_id', eaters),
-    admin.from('taste_rules').select('user_id, kind, value, product_id, group_key, tag').in('user_id', eaters),
+    admin.from('taste_rules').select('user_id, kind, value, product_id, group_key').in('user_id', eaters),
     admin.from('swipes').select('user_id, deck_id, recipe_id, verdict, created_at, decks!inner(household_id, mood, filters)')
       .eq('decks.household_id', householdId).order('created_at', { ascending: false }).limit(1000),
     admin.from('recipes')
@@ -218,8 +218,6 @@ Deno.serve(async (req) => {
       ...targetsOf(uid, g),
       never: productIdsOf(mine.filter((x) => x.kind === 'never')),
       loves: productIdsOf(mine.filter((x) => x.kind === 'love')),
-      neverTags: mine.filter((x) => x.kind === 'never' && x.tag).map((x) => x.tag as string),
-      loveTags: mine.filter((x) => x.kind === 'love' && x.tag).map((x) => x.tag as string),
       diet,
       // An allergen stands for every ingredient and preparation linked to it; a group for its ingredients.
       allergies: (allergies.data ?? []).filter((a) => a.user_id === uid).flatMap((a) => (a.ingredient
