@@ -1,15 +1,17 @@
 // Us > Household settings (the web app's screens/Settings.tsx): the members,
-// who else eats, the groceries' staples and aisle order, the household's
-// name and time zone, and leaving. The usual week (Plan) comes in phase 2.
+// who else eats, the kitchen (equipment, always at home), the groceries'
+// aisle order, the usual week, the household's name and time zone, and leaving.
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { APPLIANCES } from '@logic/facets.ts';
 import { storeKey } from '@logic/groceries.ts';
 import { productName, type Product } from '@logic/products.ts';
 import { useLive, useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
+import { APPLIANCE_LABEL } from '@web/lib/equipment.ts';
 import { searchProducts, useGroceryCatalog } from '@web/lib/products.ts';
 import type { Aisle, Store } from '@web/lib/types.ts';
 import {
@@ -143,6 +145,12 @@ export default function UsHousehold() {
     if (v && v !== household!.name) void update({ name: v });
   };
 
+  const equipmentMeta = household?.equipment
+    ? (household.equipment.length
+      ? APPLIANCES.filter((a) => household.equipment!.includes(a)).map((a) => t(`ob.equipment.items.${APPLIANCE_LABEL[a]}`)).join(', ')
+      : t('us.equipmentNone'))
+    : t('us.equipmentAll');
+
   const zones = open === 'timezone'
     ? timeZones(household!.timezone).filter((z) => z.toLowerCase().includes(zoneQuery.trim().toLowerCase().replace(/ /g, '_'))).slice(0, 60)
     : [];
@@ -160,10 +168,18 @@ export default function UsHousehold() {
         <EaterList />
       </Section>
 
-      <Section label={t('settings.groceries')}>
+      {/* The kitchen belongs to the household, not to one person (it was under Preferences). */}
+      <Section label={t('settings.kitchen')}>
         <List>
+          <ListRow key="equipment" href="/us/equipment" tile="sage" icon={<Icon name="pot" size={18} color={c['sage-strong']} />}
+            title={t('us.equipment')} meta={equipmentMeta} />
           <ListRow key="staples" tile="sage" icon={<Icon name="home" size={18} color={c['sage-strong']} />} title={t('settings.staplesRow')}
             value={tn('settings.items', staples.length)} chevron onPress={() => setOpen('staples')} />
+        </List>
+      </Section>
+
+      <Section label={t('settings.groceries')}>
+        <List>
           <ListRow key="aisles" tile="sage" icon={<Icon name="basket" size={18} color={c['sage-strong']} />} title={t('settings.aisleOrder')}
             value={sections.length || undefined} chevron onPress={() => setOpen('aisles')} />
         </List>

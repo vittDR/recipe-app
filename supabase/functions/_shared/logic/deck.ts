@@ -60,6 +60,9 @@ export interface DeckMember extends EaterTargets {
   /** Never / love rules: catalogue items, matched on the recipe's ingredient products. */
   never: string[];
   loves: string[];
+  /** Never / love rules on a cuisine or kind of dish: recipe tags ("japanese", "risotto"). */
+  neverTags?: string[];
+  loveTags?: string[];
   diet: Diet;
   /**
    * Catalogue ingredients this person is allergic to (an allergen's linked
@@ -258,6 +261,7 @@ export function passesHardFilters(recipe: CandidateRecipe, members: DeckMember[]
   for (const m of members) {
     if (!fitsDiet(recipe.dietClass, m.diet, recipe.tags)) return false;
     if (usesProduct(essential, m.never)) return false;
+    if (m.neverTags?.some((t) => recipe.tags.includes(t))) return false;
     if (m.allergies?.length && names.some((n) => m.allergies!.includes(n.toLowerCase()))) return false;
   }
   for (const e of opts.extraEaters ?? []) {
@@ -348,7 +352,7 @@ export function scoreRecipe(
     tastes.push(taste);
     pref += taste;
     fitW += fitWeight(m.adherence ?? 0.5) * fitFactor;
-    if (usesProduct(recipe.productIds, m.loves)) love += 1;
+    if (usesProduct(recipe.productIds, m.loves) || m.loveTags?.some((t) => recipe.tags.includes(t))) love += 1;
   }
   const count = members.length || 1;
   pref /= count;

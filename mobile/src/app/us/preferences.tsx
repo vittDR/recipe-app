@@ -1,87 +1,90 @@
 // Us > Preferences (the web app's screens/Us.tsx, view "preferences"):
-// everyone's allergies, your tastes, goals and kitchen, and "Advanced" under
-// that: how you like to eat, which most people never need to touch.
+// everyone's allergies, your tastes (likes and avoids, "I like…" / "I
+// avoid…" to add), and your goals. Equipment and Always at home are the
+// household's: they're in Us › Household.
+import { useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { APPLIANCES } from '@logic/facets.ts';
-import { productName } from '@logic/products.ts';
+import { useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
-import { APPLIANCE_LABEL } from '@web/lib/equipment.ts';
-import { groupName, useGroceryCatalog, useIngredientGroups } from '@web/lib/products.ts';
-import type { Diet, TasteRule } from '@web/lib/types.ts';
-import { Card, Icon, List, ListRow, Press, Screen, T, Tag } from '@/components/ui.tsx';
+import { supabase } from '@platform/supabase';
+import { usePeople, useRuleName } from '@web/lib/people.ts';
+import type { TasteVerdict } from '@web/lib/tasteSheet.ts';
+import type { TasteRule } from '@web/lib/types.ts';
+import { Button, Card, Icon, List, ListRow, Press, Screen, T } from '@/components/ui.tsx';
 import { ChipRow } from '@/features/onboarding/Step.tsx';
 import { AllergiesCard } from '@/features/us/Allergies.tsx';
-import { useStyleProfile } from '@/features/us/useStyleProfile.ts';
-import { space, useTheme } from '@/theme/index.tsx';
+import { TasteSheet } from '@/features/us/TasteSheet.tsx';
+import { radius, space, useTheme } from '@/theme/index.tsx';
 
 export default function UsPreferences() {
-  const { t, tn, locale } = useI18n();
+  const { t, tn } = useI18n();
   const { c } = useTheme();
-  const { goals, household } = useSession();
-  const { data: catalog } = useGroceryCatalog(household!.id);
-  const { data: groups } = useIngredientGroups();
+  const { goals } = useSession();
   const router = useRouter();
-  const { data } = useStyleProfile();
-  const rules = data?.rules ?? [];
+  const save = useSave();
+  const { rules, reload } = usePeople();
+  const nameOf = useRuleName();
+  const [sheet, setSheet] = useState<TasteVerdict | null>(null);
+  const tastes = rules.filter((r) => r.kind === 'love' || r.kind === 'never')
+    // Likes first, then avoids, each in the order they were added.
+    .sort((a, b) => Number(a.kind === 'never') - Number(b.kind === 'never'));
 
-  // Rules on catalogue items read in the app's language.
-  const nameOf = (r: TasteRule) => {
-    const g = r.group_key ? groups?.find((x) => x.key === r.group_key) : undefined;
-    if (g) return groupName(g, locale);
-    const p = r.product_id ? catalog?.index.get(r.product_id) : undefined;
-    return p ? productName(p, locale) : r.value;
+  const remove = async (r: TasteRule) => {
+    if (await save(supabase.from('taste_rules').delete().eq('id', r.id))) await reload();
   };
-  const never = rules.filter((r) => r.kind === 'never').map(nameOf);
-  const love = rules.filter((r) => r.kind === 'love').map(nameOf);
-  const diet = rules.find((r) => r.kind === 'diet')?.value;
-  const tasteChips = [
-    ...(diet ? [{ key: 'diet', label: t(`tastes.diets.${diet as Diet}`), tone: undefined }] : []),
-    ...never.map((n) => ({ key: `n:${n}`, label: t('us.without', { item: n }), tone: undefined })),
-    ...love.map((n) => ({ key: `l:${n}`, label: n, tone: 'accent' as const })),
-  ];
   const goalsMeta = goals ? [
     goals.dinner_kcal != null && `${goals.dinner_kcal} ${t('goals.kcalUnit')}`,
     goals.dinner_protein_g != null && `${goals.dinner_protein_g} ${t('goals.gramsUnit')} ${t('goals.proteinShort')}`,
     // A calorie goal sizes the plate by itself: servings only count without one (plateServings).
     goals.dinner_kcal == null && tn('recipe.servings', goals.servings),
   ].filter(Boolean).join(' · ') : t('goals.none');
-  const equipmentMeta = household?.equipment
-    ? (household.equipment.length
-      ? APPLIANCES.filter((a) => household.equipment!.includes(a)).map((a) => t(`ob.equipment.items.${APPLIANCE_LABEL[a]}`)).join(', ')
-      : t('us.equipmentNone'))
-    : t('us.equipmentAll');
 
   return (
     <Screen back="/us" title={t('us.preferences')}>
       <View style={{ gap: space(5) }}>
         <AllergiesCard />
 
-        <Press onPress={() => router.push('/us/tastes')} accessibilityRole="link" accessibilityLabel={t('us.yourTastes')}>
-          <Card style={{ gap: space(3) }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <T v="headline">{t('us.yourTastes')}</T>
-              <Icon name="chevron" size={18} color={c.faint} />
+        <Card style={{ gap: space(4) }}>
+          <Press onPress={() => router.push('/us/tastes')} accessibilityRole="link" accessibilityLabel={t('us.yourTastes')}
+            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <T v="headline">{t('us.yourTastes')}</T>
+            <Icon name="chevron" size={18} color={c.faint} />
+          </Press>
+          {tastes.length > 0 ? (
+            <ChipRow>
+              {tastes.map((r) => {
+                const love = r.kind === 'love';
+                const fg = love ? c['accent-strong'] : c['ink-2'];
+                return (
+                  // A tap removes it.
+                  <Press key={r.id} onPress={() => void remove(r)} accessibilityLabel={`${t('app.delete')} ${nameOf(r)}`}
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: space(1), minHeight: 32, paddingHorizontal: space(4),
+                      borderRadius: radius.chip, backgroundColor: love ? c['accent-soft'] : c.sunken }}>
+                    <Icon name={love ? 'heart' : 'ban'} filled={love} size={13} color={fg} />
+                    <T v="callout" color={fg} weight="500">{nameOf(r)}</T>
+                  </Press>
+                );
+              })}
+            </ChipRow>
+          ) : <T v="callout" color="muted">{t('us.nothingYet')}</T>}
+          <View style={{ flexDirection: 'row', gap: space(3) }}>
+            <View style={{ flex: 1 }}>
+              <Button block variant="secondary" icon="heart" onPress={() => setSheet('love')}>{t('us.like')}</Button>
             </View>
-            {tasteChips.length > 0 ? (
-              <ChipRow>
-                {tasteChips.map((x) => <Tag key={x.key} tone={x.tone} icon={x.tone === 'accent' ? 'heart' : undefined}>{x.label}</Tag>)}
-              </ChipRow>
-            ) : <T v="callout" color="muted">{t('us.profileEmpty')}</T>}
-          </Card>
-        </Press>
+            <View style={{ flex: 1 }}>
+              <Button block variant="secondary" icon="ban" onPress={() => setSheet('never')}>{t('us.avoid')}</Button>
+            </View>
+          </View>
+        </Card>
 
         <List>
-          <ListRow key="goals" href="/us/goals" tile="plain" icon={<Icon name="star" size={18} color={c['ink-2']} />} title={t('us.yourGoals')} meta={goalsMeta} />
-          <ListRow key="equipment" href="/us/equipment" tile="plain" icon={<Icon name="pot" size={18} color={c['ink-2']} />} title={t('us.equipment')} meta={equipmentMeta} />
-        </List>
-
-        <List>
-          <ListRow key="advanced" href="/us/advanced" tile="plain" icon={<Icon name="sliders" size={18} color={c['ink-2']} />}
-            title={t('us.advanced')} meta={t('us.advancedHint')} />
+          <ListRow key="goals" href="/us/goals" tile="accent" icon={<Icon name="target" size={18} color={c['accent-text']} />}
+            title={t('us.yourGoals')} meta={goalsMeta} />
         </List>
       </View>
+      <TasteSheet kind={sheet} rules={rules} onClose={() => setSheet(null)} onSaved={() => void reload()} />
     </Screen>
   );
 }

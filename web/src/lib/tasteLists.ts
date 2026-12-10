@@ -54,3 +54,10 @@ export const TASTE_SUGGESTED = {
 } as const;
 /** Us > Tastes: ingredient groups offered first under "Never show me". */
 export const TASTE_SUGGESTED_GROUPS = ['pork', 'red_meat', 'cheese', 'cow_milk', 'fish', 'mushrooms', 'chilli'];
+
+/**
+ * Us › Preferences, the "I like…" / "I avoid…" sheet: cuisines and kinds of
+ * dish offered (recipe tags, tag_catalog names), then the items above.
+ */
+export const TASTE_CUISINES = ['italian', 'japanese', 'indian', 'mexican', 'thai', 'lebanese', 'chinese', 'greek', 'korean', 'french'];
+export const TASTE_DISHES = ['curry', 'risotto', 'stir-fry', 'soup', 'salad', 'burger', 'stew', 'gratin'];
