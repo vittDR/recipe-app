@@ -3,7 +3,7 @@
 About 400 high-protein dinners that are on the table **20 minutes after the cook walks
 into the kitchen**, for the night nobody wants to cook.
 
-**Status: first 200 written** (`supabase/seed/quick-20min.json`, December 2026), not yet in `recipes.json`. Some titles changed slightly while writing (e.g. a carb or protein added to meet the rules); the file has the final ones.
+**Status: first 200 written** (`supabase/seed/quick-20min.json`, December 2026), now in `recipes.json` with their photos. Some titles changed slightly while writing (e.g. a carb or protein added to meet the rules); the file has the final ones.
 
 ## Why
 
