@@ -347,11 +347,11 @@ export function DateSheet({ open, onClose, title, subtitle, today, meals, initia
 export function useDayNames() {
   const { locale } = useI18n();
   return useMemo(() => {
-    const dayNum = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', timeZone: 'UTC' });
+    // Weekday then number in both languages ("Saturday 12", "samedi 12"): Intl's "en" would write "12 Saturday".
     const day = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
     const at = (d: string) => new Date(`${d}T12:00:00Z`);
     const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-    return { dayNum: (d: string) => cap(dayNum.format(at(d))), day: (d: string) => cap(day.format(at(d))), tomorrow: (today: string) => addDays(today, 1) };
+    return { dayNum: (d: string) => cap(`${day.format(at(d))} ${Number(d.slice(8))}`), day: (d: string) => cap(day.format(at(d))), tomorrow: (today: string) => addDays(today, 1) };
   }, [locale]);
 }
 
