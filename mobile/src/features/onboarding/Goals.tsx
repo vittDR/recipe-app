@@ -4,7 +4,7 @@
 // Us > Goals (`editing`), with servings while the calorie goal is off.
 // "Not sure what you need?" opens the macro calculator (MacroHelper), one
 // question at a time inside this screen: Android's back steps back through
-// them, × returns here with the sliders as they were. Its estimate switches calories and protein on
+// them, × returns here with the sliders as they were. Its estimate switches every macro on
 // with its numbers and sets the aim; the changed cards flash, and a toast offers Undo.
 import { useEffect, useState } from 'react';
 import { BackHandler, TextInput, View } from 'react-native';
@@ -12,7 +12,7 @@ import { Stack, useRouter } from 'expo-router';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
-import { initialMacros, MACRO_COLUMN, MACRO_ICONS, MACROS, type MacroState } from '@web/lib/goals.ts';
+import { goalsFromEstimate, initialMacros, MACRO_COLUMN, MACRO_ICONS, MACROS, type MacroState } from '@web/lib/goals.ts';
 import type { Goal } from '@web/lib/types.ts';
 import { Card, Icon, Press, Stepper, Switch, T, toast } from '@/components/ui.tsx';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
@@ -135,7 +135,7 @@ export function GoalsScreen({ editing }: { editing?: boolean }) {
         <MacroHelper page={helpPage} initialAim={aim} onPage={setHelpPage} onClose={() => setHelpPage(0)}
           onUse={(est, newAim) => {
             const before = { state, aim };
-            setState({ ...state, kcal: { on: true, value: est.kcal }, protein: { on: true, value: est.protein } });
+            setState(goalsFromEstimate(state, est));
             setAim(newAim);
             setFlash(true);
             setHelpPage(0);

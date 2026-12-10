@@ -1,5 +1,6 @@
 // The dinner goals as the Goals step shows them: each macro's column, icon,
 // range and default (platform-free, shared with the native app).
+import { dinnerSplit, type DinnerEstimate } from '@logic/macroEstimate.ts';
 import { DEFAULT_DINNER } from '@logic/portions.ts';
 import type { IconName } from '../components/iconPaths.ts';
 import type { MessageKey } from '../i18n/core.ts';
@@ -29,4 +30,18 @@ export function initialMacros(goals: MemberGoals | null): MacroState {
     const saved = goals[MACRO_COLUMN[m.key]];
     return [m.key, { on: saved != null, value: saved ?? m.value }];
   })) as MacroState;
+}
+
+/**
+ * The calculator's estimate as goals: all five on, kept inside each slider's range. Plates are
+ * fitted to the carbs, fat and fibre targets part by part (logic/portions.ts planPlate: the
+ * starch down to the carbs, the vegetables up to the fibre), so the expected split is a target
+ * the planner works towards, not a cut-off that empties the deck.
+ */
+export function goalsFromEstimate(state: MacroState, est: Pick<DinnerEstimate, 'kcal' | 'protein'>): MacroState {
+  const split = dinnerSplit(est.kcal, est.protein);
+  const grams: Record<Macro, number> = { kcal: est.kcal, protein: est.protein, carbs: split.carbs, fat: split.fat, fibre: split.fibre };
+  const next = { ...state };
+  for (const m of MACROS) next[m.key] = { on: true, value: Math.min(m.max, Math.max(m.min, grams[m.key])) };
+  return next;
 }

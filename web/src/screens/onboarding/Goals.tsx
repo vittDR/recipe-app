@@ -8,15 +8,15 @@
 // question its own history entry (same path, the page number as `macroHelp`
 // in the location state), so every kind of back steps through them and
 // returns here with the sliders as they were; × and jumping back to an answer
-// go back through the same entries. Its estimate switches calories and protein on with
-// its numbers, and sets the aim (member_goals.goal); carbs, fat and fibre are
-// left alone. The changed cards flash, and a toast offers Undo.
+// go back through the same entries. Its estimate switches every macro on with
+// its numbers, and sets the aim (member_goals.goal); carbs, fat and fibre get the
+// dinner's split (goalsFromEstimate). The changed cards flash, and a toast offers Undo.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { Icon } from '../../components/Icon.tsx';
 import { Stepper, Switch, toast } from '../../components/ui.tsx';
 import { useI18n } from '../../i18n/index.tsx';
-import { initialMacros as initial, MACRO_COLUMN as COLUMN, MACRO_ICONS as ICONS, MACROS, type MacroState as State } from '../../lib/goals.ts';
+import { goalsFromEstimate, initialMacros as initial, MACRO_COLUMN as COLUMN, MACRO_ICONS as ICONS, MACROS, type MacroState as State } from '../../lib/goals.ts';
 import { useSetup } from '../../lib/onboarding.ts';
 import { useSession } from '../../lib/session.tsx';
 import { supabase } from '../../lib/supabase.ts';
@@ -135,7 +135,7 @@ export function GoalsScreen({ editing }: { editing?: boolean }) {
         else if (page < helpPage) navigate(page - helpPage);
       }} onUse={(est, newAim) => {
         const before = { state, aim };
-        setState({ ...state, kcal: { on: true, value: est.kcal }, protein: { on: true, value: est.protein } });
+        setState(goalsFromEstimate(state, est));
         setAim(newAim);
         setFlash(true);
         // Back past every page, to Goals.

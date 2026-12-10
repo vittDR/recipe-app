@@ -1,12 +1,11 @@
 // "Not sure what you need?" (Goals): a dinner calorie and protein target from
 // sex, age, height, weight, how active someone is, what they're aiming for and
 // how big dinner is in their day. Nothing here is stored: the numbers are
-// computed on the device, and only the two targets (and the aim) are kept.
+// computed on the device, and only the targets (and the aim) are kept.
 //
-// Only calories and protein are saved: the app reads carbs and fat as ceilings
-// and fibre as a floor (portions.ts), so an expected amount set as one would
-// filter out most dinners. Those stay something people switch on themselves;
-// the calculator only shows what the dinner splits into (dinnerSplit).
+// Carbs, fat and fibre come from the dinner's split (dinnerSplit) and are
+// saved with calories and protein: each plate is fitted to them part by part
+// (portions.ts planPlate), so they steer portions rather than cut the deck.
 //
 // Calories: Mifflin–St Jeor resting energy times a physical activity level.
 // Without a sex, the constant is −78, the mean of +5 and −161: a wider
