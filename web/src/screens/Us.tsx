@@ -43,7 +43,7 @@ function UsMain() {
 
   return (
     <Screen>
-      <TabHeader title={t('us.title')} />
+      <TabHeader title={household?.name || t('us.title')} />
       <div className="stack stack--blocks">
         <div className="stack">
           {me && <YouCard person={me} favourites={rules.filter((r) => r.kind === 'love').length} />}
@@ -56,8 +56,8 @@ function UsMain() {
         )}
 
         <div className="list">
-          <ListRow to="/us/household" tile="accent" icon={<Icon name="home" size={18} />} title={household?.name}
-            meta={`${tn('us.householdMeta', members.length)}${extra ? ` + ${extra}` : ''}`} />
+          <ListRow to="/us/household" tile="accent" icon={<Icon name="home" size={18} />} title={t('settings.household')}
+            meta={`${tn('join.members', members.length)}${extra ? ` + ${extra}` : ''}`} />
           <ListRow to="/us/preferences" tile="accent" icon={<Icon name="heart" size={18} />} title={t('us.preferences')}
             meta={t('us.preferencesHint')} />
           {/* The fix sits on the row, beside the chevron; the row itself opens Notifications. */}

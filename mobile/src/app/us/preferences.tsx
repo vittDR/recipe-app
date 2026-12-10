@@ -71,10 +71,10 @@ export default function UsPreferences() {
           ) : <T v="callout" color="muted">{t('us.nothingYet')}</T>}
           <View style={{ flexDirection: 'row', gap: space(3) }}>
             <View style={{ flex: 1 }}>
-              <Button block variant="secondary" icon="heart" onPress={() => setSheet('love')}>{t('us.like')}</Button>
+              <Button block variant="inCard" icon="heart" onPress={() => setSheet('love')}>{t('us.like')}</Button>
             </View>
             <View style={{ flex: 1 }}>
-              <Button block variant="secondary" icon="ban" onPress={() => setSheet('never')}>{t('us.avoid')}</Button>
+              <Button block variant="inCard" icon="ban" onPress={() => setSheet('never')}>{t('us.avoid')}</Button>
             </View>
           </View>
         </Card>

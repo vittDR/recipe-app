@@ -19,7 +19,6 @@ import { myPlate } from '@web/lib/portion.ts';
 import { recipeTitle } from '@web/lib/recipeText.ts';
 import { useTags } from '@web/lib/tags.ts';
 import { RECIPE_COLLECTIONS } from '@web/lib/types.ts';
-import { StatPills } from '@/components/Choice.tsx';
 import {
   Button, Chip, Icon, List, ListRow, Press, RecipePhoto, SearchField, Sheet, SheetHeader, Spinner, T, TabHeader, Tag,
 } from '@/components/ui.tsx';
@@ -51,6 +50,12 @@ function ChipRow({ children, label }: { children: React.ReactNode; label?: strin
 export default function RecipesScreen() {
   const i18n = useI18n();
   const { t, tn } = i18n;
+  /** A tile's facts on one line: "38 min · 590 kcal · 37 g prot." (my plate's kcal and protein). */
+  const facts = (minutes: number | null, plate: { kcal: number; protein_g: number } | null | undefined) => [
+    minutes && `${minutes} min`,
+    plate?.kcal && t('recipe.kcal', { n: Math.round(plate.kcal) }),
+    plate?.protein_g && t('recipe.protein', { n: Math.round(plate.protein_g) }),
+  ].filter(Boolean).join(' · ');
   const { c, shadow } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -154,8 +159,8 @@ export default function RecipesScreen() {
               </View>
               <View style={{ flex: 1, padding: space(4), gap: space(2) }}>
                 <T v="callout" weight="600" numberOfLines={2}>{recipeTitle(r, i18n.locale)}</T>
-                {/* A tile is too narrow for four pills on one line: here they wrap. */}
-                <StatPills minutes={r.total_min} difficulty={r.difficulty} kcal={plate?.kcal} protein={plate?.protein_g} style={{ flexWrap: 'wrap' }} />
+                {/* Inline, not pills: a tile is too narrow for them. */}
+                <T v="callout" color="muted">{facts(r.total_min, plate)}</T>
                 {/* Always there, empty or not, so every card has the same structure. */}
                 <T v="caption" color="muted" numberOfLines={1} style={{ marginTop: 'auto' }}>{effort.join(' · ') || ' '}</T>
               </View>

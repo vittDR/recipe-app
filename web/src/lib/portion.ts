@@ -299,11 +299,13 @@ export function componentShares(
 const FRACTIONS: [number, string][] = [
   [1 / 5, '⅕'], [1 / 4, '¼'], [1 / 3, '⅓'], [2 / 5, '⅖'], [1 / 2, '½'], [3 / 5, '⅗'], [2 / 3, '⅔'], [3 / 4, '¾'], [4 / 5, '⅘'], [1, '1'],
 ];
+// Glyphs too, so a small share sets at the same size as ½ beside it.
+const UNIT_FRACTIONS: Record<number, string> = { 6: '⅙', 7: '⅐', 8: '⅛', 9: '⅑', 10: '⅒' };
 /** A share as the nearest simple fraction (⅔, ½…); below ⅕, the nearest of ⅙ to ⅒. */
 export function shareFraction(share: number): string {
   if (share < 0.18) {
     const d = Math.min(10, Math.max(6, Math.round(1 / Math.max(share, 0.01))));
-    return `1/${d}`;
+    return UNIT_FRACTIONS[d];
   }
   return FRACTIONS.reduce((best, f) => (Math.abs(f[0] - share) < Math.abs(best[0] - share) ? f : best))[1];
 }

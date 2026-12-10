@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { StatPills } from '../../components/Choice.tsx';
 import { Icon } from '../../components/Icon.tsx';
 import { Button, Chip, ListRow, RecipeThumb, Screen, SearchField, Sheet, SheetHeader, Spinner, TabHeader, Tag } from '../../components/ui.tsx';
 import { useI18n } from '../../i18n/index.tsx';
@@ -21,6 +20,12 @@ import { RECIPE_COLLECTIONS } from '../../lib/types.ts';
 export function RecipesScreen() {
   const i18n = useI18n();
   const { t, tn } = i18n;
+  /** A tile's facts on one line: "38 min · 590 kcal · 37 g prot." (my plate's kcal and protein). */
+  const facts = (minutes: number | null, plate: { kcal: number; protein_g: number } | null | undefined) => [
+    minutes && `${minutes} min`,
+    plate?.kcal && t('recipe.kcal', { n: Math.round(plate.kcal) }),
+    plate?.protein_g && t('recipe.protein', { n: Math.round(plate.protein_g) }),
+  ].filter(Boolean).join(' · ');
   const { household, goals } = useSession();
   const { tags } = useTags(household!.id);
   const navigate = useNavigate();
@@ -95,7 +100,7 @@ export function RecipesScreen() {
                       </div>
                       <div className="tile__body">
                         <span className="tile__title">{recipeTitle(r, i18n.locale)}</span>
-                        <StatPills minutes={r.total_min} difficulty={r.difficulty} kcal={plate?.kcal} protein={plate?.protein_g} />
+                        <span className="t-callout muted">{facts(r.total_min, plate)}</span>
                         {/* Always there, empty or not, so every card has the same structure. */}
                         <span className="tile__gear t-caption muted">{effort.join(' · ')}</span>
                       </div>

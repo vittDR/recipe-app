@@ -40,11 +40,12 @@ export default function UsAccount() {
         <ListRow key="password" tile="plain" icon={<Icon name="key" size={18} color={c['ink-2']} />} title={t('us.changePassword')}
           chevron onPress={() => setOpen(true)} />
       </List>
-      <View style={{ alignItems: 'center', gap: space(2), marginTop: space(7) }}>
-        <Button variant="text" onPress={() => void signOut()}>
-          <T v="callout" color="ink-2" weight="500">{t('us.signOut')}</T>
+      {/* Signing out is the everyday action; deleting the account stays quiet under it (it asks first). */}
+      <View style={{ gap: space(3), marginTop: space(7) }}>
+        <Button block onPress={() => void signOut()}>{t('us.signOut')}</Button>
+        <Button variant="text" disabled={deleting} onPress={() => void remove()}>
+          <T v="callout" color="muted" weight="500">{t('us.deleteAccount')}</T>
         </Button>
-        <Button variant="danger" disabled={deleting} onPress={() => void remove()}>{t('us.deleteAccount')}</Button>
       </View>
       <PasswordSheet open={open} onClose={() => setOpen(false)} />
     </Screen>

@@ -541,7 +541,7 @@ export function TonightScreen() {
               </Press>
             )}
             {mark?.stars
-              ? <Button block variant="secondary" onPress={() => openRate()}>{t('rating.edit')}</Button>
+              ? <Button block variant="inCard" onPress={() => openRate()}>{t('rating.edit')}</Button>
               : <Button block icon="star" onPress={() => openRate()}>{t('rating.rate')}</Button>}
           </View>
         </Card>
