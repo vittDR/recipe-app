@@ -10,12 +10,14 @@ import { supabase } from '@platform/supabase';
 import { space } from '@/theme/index.tsx';
 import { CodeBoxes } from './CodeBoxes.tsx';
 import { cleanCode, clearPendingInvite, CODE_LENGTH, rememberInvite } from './invite.ts';
+import { useStepProgress } from './setup.ts';
 import { ErrorText, Step } from './Step.tsx';
 
 export function JoinScreen({ initialCode }: { initialCode?: string }) {
   const { t } = useI18n();
   const router = useRouter();
   const { session, household, refresh } = useSession();
+  const progress = useStepProgress('join');
   const [code, setCode] = useState(cleanCode(initialCode ?? ''));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -45,7 +47,7 @@ export function JoinScreen({ initialCode }: { initialCode?: string }) {
 
   // One real input over the six boxes: paste, autofill and the keyboard all just work.
   return (
-    <Step back="/onboarding/household" title={t('join.title')} subtitle={t('join.subtitle')}
+    <Step back="/onboarding/household" progress={progress} title={t('join.title')} subtitle={t('join.subtitle')}
       action={{ label: t('join.confirmShort'), onPress: () => void join(), disabled: busy || code.length < CODE_LENGTH }}>
       <View style={{ gap: space(4) }}>
         <Pressable onPress={() => input.current?.focus()} accessible={false}>

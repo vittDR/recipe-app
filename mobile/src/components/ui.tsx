@@ -135,7 +135,7 @@ export function IconButton({ name, onPress, label, filled, color, size = 22 }: {
  * options; `suggested`: a value the app filled in; `fact`: a recipe fact
  * (time, difficulty, kcal, protein), read-only.
  */
-export function Chip({ pressed, onPress, children, onRemove, removeLabel, variant, icon }: {
+export function Chip({ pressed, onPress, children, onRemove, removeLabel, variant, icon, iconSize = 16 }: {
   pressed?: boolean;
   onPress?: () => void;
   children: ReactNode;
@@ -143,6 +143,8 @@ export function Chip({ pressed, onPress, children, onRemove, removeLabel, varian
   removeLabel?: string;
   variant?: 'dashed' | 'suggested' | 'fact';
   icon?: IconName;
+  /** 18 for the line icons of "I don't eat…". */
+  iconSize?: number;
 }) {
   const { c, shadow } = useTheme();
   const fact = variant === 'fact';
@@ -157,7 +159,7 @@ export function Chip({ pressed, onPress, children, onRemove, removeLabel, varian
   };
   const label = (
     <>
-      {icon && <Icon name={icon} size={16} color={fact ? c.accent : fg} />}
+      {icon && <Icon name={icon} size={iconSize} color={fact ? c.accent : fg} />}
       {typeof children === 'string' || typeof children === 'number'
         ? <Text style={[type.callout, { color: variant === 'dashed' ? c['ink-2'] : fg, fontWeight: '600' }]}>{children}</Text>
         : children}

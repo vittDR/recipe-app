@@ -83,6 +83,7 @@ test('effort: the minimum keeps easy dishes, some leaves out hard ones, involved
 
 test('protein choices follow the diet', () => {
   assert.deepEqual(proteinsForDiet('vegetarian'), ['eggs', 'tofu', 'pulses']);
+  assert.deepEqual(proteinsForDiet('vegan'), ['tofu', 'pulses']);
   assert.deepEqual(proteinsForDiet('pescatarian'), ['fish', 'prawns', 'eggs', 'tofu', 'pulses']);
   assert.equal(proteinsForDiet('flexitarian').length, 10);
   assert.equal(proteinsForDiet('everything').length, 10);

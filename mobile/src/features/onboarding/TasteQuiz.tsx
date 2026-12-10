@@ -1,22 +1,26 @@
-// Taste quiz (docs/taste-profiles.md §4; the web app's TasteQuiz.tsx): "How
-// often would you want this for dinner?" on 26 dishes, laid out like a deck.
+// Taste quiz (docs/taste-profiles.md §4; the web app's TasteQuiz.tsx): 26
+// dishes on the deck's cards and buttons (features/tonight/Swipe.tsx): no,
+// yes, a favourite, and undo; the same swipes.
 // After each answer the model reads what it now believes, and the next dish is
 // the one that best confirms or overturns the beliefs still in doubt
 // (logic/style.ts nextQuizCard), starting from earlier answers when the quiz
 // is retaken. After 20 answers people may stop ("Terminer"). What onboarding
 // said (the usual weeknight, the person's goal) steers which dishes come up
-// (logic/quiz.ts). Tapping a card opens the full recipe page, with the answers
-// below it. Answers are taste_signals of kind starter. In onboarding it ends
-// on Done; from Us (`editing`) it goes back.
-import { useEffect, useMemo, useState } from 'react';
-import { Modal, View } from 'react-native';
+// (logic/quiz.ts). Tapping a card opens the full recipe page, with the buttons
+// below it. Answers are taste_signals of kind starter: pass, yes or must
+// (earlier "sometimes" answers still count). In onboarding it ends on
+// "Building your profile" (ProfileLoader), then Done; from Us (`editing`) it
+// goes back.
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Modal, View, useWindowDimensions } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { classifyRow, CLASSIFY_COLUMNS, type ClassifiableRow, type RecipeClassification } from '@logic/classify.ts';
+import { fitsDiet, type Diet } from '@logic/deck.ts';
 import { missingAppliances, normaliseEquipment } from '@logic/facets.ts';
 import { dietClassOf } from '@logic/ingredients.ts';
 import { rowPlates } from '@logic/plate.ts';
@@ -36,22 +40,18 @@ import { QUIZ_FAN } from '@web/lib/onboardingArt.ts';
 import { myPlate } from '@web/lib/portion.ts';
 import { useGroceryCatalog, useIngredientGroups } from '@web/lib/products.ts';
 import { recipeTitle } from '@web/lib/recipeText.ts';
-import type { Recipe, TasteRule } from '@web/lib/types.ts';
-import { Button, Icon, Press, RecipePhoto, Screen, Spinner, T, type IconName } from '@/components/ui.tsx';
+import type { Recipe, TasteRule, Verdict } from '@web/lib/types.ts';
+import { Button, Icon, Press, RecipePhoto, Screen, Spinner, T } from '@/components/ui.tsx';
 import { RecipeFacts } from '@/features/recipes/RecipeBody.tsx';
 import { RecipeView } from '@/features/recipes/RecipeView.tsx';
+import { ACTIONS_H, Actions, FAV_MS, LEAVE_MS, offFor, Stamps, SWIPE_UP, SWIPE_X } from '@/features/tonight/Swipe.tsx';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 import { FAN_OPEN_MS, Fan } from './Fan.tsx';
+import { ProfileLoader } from './ProfileLoader.tsx';
 import { useSetup } from './setup.ts';
 import { SkipButton, StepBar, StepFooter } from './Step.tsx';
 
-const SWIPE_X = 100;
-const SWIPE_UP = 120;
 const TOTAL = QUIZ_CARDS;
-/** How long a card takes to fly off. */
-const LEAVE_MS = 200;
-/** The answer row's height, kept clear under the expanded recipe. */
-const ANSWERS_H = 96 + 2 * space(6);
 
 type Row = Omit<ClassifiableRow, 'recipe_ingredients' | 'steps'> & Pick<Recipe, 'id' | 'image_path' | 'language' | 'translations' | 'title' | 'tags' | 'steps' | 'kcal_per_serving' | 'protein_g_per_serving'> & {
   recipe_ingredients: (ClassifiableRow['recipe_ingredients'][number] & { product_id: string | null })[];
@@ -60,8 +60,8 @@ type Row = Omit<ClassifiableRow, 'recipe_ingredients' | 'steps'> & Pick<Recipe, 
 type Dish = QuizCandidate & { row: Row; classification: RecipeClassification };
 type SignalRow = { recipe_id: string | null; other_recipe_id: string | null; kind: 'starter' | 'pair' | 'style'; value: string };
 
-/** One answer this visit. */
-type Decision = { dish: Dish; value: StarterVerdict };
+/** One answer this visit: the deck's verdicts (no "sometimes" any more). */
+type Decision = { dish: Dish; value: Verdict };
 
 /** Seeded, so the same answers pick the same next dish. */
 function seeded(seed: number) {
@@ -86,7 +86,9 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
   const router = useRouter();
   const save = useSave();
   const setup = useSetup('quiz');
-  const finish = () => (editing ? router.back() : router.push('/onboarding/done'));
+  // In onboarding, "Building your profile" comes before Done.
+  const [building, setBuilding] = useState(false);
+  const finish = () => (editing ? router.back() : setBuilding(true));
 
   const { data } = useLive<{ recipes: Row[]; rules: TasteRule[]; signals: SignalRow[] }>(`quiz:${userId}`, async () => {
     const [r, rules, signals] = await Promise.all([
@@ -107,15 +109,13 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
   // Dishes the person could actually be offered (diet and never rules), with their plates and features.
   const pool = useMemo(() => {
     if (!data || !catalog) return null;
-    const diet = data.rules.find((x) => x.kind === 'diet')?.value ?? 'everything';
+    const diet = (data.rules.find((x) => x.kind === 'diet')?.value ?? 'everything') as Diet;
     // A rule on a group ("Pork (all)") rules out every item of it.
     const never = new Set(ruleProductIds(data.rules.filter((x) => x.kind === 'never'), groups ?? [],
       (i) => grocery?.index.ofIngredient(i)?.id));
     const dishes: Dish[] = [];
     for (const r of data.recipes) {
-      const cls = dietClassOf(r.recipe_ingredients.map((i) => catalog.find(i.name)));
-      if (diet === 'vegetarian' && cls !== 'veg') continue;
-      if (diet === 'pescatarian' && cls === 'meat') continue;
+      if (!fitsDiet(dietClassOf(r.recipe_ingredients.map((i) => catalog.find(i.name))), diet, r.tags ?? [])) continue;
       if (r.recipe_ingredients.some((i) => !i.optional && i.product_id && never.has(i.product_id))) continue;
       // Not a dish this kitchen can make (no oven, no air fryer…): never dealt, so not asked about.
       if (missingAppliances(normaliseEquipment(r.equipment), household?.equipment).length) continue;
@@ -136,8 +136,13 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
   // The intro shows first.
   const [started, setStarted] = useState(false);
   // The card flying out after a choice, as on a deck.
-  const [leaving, setLeaving] = useState<{ id: string; value: StarterVerdict } | null>(null);
+  const [leaving, setLeaving] = useState<{ id: string; verdict: Verdict } | null>(null);
+  // A card undo is bringing back, flying in from where it left.
+  const [returning, setReturning] = useState<{ id: string; x: number; y: number } | null>(null);
   const [history, setHistory] = useState<Decision[]>([]);
+  // Answer writes, one after another, so an undo lands after the answer it takes back.
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const { width, height } = useWindowDimensions();
   // The card opened into its recipe page.
   const [expanded, setExpanded] = useState(false);
 
@@ -190,21 +195,36 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
   // The last card answered: on to the next step (or back to the profile).
   const ended = !!pool && !next && history.length > 0;
   useEffect(() => {
-    if (ended) finish();
+    if (ended && editing) router.back();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ended]);
 
+  // Saves this visit's answers in one go (each was also saved as it was given): what the loader waits for.
+  const saveAll = async () => {
+    await queue.current;
+    if (!history.length) return;
+    const { error } = await supabase.from('taste_signals').upsert(
+      history.map((d) => ({ user_id: userId, recipe_id: d.dish.id, kind: 'starter', value: d.value })),
+      { onConflict: 'user_id,key' },
+    );
+    if (error) throw error;
+  };
+  if (building || (ended && !editing)) return <ProfileLoader save={saveAll} onDone={() => router.replace('/onboarding/done')} />;
+
   if (!pool || ended) return <Screen back={editing ? '/us' : undefined}><Spinner /></Screen>;
 
-  const decideCard = (dish: Dish, value: StarterVerdict) => {
+  const write = (run: () => PromiseLike<unknown>) => {
+    queue.current = queue.current.then(run, run);
+  };
+  const decideCard = (dish: Dish, value: Verdict) => {
     setExpanded(false);
     void Haptics.selectionAsync().catch(() => undefined);
     setHistory((h) => [...h, { dish, value }]);
-    // In the background: a lost answer only makes the profile a little thinner.
-    void save(supabase.from('taste_signals').upsert(
+    // In the background: a lost answer only makes the profile a little thinner (the loader saves them all again).
+    write(() => save(supabase.from('taste_signals').upsert(
       { user_id: userId, recipe_id: dish.id, kind: 'starter', value },
       { onConflict: 'user_id,key' },
-    ));
+    )));
   };
   if (!next) {
     return (
@@ -221,8 +241,7 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
     return (
       <View style={{ flex: 1, backgroundColor: c.paper, paddingTop: insets.top + space(4) }}>
         <View style={{ flex: 1, paddingHorizontal: space(7) }}>
-          <StepBar back={editing ? true : false} progress={editing ? undefined : { index: setup.index, count: setup.count, fill: 0 }}
-            right={!editing ? <SkipButton onPress={finish} /> : undefined} />
+          <StepBar back={editing ? true : setup.back} right={!editing ? <SkipButton onPress={finish} /> : undefined} />
           <Fan art={QUIZ_FAN} open />
           <Animated.View entering={FadeInDown.delay(FAN_OPEN_MS - 120).duration(480)}>
             <T v="title-m" center accessibilityRole="header">{t('quiz.introTitle')}</T>
@@ -237,20 +256,35 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
   }
 
   const card = next.dish;
-  // As on a deck: the card flies off the way it was sent, then the answer is kept.
-  const answer = (value: StarterVerdict) => {
+  // As on a deck: the card is thrown off the way it was sent (a favourite lifts, glows and flies up), then the answer is kept.
+  const answer = (verdict: Verdict) => {
     if (leaving) return;
     if (expanded) {
       // From the recipe page: straight to the next card.
-      decideCard(card, value);
+      decideCard(card, verdict);
       return;
     }
-    setLeaving({ id: card.id, value });
+    setReturning(null);
+    setLeaving({ id: card.id, verdict });
     setTimeout(() => {
       setLeaving(null);
-      decideCard(card, value);
-    }, LEAVE_MS);
+      decideCard(card, verdict);
+    }, verdict === 'must' ? FAV_MS : LEAVE_MS);
   };
+  // The deck's undo: the last answer comes back, flying in from where it went, and is taken back.
+  const undo = () => {
+    const last = history.at(-1);
+    if (!last || leaving) return;
+    setExpanded(false);
+    void Haptics.selectionAsync().catch(() => undefined);
+    setHistory((h) => h.slice(0, -1));
+    setReturning({ id: last.dish.id, ...offFor(last.value, width, height) });
+    const before = earlier.cards.get(last.dish.id);
+    write(() => save(before
+      ? supabase.from('taste_signals').upsert({ user_id: userId, recipe_id: last.dish.id, kind: 'starter', value: before }, { onConflict: 'user_id,key' })
+      : supabase.from('taste_signals').delete().eq('user_id', userId!).eq('kind', 'starter').eq('recipe_id', last.dish.id)));
+  };
+  const canUndo = history.length > 0 && !leaving;
 
   return (
     <View style={{ flex: 1, backgroundColor: c.paper, paddingTop: insets.top + space(4), paddingHorizontal: space(7), paddingBottom: insets.bottom + space(5), gap: space(4) }}>
@@ -267,22 +301,25 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
       <View style={{ flex: 1, minHeight: 300 }}>
         {/* The next one, peeking behind. */}
         <View accessible={false} style={{ position: 'absolute', top: 10, left: space(3), right: space(3), bottom: -6, borderRadius: radius['2xl'], backgroundColor: c.stack }} />
-        <QuizCard key={card.id} dish={card} leaving={leaving?.id === card.id ? leaving.value : null} onAnswer={answer} onOpen={() => setExpanded(true)} />
+        <QuizCard key={card.id} dish={card} leaving={leaving?.id === card.id ? leaving.verdict : null}
+          returnFrom={returning?.id === card.id ? returning : null} onAnswer={answer} onOpen={() => setExpanded(true)} />
       </View>
-      <AnswerRow onAnswer={answer} />
+      <View style={{ paddingVertical: space(2) }}>
+        <Actions onDecide={answer} onUndo={undo} canUndo={canUndo} />
+      </View>
 
       <Modal visible={expanded} animationType="slide" onRequestClose={() => setExpanded(false)} statusBarTranslucent navigationBarTranslucent>
         <View style={{ flex: 1, backgroundColor: c.paper }} accessibilityLabel={recipeTitle(card.row, locale)}>
           {/* The same recipe page as from the Recipes tab. */}
-          <RecipeView id={card.id} preview={card.row} bottomInset={ANSWERS_H}
+          <RecipeView id={card.id} preview={card.row} bottomInset={ACTIONS_H}
             leading={(
               <Press onPress={() => setExpanded(false)} accessibilityLabel={t('swipe.collapse')}
                 style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: c.glass, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name="caret" color={c.ink} />
               </Press>
             )} />
-          <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: space(6), paddingBottom: insets.bottom + space(6), paddingHorizontal: space(5), backgroundColor: c.paper }}>
-            <AnswerRow onAnswer={answer} />
+          <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: space(8), paddingBottom: insets.bottom + space(8), paddingHorizontal: space(5), backgroundColor: c.paper }}>
+            <Actions onDecide={answer} onUndo={undo} canUndo={canUndo} />
           </View>
         </View>
       </Modal>
@@ -290,60 +327,66 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
   );
 }
 
-/** The deck's button row, all four at the deck's size, each named under it. */
-function AnswerRow({ onAnswer }: { onAnswer: (v: StarterVerdict) => void }) {
-  const { t } = useI18n();
-  const { c, shadow } = useTheme();
-  const choices: { value: StarterVerdict; icon: IconName; bg: string; fg: string; shadow: string; size: number; filled?: boolean; stroke?: number }[] = [
-    { value: 'pass', icon: 'x', bg: c.surface, fg: c['ink-2'], shadow: shadow.raised, size: 26, stroke: 2.4 },
-    { value: 'sometimes', icon: 'clock', bg: c.surface, fg: c['accent-text'], shadow: shadow.raised, size: 26 },
-    { value: 'yes', icon: 'heart', bg: c.accent, fg: c['on-accent'], shadow: shadow.accent, size: 28, filled: true },
-    { value: 'must', icon: 'star', bg: c['star-soft'], fg: c.star, shadow: shadow.card, size: 26, filled: true },
-  ];
-  return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-      {choices.map((x) => (
-        <Press key={x.value} onPress={() => onAnswer(x.value)} accessibilityLabel={t(`quiz.answers.${x.value}`)}
-          style={{ flex: 1, alignItems: 'center', gap: space(2) }}>
-          <View style={{ width: 62, height: 62, borderRadius: 31, backgroundColor: x.bg, boxShadow: x.shadow, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name={x.icon} size={x.size} filled={x.filled} strokeWidth={x.stroke ?? 2} color={x.fg} />
-          </View>
-          <T v="caption" color="ink-2" center numberOfLines={2}>{t(`quiz.answers.${x.value}`)}</T>
-        </Press>
-      ))}
-    </View>
-  );
-}
-
-/** The card on top: follows the finger (right often, left not for me, up a favourite); a tap opens the recipe. */
-function QuizCard({ dish, leaving, onAnswer, onOpen }: {
+/**
+ * The card on top, moving as a deck card does: it follows the finger (right
+ * yes, left no, up a favourite; a tap opens the recipe), is thrown off the
+ * way it went (a favourite lifts, glows gold and flies up), and flies back
+ * in from where it went on undo.
+ */
+function QuizCard({ dish, leaving, returnFrom, onAnswer, onOpen }: {
   dish: Dish;
-  /** The answer it's leaving with. */
-  leaving: StarterVerdict | null; onAnswer: (v: StarterVerdict) => void; onOpen: () => void;
+  /** The verdict it's leaving with. */
+  leaving: Verdict | null;
+  /** Undo brought it back: it flies in from here. */
+  returnFrom: { x: number; y: number } | null;
+  onAnswer: (v: Verdict) => void;
+  onOpen: () => void;
 }) {
-  const { t, locale } = useI18n();
+  const { locale } = useI18n();
   const { c, shadow } = useTheme();
   const { goals } = useSession();
-  const x = useSharedValue(0);
-  const y = useSharedValue(0);
+  const { width, height } = useWindowDimensions();
+  const x = useSharedValue(returnFrom?.x ?? 0);
+  const y = useSharedValue(returnFrom?.y ?? 0);
+  // 1 while it can tilt with the drag; a favourite straightens as it lifts.
+  const tilt = useSharedValue(1);
+  const lift = useSharedValue(1);
   // As on a deck card: time, difficulty, and kcal and protein for this person's plate.
   const plate = myPlate(dish.row, goals);
 
-  // Off the way it was dragged, or, sent by a button, the way the answer goes.
+  useEffect(() => {
+    if (!returnFrom) return;
+    x.set(withSpring(0, { damping: 14, stiffness: 140 }));
+    y.set(withSpring(0, { damping: 14, stiffness: 140 }));
+  }, [returnFrom, x, y]);
+
+  // Off the way it was dragged, or straight out when a button sent it (the deck's throw and lift).
   useEffect(() => {
     if (!leaving) return;
-    const dx = x.get();
-    const dy = y.get();
-    if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
-      x.set(withTiming(dx * 5, { duration: LEAVE_MS }));
-      y.set(withTiming(dy * 5, { duration: LEAVE_MS }));
-    } else {
-      x.set(withTiming(leaving === 'pass' ? -500 : leaving === 'must' ? 0 : 500, { duration: LEAVE_MS }));
-      y.set(withTiming(leaving === 'must' ? -700 : 40, { duration: LEAVE_MS }));
+    const fx = x.get();
+    const fy = y.get();
+    if (leaving === 'must') {
+      tilt.set(withTiming(0, { duration: 140 }));
+      x.set(withTiming(fx * 0.3, { duration: 140 }));
+      y.set(withSequence(
+        withTiming(fy * 0.3 - 10, { duration: 140, easing: Easing.bezier(0.2, 0.9, 0.3, 1) }),
+        withTiming(fy * 0.3 - 16, { duration: 410 }),
+        withTiming(-height * 1.15, { duration: 230, easing: Easing.bezier(0.55, 0, 0.85, 0.35) }),
+      ));
+      lift.set(withSequence(withTiming(1.035, { duration: 140 }), withTiming(1.04, { duration: 410 }), withTiming(0.98, { duration: 230 })));
+      return;
     }
-  }, [leaving, x, y]);
+    const sign = leaving === 'yes' ? 1 : -1;
+    const tx = sign * (width * 1.15 + 120);
+    // Keep the angle of the throw, a little upward when there was none.
+    const ty = Math.abs(fx) > 1 ? Math.max(-height / 2, Math.min(height / 2, (fy * tx) / fx)) : -40;
+    const throwing = { duration: 320, easing: Easing.bezier(0.2, 0.7, 0.3, 1) };
+    x.set(withTiming(tx, throwing));
+    y.set(withTiming(ty, throwing));
+  }, [leaving, x, y, tilt, lift, width, height]);
 
   const pan = Gesture.Pan()
+    .enabled(!leaving)
     .onUpdate((e) => {
       x.set(e.translationX);
       y.set(e.translationY);
@@ -359,42 +402,27 @@ function QuizCard({ dish, leaving, onAnswer, onOpen }: {
         y.set(withSpring(0, { damping: 14, stiffness: 160 }));
       }
     });
-  const tap = Gesture.Tap().onEnd(() => scheduleOnRN(onOpen));
+  const tap = Gesture.Tap().enabled(!leaving).onEnd(() => scheduleOnRN(onOpen));
   const gesture = Gesture.Exclusive(pan, tap);
 
   const style = useAnimatedStyle(() => ({
-    transform: [{ translateX: x.get() }, { translateY: y.get() }, { rotate: `${x.get() / 20}deg` }],
+    transform: [
+      { translateX: x.get() }, { translateY: y.get() }, { rotate: `${(x.get() / 20) * tilt.get()}deg` }, { scale: lift.get() },
+    ],
   }));
-  const yes = useAnimatedStyle(() => ({ opacity: Math.max(0, Math.min(1, x.get() / SWIPE_X)) }));
-  const pass = useAnimatedStyle(() => ({ opacity: Math.max(0, Math.min(1, -x.get() / SWIPE_X)) }));
-  const mustHave = useAnimatedStyle(() => ({
-    opacity: Math.abs(x.get()) < 60 ? Math.max(0, Math.min(1, -y.get() / SWIPE_UP)) : 0,
-  }));
-  const stamp = (color: string) => ({
-    position: 'absolute' as const, paddingVertical: space(2), paddingHorizontal: space(5), borderRadius: radius.md,
-    borderWidth: 3, borderColor: color, backgroundColor: c.glass,
-  });
-  const word = (s: string, color: string) => <T v="title-s" color={color} style={{ textTransform: 'uppercase' }}>{s}</T>;
+  const glow = leaving === 'must' ? `0 0 0 2px ${c.star}, 0 0 28px ${c.star}, ${shadow.raised}` : shadow.raised;
 
   return (
     <GestureDetector gesture={gesture}>
       <Animated.View accessible accessibilityRole="button" accessibilityLabel={recipeTitle(dish.row, locale)}
-        style={[{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: radius['2xl'], backgroundColor: c.surface, boxShadow: shadow.raised }, style]}>
+        style={[{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: radius['2xl'], backgroundColor: c.surface, boxShadow: glow }, style]}>
         <View style={{ flex: 1, borderRadius: radius['2xl'], overflow: 'hidden' }}>
           <RecipePhoto recipe={{ title: dish.row.title, tags: dish.row.tags ?? [], image_path: dish.row.image_path }} emojiSize={72} style={{ flex: 1, minHeight: 120 }} />
           <View style={{ gap: space(4), padding: space(6) }}>
             <T v="title-s" numberOfLines={2}>{recipeTitle(dish.row, locale)}</T>
             <RecipeFacts recipe={dish.row as unknown as Recipe} plate={plate} />
           </View>
-          <Animated.View pointerEvents="none" style={[stamp(c.accent), { top: 28, left: 24, transform: [{ rotate: '-12deg' }] }, yes]}>
-            {word(t('quiz.answers.yes'), c.accent)}
-          </Animated.View>
-          <Animated.View pointerEvents="none" style={[stamp(c['ink-2']), { top: 28, right: 24, transform: [{ rotate: '12deg' }] }, pass]}>
-            {word(t('quiz.answers.pass'), c['ink-2'])}
-          </Animated.View>
-          <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, right: 0, bottom: '40%', alignItems: 'center' }, mustHave]}>
-            <View style={stamp(c['star-text'])}>{word(t('quiz.answers.must'), c['star-text'])}</View>
-          </Animated.View>
+          <Stamps x={x} y={y} />
         </View>
       </Animated.View>
     </GestureDetector>

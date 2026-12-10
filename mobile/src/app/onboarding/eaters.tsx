@@ -1,5 +1,4 @@
-// 04e "Qui mange à la maison ?" (creator, after the invite; no progress bar,
-// like the other household screens): who chooses the recipes (members, and
+// 04e "Qui mange à la maison ?" (creator, after the invite): who chooses the recipes (members, and
 // the invitation sent), who also eats (extra eaters), and the portions
 // recipes are worked out for, live.
 import { View } from 'react-native';
@@ -8,6 +7,7 @@ import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { useEaters, usePortionTotal } from '@web/lib/eaters.ts';
 import { Avatar, Icon, List, ListRow, T } from '@/components/ui.tsx';
+import { useStepProgress } from '@/features/onboarding/setup.ts';
 import { Step, StepGroup } from '@/features/onboarding/Step.tsx';
 import { EaterList } from '@/features/us/EaterList.tsx';
 import { space, useTheme } from '@/theme/index.tsx';
@@ -17,6 +17,7 @@ export default function EatersStep() {
   const { c } = useTheme();
   const { userId, household, members, memberColor } = useSession();
   const router = useRouter();
+  const progress = useStepProgress('eaters');
   const { data: eaters } = useEaters();
   const portions = usePortionTotal();
 
@@ -25,7 +26,7 @@ export default function EatersStep() {
   const total = members.length + (pending ? 1 : 0) + (eaters ?? []).reduce((s, e) => s + e.portion, 0);
 
   return (
-    <Step back="/onboarding/invite" overline={household?.name} title={t('eaters.title')} subtitle={t('eaters.subtitle')}
+    <Step back="/onboarding/invite" progress={progress} overline={household?.name} title={t('eaters.title')}
       action={{ onPress: () => router.push('/onboarding/diet') }}>
       <View style={{ gap: space(6) }}>
         <StepGroup label={t('eaters.choose')}>

@@ -42,15 +42,19 @@ type Card = keyof typeof CARDS;
 /** What each card shows, for the diets: meat, fish (or seafood), or neither. */
 const MEAT: Card[] = ['burger', 'croqueMonsieur', 'roastChicken', 'steak', 'tacos'];
 const FISH: Card[] = ['salmon', 'scallops', 'pokeBowl'];
+/** Meat-free cards that still show eggs or dairy: kept from vegans. */
+const NOT_VEGAN: Card[] = ['herbOmelette', 'shakshuka', 'pizza', 'greekSalad'];
 
 /**
  * The cards a diet can be shown: no meat for pescatarians, neither meat nor
- * fish for vegetarians. Flexitarians see meat only when nothing else fits.
+ * fish for vegetarians, nor eggs or cheese for vegans. Flexitarians see
+ * meat only when nothing else fits.
  */
 function dietCards(diet: Diet): { ok: Card[]; last: Card[] } {
   const all = Object.keys(CARDS) as Card[];
   const meat = (c: Card) => MEAT.includes(c);
   if (diet === 'vegetarian') return { ok: all.filter((c) => !meat(c) && !FISH.includes(c)), last: [] };
+  if (diet === 'vegan') return { ok: all.filter((c) => !meat(c) && !FISH.includes(c) && !NOT_VEGAN.includes(c)), last: [] };
   if (diet === 'pescatarian') return { ok: all.filter((c) => !meat(c)), last: [] };
   if (diet === 'flexitarian') return { ok: all.filter((c) => !meat(c)), last: MEAT };
   return { ok: all, last: [] };

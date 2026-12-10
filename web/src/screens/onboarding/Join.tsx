@@ -6,6 +6,7 @@ import { Navigate, useNavigate, useParams } from 'react-router';
 import { Button } from '../../components/ui.tsx';
 import { useI18n } from '../../i18n/index.tsx';
 import { clearPendingInvite, rememberInvite } from '../../lib/invite.ts';
+import { useStepProgress } from '../../lib/onboarding.ts';
 import { useSession } from '../../lib/session.tsx';
 import { supabase } from '../../lib/supabase.ts';
 import { Step } from './Step.tsx';
@@ -18,6 +19,7 @@ export function JoinScreen() {
   const params = useParams();
   const navigate = useNavigate();
   const { session, household, refresh } = useSession();
+  const progress = useStepProgress('join');
   const clean = (s: string) => (s.toUpperCase().match(ALLOWED) ?? []).join('').slice(0, LENGTH);
   const [code, setCode] = useState(clean(params.code ?? ''));
   const [busy, setBusy] = useState(false);
@@ -48,7 +50,7 @@ export function JoinScreen() {
 
   // One real input under the six boxes: paste, autofill and the keyboard all just work.
   return (
-    <Step back="/onboarding/household" title={t('join.title')} subtitle={t('join.subtitle')}>
+    <Step back="/onboarding/household" progress={progress} title={t('join.title')} subtitle={t('join.subtitle')}>
       <form className="stack" onSubmit={(e) => { e.preventDefault(); if (code.length === LENGTH) void join(); }}>
         <label className="code-entry" onClick={() => input.current?.focus()}>
           <input ref={input} className="code-entry__input" value={code} autoFocus autoComplete="one-time-code"

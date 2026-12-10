@@ -38,7 +38,8 @@ export function EquipmentScreen({ editing }: { editing?: boolean }) {
   };
 
   return (
-    <Step back progress={editing ? undefined : setup} title={t('ob.equipment.title')} subtitle={t('ob.equipment.subtitle')}
+    <Step back={editing ? true : setup.back} progress={editing ? undefined : setup} onSkip={editing ? undefined : setup.next}
+      title={t('ob.equipment.title')}
       action={{ label: editing ? t('app.save') : undefined, onPress: () => void next(), disabled: busy }}>
       <TileGrid>
         {APPLIANCES.map((a) => (

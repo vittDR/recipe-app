@@ -70,7 +70,8 @@ export function PantryScreen({ editing }: { editing?: boolean }) {
   };
 
   return (
-    <Step back progress={editing ? undefined : setup} title={t('ob.pantry.title')} subtitle={t('ob.pantry.subtitle')}
+    <Step back={editing ? true : setup.back} progress={editing ? undefined : setup} onSkip={editing ? undefined : setup.next}
+      title={t('ob.pantry.title')}
       action={{ label: editing ? t('app.save') : undefined, onClick: () => void next(), disabled: busy || !have }}>
       <div className="appliances">
         {PANTRY_GROUPS.map((g) => {

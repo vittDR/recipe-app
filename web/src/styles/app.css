@@ -3668,33 +3668,34 @@ body:has(.moment) .tabbar {
   flex-shrink: 0;
 }
 
+/* One continuous bar: line-strong track, accent fill grown from the step before. */
 .ob__progress {
   flex: 1;
-  display: flex;
-  gap: var(--space-1);
-}
-
-.ob__progress span {
-  flex: 1;
-  height: 4px;
-  border-radius: 2px;
+  height: 5px;
+  border-radius: 3px;
   background: var(--line-strong);
-}
-
-.ob__progress span.on {
-  background: var(--accent);
-}
-
-/* The segment in progress, filled part way. */
-.ob__progress span {
   overflow: hidden;
 }
 
-.ob__progress span i {
+.ob__progress i {
   display: block;
   height: 100%;
+  border-radius: inherit;
   background: var(--accent);
-  transition: width 0.25s ease;
+  transition: width 250ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ob__progress i {
+    transition: none;
+  }
+}
+
+.ob__bar .ob__back {
+  width: var(--touch);
+  height: var(--touch);
+  margin: 0;
+  flex-shrink: 0;
 }
 
 .ob__skip {
@@ -3726,6 +3727,7 @@ body:has(.moment) .tabbar {
   font: var(--t-callout);
   color: var(--muted);
   margin: calc(-1 * var(--space-4)) 0 var(--space-6);
+  text-wrap: pretty;
 }
 
 
@@ -5103,8 +5105,8 @@ body:has(.moment) .tabbar {
   }
 }
 
-/* Taste quiz: the deck's screen, with one line in place of its header (the
-   room goes to the answers' labels) and the deck's buttons, each named. */
+/* Taste quiz: the deck's screen and buttons, with one line in place of its
+   header: where it is in the quiz, and the way out. */
 .quiz-top {
   display: flex;
   align-items: center;
@@ -5119,48 +5121,6 @@ body:has(.moment) .tabbar {
   color: var(--muted);
 }
 
-.quiz-actions {
-  align-items: flex-start;
-  gap: var(--space-3);
-}
-
-.quiz-answer {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  width: 76px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink-2);
-  font: inherit;
-}
-
-/* One height for every button, so they and their labels line up. */
-.quiz-answer__slot {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 62px;
-}
-
-.quiz-answer:active .swipe-btn {
-  transform: scale(0.92);
-}
-
-.quiz-answer__label {
-  font: var(--t-caption);
-  font-weight: 600;
-  text-align: center;
-  line-height: 1.2;
-}
-
-.swipe-btn--sometimes {
-  background: var(--sage-soft);
-  color: var(--sage-strong);
-}
-
 .quiz-intro__title {
   text-align: center;
   margin-bottom: var(--space-3);
@@ -5172,6 +5132,99 @@ body:has(.moment) .tabbar {
   text-align: center;
   font: var(--t-body);
   color: var(--ink-2);
+}
+
+/* "Building your profile": the bowl in two soft rings, then three lines
+   that tick, each a sage circle growing in (ProfileLoader.tsx). */
+.profile-loader {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.profile-loader__art {
+  display: grid;
+  place-items: center;
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  background: var(--accent-wash);
+}
+
+.profile-loader__art span {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.profile-loader__title {
+  margin: var(--space-9) 0 var(--space-8);
+  font: var(--t-title-m);
+  letter-spacing: var(--t-title-m-tracking);
+}
+
+.profile-loader__lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+  font: var(--t-headline);
+  color: var(--muted);
+}
+
+.profile-loader__lines li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.profile-loader__lines li.on {
+  color: var(--ink);
+}
+
+.profile-loader__tick {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2.5px solid var(--accent-soft);
+  color: var(--on-accent);
+}
+
+.profile-loader__tick--working {
+  border-top-color: var(--accent);
+  animation: spin 0.8s linear infinite;
+}
+
+.profile-loader__tick--on {
+  border: 0;
+  background: var(--sage);
+  animation: tick-in 200ms ease-out;
+}
+
+@keyframes tick-in {
+  from {
+    transform: scale(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-loader__tick--on {
+    animation: none;
+  }
+}
+
+.profile-loader__error {
+  width: 100%;
+  margin-top: var(--space-8);
 }
 
 /* Kitchen equipment: tiles three to a row; a ticked one is accent, with a check. */
@@ -5234,8 +5287,7 @@ body:has(.moment) .tabbar {
 }
 
 .appliance[aria-pressed='true'] .appliance__hint {
-  color: var(--accent);
-  opacity: 0.8;
+  color: var(--accent-text);
 }
 
 /* ---------- Extra eaters (handoff v2 §4) ---------- */
@@ -5275,7 +5327,7 @@ body:has(.moment) .tabbar {
   align-items: center;
   gap: 8px;
   margin: 0;
-  color: var(--sage-strong);
+  color: var(--muted);
   font: var(--t-label);
   font-weight: 600;
 }

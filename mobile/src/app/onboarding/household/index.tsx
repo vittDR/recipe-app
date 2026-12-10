@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { useI18n } from '@platform/i18n';
 import { Icon, List, ListRow } from '@/components/ui.tsx';
 import { pendingInviteCode } from '@/features/onboarding/invite.ts';
+import { useStepProgress } from '@/features/onboarding/setup.ts';
 import { Step } from '@/features/onboarding/Step.tsx';
 import { space, useTheme } from '@/theme/index.tsx';
 
@@ -12,6 +13,7 @@ export default function HouseholdStep() {
   const { t } = useI18n();
   const { c } = useTheme();
   const router = useRouter();
+  const progress = useStepProgress('household');
   // Opened from an invite link: straight to joining with that code.
   useEffect(() => {
     const code = pendingInviteCode();
@@ -19,7 +21,7 @@ export default function HouseholdStep() {
   }, [router]);
 
   return (
-    <Step back={false} title={t('household.title')} subtitle={t('household.subtitle')}>
+    <Step back="/onboarding/profile" progress={progress} title={t('household.title')} subtitle={t('household.subtitle')}>
       <View style={{ gap: space(3) }}>
         <List>
           <ListRow tile="accent" icon={<Icon name="home" size={20} color={c['accent-text']} />} chevron
