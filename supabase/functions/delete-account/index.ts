@@ -7,10 +7,9 @@
 // started point at the profile and would stop the delete.
 // Body: none. Answers { deleted: true }.
 
-import { corsHeaders, json, serviceClient } from '../_shared/http.ts';
+import { json, serve, serviceClient } from '../_shared/http.ts';
 
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
   const admin = serviceClient();
 

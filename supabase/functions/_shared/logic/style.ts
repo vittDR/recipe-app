@@ -32,11 +32,12 @@
 
 import { PLATE_AXES, type Plate, plateDistance } from './plate.ts';
 import { dishFeature, PROFILE_HALF_LIFE_DAYS, type Signal, type StyleLevel } from './profile.ts';
+import { DAY_MS, decay } from './time.ts';
+import { clampFrequency, MAX_FREQUENCY } from './frequency.ts';
 
 /** A quiz answer's frequency: not for me, now and then, regularly, a favourite. */
 export const FREQUENCY = { pass: 0, sometimes: 1, yes: 3, must: 4 } as const;
-export type QuizAnswer = keyof typeof FREQUENCY;
-export const MAX_FREQUENCY = 4;
+export { clampFrequency, MAX_FREQUENCY };
 
 /** One thing someone said about a dish, on the frequency scale. */
 export interface Observation {
@@ -126,7 +127,7 @@ export const tasteFeatures = (features: string[]) => {
 };
 export { dishFeature };
 
-const clampF = (v: number) => Math.max(0, Math.min(MAX_FREQUENCY, v));
+const clampF = clampFrequency;
 
 /** Where the linear trend is centred: about the library's middle plate. */
 const MIDDLE: Plate = { protein: 0.4, rich: 0.3, veg: 0.55, carb: 0.6 };
@@ -330,7 +331,7 @@ export function fitStyle(obs: Observation[], pairs: PairObservation[] = [], opti
     },
     tasteWeights,
     frequency: (plates, features) => clampF(raw(plates, features)),
-    rawFrequency: (plates, features) => raw(plates, features),
+    rawFrequency: raw,
     variance: (plate, features) => {
       const fs = new Set(tasteFeatures(features));
       const k = sVec(plate).map((v, i) => v + tCov(fs, points[i]));
@@ -370,7 +371,6 @@ export interface QuizCandidate {
 }
 
 export const QUIZ_CARDS = 26;
-export const QUIZ_PAIRS = 6;
 /** Cards answered before the person may stop. */
 export const QUIZ_MIN = 20;
 /** Library dishes the information of a card is measured on (a random sample, for speed). */
@@ -684,7 +684,7 @@ export function observationsFor(
   platesOf: (recipeId: string) => Plate[] | undefined,
   now: number = Date.now(),
 ): { observations: Observation[]; pairs: PairObservation[]; edits: StyleEdit[] } {
-  const fade = (at: string) => 0.5 ** (Math.max(0, (now - Date.parse(at)) / 86_400_000) / STYLE_HALF_LIFE_DAYS);
+  const fade = (at: string) => decay((now - Date.parse(at)) / DAY_MS, STYLE_HALF_LIFE_DAYS);
   const plate = (id: string | undefined) => (id ? platesOf(id)?.[0] : undefined);
   // A rating says more than having cooked it.
   const rated = new Set(signals.flatMap((s) => (s.kind === 'rating' && s.mealId ? [s.mealId] : [])));
@@ -738,9 +738,19 @@ export function observationsFor(
       observations.push({ plate: p, features: [...s.features, dishFeature(s.recipeId!)], y, weight: w * fade(s.at) });
     }
   }
-  if (observations.length > MAX_OBSERVATIONS) {
-    observations.sort((a, b) => (b.weight ?? 1) - (a.weight ?? 1));
-    observations.length = MAX_OBSERVATIONS;
+  // Pairs are observations of the model too: the cap is on both together, the weakest of either going first.
+  if (observations.length + pairs.length > MAX_OBSERVATIONS) {
+    const byWeight = (a: { weight?: number }, b: { weight?: number }) => (b.weight ?? 1) - (a.weight ?? 1);
+    observations.sort(byWeight);
+    pairs.sort(byWeight);
+    let o = 0;
+    let p = 0;
+    while (o + p < MAX_OBSERVATIONS) {
+      if (p >= pairs.length || (o < observations.length && (observations[o].weight ?? 1) >= (pairs[p].weight ?? 1))) o += 1;
+      else p += 1;
+    }
+    observations.length = o;
+    pairs.length = p;
   }
   return { observations, pairs, edits };
 }

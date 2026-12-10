@@ -2,6 +2,7 @@
 // line lands on the list. Used by the app.
 
 import { roundQuantity, type Aisle } from './ingredients.ts';
+import { DAY_MS } from './time.ts';
 
 export const DEFAULT_AISLE_ORDER: Aisle[] = [
   'produce', 'meat_fish', 'dairy_eggs', 'bakery', 'pantry', 'spices', 'frozen', 'drinks', 'hygiene', 'household', 'other',
@@ -136,7 +137,7 @@ export function proposeListItems<T extends RecipeIngredientLike>(
   now: Date = new Date(),
   atHomeDays: number = AT_HOME_DAYS,
 ): ListProposal<T>[] {
-  const since = now.getTime() - atHomeDays * 86_400_000;
+  const since = now.getTime() - atHomeDays * DAY_MS;
   const stapleSet = new Set(staples);
   // Same product, or for older rows the same catalogue ingredient or name.
   const keysOf = (i: GroceryItem) => [i.product_id, (i.ingredient ?? i.name).toLowerCase()].filter(Boolean) as string[];

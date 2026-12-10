@@ -1,5 +1,6 @@
 // Reads a schema.org Recipe from a web page's JSON-LD. Most recipe sites
-// publish one; when absent the import function falls back to AI extraction.
+// publish one; when absent the import function answers no_recipe_data and the
+// app falls back to typing the recipe in.
 
 export interface ExtractedRecipe {
   title: string;
@@ -55,11 +56,22 @@ const ENTITIES: Record<string, string> = {
   '&ecirc;': 'ê', '&ucirc;': 'û', '&oelig;': 'œ', '&frac12;': '½', '&frac14;': '¼', '&frac34;': '¾',
 };
 
+/** A numeric entity's character; U+FFFD for what isn't one (past U+10FFFF, a lone surrogate, NUL). */
+function codePoint(n: number): string {
+  const valid = Number.isInteger(n) && n > 0 && n <= 0x10ffff && !(n >= 0xd800 && n <= 0xdfff);
+  return valid ? String.fromCodePoint(n) : '\uFFFD';
+}
+
 export function decodeEntities(s: string): string {
   return s
-    .replace(/&#(\d+);/g, (_m, d) => String.fromCodePoint(Number(d)))
-    .replace(/&#x([0-9a-f]+);/gi, (_m, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_m, d) => codePoint(Number(d)))
+    .replace(/&#x([0-9a-f]+);/gi, (_m, h) => codePoint(parseInt(h, 16)))
     .replace(/&[a-z]+;/gi, (m) => ENTITIES[m.toLowerCase()] ?? m);
+}
+
+/** Start to plate: the stated total, else preparation plus cooking, else unknown. */
+export function totalMinutes(total: number | null | undefined, prep: number | null | undefined, cook: number | null | undefined): number | null {
+  return total || (prep ?? 0) + (cook ?? 0) || null;
 }
 
 function clean(s: string): string {
@@ -108,11 +120,20 @@ function parseSteps(instr: Json): string[] {
   return out;
 }
 
-function parseImage(img: Json): string | null {
+/** The first image, made absolute against the page's address when it's relative ("/img/x.jpg"). */
+function parseImage(img: Json, pageUrl?: string): string | null {
+  const absolute = (u: string) => {
+    if (!pageUrl) return u;
+    try {
+      return new URL(u, pageUrl).href;
+    } catch {
+      return u;
+    }
+  };
   for (const v of asArray(img as Json[])) {
-    if (typeof v === 'string') return v;
+    if (typeof v === 'string') return absolute(v);
     if (v && typeof v === 'object' && typeof (v as Record<string, Json>).url === 'string') {
-      return (v as Record<string, string>).url;
+      return absolute((v as Record<string, string>).url);
     }
   }
   return null;
@@ -127,7 +148,8 @@ function parseTags(r: Record<string, Json>): string[] {
   return [...new Set(raw)].slice(0, 12);
 }
 
-export function extractJsonLdRecipe(html: string): ExtractedRecipe | null {
+/** `pageUrl`, when given, resolves relative image addresses. */
+export function extractJsonLdRecipe(html: string, pageUrl?: string): ExtractedRecipe | null {
   const scripts = html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi);
   for (const [, body] of scripts) {
     let data: Json;
@@ -151,10 +173,10 @@ export function extractJsonLdRecipe(html: string): ExtractedRecipe | null {
       ingredients,
       steps: parseSteps(r.recipeInstructions),
       servings: parseServings(r.recipeYield),
-      totalMin: durationToMinutes(r.totalTime) ?? ((prepMin ?? 0) + (cookMin ?? 0) || null),
+      totalMin: totalMinutes(durationToMinutes(r.totalTime), prepMin, cookMin),
       prepMin,
       cookMin,
-      imageUrl: parseImage(r.image),
+      imageUrl: parseImage(r.image, pageUrl),
       tags: parseTags(r),
       language: (typeof r.inLanguage === 'string' ? r.inLanguage.slice(0, 2).toLowerCase() : null) ?? lang,
     };

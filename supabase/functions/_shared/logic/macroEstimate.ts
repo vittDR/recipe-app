@@ -46,7 +46,6 @@ export type DinnerShare = 0.3 | 0.35 | 0.4;
 export const SEXES: Sex[] = ['female', 'male', 'unsaid'];
 export const ACTIVITIES: Activity[] = ['sedentary', 'light', 'active', 'very'];
 export const AIMS: Aim[] = ['lean', 'maintain', 'build'];
-export const DINNER_SHARES: DinnerShare[] = [0.3, 0.35, 0.4];
 export const DEFAULT_DINNER_SHARE: DinnerShare = 0.35;
 
 /** The calculator's dinner sizes: a share of the day, or the usual share with a dessert or a starter. */
@@ -163,11 +162,6 @@ export function weightIssue(heightCm: number, weightKg: number): BodyIssue | nul
   if (own || !inRange('heightCm', heightCm)) return own;
   const b = bmi(heightCm, weightKg);
   return b < PLAUSIBLE_BMI.min || b > PLAUSIBLE_BMI.max ? 'bmi' : null;
-}
-
-export function bodyIsValid(b: Partial<Body>): b is Body {
-  return !!b.sex && !!b.activity && !!b.aim
-    && (Object.keys(BODY_LIMITS) as BodyField[]).every((k) => typeof b[k] === 'number' && inRange(k, b[k]));
 }
 
 export const restingKcal = (b: Body) => 10 * b.weightKg + 6.25 * b.heightCm - 5 * b.age + SEX_OFFSET[b.sex];

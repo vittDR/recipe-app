@@ -4,6 +4,7 @@
 // line lands on the list: mergeTarget() in groceries.ts.
 
 import type { Aisle } from './ingredients.ts';
+import { foldKey } from './text.ts';
 
 export interface Product {
   id: string;
@@ -42,14 +43,7 @@ function singular(word: string): string {
  * public.product_key() in SQL, plus the plural folding.
  */
 export function productKey(s: string): string {
-  return s
-    .toLowerCase()
-    .replace(/œ/g, 'oe')
-    .replace(/æ/g, 'ae')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim()
+  return foldKey(s)
     .split(' ')
     .map(singular)
     .join(' ');

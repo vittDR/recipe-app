@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  bodyIsValid, bmi, cmFromIn, DEFAULT_BUILD, dinnerLimits, isUnderweight, dailyKcal, dinnerEstimate, fieldIssue, inFromCm, kgFromLb, lbFromKg,
+  bmi, cmFromIn, DEFAULT_BUILD, dinnerLimits, isUnderweight, dailyKcal, dinnerEstimate, fieldIssue, inFromCm, kgFromLb, lbFromKg,
   referenceWeight, restingKcal, weightIssue, type Body,
 } from '../macroEstimate.ts';
 
@@ -85,13 +85,6 @@ test('values cut to a slider are flagged', () => {
   const big = dinnerEstimate({ heightCm: 230, weightKg: 250, age: 18, sex: 'male', activity: 'very', aim: 'build', dinnerShare: 0.4 });
   assert.equal(big.kcal, 2000);
   assert.ok(big.capped);
-});
-
-test('the form needs every field in range, and adults only', () => {
-  assert.ok(bodyIsValid(man));
-  assert.ok(!bodyIsValid({ ...man, activity: undefined }));
-  assert.ok(!bodyIsValid({ ...man, heightCm: 1.78 }));
-  assert.ok(!bodyIsValid({ ...man, age: 16 }));
 });
 
 test('imperial converts both ways', () => {

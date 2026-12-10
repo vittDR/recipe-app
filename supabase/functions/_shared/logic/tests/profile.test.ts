@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildProfile, signalsFor, occasionalKinds, pickStarterSet, profileHighlights, signalWeight, type Signal } from '../profile.ts';
+import { buildProfile, signalsFor, occasionalKinds, pickStarterSet, signalWeight, type Signal } from '../profile.ts';
 import type { RecipeClassification } from '../classify.ts';
 
 const now = Date.UTC(2026, 5, 1);
@@ -53,16 +53,6 @@ test('a rating after eating outweighs a swipe; old signals fade', () => {
   assert.ok(p.get('sauce:coconut')!.weight < 0);
   assert.equal(p.get('sauce:coconut')!.evidence, 2);
   assert.ok(Math.abs(p.get('dish:salad')!.weight) < Math.abs(p.get('dish:soup')!.weight));
-});
-
-test('highlights need repeated evidence', () => {
-  const signals: Signal[] = [];
-  for (let i = 0; i < 3; i++) signals.push({ kind: 'swipe', verdict: 'yes', features: ['heat:2+'], at: at(i) });
-  signals.push({ kind: 'swipe', verdict: 'pass', features: ['dish:salad'], at: at() });
-  for (let i = 0; i < 3; i++) signals.push({ kind: 'starter', verdict: 'pass', features: ['protein:lamb'], at: at(i) });
-  const h = profileHighlights(buildProfile(signals, now));
-  assert.deepEqual(h.likes.map((x) => x.feature), ['heat:2+']);
-  assert.deepEqual(h.dislikes.map((x) => x.feature), ['protein:lamb']);
 });
 
 const c = (over: Partial<RecipeClassification>): RecipeClassification => ({

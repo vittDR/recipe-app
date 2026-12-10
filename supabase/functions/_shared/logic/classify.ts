@@ -15,8 +15,9 @@
 import { type Difficulty, type Equipment } from './facets.ts';
 import { type CatalogEntry, type Catalog, estimateMacros, gramsOf, type NormalisedIngredient } from './ingredients.ts';
 import { type Flavour, flavoursOf, type IngredientFamily } from './flavours.ts';
+import { foldKey } from './text.ts';
 
-export const CLASSIFICATION_VERSION = 12;
+export const CLASSIFICATION_VERSION = 13;
 
 export const PROTEIN_GROUPS = [
   'poultry', 'beef', 'pork', 'lamb', 'veal', 'game', 'offal', 'fish', 'shellfish', 'eggs', 'legumes', 'soy', 'dairy',
@@ -175,7 +176,8 @@ export const EVERYDAY_MAX_MIN = 45;
 /** No "easy": most of the library is, so it says nothing. */
 export const EFFORT = ['quick', 'long', 'hard', 'short_list', 'long_list'] as const;
 export type Effort = (typeof EFFORT)[number];
-export const EFFORT_QUICK_MAX_MIN = 25;
+/** Quick: done in this many minutes or less (the effort feature, the Recipes filter and the quick mood). */
+export const QUICK_MAX_MIN = 25;
 export const EFFORT_LONG_MIN_MIN = 60;
 /** Required lines that aren't staples. */
 export const EFFORT_SHORT_LIST_MAX = 6;
@@ -327,8 +329,7 @@ export interface RecipeClassification {
 
 /** Lowercase, no accents, punctuation as spaces, padded: " poulet roti ". */
 export function textKey(s: string): string {
-  return ` ${s.toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').normalize('NFD')
-    .replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()} `;
+  return ` ${foldKey(s)} `;
 }
 
 /** Words or phrases; a trailing * matches any ending ("brais*": braise, braised, braiser). */
@@ -620,7 +621,7 @@ export function classifyRecipe(input: ClassifyInput): RecipeClassification {
     : [])));
   const effort = new Set<Effort>();
   const minutes = input.totalMin ?? (input.prepMin !== null || input.cookMin !== null ? (input.prepMin ?? 0) + (input.cookMin ?? 0) : null);
-  if (minutes !== null && minutes > 0 && minutes <= EFFORT_QUICK_MAX_MIN) effort.add('quick');
+  if (minutes !== null && minutes > 0 && minutes <= QUICK_MAX_MIN) effort.add('quick');
   if (minutes !== null && minutes >= EFFORT_LONG_MIN_MIN) effort.add('long');
   if (input.difficulty === 'hard') effort.add('hard');
   const lines = required.filter((i) => !(i.is_staple || i.catalog?.is_staple)).length;
@@ -728,9 +729,18 @@ export interface ClassifiableRow {
   }[];
 }
 
-/** The columns classifyRow reads, for a select(): `recipes.select(\`id, ${CLASSIFY_COLUMNS}\`)`. */
-export const CLASSIFY_COLUMNS = 'title, servings, tags, cuisine, steps, prep_min, cook_min, total_min, difficulty, '
-  + 'equipment, translations, classification, classified_with, recipe_ingredients(name, quantity, unit, optional, is_staple, guessed)';
+/**
+ * The columns classifyRow reads, for a select(), with `extraIngredientColumns`
+ * added to the recipe_ingredients embed: `recipes.select(\`id, ${classifyColumns('product_id')}\`)`.
+ */
+export function classifyColumns(extraIngredientColumns = ''): string {
+  const lines = ['name', 'quantity', 'unit', 'optional', 'is_staple', 'guessed', ...extraIngredientColumns.split(',').map((c) => c.trim())]
+    .filter((c, i, all) => c && all.indexOf(c) === i);
+  return 'title, servings, tags, cuisine, steps, prep_min, cook_min, total_min, difficulty, '
+    + `equipment, translations, classification, classified_with, recipe_ingredients(${lines.join(', ')})`;
+}
+/** classifyColumns() with nothing added. */
+export const CLASSIFY_COLUMNS = classifyColumns();
 
 /** The recipe's stored classification, when it was worked out with this catalogue and these rules. */
 export function storedClassification(row: Pick<ClassifiableRow, 'classification' | 'classified_with'>, catalog: Catalog): RecipeClassification | null {

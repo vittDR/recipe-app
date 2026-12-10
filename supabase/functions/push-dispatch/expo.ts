@@ -5,6 +5,8 @@
 
 const ENDPOINT = 'https://exp.host/--/api/v2/push/send';
 const CHUNK = 100;
+/** Each request to Expo gives up after this long, so a slow run can't overlap the next. */
+const TIMEOUT_MS = 15_000;
 
 export interface ExpoMessage {
   to: string;
@@ -39,6 +41,7 @@ export async function sendExpo(messages: ExpoMessage[]): Promise<ExpoResult[]> {
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify(chunk),
+        signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       const payload = await res.json().catch(() => null) as
         | { data?: { status: 'ok' | 'error'; message?: string; details?: { error?: string } }[]; errors?: { message: string }[] }

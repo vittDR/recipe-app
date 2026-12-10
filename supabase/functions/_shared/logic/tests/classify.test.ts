@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  canonicalFeature, classificationFeatures, classifyRecipe, classifyRow, effortLevelOf, isHealthy, isVegetable, parseTrait, plateParts, platePartOf, starchIsDish, type ClassifyInput,
+  canonicalFeature, CLASSIFY_COLUMNS, classificationFeatures, classifyColumns, classifyRecipe, classifyRow, effortLevelOf, isHealthy, isVegetable, parseTrait, plateParts, platePartOf, starchIsDish, type ClassifyInput,
 } from '../classify.ts';
 import { Catalog, type CatalogEntry } from '../ingredients.ts';
 
@@ -333,4 +333,10 @@ test('effort level: hands-on work from active time, lines, steps and pots', () =
   const f = classificationFeatures({ ...classifyRecipe(input({ lines: [['potato', 400, 'g']] })), effort_level: 2, condiment: true });
   assert.ok(f.includes('work:1+') && f.includes('work:2+') && !f.includes('work:3+'));
   assert.ok(f.includes('sauce:condiment'));
+});
+
+test('classifyColumns adds ingredient columns inside the embed, once', () => {
+  assert.match(classifyColumns('product_id'), /recipe_ingredients\(name, quantity, unit, optional, is_staple, guessed, product_id\)$/);
+  assert.equal(classifyColumns('name, guessed'), CLASSIFY_COLUMNS);
+  assert.ok(CLASSIFY_COLUMNS.endsWith('recipe_ingredients(name, quantity, unit, optional, is_staple, guessed)'));
 });
