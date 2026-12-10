@@ -3,8 +3,11 @@
 Can the library's 163 recipes that take 21–25 minutes reach 20 minutes **only by
 running steps in parallel** (water on first, chopping while something cooks)?
 Cut sizes, amounts, heat and cooking times stay as they are. One cook, a normal
-kitchen. Each recipe was read and timed by a reviewer; nothing has been changed
-in `recipes.json` yet.
+kitchen. Each recipe was read and timed by a reviewer.
+
+**Applied (December 2026):** with up to 24 min accepted, 155 recipes were rewritten in
+`recipes.json` (the yes and borderline ones, plus those the review put at 22–24): steps
+reordered to run in parallel in all three languages, new `prep_min`/`cook_min`.
 
 | Verdict | Recipes |
 | --- | ---: |
