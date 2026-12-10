@@ -2,9 +2,9 @@
 // with the household. Calories and protein on by default; carbs, fat and fibre
 // off, their slider shows once switched on. Off = no target (null). Also
 // Us > Goals (`editing`), with servings while the calorie goal is off.
-// "Not sure what you need?" opens MacroHelper's three pages inside this
-// screen: back (the bar, Android's back) steps through them and returns here
-// with the sliders as they were. Its estimate switches calories and protein on
+// "Not sure what you need?" opens the macro calculator (MacroHelper), one
+// question at a time inside this screen: Android's back steps back through
+// them, × returns here with the sliders as they were. Its estimate switches calories and protein on
 // with its numbers and sets the aim; the changed cards flash, and a toast offers Undo.
 import { useEffect, useState } from 'react';
 import { BackHandler, TextInput, View } from 'react-native';
@@ -98,7 +98,7 @@ export function GoalsScreen({ editing }: { editing?: boolean }) {
     return () => clearTimeout(timer);
   }, [flash]);
 
-  // Android's back steps back through the helper's pages first.
+  // Android's back steps back through the calculator's questions first.
   useEffect(() => {
     if (!helpPage) return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -125,14 +125,14 @@ export function GoalsScreen({ editing }: { editing?: boolean }) {
     else setup.next();
   };
 
-  // While the helper is open, the swipe back would leave Goals: the bar's back steps through it instead.
+  // While the calculator is open, the swipe back would leave Goals: its × closes it instead.
   const gesture = <Stack.Screen options={{ gestureEnabled: helpPage === 0 }} />;
 
   if (helpPage) {
     return (
       <>
         {gesture}
-        <MacroHelper page={helpPage} initialAim={aim} onNext={() => setHelpPage(helpPage + 1)} onBack={() => setHelpPage(helpPage - 1)}
+        <MacroHelper page={helpPage} initialAim={aim} onPage={setHelpPage} onClose={() => setHelpPage(0)}
           onUse={(est, newAim) => {
             const before = { state, aim };
             setState({ ...state, kcal: { on: true, value: est.kcal }, protein: { on: true, value: est.protein } });

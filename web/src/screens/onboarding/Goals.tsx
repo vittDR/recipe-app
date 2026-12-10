@@ -4,10 +4,11 @@
 // Carbs and fat are ceilings, fibre a floor (logic/portions.ts).
 // Also Us > Goals (`editing`), with servings while the calorie goal is off
 // (a calorie goal sizes the plate by itself: logic/portions.ts plateServings).
-// "Not sure what you need?" opens MacroHelper's three pages, each its own
-// history entry (same path, the page number as `macroHelp` in the location
-// state), so every kind of back steps through them and returns here with the
-// sliders as they were. Its estimate switches calories and protein on with
+// "Not sure what you need?" opens the macro calculator (MacroHelper), each
+// question its own history entry (same path, the page number as `macroHelp`
+// in the location state), so every kind of back steps through them and
+// returns here with the sliders as they were; × and jumping back to an answer
+// go back through the same entries. Its estimate switches calories and protein on with
 // its numbers, and sets the aim (member_goals.goal); carbs, fat and fibre are
 // left alone. The changed cards flash, and a toast offers Undo.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -129,7 +130,10 @@ export function GoalsScreen({ editing }: { editing?: boolean }) {
 
   if (helpPage) {
     return (
-      <MacroHelper page={helpPage} initialAim={aim} onNext={() => toHelpPage(helpPage + 1)} onBack={() => navigate(-1)} onUse={(est, newAim) => {
+      <MacroHelper page={helpPage} initialAim={aim} onClose={() => navigate(-helpPage)} onPage={(page) => {
+        if (page > helpPage) toHelpPage(page);
+        else if (page < helpPage) navigate(page - helpPage);
+      }} onUse={(est, newAim) => {
         const before = { state, aim };
         setState({ ...state, kcal: { on: true, value: est.kcal }, protein: { on: true, value: est.protein } });
         setAim(newAim);
