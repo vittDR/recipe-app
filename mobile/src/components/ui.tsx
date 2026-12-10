@@ -21,20 +21,23 @@ export { Icon, type IconName };
 type ColorName = keyof Colors;
 
 /** Text in one of the type styles: <T v="label" color="muted">. */
-export function T({ v = 'body', color = 'ink', weight, center, style, numberOfLines, children, accessibilityRole }: {
+export function T({ v = 'body', color = 'ink', weight, center, style, numberOfLines, adjustsFontSizeToFit, minimumFontScale, children, accessibilityRole }: {
   v?: TypeName;
   color?: ColorName | (string & {});
   weight?: TextStyle['fontWeight'];
   center?: boolean;
   style?: StyleProp<TextStyle>;
   numberOfLines?: number;
+  /** With numberOfLines: shrink down to minimumFontScale before truncating. */
+  adjustsFontSizeToFit?: boolean;
+  minimumFontScale?: number;
   children: ReactNode;
   accessibilityRole?: 'header' | 'text';
 }) {
   const { c } = useTheme();
   const tint = (c as Record<string, string>)[color] ?? color;
   return (
-    <Text numberOfLines={numberOfLines} accessibilityRole={accessibilityRole}
+    <Text numberOfLines={numberOfLines} adjustsFontSizeToFit={adjustsFontSizeToFit} minimumFontScale={minimumFontScale} accessibilityRole={accessibilityRole}
       style={[type[v], { color: tint }, weight ? { fontWeight: weight } : null, center ? { textAlign: 'center' } : null, style]}>
       {children}
     </Text>
@@ -68,7 +71,8 @@ export function Press({ onPress, disabled, style, children, accessibilityLabel, 
  * an action aimed at the partner, `sage` the compact action of a groceries
  * card, `text` a tertiary link and `danger` a destructive text button.
  */
-export type ButtonVariant = 'primary' | 'dark' | 'secondary' | 'iris' | 'sage' | 'text' | 'danger';
+/** `inCard`: the secondary on a white card, where a white button would vanish (web: .card .btn--secondary). */
+export type ButtonVariant = 'primary' | 'dark' | 'secondary' | 'inCard' | 'iris' | 'sage' | 'text' | 'danger';
 
 export function Button({ variant = 'primary', block, small, disabled, onPress, icon, strokeWidth, children, accessibilityLabel, style }: {
   variant?: ButtonVariant;
@@ -84,16 +88,17 @@ export function Button({ variant = 'primary', block, small, disabled, onPress, i
   style?: StyleProp<ViewStyle>;
 }) {
   const { c, shadow } = useTheme();
-  const look: Record<ButtonVariant, { bg?: string; fg: string; shadow?: string }> = {
+  const look: Record<ButtonVariant, { bg?: string; fg: string; shadow?: string; border?: string }> = {
     primary: { bg: c.accent, fg: c['on-accent'], shadow: shadow.accent },
     dark: { bg: c.surface, fg: c.ink, shadow: shadow.card },
     secondary: { bg: c.surface, fg: c.ink, shadow: shadow.card },
+    inCard: { bg: c.sunken, fg: c.ink, border: c['line-strong'] },
     iris: { bg: c.iris, fg: c['on-accent'] },
     sage: { bg: c['sage-strong'], fg: c['on-accent'] },
     text: { fg: c['accent-text'] },
     danger: { fg: c.danger },
   };
-  const l = disabled && variant !== 'text' && variant !== 'danger' ? { bg: c.line, fg: c.faint } : look[variant];
+  const l: { bg?: string; fg: string; shadow?: string; border?: string } = disabled && variant !== 'text' && variant !== 'danger' ? { bg: c.line, fg: c.faint } : look[variant];
   const plain = variant === 'text' || variant === 'danger';
   return (
     <Press onPress={onPress} disabled={disabled} accessibilityLabel={accessibilityLabel}
@@ -104,6 +109,7 @@ export function Button({ variant = 'primary', block, small, disabled, onPress, i
         borderRadius: small ? 12 : radius.lg,
         backgroundColor: l.bg,
         boxShadow: disabled ? undefined : l.shadow,
+        borderWidth: l.border ? StyleSheet.hairlineWidth * 2 : 0, borderColor: l.border,
         alignSelf: block ? 'stretch' : 'auto',
       }, style]}>
       {icon && <Icon name={icon} size={20} color={l.fg} strokeWidth={strokeWidth} />}
@@ -249,6 +255,7 @@ export function ListRow({ icon, title, meta, href, onPress, trailing, chevron = 
   checked?: boolean;
   numberOfLines?: number;
 }) {
+  // A row with a meta line is a card heading: its title is bold, the meta muted under it.
   const { c } = useTheme();
   const router = useRouter();
   const tiles = { accent: [c['accent-soft'], c['accent-text']], sage: [c['sage-soft'], c['sage-strong']], iris: [c['iris-soft'], c['iris-strong']], plain: [c.sunken, c['ink-2']] } as const;
@@ -259,7 +266,7 @@ export function ListRow({ icon, title, meta, href, onPress, trailing, chevron = 
         : <View style={{ minWidth: 24, alignItems: 'center', justifyContent: 'center' }}>{icon}</View>)}
       <View style={{ flex: 1, minWidth: 0 }}>
         {typeof title === 'string'
-          ? <T numberOfLines={numberOfLines} color={accent ? 'accent-text' : checked ? 'muted' : 'ink'} weight={accent ? '600' : undefined}
+          ? <T numberOfLines={numberOfLines} color={accent ? 'accent-text' : checked ? 'muted' : 'ink'} weight={accent || meta != null ? '600' : undefined}
               style={checked ? { textDecorationLine: 'line-through' } : null}>{title}</T>
           : title}
         {meta != null && (typeof meta === 'string' ? <T v="footnote" color="muted">{meta}</T> : meta)}

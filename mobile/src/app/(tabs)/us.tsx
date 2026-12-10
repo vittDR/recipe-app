@@ -40,7 +40,7 @@ export default function Us() {
 
   return (
     <Screen tabs>
-      <TabHeader title={t('us.title')} />
+      <TabHeader title={household?.name || t('us.title')} />
       <View style={{ gap: space(5) }}>
         <View style={{ gap: space(3) }}>
           {me && <YouCard person={me} favourites={rules.filter((r) => r.kind === 'love').length} />}
@@ -54,7 +54,7 @@ export default function Us() {
 
         <List>
           <ListRow key="household" href="/us/household" tile="accent" icon={<Icon name="home" size={18} color={c['accent-text']} />}
-            title={household?.name ?? ''} meta={`${tn('us.householdMeta', members.length)}${extra ? ` + ${extra}` : ''}`} />
+            title={t('settings.household')} meta={`${tn('join.members', members.length)}${extra ? ` + ${extra}` : ''}`} />
           <ListRow key="preferences" href="/us/preferences" tile="accent" icon={<Icon name="heart" size={18} color={c['accent-text']} />}
             title={t('us.preferences')} meta={t('us.preferencesHint')} />
           <ListRow key="notifications" href="/us/notifications" tile="accent" icon={<Icon name="bell" size={18} color={c['accent-text']} />}

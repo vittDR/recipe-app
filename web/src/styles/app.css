@@ -3558,8 +3558,8 @@ body:has(.moment) .tabbar {
   background: var(--sage-strong);
 }
 
-.btn--text.account-signout {
-  color: var(--ink-2);
+.btn--text.account-delete {
+  color: var(--muted);
 }
 
 /* The "I like…" sheet keeps Done at the bottom whatever the search shows. */

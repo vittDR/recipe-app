@@ -56,10 +56,21 @@ export function DeckSettingsBar({ settings, table, onOpen, inCard }: {
   const level = timeLevel(m);
   const mood = settings.mood;
   const divider = { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: c.line };
-  const value = (text: string) => <T v="headline" weight="700" numberOfLines={1} style={inCard ? { fontSize: 16, flexShrink: 1 } : { flexShrink: 1 }}>{text}</T>;
-  const cell = (label: string, content: React.ReactNode, first: boolean, a11y: string) => (
+  // Shrinks a little before it truncates: "Peu importe" and "Réconfort" fit the bar.
+  const value = (text: string) => (
+    <T v="headline" weight="700" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}
+      style={inCard ? { fontSize: 16, flexShrink: 1 } : { flexShrink: 1 }}>{text}</T>
+  );
+  // Cells take the room their content needs: the faces stay compact, the
+  // time shrinks only if it must, and the mood (the longest words) gets the rest.
+  const sizing = {
+    who: { flexGrow: 0, flexShrink: 0 },
+    time: { flexGrow: 0, flexShrink: 1 },
+    mood: { flexGrow: 1, flexShrink: 1 },
+  } as const;
+  const cell = (label: string, content: React.ReactNode, first: boolean, a11y: string, size: keyof typeof sizing) => (
     <Press onPress={() => onOpen('main')} accessibilityLabel={`${label}: ${a11y}`}
-      style={[{ flex: 1, minWidth: 0, gap: 2, paddingVertical: space(4), paddingHorizontal: inCard ? space(3) : space(4) }, first ? null : divider]}>
+      style={[{ ...sizing[size], minWidth: 0, gap: 2, paddingVertical: space(4), paddingHorizontal: inCard ? space(3) : space(4) }, first ? null : divider]}>
       <T v="label" color="muted" weight="500">{label}</T>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2), minHeight: 26 }}>{content}</View>
     </Press>
@@ -86,19 +97,19 @@ export function DeckSettingsBar({ settings, table, onOpen, inCard }: {
           ) : value(String(faces.length))}
           {others > 0 && value(`+${others}`)}
         </>
-      ), true, labels.who(settings, table))}
+      ), true, labels.who(settings, table), 'who')}
       {cell(t('tonight.timeLabel'), (
         <>
           {level ? <TimeIcon level={level} size={20} /> : <AnyIcon size={20} />}
           {value(labels.time(m))}
         </>
-      ), !shared, labels.time(m))}
+      ), !shared, labels.time(m), 'time')}
       {cell(t('tonight.mood'), (
         <>
           {mood === 'any' ? <AnyIcon size={20} /> : <Icon name={MOOD_ICON[mood]} size={20} color={c.ink} />}
           {value(labels.mood(mood))}
         </>
-      ), false, labels.mood(mood))}
+      ), false, labels.mood(mood), 'mood')}
       <Press onPress={() => onOpen('filters')} accessibilityLabel={count ? `${t('tonight.filters.title')} (${count})` : t('tonight.filters.title')}
         style={[{ width: inCard ? touch : 54, alignItems: 'center', justifyContent: 'center' }, divider]}>
         <Icon name="sliders" size={22} color={c.ink} />
