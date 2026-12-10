@@ -72,7 +72,7 @@ export interface Recipe {
   id: string;
   household_id: string | null;
   title: string;
-  source_type: 'web' | 'instagram' | 'photo' | 'typed' | 'ai' | 'seed';
+  source_type: 'web' | 'instagram' | 'tiktok' | 'photo' | 'typed' | 'ai' | 'seed';
   collection: RecipeCollection;
   /** Language the title and steps are written in. */
   language: string;
@@ -232,11 +232,3 @@ export interface PlanDate {
   cook_at_home: boolean;
 }
 
-export interface LearnedPattern {
-  id: string;
-  user_id: string;
-  pattern: { kind: 'avoid' | 'prefer'; value: string };
-  evidence_count: number;
-  status: 'suggested' | 'accepted' | 'dismissed';
-  weight: number;
-}

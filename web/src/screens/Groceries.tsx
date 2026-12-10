@@ -1,242 +1,67 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { groupGroceries, splitCart, type GroupMode } from '@logic/groceries.ts';
-import { parseIngredientLine } from '@logic/ingredients.ts';
-import type { ListOp } from '@logic/listsync.ts';
-import { defaultAmount, ProductIndex, productName, sectionOf, unitsFor, type Product } from '@logic/products.ts';
-import { AmountControl, AmountSheet, Highlight, SwipeRow, SyncIcon, type Amount } from '../components/GroceryControls.tsx';
-import { CreateItemSheet, ItemSheet, sectionKeyOf, UsualsSheet, useSectionTitle, type ListItem } from '../components/GrocerySheets.tsx';
+// The Groceries tab (the native app's app/(tabs)/groceries.tsx is the
+// reference): the household's live list, by aisle / recipe / A–Z, stores as
+// sections; search to add; quantities; checking off into the cart; usuals.
+// The list, its changes and search are shared (lib/groceryList.ts).
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import type { GroupMode } from '@logic/groceries.ts';
+import { productName, unitsFor } from '@logic/products.ts';
+import { AmountControl, AmountSheet, Highlight, SwipeRow, SyncIcon } from '../components/GroceryControls.tsx';
+import { CreateItemSheet, ItemSheet, sectionKeyOf, UsualsSheet, useSectionTitle } from '../components/GrocerySheets.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { Avatar, Button, Checkbox, CreateRow, dismissToast, ListRow, ProgressBar, Screen, SearchField, Section, Segmented, Spinner, TabHeader, toast } from '../components/ui.tsx';
 import { useI18n } from '../i18n/index.tsx';
-import { recipeTitle } from '../lib/recipeText.ts';
-import { useLive } from '../lib/hooks.ts';
-import { listQueue, useListQueue, withQueue } from '../lib/listQueue.ts';
-import { searchProducts, useGroceryCatalog } from '../lib/products.ts';
+import { groceryPresence, seenAt, useGroceryList } from '../lib/groceryList.ts';
+import { withMotion } from '../lib/navMotion.ts';
 import { useSession } from '../lib/session.tsx';
-import { must, supabase } from '../lib/supabase.ts';
-import type { Aisle, GroceryRow, Recipe } from '../lib/types.ts';
 import { useAmount } from '../lib/units.ts';
 
-const MODE_KEY = 'dineamite.groceryMode';
-const SEEN_KEY = 'dineamite.groceriesSeen:';
-const PRESENCE_MS = 60_000;
-const RESULTS = 8;
-
-interface ListData {
-  items: GroceryRow[];
-  recipes: Map<string, string>;
-  /** When this load started: changes saved after it are still shown from the queue. */
-  startedAt: number;
-}
-
-const readSeen = (hid: string): number | null => {
-  try {
-    const v = localStorage.getItem(SEEN_KEY + hid);
-    return v ? Number(v) : null;
-  } catch {
-    return null;
-  }
-};
-const writeSeen = (hid: string) => {
-  try {
-    localStorage.setItem(SEEN_KEY + hid, String(Date.now()));
-  } catch {
-    // storage unavailable: no dots next time
-  }
-};
-
 /**
- * While the tab is on screen, tell the server, so "added to the list"
- * pushes skip this person; remember when they last saw the list, for the
- * dots on items others added since.
+ * While the tab is on screen (shown, the page visible), tell the server, so
+ * "added to the list" pushes skip this person; remember when they last saw
+ * the list, for the dots on items others added since.
  */
 function usePresence(hid: string, userId: string) {
-  const [seenBefore] = useState(() => readSeen(hid) ?? Date.now());
+  const [seenBefore, setSeenBefore] = useState(() => seenAt(hid));
   useEffect(() => {
-    let timer: number | undefined;
-    const here = () => {
-      void supabase.from('grocery_presence').upsert({ user_id: userId, seen_at: new Date().toISOString() });
-      timer = window.setTimeout(here, PRESENCE_MS);
-    };
-    const away = () => {
-      window.clearTimeout(timer);
-      writeSeen(hid);
-      void supabase.from('grocery_presence').delete().eq('user_id', userId);
-    };
-    const onVisibility = () => (document.visibilityState === 'visible' ? here() : away());
-    here();
+    const presence = groceryPresence(hid, userId, setSeenBefore);
+    presence.here();
+    const onVisibility = () => (document.visibilityState === 'visible' ? presence.back() : presence.away());
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       document.removeEventListener('visibilitychange', onVisibility);
-      away();
+      presence.away();
     };
   }, [hid, userId]);
   return seenBefore;
 }
+
+/** A section's key ("dairy", a store id, a letter) as a CSS name, for moving it (withMotion). */
+const motionName = (part: string, key: string) => `${part}-${[...key].map((ch) => ch.codePointAt(0)!.toString(36)).join('-') || 'none'}`;
+const named = (name: string) => ({ className: 'list vt-move', style: { '--vt': name } as CSSProperties });
 
 export function GroceriesScreen() {
   const { t, tn, locale } = useI18n();
   const { userId, household, memberName, memberColor, members, isCatalogAdmin: isAdmin } = useSession();
   const { amount } = useAmount();
   const hid = household!.id;
-  const queue = listQueue(hid);
-  const sync = useListQueue(hid);
   const seenBefore = usePresence(hid, userId!);
-
-  const [mode, setModeState] = useState<GroupMode>(() => {
-    try {
-      return (localStorage.getItem(MODE_KEY) as GroupMode) || 'aisle';
-    } catch {
-      return 'aisle';
-    }
+  const {
+    queue, status, reloadAll, catalog, data, loading, mode, setMode, query, setQuery, creating, setCreating,
+    productOf, items, cart, onListByProduct, groups: sections, total, recipeTitleOf,
+    add, change, toggle, remove, clearCart, create,
+    parsed, typedName, typedFor, results, exact, submit, notSaved, isNewSince,
+  } = useGroceryList({
+    newId: () => crypto.randomUUID(), tick: () => navigator.vibrate?.(8), toast, dismissToast,
+    // At once: the line glides into the bag (or back), the others close the gap.
+    animateToggle: withMotion,
   });
-  const setMode = (m: GroupMode) => {
-    setModeState(m);
-    try {
-      localStorage.setItem(MODE_KEY, m);
-    } catch {
-      // storage unavailable
-    }
-  };
-  const [query, setQuery] = useState('');
   const [searching, setSearching] = useState(false);
   const [usualsOpen, setUsualsOpen] = useState(false);
-  const [creating, setCreating] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [amountId, setAmountId] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
-
-  const { data: catalog, reload: reloadCatalog } = useGroceryCatalog(hid);
   const sectionTitleOf = useSectionTitle(catalog);
-  const { data, loading, reload } = useLive<ListData>(
-    `groceries:${hid}`,
-    async () => {
-      const startedAt = Date.now();
-      const rows = must(await supabase.from('grocery_items').select('*').eq('household_id', hid).is('cleared_at', null)) as GroceryRow[];
-      const recipeIds = [...new Set(rows.map((r) => r.recipe_id).filter(Boolean))] as string[];
-      const recipes = recipeIds.length
-        ? (must(await supabase.from('recipes').select('id, title, language, translations').in('id', recipeIds)) as Pick<Recipe, 'id' | 'title' | 'language' | 'translations'>[])
-        : [];
-      return { items: rows, recipes: new Map(recipes.map((r) => [r.id, recipeTitle(r, locale)])), startedAt };
-    },
-    // Deletes can't be filtered by household: any delete reloads.
-    [{ table: 'grocery_items', filter: `household_id=eq.${hid}` }, { table: 'grocery_items', event: 'DELETE' }],
-  );
 
-  // Each save reloads the list (realtime does too, a little later).
-  const saved = sync.recent.length ? sync.recent[sync.recent.length - 1].at : 0;
-  useEffect(() => {
-    if (!saved) return;
-    void reload();
-    if (sync.recent.some((r) => r.op.kind === 'product' && r.at === saved)) void reloadCatalog();
-  }, [saved]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Not saved after the retries: say so once, with a way to try again.
-  const status = sync.status;
-  useEffect(() => {
-    if (status === 'error') {
-      toast(t('groceries.saveFailed'), { action: { label: t('app.retry'), onClick: () => queue.retry() }, duration: 8000 });
-    } else {
-      dismissToast(t('groceries.saveFailed'));
-    }
-  }, [status]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Items created here but not in the catalogue yet, so they show up in search.
-  const ops: ListOp[] = useMemo(() => [
-    ...sync.recent.filter((r) => !data || r.at > data.startedAt).map((r) => r.op),
-    ...sync.ops,
-  ], [sync, data]);
-  const index = useMemo(() => {
-    if (!catalog) return null;
-    const extra: Product[] = ops.flatMap((op) => op.kind === 'product' && !catalog.index.get(op.id)
-      ? [{ id: op.id, household_id: hid, name_fr: op.name, name_en: null, aliases: [], ingredient: null, default_aisle: op.aisle, default_unit: op.unit }]
-      : []);
-    return extra.length ? new ProductIndex([...extra, ...catalog.products]) : catalog.index;
-  }, [catalog, ops, hid]);
-  const productOf = useCallback((id: string | null) => (id ? index?.get(id) : undefined), [index]);
-
-  const { rows, pending } = useMemo(() => withQueue(data?.items ?? [], ops, hid), [data, ops, hid]);
-
-  const items: ListItem[] = rows.map((r) => {
-    const p = productOf(r.product_id);
-    return { ...r, display: p ? productName(p, locale) : productName({ name_fr: r.name, name_en: null }) };
-  });
-  const groupable = items.map((i) => ({ ...i, name: i.display }));
-  const { toBuy, cart } = splitCart(groupable);
-  const onListByProduct = new Map<string, ListItem>();
-  for (const i of [...toBuy].sort((a, b) => a.sort_key - b.sort_key)) if (i.product_id) onListByProduct.set(i.product_id, i);
-  const sections = groupGroceries(toBuy, mode, catalog?.sectionOrder.length ? catalog.sectionOrder : undefined);
-  const total = toBuy.length + cart.length;
-
-  // --- changes -------------------------------------------------------------
-
-  const add = (p: Product, amt: Amount | null) => {
-    const a = amt ?? defaultAmount(p);
-    const s = sectionOf(p, catalog?.prefs.get(p.id));
-    navigator.vibrate?.(8);
-    queue.push({
-      kind: 'add', id: crypto.randomUUID(), product_id: p.id, name: p.name_fr, quantity: a.quantity, unit: a.unit,
-      aisle: s.aisle, store_id: s.store_id, added_by: userId!, at: new Date().toISOString(),
-    });
-  };
-  const change = (item: ListItem, a: Amount) => queue.push({ kind: 'patch', id: item.id, fields: { quantity: a.quantity, unit: a.unit } });
-  const toggle = (item: ListItem, checked: boolean) => {
-    navigator.vibrate?.(8);
-    queue.push({
-      kind: 'patch', id: item.id,
-      fields: { checked_at: checked ? new Date().toISOString() : null, checked_by: checked ? userId : null },
-    });
-  };
-  const remove = (item: ListItem) => {
-    queue.push({ kind: 'remove', id: item.id });
-    toast(t('groceries.removed', { name: item.display }), {
-      action: {
-        label: t('groceries.undo'),
-        onClick: () => {
-          if (queue.cancel((op) => op.kind === 'remove' && op.id === item.id)) return;
-          queue.push({
-            kind: 'add', id: item.id, product_id: item.product_id, name: item.name, quantity: item.quantity, unit: item.unit,
-            aisle: item.aisle, store_id: item.store_id, added_by: item.added_by ?? userId!, at: item.created_at,
-          });
-        },
-      },
-    });
-  };
-  const clearCart = () => {
-    const ids = cart.map((i) => i.id);
-    const now = new Date().toISOString();
-    for (const id of ids) queue.push({ kind: 'patch', id, fields: { cleared_at: now } });
-    toast(tn('groceries.cleared', ids.length), {
-      action: { label: t('groceries.undo'), onClick: () => ids.forEach((id) => queue.push({ kind: 'patch', id, fields: { cleared_at: null } })) },
-    });
-  };
-  const create = ({ name, section, unit }: { name: string; section: string; unit: string | null }) => {
-    const store = section.startsWith('store:') ? section.slice('store:'.length) : null;
-    const aisle: Aisle = store ? 'other' : (section as Aisle);
-    const id = crypto.randomUUID();
-    queue.push({ kind: 'product', id, name, aisle, unit, store_id: store });
-    queue.push({
-      kind: 'add', id: crypto.randomUUID(), product_id: id, name, quantity: null, unit,
-      aisle, store_id: store, added_by: userId!, at: new Date().toISOString(),
-    });
-    setCreating(null);
-    setQuery(name);
-  };
-
-  // --- search --------------------------------------------------------------
-
-  const parsed = parseIngredientLine(query);
-  // The parser lowercases; without a quantity the name is just what was typed.
-  const typedName = parsed.quantity === null ? query.trim() : parsed.name;
-  // "3 citronnelle": 3 in the item's own unit (a bare number reads as pieces).
-  const typedFor = (p: Product): Amount | null => parsed.quantity === null ? null
-    : { quantity: parsed.quantity, unit: parsed.unit === 'piece' ? defaultAmount(p).unit : parsed.unit };
-  const { results, exact } = searchProducts(catalog, parsed.name, { limit: RESULTS, index });
-  const submit = () => {
-    const first = exact ?? results[0];
-    if (first && !onListByProduct.has(first.id)) add(first, typedFor(first));
-    else if (!first && parsed.name) setCreating(typedName);
-  };
   const closeSearch = () => {
     setSearching(false);
     setQuery('');
@@ -246,8 +71,7 @@ export function GroceriesScreen() {
   const openItem = items.find((i) => i.id === openId) ?? null;
   const amountItem = items.find((i) => i.id === amountId) ?? null;
   const amountProduct = productOf(amountItem?.product_id ?? null);
-  const notSaved = (id: string) => status === 'error' && pending.has(id);
-  const isNew = (i: GroceryRow) => !!i.added_by && i.added_by !== userId && Date.parse(i.created_at) > seenBefore;
+  const isNew = isNewSince(seenBefore);
   const showList = !(searching && parsed.name);
 
   return (
@@ -321,13 +145,14 @@ export function GroceriesScreen() {
           ) : (
             <>
               {sections.map((section) => (
-                <Section key={section.key || 'none'}
+                <Section key={section.key || 'none'} motion={motionName('head', section.key)}
                   label={mode === 'aisle' ? sectionTitleOf(section.key)
-                    : mode === 'recipe' ? (section.key ? data?.recipes.get(section.key) ?? '' : t('groceries.noRecipe'))
+                    : mode === 'recipe' ? recipeTitleOf(section.key)
                       : section.key}>
-                  <div className="list">
+                  <div {...named(motionName('card', section.key))}>
                     {section.items.map((item) => (
-                      <SwipeRow key={item.id} label={item.display} onRemove={() => remove(item)}>
+                      <SwipeRow key={item.id} label={item.display} onRemove={() => remove(item)}
+                        className="vt-move" style={{ '--vt': `grocery-${item.id}` } as CSSProperties}>
                         <Checkbox ring checked={false} label={item.display} onChange={(v) => toggle(item, v)} />
                         <button type="button" className="list-row__main list-row__tap" onClick={() => setOpenId(item.id)}>
                           <span className="list-row__title grocery-row__name">
@@ -352,13 +177,13 @@ export function GroceriesScreen() {
               ))}
 
               {cart.length > 0 && (
-                <Section label={t('groceries.inCart')}
+                <Section label={t('groceries.inCart')} motion="head-cart"
                   action={<Button small variant="text" onClick={clearCart}>{t('groceries.clear')}</Button>}>
-                  <div className="list">
+                  <div {...named('card-cart')}>
                     {cart.map((item) => {
                       const by = members.find((m) => m.user_id === item.checked_by);
                       return (
-                        <div key={item.id} className="list-row list-row--checked">
+                        <div key={item.id} className="list-row list-row--checked vt-move" style={{ '--vt': `grocery-${item.id}` } as CSSProperties}>
                           {/* Sage whoever ticked it: the avatar says who. */}
                           <Checkbox ring checked label={item.display} onChange={(v) => toggle(item, v)} />
                           <button type="button" className="list-row__main list-row__tap" onClick={() => toggle(item, false)}>
@@ -387,7 +212,7 @@ export function GroceriesScreen() {
       <CreateItemSheet name={creating} catalog={catalog} isAdmin={isAdmin} onClose={() => setCreating(null)} onCreate={create}
         onUseExisting={(p) => { setCreating(null); setQuery(productName(p, locale)); if (!onListByProduct.has(p.id)) add(p, typedFor(p)); }} />
       <ItemSheet item={openItem} catalog={catalog} onClose={() => setOpenId(null)} onChange={change} onRemove={remove}
-        onMoved={() => void Promise.all([reload(), reloadCatalog()])} />
+        onMoved={() => void reloadAll()} />
       <AmountSheet open={!!amountItem} title={t('groceries.amountOf', { name: amountItem?.display ?? '' })}
         value={{ quantity: amountItem?.quantity ?? null, unit: amountItem?.unit ?? null }}
         units={amountProduct ? unitsFor(amountProduct) : unitsFor({ default_aisle: amountItem?.aisle ?? 'other' })}

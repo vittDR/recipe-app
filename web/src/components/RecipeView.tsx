@@ -4,46 +4,27 @@
 // deck's badge at the bottom), then the body: stats, portions and who eats what,
 // cookware, ingredients for everyone at the table, steps. Macros, tags and
 // source are in the chart's sheet. What happens at the bottom (cook, or swipe) is the caller's.
-import { useMemo, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { classifyRow, plateParts } from '@logic/classify.ts';
 import { dietClassOf } from '@logic/ingredients.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { visibleTags } from '../lib/classes.ts';
-import { todayIn, useCatalog, useLive, useSave } from '../lib/hooks.ts';
-import { fetchPortion, fetchTablePlates, macrosOf, myPlate, scaleLines, type Portion, type TablePlate } from '../lib/portion.ts';
-import { INGREDIENT_SELECT } from '../lib/products.ts';
+import { useCatalog, useSave } from '../lib/hooks.ts';
+import { myPlate, plateMacros, scaleLines } from '../lib/portion.ts';
+import { type Table, useRecipeData } from '../lib/recipeView.ts';
 import { recipeTitle } from '../lib/recipeText.ts';
 import { useSession } from '../lib/session.tsx';
-import { must, supabase } from '../lib/supabase.ts';
-import type { HouseholdRecipe, Recipe, RecipeIngredient } from '../lib/types.ts';
+import type { Recipe } from '../lib/types.ts';
 import { AboutSheet } from './AboutSheet.tsx';
-import { AddToListSheet, loadProposals } from './AddToListSheet.tsx';
+import { AddToListSheet } from './AddToListSheet.tsx';
 import { Icon } from './Icon.tsx';
 import { PortionSplit } from './PortionSplit.tsx';
-import { HeartButton, HOUSEHOLD_RECIPE, saveFavorite } from './Rating.tsx';
+import { HeartButton, saveFavorite } from './Rating.tsx';
 import { RecipeBody } from './RecipeBody.tsx';
 import { Button, Spinner, imageStyle, recipeEmoji } from './ui.tsx';
 
-/** Who's at the table: a deck's eaters. Left out, everyone in the household. */
-export interface Table {
-  eaters: string[];
-  extra?: string[] | null;
-  /** Guests at the table: a plain portion each. */
-  guests?: number | null;
-}
+export type { Table } from '../lib/recipeView.ts';
 
-interface RecipeData {
-  recipe: Recipe;
-  ingredients: RecipeIngredient[];
-  portion: Portion | null;
-  /** Everyone's plate at the table, you first. */
-  plates: TablePlate[] | null;
-  /** Ingredient ids probably at home. */
-  atHome: Set<string>;
-  cooked: number;
-  /** The household's rating and heart. */
-  mark: HouseholdRecipe | null;
-}
 
 export function RecipeView({ id, preview, table, leading, badge, children, bottom }: {
   id: string;
@@ -61,45 +42,12 @@ export function RecipeView({ id, preview, table, leading, badge, children, botto
 }) {
   const { t, tn, locale } = useI18n();
   const catalog = useCatalog();
-  const { household, goals, members, userId } = useSession();
+  const { household, goals } = useSession();
   const save = useSave();
   const [listOpen, setListOpen] = useState(false);
   const [splitOpen, setSplitOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
-  const today = todayIn(household!.timezone);
-  const tableKey = table ? `:${[...table.eaters].sort().join(',')}+${[...(table.extra ?? [])].sort().join(',')}+${table.guests ?? 0}` : '';
-  const { data, reload, set } = useLive<RecipeData>(`recipe:${id}${tableKey}`, async () => {
-    const [r, ings, cooked, mark] = await Promise.all([
-      supabase.from('recipes').select('*').eq('id', id).single(),
-      supabase.from('recipe_ingredients').select(INGREDIENT_SELECT).eq('recipe_id', id).order('position'),
-      // Cooked, or planned for an evening that's past: eaten all the same.
-      supabase.from('meals').select('id', { count: 'exact', head: true })
-        .eq('household_id', household!.id).eq('recipe_id', id).neq('status', 'skipped')
-        .or(`status.eq.cooked,for_date.lt.${today}`),
-      supabase.from('household_recipes').select(HOUSEHOLD_RECIPE).eq('household_id', household!.id).eq('recipe_id', id).maybeSingle(),
-    ]);
-    const recipe = must(r) as Recipe;
-    const ingredients = must(ings) as RecipeIngredient[];
-    // Everyone at the table, each plate scaled part by part.
-    const at = table && { eaters: table.eaters, extra: table.extra ?? [], guests: table.guests ?? 0 };
-    const [proposals, portion, plates] = await Promise.all([
-      loadProposals(household!.id, ingredients),
-      fetchPortion(recipe, ingredients, at),
-      fetchTablePlates(recipe, ingredients, members, userId!, household!.id, at).catch(() => null),
-    ]);
-    return {
-      recipe,
-      ingredients,
-      portion,
-      plates,
-      atHome: new Set(proposals.filter((x) => !x.add).map((x) => x.ingredient.id)),
-      cooked: cooked.count ?? 0,
-      mark: (mark.data as HouseholdRecipe | null) ?? null,
-    };
-  }, [{ table: 'household_recipes', filter: `household_id=eq.${household!.id}` }]);
-  const listMeals = useMemo(() => (data
-    ? [{ recipe: data.recipe, ingredients: data.ingredients, potServings: data.portion?.pot_servings, potFactors: data.portion?.pot_factors }]
-    : []), [data]);
+  const { data, reload, set, listMeals } = useRecipeData(id, table);
 
   if (!data) {
     return (
@@ -125,8 +73,8 @@ export function RecipeView({ id, preview, table, leading, badge, children, botto
     : null;
   const fallback = portion ? null : myPlate(recipe, goals);
   const plateServings = portion?.servings ?? (fallback && recipe.kcal_per_serving ? fallback.kcal / recipe.kcal_per_serving : 1);
-  const plateMacros = macrosOf(recipe, parts, portion?.factors ?? null, plateServings, portion ?? fallback);
-  const servingMacros = macrosOf(recipe, parts, null, 1);
+  const myMacros = plateMacros(recipe, parts, portion?.factors ?? null, plateServings, portion ?? fallback);
+  const servingMacros = plateMacros(recipe, parts, null, 1);
 
   const favorite = !!data.mark?.favorite;
   const toggleFavorite = async (on: boolean) => {
@@ -174,7 +122,7 @@ export function RecipeView({ id, preview, table, leading, badge, children, botto
           recipe={recipe} ingredients={ingredients} />
       )}
       <AboutSheet open={aboutOpen} onClose={() => setAboutOpen(false)} title={recipeTitle(recipe, locale)}
-        plate={plateMacros} serving={servingMacros} goals={goals} estimated={recipe.macros_estimated}
+        plate={myMacros} serving={servingMacros} goals={goals} estimated={recipe.macros_estimated}
         tags={[
           ...about,
           ...(recipe.collection === 'original' || recipe.collection === 'web' ? [t(`collection.${recipe.collection}One`)] : []),

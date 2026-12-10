@@ -34,21 +34,27 @@ export function ToastHost() {
   const [current, setCurrent] = useState<{ msg: string; opts: ToastOptions } | null>(null);
   const anim = useRef(new Animated.Value(0)).current;
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /** The message showing now, for dismissToast (read outside a state updater, which must stay pure). */
+  const shown = useRef<string | null>(null);
 
   useEffect(() => {
     const leave = () => Animated.timing(anim, { toValue: 0, duration: 200, useNativeDriver: true })
-      .start(({ finished }) => finished && setCurrent(null));
+      .start(({ finished }) => {
+        if (!finished) return;
+        shown.current = null;
+        setCurrent(null);
+      });
     showToastImpl = (msg, opts) => {
+      shown.current = msg;
       setCurrent({ msg, opts });
       anim.setValue(0);
       Animated.spring(anim, { toValue: 1, useNativeDriver: true, friction: 7, tension: 90 }).start();
       clearTimeout(timer.current);
       timer.current = setTimeout(leave, opts.duration ?? (opts.action ? 5000 : 2400));
     };
-    hideToastImpl = (msg) => setCurrent((cur) => {
-      if (cur?.msg === msg) leave();
-      return cur;
-    });
+    hideToastImpl = (msg) => {
+      if (shown.current === msg) leave();
+    };
     return () => {
       showToastImpl = null;
       hideToastImpl = null;
@@ -83,6 +89,7 @@ export function ToastHost() {
         <Text style={[type.callout, { color: c.surface, fontWeight: '600', flexShrink: 1 }]}>{msg}</Text>
         {opts.action && (
           <Pressable hitSlop={10} onPress={() => {
+            shown.current = null;
             setCurrent(null);
             opts.action!.onClick();
           }}>
@@ -115,14 +122,23 @@ export function confirmSheet(question: string, opts: ConfirmOptions): Promise<bo
 export function useConfirmHost() {
   const { t } = useI18n();
   const [current, setCurrent] = useState<{ question: string; opts: ConfirmOptions; resolve: (ok: boolean) => void } | null>(null);
+  /** The question waiting for an answer: a new one replaces it, which answers it "no". */
+  const pending = useRef<((ok: boolean) => void) | null>(null);
   useEffect(() => {
-    confirmImpl = (question, opts) => new Promise((resolve) => setCurrent({ question, opts, resolve }));
+    confirmImpl = (question, opts) => new Promise((resolve) => {
+      pending.current?.(false);
+      pending.current = resolve;
+      setCurrent({ question, opts, resolve });
+    });
     return () => {
       confirmImpl = null;
+      pending.current?.(false);
+      pending.current = null;
     };
   }, []);
   const answer = (ok: boolean) => {
     current?.resolve(ok);
+    if (pending.current === current?.resolve) pending.current = null;
     setCurrent(null);
   };
   return { current, answer, cancelLabel: t('app.cancel') };

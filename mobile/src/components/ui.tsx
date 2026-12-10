@@ -14,9 +14,12 @@ import { useI18n } from '@platform/i18n';
 import { radius, space, touch, type, useTheme, type Colors, type TypeName } from '@/theme/index.tsx';
 import { Icon, type IconName } from './Icon.tsx';
 import { useConfirmHost } from './toast.tsx';
+import { recipeEmoji } from '@web/lib/recipeText.ts';
 
 export { confirmSheet, dismissToast, toast, ToastHost } from './toast.tsx';
 export { Icon, type IconName };
+/** Emoji placeholder for recipes without a photo (shared: @web/lib/recipeText.ts). */
+export { recipeEmoji };
 
 type ColorName = keyof Colors;
 
@@ -465,8 +468,14 @@ export function ModeBar({ title, onClose, right }: { title: ReactNode; onClose: 
 
 /** The top of a tab screen: an overline, the large title, and something on the right (avatars, a + button). */
 export function TabHeader({ overline, title, right }: { overline?: ReactNode; title: string; right?: ReactNode }) {
+  // 4pt of padding above and below, taken back by the margins: the layout is
+  // the same, but a 44pt button on the title's 36pt line (the groceries' sync
+  // icon) lies inside the row, where Android delivers its taps.
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: space(4), marginTop: space(8), marginBottom: space(6) }}>
+    <View style={{
+      flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: space(4),
+      marginTop: space(8) - 4, marginBottom: space(6) - 4, paddingVertical: 4,
+    }}>
       <View style={{ flexShrink: 1 }}>
         {overline != null && (typeof overline === 'string' ? <T v="callout" color="muted" weight="500" style={{ fontSize: 15 }}>{overline}</T> : overline)}
         <T v="title-l" accessibilityRole="header">{title}</T>
@@ -591,7 +600,8 @@ export function Sheet({ open, onClose, children, label, full }: {
       setMounted(true);
       Animated.spring(y, { toValue: 0, useNativeDriver: true, friction: 10, tension: 70 }).start();
     } else if (mounted) {
-      Animated.timing(y, { toValue: 1, duration: 220, useNativeDriver: true }).start(() => setMounted(false));
+      // Only once it's all the way down: reopened mid-close, the spring above stops this.
+      Animated.timing(y, { toValue: 1, duration: 220, useNativeDriver: true }).start(({ finished }) => finished && setMounted(false));
     }
   }, [open, mounted, y]);
 
@@ -690,18 +700,6 @@ export function Empty({ icon, title, detail, action }: { icon?: IconName; title:
   );
 }
 
-/** Emoji placeholder for recipes without a photo, stable per title (as on the web). */
-export function recipeEmoji(title: string, tags: string[] = []): string {
-  const t = `${title} ${tags.join(' ')}`.toLowerCase();
-  const table: [RegExp, string][] = [
-    [/curry|dal|dahl/, '🍛'], [/taco|burrito|mexic/, '🌮'], [/pasta|linguine|spaghetti|pâtes|penne/, '🍝'],
-    [/salmon|saumon|cod|cabillaud|fish|poisson/, '🐟'], [/prawn|crevette|shrimp/, '🍤'], [/soup|soupe/, '🍲'],
-    [/salad|salade|bowl/, '🥗'], [/egg|œuf|oeuf|omelette|shakshuka/, '🍳'], [/chicken|poulet/, '🍗'],
-    [/beef|bœuf|boeuf|steak/, '🥩'], [/pork|porc/, '🥓'], [/tofu|noodle|nouille|stir/, '🥢'],
-    [/pizza/, '🍕'], [/burger/, '🍔'], [/rice|riz|risotto/, '🍚'], [/veg|légume|au four|oven/, '🥘'],
-  ];
-  return table.find(([re]) => re.test(t))?.[1] ?? '🍽️';
-}
 
 const WEB_ORIGIN = (process.env.EXPO_PUBLIC_WEB_ORIGIN ?? '').replace(/\/$/, '');
 

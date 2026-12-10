@@ -5,14 +5,11 @@ import { useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { Button } from '../../components/ui.tsx';
 import { useI18n } from '../../i18n/index.tsx';
-import { clearPendingInvite, rememberInvite } from '../../lib/invite.ts';
+import { CODE_LENGTH as LENGTH, cleanCode as clean, clearPendingInvite, rememberInvite } from '../../lib/invite.ts';
 import { useStepProgress } from '../../lib/onboarding.ts';
 import { useSession } from '../../lib/session.tsx';
 import { supabase } from '../../lib/supabase.ts';
 import { Step } from './Step.tsx';
-
-const ALLOWED = /[A-HJ-NP-Z2-9]/g;
-const LENGTH = 6;
 
 export function JoinScreen() {
   const { t } = useI18n();
@@ -20,7 +17,6 @@ export function JoinScreen() {
   const navigate = useNavigate();
   const { session, household, refresh } = useSession();
   const progress = useStepProgress('join');
-  const clean = (s: string) => (s.toUpperCase().match(ALLOWED) ?? []).join('').slice(0, LENGTH);
   const [code, setCode] = useState(clean(params.code ?? ''));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

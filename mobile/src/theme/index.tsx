@@ -3,6 +3,7 @@
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { Appearance, useColorScheme } from 'react-native';
+import { readLocal, removeLocal, writeLocal } from '@web/lib/storage.ts';
 import { colors, shadows, type Colors, type Scheme } from './tokens.ts';
 
 export * from './tokens.ts';
@@ -12,13 +13,8 @@ export const THEMES: ThemePref[] = ['system', 'light', 'dark'];
 const STORAGE_KEY = 'dineamite.theme';
 
 function savedPref(): ThemePref {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === 'light' || saved === 'dark') return saved;
-  } catch {
-    // storage unavailable
-  }
-  return 'system';
+  const saved = readLocal(STORAGE_KEY);
+  return saved === 'light' || saved === 'dark' ? saved : 'system';
 }
 
 interface Theme {
@@ -43,12 +39,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setPrefState(p);
     // Native pickers, alerts and the keyboard follow it too.
     Appearance.setColorScheme(p === 'system' ? 'unspecified' : p);
-    try {
-      if (p === 'system') localStorage.removeItem(STORAGE_KEY);
-      else localStorage.setItem(STORAGE_KEY, p);
-    } catch {
-      // storage unavailable
-    }
+    if (p === 'system') removeLocal(STORAGE_KEY);
+    else writeLocal(STORAGE_KEY, p);
   }, []);
   const value = useMemo(() => ({ scheme, c: colors[scheme], shadow: shadows[scheme], pref, setPref }), [scheme, pref, setPref]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

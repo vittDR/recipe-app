@@ -2,10 +2,11 @@
 // module, the amount sheet (unit pills over a keypad), swipe to remove, the sync
 // icon and the bold match in search results.
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { GROCERY_UNITS } from '@logic/products.ts';
 import { useI18n } from '../i18n/index.tsx';
 import type { SyncStatus } from '../lib/listQueue.ts';
+import { readLocalJson, writeLocalJson } from '../lib/storage.ts';
 import { useAmount } from '../lib/units.ts';
 import { Icon } from './Icon.tsx';
 import { Button, Chip, Sheet, SheetHeader } from './ui.tsx';
@@ -72,20 +73,11 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'sep', '0', 'back'] a
 const CUSTOM_UNITS_KEY = 'dineamite.customUnits';
 
 const readCustomUnits = (): string[] => {
-  try {
-    const v = JSON.parse(localStorage.getItem(CUSTOM_UNITS_KEY) ?? '[]');
-    return Array.isArray(v) ? v.filter((u): u is string => typeof u === 'string') : [];
-  } catch {
-    return [];
-  }
+  const v = readLocalJson<unknown>(CUSTOM_UNITS_KEY);
+  return Array.isArray(v) ? v.filter((u): u is string => typeof u === 'string') : [];
 };
-const writeCustomUnits = (units: string[]) => {
-  try {
-    localStorage.setItem(CUSTOM_UNITS_KEY, JSON.stringify(units));
-  } catch {
-    // storage unavailable: the new unit lasts until the sheet closes
-  }
-};
+// Storage unavailable: the new unit lasts until the sheet closes.
+const writeCustomUnits = (units: string[]) => writeLocalJson(CUSTOM_UNITS_KEY, units);
 
 /**
  * Quantity and unit in one sheet: the units as pills (the item's suggested
@@ -202,11 +194,12 @@ export function AmountSheet({ open, title, value, units, allUnits, onClose, onDo
 const SWIPE_REMOVE = 90;
 
 /** A list row that swipes left to remove. Taps inside still work. */
-export function SwipeRow({ children, onRemove, label, className = '' }: {
+export function SwipeRow({ children, onRemove, label, className = '', style }: {
   children: ReactNode;
   onRemove: () => void;
   label: string;
   className?: string;
+  style?: CSSProperties;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; dx: number; active: boolean; id: number } | null>(null);
@@ -222,7 +215,7 @@ export function SwipeRow({ children, onRemove, label, className = '' }: {
   };
 
   return (
-    <div className={`swipe ${className}`}>
+    <div className={`swipe ${className}`} style={style}>
       <div className="swipe__behind" aria-hidden><Icon name="trash" /></div>
       <div
         ref={ref}

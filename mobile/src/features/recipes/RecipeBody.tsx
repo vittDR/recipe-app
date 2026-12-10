@@ -44,7 +44,7 @@ export function RecipeBody({ recipe, ingredients, portions, onPortions, atHome, 
   portions?: number | null;
   /** Opens who eats what; without it the portions are plain text. */
   onPortions?: () => void;
-  /** Ingredient ids probably at home: "at home" in sage on the row. */
+  /** Ingredient ids probably at home: a small sage house on the row. */
   atHome?: Set<string>;
   plate?: Plate | null;
   overline?: ReactNode;
@@ -62,7 +62,7 @@ export function RecipeBody({ recipe, ingredients, portions, onPortions, atHome, 
   // Only the gear the recipe uses; nothing it doesn't ("no oven").
   const cookware = equipmentLabels(recipe.equipment, i18n).map((e) => e.label);
   const lines = groupIngredients(ingredients);
-  // One row per item: quantity in its column, name, notes; "at home" when it's probably there.
+  // One row per item: quantity in its column, name, notes; the house when it's probably at home.
   const ingredientRow = (group: RecipeIngredient[]) => {
     const i = group[0];
     const notes = [
@@ -77,11 +77,12 @@ export function RecipeBody({ recipe, ingredients, portions, onPortions, atHome, 
           <T>{ingredientName(i, locale)}</T>
           {notes.length > 0 && <T v="footnote" color="muted">{notes.join(' · ')}</T>}
         </View>
-        {group.some((l) => atHome?.has(l.id)) && <T v="callout" weight="500" color="sage-strong">{t('recipe.atHome')}</T>}
+        {group.some((l) => atHome?.has(l.id)) && <Icon name="home" size={16} color={c['sage-strong']} label={t('recipe.probablyHome')} />}
       </View>
     );
   };
   const steps = recipeSteps(recipe, locale);
+  const anyHome = lines.some((g) => g.some((l) => atHome?.has(l.id)));
   const split = recipe.prep_min != null && recipe.cook_min ? t('recipe.split', { prep: recipe.prep_min, cook: recipe.cook_min }) : null;
   const metaText = [type.callout, { fontSize: 15, color: c['ink-2'] }];
 
@@ -122,6 +123,12 @@ export function RecipeBody({ recipe, ingredients, portions, onPortions, atHome, 
         <>
           <SectionHeading count={lines.length} action={ingredientsAction}>{t('recipe.ingredients')}</SectionHeading>
           <List style={{ marginTop: -space(4) }}>{lines.map(ingredientRow)}</List>
+          {anyHome && (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2), marginHorizontal: space(1), marginTop: -space(1) }}>
+              <Icon name="home" size={14} color={c['sage-strong']} />
+              <T v="caption" weight="500" color="sage-strong" style={{ fontSize: 13 }}>{t('recipe.probablyHome')}</T>
+            </View>
+          )}
         </>
       )}
 

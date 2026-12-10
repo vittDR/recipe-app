@@ -1,14 +1,15 @@
 // 12 Done: onboarding is over; "Lancer mon premier deck" opens Ce soir. A
 // joiner whose partner already launched a deck lands on that deck's state there.
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Button } from '../../components/ui.tsx';
 import { useI18n } from '../../i18n/index.tsx';
 import { finishOnboarding } from '../../lib/onboarding.ts';
 import { DONE_FAN as FAN } from '../../lib/onboardingArt.ts';
+import { loadDiet } from '../../lib/diet.ts';
+import { useSave } from '../../lib/hooks.ts';
 import { useSession } from '../../lib/session.tsx';
-import { supabase } from '../../lib/supabase.ts';
-import { DIETS, type Diet } from '../../lib/types.ts';
+import { useAsync } from '../../lib/useAsync.ts';
 
 const CONFETTI = [
   { l: 6, t: 10, c: 'var(--accent)', w: 9, h: 15, r: 20 },
@@ -25,17 +26,17 @@ export function DoneScreen() {
   const { t } = useI18n();
   const { userId, refresh } = useSession();
   const navigate = useNavigate();
+  const save = useSave();
   const [busy, setBusy] = useState(false);
-  const [diet, setDiet] = useState<Diet>('everything');
-  useEffect(() => {
-    void supabase.from('taste_rules').select('value').eq('user_id', userId!).eq('kind', 'diet').maybeSingle()
-      .then(({ data }) => { if (data && DIETS.includes(data.value as Diet)) setDiet(data.value as Diet); });
-  }, [userId]);
+  const diet = useAsync(() => loadDiet(userId!), [userId]).data ?? 'everything';
   const [left, right, front] = FAN[diet];
 
   const start = async () => {
     setBusy(true);
-    await finishOnboarding(userId!);
+    if (!(await save(finishOnboarding(userId!)))) {
+      setBusy(false);
+      return;
+    }
     await refresh();
     navigate('/', { replace: true });
   };

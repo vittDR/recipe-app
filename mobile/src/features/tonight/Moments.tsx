@@ -17,7 +17,7 @@ import { deckTable, fetchPortion, type Portion } from '@web/lib/portion.ts';
 import { INGREDIENT_SELECT } from '@web/lib/products.ts';
 import { recipeTitle } from '@web/lib/recipeText.ts';
 import type { Recipe, RecipeIngredient } from '@web/lib/types.ts';
-import { AvatarPair, Button, IconButton, List, ListRow, RecipePhoto, Sheet, SheetHeader, T } from '@/components/ui.tsx';
+import { AvatarPair, Button, IconButton, List, ListRow, RecipePhoto, Sheet, SheetHeader, T, toast } from '@/components/ui.tsx';
 import { AddToListSheet, loadProposals } from '@/features/groceries/AddToListSheet.tsx';
 import { RecipeFacts } from '@/features/recipes/RecipeBody.tsx';
 import { radius, space, useTheme, type Colors } from '@/theme/index.tsx';
@@ -65,14 +65,13 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
   const recipeId = data.deck.matched_recipe_id!;
   const home = eveningPath(data.deck.for_date, todayIn(household!.timezone));
   const card = data.cards.find((x) => x.recipe_id === recipeId);
-  const save = useSave();
   const [sheet, setSheet] = useState(false);
   const [others, setOthers] = useState(false);
   // A little celebration when it lands.
   useEffect(() => {
     if (visible) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
   }, [visible, recipeId]);
-  const { data: match } = useLive<{
+  const { data: match, error: matchError } = useLive<{
     recipe: Recipe; ingredients: RecipeIngredient[]; portion: Portion | null; matches: string[]; missing: number; mutual: boolean; mealId: string | null;
   }>(`match:${data.deck.id}:${recipeId}`, async () => {
     const [r, ings, m, meal] = await Promise.all([
@@ -87,18 +86,20 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
       loadProposals(household!.id, ingredients),
       fetchPortion(recipe, ingredients, deckTable(data.deck)),
     ]);
-    const matches = ((m.data ?? []) as { recipe_id: string }[]).map((x) => x.recipe_id);
+    const matches = ((must(m) ?? []) as { recipe_id: string }[]).map((x) => x.recipe_id);
     return {
       recipe,
       ingredients,
       portion,
       matches,
       missing: proposals.filter((x) => x.add).length,
-      mealId: (meal.data as { id: string } | null)?.id ?? null,
+      mealId: (must(meal) as { id: string } | null)?.id ?? null,
       // A recipe everyone said yes to; only decks settled by the old tie-break (removed) can be otherwise.
       mutual: data.deck.who_eating.length === 1 || matches.includes(recipeId),
     };
   });
+  // Not loaded (offline): the card's recipe still shows; say the rest couldn't load.
+  useEffect(() => { if (matchError && !match) toast(t('app.error')); }, [matchError, match, t]);
   const recipe = match?.recipe ?? card?.recipe ?? null;
   const portion = match?.portion ?? null;
   const listMeals = useMemo(() => (match ? [{
@@ -112,7 +113,9 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
     .filter((r): r is Recipe => !!r);
   const choose = async (id: string) => {
     setOthers(false);
-    await save(supabase.rpc('choose_match', { p_deck: data.deck.id, p_recipe: id }));
+    const { error } = await supabase.rpc('choose_match', { p_deck: data.deck.id, p_recipe: id });
+    // meal_changed: that evening's dinner was replaced by hand since the match; it stays.
+    if (error) toast(t(error.message.includes('meal_changed') ? 'match.mealChanged' : 'app.saveFailed'));
   };
   const insets = useSafeAreaInsets();
   const said = !match || match.mutual

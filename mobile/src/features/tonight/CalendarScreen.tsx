@@ -26,14 +26,16 @@ import { isoWeekday, todayIn, useLive } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
-import { addDays, isDate, monthDays, monthStart, weekOf } from '@web/lib/dates.ts';
+import { addDays, isDate, monthDays, monthStart, noonUTC, weekOf } from '@web/lib/dates.ts';
 import { cooksOn, eveningPath } from '@web/lib/plan.ts';
 import type { Deck, HouseholdRecipe, PlanDate, PlanDay, Recipe } from '@web/lib/types.ts';
 import { DayCell, type DayMeal, useWeekdayNames } from '@/components/Choice.tsx';
 import { IconButton, Spinner, T, useBack } from '@/components/ui.tsx';
 import { HOUSEHOLD_RECIPE } from '@/features/recipes/Rating.tsx';
 import { space, touch, type, useTheme } from '@/theme/index.tsx';
-import { DayBadge, type DayState, useBadgeLabel } from './WeekStrip.tsx';
+import { DayBadge } from './WeekStrip.tsx';
+import { type DayState, useBadgeLabel } from '@web/lib/weekStrip.ts';
+import { cap } from '@web/lib/text.ts';
 
 /** How far ahead the calendar goes, in months after this one. */
 const MONTHS_AHEAD = 3;
@@ -174,7 +176,6 @@ export function CalendarScreen() {
   const monthName = new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC' });
   const monthYear = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const long = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
-  const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   const weekdays = useWeekdayNames();
   const thisYear = today.slice(0, 4);
   const open = (date: string) => router.dismissTo(eveningPath(date, today) as never);
@@ -214,7 +215,7 @@ export function CalendarScreen() {
             <T color="muted" center style={{ marginTop: space(8), marginBottom: insets.bottom + space(9) }}>{t('calendar.earlier')}</T>
           ) : <View style={{ height: insets.bottom + space(9) }} />}
           renderItem={({ item: m }) => (
-            <Month label={cap((m.slice(0, 4) === thisYear ? monthName : monthYear).format(new Date(`${m}T12:00:00Z`)))}
+            <Month label={cap((m.slice(0, 4) === thisYear ? monthName : monthYear).format(noonUTC(m)))}
               first={m} cells={cells.get(m) ?? []} from={from} long={long} onOpen={open} />
           )} />
       )}
@@ -239,7 +240,7 @@ const Month = memo(function Month({ label, first, cells, from, long, onOpen }: {
             {Array.from({ length: 7 }, (_, i) => {
               const cell = row[i];
               return cell
-                ? <Day key={cell.date} cell={cell} from={cell.date === from} label={long.format(new Date(`${cell.date}T12:00:00Z`))} onOpen={onOpen} />
+                ? <Day key={cell.date} cell={cell} from={cell.date === from} label={long.format(noonUTC(cell.date))} onOpen={onOpen} />
                 : <View key={`_${i}`} style={{ flex: 1 }} />;
             })}
           </View>

@@ -13,7 +13,7 @@
 // the share of the most restrained eater. Without a model, the v1 profile
 // (recommend.ts) is used, with a treat slot for people who mind their diet.
 
-import { SEASONS, type MealIntent, type Season } from './classify.ts';
+import { QUICK_MAX_MIN, SEASONS, type MealIntent, type Season } from './classify.ts';
 import { type DeckFacets, type DeckFilters, filterCount, matchesDeckFilters } from './deckFilters.ts';
 import { type Equipment, missingAppliances } from './facets.ts';
 import { dishFeature, kindKeys, type TasteProfile } from './profile.ts';
@@ -22,6 +22,7 @@ import {
 } from './recommend.ts';
 import { type EaterTargets, type PotSplit, type RecipeMacros, splitPot } from './portions.ts';
 import type { Plate } from './plate.ts';
+import { clampFrequency } from './frequency.ts';
 import type { StyleModel } from './style.ts';
 
 /** Flexitarian filters nothing but leans away from meat; vegan keeps only recipes tagged vegan. */
@@ -126,7 +127,6 @@ export interface RecipeHistory {
   yes: number;
   pass: number;
   cooked: number;
-  lastCookedAt?: string; // ISO date
 }
 
 export interface DeckOptions {
@@ -136,8 +136,6 @@ export interface DeckOptions {
    * from the eaters' style models, and 1 for eaters without one.
    */
   variety?: number;
-  /** @deprecated Ignored: decks are built in tiers (deckShape). */
-  newShare?: number;
   mood?: Mood;
   maxMinutes?: number | null;
   /** Protein, cuisine, base, spice (deckFilters.ts): hard filters, like time. */
@@ -269,7 +267,7 @@ export function passesHardFilters(recipe: CandidateRecipe, members: DeckMember[]
 
 function moodScore(recipe: CandidateRecipe, mood: Mood | undefined): number {
   if (!mood || mood === 'any') return 0;
-  if (mood === 'quick' && recipe.totalMin && recipe.totalMin <= 25) return 1;
+  if (mood === 'quick' && recipe.totalMin && recipe.totalMin <= QUICK_MAX_MIN) return 1;
   if (mood === 'healthy') {
     // Its composition first (the same rule as the Recipes tab's filter), then what the dish is for.
     if (recipe.healthy) return 1;
@@ -290,6 +288,16 @@ function moodScore(recipe: CandidateRecipe, mood: Mood | undefined): number {
   if (mood === 'comfort' && recipe.ingredientNames.includes('pasta')) return 1;
   const tags = recipe.tags.map((t) => t.toLowerCase());
   return MOOD_TAGS[mood].some((t) => tags.includes(t)) ? 1 : 0;
+}
+
+// The pantry as a Set, made once per list rather than once per recipe scored.
+const pantrySets = new WeakMap<string[], Set<string>>();
+const NO_PANTRY = new Set<string>();
+function pantrySet(pantry: string[] | undefined): Set<string> {
+  if (!pantry) return NO_PANTRY;
+  let set = pantrySets.get(pantry);
+  if (!set) pantrySets.set(pantry, set = new Set(pantry.map((p) => p.toLowerCase())));
+  return set;
 }
 
 export function scoreRecipe(
@@ -330,11 +338,15 @@ export function scoreRecipe(
     if (m.style && recipe.plates?.length) {
       // The dish's own effect too: what this person (and other households, population.ts) said about this very dish.
       const own = [...features, dishFeature(recipe.id)];
-      const f = m.style.frequency(recipe.plates, own);
+      // rawFrequency = best plate's style + taste, worked out once here rather than for each of its uses.
+      const t = m.style.taste(own);
+      const styles = recipe.plates.map((p) => m.style!.style(p));
+      const raw = Math.max(...styles) + t;
+      const f = clampFrequency(raw);
       frequency = f;
-      taste = tasteOfFrequency(m.style.rawFrequency(recipe.plates, own));
+      taste = tasteOfFrequency(raw);
       explore += m.style.uncertainty(recipe.plates[0], own);
-      if (recipe.plates.length > 1 && f - m.style.frequency([recipe.plates[0]], own) >= ADJUSTABLE_GAIN) adjustable = true;
+      if (recipe.plates.length > 1 && f - clampFrequency(styles[0] + t) >= ADJUSTABLE_GAIN) adjustable = true;
       fitFactor = STYLE_FIT_FACTOR;
     } else if (m.profile) {
       taste = tasteScore(features, m.profile);
@@ -356,7 +368,7 @@ export function scoreRecipe(
   explore /= count;
   fitW = members.length ? fitW / count : fitWeight(0.5);
 
-  const pantry = new Set((opts.pantry ?? []).map((p) => p.toLowerCase()));
+  const pantry = pantrySet(opts.pantry);
   const pantryHits = recipe.ingredientNames.filter((n) => pantry.has(n));
   const pantryScore = recipe.ingredientNames.length ? pantryHits.length / recipe.ingredientNames.length : 0;
 
@@ -505,18 +517,25 @@ export function buildDeck(
     if (daysAgo(scored[i]) < REST_DAYS && !back.has(scored[i])) scored.splice(i, 1);
   }
   const featuresOf = (s: Scored) => s.r.features ?? s.r.tags;
-  // Tastes compared relative to each eater's own average over the library: someone who says
-  // yes to most things isn't automatically the keener one.
   // Half raw, half relative to the eater's own average over the library: someone who likes
   // most things isn't automatically the keener one, but a dish they love still counts as theirs.
+  // Worked out once per dish, not in every comparison of the sorts below.
   const means = members.map((_, j) => (scored.length ? scored.reduce((sum, s) => sum + s.tastes[j], 0) / scored.length : 0));
-  const relative = (s: Scored) => s.tastes.map((t, j) => t - 0.5 * means[j]);
-  const min = (s: Scored) => (s.tastes.length ? Math.min(...relative(s)) : 0);
-  const max = (s: Scored) => (s.tastes.length ? Math.max(...relative(s)) : 0);
-  const rawMin = (s: Scored) => (s.tastes.length ? Math.min(...s.tastes) : 0);
+  const tasteStats = new Map(scored.map((s) => {
+    const rel = s.tastes.map((t, j) => t - 0.5 * means[j]);
+    const n = s.tastes.length;
+    return [s, { rel, min: n ? Math.min(...rel) : 0, max: n ? Math.max(...rel) : 0, rawMin: n ? Math.min(...s.tastes) : 0 }];
+  }));
+  const relative = (s: Scored) => tasteStats.get(s)!.rel;
+  const min = (s: Scored) => tasteStats.get(s)!.min;
+  const max = (s: Scored) => tasteStats.get(s)!.max;
+  const rawMin = (s: Scored) => tasteStats.get(s)!.rawMin;
   const closeValue = (s: Scored) => s.base + CLOSE_TASTE_WEIGHT * min(s);
   const nearValue = (s: Scored) => s.base + NEAR_TASTE_WEIGHT * (0.4 * min(s) + 0.6 * max(s)) + 0.5 * EXPLORE_WEIGHT * k * s.explore;
-  const left = (picked: Scored[]) => scored.filter((s) => !picked.includes(s));
+  const left = (picked: Scored[]) => {
+    const out = new Set(picked);
+    return scored.filter((s) => !out.has(s));
+  };
 
   // 1. Very close to everyone.
   const close = diversePick([...scored].sort((a, b) => closeValue(b) - closeValue(a)), shape.close, closeValue, featuresOf, [], penalty);
@@ -588,7 +607,7 @@ export function buildDeck(
       treat.reason = 'treat';
       treat.tier = 'near';
       treat.value = nearValue(treat);
-      if (inDeck.length >= size && near.length) near.pop(); // the last "close" pick
+      if (inDeck.length >= size && near.length) near.pop(); // the last "close" (near tier) pick
       near.push(treat);
     }
   }

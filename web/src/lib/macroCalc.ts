@@ -50,7 +50,7 @@ export type HeightUnit = 'cm' | 'ftin';
 export type WeightUnit = 'kg' | 'lb';
 
 /** Feet and inches as 5′ 7″. */
-export const formatFtIn = (inches: number) => `${Math.floor(inches / 12)}′ ${inches % 12}″`;
+const formatFtIn = (inches: number) => `${Math.floor(inches / 12)}′ ${inches % 12}″`;
 
 /** What's typed, kept in each unit's own numbers so switching unit and back gives the same value. */
 interface Typed { age: number; cm: number; ft: number; inch: number; kg: number; lb: number }

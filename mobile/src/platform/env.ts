@@ -22,9 +22,10 @@ export function isOnline(): boolean {
   return online;
 }
 
-/** Calls `fn` when the device is back online. */
-export function onOnline(fn: () => void): void {
+/** Calls `fn` when the device is back online. Returns a function that stops it. */
+export function onOnline(fn: () => void): () => void {
   onlineListeners.add(fn);
+  return () => void onlineListeners.delete(fn);
 }
 
 /** Calls `fn` when the app comes back to the foreground. Returns a function that stops it. */

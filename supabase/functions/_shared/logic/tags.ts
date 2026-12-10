@@ -6,6 +6,8 @@
 // Catalogue rows of kind 'ingredient' (chicken, rice…: the ingredient list
 // already says it) and 'noise' (dinner, plat principal…) are words to drop.
 
+import { foldKey } from './text.ts';
+
 export interface TagEntry {
   name: string;
   /** null = shared catalogue. */
@@ -21,14 +23,7 @@ export const MAX_TAGS = 12;
 /** Lowercase, no accents, punctuation as spaces: "Plat mijoté" = "plat mijote".
  *  Mirrors public.product_key() (no plurals: aliases list them). */
 export function tagKey(s: string): string {
-  return s
-    .toLowerCase()
-    .replace(/œ/g, 'oe')
-    .replace(/æ/g, 'ae')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
+  return foldKey(s);
 }
 
 /** How a typed or imported tag is stored when it's new: lowercase, single spaces. */

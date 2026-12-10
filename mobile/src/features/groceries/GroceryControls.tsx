@@ -9,6 +9,7 @@ import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { GROCERY_UNITS } from '@logic/products.ts';
 import { useI18n } from '@platform/i18n';
 import type { SyncStatus } from '@web/lib/listQueue.ts';
+import { readLocalJson, writeLocalJson } from '@web/lib/storage.ts';
 import { useAmount } from '@web/lib/units.ts';
 import { Button, Chip, Icon, IconButton, Input, Press, Sheet, SheetHeader, T } from '@/components/ui.tsx';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
@@ -89,20 +90,11 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'sep', '0', 'back'] a
 const CUSTOM_UNITS_KEY = 'dineamite.customUnits';
 
 const readCustomUnits = (): string[] => {
-  try {
-    const v = JSON.parse(localStorage.getItem(CUSTOM_UNITS_KEY) ?? '[]');
-    return Array.isArray(v) ? v.filter((u): u is string => typeof u === 'string') : [];
-  } catch {
-    return [];
-  }
+  const v = readLocalJson<unknown>(CUSTOM_UNITS_KEY);
+  return Array.isArray(v) ? v.filter((u): u is string => typeof u === 'string') : [];
 };
-const writeCustomUnits = (units: string[]) => {
-  try {
-    localStorage.setItem(CUSTOM_UNITS_KEY, JSON.stringify(units));
-  } catch {
-    // storage unavailable: the new unit lasts until the sheet closes
-  }
-};
+// Storage unavailable: the new unit lasts until the sheet closes.
+const writeCustomUnits = (units: string[]) => writeLocalJson(CUSTOM_UNITS_KEY, units);
 
 /**
  * Quantity and unit in one sheet: the units as pills (the item's suggested
@@ -273,15 +265,22 @@ export function SyncIcon({ status, onRetry }: { status: SyncStatus; onRetry: () 
     return () => loop.stop();
   }, [status, spin]);
   if (status === 'idle') return null;
+  // 44pt to tap, but only the title's 36pt line in the layout (-4 above and
+  // below), so the header doesn't grow, and the list jump, while saving.
+  const slot = { marginVertical: -4 };
   if (status === 'syncing') {
     return (
       <Animated.View accessibilityRole="progressbar" accessibilityLabel={t('groceries.syncSaving')}
-        style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }}>
+        style={[slot, { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }]}>
         <Icon name="sync" size={20} color={c.muted} />
       </Animated.View>
     );
   }
-  return <IconButton name="alert" size={20} color={c.danger} label={t('groceries.syncError')} onPress={onRetry} />;
+  return (
+    <View style={slot}>
+      <IconButton name="alert" size={20} color={c.danger} label={t('groceries.syncError')} onPress={onRetry} />
+    </View>
+  );
 }
 
 const fold = (ch: string) => ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().charAt(0) || ch;

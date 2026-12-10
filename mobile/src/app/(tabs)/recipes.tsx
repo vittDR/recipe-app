@@ -14,14 +14,15 @@ import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
 import { useDiet } from '@web/lib/diet.ts';
 import { effortLabels } from '@web/lib/facets.ts';
-import { dailyOrder, LIBRARY_SELECT, searchLibrary, type LibraryFilter, type LibraryRow } from '@web/lib/library.ts';
+import { dailyOrder, LIBRARY_FILTERS, LIBRARY_SELECT, searchLibrary, type LibraryFilter, type LibraryRow } from '@web/lib/library.ts';
 import { myPlate } from '@web/lib/portion.ts';
 import { recipeTitle } from '@web/lib/recipeText.ts';
+import { toggled } from '@web/lib/sets.ts';
 import { useTags } from '@web/lib/tags.ts';
-import { RECIPE_COLLECTIONS } from '@web/lib/types.ts';
 import {
   Button, Chip, Icon, List, ListRow, Press, RecipePhoto, SearchField, Sheet, SheetHeader, Spinner, T, TabHeader, Tag,
 } from '@/components/ui.tsx';
+import { CopiedLink } from '@/features/recipes/CopiedLink.tsx';
 import { radius, space, touch, useTheme } from '@/theme/index.tsx';
 
 /**
@@ -72,7 +73,8 @@ export default function RecipesScreen() {
     must(await supabase.from('library_recipes').select(LIBRARY_SELECT).order('created_at', { ascending: false })) as LibraryRow[],
   [{ table: 'recipes', filter: `household_id=eq.${household!.id}` }]);
 
-  const day = useMemo(() => todayIn(household!.timezone), [household]);
+  // Per render, not memoised: the day changes at midnight with the screen open.
+  const day = todayIn(household!.timezone);
   // Only what this person eats: a vegetarian never sees the household's steak. The catalogue keeps every ingredient.
   const diet = useDiet();
   const library = useMemo(() => (data && catalog && diet
@@ -87,14 +89,10 @@ export default function RecipesScreen() {
     [ordered, query, filter, facets, catalog, tags],
   );
 
-  const toggle = (f: RecipeFilter) => setFacets((cur) => {
-    const next = new Set(cur);
-    if (!next.delete(f)) next.add(f);
-    return next;
-  });
+  const toggle = (f: RecipeFilter) => setFacets((cur) => toggled(cur, f));
 
   const ready = !((loading && !data) || !catalog || !diet);
-  const filters: LibraryFilter[] = ['all', ...RECIPE_COLLECTIONS];
+  const filters: LibraryFilter[] = LIBRARY_FILTERS;
   const header = (
     <View>
       <TabHeader title={t('recipes.title')} right={(
@@ -171,6 +169,7 @@ export default function RecipesScreen() {
 
       <Sheet open={adding} onClose={() => setAdding(false)} label={t('import.newTitle')}>
         <SheetHeader title={t('import.newTitle')} subtitle={t('import.how')} />
+        <CopiedLink open={adding} onImport={(url) => { setAdding(false); router.push({ pathname: '/recipes/new', params: { url } }); }} />
         {/* The same menu card as on Nous: rows in one list, each with its icon tile. */}
         <List>
           <ListRow tile="accent" icon={<Icon name="link" size={18} color={c['accent-text']} />} chevron

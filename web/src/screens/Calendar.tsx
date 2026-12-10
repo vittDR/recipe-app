@@ -20,14 +20,16 @@ import { Icon } from '../components/Icon.tsx';
 import { HOUSEHOLD_RECIPE } from '../components/Rating.tsx';
 import { DayCell, useWeekdayNames } from '../components/Choice.tsx';
 import { Spinner } from '../components/ui.tsx';
-import { DayBadge, type DayState, useBadgeLabel } from '../components/WeekStrip.tsx';
+import { DayBadge } from '../components/WeekStrip.tsx';
+import { type DayState, useBadgeLabel } from '../lib/weekStrip.ts';
 import { useI18n } from '../i18n/index.tsx';
-import { addDays, isDate, monthDays, monthStart, weekOf } from '../lib/dates.ts';
+import { addDays, isDate, monthDays, monthStart, noonUTC, weekOf } from '../lib/dates.ts';
 import { isoWeekday, todayIn, useLive } from '../lib/hooks.ts';
 import { cooksOn, eveningPath } from '../lib/plan.ts';
 import { useSession } from '../lib/session.tsx';
 import { must, supabase } from '../lib/supabase.ts';
 import type { Deck, HouseholdRecipe, PlanDate, PlanDay, Recipe } from '../lib/types.ts';
+import { cap } from '../lib/text.ts';
 
 /** How far ahead the calendar goes, in months after this one. */
 const MONTHS_AHEAD = 3;
@@ -115,7 +117,6 @@ export function CalendarScreen() {
   const monthName = new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC' });
   const monthYear = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const long = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
-  const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   const weekdays = useWeekdayNames();
   const badgeLabel = useBadgeLabel();
   const ringedUntil = addDays(weekOf(today)[0], RINGED_DAYS);
@@ -139,7 +140,7 @@ export function CalendarScreen() {
         <>
           {months.map((m) => {
             const days = monthDays(m);
-            const label = cap((m.slice(0, 4) === thisYear ? monthName : monthYear).format(new Date(`${m}T12:00:00Z`)));
+            const label = cap((m.slice(0, 4) === thisYear ? monthName : monthYear).format(noonUTC(m)));
             return (
               <section key={m} className="calendar__month" ref={m === monthStart(today) ? current : undefined} aria-label={label}>
                 <h2 className="calendar__month-name">{label}</h2>
@@ -156,7 +157,7 @@ export function CalendarScreen() {
                     return (
                       <button key={date} type="button" className={cls} ref={date === today ? todayCell : undefined}
                         style={i === 0 ? { gridColumnStart: isoWeekday(date) } : undefined}
-                        aria-label={[long.format(new Date(`${date}T12:00:00Z`)), meal?.recipe?.title, badge && badgeLabel(badge)].filter(Boolean).join(', ')}
+                        aria-label={[long.format(noonUTC(date)), meal?.recipe?.title, badge && badgeLabel(badge)].filter(Boolean).join(', ')}
                         aria-current={date === today ? 'date' : undefined}
                         onClick={() => navigate(eveningPath(date, today))}>
                         {/* Today stays the filled circle; a dinner is its photo, ringed until it is cooked. */}

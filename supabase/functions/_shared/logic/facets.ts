@@ -2,7 +2,7 @@
 // filters (healthy, comfort, high protein, diet, veggie…). Pure, shared by the
 // web app, the import function and the seed build script.
 
-import { isHealthy, type RecipeClassification } from './classify.ts';
+import { isHealthy, QUICK_MAX_MIN, type RecipeClassification } from './classify.ts';
 import { MOOD_TAGS } from './deck.ts';
 
 export type Difficulty = 'easy' | 'medium' | 'hard';
@@ -70,7 +70,6 @@ export const RECIPE_FILTERS: RecipeFilter[] = [
 
 export const HIGH_PROTEIN_G = 35;
 export const DIET_MAX_KCAL = 500;
-export const QUICK_MAX_MIN = 25;
 
 const has = (r: FacetRecipe, tag: string) => r.tags.some((t) => t.toLowerCase() === tag);
 

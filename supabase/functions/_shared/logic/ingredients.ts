@@ -3,6 +3,7 @@
 // Handles common English, French and Italian recipe phrasing.
 
 import { gramsPerCup } from './density.ts';
+import { foldKey } from './text.ts';
 
 export type Aisle =
   | 'produce' | 'meat_fish' | 'dairy_eggs' | 'bakery' | 'pantry' | 'spices'
@@ -50,6 +51,10 @@ export interface NormalisedIngredient extends ParsedIngredient {
   catalog?: CatalogEntry;
 }
 
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 // Canonical unit -> spellings (lowercase, without trailing dot).
 const UNIT_SPELLINGS: Record<string, string[]> = {
   g: ['g', 'gr', 'gram', 'grams', 'gramme', 'grammes'],
@@ -75,8 +80,9 @@ const UNIT_LOOKUP = new Map<string, string>();
 for (const [unit, spellings] of Object.entries(UNIT_SPELLINGS)) {
   for (const s of spellings) UNIT_LOOKUP.set(s, unit);
 }
-// Longest first so "c. à soupe" wins over "c".
-const UNIT_PATTERNS = [...UNIT_LOOKUP.keys()].sort((a, b) => b.length - a.length);
+// Longest first so "c. à soupe" wins over "c"; each compiled once.
+const UNIT_PATTERNS = [...UNIT_LOOKUP.keys()].sort((a, b) => b.length - a.length)
+  .map((spelling) => ({ spelling, re: new RegExp(`^${escapeRegExp(spelling)}\\.?(?=\\s|$|\\b)`, 'i') }));
 
 // Grams per unit for weight/volume units (volume assumes water density).
 const GRAMS_PER_UNIT: Record<string, number> = {
@@ -86,21 +92,20 @@ const GRAMS_PER_UNIT: Record<string, number> = {
 const UNICODE_FRACTIONS: Record<string, number> = {
   '½': 0.5, '¼': 0.25, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': 0.125,
 };
+const FRACTION_PATTERNS = Object.entries(UNICODE_FRACTIONS).map(([ch, v]) => ({ re: new RegExp(`(\\d)?\\s*${ch}`), v }));
 
 const FILLER_WORDS = /^(?:(?:of|de|du|des|la|le|les|di|del|della|dello|dei|degli|delle)\s+|[dl]['’]\s*)/i;
 
-function escapeRegExp(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-/** Parses the leading quantity: "1 1/2", "1.5", "1,5", "½", "2-3" (takes the upper bound). */
+/** Parses the leading quantity: "1 1/2", "1.5", "1,5", "½", "2-3" (takes the upper bound). "1/0" has none. */
 function parseQuantity(text: string): { quantity: number | null; rest: string } {
   let s = text.trim();
-  for (const [ch, v] of Object.entries(UNICODE_FRACTIONS)) {
-    s = s.replace(new RegExp(`(\\d)?\\s*${ch}`), (_m, d) => ` ${(d ? Number(d) : 0) + v} `).trim();
+  for (const { re, v } of FRACTION_PATTERNS) {
+    s = s.replace(re, (_m, d) => ` ${(d ? Number(d) : 0) + v} `).trim();
   }
   const m = s.match(/^(\d+(?:[.,]\d+)?)(?:\s+(\d+)\/(\d+)|\/(\d+))?(?:\s*(?:-|–|to|à)\s*(\d+(?:[.,]\d+)?))?/i);
   if (!m) return { quantity: null, rest: s };
+  // A zero denominator is a typo, not infinity: no amount rather than a wrong one.
+  if (Number(m[3] ?? 1) === 0 || Number(m[4] ?? 1) === 0) return { quantity: null, rest: s };
   let q = Number(m[1].replace(',', '.'));
   if (m[2] && m[3]) q += Number(m[2]) / Number(m[3]);
   if (m[4]) q = q / Number(m[4]);
@@ -119,8 +124,7 @@ export function parseIngredientLine(line: string, { units = true } = {}): Parsed
 
   let unit: string | null = null;
   const lower = s.toLowerCase();
-  for (const spelling of units ? UNIT_PATTERNS : []) {
-    const re = new RegExp(`^${escapeRegExp(spelling)}\\.?(?=\\s|$|\\b)`, 'i');
+  for (const { spelling, re } of units ? UNIT_PATTERNS : []) {
     if (re.test(lower)) {
       // Single letters are units only when a quantity precedes them ("2 l", not "l'ail").
       if (spelling.length === 1 && quantity === null) break;
@@ -144,12 +148,9 @@ function singular(word: string): string {
   return word;
 }
 
-function stripAccents(s: string): string {
-  return s.normalize('NFD').replace(/[̀-ͯ]/g, '');
-}
-
+/** Names matched in memory against keys made here from the catalogue: folded (text.ts), each word singular. */
 function keyOf(s: string): string {
-  return stripAccents(s.toLowerCase()).split(/\s+/).map(singular).join(' ').trim();
+  return foldKey(s).split(' ').map(singular).join(' ');
 }
 
 export class Catalog {
@@ -168,7 +169,7 @@ export class Catalog {
       for (const n of [e.name, e.name_fr, e.name_it, ...(e.aliases ?? [])]) {
         if (!n) continue;
         const k = keyOf(n);
-        if (!this.byKey.has(k)) this.byKey.set(k, e);
+        if (k && !this.byKey.has(k)) this.byKey.set(k, e);
       }
     }
     // Longest names first so "chicken thigh" beats "chicken".
@@ -238,7 +239,8 @@ export function combineAmounts(
     return { quantity: Math.round(counted.reduce((s, l) => s + l.quantity, 0) * 100) / 100, unit: counted[0].unit };
   } else {
     const weighed = counted.map((l) => ({ ...l, grams: gramsOf(l, entry) }));
-    const known = weighed.filter((l) => l.grams !== null);
+    // A line weighing nothing can't set the unit (it would divide by zero).
+    const known = weighed.filter((l) => l.grams !== null && l.grams > 0);
     if (known.length === 0) {
       // Nothing to convert through: the first line's unit, its lines added up.
       unit = counted[0].unit;
@@ -398,6 +400,8 @@ export function estimateMacros(
   const missing = { fat: 0, carbs: 0, fiber: 0 };
   let estimated = false;
   const unknown: string[] = [];
+  // Lines that actually weighed in: seasoning without an amount leaves the totals alone but says nothing either.
+  let measured = 0;
   for (const ing of ingredients) {
     if (ing.guessed) estimated = true;
     const entry = ing.catalog;
@@ -411,6 +415,7 @@ export function estimateMacros(
       continue;
     }
     const k = (entry.kcal_100g * grams) / 100;
+    measured += 1;
     kcal += k;
     protein += ((entry.protein_100g ?? 0) * grams) / 100;
     for (const n of ['fat', 'carbs', 'fiber'] as const) {
@@ -420,8 +425,7 @@ export function estimateMacros(
     }
   }
   const s = servings > 0 ? servings : 1;
-  const counted = ingredients.length - unknown.length;
-  if (counted === 0) {
+  if (measured === 0) {
     return {
       kcalPerServing: null, proteinGPerServing: null, fatGPerServing: null, carbsGPerServing: null, fiberGPerServing: null,
       estimated: true, unknown,

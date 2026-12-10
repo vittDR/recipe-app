@@ -32,14 +32,6 @@ export function groupIngredients<T extends Pick<RecipeIngredient, 'id' | 'name' 
   return [...groups.values()];
 }
 
-/**
- * A name inside a sentence: "Vous avez refusé blanc de poulet…", not "…refusé
- * Blanc de poulet…". Acronyms stay as they are ("MSG").
- */
-export function inSentence(name: string, locale: string): string {
-  return /^\p{Lu}{2}/u.test(name) ? name : name.charAt(0).toLocaleLowerCase(locale) + name.slice(1);
-}
-
 export interface GroceryCatalog {
   index: ProductIndex;
   products: Product[];
@@ -93,7 +85,7 @@ function buildCatalog(shared: Product[], h: HouseholdRows): GroceryCatalog {
   };
 }
 
-export async function loadGroceryCatalog(hid: string): Promise<GroceryCatalog> {
+async function loadGroceryCatalog(hid: string): Promise<GroceryCatalog> {
   const [shared, own, prefs, stores, aisles] = await Promise.all([
     loadSharedProducts(),
     supabase.from('products').select('*').eq('household_id', hid),

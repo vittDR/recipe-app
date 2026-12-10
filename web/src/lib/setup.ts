@@ -31,7 +31,7 @@ export type HeaderStep = 'profile' | 'household' | 'household/name' | 'invite' |
  * before the quiz: a creator names the household, invites and says who eats;
  * a joiner types a code. Before the household exists, a creator's list.
  */
-export function headerSteps(creator: boolean, canPush: boolean): HeaderStep[] {
+function headerSteps(creator: boolean, canPush: boolean): HeaderStep[] {
   const before: HeaderStep[] = creator ? ['profile', 'household', 'household/name', 'invite', 'eaters'] : ['profile', 'household', 'join'];
   return [...before, ...setupSteps(creator, canPush).filter((s): s is Exclude<SetupStep, 'quiz'> => s !== 'quiz')];
 }
@@ -55,7 +55,8 @@ export function previousStep(step: SetupStep, creator: boolean, canPush: boolean
   return creator ? '/onboarding/eaters' : '/onboarding/profile';
 }
 
-/** The last tap of onboarding: from now on the app opens on Ce soir. */
-export async function finishOnboarding(userId: string) {
-  await supabase.from('profiles').update({ onboarded_at: new Date().toISOString() }).eq('id', userId);
+/** The last tap of onboarding: from now on the app opens on Ce soir. Resolves with the write's error, for `useSave()`. */
+export async function finishOnboarding(userId: string): Promise<{ error: { message: string } | null }> {
+  const { error } = await supabase.from('profiles').update({ onboarded_at: new Date().toISOString() }).eq('id', userId);
+  return { error };
 }

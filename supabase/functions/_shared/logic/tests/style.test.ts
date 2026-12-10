@@ -5,7 +5,7 @@ import { type Plate, plateDistance, platesOf } from '../plate.ts';
 import {
   COOKED_FREQUENCY, FREQUENCY, fitStyle, nextQuizCard, nextQuizPair, type Observation, observationsFor, PAIR_MIN_DISTANCE,
   type QuizCandidate, RATING_FREQUENCY, STARS_FREQUENCY, SIGNAL_WEIGHT, STYLE_HALF_LIFE_DAYS, STYLE_REGIONS, styleModelFor, styleSummary, SWIPE_FREQUENCY,
-  tasteFeatures, withStyleEdits,
+  MAX_OBSERVATIONS, tasteFeatures, withStyleEdits,
 } from '../style.ts';
 import { type MealRow, type Signal, signalsFor, type SwipeRow, type TasteSignalRow } from '../profile.ts';
 import type { RecipeClassification } from '../classify.ts';
@@ -259,6 +259,18 @@ test('a quiz pair between two dishes with plates', () => {
     { kind: 'pair', choice: 'b', recipeId: 'light', otherRecipeId: 'unknown', features: [], at: daysAgo(0) },
   ], platesById, now);
   assert.deepEqual(pairs, [{ a: plates.light[0], b: plates.rich[0], choice: 'a', weight: 1 }]);
+});
+
+test('pairs count against the observation cap with the answers, the oldest of either going first', () => {
+  const signals: Signal[] = [];
+  for (let i = 0; i < MAX_OBSERVATIONS; i++) {
+    signals.push({ kind: 'starter', verdict: 'yes', recipeId: 'light', features: [], at: daysAgo(i) });
+    signals.push({ kind: 'pair', choice: 'a', recipeId: 'light', otherRecipeId: 'rich', features: [], at: daysAgo(i + 0.5) });
+  }
+  const { observations, pairs } = observationsFor(signals, platesById, now);
+  assert.equal(observations.length + pairs.length, MAX_OBSERVATIONS);
+  assert.equal(observations.length, MAX_OBSERVATIONS / 2);
+  assert.equal(pairs.length, MAX_OBSERVATIONS / 2);
 });
 
 test('from database rows to a model: the quiz, then what they picked, drift it', () => {

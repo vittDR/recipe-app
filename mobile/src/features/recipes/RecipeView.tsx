@@ -11,49 +11,30 @@
 // (flex: 1). `leading` is placed top left over the photo and `badge` bottom
 // left; `bottomInset` leaves room under the content for the caller's pinned
 // action, which `bottom` draws over the scroll.
-import { useMemo, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { classifyRow, plateParts } from '@logic/classify.ts';
 import { dietClassOf } from '@logic/ingredients.ts';
-import { todayIn, useCatalog, useLive, useSave } from '@platform/hooks';
+import { useCatalog, useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
-import { must, supabase } from '@platform/supabase';
 import { visibleTags } from '@web/lib/classes.ts';
-import { fetchPortion, fetchTablePlates, macrosOf, myPlate, scaleLines, type Portion, type TablePlate } from '@web/lib/portion.ts';
-import { INGREDIENT_SELECT } from '@web/lib/products.ts';
+import { myPlate, plateMacros, scaleLines } from '@web/lib/portion.ts';
+import { type Table, useRecipeData } from '@web/lib/recipeView.ts';
 import { recipeTitle } from '@web/lib/recipeText.ts';
-import type { HouseholdRecipe, Recipe, RecipeIngredient } from '@web/lib/types.ts';
-import { AddToListSheet, loadProposals } from '@/features/groceries/AddToListSheet.tsx';
+import type { Recipe } from '@web/lib/types.ts';
+import { AddToListSheet } from '@/features/groceries/AddToListSheet.tsx';
 import { Icon, IconButton, Press, RecipePhoto, Spinner, T } from '@/components/ui.tsx';
 import { radius, space, touch, useTheme } from '@/theme/index.tsx';
 import { AboutSheet } from './AboutSheet.tsx';
 import { PortionSplit } from './PortionSplit.tsx';
-import { HeartButton, HOUSEHOLD_RECIPE, saveFavorite } from './Rating.tsx';
+import { HeartButton, saveFavorite } from './Rating.tsx';
 import { RecipeBody } from './RecipeBody.tsx';
 
-/** Who's at the table: a deck's eaters. Left out, everyone in the household. */
-export interface Table {
-  eaters: string[];
-  extra?: string[] | null;
-  /** Guests at the table: a plain portion each. */
-  guests?: number | null;
-}
+export type { Table } from '@web/lib/recipeView.ts';
 
-interface RecipeData {
-  recipe: Recipe;
-  ingredients: RecipeIngredient[];
-  portion: Portion | null;
-  /** Everyone's plate at the table, you first. */
-  plates: TablePlate[] | null;
-  /** Ingredient ids probably at home. */
-  atHome: Set<string>;
-  cooked: number;
-  /** The household's rating and heart. */
-  mark: HouseholdRecipe | null;
-}
 
 const PHOTO_HEIGHT = 300;
 /** How far the content sheet rides up over the photo. */
@@ -84,45 +65,12 @@ export function RecipeView({ id, preview, table, leading, badge, children, botto
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const catalog = useCatalog();
-  const { household, goals, members, userId } = useSession();
+  const { household, goals } = useSession();
   const save = useSave();
   const [listOpen, setListOpen] = useState(false);
   const [splitOpen, setSplitOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
-  const today = todayIn(household!.timezone);
-  const tableKey = table ? `:${[...table.eaters].sort().join(',')}+${[...(table.extra ?? [])].sort().join(',')}+${table.guests ?? 0}` : '';
-  const { data, reload, set } = useLive<RecipeData>(`recipe:${id}${tableKey}`, async () => {
-    const [r, ings, cooked, mark] = await Promise.all([
-      supabase.from('recipes').select('*').eq('id', id).single(),
-      supabase.from('recipe_ingredients').select(INGREDIENT_SELECT).eq('recipe_id', id).order('position'),
-      // Cooked, or planned for an evening that's past: eaten all the same.
-      supabase.from('meals').select('id', { count: 'exact', head: true })
-        .eq('household_id', household!.id).eq('recipe_id', id).neq('status', 'skipped')
-        .or(`status.eq.cooked,for_date.lt.${today}`),
-      supabase.from('household_recipes').select(HOUSEHOLD_RECIPE).eq('household_id', household!.id).eq('recipe_id', id).maybeSingle(),
-    ]);
-    const recipe = must(r) as Recipe;
-    const ingredients = must(ings) as RecipeIngredient[];
-    // Everyone at the table, each plate scaled part by part.
-    const at = table && { eaters: table.eaters, extra: table.extra ?? [], guests: table.guests ?? 0 };
-    const [proposals, portion, plates] = await Promise.all([
-      loadProposals(household!.id, ingredients),
-      fetchPortion(recipe, ingredients, at),
-      fetchTablePlates(recipe, ingredients, members, userId!, household!.id, at).catch(() => null),
-    ]);
-    return {
-      recipe,
-      ingredients,
-      portion,
-      plates,
-      atHome: new Set(proposals.filter((x) => !x.add).map((x) => x.ingredient.id)),
-      cooked: cooked.count ?? 0,
-      mark: (mark.data as HouseholdRecipe | null) ?? null,
-    };
-  }, [{ table: 'household_recipes', filter: `household_id=eq.${household!.id}` }]);
-  const listMeals = useMemo(() => (data
-    ? [{ recipe: data.recipe, ingredients: data.ingredients, potServings: data.portion?.pot_servings, potFactors: data.portion?.pot_factors }]
-    : []), [data]);
+  const { data, reload, set, listMeals } = useRecipeData(id, table);
 
   const photoHeight = PHOTO_HEIGHT + insets.top;
   const top = insets.top + space(5);
@@ -161,8 +109,8 @@ export function RecipeView({ id, preview, table, leading, badge, children, botto
     : null;
   const fallback = portion ? null : myPlate(recipe, goals);
   const plateServings = portion?.servings ?? (fallback && recipe.kcal_per_serving ? fallback.kcal / recipe.kcal_per_serving : 1);
-  const plateMacros = macrosOf(recipe, parts, portion?.factors ?? null, plateServings, portion ?? fallback);
-  const servingMacros = macrosOf(recipe, parts, null, 1);
+  const myMacros = plateMacros(recipe, parts, portion?.factors ?? null, plateServings, portion ?? fallback);
+  const servingMacros = plateMacros(recipe, parts, null, 1);
 
   const favorite = !!data.mark?.favorite;
   const toggleFavorite = async (on: boolean) => {
@@ -211,7 +159,7 @@ export function RecipeView({ id, preview, table, leading, badge, children, botto
           recipe={recipe} ingredients={ingredients} />
       )}
       <AboutSheet open={aboutOpen} onClose={() => setAboutOpen(false)} title={recipeTitle(recipe, locale)}
-        plate={plateMacros} serving={servingMacros} goals={goals} estimated={recipe.macros_estimated}
+        plate={myMacros} serving={servingMacros} goals={goals} estimated={recipe.macros_estimated}
         tags={[
           ...about,
           ...(recipe.collection === 'original' || recipe.collection === 'web' ? [t(`collection.${recipe.collection}One`)] : []),

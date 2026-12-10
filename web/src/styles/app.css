@@ -130,18 +130,6 @@ a {
   gap: var(--space-3);
 }
 
-.row--wrap {
-  flex-wrap: wrap;
-}
-
-.row--center {
-  justify-content: center;
-}
-
-.row--end {
-  align-items: flex-end;
-}
-
 .row--between {
   justify-content: space-between;
 }
@@ -210,14 +198,6 @@ a {
 
 .text-accent {
   color: var(--accent);
-}
-
-.text-success {
-  color: var(--sage-strong);
-}
-
-.text-warning {
-  color: var(--star-text);
 }
 
 .muted {
@@ -687,24 +667,6 @@ a {
   margin-left: -8px;
 }
 
-.swatches {
-  display: flex;
-  gap: var(--space-4);
-  flex-wrap: wrap;
-}
-
-.swatch {
-  width: var(--touch);
-  height: var(--touch);
-  border-radius: 50%;
-  border: 3px solid transparent;
-  box-shadow: inset 0 0 0 3px var(--paper);
-}
-
-.swatch[aria-pressed='true'] {
-  border-color: var(--ink);
-}
-
 /* ---------- Forms ---------- */
 
 .field {
@@ -739,13 +701,6 @@ textarea.input {
   min-height: 140px;
   resize: vertical;
   line-height: 1.45;
-}
-
-.input--code {
-  font: var(--t-title-m);
-  letter-spacing: 0.3em;
-  text-align: center;
-  text-transform: uppercase;
 }
 
 /* The search box: an icon inside the field. */
@@ -1036,25 +991,12 @@ a.notice {
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
 .swipe-actions {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-7);
 }
-
-
 
 
 .progress {
@@ -1104,8 +1046,6 @@ a.notice {
 }
 
 
-
-
 .tile__image img {
   position: absolute;
   inset: 0;
@@ -1146,15 +1086,6 @@ a.notice {
 }
 
 
-
-
-
-/* Lines of detail under a list row's title, one under the other. */
-.stack-lines {
-  display: flex;
-  flex-direction: column;
-}
-
 /* Cooking mode: the ingredients or one step, large, centred in the screen. */
 .cooking__body {
   flex: 1;
@@ -1175,9 +1106,7 @@ a.notice {
 }
 
 
-
 /* Tonight: the week strip in its own card, at the top. */
-
 
 
 .week {
@@ -1204,8 +1133,6 @@ a.notice {
 }
 
 
-
-
 .list-row__icon .week__day {
   min-width: 36px;
   padding: 0;
@@ -1216,30 +1143,6 @@ a.notice {
   background: none;
   box-shadow: none;
   color: var(--accent);
-}
-
-.welcome__logo {
-  width: 88px;
-  height: 88px;
-}
-
-.welcome__tagline {
-  max-width: 300px;
-}
-
-.invite__code {
-  font-size: 40px;
-  padding: var(--space-6) 0;
-}
-
-.welcome {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  gap: var(--space-6);
 }
 
 .logo {
@@ -1295,6 +1198,39 @@ a.notice {
 
 :root[data-nav='back']::view-transition-new(root) {
   animation-name: nav-in-left;
+}
+
+/* Moves within a screen (navMotion.ts, withMotion): only then are the moving
+   elements named, so a navigation still slides them with the rest. Taps go
+   through to the page while one runs. */
+:root[data-nav='list'] .vt-move {
+  view-transition-name: var(--vt);
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+/* While a line moves, the cards and headings move too. A card that grows or
+   shrinks stretches to its new height rather than crossfading two of it, and
+   the first and last lines, lifted out of the card's clip, keep its corners. */
+:root[data-nav='list']::view-transition-old(*),
+:root[data-nav='list']::view-transition-new(*) {
+  height: 100%;
+}
+
+:root[data-nav='list'] .list > .vt-move {
+  overflow: hidden;
+}
+
+:root[data-nav='list'] .list > .vt-move:first-child {
+  border-top-left-radius: var(--radius-xl);
+  border-top-right-radius: var(--radius-xl);
+}
+
+:root[data-nav='list'] .list > .vt-move:last-child {
+  border-bottom-left-radius: var(--radius-xl);
+  border-bottom-right-radius: var(--radius-xl);
 }
 
 :root[data-nav='fade']::view-transition-old(root),
@@ -1580,6 +1516,12 @@ button.grocery-row__amount {
   color: var(--muted);
 }
 
+/* 44px to tap, but only the title's 36px line in the header's layout, so it
+   doesn't grow, and the page jump, while a change saves. */
+.tab-header .sync-icon {
+  margin-block: calc((36px - var(--touch)) / 2);
+}
+
 .sync-icon--busy svg {
   animation: spin 1.2s linear infinite;
 }
@@ -1791,10 +1733,6 @@ button.grocery-row__amount {
   gap: var(--space-4);
 }
 
-.progress--iris > div {
-  background: var(--iris);
-}
-
 /* ---------- Household Warm v2: headers ---------- */
 
 .tab-header {
@@ -1873,7 +1811,6 @@ button.grocery-row__amount {
 .t-caption { font: var(--t-caption); }
 .text-sage { color: var(--sage-strong); }
 .text-iris { color: var(--iris-strong); }
-.text-ink2 { color: var(--ink-2); }
 
 /* ---------- Ce soir ---------- */
 
@@ -2114,12 +2051,12 @@ button.grocery-row__amount {
 }
 
 /* One white card holds the deal: the art, the question, the settings bar and
-   the button. It takes the height the screen has left, so the button stays
-   above the tab bar; only the art gives way. */
+   the button. It hugs its content: grown to fill a tall screen (an installed
+   PWA), the art stopped at its 150px cap and left a gap under the button. */
 .deal-card {
   /* The question's size follows the card's width. */
   container-type: inline-size;
-  flex: 1 1 auto;
+  flex: none;
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
@@ -2127,11 +2064,10 @@ button.grocery-row__amount {
   border-radius: var(--radius-2xl);
 }
 
-/* The deck art: what height the card has left, at most 150px; the cards scale to it. */
+/* The deck art: 150px; the cards scale to it. */
 .deal-hero {
-  flex: 1 1 0;
-  min-height: 140px;
-  max-height: 150px;
+  flex: none;
+  height: 150px;
   position: relative;
   overflow: hidden;
   container-type: size;
@@ -2415,8 +2351,7 @@ button.grocery-row__amount {
   color: var(--ink);
 }
 
-.row-thumb,
-.meal-row__thumb {
+.row-thumb {
   flex: none;
   width: 40px;
   height: 40px;
@@ -2428,8 +2363,7 @@ button.grocery-row__amount {
   justify-content: center;
 }
 
-.row-thumb img,
-.meal-row__thumb img {
+.row-thumb img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -2442,12 +2376,6 @@ button.grocery-row__amount {
   padding: var(--space-4);
   text-decoration: none;
   color: inherit;
-}
-
-.meal-row__thumb {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
 }
 
 .groceries-card {
@@ -3007,12 +2935,14 @@ button.grocery-row__amount {
   display: none;
 }
 
-/* "at home" on an ingredient that's probably there already (no legend). */
-.ingredient-row__home {
-  flex: none;
-  color: var(--sage-strong);
-  font: var(--t-callout);
+.legend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: calc(-1 * var(--space-1)) var(--space-1) 0;
+  font: var(--t-caption);
   font-weight: 500;
+  font-size: 13px;
 }
 
 /* "Add to groceries" on the Ingredients heading: green, like the groceries. */
@@ -3202,7 +3132,6 @@ body:has(.moment) .tabbar {
   justify-content: center;
   box-shadow: var(--shadow-card);
 }
-
 
 
 /* ---------- Recipes ---------- */
@@ -3561,12 +3490,6 @@ body:has(.moment) .tabbar {
   bottom: 0;
   padding-top: var(--space-4);
   background: linear-gradient(transparent, var(--paper) var(--space-4));
-}
-
-.accent-link {
-  color: var(--accent-text);
-  font-weight: 600;
-  text-decoration: none;
 }
 
 .time-input {
@@ -4611,15 +4534,6 @@ body:has(.moment) .tabbar {
     animation: none;
     transition: none;
   }
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 .macro__range {
@@ -5700,39 +5614,6 @@ body:has(.moment) .tabbar {
 }
 
 
-.who-tile[aria-pressed='true'] {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.who-tile[aria-disabled='true'] {
-  cursor: default;
-}
-
-.who-tile__check {
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.who-tile__name {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font: var(--t-label);
-  font-weight: 600;
-}
-
-
 /* "Toujours à la maison" tiles carry examples under the name. */
 .appliance--pantry {
   height: auto;
@@ -6491,4 +6372,30 @@ body:has(.moment) .tabbar {
   font: var(--t-callout);
   color: var(--ink-2);
   text-wrap: pretty;
+}
+
+/* The new-recipe sheet's "Link copied" card (components/CopiedLink.tsx). */
+.copied-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+  margin-bottom: var(--space-4);
+  color: var(--accent-text);
+}
+
+.copied-link__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--ink);
+}
+
+.copied-link__text .t-callout {
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
