@@ -23,6 +23,10 @@ const SEEN_KEY = 'dineamite.groceriesSeen:';
 const PRESENCE_MS = 60_000;
 const RESULTS = 8;
 
+/** A section's key ("dairy", a store id, a letter) as a CSS name, for moving it (withMotion). */
+const motionName = (part: string, key: string) => `${part}-${[...key].map((ch) => ch.codePointAt(0)!.toString(36)).join('-') || 'none'}`;
+const named = (name: string) => ({ className: 'list vt-move', style: { '--vt': name } as CSSProperties });
+
 interface ListData {
   items: GroceryRow[];
   recipes: Map<string, string>;
@@ -323,11 +327,11 @@ export function GroceriesScreen() {
           ) : (
             <>
               {sections.map((section) => (
-                <Section key={section.key || 'none'}
+                <Section key={section.key || 'none'} motion={motionName('head', section.key)}
                   label={mode === 'aisle' ? sectionTitleOf(section.key)
                     : mode === 'recipe' ? (section.key ? data?.recipes.get(section.key) ?? '' : t('groceries.noRecipe'))
                       : section.key}>
-                  <div className="list">
+                  <div {...named(motionName('card', section.key))}>
                     {section.items.map((item) => (
                       <SwipeRow key={item.id} label={item.display} onRemove={() => remove(item)}
                         className="vt-move" style={{ '--vt': `grocery-${item.id}` } as CSSProperties}>
@@ -355,9 +359,9 @@ export function GroceriesScreen() {
               ))}
 
               {cart.length > 0 && (
-                <Section label={t('groceries.inCart')}
+                <Section label={t('groceries.inCart')} motion="head-cart"
                   action={<Button small variant="text" onClick={clearCart}>{t('groceries.clear')}</Button>}>
-                  <div className="list">
+                  <div {...named('card-cart')}>
                     {cart.map((item) => {
                       const by = members.find((m) => m.user_id === item.checked_by);
                       return (

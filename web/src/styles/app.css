@@ -1308,6 +1308,28 @@ a.notice {
   pointer-events: none;
 }
 
+/* While a line moves, the cards and headings move too. A card that grows or
+   shrinks stretches to its new height rather than crossfading two of it, and
+   the first and last lines, lifted out of the card's clip, keep its corners. */
+:root[data-nav='list']::view-transition-old(*),
+:root[data-nav='list']::view-transition-new(*) {
+  height: 100%;
+}
+
+:root[data-nav='list'] .list > .vt-move {
+  overflow: hidden;
+}
+
+:root[data-nav='list'] .list > .vt-move:first-child {
+  border-top-left-radius: var(--radius-xl);
+  border-top-right-radius: var(--radius-xl);
+}
+
+:root[data-nav='list'] .list > .vt-move:last-child {
+  border-bottom-left-radius: var(--radius-xl);
+  border-bottom-right-radius: var(--radius-xl);
+}
+
 :root[data-nav='fade']::view-transition-old(root),
 :root[data-nav='fade']::view-transition-new(root) {
   animation-duration: 0.18s;
