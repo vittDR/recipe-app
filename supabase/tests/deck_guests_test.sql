@@ -1,4 +1,4 @@
--- Guests: people who eat here exceptionally (migrations/20261223000001_deck_guests.sql).
+-- Guests: people who eat here exceptionally (migrations/20261224000003_deck_guests.sql).
 \set ON_ERROR_STOP on
 
 create or replace function pg_temp.act_as(p_user uuid) returns void language plpgsql as $$
