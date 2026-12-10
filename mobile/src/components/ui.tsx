@@ -724,7 +724,11 @@ export function photoUrl(path: string | null): string | null {
 
 /** The small copy of a seed photo (scripts/make_thumbnails.py); other photos as they are. */
 export function thumbUrl(path: string | null): string | null {
-  return photoUrl(path)?.replace(/\/recipe-photos\/(?!thumb\/)/, '/recipe-photos/thumb/') ?? null;
+  // Only seed photos ("/recipe-photos/…", served by the web app) have a thumb/ copy.
+  // Uploaded photos are full Supabase Storage URLs that also contain "/recipe-photos/"
+  // (the bucket name), so the rewrite must look at the stored path, not the final URL.
+  const seed = path?.replace(/^\/recipe-photos\/(?!thumb\/)/, '/recipe-photos/thumb/') ?? null;
+  return photoUrl(seed);
 }
 
 /** A recipe's photo, or its emoji on a warm ground. `thumb` for lists and grids. */
