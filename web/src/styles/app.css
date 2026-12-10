@@ -3330,13 +3330,151 @@ body:has(.moment) .tabbar {
   align-self: center;
 }
 
-.household-row {
+/* Us: you and each other member (components/People.tsx). */
+.person-card {
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  padding: var(--space-4) var(--space-5);
   text-decoration: none;
   color: inherit;
+}
+
+.person-card--link {
+  padding: var(--space-4) var(--space-5);
+}
+
+.person-card__lock {
+  flex: none;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+  font: var(--t-footnote);
+  color: var(--muted);
+}
+
+/* A member's diet, no-eats and allergies, in their colour (set inline). */
+.person-chip {
+  min-height: 28px;
+  font: var(--t-footnote);
+  font-weight: 500;
+}
+
+/* Us > Notifications row with its fix beside the chevron (How to fix). */
+.push-row {
+  position: relative;
+  box-shadow: inset 0 1px 0 var(--line);
+}
+
+.push-row--fix .list-row {
+  padding-right: calc(var(--space-6) + 120px);
+}
+
+.push-row__problem {
+  color: var(--danger);
+}
+
+.push-row__fix {
+  position: absolute;
+  top: 50%;
+  right: calc(var(--space-6) + 26px);
+  transform: translateY(-50%);
+  min-height: 32px;
+  padding: 0 var(--space-4);
+  color: var(--accent-text);
+}
+
+.push-fix {
+  margin: 0;
+  padding-left: var(--space-6);
+  display: grid;
+  gap: var(--space-3);
+  font: var(--t-body);
+}
+
+/* Your tastes: likes in accent with a heart, avoids sunken with "ban"; a tap removes one. */
+.taste-chip {
+  min-height: 32px;
+  padding: 0 var(--space-4);
+  gap: var(--space-1);
+  box-shadow: none;
+  font-weight: 500;
+}
+
+.taste-chip--love {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.taste-chip--never {
+  background: var(--sunken);
+  color: var(--ink-2);
+}
+
+.taste-buttons > .btn {
+  flex: 1;
+}
+
+.tastes-card__head {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* Us › Account: a password with its eye, the live length check, sign out in ink, delete in danger. */
+.password-field {
+  display: flex;
+  align-items: center;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-right: var(--space-1);
+}
+
+.password-field:focus-within {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.password-field input {
+  flex: 1;
+  min-width: 0;
+  min-height: 50px;
+  border: 0;
+  outline: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+}
+
+.password-rule {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font: var(--t-footnote);
+  color: var(--muted);
+}
+
+.password-rule svg {
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--line-strong);
+  color: var(--surface);
+}
+
+.password-rule--ok svg {
+  background: var(--sage-strong);
+}
+
+.btn--text.account-signout {
+  color: var(--ink-2);
+}
+
+/* The "I like…" sheet keeps Done at the bottom whatever the search shows. */
+.taste-sheet .taste-sheet__done {
+  position: sticky;
+  bottom: 0;
+  padding-top: var(--space-4);
+  background: linear-gradient(transparent, var(--paper) var(--space-4));
 }
 
 .accent-link {
@@ -3503,19 +3641,6 @@ body:has(.moment) .tabbar {
 
 .list-row:has(> .icon-tile) .list-row__meta {
   margin-top: 2px;
-}
-
-/* How often, by kind of plate: three levels on one line each, the longest label ("De temps en temps") widest. */
-.style-rows .segmented button {
-  flex: 1 1 auto;
-  padding: 0 var(--space-3);
-  white-space: nowrap;
-}
-
-@media (max-width: 360px) {
-  .style-rows .segmented button {
-    padding: 0 var(--space-1);
-  }
 }
 
 /* Deck filters: calories and protein per serving, a − value + stepper per row (unset: a "No limit" pill). */
@@ -5143,12 +5268,6 @@ body:has(.moment) .tabbar {
   min-height: 108px;
   gap: var(--space-2);
   padding: var(--space-3) var(--space-2);
-}
-
-/* Us > Preferences: the whole tastes summary opens Your tastes. */
-.tastes-card {
-  text-decoration: none;
-  color: inherit;
 }
 
 /* ---------- Ratings and favourites (components/Rating.tsx) ---------- */

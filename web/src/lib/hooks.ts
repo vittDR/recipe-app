@@ -123,7 +123,7 @@ export function useSave(): (write: Write, done?: string) => Promise<boolean> {
   return useCallback(async (write: Write, done?: string) => {
     const { error } = await write;
     if (error) {
-      toast(t('app.error'));
+      toast(t('app.saveFailed'));
       return false;
     }
     if (done) toast(done);

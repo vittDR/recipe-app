@@ -1,7 +1,6 @@
 // Regular schedule (the web app's screens/Plan.tsx): the evenings eaten at
-// home by default each week, and the two evening notifications.
-import { T, Checkbox, List, ListRow, Screen, Section } from '@/components/ui.tsx';
-import { TimedNotifications } from '@/features/us/TimedNotifications.tsx';
+// home by default each week. Notification times live in Us › Notifications.
+import { T, Checkbox, List, ListRow, Screen } from '@/components/ui.tsx';
 import { useLive, useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
@@ -36,9 +35,6 @@ export default function PlanScreen() {
           );
         })}
       </List>
-      <Section label={t('notifications.title')}>
-        <TimedNotifications />
-      </Section>
     </Screen>
   );
 }

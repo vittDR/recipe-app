@@ -253,7 +253,7 @@ npx supabase secrets set \
 
 Check with `npx supabase secrets list`. It shows the names, not the values.
 
-### 5c. Deploy the three functions
+### 5c. Deploy the four functions
 
 ```bash
 npx supabase functions deploy deal-deck
@@ -263,6 +263,9 @@ npx supabase functions deploy import-recipe
 ```
 ```bash
 npx supabase functions deploy push-dispatch
+```
+```bash
+npx supabase functions deploy delete-account
 ```
 
 If the CLI complains that Docker isn't running, add `--use-api` to each command, for example `npx supabase functions deploy deal-deck --use-api`.

@@ -36,6 +36,7 @@ import { CatalogScreen } from './screens/Catalog.tsx';
 import { NotificationsScreen } from './screens/Notifications.tsx';
 import { CalendarScreen } from './screens/Calendar.tsx';
 import { PlanScreen } from './screens/Plan.tsx';
+import { AccountSettingsScreen } from './screens/AccountSettings.tsx';
 import { ProfileSettingsScreen } from './screens/ProfileSettings.tsx';
 import { SettingsScreen } from './screens/Settings.tsx';
 import { TonightScreen } from './screens/Tonight.tsx';
@@ -151,7 +152,6 @@ export const router = createBrowserRouter([
       { path: '/recipes/:id', element: <RecipeScreen /> },
       { path: '/recipes/:id/cook', element: <CookingScreen /> },
       { path: '/us/preferences', element: <UsScreen view="preferences" /> },
-      { path: '/us/preferences/advanced', element: <UsScreen view="advanced" /> },
       { path: '/us/goals', element: <GoalsScreen editing /> },
       { path: '/us/equipment', element: <EquipmentScreen editing /> },
       { path: '/us/pantry', element: <PantryScreen editing /> },
@@ -161,6 +161,7 @@ export const router = createBrowserRouter([
       { path: '/us/notifications', element: <NotificationsScreen /> },
       { path: '/us/catalog', element: <CatalogScreen /> },
       { path: '/us/profile', element: <ProfileSettingsScreen /> },
+      { path: '/us/account', element: <AccountSettingsScreen /> },
       { path: '/us/invite', element: <InviteScreen editing /> },
       { path: '/us/plan', element: <PlanScreen /> },
       { path: '/calendar', element: <CalendarScreen /> },
@@ -169,6 +170,7 @@ export const router = createBrowserRouter([
       { path: '/invite', element: <Navigate to="/us/invite" replace /> },
       { path: '/plan', element: <Navigate to="/" replace /> },
       { path: '/settings', element: <Navigate to="/us/household" replace /> },
+      { path: '/us/preferences/advanced', element: <Navigate to="/us/preferences" replace /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },

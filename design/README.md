@@ -39,7 +39,7 @@ The system font (SF Pro). Titles bold with tight tracking (`title-l` 32, `title-
 
 - French, `vous`, short. Buttons say what happens: "Lancer le deck", "Ajouter les ingrédients aux courses", "Commencer à cuisiner".
 - Labels are questions or nouns: "Qui mange ?", "Temps", "Envie", "Vos oui · 4".
-- The partner is named, never "your partner".
+- People are named. Before anyone joins, name the household.
 - Quantities: number + unit, French units (g, ml, c. à s., gousses, pcs).
 
 ## Iconography
