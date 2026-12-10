@@ -468,8 +468,14 @@ export function ModeBar({ title, onClose, right }: { title: ReactNode; onClose: 
 
 /** The top of a tab screen: an overline, the large title, and something on the right (avatars, a + button). */
 export function TabHeader({ overline, title, right }: { overline?: ReactNode; title: string; right?: ReactNode }) {
+  // 4pt of padding above and below, taken back by the margins: the layout is
+  // the same, but a 44pt button on the title's 36pt line (the groceries' sync
+  // icon) lies inside the row, where Android delivers its taps.
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: space(4), marginTop: space(8), marginBottom: space(6) }}>
+    <View style={{
+      flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: space(4),
+      marginTop: space(8) - 4, marginBottom: space(6) - 4, paddingVertical: 4,
+    }}>
       <View style={{ flexShrink: 1 }}>
         {overline != null && (typeof overline === 'string' ? <T v="callout" color="muted" weight="500" style={{ fontSize: 15 }}>{overline}</T> : overline)}
         <T v="title-l" accessibilityRole="header">{title}</T>

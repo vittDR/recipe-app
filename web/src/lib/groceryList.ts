@@ -80,9 +80,11 @@ export interface GroceryListPlatform {
   tick: () => void;
   toast: (message: string, opts?: { action?: { label: string; onClick: () => void }; duration?: number }) => void;
   dismissToast: (message: string) => void;
+  /** Runs a tick or untick so the line moves to the bag (or back) and the others close the gap. */
+  animateToggle?: (apply: () => void) => void;
 }
 
-export function useGroceryList({ newId, tick, toast, dismissToast }: GroceryListPlatform) {
+export function useGroceryList({ newId, tick, toast, dismissToast, animateToggle }: GroceryListPlatform) {
   const { t, tn, locale } = useI18n();
   const { userId, household } = useSession();
   const hid = household!.id;
@@ -172,10 +174,12 @@ export function useGroceryList({ newId, tick, toast, dismissToast }: GroceryList
   const change = (item: ListItem, a: Amount) => queue.push({ kind: 'patch', id: item.id, fields: { quantity: a.quantity, unit: a.unit } });
   const toggle = (item: ListItem, checked: boolean) => {
     tick();
-    queue.push({
-      kind: 'patch', id: item.id,
-      fields: { checked_at: checked ? new Date().toISOString() : null, checked_by: checked ? userId : null },
+    const at = new Date().toISOString();
+    const apply = () => queue.push({
+      kind: 'patch', id: item.id, fields: { checked_at: checked ? at : null, checked_by: checked ? userId : null },
     });
+    if (animateToggle) animateToggle(apply);
+    else apply();
   };
   const remove = (item: ListItem) => {
     queue.push({ kind: 'remove', id: item.id });

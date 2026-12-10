@@ -1,17 +1,16 @@
 // A grid of ticked tiles with a drawing each: kitchen equipment and "always
-// at home" (the web app's .appliances). Four per row, so most of a list fits
-// on one screen; a tile's hint ("sel, poivre, huile") is only read out by
-// VoiceOver, there's no room to show it.
+// at home" (the web app's .appliances). Three per row, as on the web, with a
+// tile's hint ("sel, poivre, huile") under its name.
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Icon, Press, T } from '@/components/ui.tsx';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 
-const PER_ROW = 4;
+const PER_ROW = 3;
 const GAP = space(2);
 
-/** Each tile's width, from the grid's: a quarter of it, less the gaps. */
+/** Each tile's width, from the grid's: a third of it, less the gaps. */
 const TileWidth = createContext<number | null>(null);
 
 export function TileGrid({ children }: { children: ReactNode }) {
@@ -45,7 +44,10 @@ export function Tile({ on, onPress, path, name, hint }: { on: boolean; onPress: 
       <Svg width={28} height={28} viewBox="0 0 32 32" fill="none" stroke={tint} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
         <Path d={path} />
       </Svg>
-      <T v="footnote" weight="600" center numberOfLines={2} color={on ? 'accent-strong' : 'ink'}>{name}</T>
+      <View style={{ gap: 2 }}>
+        <T v="footnote" weight="600" center numberOfLines={2} color={on ? 'accent-strong' : 'ink'}>{name}</T>
+        {hint ? <T v="caption" weight="400" center color={on ? 'accent-strong' : 'muted'}>{hint}</T> : null}
+      </View>
     </Press>
   );
 }

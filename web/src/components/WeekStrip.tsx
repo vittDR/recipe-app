@@ -4,7 +4,7 @@
 //   deck launched                  dotted ring + the avatar of whoever launched it
 //   dish chosen                    the dish, round, with a terracotta check
 //   eaten, to rate                 the dish with an empty star
-//   eaten, rated                   the dish with an outline star in star-text
+//   eaten, rated                   the dish with a filled gold star
 //   eaten, favourite               the dish with a terracotta heart (favourites are rated)
 //   today, not selected            terracotta number and a small dot under it
 //   selected                       terracotta fill (number states) or a solid
@@ -165,7 +165,7 @@ export function DayBadge({ state, starter }: { state: DayState; starter?: { name
     case 'toRate':
       return <span className="day-badge day-badge--to-rate"><Icon name="star" size={10} strokeWidth={2.4} /></span>;
     case 'rated':
-      return <span className="day-badge day-badge--star"><Icon name="star" size={10} strokeWidth={2.6} /></span>;
+      return <span className="day-badge day-badge--star"><Icon name="star" filled size={10} /></span>;
     case 'favourite':
       return <span className="day-badge day-badge--accent day-badge--heart"><Icon name="heart" filled size={10} /></span>;
     default:

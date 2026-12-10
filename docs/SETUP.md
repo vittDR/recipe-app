@@ -3,7 +3,7 @@
 This guide takes you from nothing to your own DINEAMITE running on your own
 Supabase project and your own Cloudflare Pages address. Do the steps in order;
 plan for about an hour. Everything fits in the free tiers, and there are no AI
-or paid API calls.
+or paid API calls (unless you set the optional `ANTHROPIC_API_KEY`, step 5b).
 
 The second half of the guide is a reference: how the database is laid out, and
 how to add recipes and ingredients.
@@ -250,6 +250,7 @@ npx supabase secrets set \
 | `CRON_SECRET` | `push-dispatch` only runs when called with it |
 | `PUBLISHABLE_KEY` | The functions check who's calling with it. Falls back to the built-in `SUPABASE_ANON_KEY` if unset. |
 | `SECRET_KEY` | Server-side writes (dealing decks, saving imports). Falls back to the built-in `SUPABASE_SERVICE_ROLE_KEY` if unset. |
+| `ANTHROPIC_API_KEY` (optional) | Leave it out to keep the app free. If set, `import-recipe` asks Claude to read an Instagram or TikTok caption that the built-in parser couldn't lay out as a recipe (a few cents at most per post; results are cached). Only the caption's text is sent, never the video. |
 
 Check with `npx supabase secrets list`. It shows the names, not the values.
 

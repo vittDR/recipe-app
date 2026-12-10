@@ -2,7 +2,7 @@
 // reference): the household's live list, by aisle / recipe / A–Z, stores as
 // sections; search to add; quantities; checking off into the cart; usuals.
 // The list, its changes and search are shared (lib/groceryList.ts).
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { GroupMode } from '@logic/groceries.ts';
 import { productName, unitsFor } from '@logic/products.ts';
 import { AmountControl, AmountSheet, Highlight, SwipeRow, SyncIcon } from '../components/GroceryControls.tsx';
@@ -11,6 +11,7 @@ import { Icon } from '../components/Icon.tsx';
 import { Avatar, Button, Checkbox, CreateRow, dismissToast, ListRow, ProgressBar, Screen, SearchField, Section, Segmented, Spinner, TabHeader, toast } from '../components/ui.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import { groceryPresence, seenAt, useGroceryList } from '../lib/groceryList.ts';
+import { withMotion } from '../lib/navMotion.ts';
 import { useSession } from '../lib/session.tsx';
 import { useAmount } from '../lib/units.ts';
 
@@ -34,6 +35,10 @@ function usePresence(hid: string, userId: string) {
   return seenBefore;
 }
 
+/** A section's key ("dairy", a store id, a letter) as a CSS name, for moving it (withMotion). */
+const motionName = (part: string, key: string) => `${part}-${[...key].map((ch) => ch.codePointAt(0)!.toString(36)).join('-') || 'none'}`;
+const named = (name: string) => ({ className: 'list vt-move', style: { '--vt': name } as CSSProperties });
+
 export function GroceriesScreen() {
   const { t, tn, locale } = useI18n();
   const { userId, household, memberName, memberColor, members, isCatalogAdmin: isAdmin } = useSession();
@@ -45,7 +50,11 @@ export function GroceriesScreen() {
     productOf, items, cart, onListByProduct, groups: sections, total, recipeTitleOf,
     add, change, toggle, remove, clearCart, create,
     parsed, typedName, typedFor, results, exact, submit, notSaved, isNewSince,
-  } = useGroceryList({ newId: () => crypto.randomUUID(), tick: () => navigator.vibrate?.(8), toast, dismissToast });
+  } = useGroceryList({
+    newId: () => crypto.randomUUID(), tick: () => navigator.vibrate?.(8), toast, dismissToast,
+    // At once: the line glides into the bag (or back), the others close the gap.
+    animateToggle: withMotion,
+  });
   const [searching, setSearching] = useState(false);
   const [usualsOpen, setUsualsOpen] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -136,13 +145,14 @@ export function GroceriesScreen() {
           ) : (
             <>
               {sections.map((section) => (
-                <Section key={section.key || 'none'}
+                <Section key={section.key || 'none'} motion={motionName('head', section.key)}
                   label={mode === 'aisle' ? sectionTitleOf(section.key)
                     : mode === 'recipe' ? recipeTitleOf(section.key)
                       : section.key}>
-                  <div className="list">
+                  <div {...named(motionName('card', section.key))}>
                     {section.items.map((item) => (
-                      <SwipeRow key={item.id} label={item.display} onRemove={() => remove(item)}>
+                      <SwipeRow key={item.id} label={item.display} onRemove={() => remove(item)}
+                        className="vt-move" style={{ '--vt': `grocery-${item.id}` } as CSSProperties}>
                         <Checkbox ring checked={false} label={item.display} onChange={(v) => toggle(item, v)} />
                         <button type="button" className="list-row__main list-row__tap" onClick={() => setOpenId(item.id)}>
                           <span className="list-row__title grocery-row__name">
@@ -167,13 +177,13 @@ export function GroceriesScreen() {
               ))}
 
               {cart.length > 0 && (
-                <Section label={t('groceries.inCart')}
+                <Section label={t('groceries.inCart')} motion="head-cart"
                   action={<Button small variant="text" onClick={clearCart}>{t('groceries.clear')}</Button>}>
-                  <div className="list">
+                  <div {...named('card-cart')}>
                     {cart.map((item) => {
                       const by = members.find((m) => m.user_id === item.checked_by);
                       return (
-                        <div key={item.id} className="list-row list-row--checked">
+                        <div key={item.id} className="list-row list-row--checked vt-move" style={{ '--vt': `grocery-${item.id}` } as CSSProperties}>
                           {/* Sage whoever ticked it: the avatar says who. */}
                           <Checkbox ring checked label={item.display} onChange={(v) => toggle(item, v)} />
                           <button type="button" className="list-row__main list-row__tap" onClick={() => toggle(item, false)}>

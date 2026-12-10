@@ -3,8 +3,8 @@
 // checking off into the cart; usuals. Every change goes through the shared
 // list queue (@web/lib/listQueue.ts): shown at once, saved in the background.
 
-import { useCallback, useState } from 'react';
-import { AppState, Keyboard, Pressable, SectionList, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { AccessibilityInfo, AppState, Keyboard, LayoutAnimation, Pressable, SectionList, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { randomUUID } from 'expo-crypto';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -59,13 +59,27 @@ export default function GroceriesScreen() {
   const { amount } = useAmount();
   const hid = household!.id;
   const seenBefore = usePresence(hid, userId!);
+  // Reduce Motion, followed while the app is open.
+  const [still, setStill] = useState(false);
+  useEffect(() => {
+    void AccessibilityInfo.isReduceMotionEnabled().then(setStill);
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setStill);
+    return () => sub.remove();
+  }, []);
   // The list, its changes and search: shared with the web app (@web/lib/groceryList.ts).
   const {
     queue, status, reloadAll, catalog, data, loading, mode, setMode, query, setQuery, creating, setCreating,
     productOf, items, cart, onListByProduct, groups, total, recipeTitleOf,
     add, change, toggle, remove, clearCart, create,
     parsed, typedName, typedFor, results, exact, submit, notSaved, isNewSince,
-  } = useGroceryList({ newId: randomUUID, tick, toast, dismissToast });
+  } = useGroceryList({
+    newId: randomUUID, tick, toast, dismissToast,
+    // At once: the line leaves for the bag (or back), the ones under it close the gap.
+    animateToggle: (apply) => {
+      if (!still) LayoutAnimation.configureNext(LayoutAnimation.create(260, 'easeInEaseOut', 'opacity'));
+      apply();
+    },
+  });
   const [searching, setSearching] = useState(false);
   const [usualsOpen, setUsualsOpen] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);

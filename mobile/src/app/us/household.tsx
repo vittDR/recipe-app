@@ -128,11 +128,6 @@ export default function UsHousehold() {
     await reload();
   };
 
-  const removeMember = async (id: string, member: string) => {
-    if (!(await confirmSheet(t('settings.removeConfirm', { name: member }), { confirmLabel: t('settings.remove') }))) return;
-    if (await save(supabase.rpc('remove_member', { p_user: id }))) await refresh();
-  };
-
   const leave = async () => {
     if (!(await confirmSheet(t('settings.leaveConfirm'), { confirmLabel: t('settings.leave') }))) return;
     if (!(await save(supabase.rpc('leave_household')))) return;
@@ -161,7 +156,7 @@ export default function UsHousehold() {
       <T v="title-m" accessibilityRole="header" style={{ marginTop: space(1) }}>{household!.name}</T>
 
       <Section label={t('settings.members')}>
-        <MemberList onRemove={(id, member) => void removeMember(id, member)} />
+        <MemberList />
       </Section>
 
       <Section label={t('eaters.alsoEat')}>

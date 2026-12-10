@@ -39,6 +39,7 @@ import { CalendarScreen } from './screens/Calendar.tsx';
 import { PlanScreen } from './screens/Plan.tsx';
 import { AccountSettingsScreen } from './screens/AccountSettings.tsx';
 import { ProfileSettingsScreen } from './screens/ProfileSettings.tsx';
+import { MemberScreen } from './screens/Member.tsx';
 import { SettingsScreen } from './screens/Settings.tsx';
 import { TonightScreen } from './screens/Tonight.tsx';
 import { UsScreen } from './screens/Us.tsx';
@@ -159,6 +160,7 @@ export const router = createBrowserRouter([
       { path: '/us/plan', element: <PlanScreen /> },
       { path: '/calendar', element: <CalendarScreen /> },
       { path: '/us/household', element: <SettingsScreen /> },
+      { path: '/us/member/:id', element: <MemberScreen /> },
       // Older addresses, from before these moved under Us.
       { path: '/invite', element: <Navigate to="/us/invite" replace /> },
       { path: '/plan', element: <Navigate to="/" replace /> },

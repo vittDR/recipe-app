@@ -2,7 +2,7 @@
 // Checkbox, Switch, Avatar, Screen, Field, SearchField, Stepper, ProgressBar,
 // Sheet, SheetHeader, Toast and confirmation sheets.
 
-import { useEffect, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode, type Ref } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type ReactNode, type Ref } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useI18n } from '../i18n/index.tsx';
@@ -159,7 +159,7 @@ export function CreateRow({ title, meta, onClick, chevron, role }: {
 }
 
 /** A labelled part of a screen: the small uppercase label, an optional hint, then its content. */
-export function Section({ label, hint, action, children, flush }: {
+export function Section({ label, hint, action, children, flush, motion }: {
   label: string;
   hint?: string;
   /** A small button on the label's line, e.g. "Add to list". */
@@ -167,15 +167,18 @@ export function Section({ label, hint, action, children, flush }: {
   children: ReactNode;
   /** No space above the label, e.g. the first section in a card or sheet. */
   flush?: boolean;
+  /** A name for the label while things move within the screen (navMotion.ts, withMotion), so it glides rather than crossfades. */
+  motion?: string;
 }) {
+  const named = motion ? { className: 'vt-move', style: { '--vt': motion } as CSSProperties } : {};
   return (
     <section className={`section${flush ? ' section--flush' : ''}`}>
       {action ? (
-        <div className="section__head">
+        <div className="section__head" {...named}>
           <h2 className="section-label">{label}</h2>
           {action}
         </div>
-      ) : <h2 className="section-label">{label}</h2>}
+      ) : <h2 className={`section-label${motion ? ' vt-move' : ''}`} style={named.style}>{label}</h2>}
       {hint && <p className="section-hint">{hint}</p>}
       {children}
     </section>

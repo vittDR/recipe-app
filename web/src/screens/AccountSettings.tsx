@@ -37,7 +37,7 @@ export function AccountSettingsScreen() {
           <ListRow tile="plain" icon={<Icon name="key" size={18} />} title={t('us.changePassword')} chevron onClick={() => setOpen(true)} />
         </div>
         <div className="stack stack--sm">
-          <Button block onClick={() => void signOut()}>{t('us.signOut')}</Button>
+          <Button block variant="text" onClick={() => void signOut()}>{t('us.signOut')}</Button>
           <Button variant="text" className="self-center account-delete" disabled={deleting} onClick={() => void remove()}>
             {t('us.deleteAccount')}
           </Button>

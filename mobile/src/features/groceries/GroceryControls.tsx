@@ -265,15 +265,22 @@ export function SyncIcon({ status, onRetry }: { status: SyncStatus; onRetry: () 
     return () => loop.stop();
   }, [status, spin]);
   if (status === 'idle') return null;
+  // 44pt to tap, but only the title's 36pt line in the layout (-4 above and
+  // below), so the header doesn't grow, and the list jump, while saving.
+  const slot = { marginVertical: -4 };
   if (status === 'syncing') {
     return (
       <Animated.View accessibilityRole="progressbar" accessibilityLabel={t('groceries.syncSaving')}
-        style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }}>
+        style={[slot, { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }]}>
         <Icon name="sync" size={20} color={c.muted} />
       </Animated.View>
     );
   }
-  return <IconButton name="alert" size={20} color={c.danger} label={t('groceries.syncError')} onPress={onRetry} />;
+  return (
+    <View style={slot}>
+      <IconButton name="alert" size={20} color={c.danger} label={t('groceries.syncError')} onPress={onRetry} />
+    </View>
+  );
 }
 
 const fold = (ch: string) => ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().charAt(0) || ch;

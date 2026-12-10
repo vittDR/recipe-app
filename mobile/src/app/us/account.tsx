@@ -40,9 +40,9 @@ export default function UsAccount() {
         <ListRow key="password" tile="plain" icon={<Icon name="key" size={18} color={c['ink-2']} />} title={t('us.changePassword')}
           chevron onPress={() => setOpen(true)} />
       </List>
-      {/* Signing out is the everyday action; deleting the account stays quiet under it (it asks first). */}
+      {/* Signing out is a tertiary action (terracotta text); deleting the account stays quiet under it (it asks first). */}
       <View style={{ gap: space(3), marginTop: space(7) }}>
-        <Button block onPress={() => void signOut()}>{t('us.signOut')}</Button>
+        <Button block variant="text" onPress={() => void signOut()}>{t('us.signOut')}</Button>
         <Button variant="text" disabled={deleting} onPress={() => void remove()}>
           <T v="callout" color="muted" weight="500">{t('us.deleteAccount')}</T>
         </Button>

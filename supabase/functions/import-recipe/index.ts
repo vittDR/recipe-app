@@ -1,15 +1,26 @@
-// Recipe import without AI.
+// Recipe import.
 //   { action: 'preview', url }  -> reads the page's schema.org Recipe data and
 //                                   returns it for review (nothing is saved).
+//                                   Instagram and TikTok posts have none: their
+//                                   caption is read instead (logic/social.ts), and
+//                                   only if that fails and ANTHROPIC_API_KEY is set,
+//                                   by Claude (ai.ts).
 //   { action: 'save', recipe }   -> normalises ingredients against the
 //                                   catalogue, estimates macros from them and
 //                                   saves the recipe to the caller's household.
-// Pages without structured data return { error: 'no_recipe_data' } and the
-// app falls back to typing the recipe in.
+// Pages without structured data return { error: 'no_recipe_data' }, posts whose
+// caption holds no recipe { error: 'no_caption_recipe' }, and the app falls back
+// to typing the recipe in. Every address fetched, share-link redirects included,
+// goes through the same checks (fetchFinal).
 
 import { json, requireMember, serve, serviceClient, type Caller } from '../_shared/http.ts';
 import { classifyRecipe } from '../_shared/logic/classify.ts';
-import { extractJsonLdRecipe, totalMinutes } from '../_shared/logic/jsonld.ts';
+import { extractJsonLdRecipe, totalMinutes, type ExtractedRecipe } from '../_shared/logic/jsonld.ts';
+import {
+  instagramEmbedUrl, instagramPostFromEmbed, recipeFromCaption, socialPlatform, tiktokPostFromPage,
+  type SocialPlatform, type SocialPost,
+} from '../_shared/logic/social.ts';
+import { aiEnabled, aiRecipeFromCaption } from './ai.ts';
 import { DIFFICULTIES, normaliseEquipment, type Difficulty, type Equipment } from '../_shared/logic/facets.ts';
 import {
   Catalog, estimateMacros, parseIngredientLine, toMetric, type CatalogEntry, type NormalisedIngredient,
@@ -21,7 +32,7 @@ const FETCH_TIMEOUT_MS = 10_000;
 const MAX_HTML_BYTES = 3_000_000;
 /** Redirects followed, each checked like the first address. */
 const MAX_REDIRECTS = 5;
-type Source = 'web' | 'instagram' | 'photo' | 'typed' | 'ai';
+type Source = 'web' | 'instagram' | 'tiktok' | 'photo' | 'typed' | 'ai';
 
 interface SaveBody {
   title: string;
@@ -162,11 +173,16 @@ function isPublicHttpUrl(s: unknown): s is string {
 
 class FetchError extends Error {}
 
+async function fetchPage(url: string): Promise<string> {
+  return (await fetchFinal(url)).html;
+}
+
 /**
- * The page's HTML: redirects followed by hand so every hop is checked, the
- * body read up to MAX_HTML_BYTES (the rest is never downloaded), HTML only.
+ * The page's HTML and the address it ended on (share links redirect to the
+ * post): redirects followed by hand so every hop is checked, the body read up
+ * to MAX_HTML_BYTES (the rest is never downloaded), HTML only.
  */
-async function fetchPage(start: string): Promise<string> {
+async function fetchFinal(start: string): Promise<{ html: string; url: string }> {
   const signal = AbortSignal.timeout(FETCH_TIMEOUT_MS);
   let url = start;
   let res: Response | null = null;
@@ -204,7 +220,7 @@ async function fetchPage(start: string): Promise<string> {
     await res.body?.cancel();
     throw new FetchError('not_html');
   }
-  if (!res.body) return '';
+  if (!res.body) return { html: '', url };
   // Up to the cap; a longer page is cut there (JSON-LD is in the head), not downloaded whole.
   const reader = res.body.getReader();
   const chunks: Uint8Array[] = [];
@@ -220,7 +236,74 @@ async function fetchPage(start: string): Promise<string> {
   const all = new Uint8Array(bytes);
   let at = 0;
   for (const c of chunks) { all.set(c, at); at += c.length; }
-  return new TextDecoder().decode(all);
+  return { html: new TextDecoder().decode(all), url };
+}
+
+/** The post's caption, picture and author, and the post's own address. */
+async function readSocialPost(platform: SocialPlatform, url: string): Promise<{ post: SocialPost | null; url: string }> {
+  if (platform === 'tiktok') {
+    // vm.tiktok.com short links redirect to the video page, which carries the caption.
+    const page = await fetchFinal(url);
+    const canonical = page.url.split('?')[0];
+    return { post: tiktokPostFromPage(page.html), url: socialPlatform(canonical) ? canonical : url };
+  }
+  // instagram.com/share/… links only say which post once followed.
+  let embed = instagramEmbedUrl(url);
+  if (!embed) embed = instagramEmbedUrl((await fetchFinal(url)).url);
+  if (!embed) return { post: null, url };
+  const post = instagramPostFromEmbed(await fetchPage(embed));
+  return { post, url: embed.replace(/embed\/captioned\/$/, '') };
+}
+
+/** A code the app can show for a failed fetch, never the error's text (it can carry internal addresses). */
+function fetchFailure(e: unknown, where: string): Response {
+  const detail = e instanceof FetchError ? e.message : e instanceof DOMException && e.name === 'TimeoutError' ? 'timeout' : 'network';
+  if (!(e instanceof FetchError)) console.warn(where, String(e));
+  return json({ error: 'fetch_failed', detail }, 502);
+}
+
+/** A post's recipe from its caption: the plain parser first, then Claude if it's set up. */
+async function previewSocial(platform: SocialPlatform, url: string, admin: ReturnType<typeof serviceClient>): Promise<Response> {
+  const hash = await sha256(`social:${url}`);
+  const { data: cached, error: cacheErr } = await admin.from('ai_cache').select('result').eq('input_hash', hash).maybeSingle();
+  if (cacheErr) console.warn('ai_cache', cacheErr.message);
+  if (cached) return json({ recipe: cached.result, cached: true });
+
+  let read: Awaited<ReturnType<typeof readSocialPost>>;
+  try {
+    read = await readSocialPost(platform, url);
+  } catch (e) {
+    return fetchFailure(e, 'readSocialPost');
+  }
+  const { post } = read;
+  if (!post) return json({ error: 'no_caption_recipe' }, 422);
+
+  let extracted: ExtractedRecipe | null = null;
+  let readBy: 'caption' | 'ai' = 'caption';
+  let check = false;
+  const parsed = recipeFromCaption(post.caption, post.imageUrl);
+  if (parsed) {
+    const { loose, ...rest } = parsed;
+    extracted = rest;
+    check = loose;
+  }
+  // A caption the parser can't lay out, or one whose method it had to guess at.
+  if ((!extracted || check) && aiEnabled()) {
+    const ai = await aiRecipeFromCaption(post.caption, post.imageUrl, parsed?.tags ?? []);
+    if (ai) {
+      extracted = ai;
+      readBy = 'ai';
+      check = true;
+    }
+  }
+  if (!extracted) return json({ error: 'no_caption_recipe' }, 422);
+
+  const recipe = {
+    ...extracted, source_url: read.url, source_type: platform, source_name: post.author, read_by: readBy, check,
+  };
+  const { error: storeErr } = await admin.from('ai_cache').upsert({ input_hash: hash, kind: readBy === 'ai' ? 'social_ai' : 'social', result: recipe });
+  if (storeErr) console.warn('ai_cache upsert', storeErr.message);
+  return json({ recipe, cached: false });
 }
 
 /** A household item named after the line, or the one it already has with that name. */
@@ -259,7 +342,7 @@ async function saveTags(caller: Caller, raw: string[], language: string): Promis
   return tags;
 }
 
-const SOURCES: Source[] = ['web', 'instagram', 'photo', 'typed', 'ai'];
+const SOURCES: Source[] = ['web', 'instagram', 'tiktok', 'photo', 'typed', 'ai'];
 const isOptString = (v: unknown): v is string | null | undefined => v == null || typeof v === 'string';
 const isOptNumber = (v: unknown): v is number | null | undefined => v == null || (typeof v === 'number' && Number.isFinite(v));
 const isStringArray = (v: unknown): v is string[] | undefined => v === undefined || (Array.isArray(v) && v.every((x) => typeof x === 'string'));
@@ -284,6 +367,8 @@ async function preview(body: Record<string, unknown>): Promise<Response> {
   if (!isPublicHttpUrl(body.url)) return json({ error: 'bad_url' }, 400);
   const admin = serviceClient();
   const url = body.url.trim();
+  const platform = socialPlatform(url);
+  if (platform) return previewSocial(platform, url, admin);
   const hash = await sha256(`jsonld:${url}`);
   const { data: cached, error: cacheErr } = await admin.from('ai_cache').select('result').eq('input_hash', hash).maybeSingle();
   if (cacheErr) console.warn('ai_cache', cacheErr.message); // just read the page again
@@ -293,15 +378,11 @@ async function preview(body: Record<string, unknown>): Promise<Response> {
   try {
     html = await fetchPage(url);
   } catch (e) {
-    // A code the app can show, never the error's text (it can carry internal addresses).
-    const detail = e instanceof FetchError ? e.message : e instanceof DOMException && e.name === 'TimeoutError' ? 'timeout' : 'network';
-    if (!(e instanceof FetchError)) console.warn('fetchPage', String(e));
-    return json({ error: 'fetch_failed', detail }, 502);
+    return fetchFailure(e, 'fetchPage');
   }
   const extracted = extractJsonLdRecipe(html, url);
   if (!extracted) return json({ error: 'no_recipe_data' }, 422);
-  const isInstagram = /(^|\.)instagram\.com$/i.test(new URL(url).hostname);
-  const recipe = { ...extracted, source_url: url, source_type: isInstagram ? 'instagram' : 'web' };
+  const recipe = { ...extracted, source_url: url, source_type: 'web' };
   const { error: storeErr } = await admin.from('ai_cache').upsert({ input_hash: hash, kind: 'jsonld', result: recipe });
   if (storeErr) console.warn('ai_cache upsert', storeErr.message);
   return json({ recipe, cached: false });

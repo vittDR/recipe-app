@@ -1,8 +1,8 @@
-// The top of Us (the web app's components/People.tsx): your card, which opens
-// your preferences, then a view-only card for each other member with their
-// diet, no-eats and allergies in their own colour. Nothing on another
-// member's card can be changed from here.
-import { Text, View } from 'react-native';
+// People (the web app's components/People.tsx): your card at the top of Us,
+// which opens your account, and another member's card on their page
+// (Household > the member): their diet, no-eats and allergies in their own
+// colour. Nothing on it can be changed.
+import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useI18n } from '@platform/i18n';
 import { joinedAgo, type Person } from '@web/lib/people.ts';
@@ -19,7 +19,7 @@ export function YouCard({ person, favourites }: { person: Person; favourites: nu
     tn('us.favourites', favourites),
   ].filter(Boolean).join(' · ');
   return (
-    <Press onPress={() => router.push('/us/preferences')} accessibilityRole="link" accessibilityLabel={`${person.name}, ${meta}`}>
+    <Press onPress={() => router.push('/us/account')} accessibilityRole="link" accessibilityLabel={`${person.name}, ${meta}`}>
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space(4) }}>
         <Avatar name={person.name} color={person.color} size="lg" />
         <View style={{ flex: 1 }}>
@@ -32,22 +32,18 @@ export function YouCard({ person, favourites }: { person: Person; favourites: nu
   );
 }
 
-export function MemberCard({ person }: { person: Person }) {
+export function MemberCard({ person, style }: { person: Person; style?: StyleProp<ViewStyle> }) {
   const { t, locale } = useI18n();
   const { c } = useTheme();
   // Their colour's soft tint: iris for the first partner, else their own colour, light.
   const [bg, fg] = person.color === c.iris ? [c['iris-soft'], c['iris-strong']] : [`${person.color}24`, person.color];
   return (
-    <Card style={{ gap: space(4) }}>
+    <Card style={[{ gap: space(4) }, style]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(4) }}>
         <Avatar name={person.name} color={person.color} size="lg" />
         <View style={{ flex: 1 }}>
           <T v="headline">{person.name}</T>
           <T v="footnote" color="muted">{t('us.joined', { when: joinedAgo(person.joinedAt, locale) })}</T>
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(1), alignSelf: 'flex-start', marginTop: space(1) }}>
-          <Icon name="lock" size={14} color={c.muted} />
-          <T v="footnote" color="muted">{t('us.viewOnly')}</T>
         </View>
       </View>
       {person.chips.length > 0 && (
