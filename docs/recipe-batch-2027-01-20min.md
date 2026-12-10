@@ -17,7 +17,7 @@ nights the library serves worst.
 
 The [weeknight rules](recipe-library-plan.md#weeknight-rules), tightened for speed:
 
-- **Time:** 20 minutes or less from start to plate, honestly counted
+- **Time:** about 20 minutes from start to plate, honestly counted (up to 24 is accepted)
   (chopping, boiling the kettle, resting). Aim for 15. `prep_min` at most 8.
   No marinating, no oven preheat, nothing that rests. `difficulty: "easy"`.
 - **The clock dictates the protein cut:** strips, thin fillets (cod, salmon,

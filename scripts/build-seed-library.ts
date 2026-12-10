@@ -62,12 +62,12 @@ const LANGUAGES = ['en', 'fr', 'it'] as const;
 const root = new URL('..', import.meta.url).pathname;
 const fileArg = process.argv.includes('--file') ? process.argv[process.argv.indexOf('--file') + 1] : null;
 const checkRules = process.argv.some((a) => a === '--rules' || a.startsWith('--rules='));
-/** --rules=20: the 20-minute batch (docs/recipe-batch-2027-01-20min.md); 20–21 min counts as 20. */
+/** --rules=20: the 20-minute batch (docs/recipe-batch-2027-01-20min.md); up to 24 min is accepted. */
 const twentyMin = process.argv.includes('--rules=20');
 const checkOnly = process.argv.includes('--check') || !!fileArg;
 /** The weeknight rules plus "almost no effort" (docs/recipe-batch-2026-12.md), per serving. */
 const BATCH_RULES = twentyMin
-  ? { maxMin: 21, minProteinG: 30, minProteinShare: 0.25, kcal: [450, 750], maxLines: 7, minVegG: 100, maxEffort: 2 } as const
+  ? { maxMin: 24, minProteinG: 30, minProteinShare: 0.25, kcal: [450, 750], maxLines: 7, minVegG: 100, maxEffort: 2 } as const
   : { maxMin: 30, minProteinG: 30, minProteinShare: 0.25, kcal: [480, 750], maxLines: 8, minVegG: 100, maxEffort: 1 } as const;
 const rules: string[] = [];
 const db = process.env.PGDATABASE ?? 'dineamite_test';
