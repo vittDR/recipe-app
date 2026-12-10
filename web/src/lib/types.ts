@@ -133,6 +133,8 @@ export interface Deck {
   who_eating: string[];
   /** Extra eaters at the table (household_eaters ids). */
   extra_eaters: string[];
+  /** Guests eating here exceptionally: one plain portion each (0 to 20). */
+  guests: number;
   max_minutes: number | null;
   mood: Mood;
   /** Advanced filters (logic/deckFilters.ts); {} when none. */

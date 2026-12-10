@@ -38,6 +38,8 @@ import { RecipeBody } from './RecipeBody.tsx';
 export interface Table {
   eaters: string[];
   extra?: string[] | null;
+  /** Guests at the table: a plain portion each. */
+  guests?: number | null;
 }
 
 interface RecipeData {
@@ -88,7 +90,7 @@ export function RecipeView({ id, preview, table, leading, badge, children, botto
   const [splitOpen, setSplitOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const today = todayIn(household!.timezone);
-  const tableKey = table ? `:${[...table.eaters].sort().join(',')}+${[...(table.extra ?? [])].sort().join(',')}` : '';
+  const tableKey = table ? `:${[...table.eaters].sort().join(',')}+${[...(table.extra ?? [])].sort().join(',')}+${table.guests ?? 0}` : '';
   const { data, reload, set } = useLive<RecipeData>(`recipe:${id}${tableKey}`, async () => {
     const [r, ings, cooked, mark] = await Promise.all([
       supabase.from('recipes').select('*').eq('id', id).single(),
@@ -102,7 +104,7 @@ export function RecipeView({ id, preview, table, leading, badge, children, botto
     const recipe = must(r) as Recipe;
     const ingredients = must(ings) as RecipeIngredient[];
     // Everyone at the table, each plate scaled part by part.
-    const at = table && { eaters: table.eaters, extra: table.extra ?? [] };
+    const at = table && { eaters: table.eaters, extra: table.extra ?? [], guests: table.guests ?? 0 };
     const [proposals, portion, plates] = await Promise.all([
       loadProposals(household!.id, ingredients),
       fetchPortion(recipe, ingredients, at),

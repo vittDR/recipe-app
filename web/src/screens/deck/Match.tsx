@@ -9,7 +9,7 @@ import { todayIn, useLive, useSave } from '../../lib/hooks.ts';
 import { eveningPath } from '../../lib/plan.ts';
 import { recipeTitle } from '../../lib/recipeText.ts';
 import { useSession } from '../../lib/session.tsx';
-import { fetchPortion, type Portion } from '../../lib/portion.ts';
+import { deckTable, fetchPortion, type Portion } from '../../lib/portion.ts';
 import { INGREDIENT_SELECT } from '../../lib/products.ts';
 import { must, supabase } from '../../lib/supabase.ts';
 import type { Recipe, RecipeIngredient } from '../../lib/types.ts';
@@ -54,7 +54,7 @@ export function MatchView({ data }: { data: DeckData }) {
     const ingredients = must(ings) as RecipeIngredient[];
     const [proposals, portion] = await Promise.all([
       loadProposals(household!.id, ingredients),
-      fetchPortion(recipe, ingredients, { eaters: data.deck.who_eating, extra: data.deck.extra_eaters ?? [] }),
+      fetchPortion(recipe, ingredients, deckTable(data.deck)),
     ]);
     const matches = ((m.data ?? []) as { recipe_id: string }[]).map((x) => x.recipe_id);
     return {

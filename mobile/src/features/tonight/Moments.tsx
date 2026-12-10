@@ -13,7 +13,7 @@ import { useSession } from '@platform/session';
 import { callFunction, must, supabase } from '@platform/supabase';
 import type { DeckData } from '@web/lib/deckData.ts';
 import { eveningPath } from '@web/lib/plan.ts';
-import { fetchPortion, type Portion } from '@web/lib/portion.ts';
+import { deckTable, fetchPortion, type Portion } from '@web/lib/portion.ts';
 import { INGREDIENT_SELECT } from '@web/lib/products.ts';
 import { recipeTitle } from '@web/lib/recipeText.ts';
 import type { Recipe, RecipeIngredient } from '@web/lib/types.ts';
@@ -85,7 +85,7 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
     const ingredients = must(ings) as RecipeIngredient[];
     const [proposals, portion] = await Promise.all([
       loadProposals(household!.id, ingredients),
-      fetchPortion(recipe, ingredients, { eaters: data.deck.who_eating, extra: data.deck.extra_eaters ?? [] }),
+      fetchPortion(recipe, ingredients, deckTable(data.deck)),
     ]);
     const matches = ((m.data ?? []) as { recipe_id: string }[]).map((x) => x.recipe_id);
     return {
@@ -197,7 +197,7 @@ export function NoMatchView({ data, visible }: { data: DeckData; visible: boolea
     setDealing(true);
     try {
       const res = await callFunction<{ deck_id: string }>('deal-deck', {
-        who_eating: deck.who_eating, extra_eaters: deck.extra_eaters ?? [], max_minutes: deck.max_minutes, mood: deck.mood, filters: deck.filters ?? {}, for_date: deck.for_date,
+        who_eating: deck.who_eating, extra_eaters: deck.extra_eaters ?? [], guests: deck.guests ?? 0, max_minutes: deck.max_minutes, mood: deck.mood, filters: deck.filters ?? {}, for_date: deck.for_date,
       }, 30_000);
       setDealing(false);
       router.setParams({ id: res.deck_id });
