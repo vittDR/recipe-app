@@ -232,11 +232,3 @@ export interface PlanDate {
   cook_at_home: boolean;
 }
 
-export interface LearnedPattern {
-  id: string;
-  user_id: string;
-  pattern: { kind: 'avoid' | 'prefer'; value: string };
-  evidence_count: number;
-  status: 'suggested' | 'accepted' | 'dismissed';
-  weight: number;
-}

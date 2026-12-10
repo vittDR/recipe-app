@@ -384,7 +384,6 @@ functions, so they run in one place.
 ```
 auth.users ──1:1── profiles ──1:1── member_goals            (household reads)
                       │      ──1:n── taste_rules            (private)
-                      │      ──1:n── learned_patterns       (private)
                       │      ──1:n── push_subscriptions     (private)
                       │
                 household_members (one household per user)
@@ -460,7 +459,6 @@ only by the person.
 | --- | --- |
 | `member_goals` | `goal`, `dinner_kcal` (200–3000), `dinner_protein_g` (0–300), `servings` per plate (0.25–4, default 1). Household members can read them. |
 | `taste_rules` | `kind` + `value`: `never`/`love` a tag or ingredient, or one `diet` rule (`everything`, `pescatarian`, `vegetarian`) |
-| `learned_patterns` | Suggested habits as JSON, e.g. `{"kind":"avoid","target":"tag","value":"mushroom"}`, with `evidence_count`, `status` and a scoring `weight` |
 | `push_subscriptions` | One row per installed device (Web Push endpoint and keys) |
 
 ### Recipes
