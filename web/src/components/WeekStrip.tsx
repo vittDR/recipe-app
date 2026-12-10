@@ -4,7 +4,7 @@
 //   deck launched                  dotted ring + the avatar of whoever launched it
 //   dish chosen                    the dish, round, with a terracotta check
 //   eaten, to rate                 the dish with an empty star
-//   eaten, rated                   the dish with a gold star
+//   eaten, rated                   the dish with an outline star in star-text
 //   eaten, favourite               the dish with a terracotta heart (favourites are rated)
 //   today, not selected            terracotta number and a small dot under it
 //   selected                       terracotta fill (number states) or a solid
@@ -15,6 +15,7 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useI18n } from '../i18n/index.tsx';
+import { useWeekdayNames } from './Choice.tsx';
 import { addDays } from '../lib/dates.ts';
 import { isoWeekday } from '../lib/hooks.ts';
 import { Icon } from './Icon.tsx';
@@ -31,6 +32,24 @@ export interface StripDay {
   emoji?: string;
   /** Who launched the evening's deck (deck state). */
   starter?: { name: string; color: string };
+  /** The household's rating (rated state), for the badge's label. */
+  stars?: number;
+}
+
+/** What an evening's badge says to a screen reader ("Cooked, rated 4"); null when it has none. */
+export function useBadgeLabel() {
+  const { t } = useI18n();
+  return (d: Pick<StripDay, 'state' | 'starter' | 'stars'>): string | null => {
+    switch (d.state) {
+      case 'open': return t('tonight.badges.open');
+      case 'deck': return d.starter ? t('tonight.partnerLaunched', { name: d.starter.name }) : t('tonight.badges.open');
+      case 'chosen': return t('tonight.badges.chosen');
+      case 'toRate': return t('tonight.badges.toRate');
+      case 'rated': return d.stars ? t('tonight.badges.rated', { n: d.stars }) : t('tonight.badges.toRate');
+      case 'favourite': return t('tonight.badges.favourite');
+      default: return null;
+    }
+  };
 }
 
 /** An evening This week switches in or out. */
@@ -60,7 +79,7 @@ export function WeekStrip({ days, today, selected, onSelect, onWeek }: {
   /** Swiped: -1 the week before, 1 the week after. */
   onWeek?: (step: -1 | 1) => void;
 }) {
-  const { t, list, locale } = useI18n();
+  const { t, locale } = useI18n();
   // Where the finger went down, whether it is dragging across, and whether the last touch was a swipe (its tap is then ignored).
   const start = useRef<{ x: number; y: number } | null>(null);
   const across = useRef<boolean | null>(null);
@@ -125,7 +144,8 @@ export function WeekStrip({ days, today, selected, onSelect, onWeek }: {
     if (across.current) drag(0, true);
   };
 
-  const names = list('plan.days');
+  const names = useWeekdayNames();
+  const badgeLabel = useBadgeLabel();
   const long = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
   const renderDays = (week: StripDay[], live: boolean) => week.map((d) => {
     const isSelected = live && d.date === selected;
@@ -134,9 +154,9 @@ export function WeekStrip({ days, today, selected, onSelect, onWeek }: {
       d.date === today && 'week-strip__day--today', isSelected && 'week-strip__day--selected'].filter(Boolean).join(' ');
     return (
       <button key={d.date} type="button" className={cls} aria-pressed={isSelected} tabIndex={live ? undefined : -1}
-        aria-label={long.format(new Date(`${d.date}T12:00:00Z`))}
+        aria-label={[long.format(new Date(`${d.date}T12:00:00Z`)), badgeLabel(d)].filter(Boolean).join(', ')}
         onClick={live ? () => { if (!swiped.current) onSelect(d.date); swiped.current = false; } : undefined}>
-        <span className="week-strip__letter" aria-hidden>{names[isoWeekday(d.date) - 1].slice(0, 1)}</span>
+        <span className="week-strip__letter" aria-hidden>{names[isoWeekday(d.date) - 1]}</span>
         <span className="week-strip__circle" aria-hidden>
           {picture && d.photo ? <img className="week-strip__photo" src={d.photo} alt="" decoding="async" />
             : picture ? <span className="week-strip__photo week-strip__photo--emoji">{d.emoji}</span>
@@ -181,7 +201,7 @@ export function DayBadge({ state, starter }: { state: DayState; starter?: { name
     case 'toRate':
       return <span className="day-badge day-badge--to-rate"><Icon name="star" size={10} strokeWidth={2.4} /></span>;
     case 'rated':
-      return <span className="day-badge day-badge--star"><Icon name="star" filled size={10} /></span>;
+      return <span className="day-badge day-badge--star"><Icon name="star" size={10} strokeWidth={2.6} /></span>;
     case 'favourite':
       return <span className="day-badge day-badge--accent day-badge--heart"><Icon name="heart" filled size={10} /></span>;
     default:

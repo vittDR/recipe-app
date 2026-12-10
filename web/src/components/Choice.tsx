@@ -18,9 +18,9 @@ import { Button, Sheet, SheetHeader, thumbUrl } from './ui.tsx';
 export const LEVEL_COLOR: Record<Level, string> = { 1: 'var(--sage-strong)', 2: 'var(--amber)', 3: 'var(--accent)' };
 
 /** "Any": a dashed circle in muted, the same everywhere a setting can be Any. */
-export function AnyIcon({ size = 24, label }: { size?: number; label?: string }) {
+export function AnyIcon({ size = 24, label, color = 'var(--muted)' }: { size?: number; label?: string; color?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="var(--muted)" strokeWidth={2} strokeLinecap="round"
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round"
       role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
       <circle cx="12" cy="12" r="8" strokeDasharray="2.4 3.2" />
     </svg>

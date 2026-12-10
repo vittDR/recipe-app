@@ -1,12 +1,12 @@
 // Ce soir (web/src/screens/Tonight.tsx): one evening at a time, tonight by
-// default, another from the week strip (?day=). No deck: deal one, with its
-// settings a bar away. A deck running: start or continue swiping. Done
-// swiping: who's still swiping, my yeses, the nudge. Decided: the dish,
-// what's coming up, and one groceries card for the planned meals not yet
-// sent to the list. A past evening: what we ate and its rating, or a way to
-// log it.
+// default, another from the week strip or the calendar (?date=). No deck: deal
+// one, with its settings a bar away, or pick a recipe. A deck running: start
+// or continue swiping. Done swiping: who's still swiping, my yeses, the
+// nudge. Decided: the dish, with Change, Move and Remove; what's coming up,
+// and one groceries card for the planned meals not yet sent to the list. A
+// past evening: what we ate and its rating, or a way to log it.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { combineProposals } from '@logic/groceries.ts';
@@ -16,7 +16,7 @@ import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { callFunction, must, supabase } from '@platform/supabase';
 import { addDays, daysBetween, isDate, weekOf } from '@web/lib/dates.ts';
-import { everyone, MOODS, type DeckSettings, type Table, useDeckLabels } from '@web/lib/deckOptions.ts';
+import { everyone, type DeckSettings, type Table, useDeckLabels } from '@web/lib/deckOptions.ts';
 import { householdDefaults, loadLastSettings, saveLastSettings, type LastSettings } from '@web/lib/deckSettings.ts';
 import { useDiet } from '@web/lib/diet.ts';
 import { useEaters } from '@web/lib/eaters.ts';
@@ -25,13 +25,13 @@ import { fetchPortion, myPlate, potQuantity } from '@web/lib/portion.ts';
 import { INGREDIENT_SELECT } from '@web/lib/products.ts';
 import { recipeTitle } from '@web/lib/recipeText.ts';
 import type {
-  Deck, DeckMemberProgress, HouseholdRecipe, Meal, Mood, PlanDate, PlanDay, Recipe, RecipeIngredient, Verdict,
+  Deck, DeckMemberProgress, HouseholdRecipe, Meal, PlanDate, PlanDay, Recipe, RecipeIngredient, Verdict,
 } from '@web/lib/types.ts';
+import { DateSheet, DayCell, type DayMeal, StatPills, useWeekdayNames } from '@/components/Choice.tsx';
 import {
   Avatar, AvatarPair, Button, Card, confirmSheet, Icon, List, ListRow, Press, RecipePhoto, Screen, Section, Spinner, T, TabHeader, Tag, thumbUrl, recipeEmoji,
 } from '@/components/ui.tsx';
 import { AddToListSheet, loadProposalsMany, type MealForList } from '@/features/groceries/AddToListSheet.tsx';
-import { RecipeFacts } from '@/features/recipes/RecipeBody.tsx';
 import { HOUSEHOLD_RECIPE, RateSheet, Stars } from '@/features/recipes/Rating.tsx';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
 import { DealArt, JoinArt } from './DeckArt.tsx';
@@ -61,8 +61,6 @@ interface TonightData {
   dates: PlanDate[];
   /** The household's ratings and hearts. */
   marks: HouseholdRecipe[];
-  /** The mood this person says yes to most, as the deck's silent default when nothing was picked before. */
-  favouriteMood: Mood;
   /** The settings of the last deck this person dealt, on any device. */
   lastDeck: LastSettings | null;
   /** Who ate at the household's last deck (anyone's): tonight starts from them. */
@@ -98,12 +96,14 @@ export function TonightScreen() {
   const [nudged, setNudged] = useState(false);
   const [rateOpen, setRateOpen] = useState<{ meal: RateMeal; stars?: number } | null>(null);
   const [pickOpen, setPickOpen] = useState(false);
+  const [moveOpen, setMoveOpen] = useState(false);
+  const [moving, setMoving] = useState(false);
 
-  // Any evening, from the strip, the calendar or a link (/?day=). The strip and This week
-  // show Monday to Sunday of its week.
+  // Any evening, from the strip, the calendar or a link (/?date=; links from before read
+  // /?day=). The strip and This week show Monday to Sunday of its week.
   const coming = comingDays(tz);
-  const params = useLocalSearchParams<{ day?: string }>();
-  const day = typeof params.day === 'string' ? params.day : null;
+  const params = useLocalSearchParams<{ date?: string; day?: string }>();
+  const day = typeof params.date === 'string' ? params.date : typeof params.day === 'string' ? params.day : null;
   const selected = isDate(day) ? day : today;
   const week = weekOf(selected);
   const isToday = selected === today;
@@ -120,7 +120,7 @@ export function TonightScreen() {
     setPicked(null);
     setError(null);
     setNudged(false);
-    router.setParams({ day: date === today ? undefined : date });
+    router.setParams({ date: date === today ? undefined : date, day: undefined });
   };
   // Swiping the strip: the same evening a week before or after.
   const moveWeek = (step: -1 | 1) => selectDay(addDays(selected, 7 * step));
@@ -133,7 +133,7 @@ export function TonightScreen() {
     async () => {
       // The strip's week, and the coming evenings (the groceries and what's coming).
       const days = [...new Set([...week, ...coming])];
-      const [decks, meals, plan, dates, marks, liked, mine, lastAny, running] = await Promise.all([
+      const [decks, meals, plan, dates, marks, mine, lastAny, running] = await Promise.all([
         supabase.from('decks').select('*').eq('household_id', household!.id).eq('for_date', selected)
           .neq('status', 'closed').order('created_at', { ascending: false }).limit(1),
         supabase.from('meals').select(`id, for_date, recipe_id, status, deck_id, listed_at, deck:decks(who_eating, extra_eaters), recipe:recipes(${MEAL_RECIPE})`)
@@ -141,8 +141,6 @@ export function TonightScreen() {
         supabase.from('plan_days').select('*').eq('household_id', household!.id),
         supabase.from('plan_dates').select('*').eq('household_id', household!.id).in('for_date', days),
         supabase.from('household_recipes').select(HOUSEHOLD_RECIPE).eq('household_id', household!.id),
-        supabase.from('swipes').select('deck:decks(mood)').eq('user_id', userId!).neq('verdict', 'pass')
-          .order('created_at', { ascending: false }).limit(150),
         supabase.from('decks').select('max_minutes, mood, filters, created_at').eq('household_id', household!.id)
           .eq('started_by', userId!).order('created_at', { ascending: false }).limit(1),
         supabase.from('decks').select('who_eating, extra_eaters').eq('household_id', household!.id)
@@ -160,13 +158,6 @@ export function TonightScreen() {
           supabase.from('deck_cards').select('recipe_id', { count: 'exact', head: true }).eq('deck_id', deck.id),
         ])
         : [{ data: [], error: null }, { data: [], error: null }, { count: 0 }];
-      // Most-liked mood over recent swipes, when it stands out; otherwise anything.
-      const counts = new Map<Mood, number>();
-      for (const s of must(liked) as unknown as { deck: { mood: Mood | null } | null }[]) {
-        const m = s.deck?.mood;
-        if (m && m !== 'any' && MOODS.includes(m)) counts.set(m, (counts.get(m) ?? 0) + 1);
-      }
-      const [top, second] = [...counts].sort((a, b) => b[1] - a[1]);
       const last = (must(mine) as Pick<Deck, 'max_minutes' | 'mood' | 'filters' | 'created_at'>[])[0];
       return {
         forDate: selected,
@@ -179,8 +170,6 @@ export function TonightScreen() {
         plan: must(plan) as PlanDay[],
         dates: must(dates) as PlanDate[],
         marks: householdMarks,
-        // Only a clear preference: enough yeses, and well ahead of the next mood.
-        favouriteMood: top && top[1] >= 8 && top[1] >= 2 * (second?.[1] ?? 0) ? top[0] : 'any',
         lastDeck: last ? { maxMinutes: last.max_minutes, mood: last.mood ?? 'any', filters: last.filters ?? {}, at: last.created_at } : null,
         lastWho: ((w) => (w ? { members: w.who_eating, eaters: w.extra_eaters ?? [] } : null))(
           (must(lastAny) as Pick<Deck, 'who_eating' | 'extra_eaters'>[])[0]),
@@ -196,8 +185,8 @@ export function TonightScreen() {
 
   // Deck defaults are silent: both of us, with the time, mood and filters this
   // person last picked (here, or in the last deck they dealt anywhere, whichever
-  // is newer); the first time, the household's weeknight defaults (onboarding),
-  // with the favourite mood when they didn't pick one.
+  // is newer); the first time, the household's weeknight defaults (onboarding:
+  // time, effort, mood; Any mood when none was set).
 
   // Who could eat tonight: members (you first), then the extra eaters.
   const table: Table = useMemo(() => ({
@@ -220,7 +209,7 @@ export function TonightScreen() {
     .sort((a, b) => b.at.localeCompare(a.at))[0];
   const chosen: DeckSettings = picked ?? (last
     ? { ...who, maxMinutes: last.maxMinutes, mood: last.mood, filters: last.filters }
-    : { ...who, ...householdDefaults(household), ...(household?.deck_defaults?.mood ? {} : { mood: data?.favouriteMood ?? 'any' }) });
+    : { ...who, ...householdDefaults(household) });
   // A protein picked before the diet changed (chicken, now vegetarian) would leave nothing to deal.
   const settings: DeckSettings = { ...chosen, filters: filtersForDiet(chosen.filters, diet ?? 'everything') };
   const pick = (s: DeckSettings) => {
@@ -236,6 +225,7 @@ export function TonightScreen() {
   const unlisted = useMemo(() => planned.filter((m) => !m.listed_at), [planned]);
   const unlistedKey = unlisted.map((m) => m.id).join(',');
   const shortDays = list('plan.days');
+  const weekdayNames = useWeekdayNames();
 
   const { data: groceries } = useLive<{ meals: MealForList[]; total: number; toBuy: number }>(
     unlistedKey ? `tonight-groceries:${unlistedKey}` : null,
@@ -298,20 +288,70 @@ export function TonightScreen() {
     } catch (e) {
       // The function's error code: shown only as "something went wrong", so keep it for development.
       if (__DEV__) console.warn('deal-deck failed:', e instanceof Error ? e.message : e);
-      setError(e instanceof Error && e.message === 'no_recipes' ? t('tonight.noRecipes') : t('app.error'));
-      openSettings('main');
+      // No recipe fits: the settings are what to change, so they open. Anything else (offline): say so under the hero.
+      if (e instanceof Error && e.message === 'no_recipes') {
+        setError(t('tonight.noRecipes'));
+        openSettings('main');
+      } else {
+        setError(t('tonight.dealFailed'));
+      }
       setDealing(false);
     }
   };
 
-  // A past evening with nothing logged: what was eaten, as cooked (it was).
+  // A recipe picked for the evening. A past one is what was eaten, as cooked (it was);
+  // tonight or later it is planned (plan_meal tells the others).
   const logMeal = async (recipeId: string) => {
     setPickOpen(false);
-    await save(supabase.from('meals').upsert(
-      { household_id: household!.id, for_date: selected, recipe_id: recipeId, status: 'cooked' },
-      { onConflict: 'household_id,for_date' },
-    ));
+    if (isPast) {
+      await save(supabase.from('meals').upsert(
+        { household_id: household!.id, for_date: selected, recipe_id: recipeId, status: 'cooked' },
+        { onConflict: 'household_id,for_date' },
+      ));
+    } else if (await save(supabase.rpc('plan_meal', { p_recipe: recipeId, p_date: selected }))) {
+      await reload();
+    }
   };
+
+  // A decided dinner can change (design/HANDOFF-redesign §3). Days inside a sentence
+  // ("Move to Saturday 12", "Déplacer au samedi 12"): as the locale writes them mid-sentence.
+  const at = (d: string) => new Date(`${d}T12:00:00Z`);
+  const dayNum = (d: string) => new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', timeZone: 'UTC' }).format(at(d));
+  const weekday = (d: string) => new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }).format(at(d));
+  const changeMeal = async (meal: PlannedMeal) => {
+    const detail = isToday ? t('tonight.changeDetailTonight')
+      : selected === coming[1] ? t('tonight.changeDetailTomorrow') : t('tonight.changeDetailOn', { day: weekday(selected) });
+    if (!(await confirmSheet(t('tonight.changeQuestion'), { confirmLabel: t('tonight.changeConfirm'), detail }))) return;
+    // Dropped without telling the others (the new match will), then straight to a new deck for the evening.
+    if (await save(supabase.rpc('change_meal', { p_meal: meal.id }))) await deal();
+  };
+  const moveMeal = async (meal: PlannedMeal, to: string) => {
+    if (to === meal.for_date) {
+      setMoveOpen(false);
+      return;
+    }
+    const swap = moveMeals?.has(to) ?? false;
+    setMoving(true);
+    const ok = await save(supabase.rpc('move_meal', { p_meal: meal.id, p_to: to }),
+      swap ? t('tonight.swapped') : t('tonight.moved', { day: dayNum(to) }));
+    setMoving(false);
+    if (ok) {
+      setMoveOpen(false);
+      await reload();
+    }
+  };
+  const removeMeal = async (meal: PlannedMeal) => {
+    if (!(await confirmSheet(t('tonight.removeQuestion'), { confirmLabel: t('tonight.removeConfirm'), detail: t('tonight.removeDetail') }))) return;
+    if (await save(supabase.rpc('remove_meal', { p_meal: meal.id }), t('tonight.removed'))) await reload();
+  };
+  // The dinners to come, by date, for the Move sheet's month grid.
+  const { data: moveMeals } = useLive<Map<string, DayMeal>>(moveOpen ? `move-meals:${household!.id}:${today}:${locale}` : null, async () => {
+    const rows = must(await supabase.from('meals').select('for_date, status, recipe:recipes(title, language, translations, image_path)')
+      .eq('household_id', household!.id).gte('for_date', today).neq('status', 'skipped')) as unknown as
+      { for_date: string; status: string; recipe: Pick<Recipe, 'title' | 'language' | 'translations' | 'image_path'> | null }[];
+    return new Map(rows.filter((m) => m.recipe).map((m) => [m.for_date,
+      { title: recipeTitle(m.recipe!, locale), image_path: m.recipe!.image_path, cooked: m.status === 'cooked' }]));
+  }, [{ table: 'meals', filter: `household_id=eq.${household!.id}` }]);
 
   const nudge = async (deckId: string) => {
     const res = await supabase.rpc('nudge', { p_deck: deckId });
@@ -333,10 +373,14 @@ export function TonightScreen() {
   };
   const openRecipe = (id: string) => router.push(`/recipes/${id}`);
 
-  const dayFormat = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', timeZone: 'UTC' });
   const longFormat = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
   const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-  const dayLabel = (date: string) => cap(dayFormat.format(new Date(`${date}T12:00:00Z`)));
+  // Coming up: "Tomorrow · Thu 10", "Fri 11".
+  const dayLabel = (date: string) => {
+    const short = `${weekdayNames[isoWeekday(date) - 1]} ${Number(date.slice(8))}`;
+    const near = date === today ? t('tonight.title') : date === coming[1] ? t('tonight.tomorrow') : null;
+    return near ? `${near} · ${short}` : cap(short);
+  };
 
   const header = (
     <TabHeader overline={cap(longFormat.format(new Date(`${selected}T12:00:00Z`)))} title={titleOf(selected)}
@@ -407,7 +451,7 @@ export function TonightScreen() {
       const mark = markOf(meal.recipe_id);
       const eaten = date < today || meal.status === 'cooked';
       const state: DayState = !eaten ? 'chosen' : mark?.favorite ? 'favourite' : mark?.stars ? 'rated' : 'toRate';
-      return { date, state, photo: thumbUrl(meal.recipe!.image_path), emoji: recipeEmoji(meal.recipe!.title, meal.recipe!.tags) };
+      return { date, state, photo: thumbUrl(meal.recipe!.image_path), emoji: recipeEmoji(meal.recipe!.title, meal.recipe!.tags), stars: mark?.stars ?? undefined };
     }
     // A past evening is what happened: nothing logged reads as out.
     return { date, state: date >= today && cooksOn(date, data?.plan, data?.dates) ? 'open' : 'out' };
@@ -423,7 +467,7 @@ export function TonightScreen() {
           <Card key={m.id} style={{ padding: 0 }}>
             <Press onPress={() => openRecipe(m.recipe_id)} accessibilityRole="link"
               style={{ flexDirection: 'row', alignItems: 'center', gap: space(4), padding: space(4) }}>
-              <RowThumb recipe={m.recipe!} size={44} />
+              <DayCell date={m.for_date} meal={m.recipe} size={44} />
               <View style={{ flex: 1 }}>
                 <T v="label" color="muted">{dayLabel(m.for_date)}</T>
                 <T v="headline" numberOfLines={2}>{recipeTitle(m.recipe!, locale)}</T>
@@ -436,7 +480,6 @@ export function TonightScreen() {
     </Section>
   );
 
-  const weekday = (date: string) => new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`));
   const groceriesLine = () => {
     if (unlisted.length === 0) return t('tonight.groceriesListed');
     if (!groceries) return null;
@@ -535,13 +578,29 @@ export function TonightScreen() {
           ))}
           <View style={{ gap: space(3), padding: space(6) }}>
             <T v="title-s">{recipeTitle(r, locale)}</T>
-            <RecipeFacts recipe={r} max={3}
-              plate={selectedPortion?.recipeId === r.id && selectedPortion.plate ? selectedPortion.plate : myPlate(r, goals)} />
+            {(() => {
+              const plate = selectedPortion?.recipeId === r.id && selectedPortion.plate ? selectedPortion.plate : myPlate(r, goals);
+              return <StatPills minutes={r.total_min} difficulty={r.difficulty} kcal={plate?.kcal ?? r.kcal_per_serving} protein={plate?.protein_g ?? r.protein_g_per_serving} />;
+            })()}
             <View style={{ marginTop: space(3) }}>
-              {cooked || !isToday
-                ? <Button block variant="secondary" onPress={() => openRecipe(r.id)}>{t('match.viewRecipe')}</Button>
-                : <Button block icon="pot" onPress={() => void cook(dayMeal)}>{t('tonight.startCooking')}</Button>}
+              {/* Tonight, the dinner is to cook now; another evening, it is to read. */}
+              {isToday && !cooked
+                ? <Button block icon="pot" onPress={() => void cook(dayMeal)}>{t('tonight.startCooking')}</Button>
+                : <Button block onPress={() => openRecipe(r.id)}>{t('match.viewRecipe')}</Button>}
             </View>
+            {!cooked && (
+              // Change, move or remove: a quiet row under the one big action, a hairline above, no containers.
+              <View style={{ flexDirection: 'row', marginTop: space(2), paddingTop: space(2), borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line }}>
+                {([['swap', t('tonight.change'), () => void changeMeal(dayMeal)], ['calendar', t('tonight.move'), () => setMoveOpen(true)],
+                  ['x', t('tonight.remove'), () => void removeMeal(dayMeal)]] as const).map(([icon, label, onPress]) => (
+                  <Press key={icon} onPress={onPress} accessibilityRole="button"
+                    style={{ flex: 1, height: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space(2), borderRadius: radius.md }}>
+                    <Icon name={icon} size={18} color={c['ink-2']} />
+                    <Text style={{ fontSize: 15, fontWeight: '600', color: c['ink-2'] }}>{label}</Text>
+                  </Press>
+                ))}
+              </View>
+            )}
           </View>
         </Card>
         {upcomingSection}
@@ -630,7 +689,8 @@ export function TonightScreen() {
     main = (
       <View style={gap}>
         <Card style={{ gap: space(5), padding: space(5), borderRadius: radius['2xl'] }}>
-          <DealArt seed={selected} mood={settings.mood} diet={diet} />
+          {/* The art panel is capped at 150px: the settings and the button carry the card. */}
+          <DealArt seed={selected} mood={settings.mood} diet={diet} height={150} />
           {/* One line: smaller for a long question ("…on Wednesday?"). */}
           <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} accessibilityRole="header"
             style={{ marginHorizontal: space(2), marginTop: space(2), marginBottom: space(3) - space(5), color: c.ink, fontSize: 20, lineHeight: 24, fontWeight: '700', letterSpacing: -0.4 }}>
@@ -640,6 +700,8 @@ export function TonightScreen() {
           <Button block disabled={dealing} onPress={() => void deal()}>{dealing ? t('tonight.dealing') : t('tonight.deal')}</Button>
         </Card>
         {error && !settingsOpen && <Notice>{error}</Notice>}
+        {/* Already know what to cook: plan it without a deck. */}
+        <Button variant="text" onPress={() => setPickOpen(true)} style={{ marginTop: -space(2) }}>{t('tonight.pickRecipe')}</Button>
         {!shared && (
           <List>
             <ListRow href="/us/invite" tile="accent" icon={<Icon name="people" size={18} color={c['accent-text']} />} title={t('tonight.noPartner')} />
@@ -663,8 +725,7 @@ export function TonightScreen() {
       <DeckSettingsSheet open={settingsOpen} onClose={() => setSettingsOpen(false)} startOn={settingsView}
         title={isToday ? t('tonight.settingsTitle')
           : selected === coming[1] ? t('tonight.settingsTitleTomorrow') : t('tonight.settingsTitleOn', { day: weekday(selected) })}
-        settings={settings} onChange={pick}
-        table={table} diet={diet} dealing={dealing} error={error} onDeal={() => void deal()} />
+        settings={settings} onApply={pick} table={table} diet={diet} error={error} />
       <WeekSheet open={weekOpen} onClose={() => setWeekOpen(false)} days={weekDays} today={today}
         onToggle={(d, on) => void toggleDay(d, on)}
         onUsual={() => {
@@ -679,7 +740,18 @@ export function TonightScreen() {
         <RateSheet open onClose={() => setRateOpen(null)} recipe={rateOpen.meal.recipe} initialStars={rateOpen.stars}
           dateLabel={cap(longFormat.format(new Date(`${rateOpen.meal.for_date}T12:00:00Z`)))} rating={markOf(rateOpen.meal.recipe_id)} />
       )}
-      <PickRecipeSheet open={pickOpen} onClose={() => setPickOpen(false)} onPick={(id) => void logMeal(id)} />
+      <PickRecipeSheet open={pickOpen} onClose={() => setPickOpen(false)} onPick={(id) => void logMeal(id)}
+        title={isPast ? undefined : t('tonight.pickTitle')} />
+      {dayMeal?.recipe && (
+        <DateSheet open={moveOpen} onClose={() => setMoveOpen(false)} title={t('tonight.moveTitle')} subtitle={recipeTitle(dayMeal.recipe, locale)}
+          today={today} meals={moveMeals ?? new Map()} busy={moving || !moveMeals}
+          action={(d) => (d && d !== selected && moveMeals?.has(d) ? t('tonight.moveSwap') : d ? t('tonight.moveTo', { day: dayNum(d) }) : t('tonight.move'))}
+          note={(d) => {
+            const other = d !== selected ? moveMeals?.get(d) : undefined;
+            return other ? t('tonight.moveNote', { day: weekday(d), title: other.title, from: weekday(selected) }) : null;
+          }}
+          onPick={(d) => void moveMeal(dayMeal, d)} />
+      )}
       {groceries && (
         <AddToListSheet open={listOpen} onClose={() => setListOpen(false)} meals={groceries.meals} />
       )}

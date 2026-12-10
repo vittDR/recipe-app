@@ -5,7 +5,7 @@
 //   deck launched                  dotted ring + the avatar of whoever launched it
 //   dish chosen                    the dish, round, with a terracotta check
 //   eaten, to rate                 the dish with an empty star
-//   eaten, rated                   the dish with a gold star
+//   eaten, rated                   the dish with an outline star in star-text
 //   eaten, favourite               the dish with a terracotta heart (favourites are rated)
 //   today, not selected            terracotta number and a small dot under it
 //   selected                       terracotta fill (number states) or a solid
@@ -20,6 +20,7 @@ import Svg, { Circle } from 'react-native-svg';
 import { isoWeekday } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { addDays } from '@web/lib/dates.ts';
+import { useWeekdayNames } from '@/components/Choice.tsx';
 import { Checkbox, Icon, List, ListRow, Press, Sheet, SheetHeader, T } from '@/components/ui.tsx';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
 
@@ -34,6 +35,24 @@ export interface StripDay {
   emoji?: string;
   /** Who launched the evening's deck (deck state). */
   starter?: { name: string; color: string };
+  /** The household's rating (rated state), for the badge's label. */
+  stars?: number;
+}
+
+/** What an evening's badge says to a screen reader ("Cooked, rated 4"); null when it has none. */
+export function useBadgeLabel() {
+  const { t } = useI18n();
+  return (d: Pick<StripDay, 'state' | 'starter' | 'stars'>): string | null => {
+    switch (d.state) {
+      case 'open': return t('tonight.badges.open');
+      case 'deck': return d.starter ? t('tonight.partnerLaunched', { name: d.starter.name }) : t('tonight.badges.open');
+      case 'chosen': return t('tonight.badges.chosen');
+      case 'toRate': return t('tonight.badges.toRate');
+      case 'rated': return d.stars ? t('tonight.badges.rated', { n: d.stars }) : t('tonight.badges.toRate');
+      case 'favourite': return t('tonight.badges.favourite');
+      default: return null;
+    }
+  };
 }
 
 /** An evening This week switches in or out. */
@@ -60,7 +79,7 @@ export function WeekStrip({ week, dayOf, today, selected, onSelect, onWeek }: {
   /** Swiped to a neighbouring week: -1 the week before, 1 the week after. */
   onWeek?: (step: -1 | 1) => void;
 }) {
-  const { t, list, locale } = useI18n();
+  const { t, locale } = useI18n();
   const { c, shadow } = useTheme();
   const scroll = useRef<ScrollViewInstance>(null);
   const [width, setWidth] = useState(0);
@@ -78,7 +97,8 @@ export function WeekStrip({ week, dayOf, today, selected, onSelect, onWeek }: {
     if (page !== 1) onWeek?.(page < 1 ? -1 : 1);
   };
 
-  const names = list('plan.days');
+  const names = useWeekdayNames();
+  const badgeLabel = useBadgeLabel();
   const long = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
   const dayView = (d: StripDay) => {
     const isSelected = d.date === selected;
@@ -87,10 +107,10 @@ export function WeekStrip({ week, dayOf, today, selected, onSelect, onWeek }: {
     const numberColor = isSelected ? c['on-accent'] : isToday || d.state === 'open' || d.state === 'deck' ? c['accent-strong'] : c.faint;
     return (
       <Pressable key={d.date} accessibilityRole="button" accessibilityState={{ selected: isSelected }}
-        accessibilityLabel={long.format(new Date(`${d.date}T12:00:00Z`))} onPress={() => onSelect(d.date)}
+        accessibilityLabel={[long.format(new Date(`${d.date}T12:00:00Z`)), badgeLabel(d)].filter(Boolean).join(', ')} onPress={() => onSelect(d.date)}
         hitSlop={4} style={{ alignItems: 'center', gap: space(2) }}>
         <Text style={{ fontSize: 11, lineHeight: 13, fontWeight: '600', color: isToday || isSelected ? c['accent-text'] : c.muted }}>
-          {names[isoWeekday(d.date) - 1].slice(0, 1)}
+          {names[isoWeekday(d.date) - 1]}
         </Text>
         <View style={{
           width: CIRCLE, height: CIRCLE, borderRadius: CIRCLE / 2, alignItems: 'center', justifyContent: 'center',
@@ -168,7 +188,8 @@ export function DayBadge({ state, starter, cut }: { state: DayState; starter?: {
     case 'toRate':
       return box(c.muted, <Icon name="star" size={10} strokeWidth={2.4} color={c.surface} />);
     case 'rated':
-      return box(c.star, <Icon name="star" filled size={10} color={c.surface} />);
+      // An outline star in star-text: the gold is 2.2:1 on white.
+      return box(c['star-soft'], <Icon name="star" size={10} strokeWidth={2.6} color={c['star-text']} />);
     case 'favourite':
       return box(c.accent, <Icon name="heart" filled size={10} color={c['on-accent']} />);
     default:

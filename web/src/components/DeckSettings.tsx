@@ -1,30 +1,33 @@
-// Tonight's deck settings: who eats (members and extra eaters, one tile
-// each), time, mood, and "more filters" (protein,
-// cuisine, base, spice, calories and protein per serving) in a second view of
-// the same sheet. On Ce soir a bar under the deal card shows who, time and
-// mood and opens them in a sheet.
+// Tonight's deck settings (design/HANDOFF-redesign §2.6): who eats (the
+// members as main cards, the others as a stepper under them), DeckFields
+// (time, effort, mood as tiles), and "more filters" (protein, cuisine, base,
+// spice, calories and protein per serving) in a second view of the same
+// sheet. Apply saves and closes; dealing stays on the hero. On Ce soir a bar
+// in the deal card shows who, time and mood and opens them in the sheet.
 import { useState } from 'react';
 import {
   type DeckFilters, FILTER_BASES, FILTER_CUISINES, FILTER_SPICES, filterCount, MAX_KCAL_LIMIT, MIN_PROTEIN_LIMIT, proteinsForDiet,
 } from '@logic/deckFilters.ts';
 import type { Diet } from '../lib/types.ts';
 import { useI18n } from '../i18n/index.tsx';
+import { AnyIcon, DeckFields, TimeIcon } from './Choice.tsx';
 import { Icon, type IconName } from './Icon.tsx';
-import { EATER_COLOR, usePortionTotal } from '../lib/eaters.ts';
+import { usePortionTotal } from '../lib/eaters.ts';
 import {
-  type DeckSettings, EFFORTS, hasOthers, MOODS, type Table, tablePortions, TIMES, toggle, useDeckLabels,
+  type DeckSettings, hasOthers, MOOD_ICON, type Table, tablePortions, timeLevel, toggle, useDeckLabels, withOthers,
 } from '../lib/deckOptions.ts';
-import { Avatar, Button, Chip, ListRow, Section, Sheet, SheetHeader } from './ui.tsx';
+import { Avatar, Button, Chip, Section, Sheet, SheetHeader } from './ui.tsx';
 
 // The settings, choices and labels live in lib/deckOptions.ts (shared with the native app).
 export { type DeckSettings, EFFORTS, MOODS, type Table, TIMES, useDeckLabels } from '../lib/deckOptions.ts';
 
-/** Up to this many eating, the bar's "who" cell shows their faces; more, just how many. */
+/** Up to this many members eating, the bar's "who" cell shows their faces; more, just how many. */
 const BAR_FACES = 3;
 
 /**
- * Tonight's settings as a bar under the deal card: who eats (when there is
- * anyone else), time and mood each open the sheet; the sliders open its more
+ * Tonight's settings as a bar in the deal card: who eats (the members'
+ * faces, "+N" for the others; when there is anyone else), time (its timer)
+ * and mood (its icon) each open the sheet; the sliders open its more
  * filters, badged with how many are on.
  */
 export function DeckSettingsBar({ settings, table, onOpen }: {
@@ -34,33 +37,43 @@ export function DeckSettingsBar({ settings, table, onOpen }: {
 }) {
   const { t } = useI18n();
   const labels = useDeckLabels();
-  const faces = [
-    ...table.members.filter((m) => settings.members.includes(m.id)),
-    ...table.eaters.filter((e) => settings.eaters.includes(e.id)).map((e) => ({ id: e.id, name: e.name, color: EATER_COLOR })),
-  ];
+  const faces = table.members.filter((m) => settings.members.includes(m.id));
+  const others = settings.eaters.length;
   const count = filterCount(settings.filters);
   const m = settings.maxMinutes;
+  const level = timeLevel(m);
+  const mood = settings.mood;
   return (
     <div className="card deck-bar">
       {hasOthers(table) && (
-        <button type="button" className="deck-bar__cell" onClick={() => onOpen('main')}>
-          <span className="deck-bar__label">{t('tonight.whoShort')}</span>
-          <span className="deck-bar__value">
+        <button type="button" className="deck-bar__cell" onClick={() => onOpen('main')}
+          aria-label={`${t('tonight.whoShort')}: ${labels.who(settings, table)}`}>
+          <span className="deck-bar__label" aria-hidden>{t('tonight.whoShort')}</span>
+          <span className="deck-bar__value" aria-hidden>
             {faces.length <= BAR_FACES ? (
-              <span className="avatars" role="img" aria-label={faces.map((f) => f.name).join(', ')}>
+              <span className="avatars">
                 {faces.map((f) => <Avatar key={f.id} name={f.name} color={f.color} />)}
               </span>
             ) : <span className="tabular">{faces.length}</span>}
+            {others > 0 && <span className="tabular">+{others}</span>}
           </span>
         </button>
       )}
-      <button type="button" className="deck-bar__cell" onClick={() => onOpen('main')}>
-        <span className="deck-bar__label">{t('tonight.timeLabel')}</span>
-        <span className="deck-bar__value">{m === null ? <Icon name="infinity" size={24} label={t('tonight.anyTime')} /> : t('tonight.minutes', { n: m })}</span>
+      <button type="button" className="deck-bar__cell" onClick={() => onOpen('main')}
+        aria-label={`${t('tonight.timeLabel')}: ${labels.time(m)}`}>
+        <span className="deck-bar__label" aria-hidden>{t('tonight.timeLabel')}</span>
+        <span className="deck-bar__value" aria-hidden>
+          {level ? <TimeIcon level={level} size={20} color="currentColor" /> : <AnyIcon size={20} color="currentColor" />}
+          {labels.time(m)}
+        </span>
       </button>
-      <button type="button" className="deck-bar__cell" onClick={() => onOpen('main')}>
-        <span className="deck-bar__label">{t('tonight.mood')}</span>
-        <span className="deck-bar__value">{labels.mood(settings.mood)}</span>
+      <button type="button" className="deck-bar__cell" onClick={() => onOpen('main')}
+        aria-label={`${t('tonight.mood')}: ${labels.mood(mood)}`}>
+        <span className="deck-bar__label" aria-hidden>{t('tonight.mood')}</span>
+        <span className="deck-bar__value" aria-hidden>
+          {mood === 'any' ? <AnyIcon size={20} color="currentColor" /> : <Icon name={MOOD_ICON[mood]} size={20} />}
+          {labels.mood(mood)}
+        </span>
       </button>
       <button type="button" className="deck-bar__filters" onClick={() => onOpen('filters')}
         aria-label={count ? `${t('tonight.filters.title')} (${count})` : t('tonight.filters.title')}>
@@ -147,7 +160,7 @@ function NutritionRow({ icon, label, unit, value, start, step, min, max, onChang
   );
 }
 
-export function DeckSettingsSheet({ open, onClose, title, settings, onChange, table, diet, onDeal, dealing, error, startOn = 'main' }: {
+export function DeckSettingsSheet({ open, onClose, title, settings, onApply, table, diet, error, startOn = 'main' }: {
   open: boolean;
   /** The view the sheet opens on: the deck settings, or straight to more filters. */
   startOn?: 'main' | 'filters';
@@ -155,46 +168,46 @@ export function DeckSettingsSheet({ open, onClose, title, settings, onChange, ta
   /** The evening the deck is for: "Tonight’s deck", "Tomorrow’s deck", "Thursday’s deck". */
   title: string;
   settings: DeckSettings;
-  onChange: (s: DeckSettings) => void;
+  /** Apply: the settings as changed in the sheet. Closing without it drops the changes. */
+  onApply: (s: DeckSettings) => void;
   /** Who could eat tonight. */
   table: Table;
   /** The dealer's diet: only the proteins it allows are offered. */
   diet: Diet;
-  onDeal: () => void;
-  dealing: boolean;
+  /** Why the last deal failed (no recipe fits these settings), shown above Apply. */
   error: string | null;
 }) {
-  const { t, tn } = useI18n();
-  const labels = useDeckLabels();
+  const { t } = useI18n();
   const portions = usePortionTotal();
   const shared = hasOthers(table);
   // Null until the person moves between views: the sheet shows `startOn`.
   const [moved, setView] = useState<'main' | 'filters' | null>(null);
   const view = moved ?? startOn;
+  // The changes made in the sheet, until Apply; null: as the deck stands.
+  const [draft, setDraft] = useState<DeckSettings | null>(null);
+  const current = draft ?? settings;
+  const onChange = (next: DeckSettings) => setDraft(next);
   const close = () => {
     setView(null);
+    setDraft(null);
     onClose();
   };
-  const f = settings.filters;
-  const setFilters = (next: DeckFilters) => onChange({ ...settings, filters: next });
+  const apply = () => {
+    onApply(current);
+    close();
+  };
+  const f = current.filters;
+  const setFilters = (next: DeckFilters) => onChange({ ...current, filters: next });
   const count = filterCount(f);
-
-  const deal = (
-    <>
-      {error && <p className="notice mt-4">{error}</p>}
-      <Button className="sheet__actions" block disabled={dealing} onClick={onDeal}>
-        {dealing ? t('tonight.dealing') : t('tonight.deal')}
-      </Button>
-    </>
-  );
+  const others = current.eaters.length;
 
   if (view === 'filters') {
-    // A list that only selects: "OK" in the title row takes you back to the
-    // deck, or closes the sheet when it opened straight here.
+    // A list that only selects: "Done" in the title row takes you back to the
+    // deck, or applies and closes the sheet when it opened straight here.
     return (
       <Sheet open={open} onClose={close} label={t('tonight.filters.heading')} depth={1}>
         <SheetHeader title={t('tonight.filters.heading')}
-          action={<Button small variant="text" onClick={() => (startOn === 'filters' && !moved ? close() : setView('main'))}>{t('app.done')}</Button>} />
+          action={<Button small variant="text" onClick={() => (startOn === 'filters' && !moved ? apply() : setView('main'))}>{t('app.done')}</Button>} />
         <Section label={t('tonight.filters.protein')} flush>
           <div className="chips">
             {proteinsForDiet(diet).map((p) => (
@@ -249,71 +262,53 @@ export function DeckSettingsSheet({ open, onClose, title, settings, onChange, ta
 
   return (
     <Sheet open={open} onClose={close} label={title}>
-      <SheetHeader title={title} />
+      <SheetHeader title={title} action={<span className="deck-sheet__portions tabular">{portions(tablePortions(current, table))}</span>} />
       {shared && (
-        <Section label={t('tonight.whoEating')} flush
-          action={<span className="who-count">
-            {tn('tonight.people', settings.members.length + settings.eaters.length)} · {portions(tablePortions(settings, table))}
-          </span>}>
-          <div className="who-tiles">
+        <Section label={t('tonight.whoEating')} flush>
+          <div className="who-cards">
             {table.members.map((m) => {
-              const on = settings.members.includes(m.id);
-              // You deal, so you swipe: your tile stays on. Leaving the others out makes a solo deck.
+              const on = current.members.includes(m.id);
+              // You deal, so you swipe: your card stays on. Leaving the others out makes a solo deck.
               const fixed = m.id === table.me;
               return (
-                <button key={m.id} type="button" className="who-tile" aria-pressed={on} aria-disabled={fixed}
-                  onClick={() => !fixed && onChange({ ...settings, members: on ? settings.members.filter((x) => x !== m.id) : [...settings.members, m.id] })}>
-                  {on && <span className="who-tile__check" aria-hidden><Icon name="check" size={10} strokeWidth={3.6} /></span>}
+                <button key={m.id} type="button" className="who-card" aria-pressed={on} aria-disabled={fixed}
+                  onClick={() => !fixed && onChange({ ...current, members: on ? current.members.filter((x) => x !== m.id) : [...current.members, m.id] })}>
                   <Avatar name={m.name} color={m.color} />
-                  <span className="who-tile__name">{m.id === table.me ? t('app.you') : m.name}</span>
-                </button>
-              );
-            })}
-            {table.eaters.map((e) => {
-              const on = settings.eaters.includes(e.id);
-              return (
-                <button key={e.id} type="button" className="who-tile" aria-pressed={on}
-                  onClick={() => onChange({ ...settings, eaters: on ? settings.eaters.filter((x) => x !== e.id) : [...settings.eaters, e.id] })}>
-                  {on && <span className="who-tile__check" aria-hidden><Icon name="check" size={10} strokeWidth={3.6} /></span>}
-                  <Avatar name={e.name} color={EATER_COLOR} />
-                  <span className="who-tile__name">{e.name}</span>
+                  <span className="who-card__name">{fixed ? t('app.you') : m.name}</span>
+                  <span className="who-card__check" aria-hidden>{on && <Icon name="check" size={12} strokeWidth={3.2} />}</span>
                 </button>
               );
             })}
           </div>
+          {table.eaters.length > 0 && (
+            // The household's extra eaters, counted rather than named: switched on in their order.
+            <div className="others-line" role="group" aria-label={t('tonight.others')}>
+              <span className="others-line__label">{t('tonight.others')}</span>
+              <button type="button" className="others-line__step" aria-label={`${t('tonight.others')} −`} disabled={others === 0}
+                onClick={() => onChange(withOthers(current, table, others - 1))}>
+                <Icon name="minus" size={16} />
+              </button>
+              <span className="others-line__value tabular" aria-live="polite">{others}</span>
+              <button type="button" className="others-line__step" aria-label={`${t('tonight.others')} +`} disabled={others >= table.eaters.length}
+                onClick={() => onChange(withOthers(current, table, others + 1))}>
+                <Icon name="plus" size={16} />
+              </button>
+            </div>
+          )}
         </Section>
       )}
-      <Section label={t('tonight.timeLabel')} flush={!shared}>
-        <div className="chips">
-          {TIMES.map((m) => (
-            <Chip key={m ?? 'any'} pressed={settings.maxMinutes === m} onClick={() => onChange({ ...settings, maxMinutes: m })}>
-              {labels.time(m)}
-            </Chip>
-          ))}
-        </div>
-      </Section>
-      <Section label={t('tonight.effortLabel')}>
-        <div className="chips">
-          {EFFORTS.map((e) => (
-            <Chip key={e} pressed={(f.effort ?? 'any') === e}
-              onClick={() => onChange({ ...settings, filters: { ...f, effort: e === 'any' ? undefined : e } })}>
-              {t(`tonight.efforts.${e}`)}
-            </Chip>
-          ))}
-        </div>
-      </Section>
-      <Section label={t('tonight.mood')}>
-        <div className="chips">
-          {MOODS.map((m) => (
-            <Chip key={m} pressed={settings.mood === m} onClick={() => onChange({ ...settings, mood: m })}>{labels.mood(m)}</Chip>
-          ))}
-        </div>
-      </Section>
-      <div className="list mt-4">
-        <ListRow icon={<Icon name="sliders" size={18} />} title={t('tonight.filters.title')}
-          meta={labels.filters(f) ?? t('tonight.filters.none')} onClick={() => setView('filters')} chevron />
+      <div className={shared ? 'deck-sheet__fields' : undefined}>
+        <DeckFields value={{ maxMinutes: current.maxMinutes, effort: f.effort, mood: current.mood }}
+          onChange={(v) => onChange({ ...current, maxMinutes: v.maxMinutes, mood: v.mood, filters: { ...f, effort: v.effort } })} />
       </div>
-      {deal}
+      <button type="button" className="filters-row" onClick={() => setView('filters')}>
+        <Icon name="sliders" size={20} />
+        <span className="filters-row__label">{t('tonight.filters.title')}</span>
+        <span className="filters-row__count">{count ? t('tonight.filters.on', { n: count }) : t('tonight.filters.off')}</span>
+        <Icon name="chevron" size={18} />
+      </button>
+      {error && <p className="notice mt-4">{error}</p>}
+      <Button className="sheet__actions" block onClick={apply}>{t('tonight.apply')}</Button>
     </Sheet>
   );
 }

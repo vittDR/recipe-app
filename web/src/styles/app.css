@@ -2044,9 +2044,10 @@ button.grocery-row__amount {
   color: var(--on-accent);
 }
 
+/* Rated: an outline star in star-text (the gold is 2.2:1 on white). */
 .day-badge--star {
-  background: var(--star);
-  color: var(--surface);
+  background: var(--star-soft);
+  color: var(--star-text);
 }
 
 /* Eaten, not rated: an outline star on solid grey, readable on white and on paper. */
@@ -2120,10 +2121,11 @@ button.grocery-row__amount {
   border-radius: var(--radius-2xl);
 }
 
-/* The deck art: what height the card has left; the cards scale to it. */
+/* The deck art: what height the card has left, at most 150px; the cards scale to it. */
 .deal-hero {
   flex: 1 1 0;
   min-height: 140px;
+  max-height: 150px;
   position: relative;
   overflow: hidden;
   container-type: size;
@@ -2236,10 +2238,11 @@ button.grocery-row__amount {
   font-size: 16px;
 }
 
+/* Faces in scale with "30 min": 22px, 10px initials. */
 .deal-card .deck-bar__value .avatar {
-  width: 24px;
-  height: 24px;
-  font-size: 11px;
+  width: 22px;
+  height: 22px;
+  font-size: 10px;
 }
 
 .deal-card .deck-bar__filters {
@@ -2473,6 +2476,34 @@ button.grocery-row__amount {
 
 .decided__body .btn {
   margin-top: var(--space-3);
+}
+
+/* Change, Move, Remove: a quiet row under the primary button, a hairline above, no containers. */
+.decided__actions {
+  display: flex;
+  margin-top: var(--space-2);
+  border-top: 1px solid var(--line);
+}
+
+.decided__action {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: 44px;
+  margin-top: var(--space-2);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--ink-2);
+  font: 600 15px/1 var(--font-sans);
+  cursor: pointer;
+}
+
+.decided__action:active {
+  background: var(--sunken);
 }
 
 .glass-badge {
@@ -5107,39 +5138,156 @@ body:has(.moment) .tabbar {
   font-variant-numeric: tabular-nums;
 }
 
-.who-count {
+/* The deck sheet (DeckSettings.tsx): portions on the title's line. */
+.deck-sheet__portions {
+  flex: none;
+  margin-top: 6px;
   color: var(--muted);
-  font: var(--t-label);
+  font: var(--t-callout);
 }
 
-.who-tiles {
+.deck-sheet__fields {
+  margin-top: var(--space-6);
+}
+
+/* Who's eating: one main card per member, side by side. */
+.who-cards {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
 }
 
-.who-tile {
-  position: relative;
+.who-card {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-3);
   min-width: 0;
-  padding: 10px 4px 8px;
-  border: 1.5px solid var(--line);
-  border-radius: 14px;
+  height: 64px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-lg);
   background: var(--surface);
+  box-shadow: var(--shadow-control);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.who-card[aria-pressed='true'] {
+  background: var(--accent-wash);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+.who-card[aria-pressed='false'] .avatar {
+  opacity: 0.4;
+}
+
+.who-card[aria-disabled='true'] {
+  cursor: default;
+}
+
+.who-card__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--t-headline);
+}
+
+.who-card__check {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  color: var(--on-accent);
+}
+
+.who-card[aria-pressed='true'] .who-card__check {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+/* Others eating with you: a plain line with a small stepper, no container. */
+.others-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch);
+  margin-top: var(--space-3);
+  padding: 0 var(--space-1);
+}
+
+.others-line__label {
+  flex: 1;
+  color: var(--ink-2);
+  font: var(--t-body);
+}
+
+.others-line__step {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sunken);
   color: var(--ink);
   cursor: pointer;
 }
 
-.who-tile[aria-pressed='false'] .avatar {
-  opacity: 0.4;
+/* A 44px target round the 28px circle. */
+.others-line__step::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
 }
 
-.who-tile[aria-pressed='false'] .who-tile__name {
-  color: var(--muted);
+.others-line__step:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
+
+.others-line__value {
+  min-width: 1.5em;
+  text-align: center;
+  font: var(--t-headline);
+}
+
+/* More filters: a plain row, no card. */
+.filters-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: 56px;
+  margin-top: var(--space-4);
+  padding: 0 var(--space-1);
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  text-align: left;
+  cursor: pointer;
+}
+
+.filters-row__label {
+  flex: 1;
+  font: var(--t-headline);
+}
+
+.filters-row__count {
+  color: var(--muted);
+  font: var(--t-body);
+}
+
 
 .who-tile[aria-pressed='true'] {
   border-color: var(--accent);
@@ -5441,12 +5589,12 @@ body:has(.moment) .tabbar {
   row-gap: var(--space-3);
 }
 
+/* One height for every cell (52px), photo or not, so the numbers never shift. */
 .calendar__day {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 7px;
-  min-height: 60px;
+  justify-content: center;
+  height: 52px;
   padding: 0;
   border: 0;
   background: none;
@@ -5456,70 +5604,12 @@ body:has(.moment) .tabbar {
   -webkit-tap-highlight-color: transparent;
 }
 
-.calendar__circle {
-  position: relative;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: visible;
-  font: 700 15px/1 var(--font-sans);
-  font-variant-numeric: tabular-nums;
-  color: var(--faint);
-}
-
-.calendar__circle img {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.calendar__num {
-  display: block;
-  text-box: trim-both cap alphabetic;
-}
-
-.calendar__under {
-  font: 600 11px/1 var(--font-sans);
-  color: var(--muted);
-}
-
-.calendar__day--today .calendar__circle {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.calendar__day--eaten .calendar__circle,
-.calendar__day--decided .calendar__circle {
-  background: var(--sunken);
+/* At home later on, or out: a plain ink-2 number (DayCell mutes the past ones). */
+.calendar__day--plain .day-cell:not(.day-cell--past) {
   color: var(--ink-2);
 }
 
-.calendar__day--decided .calendar__circle {
-  box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent);
-}
-
-.calendar__day--open .calendar__circle {
-  color: var(--accent-strong);
-}
-
-.calendar__ring {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-dasharray: 0 1;
-}
-
-.calendar__day--from .calendar__circle {
+.calendar__day--from .day-cell {
   box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink);
 }
 
@@ -5527,7 +5617,7 @@ body:has(.moment) .tabbar {
   outline: none;
 }
 
-.calendar__day:focus-visible .calendar__circle {
+.calendar__day:focus-visible .day-cell {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
