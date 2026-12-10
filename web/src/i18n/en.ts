@@ -425,7 +425,7 @@ export const en = {
     estimated: 'Macros estimated',
     guessed: 'Amount guessed, check it',
     onList: 'On list',
-    atHome: 'at home',
+    probablyHome: 'probably at home',
     addToGroceries: 'Add to groceries',
     cookNow: 'Cook',
     planForDay: 'Plan for a day',

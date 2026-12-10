@@ -3007,12 +3007,14 @@ button.grocery-row__amount {
   display: none;
 }
 
-/* "at home" on an ingredient that's probably there already (no legend). */
-.ingredient-row__home {
-  flex: none;
-  color: var(--sage-strong);
-  font: var(--t-callout);
+.legend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: calc(-1 * var(--space-1)) var(--space-1) 0;
+  font: var(--t-caption);
   font-weight: 500;
+  font-size: 13px;
 }
 
 /* "Add to groceries" on the Ingredients heading: green, like the groceries. */
