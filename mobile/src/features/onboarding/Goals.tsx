@@ -5,14 +5,15 @@
 // "Not sure what you need?" opens MacroHelper's three pages inside this
 // screen: back (the bar, Android's back) steps through them and returns here
 // with the sliders as they were. Its estimate switches calories and protein on
-// with its numbers and sets the aim; the changed cards flash, and a toast offers Undo.
+// with its numbers and sets the aim; carbs, fat and fibre get its numbers but
+// stay off unless they were on. The changed cards flash, and a toast offers Undo.
 import { useEffect, useState } from 'react';
 import { BackHandler, TextInput, View } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
-import { initialMacros, MACRO_COLUMN, MACRO_ICONS, MACROS, type MacroState } from '@web/lib/goals.ts';
+import { initialMacros, MACRO_COLUMN, MACRO_ICONS, MACROS, type MacroState, withEstimate } from '@web/lib/goals.ts';
 import type { Goal } from '@web/lib/types.ts';
 import { Card, Icon, Press, Stepper, Switch, T, toast } from '@/components/ui.tsx';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
@@ -135,7 +136,7 @@ export function GoalsScreen({ editing }: { editing?: boolean }) {
         <MacroHelper page={helpPage} initialAim={aim} onNext={() => setHelpPage(helpPage + 1)} onBack={() => setHelpPage(helpPage - 1)}
           onUse={(est, newAim) => {
             const before = { state, aim };
-            setState({ ...state, kcal: { on: true, value: est.kcal }, protein: { on: true, value: est.protein } });
+            setState(withEstimate(state, est));
             setAim(newAim);
             setFlash(true);
             setHelpPage(0);
@@ -167,7 +168,7 @@ export function GoalsScreen({ editing }: { editing?: boolean }) {
             </Card>
           </Press>
           {MACROS.map((m) => (
-            <MacroCard key={m.key} macro={m} on={state[m.key].on} value={state[m.key].value} flash={flash && (m.key === 'kcal' || m.key === 'protein')}
+            <MacroCard key={m.key} macro={m} on={state[m.key].on} value={state[m.key].value} flash={flash && state[m.key].on}
               onToggle={(on) => setState({ ...state, [m.key]: { ...state[m.key], on } })}
               onValue={(value) => setState({ ...state, [m.key]: { ...state[m.key], value } })} />
           ))}

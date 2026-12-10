@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  bodyIsValid, bmi, cmFromIn, isUnderweight, dailyKcal, dinnerEstimate, inFromCm, kgFromLb, lbFromKg, referenceWeight, restingKcal, type Body,
+  bodyIsValid, bmi, cmFromIn, dinnerLimits, isUnderweight, dailyKcal, dinnerEstimate, inFromCm, kgFromLb, lbFromKg, referenceWeight, restingKcal, type Body,
 } from '../macroEstimate.ts';
 
 const man: Body = { heightCm: 175, weightKg: 70, age: 30, sex: 'male', activity: 'active', aim: 'maintain' };
@@ -26,7 +26,10 @@ test('daily needs land in the published reference ranges', () => {
 
 test('maintaining: dinner is 35% of the day, rounded to the slider steps', () => {
   // 1320.25 × 1.4 × 0.35 = 647 → 650. Protein 60 × 1.2 × 0.4 = 28.8 → 30.
-  assert.deepEqual(dinnerEstimate(woman), { kcal: 650, protein: 30, floored: false, capped: false, extrasKcal: 0, aim: 'maintain' });
+  // Carbs 650 × 0.55 / 4 = 89 → 90, fat 650 × 0.35 / 9 = 25.3 → 25, fibre 650 × 15 / 1000 = 9.75 → 10.
+  assert.deepEqual(dinnerEstimate(woman), {
+    kcal: 650, protein: 30, carbs: 90, fat: 25, fibre: 10, floored: false, capped: false, extrasKcal: 0, aim: 'maintain',
+  });
 });
 
 test('losing and gaining are a share of the day, the same for every size', () => {
@@ -122,4 +125,27 @@ test('a dessert or a starter keeps 20% of dinner aside, protein stays with the m
   assert.equal(extras.extrasKcal, 135); // 671 × 0.2 = 134
   assert.equal(extras.protein, plain.protein);
   assert.equal(plain.extrasKcal, 0);
+});
+
+test('carbs, fat and fibre are the EFSA / ANSES amounts for the dinner’s calories', () => {
+  const bodies: Body[] = [];
+  for (const sex of ['female', 'male'] as const)
+    for (const weightKg of [45, 60, 80, 120])
+      for (const activity of ['sedentary', 'active', 'very'] as const)
+        for (const aim of ['lean', 'maintain', 'build'] as const)
+          for (const extras of [false, true])
+            bodies.push({ sex, heightCm: 172, weightKg, age: 40, activity, aim, extras });
+  for (const b of bodies) {
+    const e = dinnerEstimate(b);
+    // Within half a slider step of 55% (carbs) and 35% (fat) of the calories, 15 g of fibre per 1,000 kcal.
+    assert.ok(Math.abs(e.carbs - (e.kcal * 0.55) / 4) <= 2.5, JSON.stringify(e));
+    assert.ok(Math.abs(e.fat - (e.kcal * 0.35) / 9) <= 2.5, JSON.stringify(e));
+    assert.ok(Math.abs(e.fibre - (e.kcal * 15) / 1000) <= 0.5, JSON.stringify(e));
+    assert.deepEqual([e.carbs, e.fat, e.fibre], Object.values(dinnerLimits(e.kcal)));
+  }
+  // A dessert or a starter: the main dish's calories set them.
+  const extras = dinnerEstimate({ ...her, extras: true });
+  assert.deepEqual([extras.carbs, extras.fat, extras.fibre], [70, 20, 8]); // 525 kcal
+  // A standard 750 kcal dinner, the goals screen's defaults.
+  assert.deepEqual(dinnerLimits(750), { carbs: 105, fat: 30, fibre: 11 });
 });

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  canonicalFeature, classificationFeatures, classifyRecipe, classifyRow, effortLevelOf, isHealthy, isVegetable, parseTrait, plateParts, platePartOf, type ClassifyInput,
+  canonicalFeature, classificationFeatures, classifyRecipe, classifyRow, effortLevelOf, isHealthy, isVegetable, parseTrait, plateParts, platePartOf, starchIsDish, type ClassifyInput,
 } from '../classify.ts';
 import { Catalog, type CatalogEntry } from '../ingredients.ts';
 
@@ -306,6 +306,21 @@ test('plate parts: protein, starch, vegetables and the rest, per serving', () =>
   assert.equal(p.veg.kcal, 35);
   assert.equal(p.rest.kcal, 135);
   assert.equal(platePartOf(lines[2].catalog), 'veg');
+  // Weight as bought per serving, for the protein's gram cap (portions.ts PROTEIN_MAX_G).
+  assert.equal(p.protein.grams, 150);
+  assert.equal(p.starch.grams, 80);
+  // Whether the starch is the dish, for how far it may go down (portions.ts STARCH_SIDE_MIN).
+  assert.equal(p.starch_is_dish, true);
+  assert.equal(plateParts(lines, 2, false).starch_is_dish, false);
+});
+
+test('the starch is the dish in pasta, noodles, rice dishes, wraps…; served alongside elsewhere', () => {
+  for (const f of ['pasta_dish', 'noodle_dish', 'rice_dish', 'wrap', 'sandwich', 'tacos', 'pizza', 'pie', 'gratin'] as const)
+    assert.ok(starchIsDish([f]), f);
+  for (const f of ['curry', 'stew', 'plated', 'stir_fry', 'grain_bowl', 'salad', 'roast', 'other'] as const)
+    assert.ok(!starchIsDish([f]), f);
+  // A noodle stir-fry is a noodle dish too.
+  assert.ok(starchIsDish(['noodle_dish', 'stir_fry']));
 });
 
 test('effort level: hands-on work from active time, lines, steps and pots', () => {

@@ -16,7 +16,7 @@ import { type Difficulty, type Equipment } from './facets.ts';
 import { type CatalogEntry, type Catalog, estimateMacros, gramsOf, type NormalisedIngredient } from './ingredients.ts';
 import { type Flavour, flavoursOf, type IngredientFamily } from './flavours.ts';
 
-export const CLASSIFICATION_VERSION = 11;
+export const CLASSIFICATION_VERSION = 12;
 
 export const PROTEIN_GROUPS = [
   'poultry', 'beef', 'pork', 'lamb', 'veal', 'game', 'offal', 'fish', 'shellfish', 'eggs', 'legumes', 'soy', 'dairy',
@@ -119,11 +119,19 @@ export function platePartOf(e: CatalogEntry | null | undefined): PlatePart {
   return isVegetable(e) ? 'veg' : 'rest';
 }
 
-/** Macros per serving by part of the plate; lines that can't be weighed or have no nutrition count nowhere. */
-export function plateParts(lines: { quantity: number | null; unit: string | null; catalog?: CatalogEntry | null }[], servings: number): PlateParts {
+/**
+ * Macros and weight per serving by part of the plate; lines that can't be
+ * weighed or have no nutrition count nowhere. `dish`: whether the starch is
+ * the dish (starchIsDish of its families).
+ */
+export function plateParts(
+  lines: { quantity: number | null; unit: string | null; catalog?: CatalogEntry | null }[],
+  servings: number,
+  dish = true,
+): PlateParts {
   const s = servings > 0 ? servings : 1;
-  const zero = (): PartMacros => ({ kcal: 0, protein_g: 0, carbs_g: 0, fat_g: 0, fiber_g: 0 });
-  const parts = Object.fromEntries(PLATE_PARTS.map((p) => [p, zero()])) as PlateParts;
+  const zero = (): PartMacros => ({ kcal: 0, protein_g: 0, carbs_g: 0, fat_g: 0, fiber_g: 0, grams: 0 });
+  const parts = { ...Object.fromEntries(PLATE_PARTS.map((p) => [p, zero()])), starch_is_dish: dish } as PlateParts;
   for (const i of lines) {
     const e = i.catalog;
     const g = e ? gramsOf(i, e) : null;
@@ -135,9 +143,10 @@ export function plateParts(lines: { quantity: number | null; unit: string | null
     part.carbs_g += (e.carbs_100g ?? 0) * per;
     part.fat_g += (e.fat_100g ?? 0) * per;
     part.fiber_g += (e.fiber_100g ?? 0) * per;
+    part.grams = (part.grams ?? 0) + g / s;
   }
   for (const p of PLATE_PARTS) {
-    for (const k of Object.keys(parts[p]) as (keyof PartMacros)[]) parts[p][k] = Math.round(parts[p][k] * 10) / 10;
+    for (const k of Object.keys(parts[p]) as (keyof PartMacros)[]) parts[p][k] = Math.round((parts[p][k] ?? 0) * 10) / 10;
   }
   return parts;
 }
@@ -250,8 +259,23 @@ export interface PartMacros {
   carbs_g: number;
   fat_g: number;
   fiber_g: number;
+  /** Its lines' weight as bought, per serving; absent in parts worked out before it was kept. */
+  grams?: number;
 }
-export type PlateParts = Record<PlatePart, PartMacros>;
+export type PlateParts = Record<PlatePart, PartMacros> & {
+  /**
+   * The starch is the dish (pasta, noodles, a risotto, a wrap…) rather than
+   * served with it (rice with a curry, potatoes with a roast): portions.ts
+   * keeps more of it. Absent (parts from before it was kept) reads as the dish.
+   */
+  starch_is_dish?: boolean;
+};
+
+/** Dishes whose starch is the dish itself: a plate keeps most of it (portions.ts STARCH_DISH_MIN). */
+export const STARCH_DISHES: readonly DishFamily[] = [
+  'pasta_dish', 'noodle_dish', 'rice_dish', 'wrap', 'sandwich', 'tacos', 'pizza', 'pie', 'gratin', 'savory_pancake', 'dumplings',
+];
+export const starchIsDish = (families: readonly DishFamily[]) => families.some((f) => STARCH_DISHES.includes(f));
 
 export interface RecipeClassification {
   version: number;
@@ -628,7 +652,7 @@ export function classifyRecipe(input: ClassifyInput): RecipeClassification {
       : readable ? recipeSeasons(required, perServing) : null,
     nutrition,
     veg_g: readable ? Math.round(required.filter((i) => isVegetable(i.catalog)).reduce((sum, i) => sum + (perServing(i) ?? 0), 0)) : null,
-    parts: readable ? plateParts(input.ingredients, servings) : null,
+    parts: readable ? plateParts(input.ingredients, servings, starchIsDish([...families])) : null,
     nutrition_goals: ordered(NUTRITION_GOALS, goals),
     meal_intents: ordered(MEAL_INTENTS, intents),
     flavours: readable ? flavours : null,
