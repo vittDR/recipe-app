@@ -70,13 +70,15 @@ export function Press({ onPress, disabled, style, children, accessibilityLabel, 
  */
 export type ButtonVariant = 'primary' | 'dark' | 'secondary' | 'iris' | 'sage' | 'text' | 'danger';
 
-export function Button({ variant = 'primary', block, small, disabled, onPress, icon, children, accessibilityLabel, style }: {
+export function Button({ variant = 'primary', block, small, disabled, onPress, icon, strokeWidth, children, accessibilityLabel, style }: {
   variant?: ButtonVariant;
   block?: boolean;
   small?: boolean;
   disabled?: boolean;
   onPress?: () => void;
   icon?: IconName;
+  /** The icon's stroke, where a page draws heavier (the recipe page: 2.5). */
+  strokeWidth?: number;
   children: ReactNode;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
@@ -104,7 +106,7 @@ export function Button({ variant = 'primary', block, small, disabled, onPress, i
         boxShadow: disabled ? undefined : l.shadow,
         alignSelf: block ? 'stretch' : 'auto',
       }, style]}>
-      {icon && <Icon name={icon} size={20} color={l.fg} />}
+      {icon && <Icon name={icon} size={20} color={l.fg} strokeWidth={strokeWidth} />}
       {typeof children === 'string' ? (
         <Text style={[small || plain ? type.callout : type.body, { color: l.fg, fontWeight: small ? '700' : plain ? '500' : '600' },
           plain ? { fontSize: 15 } : null]}>{children}</Text>
@@ -114,8 +116,8 @@ export function Button({ variant = 'primary', block, small, disabled, onPress, i
 }
 
 /** A round icon button: plain (44 pt) or `filled` (a white 38 pt disc, for bars over content). */
-export function IconButton({ name, onPress, label, filled, color, size = 22 }: {
-  name: IconName; onPress: () => void; label: string; filled?: boolean; color?: string; size?: number;
+export function IconButton({ name, onPress, label, filled, color, size = 22, strokeWidth }: {
+  name: IconName; onPress: () => void; label: string; filled?: boolean; color?: string; size?: number; strokeWidth?: number;
 }) {
   const { c, shadow } = useTheme();
   return (
@@ -125,7 +127,7 @@ export function IconButton({ name, onPress, label, filled, color, size = 22 }: {
         alignItems: 'center', justifyContent: 'center',
         backgroundColor: filled ? c.surface : undefined, boxShadow: filled ? shadow.card : undefined,
       }}>
-      <Icon name={name} size={size} color={color ?? c['ink-2']} />
+      <Icon name={name} size={size} color={color ?? c['ink-2']} strokeWidth={strokeWidth} />
     </Press>
   );
 }

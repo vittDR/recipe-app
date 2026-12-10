@@ -1032,9 +1032,12 @@ where p.ingredient = v.ingredient;
 -- English item names that the lowercase catalogue key gets wrong on screen:
 -- "chili flakes" also stands for fresh, dried and chipotle chillies (French
 -- already says just "piment"), and proper nouns and acronyms keep their capitals.
+-- One spelling, "chilli", as in the recipes' steps and the other chilli items.
 update public.products p set name_en = v.name_en
 from (values
-  ('chili flakes', 'chili'),
+  ('chili flakes', 'chilli'),
+  ('chili powder', 'chilli powder'),
+  ('kashmiri chili powder', 'Kashmiri chilli powder'),
   ('msg', 'MSG'),
   ('herbes de provence', 'herbes de Provence'),
   ('prosciutto', 'cured ham')

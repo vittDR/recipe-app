@@ -1,16 +1,16 @@
 // A recipe, the same wherever it opens, as on the web
 // (web/src/components/RecipeView.tsx): from the Recipes tab (the recipe
 // route) or from a card in a deck (the expanded card in Swipe, the taste
-// quiz). Photo with its buttons (back or close on the left; "i" and the heart
-// on the right; the deck's badge at the bottom), then the body: facts,
-// portions and who eats what, cookware, ingredients for everyone at the
-// table, steps. Macros, tags and source are in the "i" sheet. What happens at
-// the bottom (cook, or swipe) is the caller's.
+// quiz). Photo with its buttons (back or close on the left; the macros chart
+// and the heart on the right; the deck's badge at the bottom), then the body:
+// stats, portions and who eats what, cookware, ingredients for everyone at the
+// table, steps. Macros, tags and source are in the chart's sheet. What happens
+// at the bottom (cook and plan, or swipe) is the caller's.
 //
 // Native: RecipeView is its own vertical ScrollView filling its parent
 // (flex: 1). `leading` is placed top left over the photo and `badge` bottom
 // left; `bottomInset` leaves room under the content for the caller's pinned
-// action.
+// action, which `bottom` draws over the scroll.
 import { useMemo, useState, type ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
@@ -27,8 +27,8 @@ import { INGREDIENT_SELECT } from '@web/lib/products.ts';
 import { recipeTitle } from '@web/lib/recipeText.ts';
 import type { HouseholdRecipe, Recipe, RecipeIngredient } from '@web/lib/types.ts';
 import { AddToListSheet, loadProposals } from '@/features/groceries/AddToListSheet.tsx';
-import { Button, IconButton, Press, RecipePhoto, Spinner, T } from '@/components/ui.tsx';
-import { radius, space, useTheme } from '@/theme/index.tsx';
+import { Icon, IconButton, Press, RecipePhoto, Spinner, T } from '@/components/ui.tsx';
+import { radius, space, touch, useTheme } from '@/theme/index.tsx';
 import { AboutSheet } from './AboutSheet.tsx';
 import { PortionSplit } from './PortionSplit.tsx';
 import { HeartButton, HOUSEHOLD_RECIPE, saveFavorite } from './Rating.tsx';
@@ -62,7 +62,7 @@ export function hostOf(url: string): string {
   return url.replace(/^[a-z]+:\/\//i, '').split(/[/?#]/)[0].replace(/^www\./, '');
 }
 
-export function RecipeView({ id, preview, table, leading, badge, children, bottomInset = 0 }: {
+export function RecipeView({ id, preview, table, leading, badge, children, bottom, bottomInset = 0 }: {
   id: string;
   /** The recipe as already known (a deck card), for the photo while the rest loads. */
   preview?: Pick<Recipe, 'title' | 'tags' | 'image_path'>;
@@ -73,6 +73,8 @@ export function RecipeView({ id, preview, table, leading, badge, children, botto
   badge?: ReactNode;
   /** After the steps, given the recipe: e.g. Remove recipe. */
   children?: (recipe: Recipe) => ReactNode;
+  /** The pinned bar at the bottom, given the recipe once loaded: e.g. Cook and Plan for a day. */
+  bottom?: (recipe: Recipe | null) => ReactNode;
   /** Native: room under the content for the caller's pinned action (points). */
   bottomInset?: number;
 }) {
@@ -142,6 +144,7 @@ export function RecipeView({ id, preview, table, leading, badge, children, botto
       <View style={{ flex: 1, backgroundColor: c.paper }}>
         {photo(preview)}
         <View style={sheetStyle}><Spinner /></View>
+        {bottom?.(null)}
       </View>
     );
   }
@@ -179,7 +182,7 @@ export function RecipeView({ id, preview, table, leading, badge, children, botto
       <ScrollView contentContainerStyle={{ paddingBottom: bottomInset + insets.bottom + space(7) }}>
         {photo(recipe, (
           <>
-            <IconButton name="info" filled label={t('macros.open')} onPress={() => setAboutOpen(true)} />
+            <IconButton name="chart" filled strokeWidth={2.6} label={t('macros.open')} onPress={() => setAboutOpen(true)} />
             <HeartButton glass on={favorite} onChange={(on) => void toggleFavorite(on)} />
           </>
         ))}
@@ -188,9 +191,13 @@ export function RecipeView({ id, preview, table, leading, badge, children, botto
             onPortions={data.plates && data.plates.length > 1 ? () => setSplitOpen(true) : undefined} atHome={data.atHome}
             plate={portion && { kcal: portion.kcal, protein_g: portion.protein_g }}
             overline={overline || undefined}
-            onMacros={() => setAboutOpen(true)}
             ingredientsAction={(
-              <Button small variant="text" icon="basket" onPress={() => setListOpen(true)}>{t('tonight.groceries')}</Button>
+              // Green, like the groceries.
+              <Press accessibilityRole="button" onPress={() => setListOpen(true)}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: space(2), minHeight: touch, paddingHorizontal: space(1) }}>
+                <Icon name="basket" size={18} strokeWidth={2.5} color={c['sage-strong']} />
+                <T v="callout" weight="600" color="sage-strong" style={{ fontSize: 15 }}>{t('recipe.addToGroceries')}</T>
+              </Press>
             )}>
             {children?.(recipe)}
           </RecipeBody>
@@ -213,6 +220,7 @@ export function RecipeView({ id, preview, table, leading, badge, children, botto
           </Press>
         )} />
       <AddToListSheet open={listOpen} onClose={() => { setListOpen(false); void reload(); }} meals={listMeals} />
+      {bottom?.(recipe)}
     </View>
   );
 }

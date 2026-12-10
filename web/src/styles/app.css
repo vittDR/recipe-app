@@ -392,6 +392,12 @@ a {
   display: none;
 }
 
+/* A sideways row fades out at its edges (over its padding), so a chip running
+   off the screen reads as "more this way" rather than clipped. */
+.chips--fade {
+  mask-image: linear-gradient(to right, transparent, #000 var(--space-7), #000 calc(100% - var(--space-7)), transparent);
+}
+
 .chip {
   display: inline-flex;
   align-items: center;
@@ -2767,21 +2773,10 @@ button.grocery-row__amount {
   padding: var(--space-6);
 }
 
-/* Four facts on a card (time, difficulty, kcal, protein): a little smaller, to fit a 375px phone.
-   A card can't scroll sideways (that's a swipe), so a row too long still wraps rather than hides. */
-.swipe-card .facts {
+/* A card can't scroll sideways (that's a swipe), so stats too long for a narrow phone wrap rather than hide. */
+.swipe-card .stat-pills.recipe-stats {
   flex-wrap: wrap;
-  gap: 4px;
-}
-
-.swipe-card .facts .chip--fact {
-  padding: 0 6px;
-  font-size: 13px;
-}
-
-.swipe-card .facts .chip--fact svg {
-  width: 13px;
-  height: 13px;
+  overflow: visible;
 }
 
 .swipe-card__home {
@@ -2999,10 +2994,31 @@ button.grocery-row__amount {
   display: none;
 }
 
-.recipe-sheet .chip--fact,
-.recipe-body .chip--fact {
-  background: var(--surface);
-  box-shadow: var(--shadow-card);
+/* StatPills on one line; on a phone too narrow for them, they scroll rather than wrap.
+   The padding keeps their shadow from being clipped by the scroller. */
+.stat-pills.recipe-stats {
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: -3px -4px;
+  padding: 3px 4px;
+}
+
+.stat-pills.recipe-stats::-webkit-scrollbar {
+  display: none;
+}
+
+/* "at home" on an ingredient that's probably there already (no legend). */
+.ingredient-row__home {
+  flex: none;
+  color: var(--sage-strong);
+  font: var(--t-callout);
+  font-weight: 500;
+}
+
+/* "Add to groceries" on the Ingredients heading: green, like the groceries. */
+.btn--text.recipe-groceries {
+  color: var(--sage-strong);
+  font-weight: 600;
 }
 
 .ingredient-row {
@@ -3030,16 +3046,6 @@ button.grocery-row__amount {
 .ingredient-row__name {
   flex: 1;
   min-width: 0;
-}
-
-.legend {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: calc(-1 * var(--space-1)) var(--space-1) 0;
-  font: var(--t-caption);
-  font-weight: 500;
-  font-size: 13px;
 }
 
 .step-list-read {
@@ -3238,6 +3244,24 @@ body:has(.moment) .tabbar {
   font: var(--t-headline);
 }
 
+/* Every card has the same structure: title, stats, then the gear line, empty or not, at the bottom. */
+.tile .tile__body {
+  flex: 1;
+}
+
+.tile .stat-pills {
+  flex-wrap: wrap;
+  margin-top: var(--space-1);
+}
+
+.tile__gear {
+  min-height: 1lh;
+  margin-top: auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .grid {
   gap: var(--space-5) var(--space-4);
 }
@@ -3247,6 +3271,13 @@ body:has(.moment) .tabbar {
 .recipe-page {
   min-height: 100dvh;
   padding-bottom: calc(env(safe-area-inset-bottom) + 110px);
+}
+
+/* Cook (white) beside the primary Plan for a day. */
+.recipe-page__actions {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-4);
 }
 
 .recipe-page__more {
@@ -6109,18 +6140,7 @@ body:has(.moment) .tabbar {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- About this dish: macros, tags, source (the "i" on the photo, or kcal and protein) ---------- */
-
-.facts__macros {
-  display: flex;
-  gap: var(--space-2);
-  flex-shrink: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  cursor: pointer;
-}
+/* ---------- About this dish: macros, tags, source (the chart on the photo) ---------- */
 
 .macros-sheet {
   display: flex;
