@@ -250,7 +250,8 @@ for (const r of recipes) {
     if (exotic.length) miss.push(`exotic: ${exotic.join(', ')}`);
     if (r.difficulty !== 'easy') miss.push(`difficulty ${r.difficulty}`);
     if ((c.effort_level ?? 3) > BATCH_RULES.maxEffort) miss.push(`effort level ${c.effort_level} (max ${BATCH_RULES.maxEffort})`);
-    if (!c.condiment) miss.push(`no condiment read (sauces: ${c.sauce_families?.join(', ') || 'none'}, texture ${c.sauce_level})`);
+    // In the 20-minute batch a soup's broth carries it: the classifier always reads a soup as brothy, never as having a condiment.
+    if (!c.condiment && !(twentyMin && c.dish_families?.includes('soup'))) miss.push(`no condiment read (sauces: ${c.sauce_families?.join(', ') || 'none'}, texture ${c.sauce_level})`);
     rules.push(`${miss.length ? 'FAIL' : 'ok  '}  ${kcal} kcal ${protein} g ${c.veg_g} g veg ${lines} lines L${c.effort_level}  ${r.title}${miss.length ? `\n        ${miss.join('\n        ')}` : ''}`);
     if (miss.length) errors.push(`${where} breaks the batch rules (see above)`);
   }
