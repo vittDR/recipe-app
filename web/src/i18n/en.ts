@@ -822,6 +822,7 @@ export const en = {
   },
   profile: {
     title: 'App settings',
+    build: 'Build {v}',
     appearance: 'Appearance',
     appearanceHint: 'Saved on this device.',
     appearanceSoon: 'Dark mode is coming soon.',

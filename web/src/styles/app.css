@@ -7041,3 +7041,14 @@ body:has(.moment) .tabbar {
     animation-duration: 0.3s !important;
   }
 }
+
+/* Us › App settings: the build, small and dimmed under everything. */
+.build-stamp {
+  margin: var(--space-8) 0 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--faint);
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+}

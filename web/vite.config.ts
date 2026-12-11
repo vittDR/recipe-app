@@ -1,8 +1,22 @@
 import react from '@vitejs/plugin-react';
+import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { APP_NAME } from './src/brand.ts';
+
+// The build, shown at the bottom of Us › App settings: the commit (Cloudflare
+// Pages gives it; locally, git) and when it was built, in UTC.
+function commit(): string {
+  const sha = process.env.CF_PAGES_COMMIT_SHA;
+  if (sha) return sha.slice(0, 7);
+  try {
+    return execSync('git rev-parse --short=7 HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+  } catch {
+    return 'dev';
+  }
+}
+const BUILD = `${commit()} · ${new Date().toISOString().slice(0, 16).replace('T', ' ')}`;
 
 const logic = fileURLToPath(new URL('../supabase/functions/_shared/logic', import.meta.url));
 
@@ -19,6 +33,7 @@ export default defineConfig({
       '@platform/env': fileURLToPath(new URL('src/lib/env.ts', import.meta.url)),
     },
   },
+  define: { __BUILD__: JSON.stringify(BUILD) },
   server: { fs: { allow: ['..'] } },
   plugins: [
     react(),

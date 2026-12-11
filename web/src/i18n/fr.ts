@@ -817,6 +817,7 @@ export const fr: Dictionary = {
   },
   profile: {
     title: 'Réglages de l’app',
+    build: 'Build {v}',
     appearance: 'Apparence',
     appearanceHint: 'Enregistré sur cet appareil.',
     appearanceSoon: 'Le mode sombre arrive bientôt.',
