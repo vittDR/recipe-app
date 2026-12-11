@@ -6651,6 +6651,77 @@ body:has(.moment) .tabbar {
   --deal-top: calc(50% + 26px - 110px);
 }
 
+/* Over Ce soir, under the tab bar: its paper, header and dots fade in over the
+   screen while the fan gathers into the deck. */
+.deal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  max-width: 560px;
+  margin: 0 auto;
+  overscroll-behavior: contain;
+  touch-action: none;
+}
+
+.deal-overlay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  animation: deal-in 0.26s ease-out both;
+}
+
+.deal-overlay > .screen {
+  position: relative;
+}
+
+/* The title stays: it starts right over Ce soir's (which sits lower) and glides
+   up to the Swipe screen's place; the overline and the avatars fade in over Ce soir's. */
+.deal-overlay .tab-header {
+  animation: deal-head 0.45s var(--ease-deal-grow) both;
+}
+
+@keyframes deal-head {
+  from {
+    transform: translateY(calc(var(--space-10) - var(--space-9)));
+  }
+}
+
+.deal-overlay .tab-header__overline,
+.deal-overlay .tab-header .avatars,
+.deal-overlay .deal-dots {
+  animation: deal-in 0.26s ease-out both;
+}
+
+/* Ce soir's own title gives way to the loader's, which starts right over it. */
+.tonight--dealing .tab-header__title {
+  visibility: hidden;
+}
+
+/* A deal that failed: back to Ce soir. The title stays and settles back onto
+   Ce soir's; the rest fades. */
+.deal-overlay--out::before,
+.deal-overlay--out .deck,
+.deal-overlay--out .tab-header__overline,
+.deal-overlay--out .tab-header .avatars {
+  animation: deal-out 0.25s ease-in both;
+}
+
+.deal-overlay--out .tab-header {
+  animation: deal-head-back 0.25s ease-in both;
+}
+
+@keyframes deal-head-back {
+  to {
+    transform: translateY(calc(var(--space-10) - var(--space-9)));
+  }
+}
+
+/* Gathering from the fan (DealLoader.tsx animates each back) in place of the rise. */
+.deal-deck.deal-deck--gather {
+  animation: none;
+}
+
 /* Laid out like the Swipe screen, with its progress bar and buttons kept invisible. */
 .deal-hidden {
   visibility: hidden;
@@ -6892,11 +6963,6 @@ body:has(.moment) .tabbar {
     opacity: 0;
     transform: translateY(10px);
   }
-}
-
-/* Coming back to Ce soir after a deal that failed. */
-.deal-return {
-  animation: deal-in 0.25s ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {

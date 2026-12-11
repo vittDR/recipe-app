@@ -72,6 +72,51 @@ export const RIFFLE: RiffleFrame[][] = [
   [f(0, 0, -8, 0, 15), f(0.34, 74, -14, 11, 1), f(0.62, 70.3, -16, 10.4, 14), f(0.72, 0, -6.4, 0, 14), f(1, 0, -6.4, 0, 14)],
 ];
 
+/**
+ * The way in: the loader opens over Ce soir (its paper fades in over the
+ * screen), and the six backs start on the deal card's three fanned cards and
+ * gather into the deck, in place of the deck's rise. Without the fan on
+ * screen (a dinner changed from its card), the deck rises as before.
+ */
+export const GATHER = {
+  /** The fan gathering into the deck: as long as the rise it replaces, so the riffle starts on time. */
+  duration: 450,
+  /** The backs fade in over the fan's art, early in the gather. */
+  backsIn: 140,
+  /** The loader's paper, header and copy fade in over Ce soir. */
+  backdrop: 260,
+  /** A deal that failed: the loader fades out, back to Ce soir. */
+  out: 250,
+};
+
+/** A card of the deal card's fan, where it was at the tap: centre (window coordinates), height, rotation (deg). */
+export interface FanPose { cx: number; cy: number; height: number; rotate: number }
+
+/**
+ * The fan's three cards (left, right, front) in the art panel whose box is
+ * `art` (window coordinates): the cards are min(190, 72 % of the panel) tall,
+ * centred, and spread by their height (web .deal-hero .fan, the native DealArt).
+ */
+export function fanPoses(art: { x: number; y: number; width: number; height: number }): FanPose[] {
+  const h = Math.min(190, art.height * 0.72);
+  const cx = art.x + art.width / 2;
+  const cy = art.y + art.height / 2;
+  return [
+    { cx: cx - h * 0.24, cy, height: h, rotate: -12 },
+    { cx: cx + h * 0.24, cy: cy - h * 0.04, height: h, rotate: 9 },
+    { cx, cy: cy + h * 0.03, height: h, rotate: -2 },
+  ];
+}
+
+/** Which fan card each back gathers from, bottom card first: the left, the right, and the front one on top. */
+const FROM_FAN = [0, 0, 1, 1, 2, 2];
+
+/** Where back `i` starts, relative to its place in the deck at rest (centre `deck`, window coordinates). */
+export function gatherStart(fan: FanPose[], deck: { x: number; y: number }, i: number) {
+  const p = fan[FROM_FAN[i]];
+  return { x: p.cx - deck.x, y: p.cy - deck.y, r: p.rotate, s: p.height / DECK_CARD.height };
+}
+
 function f(at: number, x: number, y: number, r: number, z: number): RiffleFrame {
   return { at, x, y, r, z };
 }

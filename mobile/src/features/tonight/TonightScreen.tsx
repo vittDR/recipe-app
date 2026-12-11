@@ -6,13 +6,14 @@
 // and one groceries card for the planned meals not yet sent to the list. A
 // past evening: what we ate and its rating, or a way to log it. The logic is
 // shared with the web app (@web/lib/tonight.ts); this screen draws it.
+import { useRef, useState, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, LinearTransition, useReducedMotion } from 'react-native-reanimated';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { recipeTitle } from '@web/lib/recipeText.ts';
-import { useDealCopy, useDealPace } from '@web/lib/dealLoader.ts';
+import { fanPoses, useDealCopy, useDealPace, type FanPose } from '@web/lib/dealLoader.ts';
 import { type MealRecipe, useTonight } from '@web/lib/tonight.ts';
 import { DateSheet, DayCell, StatPills, useWeekdayNames } from '@/components/Choice.tsx';
 import {
@@ -83,11 +84,30 @@ export function TonightScreen() {
 
   const dealLines = useDealCopy({ tonight: isToday, tomorrow: selected === coming[1], weekday: weekday(selected) },
     settings.members.length + settings.eaters.length + settings.guests);
-  if (dealing || pace.holding) {
-    const people = [userId!, ...partners.map((p) => p.user_id)].filter((id) => settings.members.includes(id))
-      .map((id) => ({ id, name: memberName(id), color: memberColor(id) }));
-    return <DealLoader title={titleOf(selected)} people={people} lines={dealLines} onBegin={pace.begin} />;
+  // The loader opens over Ce soir; the deal card's fan, measured at the tap, gathers into its deck.
+  const art = useRef<ComponentRef<typeof View>>(null);
+  const [dealFrom, setDealFrom] = useState<FanPose[] | null>(null);
+  const dealFromCard = () => {
+    if (!art.current) {
+      void deal();
+      return;
+    }
+    art.current.measureInWindow((x, y, width, height) => {
+      setDealFrom(fanPoses({ x, y, width, height }));
+      void deal();
+    });
+  };
+  const loaderUp = dealing || pace.holding;
+  // Not carried over to a deal from elsewhere (changing a dinner): that deck rises in.
+  const [wasUp, setWasUp] = useState(false);
+  if (loaderUp !== wasUp) {
+    setWasUp(loaderUp);
+    if (!loaderUp) setDealFrom(null);
   }
+  const dealPeople = [userId!, ...partners.map((p) => p.user_id)].filter((id) => settings.members.includes(id))
+    .map((id) => ({ id, name: memberName(id), color: memberColor(id) }));
+  // A deal that fails fades the loader out (its exiting animation), back to Ce soir underneath.
+  const loader = loaderUp && <DealLoader title={titleOf(selected)} people={dealPeople} lines={dealLines} onBegin={pace.begin} from={dealFrom} />;
   if ((loading && !data) || !diet) return <Screen tabs>{header}<Spinner /></Screen>;
 
   const gap = { gap: space(5) };
@@ -310,14 +330,14 @@ export function TonightScreen() {
       <View style={gap}>
         <Card style={{ gap: space(5), padding: space(5), borderRadius: radius['2xl'] }}>
           {/* The art panel is capped at 150px: the settings and the button carry the card. */}
-          <DealArt seed={selected} mood={settings.mood} diet={diet} height={150} />
+          <DealArt seed={selected} mood={settings.mood} diet={diet} height={150} artRef={art} />
           {/* One line: smaller for a long question ("…on Wednesday?"). */}
           <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} accessibilityRole="header"
             style={{ marginHorizontal: space(2), marginTop: space(2), marginBottom: space(3) - space(5), color: c.ink, fontSize: 20, lineHeight: 24, fontWeight: '700', letterSpacing: -0.4 }}>
             {question}
           </Text>
           <DeckSettingsBar settings={settings} table={table} onOpen={openSettings} inCard />
-          <Button block disabled={dealing} onPress={() => void deal()}>{dealing ? t('tonight.dealing') : t('tonight.deal')}</Button>
+          <Button block disabled={dealing} onPress={dealFromCard}>{dealing ? t('tonight.dealing') : t('tonight.deal')}</Button>
         </Card>
         {error && !settingsOpen && <Notice>{error}</Notice>}
         {!shared && (
@@ -367,6 +387,7 @@ export function TonightScreen() {
       {groceries && (
         <AddToListSheet open={listOpen} onClose={() => setListOpen(false)} meals={groceries.meals} />
       )}
+      {loader}
     </>
   );
 }

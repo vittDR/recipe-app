@@ -1,18 +1,21 @@
 // "Deal the deck" (web/src/screens/deck/DealLoader.tsx; the timing, the
-// riffle's keyframes and the pacing are shared, @web/lib/dealLoader.ts): Ce
-// soir while deal-deck works. Six card backs rise into place and riffle every
-// 1.4 s, with a line of copy and three dots under them. Laid out like the
+// riffle's keyframes and the pacing are shared, @web/lib/dealLoader.ts): over
+// Ce soir while deal-deck works. Its paper fades in over the screen while six
+// card backs gather from the deal card's fanned cards into a deck (or rise
+// into place, without the fan), then riffle every 1.4 s, with a line of copy
+// and three dots under them. Laid out like the
 // Swipe screen (the same header, a hidden progress bar and button row), so the
 // deck sits where the Swipe card grows from in the reveal (Swipe.tsx).
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentRef } from 'react';
 import { AccessibilityInfo, Platform, View, type ViewStyle } from 'react-native';
 import Animated, {
-  Easing, FadeIn, interpolateColor, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withTiming, type SharedValue,
+  Easing, FadeIn, FadeOut, interpolateColor, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withTiming, type SharedValue,
 } from 'react-native-reanimated';
 import { Image } from 'expo-image';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useI18n } from '@platform/i18n';
-import { copyStep, DEAL, DECK_CARD, DECK_DROP, COPY_GAP, EASE, RIFFLE } from '@web/lib/dealLoader.ts';
-import { AvatarPair, Icon, Screen, T, TabHeader, photoUrl } from '@/components/ui.tsx';
+import { copyStep, DEAL, DECK_CARD, DECK_DROP, COPY_GAP, EASE, GATHER, gatherStart, RIFFLE, type FanPose } from '@web/lib/dealLoader.ts';
+import { AvatarPair, Icon, T, TabHeader, photoUrl } from '@/components/ui.tsx';
 import { space, useTheme } from '@/theme/index.tsx';
 
 const BACK = '#C24E33';
@@ -94,10 +97,35 @@ export function CardBack({ shadow = true }: { shadow?: boolean }) {
   );
 }
 
-/** One card of the riffling deck: its keyframes, each stretch eased like CSS's animation-timing-function. */
-function RiffleCard({ index, clock }: { index: number; clock: SharedValue<number> }) {
+type Start = { x: number; y: number; r: number; s: number };
+
+/**
+ * One card of the riffling deck: its keyframes, each stretch eased like CSS's
+ * animation-timing-function. While `gather` runs (0 to 1, eased) it comes
+ * from its start on the fan, face down, fading in.
+ */
+function RiffleCard({ index, clock, gather, starts }: {
+  index: number; clock: SharedValue<number>; gather: SharedValue<number>; starts: SharedValue<Start[] | null>;
+}) {
   const frames = RIFFLE[index];
   const style = useAnimatedStyle(() => {
+    const st = starts.get()?.[index];
+    const g = gather.get();
+    // Gathering, before the deck has been measured: not shown yet.
+    if (g < 1 && !st) return { opacity: 0 };
+    if (st && g < 1) {
+      const rest = frames[0];
+      return {
+        zIndex: rest.z,
+        opacity: Math.min(1, g / 0.4),
+        transform: [
+          { translateX: st.x + (rest.x - st.x) * g },
+          { translateY: st.y + (rest.y - st.y) * g },
+          { rotate: `${st.r + (rest.r - st.r) * g}deg` },
+          { scale: st.s + (1 - st.s) * g },
+        ],
+      };
+    }
     const p = clock.get();
     let k = 0;
     while (k < frames.length - 2 && p > frames[k + 1].at) k++;
@@ -106,10 +134,12 @@ function RiffleCard({ index, clock }: { index: number; clock: SharedValue<number
     const e = riffleEase(Math.min(1, Math.max(0, (p - a.at) / (b.at - a.at))));
     return {
       zIndex: Math.round(a.z + (b.z - a.z) * e),
+      opacity: 1,
       transform: [
         { translateX: a.x + (b.x - a.x) * e },
         { translateY: a.y + (b.y - a.y) * e },
         { rotate: `${a.r + (b.r - a.r) * e}deg` },
+        { scale: 1 },
       ],
     };
   });
@@ -134,7 +164,7 @@ function Dot({ index, clock }: { index: number; clock: SharedValue<number> }) {
   return <Animated.View style={[{ width: 6, height: 6, borderRadius: 3 }, style]} />;
 }
 
-export function DealLoader({ title, people, lines, onBegin }: {
+export function DealLoader({ title, people, lines, onBegin, from }: {
   /** The evening, as the Swipe screen titles it. */
   title: string;
   people: { id: string; name: string; color: string }[];
@@ -142,11 +172,20 @@ export function DealLoader({ title, people, lines, onBegin }: {
   lines: string[];
   /** On screen: the riffles count from now. */
   onBegin: () => void;
+  /** The deal card's fan at the tap, for the backs to gather from; null: the deck rises in. */
+  from: FanPose[] | null;
 }) {
   const { t } = useI18n();
+  const { c } = useTheme();
+  const insets = useSafeAreaInsets();
   const still = useReducedMotion();
+  const gathering = !!from && !still;
   const [step, setStep] = useState(-1);
-  const enter = useSharedValue(still ? 1 : 0);
+  // Gathering: the deck is in place at once (each back comes from the fan); otherwise it rises.
+  const enter = useSharedValue(still || gathering ? 1 : 0);
+  const gather = useSharedValue(gathering ? 0 : 1);
+  const starts = useSharedValue<Start[] | null>(null);
+  const deck = useRef<ComponentRef<typeof View>>(null);
   const riffle = useSharedValue(0);
   const dots = useSharedValue(0);
 
@@ -161,10 +200,19 @@ export function DealLoader({ title, people, lines, onBegin }: {
   }, []);
   useEffect(() => {
     if (still) return;
-    enter.set(withTiming(1, { duration: DEAL.enter, easing: growEase }));
+    if (!gathering) enter.set(withTiming(1, { duration: DEAL.enter, easing: growEase }));
     riffle.set(withDelay(DEAL.firstRiffle, withRepeat(withTiming(1, { duration: DEAL.riffle, easing: Easing.linear }), -1, false)));
     dots.set(withRepeat(withTiming(1, { duration: 2400, easing: Easing.linear }), -1, false));
-  }, [still, enter, riffle, dots]);
+  }, [still, gathering, enter, riffle, dots]);
+  // The deck's place on screen, against the fan's: where each back starts.
+  const measureDeck = () => {
+    if (!gathering || starts.get()) return;
+    deck.current?.measureInWindow((x, y, width, height) => {
+      const centre = { x: x + width / 2, y: y + height / 2 };
+      starts.set(RIFFLE.map((_, i) => gatherStart(from!, centre, i)));
+      gather.set(withTiming(1, { duration: GATHER.duration, easing: growEase }));
+    });
+  };
   // iOS has no polite live region: each line is announced.
   useEffect(() => {
     if (step >= 0 && Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(lines[step]);
@@ -177,15 +225,25 @@ export function DealLoader({ title, people, lines, onBegin }: {
   });
   const below = DECK_DROP + DECK_CARD.height / 2;
 
+  const fade = still ? undefined : FadeIn.duration(GATHER.backdrop);
+
+  // Over Ce soir, laid out like the Swipe screen (Screen with tabs, not scrolling). The title
+  // shows at once, right over Ce soir's; its overline, the avatars and the paper fade in.
   return (
-    <Screen tabs scroll={false} contentStyle={{ gap: space(5) }}>
+    <Animated.View exiting={FadeOut.duration(GATHER.out)} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
+      <Animated.View entering={fade} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: c.paper }} />
+      <View style={{
+        flex: 1, gap: space(5), paddingTop: insets.top + space(4), paddingHorizontal: space(7), paddingBottom: insets.bottom + space(7) + 110,
+      }}>
       <View style={{ marginBottom: -space(5) }}>
-        <TabHeader overline={t('tonight.dealing')} title={title} right={<AvatarPair people={people} />} />
+        <TabHeader title={title}
+          overline={<Animated.View entering={fade}><T v="callout" color="muted" weight="500" style={{ fontSize: 15 }}>{t('tonight.dealing')}</T></Animated.View>}
+          right={<Animated.View entering={fade}><AvatarPair people={people} /></Animated.View>} />
       </View>
       <View style={{ height: 4 }} />
       <View style={{ flex: 1, minHeight: 300 }}>
-        <Animated.View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[DECK_PLACE, deckIn]}>
-          {RIFFLE.map((_, i) => <RiffleCard key={i} index={i} clock={riffle} />)}
+        <Animated.View ref={deck} onLayout={measureDeck} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[DECK_PLACE, deckIn]}>
+          {RIFFLE.map((_, i) => <RiffleCard key={i} index={i} clock={riffle} gather={gather} starts={starts} />)}
         </Animated.View>
         <View accessibilityLiveRegion="polite" style={{ position: 'absolute', left: 0, right: 0, top: '50%', marginTop: below + COPY_GAP, height: 20 }}>
           {step >= 0 && (
@@ -195,15 +253,16 @@ export function DealLoader({ title, people, lines, onBegin }: {
           )}
         </View>
         {!still && (
-          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+          <Animated.View entering={fade} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
             style={{ position: 'absolute', left: 0, right: 0, top: '50%', marginTop: below + COPY_GAP + 32, flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
             {[0, 1, 2].map((i) => <Dot key={i} index={i} clock={dots} />)}
-          </View>
+          </Animated.View>
         )}
       </View>
       {/* The Swipe screen's button row, kept clear. */}
       <View style={{ height: 62 }} />
-    </Screen>
+      </View>
+    </Animated.View>
   );
 }
 
