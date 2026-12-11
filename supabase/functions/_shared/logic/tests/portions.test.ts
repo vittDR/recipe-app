@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { macrosOf, plateServings, PROTEIN_MAX_G, splitPot, STARCH_SIDE_MIN, targetsOf } from '../portions.ts';
+import { CEILING_MIN_SCORE, macrosOf, plateServings, PROTEIN_MAX_G, splitPot, STARCH_SIDE_MIN, targetsOf } from '../portions.ts';
 
 test('without parts, plates are servings times the per-serving macros', () => {
   const s = splitPot({ kcalPerServing: 500, proteinGPerServing: 40 }, [
@@ -276,4 +276,35 @@ test('parts: the protein goes up to 400 g as bought where 2 servings would be le
   // A heavy serving (beans, mussels in their shells) keeps its 2 servings: nobody gets less than before.
   const heavy = { ...byParts, parts: { ...parts, protein: { ...parts.protein, grams: 300 } } };
   assert.equal(splitPot(heavy, [lifter])!.plates[0].factors.protein, 2);
+});
+
+test('a rich dish keeps half its score: over carbs or fat costs less than missing the calories', () => {
+  // A plate on its calories and protein, with twice the fat goal and twice the carbs goal.
+  const rich = (goal: { dinnerFatG?: number; dinnerCarbsG?: number }) => splitPot(
+    { kcalPerServing: 800, proteinGPerServing: 45, carbsGPerServing: 60, fatGPerServing: 50 },
+    [{ userId: 'a', dinnerKcal: 800, dinnerProteinG: 45, ...goal }],
+  )!;
+  for (const goal of [{ dinnerFatG: 25 }, { dinnerCarbsG: 30 }]) {
+    const s = rich(goal);
+    assert.equal(s.fitsAll, false, "still doesn't fit");
+    assert.equal(s.fitScore, CEILING_MIN_SCORE);
+  }
+  // Calories as far off still cost everything.
+  assert.equal(splitPot({ kcalPerServing: 1600, proteinGPerServing: 90 }, [{ userId: 'a', dinnerKcal: 800, dinnerProteinG: 45 }])!.fitScore, 0);
+});
+
+test("the pot's fat is still cut when it brings plates near their fat goals", () => {
+  const parts = {
+    protein: { kcal: 200, protein_g: 28, carbs_g: 0, fat_g: 9, fiber_g: 0, grams: 140 },
+    starch: { kcal: 240, protein_g: 5, carbs_g: 50, fat_g: 1, fiber_g: 3, grams: 250 },
+    veg: { kcal: 50, protein_g: 2, carbs_g: 8, fat_g: 0.4, fiber_g: 4, grams: 180 },
+    fat: { kcal: 240, protein_g: 0, carbs_g: 0, fat_g: 27, fiber_g: 0, grams: 27 },
+    rest: { kcal: 30, protein_g: 0, carbs_g: 4, fat_g: 1, fiber_g: 1, grams: 40 },
+    starch_is_dish: false,
+  };
+  const s = splitPot(macrosOf({ kcal_per_serving: 760, protein_g_per_serving: 34 }, null, parts), [
+    { userId: 'a', dinnerKcal: 650, dinnerProteinG: 40, dinnerFatG: 22 },
+    { userId: 'b', dinnerKcal: 600, dinnerProteinG: null, dinnerFatG: 20 },
+  ])!;
+  assert.equal(s.fat, 0.5);
 });
