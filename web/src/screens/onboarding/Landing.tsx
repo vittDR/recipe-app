@@ -1,6 +1,9 @@
 // 01 Landing: a deck swiped by itself (four cards, then a match), 12 s on a
 // loop, pure CSS (app.css "Landing"). Reduced motion shows the match, still.
-import type { CSSProperties } from 'react';
+// The deck takes the room the title and buttons leave it and scales down to
+// fit (as on native), so the page never scrolls and the buttons keep clear of
+// the bottom edge on every phone.
+import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router';
 import { APP_WORDMARK } from '../../brand.ts';
 import { AvatarPair, Button } from '../../components/ui.tsx';
@@ -17,11 +20,26 @@ const CONFETTI = [
   { left: 300, top: 370, w: 9, h: 15, c: 'var(--accent)', d: 0.25 },
 ];
 
+/** The deck's own height (px) at full size: app.css lays it out on this (native: STAGE_H). */
+const DECK_H = 410;
+
 export function LandingDeck({ you, partner }: { you: string; partner: string }) {
   const { t } = useI18n();
+  const stage = useRef<HTMLDivElement>(null);
+  const deck = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const fit = () => {
+      const h = stage.current?.clientHeight ?? DECK_H;
+      deck.current?.style.setProperty('--deck-scale', String(Math.min(1, h / DECK_H)));
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(stage.current!);
+    return () => observer.disconnect();
+  }, []);
   return (
-    <div className="landing__stage" aria-hidden>
-      <div className="landing__deck">
+    <div className="landing__stage" ref={stage} aria-hidden>
+      <div className="landing__deck" ref={deck}>
         {CONFETTI.map((c, i) => (
           <span key={i} className="landing__confetti"
             style={{ left: `calc(50% + ${c.left - 195}px)`, top: c.top, width: c.w, height: c.h, background: c.c, animationDelay: `${c.d}s` }} />

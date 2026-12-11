@@ -3081,11 +3081,6 @@ body:has(.moment) .tabbar {
   gap: var(--space-4);
 }
 
-.confetti {
-  position: absolute;
-  pointer-events: none;
-}
-
 .match-card {
   transform: rotate(-1.5deg);
 }
@@ -3108,6 +3103,91 @@ body:has(.moment) .tabbar {
   flex-direction: column;
   gap: var(--space-4);
   padding: var(--space-5) var(--space-6) var(--space-6);
+}
+
+/* The match coming in (Match.tsx, the first time): top to bottom the people, the title, the dish card (the moment: it
+   rises from below, lands with a little overshoot and settles at its tilt
+   while its shadow grows) and the buttons. Swiping into it, the swipe screen
+   draws back and fades over it first (Deck.tsx, data-nav="match"). */
+.moment--enter {
+  --enter: 120ms;
+}
+
+.moment--enter .moment__close {
+  animation: moment-fade 0.3s ease-out both;
+  animation-delay: calc(var(--enter) + 80ms);
+}
+
+.moment--enter .moment__head > * {
+  animation: moment-rise 0.36s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  animation-delay: calc(var(--enter) + 80ms);
+}
+
+.moment--enter .moment__head > h1 {
+  animation-name: moment-title;
+  animation-delay: calc(var(--enter) + 180ms);
+}
+
+.moment--enter .match-card {
+  animation: match-card-land 0.62s cubic-bezier(0.34, 1.45, 0.6, 1) both;
+  animation-delay: calc(var(--enter) + 320ms);
+}
+
+.moment--enter .moment__actions > * {
+  animation: moment-rise 0.36s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  animation-delay: calc(var(--enter) + 650ms);
+}
+
+.moment--enter .moment__actions > :nth-child(2) {
+  animation-delay: calc(var(--enter) + 710ms);
+}
+
+@keyframes moment-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes moment-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes moment-title {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+}
+
+@keyframes match-card-land {
+  from {
+    opacity: 0;
+    transform: translateY(56px) scale(0.88) rotate(0deg);
+    box-shadow: none;
+  }
+
+  40% {
+    opacity: 1;
+  }
+}
+
+:root[data-nav='match']::view-transition-old(root) {
+  animation: match-swipe-out 0.24s cubic-bezier(0.4, 0, 1, 1) both;
+  z-index: 1;
+}
+
+:root[data-nav='match']::view-transition-new(root) {
+  animation: none;
+}
+
+@keyframes match-swipe-out {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
 }
 
 .no-match-art {
@@ -5090,6 +5170,9 @@ body:has(.moment) .tabbar {
 
 /* Landing: a deck that swipes itself, 12 s on a loop. */
 .landing {
+  /* Exactly the screen: the deck gives up what the text and buttons need. */
+  height: 100dvh;
+  min-height: 0;
   padding-left: var(--space-6);
   padding-right: var(--space-6);
   /* The two buttons keep clear of the bottom edge and the home indicator. */
@@ -5097,10 +5180,13 @@ body:has(.moment) .tabbar {
   overflow: hidden;
 }
 
+/* The room left over; Landing.tsx scales the deck (laid out 410px tall, as on
+   native) into it, centred. */
 .landing__stage {
   position: relative;
-  height: 470px;
-  margin: var(--space-6) calc(-1 * var(--space-6)) 0;
+  flex: 1 1 0;
+  min-height: 200px;
+  margin: var(--space-6) calc(-1 * var(--space-6)) var(--space-4);
   overflow-x: clip;
   animation: landing-stage 12s infinite;
 }
@@ -5108,6 +5194,9 @@ body:has(.moment) .tabbar {
 .landing__deck {
   position: absolute;
   inset: 0;
+  height: 410px;
+  margin: auto 0;
+  transform: scale(var(--deck-scale, 1));
 }
 
 .landing__card {
@@ -5223,7 +5312,7 @@ body:has(.moment) .tabbar {
   flex-direction: column;
   align-items: center;
   gap: var(--space-4);
-  margin-top: auto;
+  flex: none;
   text-align: center;
 }
 
@@ -5334,26 +5423,11 @@ body:has(.moment) .tabbar {
 /* Shorter phones: a smaller deck, so the buttons stay on screen. */
 @media (max-height: 800px) {
   .landing__stage {
-    height: 400px;
     margin-top: 0;
-  }
-
-  .landing__deck {
-    --deck-scale: 0.85;
-    transform: scale(var(--deck-scale));
-    transform-origin: 50% 0;
   }
 }
 
 @media (max-height: 700px) {
-  .landing__stage {
-    height: 330px;
-  }
-
-  .landing__deck {
-    --deck-scale: 0.7;
-  }
-
   .landing__title {
     font-size: 28px;
   }

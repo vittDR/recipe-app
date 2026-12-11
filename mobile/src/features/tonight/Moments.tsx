@@ -3,7 +3,8 @@
 // with a new deck. They show in a Modal while the deck route is focused, so
 // opening the recipe or going back to Ce soir takes them away.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Modal, ScrollView, View } from 'react-native';
+import { Modal, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,31 +18,64 @@ import { deckTable, fetchPortion, type Portion } from '@web/lib/portion.ts';
 import { INGREDIENT_SELECT } from '@web/lib/products.ts';
 import { recipeTitle } from '@web/lib/recipeText.ts';
 import type { Recipe, RecipeIngredient } from '@web/lib/types.ts';
-import { AvatarPair, Button, IconButton, List, ListRow, RecipePhoto, Sheet, SheetHeader, T, toast } from '@/components/ui.tsx';
+import { AvatarPair, Button, IconButton, RecipePhoto, T, toast } from '@/components/ui.tsx';
 import { AddToListSheet, loadProposals } from '@/features/groceries/AddToListSheet.tsx';
 import { RecipeFacts } from '@/features/recipes/RecipeBody.tsx';
-import { radius, space, useTheme, type Colors } from '@/theme/index.tsx';
+import { radius, space, useTheme } from '@/theme/index.tsx';
 import { NoMatchArt } from './DeckArt.tsx';
-import { RowThumb } from './PickRecipeSheet.tsx';
 
-/** Confetti around the title: positions (on a 390 pt wide screen) and colours are decoration only. */
-const CONFETTI: { l: number; t: number; w: number; h: number; c: keyof Colors; r?: number; round?: boolean }[] = [
-  { l: 22, t: 70, w: 10, h: 18, c: 'accent', r: -24 },
-  { l: 60, t: 40, w: 8, h: 8, c: 'star', round: true },
-  { l: 350, t: 52, w: 9, h: 16, c: 'sage-strong', r: 32 },
-  { l: 318, t: 30, w: 10, h: 10, c: 'accent-dash', round: true },
-  { l: 12, t: 150, w: 8, h: 14, c: 'star', r: 18 },
-  { l: 368, t: 140, w: 8, h: 14, c: 'accent', r: -40 },
-  { l: 196, t: 26, w: 7, h: 7, c: 'iris', round: true },
-  { l: 120, t: 20, w: 9, h: 9, c: 'sage-strong', round: true },
-];
+/** Matches whose moment has come in once: coming back to it (from the recipe) it's simply there. */
+const entered = new Set<string>();
 
-/** A full-screen moment on paper, over the tab bar. */
-function Moment({ visible, onClose, children }: { visible: boolean; onClose: () => void; children: ReactNode }) {
+/**
+ * The match coming in, the first time (web: app.css .moment--enter): the
+ * people, then top to bottom, the title, the dish card
+ * (the moment: it rises from below, lands with a little overshoot and settles
+ * at its tilt) and the buttons. Times in ms from when the moment shows, after
+ * the swipe screen has drawn back (DeckScreen.tsx).
+ */
+const AT = { head: 100, title: 200, card: 340, actions: 670, step: 60 };
+/** Lands with a small overshoot. */
+const CARD_SPRING = { damping: 13, stiffness: 170, mass: 1 };
+/** About when the card has landed: the success haptic. */
+const CARD_LANDS = AT.card + 280;
+
+type EnterKind = 'rise' | 'title' | 'fade' | 'card';
+
+/** One element of the match coming in; with `play` false it's simply there. Reduced motion: a plain fade. */
+function Enter({ play, at, kind = 'rise', style, children }: {
+  play: boolean; at: number; kind?: EnterKind; style?: StyleProp<ViewStyle>; children?: ReactNode;
+}) {
+  const still = useReducedMotion();
+  const p = useSharedValue(play ? 0 : 1);
+  useEffect(() => {
+    if (!play) return;
+    const run = still ? withTiming(1, { duration: 250 })
+      : kind === 'card' ? withSpring(1, CARD_SPRING)
+        : withTiming(1, { duration: 360, easing: Easing.bezier(0.2, 0.9, 0.3, 1) });
+    p.set(withDelay(at, run));
+  }, [play, at, kind, still, p]);
+  const animated = useAnimatedStyle(() => {
+    const v = p.get();
+    if (still || kind === 'fade') return { opacity: v };
+    if (kind === 'card') {
+      return {
+        opacity: Math.min(1, v * 2.5),
+        transform: [{ translateY: (1 - v) * 56 }, { scale: 0.88 + 0.12 * v }, { rotate: `${-1.5 * v}deg` }],
+      };
+    }
+    const scale = kind === 'title' ? 0.96 + 0.04 * v : 1;
+    return { opacity: v, transform: [{ translateY: (1 - v) * (kind === 'title' ? 10 : 12) }, { scale }] };
+  });
+  return <Animated.View style={[style, animated]}>{children}</Animated.View>;
+}
+
+/** A full-screen moment on paper, over the tab bar. `entering`: its content brings itself in, no fade. */
+function Moment({ visible, onClose, entering = false, children }: { visible: boolean; onClose: () => void; entering?: boolean; children: ReactNode }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <Modal visible={visible} animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
+    <Modal visible={visible} animationType={entering ? 'none' : 'fade'} onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <View style={{ flex: 1, backgroundColor: c.paper, overflow: 'hidden' }}>
         <ScrollView contentContainerStyle={{
           flexGrow: 1, gap: space(6), paddingTop: insets.top, paddingHorizontal: space(7), paddingBottom: insets.bottom + space(9),
@@ -58,7 +92,7 @@ function Moment({ visible, onClose, children }: { visible: boolean; onClose: () 
  * The main action sends what isn't at home to the list.
  */
 export function MatchView({ data, visible }: { data: DeckData; visible: boolean }) {
-  const { t, tn, locale } = useI18n();
+  const { t, locale } = useI18n();
   const { c, shadow } = useTheme();
   const { userId, household, memberName, memberColor } = useSession();
   const router = useRouter();
@@ -66,11 +100,21 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
   const home = eveningPath(data.deck.for_date, todayIn(household!.timezone));
   const card = data.cards.find((x) => x.recipe_id === recipeId);
   const [sheet, setSheet] = useState(false);
-  const [others, setOthers] = useState(false);
-  // A little celebration when it lands.
+  const key = `${data.deck.id}:${recipeId}`;
+  const [enter] = useState(() => !entered.has(key));
+  const play = enter && visible;
+  // Once it has come in, it fades like the other moments when it goes and comes back.
+  const [entering, setEntering] = useState(enter);
+  // A little celebration as the card lands.
   useEffect(() => {
-    if (visible) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
-  }, [visible, recipeId]);
+    if (!play) return;
+    entered.add(key);
+    const timer = setTimeout(() => {
+      setEntering(false);
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
+    }, CARD_LANDS);
+    return () => clearTimeout(timer);
+  }, [play, key]);
   const { data: match, error: matchError } = useLive<{
     recipe: Recipe; ingredients: RecipeIngredient[]; portion: Portion | null; matches: string[]; missing: number; mutual: boolean; mealId: string | null;
   }>(`match:${data.deck.id}:${recipeId}`, async () => {
@@ -107,16 +151,6 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
   }] : []), [match]);
 
   const eaters = [userId!, ...data.deck.who_eating.filter((u) => u !== userId)];
-  // Everyone's other yeses, best deck score first (deck_matches), from the deck's own cards.
-  const otherMatches = (match?.matches ?? []).filter((id) => id !== recipeId)
-    .map((id) => data.cards.find((x) => x.recipe_id === id)?.recipe)
-    .filter((r): r is Recipe => !!r);
-  const choose = async (id: string) => {
-    setOthers(false);
-    const { error } = await supabase.rpc('choose_match', { p_deck: data.deck.id, p_recipe: id });
-    // meal_changed: that evening's dinner was replaced by hand since the match; it stays.
-    if (error) toast(t(error.message.includes('meal_changed') ? 'match.mealChanged' : 'app.saveFailed'));
-  };
   const insets = useSafeAreaInsets();
   const said = !match || match.mutual
     ? eaters.length === 1 ? t('match.youYes') : eaters.length === 2 ? t('match.bothYes') : t('match.allYes')
@@ -125,27 +159,24 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
 
   if (!recipe) return null;
   return (
-    <Moment visible={visible} onClose={goHome}>
-      {CONFETTI.map((x, k) => (
-        <View key={k} pointerEvents="none" style={{
-          position: 'absolute', left: `${(x.l / 390) * 100}%`, top: x.t, width: x.w, height: x.h, backgroundColor: c[x.c],
-          transform: x.r ? [{ rotate: `${x.r}deg` }] : undefined, borderRadius: x.round ? x.w / 2 : 2,
-        }} />
-      ))}
+    <Moment visible={visible} onClose={goHome} entering={entering}>
       {/* Absolute ignores the scroll padding: clear the status bar and Dynamic Island ourselves. */}
-      <View style={{ position: 'absolute', top: insets.top + space(2), right: space(5), zIndex: 1 }}>
+      <Enter play={play} at={AT.head} kind="fade" style={{ position: 'absolute', top: insets.top + space(2), right: space(5), zIndex: 1 }}>
         <IconButton name="x" filled label={t('app.close')} onPress={goHome} />
-      </View>
+      </Enter>
 
       <View style={{ alignItems: 'center', gap: space(2), marginTop: space(10) + 50 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
+        <Enter play={play} at={AT.head} style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
           <AvatarPair people={eaters.map((id) => ({ id, name: memberName(id), color: memberColor(id) }))} />
           <T v="callout" color="muted">{said}</T>
-        </View>
-        <T v="title-l" center accessibilityRole="header">{t('match.decided')}</T>
+        </Enter>
+        <Enter play={play} at={AT.title} kind="title">
+          <T v="title-l" center accessibilityRole="header">{t('match.decided')}</T>
+        </Enter>
       </View>
 
-      <View style={{ transform: [{ rotate: '-1.5deg' }], borderRadius: radius.xl, backgroundColor: c.surface, boxShadow: shadow.card }}>
+      {/* The tilt is the landing's end: Enter turns it in. */}
+      <Enter play={play} at={AT.card} kind="card" style={{ borderRadius: radius.xl, backgroundColor: c.surface, boxShadow: shadow.card }}>
         <View style={{ borderRadius: radius.xl, overflow: 'hidden', backgroundColor: c.surface }}>
           <RecipePhoto recipe={recipe} emojiSize={64} style={{ height: 220 }} />
           <View style={{ gap: space(4), paddingTop: space(5), paddingHorizontal: space(6), paddingBottom: space(6) }}>
@@ -153,31 +184,23 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
             <RecipeFacts recipe={recipe} plate={portion} max={3} />
           </View>
         </View>
-      </View>
+      </Enter>
 
       <View style={{ marginTop: 'auto', alignItems: 'center', gap: space(4) }}>
         {/* Shown with the rest, before the pantry check lands; most matches miss something.
             A tap before then opens the sheet once it has the ingredients. */}
-        {match && match.missing === 0
-          ? <T v="callout" color="sage-strong" center>{t('match.nothingMissing')}</T>
-          : <Button block icon="basket" onPress={() => setSheet(true)}>{t('match.addIngredients')}</Button>}
-        <Button block variant="secondary" onPress={() => router.push(`/recipes/${recipe.id}`)}>{t('match.viewRecipe')}</Button>
-        {otherMatches.length > 0 && (
-          <Button variant="text" onPress={() => setOthers(true)}>{tn('match.other', otherMatches.length)}</Button>
-        )}
+        <Enter play={play} at={AT.actions} style={{ alignSelf: 'stretch', alignItems: 'center' }}>
+          {match && match.missing === 0
+            ? <T v="callout" color="sage-strong" center>{t('match.nothingMissing')}</T>
+            : <Button block icon="basket" onPress={() => setSheet(true)}>{t('match.addIngredients')}</Button>}
+        </Enter>
+        <Enter play={play} at={AT.actions + AT.step} style={{ alignSelf: 'stretch' }}>
+          <Button block variant="secondary" onPress={() => router.push(`/recipes/${recipe.id}`)}>{t('match.viewRecipe')}</Button>
+        </Enter>
       </View>
 
       {/* Once the groceries are sorted, the evening is decided: back to Ce soir. */}
       <AddToListSheet open={sheet && !!match} onClose={() => setSheet(false)} onAdded={goHome} meals={listMeals} />
-
-      <Sheet open={others} onClose={() => setOthers(false)} label={t('match.otherTitle')}>
-        <SheetHeader title={t('match.otherTitle')} subtitle={t('match.otherSubtitle')} />
-        <List>
-          {otherMatches.map((r) => (
-            <ListRow key={r.id} onPress={() => void choose(r.id)} icon={<RowThumb recipe={r} />} title={recipeTitle(r, locale)} />
-          ))}
-        </List>
-      </Sheet>
     </Moment>
   );
 }

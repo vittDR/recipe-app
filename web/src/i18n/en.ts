@@ -326,7 +326,6 @@ export const en = {
     resetConfirm: 'Reset',
   },
   match: {
-    mealChanged: 'That evening’s dinner was changed since, so it stays as it is.',
     decided: 'It’s decided!',
     bothYes: 'You both said yes',
     allYes: 'Everyone said yes',
@@ -334,10 +333,6 @@ export const en = {
     pickedTogether: 'Picked together',
     addIngredients: 'Add the ingredients to groceries',
     nothingMissing: 'You have everything',
-    other_one: 'See the other match',
-    other_other: 'See the {count} other matches',
-    otherTitle: 'Your other matches',
-    otherSubtitle: 'Everyone said yes to these too. Pick one for tonight instead.',
     viewRecipe: 'See the recipe',
   },
   noMatch: {

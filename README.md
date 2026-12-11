@@ -44,7 +44,7 @@ Key rules from the handover, and where they live:
 | --- | --- |
 | Goals and plates are shared within the household; each person edits only their own | RLS (`goals_household_select`, `portions_household_select`) |
 | Swipes hidden until you finish the deck | `swipes_select` policy |
-| Of the mutual yeses, the best deck score wins (deck order breaks a tie); "See other matches" lists the rest, best first, to pick any | `resolve_deck()`, `deck_matches()` |
+| Of the mutual yeses, the best deck score wins (deck order breaks a tie) | `resolve_deck()`, `deck_matches()` |
 | No veto, no tie-break: when nobody agreed the deck ends as no match and Ce soir offers a new one, which leaves out those cards and leans towards what anyone liked in them | `resolve_deck()`, `deal-deck` (`exclude`, `lean` in `logic/deck.ts`) |
 | Undo on the swipe screen takes back your last choice (and its pass reason) until you finish the deck | `undo_swipe()` |
 | One deck per evening on Ce soir; tapping a day on the week strip switches Ce soir to that evening (`/?day=`), and dealing, swiping and matching then happen for that date. The strip shows each evening as out (nothing), in with no dish yet (dotted ring), in with a dish chosen (light terracotta) or selected (terracotta); the calendar button in the title bar opens This week, where evenings are switched in or out; settings are a one-line summary over a sheet, defaulting silently to both of you, under an hour and the mood you say yes to most. Done swiping, Ce soir shows who's still swiping and the nudge; decided, tonight's dish, what's coming up and one groceries card for the planned meals not yet sent to the list (`meals.listed_at`, cleared when the dish changes) | `screens/Tonight.tsx`, `components/DeckSettings.tsx` |
