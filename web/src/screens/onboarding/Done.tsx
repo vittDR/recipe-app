@@ -75,6 +75,7 @@ export function DoneScreen() {
           } as CSSProperties} />
         ))}
       </div>
+      <div className="spacer" />
       <div className="ob-fan ob-fan--open ob-fan--float" aria-hidden>
         <img className="fan fan--left fan--art" src={left} alt="" />
         <img className="fan fan--right fan--art" src={right} alt="" />
@@ -82,7 +83,7 @@ export function DoneScreen() {
       </div>
       <h1 className="done__title ob-rise">{t('ob.done.title')}</h1>
       <p className="done__subtitle ob-rise ob-rise--late">{t('ob.done.subtitle')}</p>
-      <div className="spacer" />
+      <div className="spacer spacer--gap" />
       <Button block disabled={busy} onClick={() => void start()}>{t('ob.done.start')}</Button>
     </main>
   );
