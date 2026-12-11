@@ -41,7 +41,7 @@ export function CookingScreen() {
     <main className="screen screen--plain">
       <ModeBar title={step === 0 ? t('recipe.ingredients') : t('recipe.step', { n: step, total })} onClose={() => navigate(-1)} />
       <ProgressBar value={step} max={Math.max(total, 1)} />
-      <h1 className="title3 muted mt-4">{recipeTitle(recipe, locale)}</h1>
+      <h1 className="t-title-s muted m-0 mt-4">{recipeTitle(recipe, locale)}</h1>
       <div className="cooking__body">
         {step === 0 ? (
           <ul className="stack cooking__ingredients">

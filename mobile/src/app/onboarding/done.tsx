@@ -98,10 +98,11 @@ export default function DoneStep() {
         ))}
         {!still && FALLING.map((p, i) => <Falling key={i} piece={p} height={height} />)}
       </View>
-      <View style={{ flex: 1, justifyContent: 'center', paddingTop: insets.top + space(8), paddingHorizontal: space(7) }}>
+      {/* Same top as the quiz intro: its inset, then room for its back/skip bar (StepBar is 56 tall). */}
+      <View style={{ flex: 1, justifyContent: 'center', marginTop: insets.top + space(4) + 56, paddingHorizontal: space(7) }}>
         <Fan art={DONE_FAN[diet]} open float />
         <Animated.View entering={FadeInDown.delay(FAN_OPEN_MS - 120).duration(480)}>
-          <T v="title-l" center accessibilityRole="header" style={{ marginBottom: space(3) }}>{t('ob.done.title')}</T>
+          <T v="title-m" center accessibilityRole="header" style={{ marginBottom: space(3) }}>{t('ob.done.title')}</T>
         </Animated.View>
         <Animated.View entering={FadeInDown.delay(FAN_OPEN_MS + 40).duration(480)}>
           <T color="ink-2" center>{t('ob.done.subtitle')}</T>
