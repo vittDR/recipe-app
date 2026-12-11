@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Screen, Section, Segmented } from '../components/ui.tsx';
 import { LOCALE_NAMES, LOCALES, useI18n, type Locale } from '../i18n/index.tsx';
-import { THEMES, getTheme, setTheme, type Theme } from '../lib/theme.ts';
+import { DARK_MODE_ENABLED, THEMES, getTheme, setTheme, type Theme } from '../lib/theme.ts';
 
 export function ProfileSettingsScreen() {
   const { t, locale, setLocale } = useI18n();
@@ -21,8 +21,8 @@ export function ProfileSettingsScreen() {
           options={LOCALES.map((l) => ({ value: l, label: LOCALE_NAMES[l] }))} />
       </Section>
 
-      <Section label={t('profile.appearance')} hint={t('profile.appearanceHint')}>
-        <Segmented<Theme> label={t('profile.appearance')} value={theme} onChange={chooseTheme}
+      <Section label={t('profile.appearance')} hint={t(DARK_MODE_ENABLED ? 'profile.appearanceHint' : 'profile.appearanceSoon')}>
+        <Segmented<Theme> label={t('profile.appearance')} value={theme} onChange={chooseTheme} disabled={!DARK_MODE_ENABLED}
           options={THEMES.map((v) => ({ value: v, label: t(`profile.themes.${v}`) }))} />
       </Section>
     </Screen>
