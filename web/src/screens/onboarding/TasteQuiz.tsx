@@ -9,7 +9,7 @@
 // weeknight's time, effort, mood and spice; the person's goal) steers which
 // dishes come up (logic/quiz.ts). Tapping a card opens the full recipe page,
 // with the buttons below it. In onboarding it ends on "Building your
-// profile" (ProfileLoader), then the taste profile and Done; from the profile, back: the style it
+// profile" (ProfileLoader), then Done; from the profile, back: the style it
 // reads, by kind of plate, is shown and corrected on Us > Préférences.
 // Answers are taste_signals of kind starter: pass, yes or must (earlier
 // "sometimes" answers and pair answers still count).
@@ -60,7 +60,7 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ended]);
 
-  if (building || (ended && !editing)) return <ProfileLoader save={saveAll} onDone={() => navigate('/onboarding/taste-profile')} />;
+  if (building || (ended && !editing)) return <ProfileLoader save={saveAll} onDone={() => navigate('/onboarding/done')} />;
 
   if (!pool || ended) return <Screen back={editing}><Spinner /></Screen>;
 

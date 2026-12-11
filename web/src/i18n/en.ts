@@ -699,7 +699,6 @@ export const en = {
     introText: 'We’ll show you a few dishes: yes, no or a favourite, as in a deck. Your decks start from your answers, then keep learning from every swipe.',
     start: 'Start',
     finish: 'Finish',
-    tasteProfile: 'Taste profile placeholder',
     loader: { title: 'Building your profile', tastes: 'Your tastes', kitchen: 'Your kitchen', recipes: 'Your recipes' },
   },
   rating: {
