@@ -1,16 +1,16 @@
 // A first name, when the account came without one (the web app's
-// screens/onboarding/Profile.tsx): the first step under the progress bar.
+// screens/onboarding/Profile.tsx): the first step under the progress bar, one
+// big field in the middle like the calculator's numbers.
 // Back signs out to the account screen (the gate keeps a signed-in person
 // without a name here). The language follows the phone's (it can still be
 // changed later in Profile settings).
 import { useState } from 'react';
-import { View } from 'react-native';
+import { TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
 import { MEMBER_COLORS } from '@web/lib/colors.ts';
-import { Avatar, Field, Input } from '@/components/ui.tsx';
 import { pendingInviteCode } from '@/features/onboarding/invite.ts';
 import { useStepProgress } from '@/features/onboarding/setup.ts';
 import { ErrorText, Step } from '@/features/onboarding/Step.tsx';
@@ -48,18 +48,12 @@ export default function ProfileStep() {
 
   return (
     <Step back={() => void back()} progress={progress} title={t('account.profileTitle')}
-      action={{ onPress: () => void save(), disabled: busy || !name.trim() }}>
-      <View style={{ gap: space(7) }}>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space(4) }}>
-          <View style={{ paddingBottom: 5 }}><Avatar name={name} color={c['person-1']} size="lg" /></View>
-          <View style={{ flex: 1 }}>
-            <Field label={t('account.firstName')}>
-              <Input autoComplete="given-name" textContentType="givenName" value={name} onChangeText={setName}
-                placeholder={t('account.firstNamePlaceholder')} accessibilityLabel={t('account.firstName')}
-                returnKeyType="done" onSubmitEditing={() => name.trim() && void save()} />
-            </Field>
-          </View>
-        </View>
+      action={{ onPress: () => void save(), disabled: busy || !name.trim() }} contentStyle={{ flexGrow: 1 }} fill>
+      <View style={{ flex: 1, justifyContent: 'center', gap: space(4), paddingVertical: space(8) }}>
+        <TextInput autoFocus autoComplete="given-name" textContentType="givenName" autoCapitalize="words" value={name} onChangeText={setName}
+          placeholder={t('account.firstNamePlaceholder')} placeholderTextColor={c['line-strong']} accessibilityLabel={t('account.firstName')}
+          selectionColor={c.accent} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => name.trim() && void save()}
+          style={{ padding: 0, fontSize: 40, lineHeight: 46, fontWeight: '700', letterSpacing: -1.2, color: c.ink, textAlign: 'center' }} />
         {error && <ErrorText>{error}</ErrorText>}
       </View>
     </Step>

@@ -1,8 +1,8 @@
 // The frame of an onboarding screen (the web app's screens/onboarding/Step.tsx):
 // back, the progress bar and "Skip" in the top bar, a question as the
 // title, one optional subtitle, and one terracotta button pinned at the bottom.
-import { useEffect, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -77,13 +77,38 @@ export function StepBar({ back = true, progress, right }: {
   );
 }
 
-/** The pinned bottom of a screen: the one primary button, and what goes under it. */
-export function StepFooter({ children }: { children: ReactNode }) {
-  const insets = useSafeAreaInsets();
-  return <View style={{ paddingHorizontal: space(7), paddingTop: space(4), paddingBottom: insets.bottom + space(5), gap: space(2) }}>{children}</View>;
+/** Whether the on-screen keyboard is up (from when it starts showing on iOS). */
+export function useKeyboardShown() {
+  const [shown, setShown] = useState(() => Keyboard.isVisible());
+  useEffect(() => {
+    const ios = Platform.OS === 'ios';
+    const show = Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', () => setShown(true));
+    const hide = Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', () => setShown(false));
+    return () => { show.remove(); hide.remove(); };
+  }, []);
+  return shown;
 }
 
-export function Step({ title, subtitle, overline, progress, back = true, onSkip, action, footer, children, contentStyle }: {
+/**
+ * The pinned bottom of a screen: the one primary button, and what goes under
+ * it. Over the keyboard it keeps clear of what scrolls under it: a hairline
+ * above, and no room for the home indicator.
+ */
+export function StepFooter({ children }: { children: ReactNode }) {
+  const { c } = useTheme();
+  const insets = useSafeAreaInsets();
+  const keyboard = useKeyboardShown();
+  return (
+    <View style={{
+      paddingHorizontal: space(7), paddingTop: space(4), paddingBottom: keyboard ? space(4) : insets.bottom + space(5), gap: space(2),
+      backgroundColor: c.paper, borderTopWidth: keyboard ? 1 : 0, borderTopColor: c.line,
+    }}>
+      {children}
+    </View>
+  );
+}
+
+export function Step({ title, subtitle, overline, progress, back = true, onSkip, action, footer, children, contentStyle, fill }: {
   title: ReactNode;
   subtitle?: ReactNode;
   overline?: ReactNode;
@@ -99,6 +124,8 @@ export function Step({ title, subtitle, overline, progress, back = true, onSkip,
   footer?: ReactNode;
   children?: ReactNode;
   contentStyle?: StyleProp<ViewStyle>;
+  /** The content takes the room left (with contentStyle flexGrow: 1), to centre something in it. */
+  fill?: boolean;
 }) {
   const { c } = useTheme();
   const { t } = useI18n();
@@ -116,7 +143,7 @@ export function Step({ title, subtitle, overline, progress, back = true, onSkip,
           : title}
         {subtitle != null && (typeof subtitle === 'string'
           ? <T v="callout" color="muted" style={{ marginTop: space(2) }}>{subtitle}</T> : subtitle)}
-        <View style={{ marginTop: space(7) }}>{children}</View>
+        <View style={{ marginTop: space(7), flex: fill ? 1 : undefined }}>{children}</View>
       </ScrollView>
       {pinned && (
         <StepFooter>

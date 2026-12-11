@@ -11,11 +11,12 @@ type Router = { navigate: (...args: never[]) => Promise<void> };
 
 const TABS = ['/', '/recipes', '/groceries', '/us'];
 
-/** Onboarding goes step by step: a later step is "forward" though it's no deeper. */
+/** Onboarding goes step by step, in lib/setup.ts's order: a later step is "forward" though it's no deeper. */
 const ONBOARDING = [
   '/welcome', '/install', '/signin', '/onboarding/profile', '/onboarding/household', '/join',
   '/onboarding/invite', '/onboarding/eaters', '/onboarding/diet', '/onboarding/no-eat', '/onboarding/weeknight', '/onboarding/goals',
-  '/onboarding/week', '/onboarding/notifications', '/onboarding/equipment', '/onboarding/pantry', '/onboarding/quiz', '/onboarding/done',
+  '/onboarding/week', '/onboarding/equipment', '/onboarding/pantry', '/onboarding/notifications', '/onboarding/quiz',
+  '/onboarding/taste-profile', '/onboarding/done',
 ];
 
 const depth = (path: string) => (TABS.includes(path) ? 0 : path.split('/').filter(Boolean).length);

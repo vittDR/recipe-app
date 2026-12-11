@@ -8,12 +8,14 @@
 // question its own history entry (same path, the page number as `macroHelp`
 // in the location state), so every kind of back steps through them and
 // returns here with the sliders as they were; × and jumping back to an answer
-// go back through the same entries. Its estimate switches calories and protein
+// go back through the same entries. Forward never goes back into it: a page
+// reached by the browser's forward (a swipe from the right edge) is undone,
+// so questions are only ever answered in order. Its estimate switches calories and protein
 // on with its numbers and sets the aim (member_goals.goal); carbs, fat and fibre
 // get its numbers but stay off unless they were on, so switching one on starts
 // from them. The changed cards flash, and a toast offers Undo.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+import { useLocation, useNavigate, useNavigationType } from 'react-router';
 import { Icon } from '../../components/Icon.tsx';
 import { Stepper, Switch, toast } from '../../components/ui.tsx';
 import { useI18n } from '../../i18n/index.tsx';
@@ -104,7 +106,16 @@ export function GoalsScreen({ editing }: { editing?: boolean }) {
   const [flash, setFlash] = useState(false);
   const location = useLocation();
   const routeState = (location.state ?? {}) as Record<string, unknown>;
-  const helpPage = typeof routeState.macroHelp === 'number' ? routeState.macroHelp : 0;
+  const requestedPage = typeof routeState.macroHelp === 'number' ? routeState.macroHelp : 0;
+  const navType = useNavigationType();
+  // The page the app itself last opened: history's forward can't go past it.
+  const [openedPage, setOpenedPage] = useState(requestedPage);
+  const forward = navType === 'POP' && requestedPage > openedPage;
+  if (!forward && requestedPage !== openedPage) setOpenedPage(requestedPage);
+  const helpPage = forward ? openedPage : requestedPage;
+  useEffect(() => {
+    if (forward) navigate(openedPage - requestedPage);
+  }, [forward, openedPage, requestedPage, navigate]);
   const toHelpPage = (page: number) => navigate(location.pathname, { state: { ...routeState, macroHelp: page } });
 
   useEffect(() => {
@@ -131,7 +142,7 @@ export function GoalsScreen({ editing }: { editing?: boolean }) {
 
   if (helpPage) {
     return (
-      <MacroHelper page={helpPage} initialAim={aim} onClose={() => navigate(-helpPage)} onPage={(page) => {
+      <MacroHelper page={helpPage} onClose={() => navigate(-helpPage)} onPage={(page) => {
         if (page > helpPage) toHelpPage(page);
         else if (page < helpPage) navigate(page - helpPage);
       }} onUse={(est, newAim) => {

@@ -1,9 +1,9 @@
 // "Building your profile" (the web app's screens/onboarding/ProfileLoader.tsx):
 // between the taste quiz's last card and "All set!". Three lines tick one
-// after another (Your tastes, Your kitchen, Your recipes) while the answers
-// are saved; no deck is dealt here. It moves on at 1.5 s or when the save is
-// done, whichever is later; with reduced motion, the three tick at once and
-// it takes 0.6 s. No button, unless the save fails: then the standard error
+// after another (Your tastes, Your kitchen, Your recipes) and a bar fills in
+// uneven bursts while the answers are saved (@web/lib/loaderPace.ts); no deck
+// is dealt here. It moves on at 4 s or when the save is done, whichever is
+// later; with reduced motion, the three tick at once and it takes 0.6 s. No button, unless the save fails: then the standard error
 // and "Try again".
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
@@ -12,14 +12,12 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useI18n } from '@platform/i18n';
+import {
+  LOADER_BAR as BAR, LOADER_BAR_WAIT as BAR_WAIT, LOADER_REDUCED_TOTAL as REDUCED_TOTAL, LOADER_TICKS as TICKS, LOADER_TOTAL as TOTAL,
+} from '@web/lib/loaderPace.ts';
 import { Button, Icon, T } from '@/components/ui.tsx';
 import { space, useTheme } from '@/theme/index.tsx';
 import { ErrorText, StepFooter } from './Step.tsx';
-
-/** When each line ticks, and when the screen moves on (ms). */
-const TICKS = [400, 800, 1200];
-const TOTAL = 1500;
-const REDUCED_TOTAL = 600;
 
 const LINES = ['tastes', 'kitchen', 'recipes'] as const;
 const TICK = 28;
@@ -39,16 +37,40 @@ function Tick({ reduced }: { reduced: boolean }) {
   );
 }
 
-/** The line being worked on: an accent arc going round a soft ring. */
+/** The line being worked on: an accent arc going round a soft ring, speeding up and slowing down like something working. */
 function Working() {
   const { c } = useTheme();
   const turn = useSharedValue(0);
   useEffect(() => {
-    turn.set(withRepeat(withTiming(1, { duration: 800, easing: Easing.linear }), -1));
+    turn.set(withRepeat(withTiming(1, { duration: 1100, easing: Easing.bezier(0.6, 0.1, 0.3, 0.95) }), -1));
   }, [turn]);
   const style = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.get() * 360}deg` }] }));
   return (
     <Animated.View style={[{ width: TICK, height: TICK, borderRadius: TICK / 2, borderWidth: 2.5, borderColor: c['accent-soft'], borderTopColor: c.accent }, style]} />
+  );
+}
+
+/** Fills in bursts and stalls: each stretch of BAR eases out to its point; the last waits for the save. */
+function Bar({ reduced, saved }: { reduced: boolean; saved: boolean }) {
+  const { c } = useTheme();
+  const fill = useSharedValue(reduced && saved ? 1 : 0);
+  const [stretch, setStretch] = useState(0);
+  useEffect(() => {
+    if (reduced) return;
+    const timers = BAR.map((_, i) => setTimeout(() => setStretch(i + 1), i === 0 ? 0 : BAR[i - 1][0]));
+    return () => timers.forEach(clearTimeout);
+  }, [reduced]);
+  const at = stretch > 0 ? BAR[stretch - 1] : null;
+  const to = reduced ? (saved ? 1 : 0) : Math.min(at?.[1] ?? 0, saved ? 1 : BAR_WAIT);
+  const ms = reduced ? 0 : at ? Math.max(400, at[0] - (stretch > 1 ? BAR[stretch - 2][0] : 0)) : 0;
+  useEffect(() => {
+    fill.set(withTiming(to, { duration: ms, easing: Easing.bezier(0.2, 0.7, 0.3, 1) }));
+  }, [fill, to, ms]);
+  const style = useAnimatedStyle(() => ({ width: `${fill.get() * 100}%` }));
+  return (
+    <View accessible={false} style={{ width: 200, height: 6, borderRadius: 3, backgroundColor: c['accent-soft'], overflow: 'hidden', marginBottom: space(8) }}>
+      <Animated.View style={[{ height: '100%', borderRadius: 3, backgroundColor: c.accent }, style]} />
+    </View>
   );
 }
 
@@ -97,7 +119,8 @@ export function ProfileLoader({ save, onDone }: { save: () => Promise<void>; onD
             <Icon name="bowlSteam" size={44} color={c.accent} />
           </View>
         </View>
-        <T v="title-m" center accessibilityRole="header" style={{ marginTop: space(9), marginBottom: space(8) }}>{t('quiz.loader.title')}</T>
+        <T v="title-m" center accessibilityRole="header" style={{ marginTop: space(9), marginBottom: space(6) }}>{t('quiz.loader.title')}</T>
+        <Bar reduced={reduced} saved={saved === 'done'} />
         <View style={{ gap: space(6) }}>
           {LINES.map((line, i) => {
             const on = i < ticked;
