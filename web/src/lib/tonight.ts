@@ -163,8 +163,8 @@ export interface TonightActions {
   debug?: boolean;
   /**
    * deal-deck answered (the deck's id, or null when it failed): resolves when
-   * the deal loader is ready to hand over (lib/dealLoader.ts, at the end of a
-   * riffle), before the deck opens or the error shows.
+   * the deal loader is ready to hand over (lib/dealLoader.ts, as a card lands
+   * on top of the deck), before the deck opens or the error shows.
    */
   dealt?: (deckId: string | null) => Promise<void>;
 }
@@ -315,7 +315,7 @@ export function useTonight(requested: string | null | undefined, actions: Tonigh
     } catch (e) {
       // The function's error code: shown only as "something went wrong", so keep it for development.
       if (debug) console.warn('deal-deck failed:', e instanceof Error ? e.message : e);
-      // The loader stops at the end of its riffle, then fades back to Ce soir.
+      // The loader stops once the card under way has landed, then fades back to Ce soir.
       await dealt?.(null);
       // No recipe fits: the settings are what to change, so they open. Anything else (offline): say so under the hero.
       if (e instanceof Error && e.message === 'no_recipes') {
@@ -327,7 +327,7 @@ export function useTonight(requested: string | null | undefined, actions: Tonigh
       setDealing(false);
       return;
     }
-    // The loader loads the deck and its first card, and waits for the end of a riffle.
+    // The loader loads the deck and its first card, and waits for a card to land on top.
     await dealt?.(deckId);
     setSettingsOpen(false);
     setDealing(false);

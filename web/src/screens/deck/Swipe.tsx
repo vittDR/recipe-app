@@ -16,7 +16,7 @@ import { useSession } from '../../lib/session.tsx';
 import { stampOpacity, SWIPE_UP, SWIPE_X, useSwipeDeck, verdictFor } from '../../lib/swipeQueue.ts';
 import type { DeckCard, Verdict } from '../../lib/types.ts';
 import { type CardDetails, type DeckData, useCardBadge, useCardDetails } from '../../lib/deckData.ts';
-import { DEAL } from '../../lib/dealLoader.ts';
+import { DEAL, dealtColor } from '../../lib/dealLoader.ts';
 import { useReducedMotion } from '../../lib/dealWeb.ts';
 import { CardBack } from './DealLoader.tsx';
 
@@ -247,7 +247,7 @@ export function SwipeView({ data, onDone, dealt = false }: { data: DeckData; onD
         {hero && (
           <div className="deal-hero" aria-hidden>
             <div className="deal-hero__flip">
-              <CardBack />
+              <CardBack color={dealtColor(data.deck.id)} />
               <div className={`swipe-card deal-hero__face${data.partnerMusts.has(hero.recipe_id) ? ' swipe-card--wanted' : ''}`}>
                 <CardFace card={hero} data={data} details={details} />
               </div>

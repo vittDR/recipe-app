@@ -1,9 +1,9 @@
 // "Deal the deck" (web/src/screens/deck/DealLoader.tsx; the timing, the
-// riffle's keyframes and the pacing are shared, @web/lib/dealLoader.ts): over
-// Ce soir while deal-deck works. Its paper fades in over the screen while six
-// card backs gather from the deal card's fanned cards into a deck (or rise
-// into place, without the fan), then riffle every 1.4 s, with a line of copy
-// and three dots under them. Laid out like the
+// shuffle's keyframes and the pacing are shared, @web/lib/dealLoader.ts): over
+// Ce soir while deal-deck works. Its paper fades in over the screen while four
+// coloured cards gather from the deal card's fanned cards into a deck (or rise
+// into place, without the fan), then shuffle, one card passing in front every
+// 0.75 s, with a line of copy and three dots under them. Laid out like the
 // Swipe screen (the same header, a hidden progress bar and button row), so the
 // deck sits where the Swipe card grows from in the reveal (Swipe.tsx).
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentRef } from 'react';
@@ -14,11 +14,12 @@ import Animated, {
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useI18n } from '@platform/i18n';
-import { copyStep, DEAL, DECK_CARD, DECK_DROP, COPY_GAP, EASE, GATHER, gatherStart, RIFFLE, type FanPose } from '@web/lib/dealLoader.ts';
+import {
+  copyStep, CYCLE, DEAL, DECK_CARD, DECK_COLORS, DECK_DROP, COPY_GAP, EASE, GATHER, gatherStart, SHUFFLE, type FanPose,
+} from '@web/lib/dealLoader.ts';
 import { AvatarPair, Icon, T, TabHeader, photoUrl } from '@/components/ui.tsx';
 import { space, useTheme } from '@/theme/index.tsx';
 
-const BACK = '#C24E33';
 
 /** A cubic-bezier easing that runs on the UI thread (CSS's cubic-bezier(x1, y1, x2, y2)). */
 export function bezier(x1: number, y1: number, x2: number, y2: number) {
@@ -55,7 +56,8 @@ export function bezier(x1: number, y1: number, x2: number, y2: number) {
   };
 }
 
-const riffleEase = bezier(...EASE.riffle);
+const outEase = bezier(...EASE.out);
+const backEase = bezier(...EASE.back);
 export const growEase = Easing.bezier(...EASE.grow);
 
 /** The deck's place in the card area: centred, a little below the middle. */
@@ -79,19 +81,20 @@ const STRIPES = (() => {
   return `linear-gradient(135deg, ${stops.join(', ')})`;
 })();
 
-/** A card back: terracotta, an inner rule over faint stripes, the Tonight bowl on a white disc. Fills its parent. */
-export function CardBack({ shadow = true }: { shadow?: boolean }) {
+/** A card back: a solid colour, an inner rule over faint stripes, the Tonight bowl on a white disc. Fills its parent. */
+export function CardBack({ color = DECK_COLORS[0], shadow = true }: { color?: string; shadow?: boolean }) {
+  const d = DECK_CARD.disc;
   return (
     <View style={{
-      flex: 1, borderRadius: DECK_CARD.radius, backgroundColor: BACK, alignItems: 'center', justifyContent: 'center',
+      flex: 1, borderRadius: DECK_CARD.radius, backgroundColor: color, alignItems: 'center', justifyContent: 'center',
       boxShadow: shadow ? '0 1px 1px rgba(90,25,10,0.25), 0 10px 24px rgba(90,25,10,0.16)' : undefined,
     }}>
       <View style={{
-        position: 'absolute', top: 8, left: 8, right: 8, bottom: 8, borderRadius: 12,
+        position: 'absolute', top: DECK_CARD.inset, left: DECK_CARD.inset, right: DECK_CARD.inset, bottom: DECK_CARD.inset, borderRadius: DECK_CARD.innerRadius,
         borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.32)', backgroundImage: STRIPES,
       }} />
-      <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name="bowlSteam" size={24} color={BACK} />
+      <View style={{ width: d, height: d, borderRadius: d / 2, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name="bowlSteam" size={DECK_CARD.icon} color={DECK_COLORS[0]} />
       </View>
     </View>
   );
@@ -100,14 +103,15 @@ export function CardBack({ shadow = true }: { shadow?: boolean }) {
 type Start = { x: number; y: number; r: number; s: number };
 
 /**
- * One card of the riffling deck: its keyframes, each stretch eased like CSS's
- * animation-timing-function. While `gather` runs (0 to 1, eased) it comes
- * from its start on the fan, face down, fading in.
+ * One card of the shuffling deck: its keyframes, each stretch eased as the
+ * data says (as CSS's per-keyframe animation-timing-function; 'step' holds,
+ * then jumps), the stacking stepping with it. While `gather` runs (0 to 1,
+ * eased) it comes from its start on the fan, face down, fading in.
  */
-function RiffleCard({ index, clock, gather, starts }: {
+function ShuffleCard({ index, clock, gather, starts }: {
   index: number; clock: SharedValue<number>; gather: SharedValue<number>; starts: SharedValue<Start[] | null>;
 }) {
-  const frames = RIFFLE[index];
+  const frames = SHUFFLE[index];
   const style = useAnimatedStyle(() => {
     const st = starts.get()?.[index];
     const g = gather.get();
@@ -131,7 +135,8 @@ function RiffleCard({ index, clock, gather, starts }: {
     while (k < frames.length - 2 && p > frames[k + 1].at) k++;
     const a = frames[k];
     const b = frames[k + 1];
-    const e = riffleEase(Math.min(1, Math.max(0, (p - a.at) / (b.at - a.at))));
+    const u = b.at > a.at ? Math.min(1, Math.max(0, (p - a.at) / (b.at - a.at))) : 1;
+    const e = a.ease === 'out' ? outEase(u) : a.ease === 'back' ? backEase(u) : a.ease === 'step' ? (u >= 1 ? 1 : 0) : u;
     return {
       zIndex: Math.round(a.z + (b.z - a.z) * e),
       opacity: 1,
@@ -145,7 +150,7 @@ function RiffleCard({ index, clock, gather, starts }: {
   });
   return (
     <Animated.View style={[{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }, style]}>
-      <CardBack />
+      <CardBack color={DECK_COLORS[index]} />
     </Animated.View>
   );
 }
@@ -170,7 +175,7 @@ export function DealLoader({ title, people, lines, onBegin, from }: {
   people: { id: string; name: string; color: string }[];
   /** "Shuffling tonight's deck", "Dealing 15 dishes for the two of you", "Still shuffling…". */
   lines: string[];
-  /** On screen: the riffles count from now. */
+  /** On screen: the shuffle counts from now. */
   onBegin: () => void;
   /** The deal card's fan at the tap, for the backs to gather from; null: the deck rises in. */
   from: FanPose[] | null;
@@ -186,7 +191,7 @@ export function DealLoader({ title, people, lines, onBegin, from }: {
   const gather = useSharedValue(gathering ? 0 : 1);
   const starts = useSharedValue<Start[] | null>(null);
   const deck = useRef<ComponentRef<typeof View>>(null);
-  const riffle = useSharedValue(0);
+  const shuffle = useSharedValue(0);
   const dots = useSharedValue(0);
 
   useLayoutEffect(() => {
@@ -201,15 +206,15 @@ export function DealLoader({ title, people, lines, onBegin, from }: {
   useEffect(() => {
     if (still) return;
     if (!gathering) enter.set(withTiming(1, { duration: DEAL.enter, easing: growEase }));
-    riffle.set(withDelay(DEAL.firstRiffle, withRepeat(withTiming(1, { duration: DEAL.riffle, easing: Easing.linear }), -1, false)));
+    shuffle.set(withDelay(DEAL.shuffleStart, withRepeat(withTiming(1, { duration: CYCLE, easing: Easing.linear }), -1, false)));
     dots.set(withRepeat(withTiming(1, { duration: 2400, easing: Easing.linear }), -1, false));
-  }, [still, gathering, enter, riffle, dots]);
+  }, [still, gathering, enter, shuffle, dots]);
   // The deck's place on screen, against the fan's: where each back starts.
   const measureDeck = () => {
     if (!gathering || starts.get()) return;
     deck.current?.measureInWindow((x, y, width, height) => {
       const centre = { x: x + width / 2, y: y + height / 2 };
-      starts.set(RIFFLE.map((_, i) => gatherStart(from!, centre, i)));
+      starts.set(SHUFFLE.map((_, i) => gatherStart(from!, centre, i)));
       gather.set(withTiming(1, { duration: GATHER.duration, easing: growEase }));
     });
   };
@@ -243,7 +248,7 @@ export function DealLoader({ title, people, lines, onBegin, from }: {
       <View style={{ height: 4 }} />
       <View style={{ flex: 1, minHeight: 300 }}>
         <Animated.View ref={deck} onLayout={measureDeck} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[DECK_PLACE, deckIn]}>
-          {RIFFLE.map((_, i) => <RiffleCard key={i} index={i} clock={riffle} gather={gather} starts={starts} />)}
+          {SHUFFLE.map((_, i) => <ShuffleCard key={i} index={i} clock={shuffle} gather={gather} starts={starts} />)}
         </Animated.View>
         <View accessibilityLiveRegion="polite" style={{ position: 'absolute', left: 0, right: 0, top: '50%', marginTop: below + COPY_GAP, height: 20 }}>
           {step >= 0 && (

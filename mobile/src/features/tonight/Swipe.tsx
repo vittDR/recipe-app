@@ -19,7 +19,7 @@ import { todayIn } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { type CardDetails, type DeckData, useCardBadge, useCardDetails } from '@web/lib/deckData.ts';
-import { DEAL, DECK_CARD, DECK_DROP, EASE, freshlyDealt } from '@web/lib/dealLoader.ts';
+import { DEAL, DECK_CARD, DECK_DROP, DECK_TOP, EASE, dealtColor, freshlyDealt } from '@web/lib/dealLoader.ts';
 import { useEveningName } from '@web/lib/plan.ts';
 import { groupIngredients } from '@web/lib/products.ts';
 import { recipeTitle } from '@web/lib/recipeText.ts';
@@ -232,7 +232,8 @@ function DealHero({ card, data, details, area }: { card: DeckCard; data: DeckDat
   }, [grow, flip, text]);
   const from = {
     left: (area.width - DECK_CARD.width) / 2,
-    top: area.height / 2 + DECK_DROP - DECK_CARD.height / 2,
+    // On the top card, which rests a few slots above the deck's box.
+    top: area.height / 2 + DECK_DROP - DECK_CARD.height / 2 + DECK_TOP,
   };
   const box = useAnimatedStyle(() => {
     const g = grow.get();
@@ -261,7 +262,7 @@ function DealHero({ card, data, details, area }: { card: DeckCard; data: DeckDat
     <Animated.View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
       style={[{ position: 'absolute', zIndex: 5 }, box]}>
       <Animated.View style={[fill, turn]}>
-        <Animated.View style={[fill, { backfaceVisibility: 'hidden' }, back]}><CardBack shadow={false} /></Animated.View>
+        <Animated.View style={[fill, { backfaceVisibility: 'hidden' }, back]}><CardBack color={dealtColor(data.deck.id)} shadow={false} /></Animated.View>
         <Animated.View style={[fill, {
           backfaceVisibility: 'hidden', transform: [{ rotateY: '180deg' }], borderRadius: radius['2xl'], backgroundColor: c.surface,
           boxShadow: wanted ? `0 0 0 2px ${c.star}, 0 0 28px ${c.star}, ${shadow.raised}` : shadow.raised,

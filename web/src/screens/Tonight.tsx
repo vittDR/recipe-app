@@ -30,7 +30,7 @@ export function TonightScreen() {
   const navigate = useNavigate();
   const shared = partners.length > 0;
   const weekdayNames = useWeekdayNames();
-  // Deal the deck: a deck riffles while deal-deck works, then turns into the first Swipe card.
+  // Deal the deck: a deck shuffles while deal-deck works, then turns into the first Swipe card.
   const pace = useDealPace(preloadPhoto, useReducedMotion());
 
   // Any evening, from the strip or the calendar (/?date=; links from before read /?day=).
