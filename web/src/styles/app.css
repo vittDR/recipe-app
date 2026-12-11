@@ -6648,7 +6648,78 @@ body:has(.moment) .tabbar {
   --ease-deal-grow: cubic-bezier(0.3, 0.7, 0.2, 1);
   --ease-deal-flip: cubic-bezier(0.4, 0, 0.2, 1);
   /* The deck's rest place: a little below the middle of the Swipe card's area. */
-  --deal-top: calc(50% + 26px - 110px);
+  --deal-top: calc(50% + 16px - 80px);
+}
+
+/* Over Ce soir, under the tab bar: its paper, header and dots fade in over the
+   screen while the fan gathers into the deck. */
+.deal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  max-width: 560px;
+  margin: 0 auto;
+  overscroll-behavior: contain;
+  touch-action: none;
+}
+
+.deal-overlay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  animation: deal-in 0.26s ease-out both;
+}
+
+.deal-overlay > .screen {
+  position: relative;
+}
+
+/* The title stays: it starts right over Ce soir's (which sits lower) and glides
+   up to the Swipe screen's place; the overline and the avatars fade in over Ce soir's. */
+.deal-overlay .tab-header {
+  animation: deal-head 0.45s var(--ease-deal-grow) both;
+}
+
+@keyframes deal-head {
+  from {
+    transform: translateY(calc(var(--space-10) - var(--space-9)));
+  }
+}
+
+.deal-overlay .tab-header__overline,
+.deal-overlay .tab-header .avatars,
+.deal-overlay .deal-dots {
+  animation: deal-in 0.26s ease-out both;
+}
+
+/* Ce soir's own title gives way to the loader's, which starts right over it. */
+.tonight--dealing .tab-header__title {
+  visibility: hidden;
+}
+
+/* A deal that failed: back to Ce soir. The title stays and settles back onto
+   Ce soir's; the rest fades. */
+.deal-overlay--out::before,
+.deal-overlay--out .deck,
+.deal-overlay--out .tab-header__overline,
+.deal-overlay--out .tab-header .avatars {
+  animation: deal-out 0.25s ease-in both;
+}
+
+.deal-overlay--out .tab-header {
+  animation: deal-head-back 0.25s ease-in both;
+}
+
+@keyframes deal-head-back {
+  to {
+    transform: translateY(calc(var(--space-10) - var(--space-9)));
+  }
+}
+
+/* Gathering from the fan (DealLoader.tsx animates each back) in place of the rise. */
+.deal-deck.deal-deck--gather {
+  animation: none;
 }
 
 /* Laid out like the Swipe screen, with its progress bar and buttons kept invisible. */
@@ -6664,7 +6735,7 @@ body:has(.moment) .tabbar {
 .deal-back {
   position: absolute;
   inset: 0;
-  border-radius: 18px;
+  border-radius: 15px;
   background: #c24e33;
   box-shadow:
     0 1px 1px rgba(90, 25, 10, 0.25),
@@ -6677,16 +6748,16 @@ body:has(.moment) .tabbar {
 .deal-back::before {
   content: '';
   position: absolute;
-  inset: 8px;
-  border-radius: 12px;
+  inset: 7px;
+  border-radius: 11px;
   border: 1.5px solid rgba(255, 255, 255, 0.32);
   background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0 6px, transparent 6px 12px);
 }
 
 .deal-back__disc {
   position: relative;
-  width: 46px;
-  height: 46px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   background: #fff;
   color: #c24e33;
@@ -6695,13 +6766,13 @@ body:has(.moment) .tabbar {
   justify-content: center;
 }
 
-/* 1 · Enter: the deck rises into place (the riffle's keyframes come from DealLoader.tsx). */
+/* 1 · Enter: the deck rises into place (the shuffle's keyframes come from DealLoader.tsx). */
 .deal-deck {
   position: absolute;
-  left: calc(50% - 82px);
+  left: calc(50% - 60px);
   top: var(--deal-top);
-  width: 164px;
-  height: 220px;
+  width: 120px;
+  height: 160px;
   animation: deal-enter 0.45s var(--ease-deal-grow) both;
 }
 
@@ -6716,7 +6787,7 @@ body:has(.moment) .tabbar {
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(var(--deal-top) + 220px + 44px);
+  top: calc(var(--deal-top) + 160px + 44px);
   margin: 0;
   height: 20px;
   text-align: center;
@@ -6741,7 +6812,7 @@ body:has(.moment) .tabbar {
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(var(--deal-top) + 220px + 76px);
+  top: calc(var(--deal-top) + 160px + 76px);
   display: flex;
   justify-content: center;
   gap: 6px;
@@ -6781,10 +6852,11 @@ body:has(.moment) .tabbar {
 .deal-hero {
   position: absolute;
   z-index: 5;
-  left: calc(50% - 82px);
-  top: var(--deal-top);
-  width: 164px;
-  height: 220px;
+  left: calc(50% - 60px);
+  /* On the top card, which rests 3 slots (5.4px) above the deck's box. */
+  top: calc(var(--deal-top) - 5.4px);
+  width: 120px;
+  height: 160px;
   perspective: 1200px;
   pointer-events: none;
   animation: deal-grow 0.75s var(--ease-deal-grow) both;
@@ -6894,13 +6966,8 @@ body:has(.moment) .tabbar {
   }
 }
 
-/* Coming back to Ce soir after a deal that failed. */
-.deal-return {
-  animation: deal-in 0.25s ease-out both;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  /* The deck sits still: no entrance, no riffle, no dots. The copy still changes. */
+  /* The deck sits still: no entrance, no shuffle, no dots. The copy still changes. */
   .deal-deck,
   .deal-deck .deal-back,
   .deal-dots i {

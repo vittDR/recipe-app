@@ -2,6 +2,7 @@
 // Ce soir, a running deck's card, and the no-match moment. Which cards show
 // comes from the shared pickDeckArt() (web/src/lib/deckArt.ts), seeded so a
 // screen keeps the same cards across refreshes.
+import type { ComponentRef, Ref } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
 import { pickDeckArt } from '@web/lib/deckArt.ts';
@@ -27,12 +28,16 @@ function FanCard({ src, height, transform, style }: {
 }
 
 /** Three cards for the deal card: the best fit for the mood in front. */
-export function DealArt({ seed, mood, diet, height = 250 }: { seed: string; mood: Mood | null; diet: Diet; height?: number }) {
+export function DealArt({ seed, mood, diet, height = 250, artRef }: {
+  seed: string; mood: Mood | null; diet: Diet; height?: number;
+  /** The panel, measured when the deck is dealt: its cards gather into the loader's deck (fanPoses()). */
+  artRef?: Ref<ComponentRef<typeof View>>;
+}) {
   const { c } = useTheme();
   const [mid, left, right] = pickDeckArt(seed, 3, mood, diet);
   const h = Math.min(190, height * 0.72);
   return (
-    <View accessible={false} style={{ height, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: c['accent-soft'] }}>
+    <View ref={artRef} accessible={false} style={{ height, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: c['accent-soft'] }}>
       <FanCard src={left} height={h} transform={[{ translateX: -h * 0.24 }, { rotate: '-12deg' }]} />
       <FanCard src={right} height={h} transform={[{ translateX: h * 0.24 }, { translateY: -h * 0.04 }, { rotate: '9deg' }]} />
       <FanCard src={mid} height={h} transform={[{ translateY: h * 0.03 }, { rotate: '-2deg' }]} style={{ boxShadow: '0 10px 24px rgba(0, 0, 0, 0.22)' }} />
