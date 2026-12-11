@@ -48,7 +48,7 @@ const STEPS: Record<Exclude<InstallVariant, 'other'>, { before: MessageKey; icon
     { before: 'ob.install.andAdd' },
   ],
   chrome: [
-    { before: 'ob.install.tap', icon: 'share', after: 'ob.install.topRight' },
+    { before: 'ob.install.tap', icon: 'share', after: 'ob.install.topLeft' },
     { before: 'ob.install.then', icon: 'squarePlus', label: 'ob.install.addToHomeScreen' },
     { before: 'ob.install.andAddPlain' },
   ],
@@ -105,7 +105,7 @@ export function InstallScreen() {
       {browser}
       <div className="spacer" />
       {/* Points at the browser's own button, just outside the page: the share button at the
-          top right in Chrome, at the bottom in Safari 18, the page menu in Safari 26's bar. */}
+          top left in Chrome, at the bottom in Safari 18, the page menu in Safari 26's bar. */}
       <Pointer className={`install__pointer--${variant}`} />
     </main>
   );

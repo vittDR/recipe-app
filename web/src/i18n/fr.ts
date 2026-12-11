@@ -952,7 +952,7 @@ export const fr: Dictionary = {
       and: 'Et',
       inAddress: 'dans l’adresse',
       atBottom: 'en bas de l’écran',
-      topRight: 'en haut à droite',
+      topLeft: 'en haut à gauche',
       share: 'Partager',
       more: 'Plus',
       onHomeScreen: 'Sur l’écran d’accueil',

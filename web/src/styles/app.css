@@ -4992,10 +4992,10 @@ body:has(.moment) .tabbar {
 }
 
 .install__pointer--chrome {
-  /* The share button, at the right end of Chrome's address bar. */
+  /* The share button, at the left of Chrome's toolbar, before the address bar. */
   position: fixed;
   top: 10px;
-  left: calc(100% - 33px);
+  left: 30px;
   translate: -50% 0;
 }
 
