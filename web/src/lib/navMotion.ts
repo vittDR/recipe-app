@@ -16,7 +16,7 @@ const ONBOARDING = [
   '/welcome', '/install', '/signin', '/onboarding/profile', '/onboarding/household', '/join',
   '/onboarding/invite', '/onboarding/eaters', '/onboarding/diet', '/onboarding/no-eat', '/onboarding/weeknight', '/onboarding/goals',
   '/onboarding/week', '/onboarding/equipment', '/onboarding/pantry', '/onboarding/notifications', '/onboarding/quiz',
-  '/onboarding/taste-profile', '/onboarding/done',
+  '/onboarding/done',
 ];
 
 const depth = (path: string) => (TABS.includes(path) ? 0 : path.split('/').filter(Boolean).length);

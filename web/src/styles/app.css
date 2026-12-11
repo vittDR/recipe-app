@@ -5055,16 +5055,6 @@ body:has(.moment) .tabbar {
   max-width: 300px;
 }
 
-/* The taste profile (a placeholder for now). */
-.taste-profile {
-  text-align: center;
-}
-
-.taste-profile__title {
-  margin: 0;
-  font: var(--t-title-l);
-}
-
 /* The first name: one big field in the middle, like the calculator's numbers. */
 .ob-name {
   flex: 2;

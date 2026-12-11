@@ -9,7 +9,7 @@
 // (logic/quiz.ts). Tapping a card opens the full recipe page, with the buttons
 // below it. Answers are taste_signals of kind starter: pass, yes or must
 // (earlier "sometimes" answers still count). In onboarding it ends on
-// "Building your profile" (ProfileLoader), then the taste profile and Done; from Us (`editing`) it
+// "Building your profile" (ProfileLoader), then Done; from Us (`editing`) it
 // goes back.
 import { useEffect, useState } from 'react';
 import { Modal, View } from 'react-native';
@@ -62,7 +62,7 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ended]);
 
-  if (building || (ended && !editing)) return <ProfileLoader save={saveAll} onDone={() => router.replace('/onboarding/taste-profile')} />;
+  if (building || (ended && !editing)) return <ProfileLoader save={saveAll} onDone={() => router.replace('/onboarding/done')} />;
 
   if (!pool || ended) return <Screen back={editing ? '/us' : undefined}><Spinner /></Screen>;
 

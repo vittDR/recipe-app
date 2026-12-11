@@ -696,7 +696,6 @@ export const fr: Dictionary = {
     introText: 'Quelques plats vont défiler : oui, non ou un favori, comme dans un deck. Vos decks partiront de vos réponses, puis apprendront de chaque swipe.',
     start: 'Commencer',
     finish: 'Terminer',
-    tasteProfile: 'Placeholder du profil de goût',
     loader: { title: 'On prépare votre profil', tastes: 'Vos goûts', kitchen: 'Votre cuisine', recipes: 'Vos recettes' },
   },
   rating: {
