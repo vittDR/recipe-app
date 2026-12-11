@@ -957,7 +957,7 @@ export const en = {
       and: 'And',
       inAddress: 'in the address bar',
       atBottom: 'at the bottom of the screen',
-      topRight: 'at the top right',
+      topLeft: 'at the top left',
       share: 'Share',
       more: 'More',
       onHomeScreen: 'Add to Home Screen',
