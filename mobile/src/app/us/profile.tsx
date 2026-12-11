@@ -1,7 +1,10 @@
 // Us > App settings: language, and light / dark / automatic (per device). The
-// password and signing out moved to Us › Account.
+// password and signing out moved to Us › Account. The build at the bottom,
+// dimmed (which version this phone is running: app.config.js).
+import Constants from 'expo-constants';
 import { LOCALE_NAMES, LOCALES, useI18n, type Locale } from '@platform/i18n';
-import { Screen, Section, Segmented } from '@/components/ui.tsx';
+import { Screen, Section, Segmented, T } from '@/components/ui.tsx';
+import { space } from '@/theme/index.tsx';
 import { THEMES, useTheme, type ThemePref } from '@/theme/index.tsx';
 
 export default function UsProfile() {
@@ -19,6 +22,10 @@ export default function UsProfile() {
         <Segmented<ThemePref> label={t('profile.appearance')} value={pref} onChange={setPref}
           options={THEMES.map((v) => ({ value: v, label: t(`profile.themes.${v}`) }))} />
       </Section>
+
+      <T v="footnote" color="muted" center style={{ marginTop: space(8), opacity: 0.7 }}>
+        {t('profile.build', { v: String(Constants.expoConfig?.extra?.build ?? 'dev') })}
+      </T>
     </Screen>
   );
 }
