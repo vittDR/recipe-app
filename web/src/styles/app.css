@@ -6849,7 +6849,7 @@ body:has(.moment) .tabbar {
 }
 
 /* 3 · Reveal (Swipe.tsx): the top card grows from the deck and flips over into the first card. */
-.deal-hero {
+.deal-reveal {
   position: absolute;
   z-index: 5;
   left: calc(50% - 60px);
@@ -6871,7 +6871,7 @@ body:has(.moment) .tabbar {
   }
 }
 
-.deal-hero__flip {
+.deal-reveal__flip {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
@@ -6892,23 +6892,23 @@ body:has(.moment) .tabbar {
   }
 }
 
-.deal-hero .deal-back,
-.deal-hero__face {
+.deal-reveal .deal-back,
+.deal-reveal__face {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
 
-.deal-hero .deal-back {
+.deal-reveal .deal-back {
   box-shadow: none;
 }
 
-.swipe-card.deal-hero__face {
+.swipe-card.deal-reveal__face {
   transform: rotateY(180deg);
   transition: none;
   cursor: default;
 }
 
-.deal-hero__face .swipe-card__body {
+.deal-reveal__face .swipe-card__body {
   animation: deal-rise 0.3s ease-out 0.6s both;
 }
 
