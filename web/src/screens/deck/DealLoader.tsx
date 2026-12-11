@@ -12,14 +12,15 @@ import { Icon } from '../../components/Icon.tsx';
 import { AvatarPair, TabHeader } from '../../components/ui.tsx';
 import { useI18n } from '../../i18n/index.tsx';
 import {
-  cardPose, copyStep, DEAL, DECK_CARD, DECK_COLORS, DISH, EASE, GATHER, gatherStart, LOADERS, pickLoader, sparkle,
+  cardPose, copyStep, copyTimes, DECK_CARD, DECK_COLORS, DISH, EASE, GATHER, gatherStart, LOADERS, markAt, MARKS, pickLoader,
   type DealtCard, type FanPose, type LoaderKind, type Pose,
 } from '../../lib/dealLoader.ts';
 import { useReducedMotion } from '../../lib/dealWeb.ts';
+import { TRICK_DISH } from '../../lib/deckArt.ts';
 
 const bezier = (e: readonly number[]) => `cubic-bezier(${e.join(',')})`;
 
-const transform = (p: Pose) => `translate(${p.x}px, ${p.y}px) rotateY(${p.ry}deg) rotate(${p.r}deg) scale(${p.s})`;
+const transform = (p: Pose) => `translate(${p.x}px, ${p.y}px) rotateY(${p.ry}deg) rotate(${p.r}deg) scale(${p.s}, ${p.sy})`;
 
 /** A card back: a solid colour, an inner rule over faint stripes, the Tonight bowl on a white disc. */
 export function CardBack({ color = DECK_COLORS[0], radius, className = '' }: { color?: string; radius?: number; className?: string }) {
@@ -48,7 +49,7 @@ export function DealRest({ cards }: { cards: DealtCard[] }) {
   );
 }
 
-export function DealLoader({ title, people, lines, onBegin, from, stopAt, dish, leaving = false, onLeft }: {
+export function DealLoader({ title, people, lines, onBegin, from, stopAt, firstDeck = false, leaving = false, onLeft }: {
   /** The evening, as the Swipe screen titles it. */
   title: string;
   people: { id: string; name: string; color: string }[];
@@ -60,17 +61,21 @@ export function DealLoader({ title, people, lines, onBegin, from, stopAt, dish, 
   from: FanPose[] | null;
   /** The reveal's moment once decided (ms after onBegin): the deck holds still there. */
   stopAt: number | null;
-  /** The trick's dish card: the deal card's front illustration (pickDeckArt), shown on its face. */
-  dish?: string | null;
+  /** The person's first deck: no loader that goes wrong (thrown too hard). */
+  firstDeck?: boolean;
   /** The deal failed: the loader fades out, back to Ce soir, then `onLeft`. */
   leaving?: boolean;
   onLeft?: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, list } = useI18n();
   const [step, setStep] = useState(-1);
   const reduced = useReducedMotion();
   // Picked as the loader opens; with reduced motion, a still deck.
-  const [kind] = useState<LoaderKind>(() => (reduced ? 'cut' : pickLoader(!!dish)));
+  const [kind] = useState<LoaderKind>(() => (reduced ? 'cut' : pickLoader(firstDeck)));
+  // The card trick has its own overline and lines, scripted to its motion.
+  const shown = kind === 'cardTrick' ? list('deal.cardTrick') : lines;
+  const times = copyTimes(kind);
+  const marks = MARKS[kind];
   const gather = !!from && !reduced;
   const spec = LOADERS[kind];
   const deck = useRef<HTMLDivElement>(null);
@@ -91,8 +96,9 @@ export function DealLoader({ title, people, lines, onBegin, from, stopAt, dish, 
         el.style.zIndex = String(p.z);
       });
       marks.forEach((el, k) => {
-        const s = sparkle(k, at, stop.current);
-        el.style.transform = `translate(${s.x}px, ${s.y}px) rotate(${s.r}deg) scale(${s.s})`;
+        const m = markAt(kind, k, at, stop.current);
+        el.style.opacity = String(m.o);
+        el.style.transform = `translate(${m.x}px, ${m.y}px) rotate(${m.r}deg) scale(${m.s})`;
       });
     };
     draw(0);
@@ -119,9 +125,9 @@ export function DealLoader({ title, people, lines, onBegin, from, stopAt, dish, 
   }, []);
   useEffect(() => {
     const start = performance.now();
-    const timers = DEAL.copyAt.map((at) => setTimeout(() => setStep(copyStep(performance.now() - start)), at));
+    const timers = times.map((at) => setTimeout(() => setStep(copyStep(performance.now() - start, times)), at));
     return () => timers.forEach(clearTimeout);
-  }, []);
+  }, [times]);
 
   return (
     <div className={`deal-overlay${leaving ? ' deal-overlay--out' : ''}`}
@@ -130,7 +136,7 @@ export function DealLoader({ title, people, lines, onBegin, from, stopAt, dish, 
         if (leaving && e.target === e.currentTarget && e.animationName === 'deal-out') onLeft?.();
       }}>
     <main className="screen swipe-screen deal-screen">
-      <TabHeader overline={t('tonight.dealing')} title={title} right={<AvatarPair people={people} />} />
+      <TabHeader overline={kind === 'cardTrick' ? t('deal.flair') : t('tonight.dealing')} title={title} right={<AvatarPair people={people} />} />
       <div className="segments deal-hidden" aria-hidden><span /></div>
       <div className="deck">
         <div ref={deck} className={`deal-deck${gather ? ' deal-deck--gather' : ''}`} aria-hidden>
@@ -138,18 +144,22 @@ export function DealLoader({ title, people, lines, onBegin, from, stopAt, dish, 
             <span key={i} className={`deal-piece${spec.origin === 'bottom' ? ' deal-piece--foot' : ''}`} style={cardBox(spec)}>
               <CardBack color={color} radius={spec.radius} />
               {kind === 'trick' && i === DISH && (
-                <span className="deal-piece__face" style={dish ? { backgroundImage: `url("${dish}")` } : undefined} />
+                <span className="deal-piece__face" style={{ backgroundImage: `url("${TRICK_DISH}")` }} />
               )}
             </span>
           ))}
         </div>
-        {kind === 'trick' && (
-          <div ref={sparks} className="deal-sparks" aria-hidden>
-            {[0, 1, 2, 3, 4].map((k) => <span key={k}>✦</span>)}
+        {marks.length > 0 && (
+          <div ref={sparks} className="deal-marks" aria-hidden>
+            {marks.map((m, k) => (
+              <span key={k} style={{ color: m.color, fontSize: m.size, fontWeight: m.bold ? 700 : undefined, transformOrigin: m.foot ? 'left bottom' : undefined }}>
+                {m.text === 'oops' ? t('deal.oops') : m.text}
+              </span>
+            ))}
           </div>
         )}
         <p className="deal-copy" role="status" aria-live="polite">
-          {step >= 0 && <span key={step} className="deal-copy__line">{lines[step]}</span>}
+          {step >= 0 && <span key={step} className="deal-copy__line">{shown[step]}</span>}
         </p>
         <div className="deal-dots" aria-hidden><i /><i /><i /></div>
       </div>

@@ -1,12 +1,16 @@
 // "Deal the deck": the loader that plays between tapping Deal on Ce soir and
-// the first Swipe card (design handoff "Deal the deck: the four loading
-// animations"). One of four plays on each tap:
-//   A · cut      Cut & mix: the deck splits in two halves, which fall back alternately onto a new pile.
-//   B · spin     Deal & spin: cards fly one by one from the deck, spinning flat, onto a pile.
-//   C · cascade  Cascade: the cards arc over from one pile to the other, a pass each way.
-//   D · trick    Magic trick: the top card shows a dish, then three cards trade places (shell game).
-// For now only Cut & mix (3 times in 4) and the trick (1 in 4) play
-// (LOADER_ODDS); the trick's card shows the deal card's front illustration.
+// the first Swipe card (design handoffs "Deal the deck: the four loading
+// animations" and "…two additional loading animations"). One plays on each tap:
+//   A · cut       Cut & mix: the deck splits in two halves, which fall back alternately onto a new pile.
+//   B · spin      Deal & spin: cards fly one by one from the deck, spinning flat, onto a pile.
+//   C · cascade   Cascade: the cards arc over from one pile to the other, a pass each way.
+//   D · trick     Magic trick: the top card shows a dish, then three cards trade places (shell game).
+//   E · fail      Thrown too hard: Cut & mix, one card overthrown ("Oops."), then clean shuffles.
+//   F · cardTrick Card trick: a smug fan, a spinning launch that misses, "Nailed it."
+// They play by LOADER_ODDS: Cut & mix half the time, the magic trick and the card trick
+// 22.5 % each, thrown too hard 5 % (never on someone's first deck); deal &
+// spin and cascade are off. The magic trick's card always shows the same
+// illustration (TRICK_DISH, deckArt.ts: the poke bowl, as in the handoff).
 // A card only changes layer while it overlaps nothing it would cross: arcs go
 // over and slides go under, decided before the move starts.
 // Once the deck is ready, the reveal waits for the loader's next natural
@@ -68,7 +72,7 @@ export const EASE = {
   flip: [0.4, 0, 0.2, 1],
 } as const;
 
-export type LoaderKind = 'cut' | 'spin' | 'cascade' | 'trick';
+export type LoaderKind = 'cut' | 'spin' | 'cascade' | 'trick' | 'fail' | 'cardTrick';
 
 /** Each loader's deck: how many cards, their size and corners, their colours (card 0 at the bottom), and where they turn. */
 export const LOADERS: Record<LoaderKind, { count: number; width: number; height: number; radius: number; colors: string[]; origin: 'bottom' | 'centre' }> = {
@@ -78,6 +82,10 @@ export const LOADERS: Record<LoaderKind, { count: number; width: number; height:
   cascade: { count: 6, width: 120, height: 160, radius: 15, colors: DECK_COLORS, origin: 'centre' },
   // Sage, blue, and the dish card on top in terracotta.
   trick: { count: 3, width: 120, height: 160, radius: 15, colors: ['#5E8B6A', '#6F7FD6', '#C24E33'], origin: 'centre' },
+  // Cut & mix's deck.
+  fail: { count: 6, width: 100, height: 134, radius: 13, colors: DECK_COLORS, origin: 'bottom' },
+  // Sage, blue, the star's yellow (⚠ design sign-off), and terracotta on top.
+  cardTrick: { count: 4, width: 120, height: 160, radius: 15, colors: ['#5E8B6A', '#6F7FD6', '#E0A526', '#C24E33'], origin: 'centre' },
 };
 
 /** The trick's dish card (it shows the first dish, and is the one revealed). */
@@ -85,9 +93,10 @@ export const DISH = 2;
 
 /**
  * A card at a moment: offset from the deck's centre (pt), rotation (deg),
- * scale, turn about its upright axis (deg: 180 shows its face), stacking.
+ * scale (`s` across, `sy` up and down: a squash), turn about its upright axis
+ * (deg: 180 shows its face), stacking.
  */
-export interface Pose { x: number; y: number; r: number; s: number; ry: number; z: number }
+export interface Pose { x: number; y: number; r: number; s: number; sy: number; ry: number; z: number }
 
 /** One step up the stack (pt). */
 const STEP = 2.2;
@@ -125,19 +134,24 @@ export function cubic(e: readonly number[], t: number): number {
   return ((ay * u + by) * u + cy) * u;
 }
 
-function pose(x: number, y: number, r: number, z: number, s = 1, ry = 0): Pose {
+function pose(x: number, y: number, r: number, z: number, s = 1, ry = 0, sy = s): Pose {
   'worklet';
-  return { x, y, r, s, ry, z };
+  return { x, y, r, s, sy, ry, z };
 }
 
-/** From `a` to `b`, `u` of the way (0..1) along a card move's easing; stacked at `z`. */
-function move(a: Pose, b: Pose, u: number, z: number): Pose {
+/** From `a` to `b`, `e` of the way (already eased); stacked at `z`. */
+function mix(a: Pose, b: Pose, e: number, z: number): Pose {
   'worklet';
-  const e = cubic(EASE.move, Math.min(1, Math.max(0, u)));
   return {
     x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e, r: a.r + (b.r - a.r) * e,
-    s: a.s + (b.s - a.s) * e, ry: a.ry + (b.ry - a.ry) * e, z,
+    s: a.s + (b.s - a.s) * e, sy: a.sy + (b.sy - a.sy) * e, ry: a.ry + (b.ry - a.ry) * e, z,
   };
+}
+
+/** From `a` to `b`, `u` of the way (0..1) along a card move's easing (or `curve`); stacked at `z`. */
+function move(a: Pose, b: Pose, u: number, z: number, curve: readonly number[] = EASE.move): Pose {
+  'worklet';
+  return mix(a, b, cubic(curve, Math.min(1, Math.max(0, u))), z);
 }
 
 /** Through `mid`, each half eased on its own (as CSS eases between keyframes), `u` 0..1 over the whole. */
@@ -155,15 +169,12 @@ export const CUT = { start: 500, period: 2170, cut: 400, dropAt: 482, dropEvery:
 /** The order cards fall in, by their place in the deck (0 bottom): right top, left top, … */
 const CUT_DROPS = [2, 5, 1, 4, 0, 3];
 
-function cutPose(i: number, t: number): Pose {
+/** Card `i` in one shuffle, `u` ms into it (before it: at rest), the deck in `order` (bottom first) as it starts. */
+function cutShuffle(order: number[], i: number, u: number): Pose {
   'worklet';
-  const k = t < CUT.start ? 0 : Math.floor((t - CUT.start) / CUT.period);
-  let order = [0, 1, 2, 3, 4, 5];
-  for (let n = 0; n < k; n++) order = CUT_DROPS.map((p) => order[p]);
   const at = order.indexOf(i);
   const rest = pose(0, -STEP * at, 0, 10 + at);
-  const u = t - CUT.start - k * CUT.period;
-  if (t < CUT.start) return rest;
+  if (u < 0) return rest;
   const left = at >= 3;
   const h = left ? at - 3 : at;
   const half = pose(left ? -CUT.x : CUT.x, -CUT.lift - STEP * h, left ? -CUT.tilt : CUT.tilt, 10 + at);
@@ -171,6 +182,122 @@ function cutPose(i: number, t: number): Pose {
   const fall = CUT.dropAt + j * CUT.dropEvery;
   if (u < fall) return move(rest, half, u / CUT.cut, 10 + at);
   return move(half, pose(0, -STEP * j, 0, 30 + j), (u - fall) / CUT.drop, 30 + j);
+}
+
+/** Shuffles from `start`, a shuffle every CUT.period, the deck in `order` at the first. */
+function cutFrom(start: number, order: number[], i: number, t: number): Pose {
+  'worklet';
+  const k = t < start ? 0 : Math.floor((t - start) / CUT.period);
+  let o = order;
+  for (let n = 0; n < k; n++) o = CUT_DROPS.map((p) => o[p]);
+  return cutShuffle(o, i, t < start ? -1 : t - start - k * CUT.period);
+}
+
+function cutPose(i: number, t: number): Pose {
+  'worklet';
+  return cutFrom(CUT.start, [0, 1, 2, 3, 4, 5], i, t);
+}
+
+// ── E · Thrown too hard (board v19) ──
+// Cut & mix's first shuffle goes wrong: the 4th card is thrown too hard and
+// curves past the pile to land low right, askew; "Oops." pops beside it, it
+// slides back onto the pile, and the last two land cleanly. The card it
+// passes under (the right half's) is held on a higher layer meanwhile; the
+// pile's top card jolts as it brushes by. Then clean shuffles, as Cut & mix.
+export const FAIL = {
+  /** Its first shuffle's throws are a little quicker than Cut & mix's. */
+  drop: 298,
+  /** The wild throw: when it leaves (ms into the shuffle), its path (ms into the throw, x, y, rotation), the slide back. */
+  wildAt: 1082,
+  wild: [[0, -112, -10.2, -4], [42, -54.5, -1.8, -0.2], [83, -8.5, 10.9, 2.8], [146, 41.8, 29.5, 6.2], [208, 73.5, 43.3, 8.3], [292, 94.3, 53.2, 9.6], [417, 100, 56, 10]],
+  backAt: 1880, back: 220,
+  /** The right half's last card, held over the stray one from then; and the last two throws. */
+  holdAt: 1183, late: [2002, 2202],
+  /** The pile's top card jolts as the stray card passes. */
+  bumpAt: 1260,
+  /** The clean shuffles start here (ms after the tap): one at least before the reveal. */
+  clean: 3230,
+};
+const NUDGE = [0.2, 0.8, 0.3, 1];
+
+function failPose(i: number, t: number): Pose {
+  'worklet';
+  // From the first shuffle's end: clean shuffles, the deck as it left it.
+  if (t >= FAIL.clean - 28) return cutFrom(FAIL.clean, CUT_DROPS, i, t);
+  const rest = pose(0, -STEP * i, 0, 10 + i);
+  if (t < CUT.start) return rest;
+  const u = t - CUT.start;
+  const left = i >= 3;
+  const half = pose(left ? -CUT.x : CUT.x, -CUT.lift - STEP * (left ? i - 3 : i), left ? -CUT.tilt : CUT.tilt, 10 + i);
+  const j = CUT_DROPS.indexOf(i);
+  if (j === 3) {
+    if (u < FAIL.wildAt) return move(rest, half, u / CUT.cut, 10 + i);
+    const v = u - FAIL.wildAt;
+    const path = FAIL.wild;
+    const stray = pose(100, 56, 10, 33);
+    if (v < path[path.length - 1][0]) {
+      let k = 0;
+      while (v > path[k + 1][0]) k++;
+      const a = path[k];
+      const b = path[k + 1];
+      return mix(pose(a[1], a[2], a[3], 33), pose(b[1], b[2], b[3], 33), (v - a[0]) / (b[0] - a[0]), 33);
+    }
+    if (u < FAIL.backAt) return stray;
+    return move(stray, pose(0, -STEP * 3, 0, 33), (u - FAIL.backAt) / FAIL.back, 33);
+  }
+  const fall = j < 3 ? CUT.dropAt + j * CUT.dropEvery : FAIL.late[j - 4];
+  if (u < fall) return move(rest, half, u / CUT.cut, j === 4 && u >= FAIL.holdAt ? 40 : 10 + i);
+  const home = pose(0, -STEP * j, 0, 30 + j);
+  if (j === 2 && u >= FAIL.bumpAt && u < FAIL.bumpAt + 110) {
+    const b = u - FAIL.bumpAt;
+    const nudged = pose(5, -STEP * j + 1, 1.5, 30 + j);
+    return b < 40 ? move(home, nudged, b / 40, 30 + j, NUDGE) : move(nudged, home, (b - 40) / 70, 30 + j);
+  }
+  return move(half, home, (u - fall) / FAIL.drop, 30 + j);
+}
+
+// ── F · Card trick (board v16) ──
+// A smug fan (the two middle cards spread and close), then the terracotta top
+// card wobbles, squashes, launches in a big spin … and misses: it drops behind
+// the deck (changing layer high up, clear of it), the yellow card bobs up as
+// if nothing happened, a 💨 puff and three ✦ sparkles. Scripted to its
+// captions: about 4.9 s at least; if the deck is late, it breathes (2 %) and
+// the reveal waits for the next whole second.
+export const CARD_TRICK = { rest: 4890, breathe: 5000 };
+const LAUNCH = [0.2, 0.7, 0.4, 1];
+/** Keyframes per card: ms after the tap, x, y, rotation, scale across, scale up and down, and the easing to the next (linear when none). */
+const CARD_TRICK_FRAMES: (readonly number[])[][] = [
+  [[0, 0, 0, 0, 1, 1]],
+  [[0, 0, 0, 0, 1, 1], [600, 0, 0, 0, 1, 1], [950, -46, 6, -12, 1, 1], [1250, -46, 6, -12, 1, 1], [1550, 0, -1, 0, 1, 1]],
+  [[0, 0, -2.2, 0, 1, 1], [600, 0, -2.2, 0, 1, 1], [950, 46, 6, 12, 1, 1], [1250, 46, 6, 12, 1, 1], [1550, 0, -2.2, 0, 1, 1],
+    [3250, 0, -2.2, 0, 1, 1, ...LAUNCH], [3350, 0, -9, 0, 1, 1], [3500, 0, -4.4, 0, 1, 1]],
+  [[0, 0, -4.4, 0, 1, 1], [1550, 0, -4.4, 0, 1, 1], [1850, 0, -18, -5, 1.04, 1.04], [2000, 0, -20, 4, 1.04, 1.04],
+    [2150, 0, -18, -2, 1.04, 1.04], [2350, 0, 8, 0, 1.02, 0.94, ...LAUNCH], [2750, 0, -215, 540, 1, 1, 0.5, 0, 0.9, 0.5],
+    [3050, 0, -178, 1080, 1, 1], [3060, 0, -178, 1080, 1, 1, 0.4, 0.4, 0.6, 1], [3250, 0, -2.2, 1080, 1, 1]],
+];
+/** Layers: the yellow card over the rest; the terracotta one on top, then (out of the deck's way, up high) under the yellow one. */
+const CARD_TRICK_Z = [10, 11, 14];
+
+function cardTrickPose(i: number, t: number): Pose {
+  'worklet';
+  const frames = CARD_TRICK_FRAMES[i];
+  const z = i === 3 ? (t < 3060 ? 16 : 12) : CARD_TRICK_Z[i];
+  let k = 0;
+  while (k < frames.length - 1 && t >= frames[k + 1][0]) k++;
+  const a = frames[k];
+  let p = pose(a[1], a[2], a[3], z, a[4], 0, a[5]);
+  if (k < frames.length - 1) {
+    const b = frames[k + 1];
+    const u = (t - a[0]) / (b[0] - a[0]);
+    p = mix(p, pose(b[1], b[2], b[3], z, b[4], 0, b[5]), a.length > 6 ? cubic(a.slice(6), u) : u, z);
+  }
+  if (t > CARD_TRICK.breathe) {
+    // Waiting for the deck: a slow 2 % breath, back to rest each whole second.
+    const b = Math.sin((Math.PI * (t - CARD_TRICK.breathe)) / 1000);
+    p.s *= 1 + 0.02 * b * b;
+    p.sy *= 1 + 0.02 * b * b;
+  }
+  return p;
 }
 
 // ── B · Deal & spin (board v10) ──
@@ -297,17 +424,58 @@ function trickPose(i: number, t: number, stop: number | null): Pose {
 /** The five sparkles around the dish card (offsets from its centre), and when each pops after the beat starts (ms). */
 const SPARKS = [[-46, -94, 0], [50, -102, 60], [54, 70, 120], [-42, 92, 40], [4, -116, 100]];
 
-/** Sparkle `k` of the trick at `t`: where (from the deck's centre), its scale and turn; scale 0 when not showing. */
-export function sparkle(k: number, t: number, stop: number | null): { x: number; y: number; s: number; r: number } {
+/**
+ * The marks drawn over a loader's deck: the trick's sparkles, "Oops." (thrown
+ * too hard, its text from the copy), the card trick's puff and sparkles. Each is a
+ * line of text `size` pt tall, turning about its centre (or its foot, left).
+ */
+export interface Mark { text: '✦' | '💨' | 'oops'; size: number; color: string; bold?: boolean; foot?: boolean }
+const SPARK: Mark = { text: '✦', size: 18, color: '#C24E33' };
+export const MARKS: Record<LoaderKind, Mark[]> = {
+  cut: [], spin: [], cascade: [],
+  trick: [SPARK, SPARK, SPARK, SPARK, SPARK],
+  fail: [{ text: 'oops', size: 17, color: '#B4432A', bold: true, foot: true }],
+  cardTrick: [{ text: '💨', size: 24, color: '#C24E33' }, SPARK, { text: '✦', size: 14, color: '#E0A526' }, { text: '✦', size: 14, color: '#6F7FD6' }],
+};
+
+/** Thrown too hard's and the card trick's marks: top left (from the deck's centre), then when each starts, pops, settles, starts going and is gone (ms after the tap). */
+const POPS: Partial<Record<LoaderKind, number[][]>> = {
+  fail: [[67, 148, 1870, 1946, 1999, 2371, 2447]],
+  cardTrick: [[48, -100, 3150, 3300, 3400, 3450, 3650], [-90, -114, 3200, 3350, 3450, 3700, 3900],
+    [72, -100, 3280, 3430, 3530, 3750, 3950], [-86, 70, 3360, 3510, 3610, 3800, 4000]],
+};
+
+/** Mark `k` of loader `kind` at `t`: its top left (from the deck's centre), scale, turn and opacity (0: not showing). */
+export function markAt(kind: LoaderKind, k: number, t: number, stop: number | null): { x: number; y: number; s: number; r: number; o: number } {
   'worklet';
-  const none = { x: 0, y: 0, s: 0, r: 0 };
-  if (stop === null) return none;
-  const [dx, dy, delay] = SPARKS[k];
-  const u = t - (stop - TRICK.beat) - delay;
-  if (u < 0 || u > 340) return none;
-  const dish = trickPose(DISH, stop, stop);
-  const s = u < 160 ? 1.15 * (u / 160) : 1.15 * (1 - (u - 160) / 180);
-  return { x: dish.x + dx, y: dish.y + dy, s, r: u < 160 ? 45 * (u / 160) : 45 + 45 * ((u - 160) / 180) };
+  const none = { x: 0, y: 0, s: 0, r: 0, o: 0 };
+  if (kind === 'trick') {
+    // Round the dish card, in the beat before the reveal.
+    if (stop === null) return none;
+    const [dx, dy, delay] = SPARKS[k];
+    const u = t - (stop - TRICK.beat) - delay;
+    if (u < 0 || u > 340) return none;
+    const dish = trickPose(DISH, stop, stop);
+    const s = u < 160 ? 1.15 * (u / 160) : 1.15 * (1 - (u - 160) / 180);
+    return { x: dish.x + dx - 9, y: dish.y + dy - 9, s, r: u < 160 ? 45 * (u / 160) : 45 + 45 * ((u - 160) / 180), o: 1 };
+  }
+  const pops = POPS[kind];
+  if (!pops) return none;
+  const [x, y, from, pop, settle, fade, gone] = pops[k];
+  // "Oops." stays tilted and grows from 0.6; the others grow from 0.3 and drift up 8 pt as they go.
+  const fail = kind === 'fail';
+  const r = fail ? -6 : 0;
+  const low = fail ? 0.6 : 0.3;
+  const drift = fail ? 0 : 8;
+  if (t < from || t >= gone) return none;
+  if (t < pop) {
+    const u = (t - from) / (pop - from);
+    return { x, y, s: low + (1.15 - low) * u, r, o: u };
+  }
+  if (t < settle) return { x, y, s: 1.15 - 0.15 * ((t - pop) / (settle - pop)), r, o: 1 };
+  if (t < fade) return { x, y, s: 1, r, o: 1 };
+  const u = (t - fade) / (gone - fade);
+  return { x, y: y - drift * u, s: 1, r, o: 1 - u };
 }
 
 /**
@@ -320,18 +488,25 @@ export function cardPose(kind: LoaderKind, i: number, t: number, stop: number | 
   if (kind === 'cut') return cutPose(i, at);
   if (kind === 'spin') return spinPose(i, at);
   if (kind === 'cascade') return cascadePose(i, at);
+  if (kind === 'fail') return failPose(i, at);
+  if (kind === 'cardTrick') return cardTrickPose(i, at);
   return trickPose(i, at, stop);
 }
 
 /**
  * When the reveal may start, the deck being ready `elapsed` ms after the tap:
  * the loader's next natural break, never mid-move, and not before its
- * minimum. Cut & mix: a shuffle's end (one shuffle at least). Deal & spin: a
+ * minimum. Cut & mix: a shuffle's end (one shuffle at least); thrown too
+ * hard: a clean shuffle's end. The card trick: its script's end. Deal & spin: a
  * landing. Cascade: a pass's end. The trick: the sparkle beat after its last
  * swap, four at least, one more each 0.58 s late (decided before the next
  * swap would start).
  */
 export function revealAt(kind: LoaderKind, elapsed: number): number {
+  // Thrown too hard: the end of a clean shuffle, after the one that goes wrong.
+  if (kind === 'fail') return FAIL.clean + Math.max(1, Math.ceil((elapsed - FAIL.clean) / CUT.period)) * CUT.period;
+  // The card trick: its script's end, or the next whole second after it.
+  if (kind === 'cardTrick') return elapsed <= CARD_TRICK.rest ? CARD_TRICK.rest : Math.ceil(elapsed / 1000) * 1000;
   if (kind === 'cut') return CUT.start + Math.max(1, Math.ceil((elapsed - CUT.start) / CUT.period)) * CUT.period;
   if (kind === 'cascade') {
     const end = CASCADE.start + PASS - CASCADE.pause;
@@ -367,11 +542,16 @@ export function deckAt(kind: LoaderKind, at: number): DealtCard[] {
  * How often each loader plays. Deal & spin and Cascade are off for now
  * (built, but never picked): put a share here to bring one back.
  */
-export const LOADER_ODDS: Record<LoaderKind, number> = { cut: 0.75, trick: 0.25, spin: 0, cascade: 0 };
+export const LOADER_ODDS: Record<LoaderKind, number> = { cut: 0.5, trick: 0.225, cardTrick: 0.225, fail: 0.05, spin: 0, cascade: 0 };
 
-/** Which loader plays, by LOADER_ODDS. The trick needs a dish to show (`dishKnown`); without one, its share goes to the rest. */
-export function pickLoader(dishKnown: boolean, random: () => number = Math.random): LoaderKind {
-  const kinds = (Object.keys(LOADER_ODDS) as LoaderKind[]).filter((k) => LOADER_ODDS[k] > 0 && (dishKnown || k !== 'trick'));
+/**
+ * Which loader plays, by LOADER_ODDS. Thrown too hard never plays for someone's first deck (a
+ * loader that goes wrong isn't a first impression). A share left out goes to
+ * the rest.
+ */
+export function pickLoader(firstDeck = false, random: () => number = Math.random): LoaderKind {
+  const kinds = (Object.keys(LOADER_ODDS) as LoaderKind[])
+    .filter((k) => LOADER_ODDS[k] > 0 && (!firstDeck || k !== 'fail'));
   if (kinds.length === 0) return 'cut';
   const total = kinds.reduce((sum, k) => sum + LOADER_ODDS[k], 0);
   let roll = random() * total;
@@ -431,8 +611,15 @@ export function gatherStart(kind: LoaderKind, fan: FanPose[], deck: { x: number;
 }
 
 /** Which copy line shows `elapsed` ms after the tap: -1 none yet, then 0, 1, 2. */
-export function copyStep(elapsed: number): number {
-  return DEAL.copyAt.reduce((step, at, k) => (elapsed >= at ? k : step), -1);
+/** When each copy line shows (ms after the tap): the card trick's four are scripted to its motion (and the last one holds). */
+export function copyTimes(kind: LoaderKind): readonly number[] {
+  return kind === 'cardTrick' ? CARD_TRICK_COPY : DEAL.copyAt;
+}
+const CARD_TRICK_COPY = [300, 1600, 3200, 4000] as const;
+
+/** Which copy line shows `elapsed` ms after the tap: -1 none yet, then 0, 1, … */
+export function copyStep(elapsed: number, times: readonly number[] = DEAL.copyAt): number {
+  return times.reduce((step, at, k) => (elapsed >= at ? k : step), -1);
 }
 
 /** The loader's lines, worded for the evening and the table being dealt for. */
@@ -450,12 +637,17 @@ export function useDealCopy(evening: { tonight: boolean; tomorrow: boolean; week
 
 // Decks just dealt here, for their Swipe screen to open on the reveal. Read
 // without taking (a screen can render twice); they go stale after a few seconds.
-const dealt = new Map<string, { at: number; deck: DealtCard[] | null }>();
+const dealt = new Map<string, { at: number; deck: DealtCard[] | null; kind: LoaderKind }>();
 const FRESH_MS = 5000;
 
-/** Marks the deck `id` as just dealt here, revealed from the loader's `deck` (deckAt; null: a calm fade). */
-export function markDealt(id: string, deck: DealtCard[] | null) {
-  dealt.set(id, { at: Date.now(), deck });
+/** Marks the deck `id` as just dealt here by loader `kind`, revealed from its `deck` (deckAt; null: a calm fade). */
+export function markDealt(id: string, deck: DealtCard[] | null, kind: LoaderKind) {
+  dealt.set(id, { at: Date.now(), deck, kind });
+}
+
+/** The loader that dealt the deck `id` here (the reveal's overline is its own). */
+export function dealtKind(id: string | null | undefined): LoaderKind | null {
+  return (id && dealt.get(id)?.kind) || null;
 }
 
 /** The deck `id` was dealt here a moment ago: its Swipe screen opens on the reveal. */
@@ -546,7 +738,7 @@ export function useDealPace(preloadPhoto: (path: string | null) => Promise<void>
     }
     started.current = null;
     if (deckId) {
-      markDealt(deckId, stop === null ? null : deckAt(kind, stop));
+      markDealt(deckId, stop === null ? null : deckAt(kind, stop), kind);
       // Held on screen until the deck's screen is up (the native app keeps Ce soir mounted underneath).
       setHolding(true);
       setTimeout(() => setHolding(false), 1200);

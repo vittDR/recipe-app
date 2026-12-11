@@ -6814,24 +6814,22 @@ body:has(.moment) .tabbar {
     0 10px 24px rgba(90, 25, 10, 0.16);
 }
 
-/* The trick's sparkles round the dish card, before its reveal. */
-.deal-sparks {
+/* Marks over the deck (DealLoader.tsx places them): the trick's sparkles,
+   thrown too hard's "Oops.", the card trick's puff and sparkles. */
+.deal-marks {
   position: absolute;
   left: 50%;
   top: var(--deal-mid);
   z-index: 40;
 }
 
-.deal-sparks span {
+.deal-marks span {
   position: absolute;
-  width: 18px;
-  height: 18px;
-  margin: -9px 0 0 -9px;
-  color: var(--accent);
-  font-size: 18px;
-  line-height: 18px;
-  text-align: center;
-  transform: scale(0);
+  left: 0;
+  top: 0;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
 }
 
 /* The other cards as the reveal starts (Swipe.tsx), fading out. */

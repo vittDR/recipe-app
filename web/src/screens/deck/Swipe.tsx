@@ -16,7 +16,7 @@ import { useSession } from '../../lib/session.tsx';
 import { stampOpacity, SWIPE_UP, SWIPE_X, useSwipeDeck, verdictFor } from '../../lib/swipeQueue.ts';
 import type { DeckCard, Verdict } from '../../lib/types.ts';
 import { type CardDetails, type DeckData, useCardBadge, useCardDetails } from '../../lib/deckData.ts';
-import { DEAL, dealtDeck, dealtHero, type DealtCard } from '../../lib/dealLoader.ts';
+import { DEAL, dealtDeck, dealtHero, dealtKind, type DealtCard } from '../../lib/dealLoader.ts';
 import { useReducedMotion } from '../../lib/dealWeb.ts';
 import { CardBack, DealRest } from './DealLoader.tsx';
 
@@ -215,7 +215,7 @@ export function SwipeView({ data, onDone, dealt = false }: { data: DeckData; onD
 
   return (
     <main className={`screen swipe-screen${revealing ? (reduced ? ' swipe-screen--calm' : ' swipe-screen--reveal') : ''}`}>
-      <TabHeader overline={hero ? <span className="deal-over"><span>{t('tonight.dealing')}</span><span>{progress}</span></span> : progress} title={eveningName(data.deck.for_date, todayIn(household!.timezone))}
+      <TabHeader overline={hero ? <span className="deal-over"><span>{dealtKind(data.deck.id) === 'cardTrick' ? t('deal.flair') : t('tonight.dealing')}</span><span>{progress}</span></span> : progress} title={eveningName(data.deck.for_date, todayIn(household!.timezone))}
         right={<AvatarPair people={people} />} />
       <div className="segments" aria-hidden>
         {data.cards.map((c, k) => <span key={c.recipe_id} className={k < done ? 'segments__on' : undefined} />)}
