@@ -60,7 +60,7 @@ export function DealLoader({ title, people, lines, onBegin, from, stopAt, dish, 
   from: FanPose[] | null;
   /** The reveal's moment once decided (ms after onBegin): the deck holds still there. */
   stopAt: number | null;
-  /** The trick: the first dish's photo, shown on its dish card. */
+  /** The trick's dish card: the deal card's front illustration (pickDeckArt), shown on its face. */
   dish?: string | null;
   /** The deal failed: the loader fades out, back to Ce soir, then `onLeft`. */
   leaving?: boolean;

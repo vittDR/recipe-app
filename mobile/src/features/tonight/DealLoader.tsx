@@ -136,7 +136,7 @@ function DeckCard({ kind, index, clock, stop, gather, starts, dish }: {
           borderRadius: 15, borderWidth: 4, borderColor: '#fff', backgroundColor: '#fff', overflow: 'hidden',
           boxShadow: '0 1px 1px rgba(90,25,10,0.2), 0 10px 24px rgba(90,25,10,0.16)',
         }, face]}>
-          {dish ? <Image source={{ uri: dish }} style={{ flex: 1 }} contentFit="cover" /> : null}
+          {dish ? <Image source={dish} style={{ flex: 1 }} contentFit="cover" /> : null}
         </Animated.View>
       )}
     </Animated.View>
@@ -209,7 +209,7 @@ export function DealLoader({ title, people, lines, onBegin, from, stopAt, dish }
   from: FanPose[] | null;
   /** The reveal's moment once decided (ms after onBegin): the deck holds still there. */
   stopAt: number | null;
-  /** The trick: the first dish's photo (a URL), shown on its dish card. */
+  /** The trick's dish card: the deal card's front illustration (pickDeckArt), shown on its face. */
   dish?: string | null;
 }) {
   const { t } = useI18n();

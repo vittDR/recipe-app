@@ -4,9 +4,9 @@
 //   A · cut      Cut & mix: the deck splits in two halves, which fall back alternately onto a new pile.
 //   B · spin     Deal & spin: cards fly one by one from the deck, spinning flat, onto a pile.
 //   C · cascade  Cascade: the cards arc over from one pile to the other, a pass each way.
-//   D · trick    Magic trick: the top card shows its dish, then three cards trade places (shell game).
+//   D · trick    Magic trick: the top card shows a dish, then three cards trade places (shell game).
 // Cut & mix plays half the time; the rest share the other half (the handoff
-// has them even), and the trick only when the first dish is known at the tap.
+// has them even). The trick's card shows the deal card's front illustration.
 // A card only changes layer while it overlaps nothing it would cross: arcs go
 // over and slides go under, decided before the move starts.
 // Once the deck is ready, the reveal waits for the loader's next natural
@@ -363,7 +363,7 @@ export function deckAt(kind: LoaderKind, at: number): DealtCard[] {
   }).sort((a, b) => a.z - b.z);
 }
 
-/** Which loader plays: Cut & mix half the time, the others share the rest; never the same one of those twice in a row. The trick needs the first dish at the tap. */
+/** Which loader plays: Cut & mix half the time, the others share the rest; never the same one of those twice in a row. The trick needs a dish to show (`dishKnown`). */
 let lastPicked: LoaderKind | null = null;
 const LAST_KEY = 'dineamite.dealLoader';
 export function pickLoader(dishKnown: boolean, random: () => number = Math.random): LoaderKind {
