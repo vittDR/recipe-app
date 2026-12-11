@@ -1,71 +1,38 @@
-// "Deal the deck" (web/src/screens/deck/DealLoader.tsx; the timing, the
-// shuffle's keyframes and the pacing are shared, @web/lib/dealLoader.ts): over
-// Ce soir while deal-deck works. Its paper fades in over the screen while four
-// coloured cards gather from the deal card's fanned cards into a deck (or rise
-// into place, without the fan), then shuffle, one card passing in front every
-// 0.75 s, with a line of copy and three dots under them. Laid out like the
-// Swipe screen (the same header, a hidden progress bar and button row), so the
-// deck sits where the Swipe card grows from in the reveal (Swipe.tsx).
+// "Deal the deck" (web/src/screens/deck/DealLoader.tsx; the four loaders'
+// motion, the timing and the pacing are shared, @web/lib/dealLoader.ts): over
+// Ce soir while deal-deck works. Its paper fades in over the screen while the
+// deal card's fanned cards gather into the deck (or it rises into place,
+// without the fan), which then plays one of the four loaders (cut & mix, deal
+// & spin, cascade, the trick), each card posed on the UI thread every frame
+// from the shared motion, with a line of copy and three dots under it. Laid
+// out like the Swipe screen (the same header, a hidden progress bar and
+// button row), so the deck sits where the Swipe card grows from in the
+// reveal (Swipe.tsx).
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentRef } from 'react';
-import { AccessibilityInfo, Platform, View, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, Platform, Text, View } from 'react-native';
 import Animated, {
-  Easing, FadeIn, FadeOut, interpolateColor, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withTiming, type SharedValue,
+  Easing, FadeIn, FadeOut, interpolateColor, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming, type SharedValue,
 } from 'react-native-reanimated';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useI18n } from '@platform/i18n';
 import {
-  copyStep, CYCLE, DEAL, DECK_CARD, DECK_COLORS, DECK_DROP, COPY_GAP, EASE, GATHER, gatherStart, SHUFFLE, type FanPose,
+  cardPose, copyStep, cubic, DEAL, DECK_CARD, DECK_COLORS, DECK_DROP, COPY_GAP, DISH, EASE, GATHER, gatherStart, LOADERS, pickLoader, sparkle,
+  type DealtCard, type FanPose, type LoaderKind,
 } from '@web/lib/dealLoader.ts';
 import { AvatarPair, Icon, T, TabHeader, photoUrl } from '@/components/ui.tsx';
 import { space, useTheme } from '@/theme/index.tsx';
 
-
 /** A cubic-bezier easing that runs on the UI thread (CSS's cubic-bezier(x1, y1, x2, y2)). */
 export function bezier(x1: number, y1: number, x2: number, y2: number) {
+  const e = [x1, y1, x2, y2];
   return (t: number) => {
     'worklet';
-    if (t <= 0) return 0;
-    if (t >= 1) return 1;
-    // Solve x(u) = t for u (Newton, then bisection if it strays), then return y(u).
-    const cx = 3 * x1;
-    const bx = 3 * (x2 - x1) - cx;
-    const ax = 1 - cx - bx;
-    const cy = 3 * y1;
-    const by = 3 * (y2 - y1) - cy;
-    const ay = 1 - cy - by;
-    let u = t;
-    for (let i = 0; i < 8; i++) {
-      const x = ((ax * u + bx) * u + cx) * u - t;
-      const dx = (3 * ax * u + 2 * bx) * u + cx;
-      if (Math.abs(x) < 1e-5 || Math.abs(dx) < 1e-6) break;
-      u -= x / dx;
-    }
-    if (u < 0 || u > 1) {
-      let lo = 0;
-      let hi = 1;
-      u = t;
-      for (let i = 0; i < 20; i++) {
-        const x = ((ax * u + bx) * u + cx) * u;
-        if (x < t) lo = u;
-        else hi = u;
-        u = (lo + hi) / 2;
-      }
-    }
-    return ((ay * u + by) * u + cy) * u;
+    return cubic(e, t);
   };
 }
 
-const outEase = bezier(...EASE.out);
-const backEase = bezier(...EASE.back);
 export const growEase = Easing.bezier(...EASE.grow);
-
-/** The deck's place in the card area: centred, a little below the middle. */
-export const DECK_PLACE: ViewStyle = {
-  position: 'absolute', left: '50%', top: '50%',
-  marginLeft: -DECK_CARD.width / 2, marginTop: DECK_DROP - DECK_CARD.height / 2,
-  width: DECK_CARD.width, height: DECK_CARD.height,
-};
 
 // Faint 135° stripes, white at 6 %, every 12 pt (6 on, 6 off) across about 250 pt.
 const STRIPES = (() => {
@@ -82,11 +49,11 @@ const STRIPES = (() => {
 })();
 
 /** A card back: a solid colour, an inner rule over faint stripes, the Tonight bowl on a white disc. Fills its parent. */
-export function CardBack({ color = DECK_COLORS[0], shadow = true }: { color?: string; shadow?: boolean }) {
+export function CardBack({ color = DECK_COLORS[0], shadow = true, radius = DECK_CARD.radius }: { color?: string; shadow?: boolean; radius?: number }) {
   const d = DECK_CARD.disc;
   return (
     <View style={{
-      flex: 1, borderRadius: DECK_CARD.radius, backgroundColor: color, alignItems: 'center', justifyContent: 'center',
+      flex: 1, borderRadius: radius, backgroundColor: color, alignItems: 'center', justifyContent: 'center',
       boxShadow: shadow ? '0 1px 1px rgba(90,25,10,0.25), 0 10px 24px rgba(90,25,10,0.16)' : undefined,
     }}>
       <View style={{
@@ -102,55 +69,116 @@ export function CardBack({ color = DECK_COLORS[0], shadow = true }: { color?: st
 
 type Start = { x: number; y: number; r: number; s: number };
 
+/** The deck's point: the centre of the card area, a little below the middle. Cards are centred on it. */
+const DECK_POINT = { position: 'absolute' as const, left: '50%' as const, top: '50%' as const, marginTop: DECK_DROP, width: 0, height: 0 };
+
 /**
- * One card of the shuffling deck: its keyframes, each stretch eased as the
- * data says (as CSS's per-keyframe animation-timing-function; 'step' holds,
- * then jumps), the stacking stepping with it. While `gather` runs (0 to 1,
- * eased) it comes from its start on the fan, face down, fading in.
+ * One card of the loader: posed from the shared motion at the clock's time
+ * (held still from `stop`, once the reveal's moment is decided). While
+ * `gather` runs (0 to 1, eased) it comes from its start on the fan, face down,
+ * fading in. The trick's dish card has its dish on its face.
  */
-function ShuffleCard({ index, clock, gather, starts }: {
-  index: number; clock: SharedValue<number>; gather: SharedValue<number>; starts: SharedValue<Start[] | null>;
+function DeckCard({ kind, index, clock, stop, gather, starts, dish }: {
+  kind: LoaderKind; index: number; clock: SharedValue<number>; stop: SharedValue<number>;
+  gather: SharedValue<number>; starts: SharedValue<Start[] | null>; dish?: string | null;
 }) {
-  const frames = SHUFFLE[index];
+  const spec = LOADERS[kind];
   const style = useAnimatedStyle(() => {
     const st = starts.get()?.[index];
     const g = gather.get();
     // Gathering, before the deck has been measured: not shown yet.
     if (g < 1 && !st) return { opacity: 0 };
+    const held = stop.get();
+    const p = cardPose(kind, index, clock.get(), held < 0 ? null : held);
     if (st && g < 1) {
-      const rest = frames[0];
       return {
-        zIndex: rest.z,
+        zIndex: p.z,
         opacity: Math.min(1, g / 0.4),
         transform: [
-          { translateX: st.x + (rest.x - st.x) * g },
-          { translateY: st.y + (rest.y - st.y) * g },
-          { rotate: `${st.r + (rest.r - st.r) * g}deg` },
-          { scale: st.s + (1 - st.s) * g },
+          { perspective: 900 },
+          { translateX: st.x + (p.x - st.x) * g },
+          { translateY: st.y + (p.y - st.y) * g },
+          { rotateY: '0deg' },
+          { rotate: `${st.r + (p.r - st.r) * g}deg` },
+          { scale: st.s + (p.s - st.s) * g },
         ],
       };
     }
-    const p = clock.get();
-    let k = 0;
-    while (k < frames.length - 2 && p > frames[k + 1].at) k++;
-    const a = frames[k];
-    const b = frames[k + 1];
-    const u = b.at > a.at ? Math.min(1, Math.max(0, (p - a.at) / (b.at - a.at))) : 1;
-    const e = a.ease === 'out' ? outEase(u) : a.ease === 'back' ? backEase(u) : a.ease === 'step' ? (u >= 1 ? 1 : 0) : u;
     return {
-      zIndex: Math.round(a.z + (b.z - a.z) * e),
+      zIndex: p.z,
       opacity: 1,
       transform: [
-        { translateX: a.x + (b.x - a.x) * e },
-        { translateY: a.y + (b.y - a.y) * e },
-        { rotate: `${a.r + (b.r - a.r) * e}deg` },
-        { scale: 1 },
+        { perspective: 900 }, { translateX: p.x }, { translateY: p.y }, { rotateY: `${p.ry}deg` }, { rotate: `${p.r}deg` }, { scale: p.s },
       ],
     };
   });
+  // Turned past halfway, the face shows (backface hiding isn't dependable on Android).
+  const shows = (face: boolean) => () => {
+    'worklet';
+    const held = stop.get();
+    const ry = cardPose(kind, index, clock.get(), held < 0 ? null : held).ry;
+    return { opacity: (Math.cos((ry * Math.PI) / 180) < 0) === face ? 1 : 0 };
+  };
+  const back = useAnimatedStyle(shows(false));
+  const face = useAnimatedStyle(shows(true));
+  const trickDish = kind === 'trick' && index === DISH;
   return (
-    <Animated.View style={[{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }, style]}>
-      <CardBack color={DECK_COLORS[index]} />
+    <Animated.View style={[{
+      position: 'absolute', left: -spec.width / 2, top: -spec.height / 2, width: spec.width, height: spec.height,
+      transformOrigin: spec.origin === 'bottom' ? '50% 100%' : '50% 50%',
+    }, style]}>
+      <Animated.View style={[{ flex: 1 }, trickDish ? back : null]}>
+        <CardBack color={spec.colors[index]} radius={spec.radius} />
+      </Animated.View>
+      {trickDish && (
+        <Animated.View style={[{
+          position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, transform: [{ rotateY: '180deg' }],
+          borderRadius: 15, borderWidth: 4, borderColor: '#fff', backgroundColor: '#fff', overflow: 'hidden',
+          boxShadow: '0 1px 1px rgba(90,25,10,0.2), 0 10px 24px rgba(90,25,10,0.16)',
+        }, face]}>
+          {dish ? <Image source={{ uri: dish }} style={{ flex: 1 }} contentFit="cover" /> : null}
+        </Animated.View>
+      )}
+    </Animated.View>
+  );
+}
+
+/** One of the trick's sparkles, popping round the dish card before the reveal. */
+function Sparkle({ index, clock, stop }: { index: number; clock: SharedValue<number>; stop: SharedValue<number> }) {
+  const { c } = useTheme();
+  const style = useAnimatedStyle(() => {
+    const held = stop.get();
+    const s = sparkle(index, clock.get(), held < 0 ? null : held);
+    return { opacity: s.s > 0 ? 1 : 0, transform: [{ translateX: s.x }, { translateY: s.y }, { rotate: `${s.r}deg` }, { scale: s.s }] };
+  });
+  return (
+    <Animated.View style={[{ position: 'absolute', left: -9, top: -9, width: 18, height: 18, zIndex: 40 }, style]}>
+      <Text style={{ color: c.accent, fontSize: 18, lineHeight: 18, textAlign: 'center' }}>✦</Text>
+    </Animated.View>
+  );
+}
+
+/**
+ * The loader's other cards as the reveal starts (Swipe.tsx), fading out round
+ * the hero; `centre` is the deck's point in the card area.
+ */
+export function DealRest({ cards, centre }: { cards: DealtCard[]; centre: { x: number; y: number } }) {
+  const fade = useSharedValue(1);
+  useEffect(() => {
+    fade.set(withTiming(0, { duration: DEAL.restFade, easing: Easing.in(Easing.quad) }));
+  }, [fade]);
+  const style = useAnimatedStyle(() => ({ opacity: fade.get() }));
+  return (
+    <Animated.View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+      style={[{ position: 'absolute', left: centre.x, top: centre.y, width: 0, height: 0, zIndex: 4 }, style]}>
+      {cards.map((card, i) => (
+        <View key={i} style={{
+          position: 'absolute', left: card.x - card.width / 2, top: card.y - card.height / 2, width: card.width, height: card.height,
+          zIndex: card.z, transform: [{ rotate: `${card.r}deg` }],
+        }}>
+          <CardBack color={card.color} radius={card.radius} />
+        </View>
+      ))}
     </Animated.View>
   );
 }
@@ -169,21 +197,28 @@ function Dot({ index, clock }: { index: number; clock: SharedValue<number> }) {
   return <Animated.View style={[{ width: 6, height: 6, borderRadius: 3 }, style]} />;
 }
 
-export function DealLoader({ title, people, lines, onBegin, from }: {
+export function DealLoader({ title, people, lines, onBegin, from, stopAt, dish }: {
   /** The evening, as the Swipe screen titles it. */
   title: string;
   people: { id: string; name: string; color: string }[];
   /** "Shuffling tonight's deck", "Dealing 15 dishes for the two of you", "Still shuffling…". */
   lines: string[];
-  /** On screen: the shuffle counts from now. */
-  onBegin: () => void;
+  /** On screen, playing `kind`: the loader's clock counts from now. */
+  onBegin: (kind: LoaderKind) => void;
   /** The deal card's fan at the tap, for the backs to gather from; null: the deck rises in. */
   from: FanPose[] | null;
+  /** The reveal's moment once decided (ms after onBegin): the deck holds still there. */
+  stopAt: number | null;
+  /** The trick: the first dish's photo (a URL), shown on its dish card. */
+  dish?: string | null;
 }) {
   const { t } = useI18n();
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const still = useReducedMotion();
+  // Picked as the loader opens; with reduced motion, a still deck.
+  const [kind] = useState<LoaderKind>(() => (still ? 'cut' : pickLoader(!!dish)));
+  const spec = LOADERS[kind];
   const gathering = !!from && !still;
   const [step, setStep] = useState(-1);
   // Gathering: the deck is in place at once (each back comes from the fan); otherwise it rises.
@@ -191,13 +226,20 @@ export function DealLoader({ title, people, lines, onBegin, from }: {
   const gather = useSharedValue(gathering ? 0 : 1);
   const starts = useSharedValue<Start[] | null>(null);
   const deck = useRef<ComponentRef<typeof View>>(null);
-  const shuffle = useSharedValue(0);
+  const clock = useSharedValue(0);
+  const stop = useSharedValue(-1);
   const dots = useSharedValue(0);
 
   useLayoutEffect(() => {
-    onBegin();
+    onBegin(kind);
+    // The loader's clock (ms since it opened), on the UI thread; still with reduced motion.
+    const LONG = 10 * 60 * 1000;
+    if (!still) clock.set(withTiming(LONG, { duration: LONG, easing: Easing.linear }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  useEffect(() => {
+    stop.set(stopAt ?? -1);
+  }, [stopAt, stop]);
   useEffect(() => {
     const start = Date.now();
     const timers = DEAL.copyAt.map((at) => setTimeout(() => setStep(copyStep(Date.now() - start)), at));
@@ -206,15 +248,13 @@ export function DealLoader({ title, people, lines, onBegin, from }: {
   useEffect(() => {
     if (still) return;
     if (!gathering) enter.set(withTiming(1, { duration: DEAL.enter, easing: growEase }));
-    shuffle.set(withDelay(DEAL.shuffleStart, withRepeat(withTiming(1, { duration: CYCLE, easing: Easing.linear }), -1, false)));
     dots.set(withRepeat(withTiming(1, { duration: 2400, easing: Easing.linear }), -1, false));
-  }, [still, gathering, enter, shuffle, dots]);
+  }, [still, gathering, enter, dots]);
   // The deck's place on screen, against the fan's: where each back starts.
   const measureDeck = () => {
     if (!gathering || starts.get()) return;
-    deck.current?.measureInWindow((x, y, width, height) => {
-      const centre = { x: x + width / 2, y: y + height / 2 };
-      starts.set(SHUFFLE.map((_, i) => gatherStart(from!, centre, i)));
+    deck.current?.measureInWindow((x, y) => {
+      starts.set(spec.colors.map((_, i) => gatherStart(kind, from!, { x, y }, i)));
       gather.set(withTiming(1, { duration: GATHER.duration, easing: growEase }));
     });
   };
@@ -247,8 +287,11 @@ export function DealLoader({ title, people, lines, onBegin, from }: {
       </View>
       <View style={{ height: 4 }} />
       <View style={{ flex: 1, minHeight: 300 }}>
-        <Animated.View ref={deck} onLayout={measureDeck} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[DECK_PLACE, deckIn]}>
-          {SHUFFLE.map((_, i) => <ShuffleCard key={i} index={i} clock={shuffle} gather={gather} starts={starts} />)}
+        <Animated.View ref={deck} onLayout={measureDeck} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[DECK_POINT, deckIn]}>
+          {spec.colors.map((_, i) => (
+            <DeckCard key={i} kind={kind} index={i} clock={clock} stop={stop} gather={gather} starts={starts} dish={dish} />
+          ))}
+          {kind === 'trick' && [0, 1, 2, 3, 4].map((k) => <Sparkle key={k} index={k} clock={clock} stop={stop} />)}
         </Animated.View>
         <View accessibilityLiveRegion="polite" style={{ position: 'absolute', left: 0, right: 0, top: '50%', marginTop: below + COPY_GAP, height: 20 }}>
           {step >= 0 && (

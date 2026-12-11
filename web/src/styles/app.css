@@ -6647,8 +6647,8 @@ body:has(.moment) .tabbar {
 :root {
   --ease-deal-grow: cubic-bezier(0.3, 0.7, 0.2, 1);
   --ease-deal-flip: cubic-bezier(0.4, 0, 0.2, 1);
-  /* The deck's rest place: a little below the middle of the Swipe card's area. */
-  --deal-top: calc(50% + 16px - 80px);
+  /* The deck's centre: a little below the middle of the Swipe card's area. */
+  --deal-mid: calc(50% + 16px);
 }
 
 /* Over Ce soir, under the tab bar: its paper, header and dots fade in over the
@@ -6766,13 +6766,15 @@ body:has(.moment) .tabbar {
   justify-content: center;
 }
 
-/* 1 · Enter: the deck rises into place (the shuffle's keyframes come from DealLoader.tsx). */
+/* 1 · Enter: the deck rises into place. The deck is a point at its centre; each
+   card is centred on it and posed every frame by DealLoader.tsx. */
 .deal-deck {
   position: absolute;
-  left: calc(50% - 60px);
-  top: var(--deal-top);
-  width: 120px;
-  height: 160px;
+  left: 50%;
+  top: var(--deal-mid);
+  width: 0;
+  height: 0;
+  perspective: 900px;
   animation: deal-enter 0.45s var(--ease-deal-grow) both;
 }
 
@@ -6783,11 +6785,67 @@ body:has(.moment) .tabbar {
   }
 }
 
+.deal-piece {
+  position: absolute;
+  transform-style: preserve-3d;
+}
+
+/* Cut & mix: its cards tilt about their foot. */
+.deal-piece--foot {
+  transform-origin: 50% 100%;
+}
+
+.deal-piece > .deal-back,
+.deal-piece__face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* The trick's dish card, face up: the first dish in a white frame. */
+.deal-piece__face {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  border: 4px solid #fff;
+  border-radius: 15px;
+  background: var(--surface) center / cover no-repeat;
+  box-shadow:
+    0 1px 1px rgba(90, 25, 10, 0.2),
+    0 10px 24px rgba(90, 25, 10, 0.16);
+}
+
+/* The trick's sparkles round the dish card, before its reveal. */
+.deal-sparks {
+  position: absolute;
+  left: 50%;
+  top: var(--deal-mid);
+  z-index: 40;
+}
+
+.deal-sparks span {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  color: var(--accent);
+  font-size: 18px;
+  line-height: 18px;
+  text-align: center;
+  transform: scale(0);
+}
+
+/* The other cards as the reveal starts (Swipe.tsx), fading out. */
+.deal-deck--rest {
+  z-index: 4;
+  pointer-events: none;
+  animation: deal-out 0.3s ease-in both;
+}
+
 .deal-copy {
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(var(--deal-top) + 160px + 44px);
+  top: calc(var(--deal-mid) + 80px + 44px);
   margin: 0;
   height: 20px;
   text-align: center;
@@ -6812,7 +6870,7 @@ body:has(.moment) .tabbar {
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(var(--deal-top) + 160px + 76px);
+  top: calc(var(--deal-mid) + 80px + 76px);
   display: flex;
   justify-content: center;
   gap: 6px;
@@ -6852,9 +6910,9 @@ body:has(.moment) .tabbar {
 .deal-reveal {
   position: absolute;
   z-index: 5;
+  /* Starts on the loader's top card (Swipe.tsx sets its place and size). */
   left: calc(50% - 60px);
-  /* On the top card, which rests 3 slots (5.4px) above the deck's box. */
-  top: calc(var(--deal-top) - 5.4px);
+  top: calc(var(--deal-mid) - 80px);
   width: 120px;
   height: 160px;
   perspective: 1200px;
@@ -6967,9 +7025,8 @@ body:has(.moment) .tabbar {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* The deck sits still: no entrance, no shuffle, no dots. The copy still changes. */
+  /* The deck sits still (DealLoader.tsx doesn't move it): no entrance, no dots. The copy still changes. */
   .deal-deck,
-  .deal-deck .deal-back,
   .deal-dots i {
     animation: none !important;
   }
