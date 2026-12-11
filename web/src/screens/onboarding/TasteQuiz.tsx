@@ -9,7 +9,7 @@
 // weeknight's time, effort, mood and spice; the person's goal) steers which
 // dishes come up (logic/quiz.ts). Tapping a card opens the full recipe page,
 // with the buttons below it. In onboarding it ends on "Building your
-// profile" (ProfileLoader), then Done; from the profile, back: the style it
+// profile" (ProfileLoader), then the taste profile and Done; from the profile, back: the style it
 // reads, by kind of plate, is shown and corrected on Us > Préférences.
 // Answers are taste_signals of kind starter: pass, yes or must (earlier
 // "sometimes" answers and pair answers still count).
@@ -60,7 +60,7 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ended]);
 
-  if (building || (ended && !editing)) return <ProfileLoader save={saveAll} onDone={() => navigate('/onboarding/done')} />;
+  if (building || (ended && !editing)) return <ProfileLoader save={saveAll} onDone={() => navigate('/onboarding/taste-profile')} />;
 
   if (!pool || ended) return <Screen back={editing}><Spinner /></Screen>;
 
@@ -85,13 +85,13 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
       <main className="screen screen--plain ob quiz-intro">
         <StepBar back={editing ? true : setup.back}
           right={!editing ? <button type="button" className="ob__skip" onClick={finish}>{t('ob.skip')}</button> : undefined} />
-        <div className="ob-fan" aria-hidden>
+        <div className="ob-fan ob-fan--open" aria-hidden>
           <img className="fan fan--left fan--art" src={QUIZ_FAN[0]} alt="" />
           <img className="fan fan--right fan--art" src={QUIZ_FAN[1]} alt="" />
           <img className="fan fan--mid fan--art" src={QUIZ_FAN[2]} alt="" />
         </div>
-        <h1 className="ob__title quiz-intro__title">{t('quiz.introTitle')}</h1>
-        <p className="quiz-intro__text">{t('quiz.introText')}</p>
+        <h1 className="ob__title quiz-intro__title ob-rise">{t('quiz.introTitle')}</h1>
+        <p className="quiz-intro__text ob-rise ob-rise--late">{t('quiz.introText')}</p>
         <div className="spacer spacer--gap" />
         <Button block onClick={() => setStarted(true)}>{t('quiz.start')}</Button>
       </main>

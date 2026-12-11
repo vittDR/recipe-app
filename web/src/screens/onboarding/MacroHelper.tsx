@@ -1,6 +1,7 @@
 // Goals > "Not sure what you need?": the macro calculator, one question per
 // screen (design/HANDOFF-redesign.md 1.5): Sex → Age → Height → Weight →
-// Activity → Goal → Dinner size (optional) → the dinner target. The answers
+// Activity → Goal → Dinner size and Dessert or starter (both optional) → the
+// dinner target. Every question says that nothing leaves the device. The answers
 // and their words live in lib/macroCalc.ts (shared with the native app), the
 // maths in logic/macroEstimate.ts. Nothing typed here is saved or sent: it
 // lives in this component's state and is gone when the calculator closes.
@@ -11,15 +12,17 @@
 // in the location state), so back, a swipe back and Android's back step through
 // them, with the answers kept. × and the answer pills move through the same
 // history, so it stays in step.
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { Icon } from '../../components/Icon.tsx';
 import { Button, Segmented } from '../../components/ui.tsx';
 import { type Aim, type DinnerEstimate } from '@logic/macroEstimate.ts';
 import { useI18n } from '../../i18n/index.tsx';
 import { MACRO_ICONS } from '../../lib/goals.ts';
 import {
-  CALC_DOTS, CALC_STEPS, dotIndex, isNumberStep, useMacroCalc, type CalcChoice, type CalcPart, type CalcStep,
+  CALC_DOTS, CALC_STEPS, dotIndex, isNumberStep, isOptionalStep, useMacroCalc, type CalcChoice, type CalcPart, type CalcStep,
 } from '../../lib/macroCalc.ts';
+
+const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 /** Feet and pounds where people measure in them, from the browser's region. */
 const usesImperial = () => /^en-(US|LR)$|^my\b/i.test(navigator.language);
@@ -60,21 +63,30 @@ function Dots({ index }: { index: number }) {
 }
 
 /** Big cards, two a row: a tap answers and moves on. */
-function ChoiceCards({ label, options, selected, onPick }: {
+function ChoiceCards({ label, options, selected, onPick, aside }: {
   label: string; options: CalcChoice[]; selected: string | null; onPick: (v: string) => void;
+  /** Under the cards, centred: an answer offered as a quiet text button ("Prefer not to say"). */
+  aside?: CalcChoice;
 }) {
   return (
-    <div className="macro-calc__cards" role="radiogroup" aria-label={label}>
-      {options.map((o) => (
-        <button key={o.value} type="button" role="radio" aria-checked={o.value === selected} aria-disabled={o.disabled || undefined}
-          className="macro-calc__card" onClick={() => { if (!o.disabled) onPick(o.value); }}>
-          <span className="macro-calc__card-icon" aria-hidden><Icon name={o.icon} size={28} /></span>
-          <span className="macro-calc__card-text">
-            <span className="macro-calc__card-title">{o.label}</span>
-            {o.meta && <span className="macro-calc__card-meta">{o.meta}</span>}
-          </span>
+    <div className="macro-calc__choices" role="radiogroup" aria-label={label}>
+      <div className="macro-calc__cards">
+        {options.map((o) => (
+          <button key={o.value} type="button" role="radio" aria-checked={o.value === selected} aria-disabled={o.disabled || undefined}
+            className="macro-calc__card" onClick={() => { if (!o.disabled) onPick(o.value); }}>
+            <span className="macro-calc__card-icon" aria-hidden><Icon name={o.icon} size={28} /></span>
+            <span className="macro-calc__card-text">
+              <span className="macro-calc__card-title">{o.label}</span>
+              {o.meta && <span className="macro-calc__card-meta">{o.meta}</span>}
+            </span>
+          </button>
+        ))}
+      </div>
+      {aside && (
+        <button type="button" role="radio" aria-checked={aside.value === selected} className="macro-calc__aside" onClick={() => onPick(aside.value)}>
+          {aside.label}
         </button>
-      ))}
+      )}
     </div>
   );
 }
@@ -88,6 +100,9 @@ function BigNumber({ parts, onChange, onEnter }: {
 }) {
   const [drafts, setDrafts] = useState(() => parts.map((p) => (Number.isFinite(p.value) ? String(p.value) : '')));
   const fields = useRef<(HTMLInputElement | null)[]>([]);
+  // The keyboard is already up (the keeper held it, see MacroHelper): taking
+  // the focus from code keeps it there on iOS, where focus() outside a tap
+  // only selects the text.
   useEffect(() => {
     const first = fields.current[0];
     first?.focus({ preventScroll: true });
@@ -116,33 +131,79 @@ function BigNumber({ parts, onChange, onEnter }: {
   );
 }
 
-/** The result's ring: dinner's share of the day. */
-function Ring({ share, kcal }: { share: number; kcal: string }) {
+/** How long the result's ring and number take to fill (ms); what follows fades in after. */
+const COUNT_MS = 1600;
+
+/**
+ * 0 → 1 over COUNT_MS, fast at first and slowing to a stop (quartic ease-out),
+ * so the ring and the number arrive together. 1 at once with reduced motion.
+ */
+function useCountUp(): number {
+  const [p, setP] = useState(() => (reducedMotion() ? 1 : 0));
+  useEffect(() => {
+    if (p === 1) return;
+    let frame = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const x = Math.min(1, (now - start) / COUNT_MS);
+      setP(1 - (1 - x) ** 4);
+      if (x < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return p;
+}
+
+/** The result's ring: dinner's share of the day, filling with the number counting up. */
+function Ring({ share, kcal, format }: { share: number; kcal: number; format: (n: number) => string }) {
   const { t } = useI18n();
+  const p = useCountUp();
   const r = 89;
   const around = 2 * Math.PI * r;
   return (
-    <div className="macro-calc__ring">
+    <div className="macro-calc__ring" role="img" aria-label={`${format(kcal)} ${t('macroHelp.perDinner')}`}>
       <svg width="196" height="196" viewBox="0 0 196 196" aria-hidden>
         <circle cx="98" cy="98" r={r} fill="none" stroke="var(--accent-soft)" strokeWidth="14" />
-        <circle cx="98" cy="98" r={r} fill="none" stroke="var(--accent)" strokeWidth="14" strokeLinecap="round"
-          strokeDasharray={`${share * around} ${around}`} transform="rotate(-90 98 98)"
-          style={{ '--around': around } as CSSProperties} />
+        {p > 0 && (
+          <circle cx="98" cy="98" r={r} fill="none" stroke="var(--accent)" strokeWidth="14" strokeLinecap="round"
+            strokeDasharray={`${share * p * around} ${around}`} transform="rotate(-90 98 98)" />
+        )}
       </svg>
-      <div className="macro-calc__ring-text">
+      <div className="macro-calc__ring-text" aria-hidden>
         <Icon name="bolt" size={22} strokeWidth={2.2} />
-        <span className="macro-calc__kcal tabular">{kcal}</span>
+        <span className="macro-calc__kcal tabular">{format(Math.round(kcal * p))}</span>
         <span className="macro-calc__per">{t('macroHelp.perDinner')}</span>
       </div>
     </div>
   );
 }
 
-export function MacroHelper({ page, initialAim, onPage, onClose, onUse }: {
-  /** The question shown, from 1 (sex) to 8 (the result). */
+/** "No data is shared": a lock and a phone, on every question. */
+function OnDevice() {
+  const { t } = useI18n();
+  return (
+    <p className="macro-calc__private">
+      <span className="macro-calc__private-icons" aria-hidden><Icon name="lock" size={15} strokeWidth={2.2} /><Icon name="phone" size={15} strokeWidth={2.2} /></span>
+      {t('macroHelp.onDevice')}
+    </p>
+  );
+}
+
+/**
+ * A field off screen that holds the keyboard between number questions: the
+ * tap that leaves one focuses it, so iOS keeps the keyboard up while the next
+ * question's field mounts and takes the focus over. Without it, the keyboard
+ * closes, and the next field is selected without the keyboard opening.
+ */
+function KeyboardKeeper({ keeper }: { keeper: RefObject<HTMLInputElement | null> }) {
+  return <input ref={keeper} className="macro-calc__keeper" type="text" inputMode="numeric" tabIndex={-1} aria-hidden autoComplete="off" />;
+}
+
+export function MacroHelper({ page, onPage, onClose, onUse }: {
+  /** The question shown, from 1 (sex) to 9 (the result). */
   page: number;
-  /** The aim saved on Goals, to start from. */
-  initialAim: Aim;
   /** Go to another question (1-based). */
   onPage: (page: number) => void;
   onClose: () => void;
@@ -150,8 +211,9 @@ export function MacroHelper({ page, initialAim, onPage, onClose, onUse }: {
 }) {
   const { t } = useI18n();
   const [imperial] = useState(usesImperial);
-  const calc = useMacroCalc({ initialAim, imperial });
+  const calc = useMacroCalc({ imperial });
   const keyboard = useKeyboardInset();
+  const keeper = useRef<HTMLInputElement>(null);
   // A question can't show before the ones it needs (after a reload, say).
   const index = calc.reachable(Math.max(0, page - 1));
   const step: CalcStep = CALC_STEPS[index];
@@ -159,7 +221,13 @@ export function MacroHelper({ page, initialAim, onPage, onClose, onUse }: {
   const [shown, setShown] = useState({ index, back: false });
   if (shown.index !== index) setShown({ index, back: index < shown.index });
   const [tried, setTried] = useState(-1);
-  const go = (i: number) => { if (i !== index) onPage(i + 1); };
+  const go = (i: number) => {
+    if (i === index) return;
+    // Still inside the tap: hold the keyboard for the number question coming.
+    if (isNumberStep(CALC_STEPS[i])) keeper.current?.focus({ preventScroll: true });
+    else keeper.current?.blur();
+    onPage(i + 1);
+  };
 
   // Each question opens at the top.
   useEffect(() => { document.querySelector('.scroller')?.scrollTo(0, 0); }, [index]);
@@ -204,67 +272,82 @@ export function MacroHelper({ page, initialAim, onPage, onClose, onUse }: {
       </>
     );
     // Held down, Next would take the focus and close the keyboard before the next question opens it again.
-    foot = <Button block onPointerDown={(e) => e.preventDefault()} onClick={next}>{t('app.next')}</Button>;
+    foot = (
+      <>
+        <OnDevice />
+        <Button block onPointerDown={(e) => e.preventDefault()} onClick={next}>{t('app.next')}</Button>
+      </>
+    );
   } else if (step === 'result') {
     const est = calc.estimate;
     if (est) {
       const split = calc.split(est);
+      // After the count: the day line and the macros, then the answers, then the button.
+      const after = (ms: number) => ({ '--delay': `${COUNT_MS - 200 + ms}ms` }) as CSSProperties;
       body = (
         <div className="macro-calc__result">
           <p className="macro-calc__label">{t('macroHelp.resultTitle')}</p>
-          <Ring share={est.dinnerShare} kcal={calc.formatNumber(est.kcal)} />
-          <p className="macro-calc__day">
-            {t('macroHelp.dayShare', { share: calc.percent(est.dinnerShare), kcal: calc.formatNumber(est.dayKcal), aim: t(`macroHelp.aims.${est.aim}`) })}
-          </p>
-          {calc.sex === 'unsaid' && <p className="macro-calc__note">{t('macroHelp.unsaidNote')}</p>}
-          {est.extrasKcal > 0 && <p className="macro-calc__note">{t('macroHelp.extrasOn', { kcal: est.extrasKcal })}</p>}
+          <Ring share={est.dinnerShare} kcal={est.kcal} format={calc.formatNumber} />
+          <div className="macro-calc__later" style={after(0)}>
+            <p className="macro-calc__day">
+              {t('macroHelp.dayShare', { share: calc.percent(est.dinnerShare), kcal: calc.formatNumber(est.dayKcal), aim: t(`macroHelp.aims.${est.aim}`) })}
+            </p>
+            {calc.sex === 'unsaid' && <p className="macro-calc__note">{t('macroHelp.unsaidNote')}</p>}
+            {est.extrasKcal > 0 && <p className="macro-calc__note">{t('macroHelp.extrasOn', { kcal: est.extrasKcal })}</p>}
+          </div>
           <div className="macro-calc__macros">
-            {split.map((m) => (
-              <div key={m.key} className={`macro-calc__macro macro-calc__macro--${m.key}`}>
+            {split.map((m, i) => (
+              <div key={m.key} className={`macro-calc__macro macro-calc__macro--${m.key} macro-calc__later`} style={after(120 + i * 90)}>
                 <span className="macro-calc__macro-icon" aria-hidden><Icon name={MACRO_ICONS[m.key]} size={19} strokeWidth={2.1} /></span>
                 <span className="macro-calc__macro-value tabular">{m.grams} {t('goals.gramsUnit')}</span>
                 <span className="macro-calc__macro-label">{t(`goals.${m.key}`)}</span>
               </div>
             ))}
           </div>
-          <div className="macro-calc__inputs">
+          <div className="macro-calc__inputs macro-calc__later" style={after(700)}>
             <span>{calc.inputsLine}</span>
             <button type="button" onClick={() => go(0)}>{t('macroHelp.edit')}</button>
           </div>
         </div>
       );
       foot = (
-        <>
+        <div className="macro-calc__later" style={after(1000)}>
           <Button block onClick={() => onUse(est, est.aim)}>{t('macroHelp.use')}</Button>
           <p className="macro-calc__disclaimer">{t('macroHelp.disclaimer')}</p>
-        </>
+        </div>
       );
     }
   } else {
     const c = calc.choices(step);
     const text = {
-      sex: [t('macroHelp.sexTitle'), t('macroHelp.privacy')],
+      sex: [t('macroHelp.sexTitle'), undefined],
       activity: [t('macroHelp.activity'), t('macroHelp.activitySub')],
       goal: [t('macroHelp.goal'), undefined],
       size: [t('macroHelp.sizeTitle'), t('macroHelp.sizeSub')],
+      extras: [t('macroHelp.extrasTitle'), t('macroHelp.extrasSub')],
     }[step];
+    // Sex: two cards, and "Prefer not to say" as a quiet button under them.
+    const aside = step === 'sex' ? c.options.find((o) => o.value === 'unsaid') : undefined;
     body = (
       <>
         {title(text[0]!, text[1])}
-        <ChoiceCards label={text[0]!} options={c.options} selected={c.selected} onPick={(v) => { c.pick(v); go(index + 1); }} />
+        <ChoiceCards label={text[0]!} options={c.options.filter((o) => o !== aside)} aside={aside} selected={c.selected}
+          onPick={(v) => { c.pick(v); go(index + 1); }} />
       </>
     );
+    foot = <OnDevice />;
   }
 
   const answers = step === 'result' ? [] : CALC_STEPS.slice(0, index);
   return (
-    <main className="screen screen--plain macro-calc" style={{ '--kb': `${keyboard}px` } as CSSProperties}>
+    <main className={`screen screen--plain macro-calc${keyboard > 0 ? ' macro-calc--keyboard' : ''}`} style={{ '--kb': `${keyboard}px` } as CSSProperties}>
+      <KeyboardKeeper keeper={keeper} />
       <div className="macro-calc__bar">
         <button type="button" className="icon-btn icon-btn--filled" aria-label={t('app.close')} onClick={onClose}>
           <Icon name="x" />
         </button>
         <Dots index={dotIndex(index)} />
-        {step === 'size'
+        {isOptionalStep(step)
           ? <button type="button" className="macro-calc__skip" onClick={() => go(index + 1)}>{t('ob.skip')}</button>
           : <span className="macro-calc__bar-gap" />}
       </div>

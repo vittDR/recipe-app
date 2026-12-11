@@ -134,7 +134,7 @@ export function GoalsScreen({ editing }: { editing?: boolean }) {
     return (
       <>
         {gesture}
-        <MacroHelper page={helpPage} initialAim={aim} onPage={setHelpPage} onClose={() => setHelpPage(0)}
+        <MacroHelper page={helpPage} onPage={setHelpPage} onClose={() => setHelpPage(0)}
           onUse={(est, newAim) => {
             const before = { state, aim };
             setState(withEstimate(state, est));

@@ -18,7 +18,7 @@ export default function Welcome() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   return (
-    <View style={{ flex: 1, backgroundColor: c.paper, paddingTop: insets.top + space(4), paddingBottom: insets.bottom + space(5), paddingHorizontal: space(6), overflow: 'hidden' }}>
+    <View style={{ flex: 1, backgroundColor: c.paper, paddingTop: insets.top + space(4), paddingBottom: insets.bottom + space(10), paddingHorizontal: space(6), overflow: 'hidden' }}>
       <LandingDeck you="V" partner="P" />
       <View style={{ flex: 1 }} />
       <View style={{ alignItems: 'center', gap: space(4) }}>

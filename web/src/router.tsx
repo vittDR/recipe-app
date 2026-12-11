@@ -24,6 +24,7 @@ import { NoEatScreen } from './screens/onboarding/NoEat.tsx';
 import { NotifyScreen } from './screens/onboarding/Notify.tsx';
 import { ProfileScreen } from './screens/onboarding/Profile.tsx';
 import { TasteQuizScreen } from './screens/onboarding/TasteQuiz.tsx';
+import { TasteProfileScreen } from './screens/onboarding/TasteProfile.tsx';
 import { TastesScreen } from './screens/onboarding/Tastes.tsx';
 import { WeekScreen } from './screens/onboarding/Week.tsx';
 import { WeeknightScreen } from './screens/onboarding/Weeknight.tsx';
@@ -129,6 +130,7 @@ export const router = createBrowserRouter([
       { path: '/onboarding/equipment', element: <EquipmentScreen /> },
       { path: '/onboarding/pantry', element: <PantryScreen /> },
       { path: '/onboarding/quiz', element: <TasteQuizScreen /> },
+      { path: '/onboarding/taste-profile', element: <TasteProfileScreen /> },
       { path: '/onboarding/done', element: <DoneScreen /> },
       { path: '/onboarding/tastes', element: <Navigate to="/onboarding/diet" replace /> },
       {

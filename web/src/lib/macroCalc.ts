@@ -1,6 +1,7 @@
 // The macro calculator's questions and answers (Goals > "Not sure what you
 // need?"), shared by both apps' MacroHelper: one question per screen, Sex →
-// Age → Height → Weight → Activity → Goal → Dinner size → result. The maths is
+// Age → Height → Weight → Activity → Goal → Dinner size → Dessert or starter →
+// result. The maths is
 // logic/macroEstimate.ts; this holds what's typed, in the unit it's typed in,
 // and the words each question and answer shows. Platform-free.
 import { useState } from 'react';
@@ -12,23 +13,32 @@ import {
 import { useI18n } from '@platform/i18n';
 import type { IconName } from '../components/iconPaths.ts';
 
-export const CALC_STEPS = ['sex', 'age', 'height', 'weight', 'activity', 'goal', 'size', 'result'] as const;
+export const CALC_STEPS = ['sex', 'age', 'height', 'weight', 'activity', 'goal', 'size', 'extras', 'result'] as const;
 export type CalcStep = (typeof CALC_STEPS)[number];
 export type NumberStep = 'age' | 'height' | 'weight';
-export type ChoiceStep = 'sex' | 'activity' | 'goal' | 'size';
+export type ChoiceStep = 'sex' | 'activity' | 'goal' | 'size' | 'extras';
+/** The optional questions: Skip keeps the usual answer. */
+export const isOptionalStep = (s: CalcStep) => s === 'size' || s === 'extras';
 export const isNumberStep = (s: CalcStep): s is NumberStep => s === 'age' || s === 'height' || s === 'weight';
 
-/** Six dots for the six questions; the optional dinner size and the result stay on the last. */
+/** Six dots for the six questions; the optional dinner size, dessert and the result stay on the last. */
 export const CALC_DOTS = 6;
 export const dotIndex = (step: number) => Math.min(step, CALC_DOTS - 1);
 
-const ICONS: { sex: Record<Sex, IconName>; activity: Record<Activity, IconName>; goal: Record<Aim, IconName>; size: Record<DinnerSize, IconName> } = {
+/** How big dinner is, without the dessert or starter (its own question). */
+type Size = Exclude<DinnerSize, 'extras'>;
+const SIZES: Size[] = ['light', 'usual', 'main'];
+const EXTRAS = ['no', 'yes'] as const;
+
+const ICONS: {
+  sex: Record<Sex, IconName>; activity: Record<Activity, IconName>; goal: Record<Aim, IconName>; size: Record<Size, IconName>; extras: Record<(typeof EXTRAS)[number], IconName>;
+} = {
   sex: { female: 'female', male: 'male', unsaid: 'dots' },
   activity: { sedentary: 'sofa', light: 'walk', active: 'run', very: 'dumbbell' },
   goal: { lean: 'flame', maintain: 'target', build: 'dumbbell' },
-  size: { light: 'leaf', usual: 'bowl', main: 'bowlSteam', extras: 'sparkle' },
+  size: { light: 'dayQuarter', usual: 'dayThird', main: 'dayHalf' },
+  extras: { no: 'utensils', yes: 'cake' },
 };
-const SIZES = Object.keys(DINNER_SIZES) as DinnerSize[];
 
 export interface CalcChoice {
   value: string;
@@ -61,7 +71,11 @@ function typedBuild(sex: Sex): Omit<Typed, 'age'> {
   return { cm: heightCm, ft: Math.floor(inches / 12), inch: inches % 12, kg: weightKg, lb: lbFromKg(weightKg) };
 }
 
-export function useMacroCalc({ initialAim, imperial }: { initialAim: Aim; imperial: boolean }) {
+/**
+ * Nothing is picked before it's answered: the goal, the dinner size and the
+ * dessert start empty (Skip on the optional two keeps the usual answer).
+ */
+export function useMacroCalc({ imperial }: { imperial: boolean }) {
   const { t, locale } = useI18n();
   const [sex, setSexState] = useState<Sex | null>(null);
   const [typed, setTyped] = useState<Typed>(() => ({ age: DEFAULT_AGE, ...typedBuild('unsaid') }));
@@ -70,13 +84,14 @@ export function useMacroCalc({ initialAim, imperial }: { initialAim: Aim; imperi
   // Once the height or weight has been answered, a change of sex no longer resets them.
   const [built, setBuilt] = useState(false);
   const [activity, setActivity] = useState<Activity | null>(null);
-  const [aim, setAim] = useState<Aim>(initialAim);
-  const [size, setSize] = useState<DinnerSize>(DEFAULT_DINNER_SIZE);
+  const [aim, setAim] = useState<Aim | null>(null);
+  const [size, setSize] = useState<Size | null>(null);
+  const [extras, setExtras] = useState<boolean | null>(null);
 
   const heightCm = heightUnit === 'cm' ? typed.cm : cmFromIn(typed.ft * 12 + (Number.isFinite(typed.inch) ? typed.inch : 0));
   const weightKg = weightUnit === 'kg' ? typed.kg : kgFromLb(typed.lb);
   const under = isUnderweight(heightCm, weightKg);
-  const shownAim: Aim = under && aim === 'lean' ? 'maintain' : aim;
+  const shownAim: Aim | null = under && aim === 'lean' ? 'maintain' : aim;
   const unitText = (u: keyof typeof unitKeys) => t(unitKeys[u]);
 
   const setSex = (s: Sex) => {
@@ -150,8 +165,9 @@ export function useMacroCalc({ initialAim, imperial }: { initialAim: Aim; imperi
       case 'height': return heightText;
       case 'weight': return weightText;
       case 'activity': return activity && t(`macroHelp.activities.${activity}`);
-      case 'goal': return t(`macroHelp.aims.${shownAim}`);
-      case 'size': return t(`macroHelp.sizes.${size}`);
+      case 'goal': return shownAim && t(`macroHelp.aims.${shownAim}`);
+      case 'size': return size && t(`macroHelp.sizes.${size}`);
+      case 'extras': return extras === null ? null : t(`macroHelp.extras.${extras ? 'yes' : 'no'}`);
       default: return null;
     }
   };
@@ -176,21 +192,29 @@ export function useMacroCalc({ initialAim, imperial }: { initialAim: Aim; imperi
         };
       case 'size':
         return {
-          selected: size, pick: (v) => setSize(v as DinnerSize),
+          selected: size, pick: (v) => setSize(v as Size),
           options: SIZES.map((s) => ({ value: s, label: t(`macroHelp.sizes.${s}`), meta: t(`macroHelp.sizeMeta.${s}`), icon: ICONS.size[s] })),
+        };
+      case 'extras':
+        return {
+          selected: extras === null ? null : extras ? 'yes' : 'no', pick: (v) => setExtras(v === 'yes'),
+          options: EXTRAS.map((e) => ({ value: e, label: t(`macroHelp.extras.${e}`), meta: t(`macroHelp.extrasMeta.${e}`), icon: ICONS.extras[e] })),
         };
     }
   };
 
   const valid = {
-    sex: !!sex, age: !issue('age'), height: !issue('height'), weight: !issue('weight'), activity: !!activity, goal: true, size: true, result: true,
+    sex: !!sex, age: !issue('age'), height: !issue('height'), weight: !issue('weight'), activity: !!activity, goal: !!aim, size: true, extras: true, result: true,
   } satisfies Record<CalcStep, boolean>;
   /** The first question without a usable answer: a later one can't be shown before it. */
   const firstGap = CALC_STEPS.findIndex((s) => !valid[s]);
   const reachable = (step: number) => (firstGap < 0 ? step : Math.min(step, firstGap));
 
-  const estimate: DinnerEstimate | null = sex && activity && firstGap < 0
-    ? dinnerEstimate({ heightCm, weightKg, age: typed.age, sex, activity, aim: shownAim, ...DINNER_SIZES[size] })
+  const estimate: DinnerEstimate | null = sex && activity && shownAim && firstGap < 0
+    ? dinnerEstimate({
+      heightCm, weightKg, age: typed.age, sex, activity, aim: shownAim,
+      dinnerShare: DINNER_SIZES[size ?? DEFAULT_DINNER_SIZE].dinnerShare, extras: !!extras,
+    })
     : null;
 
   const formatNumber = (n: number) => n.toLocaleString(locale);
