@@ -1,27 +1,13 @@
 import react from '@vitejs/plugin-react';
-import { execSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { APP_NAME } from './src/brand.ts';
 
-// The build number, shown at the bottom of Us › App settings: one more for
-// each change merged into main (its first-parent commits), counted from 100
-// for the change that brought it in. Without git history (a copy, or a fetch
-// that fails), the commit instead.
-const FIRST = { commits: 169, build: 100 };
-function buildNumber(): string {
-  const git = (args: string) => execSync(`git ${args}`, { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
-  try {
-    // Cloudflare Pages may clone only the last commits: fetch the rest to count them.
-    if (git('rev-parse --is-shallow-repository') === 'true') git('fetch --quiet --unshallow');
-    const count = Number(git('rev-list --count --first-parent HEAD'));
-    if (count >= FIRST.commits) return String(FIRST.build + count - FIRST.commits);
-  } catch {
-    // Below: the commit.
-  }
-  return process.env.CF_PAGES_COMMIT_SHA?.slice(0, 7) ?? 'dev';
-}
+const { buildNumber } = createRequire(import.meta.url)('../scripts/build-number.cjs') as { buildNumber: () => string };
+
+// The build number, shown at the bottom of Us › App settings (as in the app).
 const BUILD = buildNumber();
 
 const logic = fileURLToPath(new URL('../supabase/functions/_shared/logic', import.meta.url));

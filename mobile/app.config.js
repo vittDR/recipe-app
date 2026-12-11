@@ -1,4 +1,7 @@
-// app.json is the app's configuration. This file changes it in two ways.
+// app.json is the app's configuration. This file changes it in three ways.
+//
+// The build number (scripts/build-number.cjs, as on the web) goes in
+// extra.build, shown at the bottom of Us › App settings.
 //
 // For every build: Xcode's user script sandboxing is off
 // (ENABLE_USER_SCRIPT_SANDBOXING, which Expo's template turns on). With it on,
@@ -16,6 +19,7 @@
 // Everything else works as in the real app. EAS builds never set the variable.
 
 const { withEntitlementsPlist, withXcodeProject } = require('expo/config-plugins');
+const { buildNumber } = require('../scripts/build-number.cjs');
 
 const withoutScriptSandbox = (config) => withXcodeProject(config, (c) => {
   const configs = c.modResults.pbxXCBuildConfigurationSection();
@@ -31,7 +35,8 @@ const withoutPush = (config) => withEntitlementsPlist(config, (c) => {
   return c;
 });
 
-module.exports = ({ config }) => {
+module.exports = ({ config: base }) => {
+  const config = { ...base, extra: { ...base.extra, build: buildNumber() } };
   if (process.env.DINEAMITE_FREE_SIGNING !== '1') return withoutScriptSandbox(config);
   const name = (p) => (Array.isArray(p) ? p[0] : p);
   return withoutScriptSandbox(withoutPush({
