@@ -245,10 +245,10 @@ export function SwipeView({ data, onDone, dealt = false }: { data: DeckData; onD
           );
         })}
         {hero && (
-          <div className="deal-hero" aria-hidden>
-            <div className="deal-hero__flip">
+          <div className="deal-reveal" aria-hidden>
+            <div className="deal-reveal__flip">
               <CardBack color={dealtColor(data.deck.id)} />
-              <div className={`swipe-card deal-hero__face${data.partnerMusts.has(hero.recipe_id) ? ' swipe-card--wanted' : ''}`}>
+              <div className={`swipe-card deal-reveal__face${data.partnerMusts.has(hero.recipe_id) ? ' swipe-card--wanted' : ''}`}>
                 <CardFace card={hero} data={data} details={details} />
               </div>
             </div>
