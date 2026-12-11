@@ -1,4 +1,5 @@
-// Us › App settings: language, and light / dark / automatic (per device).
+// Us › App settings: language, and light / dark / automatic (per device);
+// the build at the bottom, dimmed (which version this phone is running).
 // The password moved to Us › Account.
 import { useState } from 'react';
 import { Screen, Section, Segmented } from '../components/ui.tsx';
@@ -25,6 +26,8 @@ export function ProfileSettingsScreen() {
         <Segmented<Theme> label={t('profile.appearance')} value={theme} onChange={chooseTheme} disabled={!DARK_MODE_ENABLED}
           options={THEMES.map((v) => ({ value: v, label: t(`profile.themes.${v}`) }))} />
       </Section>
+
+      <p className="build-stamp">{t('profile.build', { v: __BUILD__ })}</p>
     </Screen>
   );
 }
