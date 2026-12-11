@@ -90,8 +90,8 @@ a {
 }
 
 .screen__title {
-  font: var(--t-title-l);
-  letter-spacing: var(--t-title-l-tracking);
+  font: var(--t-title-m);
+  letter-spacing: var(--t-title-m-tracking);
   margin: var(--space-1) 0 var(--space-7);
 }
 
