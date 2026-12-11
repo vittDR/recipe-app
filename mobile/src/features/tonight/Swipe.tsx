@@ -337,7 +337,7 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
   return (
     <Screen tabs scroll={false} contentStyle={{ gap: space(5) }}>
       <View style={{ marginBottom: -space(5) }}>
-        <TabHeader overline={hero ? <DealOverline progress={progress} flair={dealtKind(data.deck.id) === 'chef'} /> : progress}
+        <TabHeader overline={hero ? <DealOverline progress={progress} flair={dealtKind(data.deck.id) === 'cardTrick'} /> : progress}
           title={eveningName(data.deck.for_date, todayIn(household!.timezone))} right={<AvatarPair people={people} />} />
       </View>
       <DealIn mode={rise} delay={still ? 0 : DEAL.riseAt} duration={still ? DEAL.calmFade : DEAL.rise}
@@ -389,7 +389,7 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
   );
 }
 
-/** The overline during the reveal: "Shuffling…" (the chef's: "Shuffling, with flair…") gives way to "1 of 15". */
+/** The overline during the reveal: "Shuffling…" (the card trick's: "Shuffling, with flair…") gives way to "1 of 15". */
 function DealOverline({ progress, flair }: { progress: string; flair: boolean }) {
   const { t } = useI18n();
   const p = useSharedValue(0);

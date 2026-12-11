@@ -39,6 +39,9 @@ const CARDS = {
 } as const;
 type Card = keyof typeof CARDS;
 
+/** The magic trick's dish card (the deal loader): always the poke bowl, as in the handoff. */
+export const TRICK_DISH: string = pokeBowl;
+
 /** What each card shows, for the diets: meat, fish (or seafood), or neither. */
 const MEAT: Card[] = ['burger', 'croqueMonsieur', 'roastChicken', 'steak', 'tacos'];
 const FISH: Card[] = ['salmon', 'scallops', 'pokeBowl'];

@@ -16,6 +16,7 @@ import {
   type DealtCard, type FanPose, type LoaderKind, type Pose,
 } from '../../lib/dealLoader.ts';
 import { useReducedMotion } from '../../lib/dealWeb.ts';
+import { TRICK_DISH } from '../../lib/deckArt.ts';
 
 const bezier = (e: readonly number[]) => `cubic-bezier(${e.join(',')})`;
 
@@ -48,7 +49,7 @@ export function DealRest({ cards }: { cards: DealtCard[] }) {
   );
 }
 
-export function DealLoader({ title, people, lines, onBegin, from, stopAt, dish, firstDeck = false, leaving = false, onLeft }: {
+export function DealLoader({ title, people, lines, onBegin, from, stopAt, firstDeck = false, leaving = false, onLeft }: {
   /** The evening, as the Swipe screen titles it. */
   title: string;
   people: { id: string; name: string; color: string }[];
@@ -60,8 +61,6 @@ export function DealLoader({ title, people, lines, onBegin, from, stopAt, dish, 
   from: FanPose[] | null;
   /** The reveal's moment once decided (ms after onBegin): the deck holds still there. */
   stopAt: number | null;
-  /** The trick's dish card: the deal card's front illustration (pickDeckArt), shown on its face. */
-  dish?: string | null;
   /** The person's first deck: no loader that goes wrong (thrown too hard). */
   firstDeck?: boolean;
   /** The deal failed: the loader fades out, back to Ce soir, then `onLeft`. */
@@ -72,9 +71,9 @@ export function DealLoader({ title, people, lines, onBegin, from, stopAt, dish, 
   const [step, setStep] = useState(-1);
   const reduced = useReducedMotion();
   // Picked as the loader opens; with reduced motion, a still deck.
-  const [kind] = useState<LoaderKind>(() => (reduced ? 'cut' : pickLoader(!!dish, firstDeck)));
-  // The chef has its own overline and lines, scripted to its motion.
-  const shown = kind === 'chef' ? list('deal.chef') : lines;
+  const [kind] = useState<LoaderKind>(() => (reduced ? 'cut' : pickLoader(firstDeck)));
+  // The card trick has its own overline and lines, scripted to its motion.
+  const shown = kind === 'cardTrick' ? list('deal.cardTrick') : lines;
   const times = copyTimes(kind);
   const marks = MARKS[kind];
   const gather = !!from && !reduced;
@@ -137,7 +136,7 @@ export function DealLoader({ title, people, lines, onBegin, from, stopAt, dish, 
         if (leaving && e.target === e.currentTarget && e.animationName === 'deal-out') onLeft?.();
       }}>
     <main className="screen swipe-screen deal-screen">
-      <TabHeader overline={kind === 'chef' ? t('deal.flair') : t('tonight.dealing')} title={title} right={<AvatarPair people={people} />} />
+      <TabHeader overline={kind === 'cardTrick' ? t('deal.flair') : t('tonight.dealing')} title={title} right={<AvatarPair people={people} />} />
       <div className="segments deal-hidden" aria-hidden><span /></div>
       <div className="deck">
         <div ref={deck} className={`deal-deck${gather ? ' deal-deck--gather' : ''}`} aria-hidden>
@@ -145,7 +144,7 @@ export function DealLoader({ title, people, lines, onBegin, from, stopAt, dish, 
             <span key={i} className={`deal-piece${spec.origin === 'bottom' ? ' deal-piece--foot' : ''}`} style={cardBox(spec)}>
               <CardBack color={color} radius={spec.radius} />
               {kind === 'trick' && i === DISH && (
-                <span className="deal-piece__face" style={dish ? { backgroundImage: `url("${dish}")` } : undefined} />
+                <span className="deal-piece__face" style={{ backgroundImage: `url("${TRICK_DISH}")` }} />
               )}
             </span>
           ))}

@@ -6815,7 +6815,7 @@ body:has(.moment) .tabbar {
 }
 
 /* Marks over the deck (DealLoader.tsx places them): the trick's sparkles,
-   thrown too hard's "Oops.", the chef's puff and sparkles. */
+   thrown too hard's "Oops.", the card trick's puff and sparkles. */
 .deal-marks {
   position: absolute;
   left: 50%;
