@@ -83,6 +83,16 @@ test('never under resting energy or 1,200 kcal a day', () => {
   assert.ok(dinnerEstimate(small).floored);
 });
 
+test('the floor never goes over what a body burns', () => {
+  // Burns about 1,100 a day: losing stops there instead of going up to 1,200.
+  const tiny: Body = { heightCm: 148, weightKg: 42, age: 80, sex: 'female', activity: 'sedentary', aim: 'lean' };
+  const burnt = dailyKcal({ ...tiny, aim: 'maintain' });
+  assert.ok(burnt.kcal < 1200);
+  assert.equal(dailyKcal(tiny).kcal, burnt.kcal);
+  assert.ok(dailyKcal(tiny).floored);
+  assert.ok(!burnt.floored);
+});
+
 test('the size of dinner in the day scales it', () => {
   assert.deepEqual(
     [0.3, 0.35, 0.4].map((dinnerShare) => dinnerEstimate({ ...woman, dinnerShare: dinnerShare as 0.3 }).kcal),
