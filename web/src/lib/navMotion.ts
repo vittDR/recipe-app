@@ -45,8 +45,10 @@ let navBefore: string | undefined;
  * the screen crossfades instead of sliding like the last navigation did.
  * Several in a row (quick ticks) put the direction back only after the last.
  * Without view transitions, or with reduced motion, the change just happens.
+ * `kind` names another such change for app.css ("match": the swipe screen
+ * gives way to the match moment).
  */
-export function withMotion(update: () => void) {
+export function withMotion(update: () => void, kind: 'list' | 'match' = 'list') {
   const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
   if (!doc.startViewTransition || reducedMotion()) {
     update();
@@ -55,7 +57,7 @@ export function withMotion(update: () => void) {
   const root = document.documentElement;
   if (moving === 0) navBefore = root.dataset.nav;
   moving += 1;
-  root.dataset.nav = 'list';
+  root.dataset.nav = kind;
   void doc.startViewTransition(() => {
     try {
       flushSync(update);
@@ -66,7 +68,7 @@ export function withMotion(update: () => void) {
   }).finished.finally(() => {
     moving -= 1;
     // A navigation meanwhile set its own direction: leave that.
-    if (moving > 0 || root.dataset.nav !== 'list') return;
+    if (moving > 0 || root.dataset.nav !== kind) return;
     if (navBefore === undefined) delete root.dataset.nav;
     else root.dataset.nav = navBefore;
   });

@@ -3110,6 +3110,105 @@ body:has(.moment) .tabbar {
   padding: var(--space-5) var(--space-6) var(--space-6);
 }
 
+/* The match coming in (Match.tsx, the first time): the confetti bursts out,
+   then top to bottom the people, the title, the dish card (the moment: it
+   rises from below, lands with a little overshoot and settles at its tilt
+   while its shadow grows) and the buttons. Swiping into it, the swipe screen
+   draws back and fades over it first (Deck.tsx, data-nav="match"). */
+.moment--enter {
+  --enter: 120ms;
+}
+
+.moment--enter .confetti {
+  animation: confetti-burst 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+  animation-delay: calc(var(--enter) + var(--k) * 30ms);
+}
+
+.moment--enter .moment__close {
+  animation: moment-fade 0.3s ease-out both;
+  animation-delay: calc(var(--enter) + 80ms);
+}
+
+.moment--enter .moment__head > * {
+  animation: moment-rise 0.36s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  animation-delay: calc(var(--enter) + 80ms);
+}
+
+.moment--enter .moment__head > h1 {
+  animation-name: moment-title;
+  animation-delay: calc(var(--enter) + 180ms);
+}
+
+.moment--enter .match-card {
+  animation: match-card-land 0.62s cubic-bezier(0.34, 1.45, 0.6, 1) both;
+  animation-delay: calc(var(--enter) + 320ms);
+}
+
+.moment--enter .moment__actions > * {
+  animation: moment-rise 0.36s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  animation-delay: calc(var(--enter) + 650ms);
+}
+
+.moment--enter .moment__actions > :nth-child(2) {
+  animation-delay: calc(var(--enter) + 710ms);
+}
+
+@keyframes confetti-burst {
+  from {
+    translate: var(--from-x) var(--from-y);
+    scale: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes moment-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes moment-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes moment-title {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+}
+
+@keyframes match-card-land {
+  from {
+    opacity: 0;
+    transform: translateY(56px) scale(0.88) rotate(0deg);
+    box-shadow: none;
+  }
+
+  40% {
+    opacity: 1;
+  }
+}
+
+:root[data-nav='match']::view-transition-old(root) {
+  animation: match-swipe-out 0.24s cubic-bezier(0.4, 0, 1, 1) both;
+  z-index: 1;
+}
+
+:root[data-nav='match']::view-transition-new(root) {
+  animation: none;
+}
+
+@keyframes match-swipe-out {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
 .no-match-art {
   position: relative;
   width: 200px;
@@ -5232,7 +5331,7 @@ body:has(.moment) .tabbar {
   flex-direction: column;
   align-items: center;
   gap: var(--space-4);
-  margin-top: auto;
+  flex: none;
   text-align: center;
 }
 

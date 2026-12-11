@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router';
 import { AddToListSheet, loadProposals } from '../../components/AddToListSheet.tsx';
 import { Icon } from '../../components/Icon.tsx';
@@ -27,6 +27,9 @@ const CONFETTI = [
   { l: 120, t: 20, w: 9, h: 9, c: 'var(--sage-strong)', round: true },
 ];
 
+/** Matches whose moment has come in once: coming back to it (from the recipe) it's simply there. */
+const entered = new Set<string>();
+
 /**
  * The match moment. × goes to the decided home: nothing forces cooking now.
  * The main action sends what isn't at home to the list.
@@ -39,6 +42,9 @@ export function MatchView({ data }: { data: DeckData }) {
   const home = eveningPath(data.deck.for_date, todayIn(household!.timezone));
   const card = data.cards.find((c) => c.recipe_id === recipeId);
   const [sheet, setSheet] = useState(false);
+  // The first time: it builds in from the top, the dish card landing last (app.css, .moment--enter).
+  const [enter] = useState(() => !entered.has(`${data.deck.id}:${recipeId}`));
+  useEffect(() => { entered.add(`${data.deck.id}:${recipeId}`); }, [data.deck.id, recipeId]);
   const { data: match, error: matchError } = useLive<{
     recipe: Recipe; ingredients: RecipeIngredient[]; portion: Portion | null; matches: string[]; missing: number; mutual: boolean; mealId: string | null;
   }>(`match:${data.deck.id}:${recipeId}`, async () => {
@@ -79,12 +85,14 @@ export function MatchView({ data }: { data: DeckData }) {
 
   if (!recipe) return null;
   return (
-    <main className="screen moment">
+    <main className={`screen moment${enter ? ' moment--enter' : ''}`}>
       {CONFETTI.map((c, k) => (
         <span key={k} className="confetti" aria-hidden style={{
           left: `${(c.l / 390) * 100}%`, top: c.t, width: c.w, height: c.h, background: c.c,
           transform: c.r ? `rotate(${c.r}deg)` : undefined, borderRadius: c.round ? '50%' : 2,
-        }} />
+          // Where it bursts from: towards the middle, above the card.
+          '--from-x': `${(195 - c.l) * 0.7}px`, '--from-y': `${(170 - c.t) * 0.7}px`, '--k': k,
+        } as CSSProperties} />
       ))}
       <button type="button" className="icon-btn icon-btn--filled moment__close" aria-label={t('app.close')} onClick={() => navigate(home)}>
         <Icon name="x" />
@@ -108,15 +116,16 @@ export function MatchView({ data }: { data: DeckData }) {
       </article>
 
       <div className="moment__actions">
-        {match && match.missing === 0 && <p className="t-callout text-sage m-0 center">{t('match.nothingMissing')}</p>}
-        {match && match.missing > 0 && (
-          <Button block onClick={() => setSheet(true)}><Icon name="basket" /> {t('match.addIngredients')}</Button>
-        )}
+        {/* Shown with the rest, before the pantry check lands (most matches miss something),
+            so the buttons come in together. A tap before then opens the sheet once it has the ingredients. */}
+        {match && match.missing === 0
+          ? <p className="t-callout text-sage m-0 center">{t('match.nothingMissing')}</p>
+          : <Button block onClick={() => setSheet(true)}><Icon name="basket" /> {t('match.addIngredients')}</Button>}
         <Button block variant="secondary" onClick={() => navigate(`/recipes/${recipe.id}`)}>{t('match.viewRecipe')}</Button>
       </div>
 
       {/* Once the groceries are sorted, the evening is decided: back to Ce soir. */}
-      <AddToListSheet open={sheet} onClose={() => setSheet(false)} onAdded={() => navigate(home)} meals={listMeals} />
+      <AddToListSheet open={sheet && !!match} onClose={() => setSheet(false)} onAdded={() => navigate(home)} meals={listMeals} />
     </main>
   );
 }
