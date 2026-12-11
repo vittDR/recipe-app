@@ -58,7 +58,7 @@ export const en = {
     createMeta: 'Then invite the others',
     joinRow: 'Join a household',
     joinMeta: 'With the code you received',
-    suggestions: ['Our place 🛋️', 'You + Me = ❤️', 'Home 🏠'],
+    suggestions: ['Our place 🛋️', 'You + Me = ❤️', 'The flatmates 🔑', 'Home 🏠'],
   },
   invite: {
     title: 'Invite the rest of your household',

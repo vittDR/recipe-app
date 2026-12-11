@@ -56,7 +56,7 @@ export const fr: Dictionary = {
     createMeta: 'Puis invitez les autres membres',
     joinRow: 'Rejoindre un foyer',
     joinMeta: 'Avec le code reçu',
-    suggestions: ['Chez nous 🛋️', 'Toi + Moi = ❤️', 'Maison 🏠'],
+    suggestions: ['Chez nous 🛋️', 'Toi + Moi = ❤️', 'La coloc 🔑', 'Maison 🏠'],
   },
   invite: {
     title: 'Invitez les autres membres du foyer',
