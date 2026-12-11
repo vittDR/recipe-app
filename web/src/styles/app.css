@@ -3749,6 +3749,11 @@ body:has(.moment) .tabbar {
   flex-shrink: 0;
 }
 
+/* Without a progress bar, Skip still sits on the right. */
+.ob__bar > .ob__skip {
+  margin-left: auto;
+}
+
 /* One continuous bar: line-strong track, accent fill grown from the step before. */
 .ob__progress {
   flex: 1;
@@ -4185,24 +4190,6 @@ body:has(.moment) .tabbar {
   background: var(--accent);
 }
 
-.macro-calc__answers {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
-}
-
-.macro-calc__answer {
-  height: 32px;
-  padding: 0 var(--space-5);
-  border: 0;
-  border-radius: var(--radius-chip);
-  background: var(--sunken);
-  font: var(--t-callout);
-  font-weight: 500;
-  color: var(--ink);
-}
-
 .macro-calc__q {
   flex: 1;
   display: flex;
@@ -4554,7 +4541,25 @@ body:has(.moment) .tabbar {
   padding-bottom: var(--space-4);
 }
 
-/* "No data is shared": a lock and a phone in a soft container. */
+/*
+ * iOS keeps the layout viewport under the keyboard: shrink the screen to what
+ * is left above it, so the number sits between the title and "Next" instead
+ * of behind them.
+ */
+.macro-calc--keyboard {
+  min-height: calc(100dvh - var(--kb, 0px));
+}
+
+.macro-calc--keyboard .macro-calc__title {
+  margin-top: var(--space-5);
+}
+
+.macro-calc--keyboard .macro-calc__value {
+  gap: var(--space-5);
+  padding: var(--space-4) 0;
+}
+
+/* "No data is shared": a phone with a lock, in a sage container. */
 .macro-calc__private {
   display: flex;
   align-items: center;
@@ -4563,10 +4568,10 @@ body:has(.moment) .tabbar {
   margin: 0 0 var(--space-4);
   padding: 10px var(--space-5);
   border-radius: var(--radius-md);
-  background: var(--sunken);
+  background: var(--sage-soft);
   font: var(--t-footnote);
   font-weight: 500;
-  color: var(--ink-2);
+  color: var(--sage-strong);
   text-align: left;
 }
 
@@ -4574,11 +4579,9 @@ body:has(.moment) .tabbar {
   margin-bottom: 0;
 }
 
-.macro-calc__private-icons {
+.macro-calc__private-icon {
   flex: none;
   display: inline-flex;
-  gap: 2px;
-  color: var(--muted);
 }
 
 /* Holds the keyboard between number questions (MacroHelper KeyboardKeeper): out of sight, 16px so iOS doesn't zoom. */
