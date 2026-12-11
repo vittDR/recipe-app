@@ -5,18 +5,24 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { APP_NAME } from './src/brand.ts';
 
-// The build, shown at the bottom of Us › App settings: the commit (Cloudflare
-// Pages gives it; locally, git) and when it was built, in UTC.
-function commit(): string {
-  const sha = process.env.CF_PAGES_COMMIT_SHA;
-  if (sha) return sha.slice(0, 7);
+// The build number, shown at the bottom of Us › App settings: one more for
+// each change merged into main (its first-parent commits), counted from 100
+// for the change that brought it in. Without git history (a copy, or a fetch
+// that fails), the commit instead.
+const FIRST = { commits: 169, build: 100 };
+function buildNumber(): string {
+  const git = (args: string) => execSync(`git ${args}`, { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
   try {
-    return execSync('git rev-parse --short=7 HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+    // Cloudflare Pages may clone only the last commits: fetch the rest to count them.
+    if (git('rev-parse --is-shallow-repository') === 'true') git('fetch --quiet --unshallow');
+    const count = Number(git('rev-list --count --first-parent HEAD'));
+    if (count >= FIRST.commits) return String(FIRST.build + count - FIRST.commits);
   } catch {
-    return 'dev';
+    // Below: the commit.
   }
+  return process.env.CF_PAGES_COMMIT_SHA?.slice(0, 7) ?? 'dev';
 }
-const BUILD = `${commit()} · ${new Date().toISOString().slice(0, 16).replace('T', ' ')}`;
+const BUILD = buildNumber();
 
 const logic = fileURLToPath(new URL('../supabase/functions/_shared/logic', import.meta.url));
 
