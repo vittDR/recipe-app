@@ -809,6 +809,7 @@ export const fr: Dictionary = {
     title: 'Réglages de l’app',
     appearance: 'Apparence',
     appearanceHint: 'Enregistré sur cet appareil.',
+    appearanceSoon: 'Le mode sombre arrive bientôt.',
     themes: {
       system: 'Automatique',
       light: 'Clair',

@@ -812,6 +812,7 @@ export const en = {
     title: 'App settings',
     appearance: 'Appearance',
     appearanceHint: 'Saved on this device.',
+    appearanceSoon: 'Dark mode is coming soon.',
     themes: {
       system: 'Automatic',
       light: 'Light',

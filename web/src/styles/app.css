@@ -458,6 +458,10 @@ a {
   box-shadow: var(--shadow-control);
 }
 
+.segmented[aria-disabled='true'] {
+  opacity: 0.5;
+}
+
 /* ---------- Cards & lists ---------- */
 
 .card {

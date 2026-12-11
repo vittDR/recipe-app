@@ -3,12 +3,15 @@
 import { readLocal, removeLocal, writeLocal } from './storage.ts';
 
 export type Theme = 'system' | 'light' | 'dark';
+/** Dark mode is switched off for now: the app is always light and the setting is greyed out. */
+export const DARK_MODE_ENABLED = false;
 export const THEMES: Theme[] = ['system', 'light', 'dark'];
 const STORAGE_KEY = 'dineamite.theme';
 // Keep in sync with --paper in tokens.css.
 const PAPER = { light: '#F8F5F0', dark: '#181614' } as const;
 
 export function getTheme(): Theme {
+  if (!DARK_MODE_ENABLED) return 'light';
   const saved = readLocal(STORAGE_KEY);
   return saved === 'light' || saved === 'dark' ? saved : 'system';
 }
@@ -26,6 +29,7 @@ export function applyTheme(theme: Theme) {
 }
 
 export function setTheme(theme: Theme) {
+  if (!DARK_MODE_ENABLED) return;
   applyTheme(theme);
   if (theme === 'system') removeLocal(STORAGE_KEY);
   else writeLocal(STORAGE_KEY, theme);
