@@ -247,7 +247,7 @@
   },
   {
     "id": "44014971-c303-5c66-99b6-408d062f887b",
-    "title": "Rigatoni alla gricia",
+    "title": "Rigatoni alla gricia (guanciale & pecorino)",
     "language": "en",
     "servings": 2,
     "prep_min": 5,
@@ -299,7 +299,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Rigatoni alla gricia",
+        "title": "Rigatoni alla gricia (guanciale et pecorino)",
         "steps": [
           "Faire fondre le guanciale dans une poêle sans matière grasse à feu moyen-doux 8 à 10 min jusqu'à ce qu'il soit doré et croustillant sur les bords.",
           "Cuire les rigatoni dans l'eau légèrement salée jusqu'à 1 min avant al dente.",
@@ -588,7 +588,7 @@
   },
   {
     "id": "4d738034-0dd6-5c57-a1c9-5f0231aa0f1f",
-    "title": "Pasta e patate con la provola",
+    "title": "Pasta and potatoes with provola",
     "language": "en",
     "servings": 2,
     "prep_min": 15,
@@ -680,7 +680,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Pasta e patate con la provola",
+        "title": "Pâtes aux pommes de terre et à la provola",
         "steps": [
           "Faire revenir doucement l'oignon, le céleri, la carotte et la pancetta dans l'huile 8 min.",
           "Ajouter les pommes de terre et les tomates, remuer 2 min, puis verser le bouillon et ajouter la croûte de parmesan.",
@@ -705,7 +705,7 @@
   },
   {
     "id": "092b0b7f-8e74-5a6d-9a30-ea5ae8b775ae",
-    "title": "Spaghetti alla Nerano",
+    "title": "Spaghetti alla Nerano (fried zucchini & provolone)",
     "language": "en",
     "servings": 2,
     "prep_min": 10,
@@ -774,7 +774,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Spaghetti alla Nerano",
+        "title": "Spaghetti alla Nerano (courgettes frites et provolone)",
         "steps": [
           "Faire frire les rondelles de courgette dans l'huile chaude en plusieurs fois jusqu'à ce qu'elles soient dorées, puis les égoutter sur du papier et les saler.",
           "Mettre les courgettes frites dans une grande poêle avec l'huile d'olive et quelques feuilles de basilic.",
@@ -799,7 +799,7 @@
   },
   {
     "id": "c8dac43c-cc67-56d9-bdbb-20354e283f60",
-    "title": "Ziti alla Genovese",
+    "title": "Ziti alla Genovese (slow-cooked onion & beef ragù)",
     "language": "en",
     "servings": 2,
     "prep_min": 20,
@@ -879,7 +879,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Ziti alla Genovese",
+        "title": "Ziti alla Genovese (ragù de bœuf aux oignons fondants)",
         "steps": [
           "Saisir le bœuf dans l'huile dans une cocotte 5 min, puis ajouter la carotte et le céleri 3 min.",
           "Ajouter tous les oignons avec une pincée de sel (et le laurier), mélanger, couvrir et cuire à feu très doux 2 heures en remuant de temps en temps. Les oignons rendent leur propre eau.",
@@ -904,7 +904,7 @@
   },
   {
     "id": "46d48f02-fd26-5915-ba07-185429ac00ec",
-    "title": "Linguine allo scoglio",
+    "title": "Seafood linguine",
     "language": "en",
     "servings": 2,
     "prep_min": 25,
@@ -986,7 +986,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Linguine allo scoglio",
+        "title": "Linguine aux fruits de mer",
         "steps": [
           "Mettre les moules et les palourdes dans une poêle chaude couverte avec 1 c. à soupe d'huile et 1 gousse d'ail jusqu'à ce qu'elles s'ouvrent, 3 à 4 min. En décortiquer la plupart, en garder quelques-unes entières et filtrer le jus.",
           "Dans une grande poêle, faire revenir l'autre gousse d'ail et le piment dans le reste de l'huile 1 min, puis ajouter les calamars 2 min.",
@@ -1011,7 +1011,7 @@
   },
   {
     "id": "31e6fc76-3ec7-5856-b7a2-9d4c184ea40e",
-    "title": "Pasta e piselli",
+    "title": "Pasta with peas",
     "language": "en",
     "servings": 2,
     "prep_min": 10,
@@ -1086,7 +1086,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Pasta e piselli",
+        "title": "Pâtes aux petits pois",
         "steps": [
           "Faire revenir doucement l'oignon (et la pancetta) dans l'huile 8 min jusqu'à ce qu'il soit tendre.",
           "Ajouter les petits pois, remuer 2 min, puis verser la moitié du bouillon et laisser mijoter 10 min.",
@@ -1109,7 +1109,7 @@
   },
   {
     "id": "0f204622-95cd-5511-9ce4-c0972697e290",
-    "title": "Spaghetti al pomodoro e basilico",
+    "title": "Spaghetti with tomato and basil",
     "language": "en",
     "servings": 2,
     "prep_min": 10,
@@ -1172,7 +1172,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Spaghetti al pomodoro e basilico",
+        "title": "Spaghetti à la tomate et au basilic",
         "steps": [
           "Faire revenir doucement l'ail dans 2 c. à soupe d'huile 2 min, puis ajouter les tomates et une pincée de sel.",
           "Laisser mijoter 15 min jusqu'à ce que la sauce épaississe, puis retirer l'ail et ajouter la moitié du basilic déchiré.",
@@ -1195,7 +1195,7 @@
   },
   {
     "id": "df7db4e6-c70d-5b87-8dfc-7f77c2c6fc36",
-    "title": "Pasta e cucozza",
+    "title": "Neapolitan pasta with pumpkin",
     "language": "en",
     "servings": 2,
     "prep_min": 15,
@@ -1271,7 +1271,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Pasta e cucozza (pâtes à la courge)",
+        "title": "Pâtes à la courge à la napolitaine",
         "steps": [
           "Faire revenir doucement l'ail et le piment dans 2 c. à soupe d'huile 1 min.",
           "Ajouter la courge avec une pincée de sel et cuire 5 min en remuant.",
@@ -1294,7 +1294,7 @@
   },
   {
     "id": "cbcf379c-e52a-52bd-b2a3-4b8dba8dddce",
-    "title": "Spaghetti al limone",
+    "title": "Lemon spaghetti",
     "language": "en",
     "servings": 2,
     "prep_min": 5,
@@ -1357,7 +1357,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Spaghetti al limone",
+        "title": "Spaghetti au citron",
         "steps": [
           "Râper finement le zeste des deux citrons et presser le jus d'un.",
           "Faire fondre le beurre dans une grande poêle à feu doux avec la moitié du zeste.",
@@ -1382,7 +1382,7 @@
   },
   {
     "id": "7edc8ade-e00b-58fb-b048-1a75ebd63a04",
-    "title": "Pasta alla Norma",
+    "title": "Pasta alla Norma (eggplant & ricotta salata)",
     "language": "en",
     "servings": 2,
     "prep_min": 15,
@@ -1451,7 +1451,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Pasta alla Norma",
+        "title": "Pasta alla Norma (aubergines et ricotta salata)",
         "steps": [
           "Si on le souhaite, saler l'aubergine et la laisser dégorger 20 min, puis la sécher.",
           "Faire frire l'aubergine dans l'huile chaude en plusieurs fois jusqu'à ce qu'elle soit dorée, l'égoutter sur du papier et la saler.",
@@ -1474,7 +1474,7 @@
   },
   {
     "id": "2ede8fd5-8c48-576d-ad2d-c292e0aeb89d",
-    "title": "Busiate al pesto alla trapanese",
+    "title": "Busiate with Trapani pesto (tomato & almond)",
     "language": "en",
     "servings": 2,
     "prep_min": 15,
@@ -1545,7 +1545,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Busiate au pesto trapanais",
+        "title": "Busiate au pesto trapanais (tomate et amandes)",
         "steps": [
           "Inciser les tomates, les plonger 30 secondes dans l'eau bouillante, les peler et retirer la plupart des graines.",
           "Au mortier, écraser l'ail avec une pincée de sel, puis les amandes, puis le basilic.",
@@ -1568,7 +1568,7 @@
   },
   {
     "id": "0199bad9-2cc2-583c-b366-47f4121f8c97",
-    "title": "Maccheroni con pesce spada e melanzane",
+    "title": "Maccheroni with swordfish and eggplant",
     "language": "en",
     "servings": 2,
     "prep_min": 15,
@@ -1667,7 +1667,7 @@
   },
   {
     "id": "c5b06c11-def3-5e74-854f-c555c99a6262",
-    "title": "Pasta ca' muddica",
+    "title": "Pasta ca' muddica (anchovies & breadcrumbs)",
     "language": "en",
     "servings": 2,
     "prep_min": 5,
@@ -1756,7 +1756,7 @@
   },
   {
     "id": "bce3e610-85be-546a-a4d6-f68b5574ab5c",
-    "title": "Bucatini con i broccoli arriminati",
+    "title": "Bucatini con i broccoli arriminati (cauliflower, anchovies & raisins)",
     "language": "en",
     "servings": 2,
     "prep_min": 15,
@@ -1858,7 +1858,7 @@
   },
   {
     "id": "858dbb30-231d-5102-80a9-850e49532bd1",
-    "title": "Orecchiette con le cime di rapa",
+    "title": "Orecchiette with broccoli rabe",
     "language": "en",
     "servings": 2,
     "prep_min": 15,
@@ -1924,7 +1924,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Orecchiette aux cime di rapa (brocoli-rave)",
+        "title": "Orecchiette au brocoli-rave",
         "steps": [
           "Porter à ébullition une grande casserole d'eau salée et y mettre les cime di rapa, en gardant les feuilles, les bouquets et la partie tendre des tiges.",
           "Après 3 min, ajouter les orecchiette dans la même casserole et cuire jusqu'à al dente.",
@@ -1947,7 +1947,7 @@
   },
   {
     "id": "70fb5862-132a-5900-a674-a5fb477f9694",
-    "title": "Spaghetti all'assassina",
+    "title": "Spaghetti all'assassina (charred spicy tomato)",
     "language": "en",
     "servings": 2,
     "prep_min": 5,
@@ -2014,7 +2014,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Spaghetti all'assassina",
+        "title": "Spaghetti all'assassina (tomate épicée caramélisée)",
         "steps": [
           "Mélanger la passata, le concentré de tomate et 600 ml d'eau avec une bonne pincée de sel (et le sucre) dans une casserole et garder au chaud.",
           "Dans une grande poêle en fer ou à fond épais, chauffer l'huile avec l'ail et le piment 2 min, puis ajouter une louche de bouillon de tomate et le faire réduire 2 min.",
@@ -2037,7 +2037,7 @@
   },
   {
     "id": "31ea0de1-b441-50d2-8115-4963e4841aaf",
-    "title": "Cavatelli cozze e fagioli",
+    "title": "Cavatelli with mussels and beans",
     "language": "en",
     "servings": 2,
     "prep_min": 20,
@@ -2128,7 +2128,7 @@
   },
   {
     "id": "53fd1cd2-ee56-5ebb-98f2-9d87aa4e923f",
-    "title": "Ciceri e tria",
+    "title": "Ciceri e tria (chickpeas & fried pasta)",
     "language": "en",
     "servings": 2,
     "prep_min": 15,
@@ -2233,7 +2233,7 @@
   },
   {
     "id": "44c0f9ca-8e39-5a0e-8839-6107558bae02",
-    "title": "Maccheroni alla pastora",
+    "title": "Maccheroni alla pastora (ricotta & sausage)",
     "language": "en",
     "servings": 2,
     "prep_min": 5,
@@ -2316,7 +2316,7 @@
   },
   {
     "id": "94c6155e-a47a-5d30-8770-0a9637fc08a3",
-    "title": "Malloreddus alla campidanese",
+    "title": "Malloreddus alla campidanese (sausage & saffron)",
     "language": "en",
     "servings": 2,
     "prep_min": 10,
@@ -2411,7 +2411,7 @@
   },
   {
     "id": "309bbcfc-a7b6-5768-b914-986099957842",
-    "title": "Fregola con le arselle",
+    "title": "Fregola with clams",
     "language": "en",
     "servings": 2,
     "prep_min": 15,
@@ -2506,7 +2506,7 @@
   },
   {
     "id": "f08f9587-cff4-57f8-8f72-0d08423c9d6b",
-    "title": "Pici all'aglione",
+    "title": "Pici all'aglione (garlicky tomato sauce)",
     "language": "en",
     "servings": 2,
     "prep_min": 10,
@@ -2590,7 +2590,7 @@
   },
   {
     "id": "34dcc00d-f0b3-56d1-aab6-48326d557f57",
-    "title": "Pici alle briciole",
+    "title": "Pici alle briciole (garlic breadcrumbs)",
     "language": "en",
     "servings": 2,
     "prep_min": 5,
@@ -2671,7 +2671,7 @@
   },
   {
     "id": "bbc002f9-a209-5616-8146-76993e1fb8a7",
-    "title": "Strangozzi alla spoletina",
+    "title": "Strangozzi alla spoletina (tomato, garlic & chilli)",
     "language": "en",
     "servings": 2,
     "prep_min": 10,
@@ -2755,7 +2755,7 @@
   },
   {
     "id": "a3379f06-7b4a-5908-94ab-6b5ae434248f",
-    "title": "Pappardelle al sugo di coniglio",
+    "title": "Pappardelle with rabbit ragù",
     "language": "en",
     "servings": 2,
     "prep_min": 20,
@@ -2851,7 +2851,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Pappardelle à la sauce au lapin",
+        "title": "Pappardelle au ragù de lapin",
         "steps": [
           "Faire dorer le lapin dans l'huile à feu vif 6 min, puis le retirer.",
           "Dans la même cocotte, faire revenir doucement l'oignon, la carotte, le céleri, l'ail, le romarin et la sauge 8 min.",
@@ -2876,7 +2876,7 @@
   },
   {
     "id": "c18a56cd-0ea7-5f84-a850-1a199081e197",
-    "title": "Tagliatelle al ragù alla bolognese",
+    "title": "Tagliatelle bolognese",
     "language": "en",
     "servings": 2,
     "prep_min": 20,
@@ -2972,7 +2972,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Tagliatelle au ragù à la bolognaise",
+        "title": "Tagliatelle à la bolognaise",
         "steps": [
           "Faire fondre la pancetta dans l'huile dans une cocotte à fond épais à feu doux 5 min, puis ajouter l'oignon, la carotte et le céleri et cuire doucement 10 min.",
           "Ajouter le bœuf et le faire bien dorer à feu moyen-vif en l'émiettant, environ 10 min.",
@@ -2997,7 +2997,7 @@
   },
   {
     "id": "2485a6c1-0e56-59e8-9449-ed575a6b9045",
-    "title": "Tagliatelle ai funghi porcini",
+    "title": "Tagliatelle with porcini",
     "language": "en",
     "servings": 2,
     "prep_min": 15,
@@ -3086,7 +3086,7 @@
   },
   {
     "id": "e669cb95-267c-5693-b452-8894f9b68154",
-    "title": "Gramigna alla salsiccia",
+    "title": "Gramigna with sausage",
     "language": "en",
     "servings": 2,
     "prep_min": 10,
@@ -3177,7 +3177,7 @@
   },
   {
     "id": "12b67b26-77ee-5a46-90cc-df3a01c85aaf",
-    "title": "Trofie al pesto genovese con patate e fagiolini",
+    "title": "Trofie with pesto, potatoes and green beans",
     "language": "en",
     "servings": 2,
     "prep_min": 20,
@@ -3277,7 +3277,7 @@
   },
   {
     "id": "4769413f-7cff-5feb-be49-8442a9b505ea",
-    "title": "Bigoli in salsa",
+    "title": "Bigoli in salsa (onions & anchovies)",
     "language": "en",
     "servings": 2,
     "prep_min": 10,
@@ -3361,7 +3361,7 @@
   },
   {
     "id": "dfdeb08f-b133-5f51-9e01-9c32c80d1815",
-    "title": "Pizzoccheri della Valtellina",
+    "title": "Pizzoccheri della Valtellina (buckwheat pasta, cabbage & cheese)",
     "language": "en",
     "servings": 2,
     "prep_min": 15,
@@ -3434,7 +3434,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Pizzoccheri de la Valteline",
+        "title": "Pizzoccheri de la Valteline (pâtes de sarrasin, chou et fromage)",
         "steps": [
           "Mettre les pommes de terre et le chou dans une grande casserole d'eau bouillante salée et cuire 5 min.",
           "Ajouter les pizzoccheri et cuire le tout environ 10 min, jusqu'à ce que les pâtes soient tendres.",
@@ -3457,7 +3457,7 @@
   },
   {
     "id": "f2da2dca-074c-5f64-bad7-df0ff744aff8",
-    "title": "Tajarin burro e salvia",
+    "title": "Tajarin with butter and sage",
     "language": "en",
     "servings": 2,
     "prep_min": 5,
@@ -3536,7 +3536,7 @@
   },
   {
     "id": "d48f93e8-3a3c-5a22-b4ae-36beab05f5aa",
-    "title": "Chitarra con le pallottine",
+    "title": "Spaghetti alla chitarra with mini meatballs",
     "language": "en",
     "servings": 2,
     "prep_min": 30,
@@ -3639,7 +3639,7 @@
   },
   {
     "id": "aeef05d1-2caf-5535-bd96-5a76e63d936e",
-    "title": "Paccheri al ragù napoletano",
+    "title": "Paccheri with Neapolitan ragù",
     "language": "en",
     "servings": 2,
     "prep_min": 20,
@@ -3744,7 +3744,7 @@
   },
   {
     "id": "6b4e44bc-161f-5bf9-9f07-25cceeeb6690",
-    "title": "Spaghetti alla scarpariello",
+    "title": "Spaghetti alla scarpariello (cherry tomato & pecorino)",
     "language": "en",
     "servings": 2,
     "prep_min": 5,
@@ -3813,7 +3813,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Spaghetti alla scarpariello",
+        "title": "Spaghetti alla scarpariello (tomates cerises et pecorino)",
         "steps": [
           "Faire revenir doucement l'ail et le piment dans l'huile 1 min.",
           "Ajouter les tomates cerises avec une pincée de sel et cuire à feu vif 8 min en les pressant pour qu'elles rendent leur jus. Retirer l'ail.",
@@ -3836,7 +3836,7 @@
   },
   {
     "id": "2fc88e2c-e0c0-51e2-81c0-0c3f5ba3d231",
-    "title": "Vermicelli con le vongole fujute",
+    "title": "Vermicelli con le vongole fujute (tomato, garlic & parsley)",
     "language": "en",
     "servings": 2,
     "prep_min": 5,
@@ -3925,7 +3925,7 @@
   },
   {
     "id": "49d2d3c2-cb42-51cc-aae0-6f92c0367527",
-    "title": "Pasta e broccoli",
+    "title": "Pasta with broccoli",
     "language": "en",
     "servings": 2,
     "prep_min": 10,
@@ -3992,7 +3992,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Pasta e broccoli",
+        "title": "Pâtes au brocoli",
         "steps": [
           "Faire revenir doucement l'ail et le piment dans l'huile 1 min.",
           "Ajouter le brocoli avec une pincée de sel et remuer 3 min, puis verser la moitié du bouillon et laisser mijoter 10 min, jusqu'à ce qu'il soit tendre. Retirer l'ail et écraser le brocoli à la cuillère.",
@@ -4013,7 +4013,7 @@
   },
   {
     "id": "8f3780df-6eb6-5a74-abde-bacbe030507f",
-    "title": "Pasta salsiccia e friarielli",
+    "title": "Pasta with sausage and broccoli rabe",
     "language": "en",
     "servings": 2,
     "prep_min": 15,
@@ -4078,7 +4078,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Pâtes à la saucisse et aux friarielli",
+        "title": "Pâtes à la saucisse et au brocoli-rave",
         "steps": [
           "Faire dorer la saucisse dans 1 c. à soupe d'huile en l'émiettant 6 min, puis la retirer.",
           "Dans la même poêle, faire revenir doucement l'ail et le piment dans le reste de l'huile 1 min.",
@@ -4101,7 +4101,7 @@
   },
   {
     "id": "db325334-5129-52d5-ad0c-f92d7ce88be9",
-    "title": "Linguine al sugo di polpo",
+    "title": "Linguine with octopus sauce",
     "language": "en",
     "servings": 2,
     "prep_min": 15,
@@ -4197,7 +4197,7 @@
   },
   {
     "id": "135bf5b7-242a-5d80-8c77-d1c17980cdeb",
-    "title": "Frittata di maccheroni",
+    "title": "Frittata di maccheroni (spaghetti omelette)",
     "language": "en",
     "servings": 2,
     "prep_min": 10,
@@ -4285,7 +4285,7 @@
   },
   {
     "id": "97376e52-e680-54e0-b5cf-88aaa6b5a023",
-    "title": "Spaghetti alla carrettiera",
+    "title": "Spaghetti alla carrettiera (raw tomato & garlic)",
     "language": "en",
     "servings": 2,
     "prep_min": 10,
@@ -4371,7 +4371,7 @@
   },
   {
     "id": "1c8de0cd-6061-5d0f-b2ef-0a8f05f1d35a",
-    "title": "Spaghetti al nero di seppia",
+    "title": "Squid-ink spaghetti",
     "language": "en",
     "servings": 2,
     "prep_min": 20,
@@ -4470,7 +4470,7 @@
   },
   {
     "id": "d2f8bb52-f3ca-574d-9367-794d54cf798d",
-    "title": "Fettuccine ai carciofi",
+    "title": "Fettuccine with artichokes",
     "language": "en",
     "servings": 2,
     "prep_min": 20,
@@ -4570,7 +4570,7 @@
   },
   {
     "id": "6865ce3a-4224-5052-862c-47064801d119",
-    "title": "Orecchiette al ragù di braciole",
+    "title": "Orecchiette with braciole ragù (beef rolls)",
     "language": "en",
     "servings": 2,
     "prep_min": 25,
@@ -4678,7 +4678,7 @@
   },
   {
     "id": "4dfbb95d-c037-5569-800f-00950b71f193",
-    "title": "Chitarra al ragù d'agnello e peperoni",
+    "title": "Spaghetti alla chitarra with lamb and pepper ragù",
     "language": "en",
     "servings": 2,
     "prep_min": 15,
@@ -4784,7 +4784,7 @@
   },
   {
     "id": "f9a6976d-a7fc-5ddc-ab8a-df046e227d78",
-    "title": "Pasta alla pecorara",
+    "title": "Pasta alla pecorara (garden vegetables & ricotta)",
     "language": "en",
     "servings": 2,
     "prep_min": 20,
@@ -4887,7 +4887,7 @@
   },
   {
     "id": "e16409e7-056c-5b85-acec-cd1e44611540",
-    "title": "Spaghetti alla busara",
+    "title": "Spaghetti alla busara (langoustines in tomato)",
     "language": "en",
     "servings": 2,
     "prep_min": 15,
@@ -4985,7 +4985,7 @@
   },
   {
     "id": "7c918662-81e3-56fe-b6c8-b5eea6506ab3",
-    "title": "Penne strascicate alla fiorentina",
+    "title": "Penne strascicate alla fiorentina (meat sauce)",
     "language": "en",
     "servings": 2,
     "prep_min": 15,
@@ -5070,7 +5070,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Penne strascicate à la florentine",
+        "title": "Penne strascicate à la florentine (sauce à la viande)",
         "steps": [
           "Faire revenir doucement l'oignon, la carotte, le céleri et l'ail dans l'huile 10 min.",
           "Ajouter le bœuf et le faire bien dorer en l'émiettant 10 min. Déglacer au vin et le laisser s'évaporer.",
@@ -5095,7 +5095,7 @@
   },
   {
     "id": "f3469f00-7480-5c75-993e-0fa0b61fa7b1",
-    "title": "Tagliatelle al prosciutto",
+    "title": "Tagliatelle with prosciutto",
     "language": "en",
     "servings": 2,
     "prep_min": 5,
@@ -5173,7 +5173,7 @@
   },
   {
     "id": "a5f704f0-6dfc-53f1-971d-18fa06f2a9f5",
-    "title": "Spaghetti col tonno",
+    "title": "Spaghetti with tuna and tomato",
     "language": "en",
     "servings": 2,
     "prep_min": 5,
@@ -5265,7 +5265,7 @@
   },
   {
     "id": "85cea5be-0e7f-53a5-988a-8fb10a1de52c",
-    "title": "Tortelli d'erbetta burro e parmigiano",
+    "title": "Chard tortelli with butter and parmesan",
     "language": "en",
     "servings": 2,
     "prep_min": 75,
@@ -5370,7 +5370,7 @@
   },
   {
     "id": "b0b70f8d-da42-527d-a0fa-fe7733708c27",
-    "title": "Passatelli in brodo",
+    "title": "Passatelli in brodo (parmesan dumplings in broth)",
     "language": "en",
     "servings": 2,
     "prep_min": 15,
@@ -5433,7 +5433,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Passatelli en bouillon",
+        "title": "Passatelli en bouillon (quenelles de parmesan et chapelure)",
         "steps": [
           "Mélanger la chapelure, le parmesan, les œufs, la muscade (et le zeste de citron) avec une pincée de sel en une pâte ferme et compacte. L'emballer et la laisser reposer 30 min.",
           "Porter le bouillon à légère ébullition.",
@@ -5456,7 +5456,7 @@
   },
   {
     "id": "77f440dc-72ee-52c6-b18e-a46ea3d8a08b",
-    "title": "Culurgiones al pomodoro",
+    "title": "Culurgiones (Sardinian potato ravioli) with tomato sauce",
     "language": "en",
     "servings": 2,
     "prep_min": 90,
@@ -5536,7 +5536,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Culurgiones à la sauce tomate",
+        "title": "Culurgiones (raviolis sardes aux pommes de terre) à la sauce tomate",
         "steps": [
           "Pétrir la semoule avec 100 ml d'eau tiède, 1 c. à soupe d'huile et une pincée de sel en une pâte lisse pendant 10 min, l'emballer et la laisser reposer 30 min.",
           "Cuire les pommes de terre dans leur peau jusqu'à ce qu'elles soient tendres, environ 25 min, puis les peler et les écraser.",
@@ -5561,7 +5561,7 @@
   },
   {
     "id": "945d7f39-d6a7-52b4-bb9e-f5b09c040923",
-    "title": "Trofie al sugo di noci",
+    "title": "Trofie with walnut sauce",
     "language": "en",
     "servings": 2,
     "prep_min": 15,
@@ -5650,7 +5650,7 @@
   },
   {
     "id": "4b0dc00d-110f-5d52-8f59-e96bef5a0f2f",
-    "title": "Pasta zucchine e uova",
+    "title": "Pasta with zucchini and eggs",
     "language": "en",
     "servings": 2,
     "prep_min": 10,
@@ -5743,7 +5743,7 @@
   },
   {
     "id": "99ddb309-bdde-5005-a8ee-7dd00f1cdb4f",
-    "title": "Pasta piselli e prosciutto cotto",
+    "title": "Pasta with peas and ham",
     "language": "en",
     "servings": 2,
     "prep_min": 5,
@@ -5835,7 +5835,7 @@
   },
   {
     "id": "ee813104-191d-5939-ac7e-289239fa3e2a",
-    "title": "Pasta al pomodoro e ricotta",
+    "title": "Pasta with tomato and ricotta",
     "language": "en",
     "servings": 2,
     "prep_min": 5,
@@ -5924,7 +5924,7 @@
   },
   {
     "id": "8927eeba-177b-5e65-841e-a794e4c0a62a",
-    "title": "Pasta salsiccia e funghi",
+    "title": "Pasta with sausage and mushrooms",
     "language": "en",
     "servings": 2,
     "prep_min": 10,
@@ -6020,7 +6020,7 @@
   },
   {
     "id": "7f0fc990-57e8-56ac-86f5-0ac667871791",
-    "title": "Pasta zucchine e pomodorini",
+    "title": "Pasta with zucchini and cherry tomatoes",
     "language": "en",
     "servings": 2,
     "prep_min": 10,
@@ -6106,7 +6106,7 @@
   },
   {
     "id": "3cbe89ff-817f-5dc1-8864-f3150efb1672",
-    "title": "Pasta al pesto di rucola",
+    "title": "Pasta with arugula pesto",
     "language": "en",
     "servings": 2,
     "prep_min": 10,
@@ -6194,7 +6194,7 @@
   },
   {
     "id": "86c818a7-bc0f-536e-a82a-0a88ab2c9023",
-    "title": "Pasta melanzane e pomodorini",
+    "title": "Pasta with eggplant and cherry tomatoes",
     "language": "en",
     "servings": 2,
     "prep_min": 10,
@@ -6280,7 +6280,7 @@
   },
   {
     "id": "6c42fa60-8724-5de1-a1ba-c33ad4f0893a",
-    "title": "Pasta al forno",
+    "title": "Italian baked pasta",
     "language": "en",
     "servings": 2,
     "prep_min": 15,
@@ -6388,7 +6388,7 @@
   },
   {
     "id": "329c7e4f-434b-5636-9925-62c832fad816",
-    "title": "Pasta zucca e salsiccia",
+    "title": "Pasta with pumpkin and sausage",
     "language": "en",
     "servings": 2,
     "prep_min": 10,
@@ -6476,7 +6476,7 @@
   },
   {
     "id": "5c3c422a-5a04-561f-834d-2a5cde1dd678",
-    "title": "Pasta ai funghi trifolati",
+    "title": "Pasta with garlic and parsley mushrooms",
     "language": "en",
     "servings": 2,
     "prep_min": 10,
@@ -6566,7 +6566,7 @@
   },
   {
     "id": "fcd55a10-413a-59b1-8c6e-06e89d45e301",
-    "title": "Pasta al ragù di salsiccia",
+    "title": "Pasta with sausage ragù",
     "language": "en",
     "servings": 2,
     "prep_min": 10,
@@ -6657,7 +6657,7 @@
   },
   {
     "id": "42383031-548f-5da1-8b41-557004473250",
-    "title": "Pasta spinaci e ricotta",
+    "title": "Pasta with spinach and ricotta",
     "language": "en",
     "servings": 2,
     "prep_min": 5,
@@ -6746,7 +6746,7 @@
   },
   {
     "id": "63363838-c35f-5194-8b3d-df25c888fdb8",
-    "title": "Pasta alla sorrentina",
+    "title": "Pasta alla sorrentina (tomato & mozzarella)",
     "language": "en",
     "servings": 2,
     "prep_min": 5,
@@ -6831,7 +6831,7 @@
   },
   {
     "id": "9fe8a347-7290-556d-aca3-7bcee5510c31",
-    "title": "Pasta con la peperonata",
+    "title": "Pasta with peperonata (slow-cooked peppers)",
     "language": "en",
     "servings": 2,
     "prep_min": 10,
@@ -6920,7 +6920,7 @@
   },
   {
     "id": "39b68fe8-b8cf-53fd-8af6-9e19e8decd39",
-    "title": "Pasta gamberi e zucchine",
+    "title": "Pasta with prawns and zucchini",
     "language": "en",
     "servings": 2,
     "prep_min": 10,
@@ -7013,7 +7013,7 @@
   },
   {
     "id": "f911da96-02eb-50fb-be68-be5e0cc2e39c",
-    "title": "Spaghetti con le cozze",
+    "title": "Spaghetti with mussels",
     "language": "en",
     "servings": 2,
     "prep_min": 15,
@@ -7104,7 +7104,7 @@
   },
   {
     "id": "2872398b-8995-5f4d-a22c-41cb3d5b77b9",
-    "title": "Pasta al ragù bianco",
+    "title": "Pasta with white ragù (no tomato)",
     "language": "en",
     "servings": 2,
     "prep_min": 15,
@@ -7189,7 +7189,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Pâtes au ragù blanc",
+        "title": "Pâtes au ragù blanc (sans tomate)",
         "steps": [
           "Faire revenir doucement l'oignon, la carotte et le céleri dans l'huile 8 min.",
           "Ajouter les deux viandes et le romarin et faire bien dorer en émiettant la viande 10 min.",
@@ -7214,7 +7214,7 @@
   },
   {
     "id": "ea17d945-1957-5edc-9d1f-03c4e6a149de",
-    "title": "Pasta con gli asparagi",
+    "title": "Pasta with asparagus",
     "language": "en",
     "servings": 2,
     "prep_min": 10,
@@ -7306,7 +7306,7 @@
   },
   {
     "id": "643a41c8-5a4d-58be-928e-d5225ec799b1",
-    "title": "Pasta con fave, pecorino e menta",
+    "title": "Pasta with broad beans, pecorino and mint",
     "language": "en",
     "servings": 2,
     "prep_min": 10,
@@ -7391,7 +7391,7 @@
   },
   {
     "id": "892c2f23-7bbf-54e2-aa81-36bf65e79ccd",
-    "title": "Pasta al pesto di cavolo nero",
+    "title": "Pasta with cavolo nero pesto",
     "language": "en",
     "servings": 2,
     "prep_min": 10,
@@ -7474,7 +7474,7 @@
   },
   {
     "id": "558c1f9f-b9cd-5fd5-bfcd-6e365ad155c2",
-    "title": "Pasta gorgonzola e noci",
+    "title": "Pasta with gorgonzola and walnuts",
     "language": "en",
     "servings": 2,
     "prep_min": 5,
@@ -7559,7 +7559,7 @@
   },
   {
     "id": "3bbd7aa8-ab21-5c6a-88db-70373e72e8c0",
-    "title": "Pasta burro e parmigiano",
+    "title": "Pasta with butter and parmesan",
     "language": "en",
     "servings": 2,
     "prep_min": 2,
@@ -7633,7 +7633,7 @@
   },
   {
     "id": "f53c2940-8547-5eed-9f70-a680aebe98f2",
-    "title": "Pasta alla crudaiola",
+    "title": "Pasta alla crudaiola (raw tomatoes & mozzarella)",
     "language": "en",
     "servings": 2,
     "prep_min": 10,
@@ -7719,7 +7719,7 @@
   },
   {
     "id": "b129ce35-efc9-5c75-badb-c014485c1c47",
-    "title": "Pasta sgombro e pomodorini",
+    "title": "Pasta with mackerel and cherry tomatoes",
     "language": "en",
     "servings": 2,
     "prep_min": 5,
@@ -7808,7 +7808,7 @@
   },
   {
     "id": "521b35da-9379-505a-8584-b5f5862f7e81",
-    "title": "Pasta calamari e pomodorini",
+    "title": "Pasta with squid and cherry tomatoes",
     "language": "en",
     "servings": 2,
     "prep_min": 10,
@@ -7899,7 +7899,7 @@
   },
   {
     "id": "ae3bb047-cf37-550e-a07b-ad924dfa9800",
-    "title": "Pasta porri e pancetta",
+    "title": "Pasta with leeks and pancetta",
     "language": "en",
     "servings": 2,
     "prep_min": 10,
@@ -7983,7 +7983,7 @@
   },
   {
     "id": "b432b647-50fe-5ab1-b12b-8d13453d34f1",
-    "title": "Pasta con fagiolini e pomodoro",
+    "title": "Pasta with green beans and tomato",
     "language": "en",
     "servings": 2,
     "prep_min": 10,
@@ -8069,7 +8069,7 @@
   },
   {
     "id": "2104aa13-6d1e-50ec-b862-fade801c98a6",
-    "title": "Pasta verza e salsiccia",
+    "title": "Pasta with cabbage and sausage",
     "language": "en",
     "servings": 2,
     "prep_min": 10,
@@ -8158,7 +8158,7 @@
   },
   {
     "id": "506fdf04-e04e-5927-8f3a-931f04d51bbe",
-    "title": "Pasta e cavolfiore",
+    "title": "Pasta with cauliflower",
     "language": "en",
     "servings": 2,
     "prep_min": 10,
@@ -8232,7 +8232,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Pasta e cavolfiore (pâtes au chou-fleur)",
+        "title": "Pâtes au chou-fleur",
         "steps": [
           "Faire revenir doucement l'ail et le piment dans l'huile 1 min, puis incorporer le concentré de tomate.",
           "Ajouter le chou-fleur avec une pincée de sel, verser la moitié du bouillon et laisser mijoter 12 min jusqu'à ce qu'il soit tendre. Retirer l'ail et écraser le chou-fleur à la cuillère.",
@@ -8253,7 +8253,7 @@
   },
   {
     "id": "09ce266c-5c71-5670-bf15-0c8f4bd87194",
-    "title": "Pasta ai quattro formaggi",
+    "title": "Four-cheese pasta",
     "language": "en",
     "servings": 2,
     "prep_min": 5,
