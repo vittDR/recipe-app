@@ -2,6 +2,7 @@
 // reference): one evening at a time, tonight by default, another from the week
 // strip or the calendar (?date=). The logic is shared (lib/tonight.ts); this
 // screen draws it.
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { AddToListSheet } from '../components/AddToListSheet.tsx';
 import { DeckSettingsBar, DeckSettingsSheet } from '../components/DeckSettings.tsx';
@@ -15,10 +16,13 @@ import {
 } from '../components/ui.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import { pickDeckArt } from '../lib/deckArt.ts';
+import { freshlyDealt, useDealCopy, useDealPace } from '../lib/dealLoader.ts';
 import { eveningPath } from '../lib/plan.ts';
 import { recipeTitle } from '../lib/recipeText.ts';
 import { useSession } from '../lib/session.tsx';
 import { useTonight } from '../lib/tonight.ts';
+import { preloadPhoto, useReducedMotion } from '../lib/dealWeb.ts';
+import { DealLoader } from './deck/DealLoader.tsx';
 
 export function TonightScreen() {
   const { t, tn, locale } = useI18n();
@@ -26,18 +30,22 @@ export function TonightScreen() {
   const navigate = useNavigate();
   const shared = partners.length > 0;
   const weekdayNames = useWeekdayNames();
+  // Deal the deck: a deck riffles while deal-deck works, then turns into the first Swipe card.
+  const pace = useDealPace(preloadPhoto, useReducedMotion());
 
   // Any evening, from the strip or the calendar (/?date=; links from before read /?day=).
   const [params, setParams] = useSearchParams();
   const {
-    today, selected, week, isToday, isPast, titleOf, eveningName, selectDay, moveWeek, backToTonight, longDate, dayLabel, forEvening,
+    coming, weekday, today, selected, week, isToday, isPast, titleOf, eveningName, selectDay, moveWeek, backToTonight, longDate, dayLabel, forEvening,
     diet, data, loading, dayLoading, deck, open, dayMeal, upcoming, myProgress, iSwipe, total, deckSummary, progressOf, markOf, plateOf,
     stripDay, weekDays, groceriesLine, showGroceries, canAddGroceries, groceries,
     table, settings, pick, settingsOpen, setSettingsOpen, settingsView, openSettings, dealing, error, deal,
     listOpen, setListOpen, weekOpen, setWeekOpen, rateOpen, setRateOpen, pickOpen, setPickOpen, moveOpen, setMoveOpen, moving, moveMeals,
     moveAction, moveNote, toggleDay, logMeal, changeMeal, removeMeal, moveMeal, nudge, nudged, resetDeck, cook,
   } = useTonight(params.get('date') ?? params.get('day'), {
-    navigate,
+    // A deck just dealt opens without the screen transition: the loader's reveal carries on into it.
+    navigate: (path) => navigate(path, freshlyDealt(/^\/deck\/([^/?]+)/.exec(path)?.[1]) ? { viewTransition: false } : undefined),
+    dealt: pace.settle,
     // No screen transition: only the day and its card change (a short fade, .tonight__day).
     setDate: (date) => setParams(date ? { date } : {}, { replace: true, viewTransition: false }),
     confirm: confirmSheet,
@@ -67,6 +75,22 @@ export function TonightScreen() {
       )} />
   );
 
+  const dealLines = useDealCopy({ tonight: isToday, tomorrow: selected === coming[1], weekday: weekday(selected) },
+    settings.members.length + settings.eaters.length + settings.guests);
+  // After a deal that failed, Ce soir fades back in under the loader.
+  const loaderUp = dealing || pace.holding;
+  const wasUp = useRef(false);
+  const [fadeBack, setFadeBack] = useState(false);
+  useEffect(() => {
+    if (wasUp.current && !loaderUp) setFadeBack(true);
+    wasUp.current = loaderUp;
+  }, [loaderUp]);
+
+  if (loaderUp) {
+    const people = [userId!, ...partners.map((p) => p.user_id)].filter((id) => settings.members.includes(id))
+      .map((id) => ({ id, name: memberName(id), color: memberColor(id) }));
+    return <DealLoader title={titleOf(selected)} people={people} lines={dealLines} onBegin={pace.begin} />;
+  }
   if ((loading && !data) || !diet) return <Screen>{header}<Spinner /></Screen>;
 
   const strip = <WeekStrip today={today} selected={selected} onSelect={selectDay} onWeek={moveWeek} days={week.map(stripDay)} />;
@@ -326,7 +350,9 @@ export function TonightScreen() {
 
   return (
     <Screen>
-      <div className={`tonight${isToday ? '' : ' tonight--away'}`}>
+      <div className={`tonight${isToday ? '' : ' tonight--away'}${fadeBack ? ' deal-return' : ''}`} onAnimationEnd={(e) => {
+        if (e.target === e.currentTarget) setFadeBack(false);
+      }}>
         {header}
         {strip}
         <div key={selected} className="tonight__day">{main}</div>

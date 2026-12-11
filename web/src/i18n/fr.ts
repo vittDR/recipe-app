@@ -281,6 +281,15 @@ export const fr: Dictionary = {
       favourite: 'Cuisiné, un favori',
     },
   },
+  deal: {
+    shuffleTonight: 'On mélange le deck de ce soir',
+    shuffleTomorrow: 'On mélange le deck de demain',
+    shuffleOn: 'On mélange le deck de {day}',
+    dealing: 'On distribue {n} plats pour {who}',
+    still: 'On mélange encore…',
+    who: ['vous', 'vous deux', 'vous trois', 'vous quatre', 'vous cinq', 'vous six'],
+    whoMany: 'vous {n}',
+  },
   swipe: {
     perfectBoth: 'Parfait pour vous deux',
     perfectYou: 'Parfait pour vous',

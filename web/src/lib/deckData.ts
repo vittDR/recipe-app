@@ -66,19 +66,22 @@ export interface CardDetails {
 }
 
 /** The deck's cards' ingredients and what is probably at home, loaded once the deck is. */
+/** Each card's ingredients and what's probably at home (the "6 of 9 at home" line). */
+export async function loadCardDetails(data: DeckData, householdId: string): Promise<CardDetails> {
+  const ids = data.cards.map((c) => c.recipe_id);
+  const rows = must(await supabase.from('recipe_ingredients').select(INGREDIENT_SELECT).in('recipe_id', ids).order('position')) as RecipeIngredient[];
+  const per = ids.map((id) => rows.filter((r) => r.recipe_id === id));
+  const proposals = await loadProposalsMany(householdId, per);
+  const home = (ps: ListProposal<RecipeIngredient>[]) => new Set(ps.filter((p) => !p.add).map((p) => p.ingredient.id));
+  return {
+    ingredients: new Map(ids.map((id, k) => [id, per[k]])),
+    atHome: new Map(ids.map((id, k) => [id, home(proposals[k])])),
+  };
+}
+
 export function useCardDetails(data: DeckData): CardDetails | null {
   const { household } = useSession();
-  return useLive<CardDetails>(`deck-details:${data.deck.id}`, async () => {
-    const ids = data.cards.map((c) => c.recipe_id);
-    const rows = must(await supabase.from('recipe_ingredients').select(INGREDIENT_SELECT).in('recipe_id', ids).order('position')) as RecipeIngredient[];
-    const per = ids.map((id) => rows.filter((r) => r.recipe_id === id));
-    const proposals = await loadProposalsMany(household!.id, per);
-    const home = (ps: ListProposal<RecipeIngredient>[]) => new Set(ps.filter((p) => !p.add).map((p) => p.ingredient.id));
-    return {
-      ingredients: new Map(ids.map((id, k) => [id, per[k]])),
-      atHome: new Map(ids.map((id, k) => [id, home(proposals[k])])),
-    };
-  }).data ?? null;
+  return useLive<CardDetails>(`deck-details:${data.deck.id}`, () => loadCardDetails(data, household!.id)).data ?? null;
 }
 
 /** The one glass badge a card may carry (a partner's must-have gets the star: `data.partnerMusts.has(id)`). */

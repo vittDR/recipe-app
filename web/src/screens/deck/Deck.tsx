@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Navigate, useParams } from 'react-router';
 import { Screen, Spinner } from '../../components/ui.tsx';
 import { useI18n } from '../../i18n/index.tsx';
@@ -5,6 +6,7 @@ import { todayIn, useLive } from '../../lib/hooks.ts';
 import { eveningPath } from '../../lib/plan.ts';
 import { useSession } from '../../lib/session.tsx';
 import { loadDeck, type DeckData } from '../../lib/deckData.ts';
+import { freshlyDealt } from '../../lib/dealLoader.ts';
 import { MatchView } from './Match.tsx';
 import { SwipeView } from './Swipe.tsx';
 import { NoMatchView } from './NoMatch.tsx';
@@ -14,6 +16,8 @@ export function DeckScreen() {
   const { id } = useParams();
   const { userId, household } = useSession();
   const { t } = useI18n();
+  // Just dealt on Ce soir: the Swipe screen opens on the deal loader's reveal.
+  const [dealt] = useState(() => freshlyDealt(id));
   const { data, loading, reload } = useLive<DeckData>(
     id ? `deck:${id}` : null,
     () => loadDeck(id!, userId!),
@@ -36,5 +40,5 @@ export function DeckScreen() {
   const mine = data.progress.find((p) => p.user_id === userId);
   const swiping = deck.who_eating.includes(userId!) && !mine?.finished_at && data.mySwipes.length < data.cards.length;
   // Done swiping: Ce soir shows the wait (who's still swiping, your yeses, the nudge).
-  return swiping ? <SwipeView data={data} onDone={reload} /> : <Navigate to={home} replace />;
+  return swiping ? <SwipeView data={data} onDone={reload} dealt={dealt} /> : <Navigate to={home} replace />;
 }

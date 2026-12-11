@@ -28,6 +28,11 @@ export interface Loaded<T> {
  */
 const lastLoaded = new Map<string, unknown>();
 
+/** Keeps data loaded ahead of a screen (a dealt deck), so it opens on it without a spinner. */
+export function rememberLive<T>(key: string, data: T): void {
+  lastLoaded.set(key, data);
+}
+
 /** Forgets the copies kept in memory, e.g. on sign-out. */
 export function clearLiveMemory(): void {
   lastLoaded.clear();

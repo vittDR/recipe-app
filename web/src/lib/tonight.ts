@@ -161,6 +161,12 @@ export interface TonightActions {
   thumbUrl: (path: string | null) => string | null;
   /** Development builds: the deal-deck error code goes to the console (it is only shown as "something went wrong"). */
   debug?: boolean;
+  /**
+   * deal-deck answered (the deck's id, or null when it failed): resolves when
+   * the deal loader is ready to hand over (lib/dealLoader.ts, at the end of a
+   * riffle), before the deck opens or the error shows.
+   */
+  dealt?: (deckId: string | null) => Promise<void>;
 }
 
 /**
@@ -168,7 +174,7 @@ export interface TonightActions {
  * ?day=; tonight when missing or not a date).
  */
 export function useTonight(requested: string | null | undefined, actions: TonightActions) {
-  const { navigate, setDate, confirm, thumbUrl, debug } = actions;
+  const { navigate, setDate, confirm, thumbUrl, debug, dealt } = actions;
   const { t, tn, list, locale } = useI18n();
   const { userId, profile, household, members, memberName, memberColor, goals } = useSession();
   const save = useSave();
@@ -300,16 +306,17 @@ export function useTonight(requested: string | null | undefined, actions: Tonigh
   const deal = async () => {
     setDealing(true);
     setError(null);
+    let deckId: string;
     try {
       const res = await callFunction<{ deck_id: string }>('deal-deck', {
         who_eating: settings.members, extra_eaters: settings.eaters, guests: settings.guests, max_minutes: settings.maxMinutes, mood: settings.mood, filters: settings.filters, for_date: selected,
       }, 30_000);
-      setSettingsOpen(false);
-      setDealing(false);
-      navigate(`/deck/${res.deck_id}`);
+      deckId = res.deck_id;
     } catch (e) {
       // The function's error code: shown only as "something went wrong", so keep it for development.
       if (debug) console.warn('deal-deck failed:', e instanceof Error ? e.message : e);
+      // The loader stops at the end of its riffle, then fades back to Ce soir.
+      await dealt?.(null);
       // No recipe fits: the settings are what to change, so they open. Anything else (offline): say so under the hero.
       if (e instanceof Error && e.message === 'no_recipes') {
         setError(t('tonight.noRecipes'));
@@ -318,7 +325,13 @@ export function useTonight(requested: string | null | undefined, actions: Tonigh
         setError(t('tonight.dealFailed'));
       }
       setDealing(false);
+      return;
     }
+    // The loader loads the deck and its first card, and waits for the end of a riffle.
+    await dealt?.(deckId);
+    setSettingsOpen(false);
+    setDealing(false);
+    navigate(`/deck/${deckId}`);
   };
 
   const logMeal = async (recipeId: string) => {

@@ -283,6 +283,15 @@ export const en = {
       favourite: 'Cooked, a favourite',
     },
   },
+  deal: {
+    shuffleTonight: 'Shuffling tonight’s deck',
+    shuffleTomorrow: 'Shuffling tomorrow’s deck',
+    shuffleOn: 'Shuffling the deck for {day}',
+    dealing: 'Dealing {n} dishes for {who}',
+    still: 'Still shuffling…',
+    who: ['you', 'the two of you', 'the three of you', 'the four of you', 'the five of you', 'the six of you'],
+    whoMany: 'the {n} of you',
+  },
   swipe: {
     perfectBoth: 'Perfect for you both',
     perfectYou: 'Perfect for you',

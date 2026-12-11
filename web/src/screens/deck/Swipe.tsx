@@ -16,6 +16,9 @@ import { useSession } from '../../lib/session.tsx';
 import { stampOpacity, SWIPE_UP, SWIPE_X, useSwipeDeck, verdictFor } from '../../lib/swipeQueue.ts';
 import type { DeckCard, Verdict } from '../../lib/types.ts';
 import { type CardDetails, type DeckData, useCardBadge, useCardDetails } from '../../lib/deckData.ts';
+import { DEAL } from '../../lib/dealLoader.ts';
+import { useReducedMotion } from '../../lib/dealWeb.ts';
+import { CardBack } from './DealLoader.tsx';
 
 /** Moved less than this (px) between press and release: a tap, which opens the card. */
 export const TAP = 8;
@@ -99,7 +102,12 @@ export function offFor(verdict: Verdict, drag: { dx: number; dy: number } | null
 
 type Role = 'top' | 'peek' | 'leaving';
 
-export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Promise<void> }) {
+/**
+ * `dealt`: this deck was just dealt here, so the screen opens on the deal
+ * loader's reveal (DealLoader.tsx): the deck's top card grows and flips over
+ * into the first card, the one behind tucks in, the rest rises in.
+ */
+export function SwipeView({ data, onDone, dealt = false }: { data: DeckData; onDone: () => Promise<void>; dealt?: boolean }) {
   const { t, locale } = useI18n();
   const { userId, household, partners, memberName, memberColor } = useSession();
   const eveningName = useEveningName();
@@ -114,6 +122,17 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
   // Where the leaving card goes, and where it was let go (a must-have lifts from there).
   const [leaveAt, setLeaveAt] = useState<{ x: number; y: number; r: number; from: { dx: number; dy: number } } | null>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
+  const reduced = useReducedMotion();
+  const [revealing, setRevealing] = useState(dealt);
+  useEffect(() => {
+    if (!revealing) return;
+    const timer = setTimeout(() => setRevealing(false), reduced ? DEAL.calmFade : DEAL.reveal);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // The card that tucks in behind the revealed one: it keeps its entrance until it comes to the top.
+  const [tuckId] = useState(() => (dealt ? remaining[1]?.recipe_id ?? null : null));
+  const hero = revealing && !reduced ? top : null;
 
   // Fetch every card's photo up front, so each card shows at once when it comes to the top.
   useEffect(() => {
@@ -185,9 +204,11 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
   const leaveTilt = leaving && (leaving.verdict === 'must' ? { dx: 0, dy: -SWIPE_UP }
     : { dx: leaving.verdict === 'yes' ? SWIPE_X : -SWIPE_X, dy: 0 });
 
+  const progress = t('swipe.progress', { n: Math.min(done + 1, total), total });
+
   return (
-    <main className="screen swipe-screen">
-      <TabHeader overline={t('swipe.progress', { n: Math.min(done + 1, total), total })} title={eveningName(data.deck.for_date, todayIn(household!.timezone))}
+    <main className={`screen swipe-screen${revealing ? (reduced ? ' swipe-screen--calm' : ' swipe-screen--reveal') : ''}`}>
+      <TabHeader overline={hero ? <span className="deal-over"><span>{t('tonight.dealing')}</span><span>{progress}</span></span> : progress} title={eveningName(data.deck.for_date, todayIn(household!.timezone))}
         right={<AvatarPair people={people} />} />
       <div className="segments" aria-hidden>
         {data.cards.map((c, k) => <span key={c.recipe_id} className={k < done ? 'segments__on' : undefined} />)}
@@ -198,6 +219,7 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
           const interactive = role === 'top' && !leaving;
           const classes = ['swipe-card'];
           if (role === 'peek') classes.push('swipe-card--peek');
+          if (role === 'peek' && card.recipe_id === tuckId) classes.push('swipe-card--tuck');
           if (data.partnerMusts.has(card.recipe_id)) classes.push('swipe-card--wanted');
           if (role === 'top' && drag) classes.push('swipe-card--dragging');
           if (role === 'top' && returning?.id === card.recipe_id) classes.push('swipe-card--return');
@@ -206,7 +228,7 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
             <article
               key={card.recipe_id}
               className={classes.join(' ')}
-              style={cardStyle(card.recipe_id, role)}
+              style={hero && card.recipe_id === hero.recipe_id ? { visibility: 'hidden' } : cardStyle(card.recipe_id, role)}
               aria-hidden={!interactive}
               onPointerDown={interactive ? onPointerDown : undefined}
               onPointerMove={interactive ? onPointerMove : undefined}
@@ -222,6 +244,16 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
             </article>
           );
         })}
+        {hero && (
+          <div className="deal-hero" aria-hidden>
+            <div className="deal-hero__flip">
+              <CardBack />
+              <div className={`swipe-card deal-hero__face${data.partnerMusts.has(hero.recipe_id) ? ' swipe-card--wanted' : ''}`}>
+                <CardFace card={hero} data={data} details={details} />
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       <Actions onDecide={decide} onUndo={() => void undo()} canUndo={canUndo} />

@@ -6,17 +6,20 @@
 // The order, the save/undo queue, the card details and badges are shared with
 // the web app (@web/lib/swipeQueue.ts, @web/lib/deckData.ts); the card's
 // physics are useSwipeCard.ts (also the taste quiz's).
-import { useEffect } from 'react';
-import { Modal, View } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Modal, View, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 import { GestureDetector } from 'react-native-gesture-handler';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
+import Animated, {
+  Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming, type SharedValue,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { todayIn } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { type CardDetails, type DeckData, useCardBadge, useCardDetails } from '@web/lib/deckData.ts';
+import { DEAL, DECK_CARD, DECK_DROP, EASE, freshlyDealt } from '@web/lib/dealLoader.ts';
 import { useEveningName } from '@web/lib/plan.ts';
 import { groupIngredients } from '@web/lib/products.ts';
 import { recipeTitle } from '@web/lib/recipeText.ts';
@@ -26,6 +29,7 @@ import { AvatarPair, Icon, Press, RecipePhoto, Screen, T, TabHeader, photoUrl, t
 import { RecipeFacts } from '@/features/recipes/RecipeBody.tsx';
 import { RecipeView } from '@/features/recipes/RecipeView.tsx';
 import { radius, space, useTheme } from '@/theme/index.tsx';
+import { bezier, CardBack, growEase } from './DealLoader.tsx';
 import { GlassBadge } from './parts.tsx';
 import { useSwipeCard } from './useSwipeCard.ts';
 
@@ -72,7 +76,11 @@ export function Stamps({ x, y }: { x: SharedValue<number>; y: SharedValue<number
   );
 }
 
-function CardFace({ card, data, details }: { card: DeckCard; data: DeckData; details: CardDetails | null }) {
+function CardFace({ card, data, details, bodyStyle }: {
+  card: DeckCard; data: DeckData; details: CardDetails | null;
+  /** The reveal: the title and facts rise in once the card has turned over. */
+  bodyStyle?: ReturnType<typeof useAnimatedStyle>;
+}) {
   const { t, locale } = useI18n();
   const { c } = useTheme();
   const r = card.recipe;
@@ -87,7 +95,7 @@ function CardFace({ card, data, details }: { card: DeckCard; data: DeckData; det
         <RecipePhoto recipe={r} emojiSize={72} style={{ flex: 1 }} />
         <Badge card={card} data={data} />
       </View>
-      <View style={{ gap: space(4), padding: space(6) }}>
+      <Animated.View style={[{ gap: space(4), padding: space(6) }, bodyStyle]}>
         <T v="title-s" numberOfLines={2}>{recipeTitle(r, locale)}</T>
         <RecipeFacts recipe={r} plate={plate} />
         {homeCount > 0 && (
@@ -96,7 +104,7 @@ function CardFace({ card, data, details }: { card: DeckCard; data: DeckData; det
             <T v="callout" color="sage-strong" weight="600" style={{ flex: 1 }}>{t('swipe.atHome', { home: homeCount, n: lines.length })}</T>
           </View>
         )}
-      </View>
+      </Animated.View>
     </>
   );
 }
@@ -174,6 +182,99 @@ export function Actions({ onDecide, onUndo, canUndo }: { onDecide: (v: Verdict) 
   );
 }
 
+const flipEase = bezier(...EASE.flip);
+
+/**
+ * Something that comes in with the deal's reveal: `rise` lifts 10 pt and
+ * fades in at `delay`; `fade` (reduced motion) just fades in; `tuck` (the
+ * card behind the revealed one) grows from 0.6. Static when `mode` is null.
+ */
+function DealIn({ mode, delay = 0, duration, hidden = false, style, pointerEvents, children }: {
+  mode: 'rise' | 'fade' | 'tuck' | null;
+  /** Kept invisible (the revealed card, under the hero). */
+  hidden?: boolean;
+  delay?: number;
+  duration: number;
+  style?: ViewStyle;
+  pointerEvents?: 'box-none';
+  children: ReactNode;
+}) {
+  const p = useSharedValue(mode ? 0 : 1);
+  useEffect(() => {
+    if (mode) p.set(withDelay(delay, withTiming(1, { duration, easing: Easing.out(Easing.quad) })));
+    // Runs once: the mode a card or row came in with.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const [kind] = useState(mode);
+  const anim = useAnimatedStyle(() => {
+    const v = hidden ? 0 : p.get();
+    if (kind === 'tuck') return { opacity: v, transform: [{ scale: 0.6 + 0.4 * v }] };
+    if (kind === 'rise') return { opacity: v, transform: [{ translateY: 10 * (1 - v) }] };
+    return { opacity: v };
+  });
+  return <Animated.View pointerEvents={pointerEvents} style={[style, anim]}>{children}</Animated.View>;
+}
+
+/**
+ * The deal's reveal (DealLoader.tsx): the deck's top card grows from the
+ * deck's place to the Swipe card's and turns over, lifting 14 pt halfway,
+ * onto the real first card.
+ */
+function DealHero({ card, data, details, area }: { card: DeckCard; data: DeckData; details: CardDetails | null; area: { width: number; height: number } }) {
+  const { c, shadow } = useTheme();
+  const grow = useSharedValue(0);
+  const flip = useSharedValue(0);
+  const text = useSharedValue(0);
+  useEffect(() => {
+    grow.set(withTiming(1, { duration: DEAL.grow, easing: growEase }));
+    flip.set(withTiming(1, { duration: DEAL.flip, easing: Easing.linear }));
+    text.set(withDelay(DEAL.riseAt, withTiming(1, { duration: 300, easing: Easing.out(Easing.quad) })));
+  }, [grow, flip, text]);
+  const from = {
+    left: (area.width - DECK_CARD.width) / 2,
+    top: area.height / 2 + DECK_DROP - DECK_CARD.height / 2,
+  };
+  const box = useAnimatedStyle(() => {
+    const g = grow.get();
+    return {
+      left: from.left * (1 - g),
+      top: from.top * (1 - g),
+      width: DECK_CARD.width + (area.width - DECK_CARD.width) * g,
+      height: DECK_CARD.height + (area.height - DECK_CARD.height) * g,
+    };
+  });
+  // Each half of the turn eased on its own, as CSS eases between keyframes.
+  const turn = useAnimatedStyle(() => {
+    const p = flip.get();
+    const first = p < 0.5;
+    const e = flipEase(first ? p / 0.5 : (p - 0.5) / 0.5);
+    const angle = first ? -90 * e : -90 - 90 * e;
+    const lift = first ? -14 * e : -14 * (1 - e);
+    return { transform: [{ perspective: 1200 }, { translateY: lift }, { rotateY: `${angle}deg` }] };
+  });
+  const back = useAnimatedStyle(() => ({ opacity: flip.get() < 0.5 ? 1 : 0 }));
+  const face = useAnimatedStyle(() => ({ opacity: flip.get() < 0.5 ? 0 : 1 }));
+  const body = useAnimatedStyle(() => ({ opacity: text.get(), transform: [{ translateY: 8 * (1 - text.get()) }] }));
+  const wanted = data.partnerMusts.has(card.recipe_id);
+  const fill = { position: 'absolute' as const, top: 0, left: 0, right: 0, bottom: 0 };
+  return (
+    <Animated.View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+      style={[{ position: 'absolute', zIndex: 5 }, box]}>
+      <Animated.View style={[fill, turn]}>
+        <Animated.View style={[fill, { backfaceVisibility: 'hidden' }, back]}><CardBack shadow={false} /></Animated.View>
+        <Animated.View style={[fill, {
+          backfaceVisibility: 'hidden', transform: [{ rotateY: '180deg' }], borderRadius: radius['2xl'], backgroundColor: c.surface,
+          boxShadow: wanted ? `0 0 0 2px ${c.star}, 0 0 28px ${c.star}, ${shadow.raised}` : shadow.raised,
+        }, face]}>
+          <View style={{ flex: 1, borderRadius: radius['2xl'], overflow: 'hidden' }}>
+            <CardFace card={card} data={data} details={details} bodyStyle={body} />
+          </View>
+        </Animated.View>
+      </Animated.View>
+    </Animated.View>
+  );
+}
+
 export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Promise<void> }) {
   const { t, locale } = useI18n();
   const { c } = useTheme();
@@ -195,6 +296,22 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
     if (send(verdict)) pull.set(0);
   };
 
+  // Just dealt on Ce soir: the screen opens on the deal loader's reveal (DealLoader.tsx).
+  const still = useReducedMotion();
+  const [dealt] = useState(() => freshlyDealt(data.deck.id));
+  const [revealing, setRevealing] = useState(dealt);
+  const [tuckId] = useState(() => (dealt && !still ? stack[1]?.recipe_id ?? null : null));
+  const [area, setArea] = useState<{ width: number; height: number } | null>(null);
+  useEffect(() => {
+    if (!revealing) return;
+    const timer = setTimeout(() => setRevealing(false), still ? DEAL.calmFade : DEAL.reveal);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const hero = revealing && !still ? top : null;
+  // What rises in after the turn (the progress bar, the buttons); with reduced motion, the card too, just fading.
+  const rise = dealt ? (still ? 'fade' : 'rise') : null;
+
   // Fetch every card's photo up front, so each card shows at once when it comes to the top.
   useEffect(() => {
     const urls = data.cards.map((x) => photoUrl(x.recipe.image_path)).filter((u): u is string => !!u);
@@ -212,27 +329,39 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
   const order: Role[] = ['peek', 'top', 'leaving'];
   shown.sort((a, b) => order.indexOf(a[1]) - order.indexOf(b[1]));
 
+  const progress = t('swipe.progress', { n: Math.min(done + 1, total), total });
+
   return (
     <Screen tabs scroll={false} contentStyle={{ gap: space(5) }}>
       <View style={{ marginBottom: -space(5) }}>
-        <TabHeader overline={t('swipe.progress', { n: Math.min(done + 1, total), total })}
+        <TabHeader overline={hero ? <DealOverline progress={progress} /> : progress}
           title={eveningName(data.deck.for_date, todayIn(household!.timezone))} right={<AvatarPair people={people} />} />
       </View>
-      <View accessible={false} style={{ flexDirection: 'row', gap: space(1) }}>
+      <DealIn mode={rise} delay={still ? 0 : DEAL.riseAt} duration={still ? DEAL.calmFade : DEAL.rise}
+        style={{ flexDirection: 'row', gap: space(1) }}>
         {data.cards.map((x, k) => (
           <View key={x.recipe_id} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: k < done ? c.accent : c.line }} />
         ))}
-      </View>
+      </DealIn>
 
-      <View style={{ flex: 1, minHeight: 300 }}>
-        {shown.map(([card, role]) => (
-          <SwipeCard key={card.recipe_id} card={card} role={role} leaving={role === 'leaving' ? leaving : null}
-            returnFrom={role === 'top' && returning?.id === card.recipe_id ? returning.verdict : null}
-            pull={pull} data={data} details={details} onVerdict={decide} onOpen={() => setExpanded(true)} />
-        ))}
-      </View>
+      <DealIn mode={still && dealt ? 'fade' : null} duration={DEAL.calmFade} style={{ flex: 1, minHeight: 300 }}>
+        <View style={{ flex: 1 }} onLayout={(e) => setArea({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}>
+          {shown.map(([card, role]) => (
+            // The revealed card stays hidden under the hero until it has turned over; the one behind tucks in.
+            <DealIn key={card.recipe_id} mode={card.recipe_id === tuckId ? 'tuck' : null} delay={DEAL.tuckDelay} duration={DEAL.tuck}
+              pointerEvents="box-none" hidden={hero?.recipe_id === card.recipe_id} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
+              <SwipeCard card={card} role={role} leaving={role === 'leaving' ? leaving : null}
+                returnFrom={role === 'top' && returning?.id === card.recipe_id ? returning.verdict : null}
+                pull={pull} data={data} details={details} onVerdict={decide} onOpen={() => setExpanded(true)} />
+            </DealIn>
+          ))}
+          {hero && area && <DealHero card={hero} data={data} details={details} area={area} />}
+        </View>
+      </DealIn>
 
-      <Actions onDecide={decide} onUndo={() => void undo()} canUndo={canUndo} />
+      <DealIn mode={rise} delay={still ? 0 : DEAL.riseAt} duration={still ? DEAL.calmFade : DEAL.rise}>
+        <Actions onDecide={decide} onUndo={() => void undo()} canUndo={canUndo} />
+      </DealIn>
 
       <Modal visible={expanded && !!top} animationType="slide" onRequestClose={() => setExpanded(false)} statusBarTranslucent navigationBarTranslucent>
         {top && (
@@ -254,5 +383,23 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
         )}
       </Modal>
     </Screen>
+  );
+}
+
+/** The overline during the reveal: "Shuffling…" gives way to "1 of 15". */
+function DealOverline({ progress }: { progress: string }) {
+  const { t } = useI18n();
+  const p = useSharedValue(0);
+  useEffect(() => {
+    p.set(withDelay(DEAL.overlineAt, withTiming(1, { duration: 200 })));
+  }, [p]);
+  const out = useAnimatedStyle(() => ({ opacity: 1 - p.get() }));
+  const into = useAnimatedStyle(() => ({ opacity: p.get() }));
+  const line = (s: string) => <T v="callout" color="muted" weight="500" numberOfLines={1} style={{ fontSize: 15 }}>{s}</T>;
+  return (
+    <View>
+      <Animated.View style={out}>{line(t('tonight.dealing'))}</Animated.View>
+      <Animated.View style={[{ position: 'absolute', top: 0, left: 0, width: 240 }, into]}>{line(progress)}</Animated.View>
+    </View>
   );
 }
