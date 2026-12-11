@@ -140,6 +140,25 @@ export function SwipeView({ data, onDone, dealt = false }: { data: DeckData; onD
   // The card that tucks in behind the revealed one: it keeps its entrance until it comes to the top.
   const [tuckId] = useState(() => (dealt ? remaining[1]?.recipe_id ?? null : null));
   const hero = revealing && !reduced ? top : null;
+  // Opened from Ce soir (Start / Continue swiping): the cards come up into place, the rest rises after them.
+  const [entering] = useState(() => !dealt && !reduced);
+
+  // A choice (or undo) made on the recipe page waits for it to slide down, then the card goes.
+  const [closing, setClosing] = useState(false);
+  const afterClose = useRef<(() => void) | null>(null);
+  const finishClose = () => {
+    const run = afterClose.current;
+    afterClose.current = null;
+    setClosing(false);
+    setExpanded(false);
+    run?.();
+  };
+  const closeThen = (run: (() => void) | null) => {
+    if (closing) return;
+    afterClose.current = run;
+    if (reduced) finishClose();
+    else setClosing(true);
+  };
 
   // Fetch every card's photo up front, so each card shows at once when it comes to the top.
   useEffect(() => {
@@ -170,7 +189,7 @@ export function SwipeView({ data, onDone, dealt = false }: { data: DeckData; onD
     start.current = null;
     if (!drag || (Math.abs(drag.dx) < TAP && Math.abs(drag.dy) < TAP)) {
       setDrag(null);
-      setExpanded(true);
+      if (!closing) setExpanded(true);
       return;
     }
     const verdict = verdictFor(drag.dx, drag.dy);
@@ -214,7 +233,7 @@ export function SwipeView({ data, onDone, dealt = false }: { data: DeckData; onD
   const progress = t('swipe.progress', { n: Math.min(done + 1, total), total });
 
   return (
-    <main className={`screen swipe-screen${revealing ? (reduced ? ' swipe-screen--calm' : ' swipe-screen--reveal') : ''}`}>
+    <main className={`screen swipe-screen${revealing ? (reduced ? ' swipe-screen--calm' : ' swipe-screen--reveal') : entering ? ' swipe-screen--enter' : ''}`}>
       <TabHeader overline={hero ? <span className="deal-over"><span>{dealtKind(data.deck.id) === 'cardTrick' ? t('deal.flair') : t('tonight.dealing')}</span><span>{progress}</span></span> : progress} title={eveningName(data.deck.for_date, todayIn(household!.timezone))}
         right={<AvatarPair people={people} />} />
       <div className="segments" aria-hidden>
@@ -267,19 +286,22 @@ export function SwipeView({ data, onDone, dealt = false }: { data: DeckData; onD
       <Actions onDecide={decide} onUndo={() => void undo()} canUndo={canUndo} />
 
       {expanded && top && (
-        <div className="expanded" role="dialog" aria-modal="true" aria-label={recipeTitle(top.recipe, locale)}>
+        <div className={`expanded${closing ? ' expanded--closing' : ''}`} role="dialog" aria-modal="true" aria-label={recipeTitle(top.recipe, locale)}
+          onAnimationEnd={(e) => {
+            if (e.target === e.currentTarget && e.animationName === 'expand-out') finishClose();
+          }}>
           <div className="expanded__scroll">
             {/* The same recipe page as from the Recipes tab, for this deck's eaters. */}
             <RecipeView id={top.recipe_id} preview={top.recipe} table={{ eaters: data.deck.who_eating, extra: data.deck.extra_eaters, guests: data.deck.guests }}
               leading={(
-                <button type="button" className="icon-btn icon-btn--glass recipe-photo__left" aria-label={t('swipe.collapse')} onClick={() => setExpanded(false)}>
+                <button type="button" className="icon-btn icon-btn--glass recipe-photo__left" aria-label={t('swipe.collapse')} onClick={() => closeThen(null)}>
                   <Icon name="caret" />
                 </button>
               )}
               badge={<Badge card={top} data={data} className="recipe-photo__badge" />} />
           </div>
           <div className="expanded__actions">
-            <Actions onDecide={decide} onUndo={() => { setExpanded(false); void undo(); }} canUndo={canUndo} />
+            <Actions onDecide={(v) => closeThen(() => decide(v))} onUndo={() => closeThen(() => void undo())} canUndo={canUndo} />
           </div>
         </div>
       )}

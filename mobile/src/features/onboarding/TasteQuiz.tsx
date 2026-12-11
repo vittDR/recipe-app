@@ -29,7 +29,7 @@ import type { Recipe, Verdict } from '@web/lib/types.ts';
 import { Button, Icon, Press, RecipePhoto, Screen, Spinner, T } from '@/components/ui.tsx';
 import { RecipeFacts } from '@/features/recipes/RecipeBody.tsx';
 import { RecipeView } from '@/features/recipes/RecipeView.tsx';
-import { ACTIONS_H, Actions, Stamps } from '@/features/tonight/Swipe.tsx';
+import { ACTIONS_H, Actions, SheetActions, Stamps } from '@/features/tonight/Swipe.tsx';
 import { useSwipeCard } from '@/features/tonight/useSwipeCard.ts';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 import { FAN_OPEN_MS, Fan } from './Fan.tsx';
@@ -130,9 +130,9 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
                 <Icon name="caret" color={c.ink} />
               </Press>
             )} />
-          <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: space(8), paddingBottom: insets.bottom + space(8), paddingHorizontal: space(5), backgroundColor: c.paper }}>
+          <SheetActions>
             <Actions onDecide={decide} onUndo={undo} canUndo={canUndo} />
-          </View>
+          </SheetActions>
         </View>
       </Modal>
     </View>

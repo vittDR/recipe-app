@@ -6,8 +6,8 @@
 // The order, the save/undo queue, the card details and badges are shared with
 // the web app (@web/lib/swipeQueue.ts, @web/lib/deckData.ts); the card's
 // physics are useSwipeCard.ts (also the taste quiz's).
-import { useEffect, useState, type ReactNode } from 'react';
-import { Modal, View, type ViewStyle } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Modal, Platform, View, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 import { GestureDetector } from 'react-native-gesture-handler';
@@ -33,8 +33,10 @@ import { bezier, CardBack, DealRest, growEase } from './DealLoader.tsx';
 import { GlassBadge } from './parts.tsx';
 import { useSwipeCard } from './useSwipeCard.ts';
 
-/** The action row's height, kept clear under the expanded recipe. */
-export const ACTIONS_H = 62 + 2 * space(8);
+/** The action row's height, kept clear under the expanded recipe (the buttons and the padding around them). */
+export const ACTIONS_H = 62 + 2 * space(6);
+/** How far above the buttons the recipe starts fading out under them. */
+const ACTIONS_FADE = 56;
 
 /** The badge: a partner's must-have gets the star. */
 function Badge({ card, data, inline }: { card: DeckCard; data: DeckData; inline?: boolean }) {
@@ -182,7 +184,34 @@ export function Actions({ onDecide, onUndo, canUndo }: { onDecide: (v: Verdict) 
   );
 }
 
+/**
+ * The action row pinned over an expanded recipe (the deck's and the taste
+ * quiz's): the recipe fades out under it rather than stopping at a hard edge,
+ * and the faded part still scrolls.
+ */
+export function SheetActions({ children }: { children: ReactNode }) {
+  const { c } = useTheme();
+  const insets = useSafeAreaInsets();
+  const p = c.paper;
+  return (
+    <View pointerEvents="box-none" style={{
+      position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: ACTIONS_FADE, paddingBottom: insets.bottom + space(6),
+      backgroundImage: `linear-gradient(to top, ${p} 0%, ${p} 55%, ${p}E6 66%, ${p}99 80%, ${p}33 92%, ${p}00 100%)`,
+    }}>
+      {children}
+    </View>
+  );
+}
+
 const flipEase = bezier(...EASE.flip);
+/** Opening a deck from Ce soir (not just dealt): the cards come up into place, settling softly. */
+const enterEase = Easing.bezier(0.2, 0.8, 0.3, 1);
+const ENTER = { cards: 460, rise: 320, riseAt: 140 };
+/**
+ * The recipe sheet's slide down: iOS says when it's over (onDismiss), this is
+ * only its safety net; Android has no onDismiss, so its slide's length.
+ */
+const SHEET_CLOSE_MS = Platform.OS === 'ios' ? 800 : 360;
 
 /**
  * Something that comes in with the deal's reveal: `rise` lifts 10 pt and
@@ -190,7 +219,7 @@ const flipEase = bezier(...EASE.flip);
  * card behind the revealed one) grows from 0.6. Static when `mode` is null.
  */
 function DealIn({ mode, delay = 0, duration, hidden = false, style, pointerEvents, children }: {
-  mode: 'rise' | 'fade' | 'tuck' | null;
+  mode: 'rise' | 'fade' | 'tuck' | 'enter' | null;
   /** Kept invisible (the revealed card, under the hero). */
   hidden?: boolean;
   delay?: number;
@@ -201,7 +230,7 @@ function DealIn({ mode, delay = 0, duration, hidden = false, style, pointerEvent
 }) {
   const p = useSharedValue(mode ? 0 : 1);
   useEffect(() => {
-    if (mode) p.set(withDelay(delay, withTiming(1, { duration, easing: Easing.out(Easing.quad) })));
+    if (mode) p.set(withDelay(delay, withTiming(1, { duration, easing: mode === 'enter' ? enterEase : Easing.out(Easing.quad) })));
     // Runs once: the mode a card or row came in with.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -210,6 +239,7 @@ function DealIn({ mode, delay = 0, duration, hidden = false, style, pointerEvent
     const v = hidden ? 0 : p.get();
     if (kind === 'tuck') return { opacity: v, transform: [{ scale: 0.6 + 0.4 * v }] };
     if (kind === 'rise') return { opacity: v, transform: [{ translateY: 10 * (1 - v) }] };
+    if (kind === 'enter') return { opacity: Math.min(1, v * 2), transform: [{ translateY: 56 * (1 - v) }, { scale: 0.92 + 0.08 * v }] };
     return { opacity: v };
   });
   return <Animated.View pointerEvents={pointerEvents} style={[style, anim]}>{children}</Animated.View>;
@@ -281,7 +311,6 @@ function DealHero({ card, data, details, area }: { card: DeckCard; data: DeckDat
 export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Promise<void> }) {
   const { t, locale } = useI18n();
   const { c } = useTheme();
-  const insets = useSafeAreaInsets();
   const { userId, household, partners, memberName, memberColor } = useSession();
   const eveningName = useEveningName();
   const details = useCardDetails(data);
@@ -313,7 +342,31 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
   }, []);
   const hero = revealing && !still ? top : null;
   // What rises in after the turn (the progress bar, the buttons); with reduced motion, the card too, just fading.
-  const rise = dealt ? (still ? 'fade' : 'rise') : null;
+  // Opened from Ce soir (Start / Continue swiping): the cards come up into place and the rest rises in after them.
+  const entering = !dealt && !still;
+  const rise = dealt ? (still ? 'fade' : 'rise') : entering ? 'rise' : null;
+  const riseAt = dealt ? (still ? 0 : DEAL.riseAt) : ENTER.riseAt;
+  const riseFor = dealt ? (still ? DEAL.calmFade : DEAL.rise) : ENTER.rise;
+
+  // A choice (or undo) made on the recipe sheet waits for the sheet to slide down, then the card goes.
+  const afterClose = useRef<(() => void) | null>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const flushClose = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = null;
+    const run = afterClose.current;
+    afterClose.current = null;
+    run?.();
+  };
+  const closeThen = (run: () => void) => {
+    if (afterClose.current) return;
+    afterClose.current = run;
+    setExpanded(false);
+    closeTimer.current = setTimeout(flushClose, SHEET_CLOSE_MS);
+  };
+  useEffect(() => () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+  }, []);
 
   // Fetch every card's photo up front, so each card shows at once when it comes to the top.
   useEffect(() => {
@@ -340,14 +393,13 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
         <TabHeader overline={hero ? <DealOverline progress={progress} flair={dealtKind(data.deck.id) === 'cardTrick'} /> : progress}
           title={eveningName(data.deck.for_date, todayIn(household!.timezone))} right={<AvatarPair people={people} />} />
       </View>
-      <DealIn mode={rise} delay={still ? 0 : DEAL.riseAt} duration={still ? DEAL.calmFade : DEAL.rise}
-        style={{ flexDirection: 'row', gap: space(1) }}>
+      <DealIn mode={rise} delay={riseAt} duration={riseFor} style={{ flexDirection: 'row', gap: space(1) }}>
         {data.cards.map((x, k) => (
           <View key={x.recipe_id} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: k < done ? c.accent : c.line }} />
         ))}
       </DealIn>
 
-      <DealIn mode={still && dealt ? 'fade' : null} duration={DEAL.calmFade} style={{ flex: 1, minHeight: 300 }}>
+      <DealIn mode={still && dealt ? 'fade' : entering ? 'enter' : null} duration={entering ? ENTER.cards : DEAL.calmFade} style={{ flex: 1, minHeight: 300 }}>
         <View style={{ flex: 1 }} onLayout={(e) => setArea({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}>
           {shown.map(([card, role]) => (
             // The revealed card stays hidden under the hero until it has turned over; the one behind tucks in.
@@ -355,18 +407,19 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
               pointerEvents="box-none" hidden={hero?.recipe_id === card.recipe_id} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
               <SwipeCard card={card} role={role} leaving={role === 'leaving' ? leaving : null}
                 returnFrom={role === 'top' && returning?.id === card.recipe_id ? returning.verdict : null}
-                pull={pull} data={data} details={details} onVerdict={decide} onOpen={() => setExpanded(true)} />
+                pull={pull} data={data} details={details} onVerdict={decide} onOpen={() => !afterClose.current && setExpanded(true)} />
             </DealIn>
           ))}
           {hero && area && <DealHero card={hero} data={data} details={details} area={area} />}
         </View>
       </DealIn>
 
-      <DealIn mode={rise} delay={still ? 0 : DEAL.riseAt} duration={still ? DEAL.calmFade : DEAL.rise}>
+      <DealIn mode={rise} delay={riseAt} duration={riseFor}>
         <Actions onDecide={decide} onUndo={() => void undo()} canUndo={canUndo} />
       </DealIn>
 
-      <Modal visible={expanded && !!top} animationType="slide" onRequestClose={() => setExpanded(false)} statusBarTranslucent navigationBarTranslucent>
+      <Modal visible={expanded && !!top} animationType="slide" onRequestClose={() => setExpanded(false)} onDismiss={flushClose}
+        statusBarTranslucent navigationBarTranslucent>
         {top && (
           <View style={{ flex: 1, backgroundColor: c.paper }} accessibilityLabel={recipeTitle(top.recipe, locale)}>
             {/* The same recipe page as from the Recipes tab, for this deck's eaters. */}
@@ -379,9 +432,9 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
                 </Press>
               )}
               badge={<Badge card={top} data={data} inline />} />
-            <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: space(6), paddingBottom: insets.bottom + space(6), backgroundColor: c.paper }}>
-              <Actions onDecide={decide} onUndo={() => { setExpanded(false); void undo(); }} canUndo={canUndo} />
-            </View>
+            <SheetActions>
+              <Actions onDecide={(v) => closeThen(() => decide(v))} onUndo={() => closeThen(() => void undo())} canUndo={canUndo} />
+            </SheetActions>
           </View>
         )}
       </Modal>
