@@ -17,12 +17,11 @@ import { deckTable, fetchPortion, type Portion } from '@web/lib/portion.ts';
 import { INGREDIENT_SELECT } from '@web/lib/products.ts';
 import { recipeTitle } from '@web/lib/recipeText.ts';
 import type { Recipe, RecipeIngredient } from '@web/lib/types.ts';
-import { AvatarPair, Button, IconButton, List, ListRow, RecipePhoto, Sheet, SheetHeader, T, toast } from '@/components/ui.tsx';
+import { AvatarPair, Button, IconButton, RecipePhoto, T, toast } from '@/components/ui.tsx';
 import { AddToListSheet, loadProposals } from '@/features/groceries/AddToListSheet.tsx';
 import { RecipeFacts } from '@/features/recipes/RecipeBody.tsx';
 import { radius, space, useTheme, type Colors } from '@/theme/index.tsx';
 import { NoMatchArt } from './DeckArt.tsx';
-import { RowThumb } from './PickRecipeSheet.tsx';
 
 /** Confetti around the title: positions (on a 390 pt wide screen) and colours are decoration only. */
 const CONFETTI: { l: number; t: number; w: number; h: number; c: keyof Colors; r?: number; round?: boolean }[] = [
@@ -58,7 +57,7 @@ function Moment({ visible, onClose, children }: { visible: boolean; onClose: () 
  * The main action sends what isn't at home to the list.
  */
 export function MatchView({ data, visible }: { data: DeckData; visible: boolean }) {
-  const { t, tn, locale } = useI18n();
+  const { t, locale } = useI18n();
   const { c, shadow } = useTheme();
   const { userId, household, memberName, memberColor } = useSession();
   const router = useRouter();
@@ -66,7 +65,6 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
   const home = eveningPath(data.deck.for_date, todayIn(household!.timezone));
   const card = data.cards.find((x) => x.recipe_id === recipeId);
   const [sheet, setSheet] = useState(false);
-  const [others, setOthers] = useState(false);
   // A little celebration when it lands.
   useEffect(() => {
     if (visible) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
@@ -107,16 +105,6 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
   }] : []), [match]);
 
   const eaters = [userId!, ...data.deck.who_eating.filter((u) => u !== userId)];
-  // Everyone's other yeses, best deck score first (deck_matches), from the deck's own cards.
-  const otherMatches = (match?.matches ?? []).filter((id) => id !== recipeId)
-    .map((id) => data.cards.find((x) => x.recipe_id === id)?.recipe)
-    .filter((r): r is Recipe => !!r);
-  const choose = async (id: string) => {
-    setOthers(false);
-    const { error } = await supabase.rpc('choose_match', { p_deck: data.deck.id, p_recipe: id });
-    // meal_changed: that evening's dinner was replaced by hand since the match; it stays.
-    if (error) toast(t(error.message.includes('meal_changed') ? 'match.mealChanged' : 'app.saveFailed'));
-  };
   const insets = useSafeAreaInsets();
   const said = !match || match.mutual
     ? eaters.length === 1 ? t('match.youYes') : eaters.length === 2 ? t('match.bothYes') : t('match.allYes')
@@ -162,22 +150,10 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
           ? <T v="callout" color="sage-strong" center>{t('match.nothingMissing')}</T>
           : <Button block icon="basket" onPress={() => setSheet(true)}>{t('match.addIngredients')}</Button>}
         <Button block variant="secondary" onPress={() => router.push(`/recipes/${recipe.id}`)}>{t('match.viewRecipe')}</Button>
-        {otherMatches.length > 0 && (
-          <Button variant="text" onPress={() => setOthers(true)}>{tn('match.other', otherMatches.length)}</Button>
-        )}
       </View>
 
       {/* Once the groceries are sorted, the evening is decided: back to Ce soir. */}
       <AddToListSheet open={sheet && !!match} onClose={() => setSheet(false)} onAdded={goHome} meals={listMeals} />
-
-      <Sheet open={others} onClose={() => setOthers(false)} label={t('match.otherTitle')}>
-        <SheetHeader title={t('match.otherTitle')} subtitle={t('match.otherSubtitle')} />
-        <List>
-          {otherMatches.map((r) => (
-            <ListRow key={r.id} onPress={() => void choose(r.id)} icon={<RowThumb recipe={r} />} title={recipeTitle(r, locale)} />
-          ))}
-        </List>
-      </Sheet>
     </Moment>
   );
 }

@@ -322,7 +322,6 @@ export const fr: Dictionary = {
     resetConfirm: 'Réinitialiser',
   },
   match: {
-    mealChanged: 'Le dîner de ce soir-là a été changé depuis, il reste tel quel.',
     decided: 'C’est décidé !',
     bothYes: 'Vous avez dit oui tous les deux',
     allYes: 'Vous avez tous dit oui',
@@ -330,10 +329,6 @@ export const fr: Dictionary = {
     pickedTogether: 'Choisi ensemble',
     addIngredients: 'Ajouter les ingrédients aux courses',
     nothingMissing: 'Vous avez tout',
-    other_one: 'Voir l’autre match',
-    other_other: 'Voir les {count} autres matchs',
-    otherTitle: 'Vos autres matchs',
-    otherSubtitle: 'Vous avez tous dit oui à ces plats aussi. Choisissez-en un pour ce soir.',
     viewRecipe: 'Voir la recette',
   },
   noMatch: {

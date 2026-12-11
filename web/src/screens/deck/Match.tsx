@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 import { AddToListSheet, loadProposals } from '../../components/AddToListSheet.tsx';
 import { Icon } from '../../components/Icon.tsx';
 import { RecipeFacts } from '../../components/RecipeBody.tsx';
-import { AvatarPair, Button, imageStyle, ListRow, RecipeThumb, recipeEmoji, Sheet, SheetHeader, toast } from '../../components/ui.tsx';
+import { AvatarPair, Button, imageStyle, recipeEmoji, toast } from '../../components/ui.tsx';
 import { useI18n } from '../../i18n/index.tsx';
 import { todayIn, useLive } from '../../lib/hooks.ts';
 import { eveningPath } from '../../lib/plan.ts';
@@ -32,14 +32,13 @@ const CONFETTI = [
  * The main action sends what isn't at home to the list.
  */
 export function MatchView({ data }: { data: DeckData }) {
-  const { t, tn, locale } = useI18n();
+  const { t, locale } = useI18n();
   const { userId, household, memberName, memberColor } = useSession();
   const navigate = useNavigate();
   const recipeId = data.deck.matched_recipe_id!;
   const home = eveningPath(data.deck.for_date, todayIn(household!.timezone));
   const card = data.cards.find((c) => c.recipe_id === recipeId);
   const [sheet, setSheet] = useState(false);
-  const [others, setOthers] = useState(false);
   const { data: match, error: matchError } = useLive<{
     recipe: Recipe; ingredients: RecipeIngredient[]; portion: Portion | null; matches: string[]; missing: number; mutual: boolean; mealId: string | null;
   }>(`match:${data.deck.id}:${recipeId}`, async () => {
@@ -74,16 +73,6 @@ export function MatchView({ data }: { data: DeckData }) {
   const listMeals = useMemo(() => (match ? [{ recipe: match.recipe, ingredients: match.ingredients, potServings: match.portion?.pot_servings, potFactors: match.portion?.pot_factors, mealId: match.mealId ?? undefined }] : []), [match]);
 
   const eaters = [userId!, ...data.deck.who_eating.filter((u) => u !== userId)];
-  // Everyone's other yeses, best deck score first (deck_matches), from the deck's own cards.
-  const otherMatches = (match?.matches ?? []).filter((id) => id !== recipeId)
-    .map((id) => data.cards.find((c) => c.recipe_id === id)?.recipe)
-    .filter((r): r is Recipe => !!r);
-  const choose = async (id: string) => {
-    setOthers(false);
-    const { error } = await supabase.rpc('choose_match', { p_deck: data.deck.id, p_recipe: id });
-    // meal_changed: that evening's dinner was replaced by hand since the match; it stays.
-    if (error) toast(t(error.message.includes('meal_changed') ? 'match.mealChanged' : 'app.saveFailed'));
-  };
   const said = !match || match.mutual
     ? eaters.length === 1 ? t('match.youYes') : eaters.length === 2 ? t('match.bothYes') : t('match.allYes')
     : t('match.pickedTogether');
@@ -124,23 +113,10 @@ export function MatchView({ data }: { data: DeckData }) {
           <Button block onClick={() => setSheet(true)}><Icon name="basket" /> {t('match.addIngredients')}</Button>
         )}
         <Button block variant="secondary" onClick={() => navigate(`/recipes/${recipe.id}`)}>{t('match.viewRecipe')}</Button>
-        {otherMatches.length > 0 && (
-          <Button variant="text" onClick={() => setOthers(true)}>{tn('match.other', otherMatches.length)}</Button>
-        )}
       </div>
 
       {/* Once the groceries are sorted, the evening is decided: back to Ce soir. */}
       <AddToListSheet open={sheet} onClose={() => setSheet(false)} onAdded={() => navigate(home)} meals={listMeals} />
-
-      <Sheet open={others} onClose={() => setOthers(false)} label={t('match.otherTitle')}>
-        <SheetHeader title={t('match.otherTitle')} subtitle={t('match.otherSubtitle')} />
-        <div className="list">
-          {otherMatches.map((r) => (
-            <ListRow key={r.id} onClick={() => void choose(r.id)} chevron={false}
-              icon={<span className="row-thumb"><RecipeThumb recipe={r} /></span>} title={recipeTitle(r, locale)} />
-          ))}
-        </div>
-      </Sheet>
     </main>
   );
 }
