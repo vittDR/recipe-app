@@ -5,8 +5,8 @@
 //   B · spin     Deal & spin: cards fly one by one from the deck, spinning flat, onto a pile.
 //   C · cascade  Cascade: the cards arc over from one pile to the other, a pass each way.
 //   D · trick    Magic trick: the top card shows a dish, then three cards trade places (shell game).
-// Cut & mix plays half the time; the rest share the other half (the handoff
-// has them even). The trick's card shows the deal card's front illustration.
+// For now only Cut & mix (3 times in 4) and the trick (1 in 4) play
+// (LOADER_ODDS); the trick's card shows the deal card's front illustration.
 // A card only changes layer while it overlaps nothing it would cross: arcs go
 // over and slides go under, decided before the move starts.
 // Once the deck is ready, the reveal waits for the loader's next natural
@@ -363,24 +363,23 @@ export function deckAt(kind: LoaderKind, at: number): DealtCard[] {
   }).sort((a, b) => a.z - b.z);
 }
 
-/** Which loader plays: Cut & mix half the time, the others share the rest; never the same one of those twice in a row. The trick needs a dish to show (`dishKnown`). */
-let lastPicked: LoaderKind | null = null;
-const LAST_KEY = 'dineamite.dealLoader';
+/**
+ * How often each loader plays. Deal & spin and Cascade are off for now
+ * (built, but never picked): put a share here to bring one back.
+ */
+export const LOADER_ODDS: Record<LoaderKind, number> = { cut: 0.75, trick: 0.25, spin: 0, cascade: 0 };
+
+/** Which loader plays, by LOADER_ODDS. The trick needs a dish to show (`dishKnown`); without one, its share goes to the rest. */
 export function pickLoader(dishKnown: boolean, random: () => number = Math.random): LoaderKind {
-  try {
-    if (lastPicked === null && typeof localStorage !== 'undefined') lastPicked = localStorage.getItem(LAST_KEY) as LoaderKind | null;
-  } catch { /* private mode: just this session */ }
-  let kind: LoaderKind = 'cut';
-  if (random() >= 0.5) {
-    const others: LoaderKind[] = dishKnown ? ['spin', 'cascade', 'trick'] : ['spin', 'cascade'];
-    const pool = others.filter((k) => k !== lastPicked);
-    kind = pool[Math.floor(random() * pool.length) % pool.length];
+  const kinds = (Object.keys(LOADER_ODDS) as LoaderKind[]).filter((k) => LOADER_ODDS[k] > 0 && (dishKnown || k !== 'trick'));
+  if (kinds.length === 0) return 'cut';
+  const total = kinds.reduce((sum, k) => sum + LOADER_ODDS[k], 0);
+  let roll = random() * total;
+  for (const k of kinds) {
+    roll -= LOADER_ODDS[k];
+    if (roll < 0) return k;
   }
-  lastPicked = kind;
-  try {
-    if (typeof localStorage !== 'undefined') localStorage.setItem(LAST_KEY, kind);
-  } catch { /* as above */ }
-  return kind;
+  return kinds[kinds.length - 1];
 }
 
 /**
