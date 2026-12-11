@@ -135,7 +135,7 @@ function DeckCard({ kind, index, clock, stop, gather, starts }: {
       {trickDish && (
         <Animated.View style={[{
           position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, transform: [{ rotateY: '180deg' }],
-          borderRadius: 15, borderWidth: 4, borderColor: '#fff', backgroundColor: '#fff', overflow: 'hidden',
+          borderRadius: spec.radius, borderWidth: 4, borderColor: '#fff', backgroundColor: '#fff', overflow: 'hidden',
           boxShadow: '0 1px 1px rgba(90,25,10,0.2), 0 10px 24px rgba(90,25,10,0.16)',
         }, face]}>
           <Image source={TRICK_DISH} style={{ flex: 1 }} contentFit="cover" />
