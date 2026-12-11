@@ -10,8 +10,8 @@
 //
 // Each question is a history entry of its own (Goals.tsx keeps the page number
 // in the location state), so back, a swipe back and Android's back step through
-// them, with the answers kept. × and the answer pills move through the same
-// history, so it stays in step.
+// them, with the answers kept. × moves through the same history, so it stays
+// in step.
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { Icon } from '../../components/Icon.tsx';
 import { Button, Segmented } from '../../components/ui.tsx';
@@ -180,12 +180,12 @@ function Ring({ share, kcal, format }: { share: number; kcal: number; format: (n
   );
 }
 
-/** "No data is shared": a lock and a phone, on every question. */
+/** "No data is shared": a phone with a lock, on every question. */
 function OnDevice() {
   const { t } = useI18n();
   return (
     <p className="macro-calc__private">
-      <span className="macro-calc__private-icons" aria-hidden><Icon name="lock" size={15} strokeWidth={2.2} /><Icon name="phone" size={15} strokeWidth={2.2} /></span>
+      <span className="macro-calc__private-icon" aria-hidden><Icon name="phoneLock" size={20} strokeWidth={2} /></span>
       {t('macroHelp.onDevice')}
     </p>
   );
@@ -338,7 +338,6 @@ export function MacroHelper({ page, onPage, onClose, onUse }: {
     foot = <OnDevice />;
   }
 
-  const answers = step === 'result' ? [] : CALC_STEPS.slice(0, index);
   return (
     <main className={`screen screen--plain macro-calc${keyboard > 0 ? ' macro-calc--keyboard' : ''}`} style={{ '--kb': `${keyboard}px` } as CSSProperties}>
       <KeyboardKeeper keeper={keeper} />
@@ -351,18 +350,6 @@ export function MacroHelper({ page, onPage, onClose, onUse }: {
           ? <button type="button" className="macro-calc__skip" onClick={() => go(index + 1)}>{t('ob.skip')}</button>
           : <span className="macro-calc__bar-gap" />}
       </div>
-      {answers.length > 0 && (
-        <div className="macro-calc__answers">
-          {answers.map((s, i) => {
-            const answer = calc.answerText(s);
-            return answer && (
-              <button key={s} type="button" className="macro-calc__answer" aria-label={t('macroHelp.change', { answer })} onClick={() => go(i)}>
-                {answer}
-              </button>
-            );
-          })}
-        </div>
-      )}
       <div key={index} className={`macro-calc__q${shown.back ? ' macro-calc__q--back' : ''}`}>{body}</div>
       {foot && <div className="macro-calc__foot">{foot}</div>}
     </main>

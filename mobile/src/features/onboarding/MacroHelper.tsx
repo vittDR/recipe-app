@@ -170,17 +170,14 @@ function Later({ ms, children, style }: { ms: number; children: ReactNode; style
   return <Animated.View entering={FadeInUp.delay(COUNT_MS - 200 + ms).duration(360)} style={style}>{children}</Animated.View>;
 }
 
-/** "No data is shared": a lock and a phone, on every question. */
+/** "No data is shared": a phone with a lock, on every question. */
 function OnDevice() {
   const { c } = useTheme();
   const { t } = useI18n();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space(3), paddingVertical: 10, paddingHorizontal: space(5), borderRadius: radius.md, backgroundColor: c.sunken }}>
-      <View accessible={false} style={{ flexDirection: 'row', gap: 2 }}>
-        <Icon name="lock" size={15} strokeWidth={2.2} color={c.muted} />
-        <Icon name="phone" size={15} strokeWidth={2.2} color={c.muted} />
-      </View>
-      <T v="footnote" color="ink-2" weight="500" style={{ flexShrink: 1 }}>{t('macroHelp.onDevice')}</T>
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space(3), paddingVertical: 10, paddingHorizontal: space(5), borderRadius: radius.md, backgroundColor: c['sage-soft'] }}>
+      <Icon name="phoneLock" size={20} color={c['sage-strong']} />
+      <T v="footnote" color="sage-strong" weight="500" style={{ flexShrink: 1 }}>{t('macroHelp.onDevice')}</T>
     </View>
   );
 }
@@ -358,7 +355,6 @@ export function MacroHelper({ page, onPage, onClose, onUse }: {
     foot = <OnDevice />;
   }
 
-  const answers = step === 'result' ? [] : CALC_STEPS.slice(0, index);
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.paper }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <KeyboardKeeper keeper={keeper} />
@@ -368,19 +364,6 @@ export function MacroHelper({ page, onPage, onClose, onUse }: {
           <Dots index={dotIndex(index)} />
           {isOptionalStep(step) ? <SkipButton onPress={() => go(index + 1)} /> : <View style={{ width: touch }} />}
         </View>
-        {answers.length > 0 && (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2), marginTop: space(2) }}>
-            {answers.map((s, i) => {
-              const answer = calc.answerText(s);
-              return answer && (
-                <Press key={s} onPress={() => go(i)} accessibilityLabel={t('macroHelp.change', { answer })}
-                  style={{ height: 32, justifyContent: 'center', paddingHorizontal: space(5), borderRadius: radius.chip, backgroundColor: c.sunken }}>
-                  <T v="callout" weight="500">{answer}</T>
-                </Press>
-              );
-            })}
-          </View>
-        )}
       </View>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, paddingHorizontal: space(7), paddingBottom: space(5) }}>
         <Animated.View key={index} entering={entering} style={{ flex: 1 }}>{body}</Animated.View>

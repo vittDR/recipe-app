@@ -157,21 +157,6 @@ export function useMacroCalc({ imperial }: { imperial: boolean }) {
   const heightText = heightUnit === 'cm' ? `${typed.cm} ${unitText('cm')}` : formatFtIn(inFromCm(heightCm));
   const weightText = `${weightUnit === 'kg' ? typed.kg : typed.lb} ${unitText(weightUnit)}`;
 
-  /** The answer a step shows as a pill once it's behind. */
-  const answerText = (step: CalcStep): string | null => {
-    switch (step) {
-      case 'sex': return sex && sexLabel(sex, true);
-      case 'age': return t('macroHelp.ageValue', { n: typed.age });
-      case 'height': return heightText;
-      case 'weight': return weightText;
-      case 'activity': return activity && t(`macroHelp.activities.${activity}`);
-      case 'goal': return shownAim && t(`macroHelp.aims.${shownAim}`);
-      case 'size': return size && t(`macroHelp.sizes.${size}`);
-      case 'extras': return extras === null ? null : t(`macroHelp.extras.${extras ? 'yes' : 'no'}`);
-      default: return null;
-    }
-  };
-
   const choices = (step: ChoiceStep): { selected: string | null; options: CalcChoice[]; pick: (v: string) => void } => {
     switch (step) {
       case 'sex':
@@ -225,7 +210,7 @@ export function useMacroCalc({ imperial }: { imperial: boolean }) {
 
   return {
     sex, heightUnit, split, weightUnit, setHeightUnit, setWeightUnit, markBuilt: () => setBuilt(true),
-    parts, issue, choices, answerText, reachable, estimate, inputsLine, formatNumber, percent,
+    parts, issue, choices, reachable, estimate, inputsLine, formatNumber, percent,
   };
 }
 
