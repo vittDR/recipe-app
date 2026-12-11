@@ -290,6 +290,11 @@ export const en = {
     still: 'Still shuffling…',
     who: ['you', 'the two of you', 'the three of you', 'the four of you', 'the five of you', 'the six of you'],
     whoMany: 'the {n} of you',
+    // Overconfident chef: its overline, then its four lines, scripted to its motion.
+    flair: 'Shuffling, with flair…',
+    chef: ['Preheating the deck…', 'Watch this…', 'Nailed it.', 'Definitely not ordering pizza'],
+    // Thrown too hard: beside the card that went astray.
+    oops: 'Oops.',
   },
   swipe: {
     perfectBoth: 'Perfect for you both',

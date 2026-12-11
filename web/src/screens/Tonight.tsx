@@ -94,6 +94,8 @@ export function TonightScreen() {
   const loader = loaderShown && (
     <DealLoader title={titleOf(selected)} people={dealPeople} lines={dealLines} onBegin={pace.begin} from={dealFrom} stopAt={pace.stopAt}
       dish={pickDeckArt(selected, 3, settings.mood, diet ?? undefined)[0]}
+      // Never dealt a deck yet (lastDeck: their own last one): their first.
+      firstDeck={!data?.lastDeck}
       leaving={!loaderUp} onLeft={() => {
         setLoaderShown(false);
         setDealFrom(null);

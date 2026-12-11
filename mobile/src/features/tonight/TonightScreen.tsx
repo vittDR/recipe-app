@@ -109,7 +109,7 @@ export function TonightScreen() {
     .map((id) => ({ id, name: memberName(id), color: memberColor(id) }));
   // A deal that fails fades the loader out (its exiting animation), back to Ce soir underneath.
   const loader = loaderUp && <DealLoader title={titleOf(selected)} people={dealPeople} lines={dealLines} onBegin={pace.begin} from={dealFrom} stopAt={pace.stopAt}
-    dish={diet ? pickDeckArt(selected, 3, settings.mood, diet)[0] : null} />;
+    dish={diet ? pickDeckArt(selected, 3, settings.mood, diet)[0] : null} firstDeck={!data?.lastDeck} />;
   if ((loading && !data) || !diet) return <Screen tabs>{header}<Spinner /></Screen>;
 
   const gap = { gap: space(5) };

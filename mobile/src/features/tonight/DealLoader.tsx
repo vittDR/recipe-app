@@ -1,9 +1,9 @@
-// "Deal the deck" (web/src/screens/deck/DealLoader.tsx; the four loaders'
+// "Deal the deck" (web/src/screens/deck/DealLoader.tsx; the loaders'
 // motion, the timing and the pacing are shared, @web/lib/dealLoader.ts): over
 // Ce soir while deal-deck works. Its paper fades in over the screen while the
 // deal card's fanned cards gather into the deck (or it rises into place,
-// without the fan), which then plays one of the four loaders (cut & mix, deal
-// & spin, cascade, the trick), each card posed on the UI thread every frame
+// without the fan), which then plays one of the loaders (cut & mix, the trick,
+// the overconfident chef, thrown too hard), each card posed on the UI thread every frame
 // from the shared motion, with a line of copy and three dots under it. Laid
 // out like the Swipe screen (the same header, a hidden progress bar and
 // button row), so the deck sits where the Swipe card grows from in the
@@ -17,8 +17,8 @@ import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useI18n } from '@platform/i18n';
 import {
-  cardPose, copyStep, cubic, DEAL, DECK_CARD, DECK_COLORS, DECK_DROP, COPY_GAP, DISH, EASE, GATHER, gatherStart, LOADERS, pickLoader, sparkle,
-  type DealtCard, type FanPose, type LoaderKind,
+  cardPose, copyStep, copyTimes, cubic, DEAL, DECK_CARD, DECK_COLORS, DECK_DROP, COPY_GAP, DISH, EASE, GATHER, gatherStart, LOADERS, markAt, MARKS,
+  pickLoader, type DealtCard, type FanPose, type LoaderKind,
 } from '@web/lib/dealLoader.ts';
 import { AvatarPair, Icon, T, TabHeader, photoUrl } from '@/components/ui.tsx';
 import { space, useTheme } from '@/theme/index.tsx';
@@ -100,7 +100,8 @@ function DeckCard({ kind, index, clock, stop, gather, starts, dish }: {
           { translateY: st.y + (p.y - st.y) * g },
           { rotateY: '0deg' },
           { rotate: `${st.r + (p.r - st.r) * g}deg` },
-          { scale: st.s + (p.s - st.s) * g },
+          { scaleX: st.s + (p.s - st.s) * g },
+          { scaleY: st.s + (p.sy - st.s) * g },
         ],
       };
     }
@@ -108,7 +109,7 @@ function DeckCard({ kind, index, clock, stop, gather, starts, dish }: {
       zIndex: p.z,
       opacity: 1,
       transform: [
-        { perspective: 900 }, { translateX: p.x }, { translateY: p.y }, { rotateY: `${p.ry}deg` }, { rotate: `${p.r}deg` }, { scale: p.s },
+        { perspective: 900 }, { translateX: p.x }, { translateY: p.y }, { rotateY: `${p.ry}deg` }, { rotate: `${p.r}deg` }, { scaleX: p.s }, { scaleY: p.sy },
       ],
     };
   });
@@ -143,17 +144,23 @@ function DeckCard({ kind, index, clock, stop, gather, starts, dish }: {
   );
 }
 
-/** One of the trick's sparkles, popping round the dish card before the reveal. */
-function Sparkle({ index, clock, stop }: { index: number; clock: SharedValue<number>; stop: SharedValue<number> }) {
-  const { c } = useTheme();
+/**
+ * One of the marks over the deck (MARKS): the trick's sparkles round the dish
+ * card before the reveal, thrown too hard's "Oops.", the chef's puff and sparkles.
+ */
+function Mark({ kind, index, clock, stop }: { kind: LoaderKind; index: number; clock: SharedValue<number>; stop: SharedValue<number> }) {
+  const { t } = useI18n();
+  const mark = MARKS[kind][index];
   const style = useAnimatedStyle(() => {
     const held = stop.get();
-    const s = sparkle(index, clock.get(), held < 0 ? null : held);
-    return { opacity: s.s > 0 ? 1 : 0, transform: [{ translateX: s.x }, { translateY: s.y }, { rotate: `${s.r}deg` }, { scale: s.s }] };
+    const m = markAt(kind, index, clock.get(), held < 0 ? null : held);
+    return { opacity: m.o, transform: [{ translateX: m.x }, { translateY: m.y }, { rotate: `${m.r}deg` }, { scale: m.s }] };
   });
   return (
-    <Animated.View style={[{ position: 'absolute', left: -9, top: -9, width: 18, height: 18, zIndex: 40 }, style]}>
-      <Text style={{ color: c.accent, fontSize: 18, lineHeight: 18, textAlign: 'center' }}>✦</Text>
+    <Animated.View style={[{ position: 'absolute', left: 0, top: 0, zIndex: 40, transformOrigin: mark.foot ? '0% 100%' : '50% 50%' }, style]}>
+      <Text numberOfLines={1} style={{
+        color: mark.color, fontSize: mark.size, lineHeight: mark.size, fontWeight: mark.bold ? '700' : undefined,
+      }}>{mark.text === 'oops' ? t('deal.oops') : mark.text}</Text>
     </Animated.View>
   );
 }
@@ -197,7 +204,7 @@ function Dot({ index, clock }: { index: number; clock: SharedValue<number> }) {
   return <Animated.View style={[{ width: 6, height: 6, borderRadius: 3 }, style]} />;
 }
 
-export function DealLoader({ title, people, lines, onBegin, from, stopAt, dish }: {
+export function DealLoader({ title, people, lines, onBegin, from, stopAt, dish, firstDeck = false }: {
   /** The evening, as the Swipe screen titles it. */
   title: string;
   people: { id: string; name: string; color: string }[];
@@ -211,14 +218,19 @@ export function DealLoader({ title, people, lines, onBegin, from, stopAt, dish }
   stopAt: number | null;
   /** The trick's dish card: the deal card's front illustration (pickDeckArt), shown on its face. */
   dish?: string | null;
+  /** Their first deck: never thrown too hard. */
+  firstDeck?: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, list } = useI18n();
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const still = useReducedMotion();
   // Picked as the loader opens; with reduced motion, a still deck.
-  const [kind] = useState<LoaderKind>(() => (still ? 'cut' : pickLoader(!!dish)));
+  const [kind] = useState<LoaderKind>(() => (still ? 'cut' : pickLoader(!!dish, firstDeck)));
   const spec = LOADERS[kind];
+  // The chef has its own overline and lines, scripted to its motion.
+  const shown = kind === 'chef' ? list('deal.chef') : lines;
+  const times = copyTimes(kind);
   const gathering = !!from && !still;
   const [step, setStep] = useState(-1);
   // Gathering: the deck is in place at once (each back comes from the fan); otherwise it rises.
@@ -242,9 +254,9 @@ export function DealLoader({ title, people, lines, onBegin, from, stopAt, dish }
   }, [stopAt, stop]);
   useEffect(() => {
     const start = Date.now();
-    const timers = DEAL.copyAt.map((at) => setTimeout(() => setStep(copyStep(Date.now() - start)), at));
+    const timers = times.map((at) => setTimeout(() => setStep(copyStep(Date.now() - start, times)), at));
     return () => timers.forEach(clearTimeout);
-  }, []);
+  }, [times]);
   useEffect(() => {
     if (still) return;
     if (!gathering) enter.set(withTiming(1, { duration: DEAL.enter, easing: growEase }));
@@ -260,7 +272,7 @@ export function DealLoader({ title, people, lines, onBegin, from, stopAt, dish }
   };
   // iOS has no polite live region: each line is announced.
   useEffect(() => {
-    if (step >= 0 && Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(lines[step]);
+    if (step >= 0 && Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(shown[step]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step]);
 
@@ -282,7 +294,7 @@ export function DealLoader({ title, people, lines, onBegin, from, stopAt, dish }
       }}>
       <View style={{ marginBottom: -space(5) }}>
         <TabHeader title={title}
-          overline={<Animated.View entering={fade}><T v="callout" color="muted" weight="500" style={{ fontSize: 15 }}>{t('tonight.dealing')}</T></Animated.View>}
+          overline={<Animated.View entering={fade}><T v="callout" color="muted" weight="500" style={{ fontSize: 15 }}>{kind === 'chef' ? t('deal.flair') : t('tonight.dealing')}</T></Animated.View>}
           right={<Animated.View entering={fade}><AvatarPair people={people} /></Animated.View>} />
       </View>
       <View style={{ height: 4 }} />
@@ -291,12 +303,12 @@ export function DealLoader({ title, people, lines, onBegin, from, stopAt, dish }
           {spec.colors.map((_, i) => (
             <DeckCard key={i} kind={kind} index={i} clock={clock} stop={stop} gather={gather} starts={starts} dish={dish} />
           ))}
-          {kind === 'trick' && [0, 1, 2, 3, 4].map((k) => <Sparkle key={k} index={k} clock={clock} stop={stop} />)}
+          {MARKS[kind].map((_, k) => <Mark key={k} kind={kind} index={k} clock={clock} stop={stop} />)}
         </Animated.View>
         <View accessibilityLiveRegion="polite" style={{ position: 'absolute', left: 0, right: 0, top: '50%', marginTop: below + COPY_GAP, height: 20 }}>
           {step >= 0 && (
             <Animated.View key={step} entering={still ? undefined : FadeIn.duration(250)}>
-              <T v="callout" color="muted" weight="600" center style={{ fontSize: 15 }}>{lines[step]}</T>
+              <T v="callout" color="muted" weight="600" center style={{ fontSize: 15 }}>{shown[step]}</T>
             </Animated.View>
           )}
         </View>
