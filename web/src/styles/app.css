@@ -3081,11 +3081,6 @@ body:has(.moment) .tabbar {
   gap: var(--space-4);
 }
 
-.confetti {
-  position: absolute;
-  pointer-events: none;
-}
-
 .match-card {
   transform: rotate(-1.5deg);
 }
@@ -3110,18 +3105,12 @@ body:has(.moment) .tabbar {
   padding: var(--space-5) var(--space-6) var(--space-6);
 }
 
-/* The match coming in (Match.tsx, the first time): the confetti bursts out,
-   then top to bottom the people, the title, the dish card (the moment: it
+/* The match coming in (Match.tsx, the first time): top to bottom the people, the title, the dish card (the moment: it
    rises from below, lands with a little overshoot and settles at its tilt
    while its shadow grows) and the buttons. Swiping into it, the swipe screen
    draws back and fades over it first (Deck.tsx, data-nav="match"). */
 .moment--enter {
   --enter: 120ms;
-}
-
-.moment--enter .confetti {
-  animation: confetti-burst 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
-  animation-delay: calc(var(--enter) + var(--k) * 30ms);
 }
 
 .moment--enter .moment__close {
@@ -3151,14 +3140,6 @@ body:has(.moment) .tabbar {
 
 .moment--enter .moment__actions > :nth-child(2) {
   animation-delay: calc(var(--enter) + 710ms);
-}
-
-@keyframes confetti-burst {
-  from {
-    translate: var(--from-x) var(--from-y);
-    scale: 0;
-    opacity: 0;
-  }
 }
 
 @keyframes moment-fade {

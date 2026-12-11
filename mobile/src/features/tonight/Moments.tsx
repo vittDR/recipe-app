@@ -21,38 +21,26 @@ import type { Recipe, RecipeIngredient } from '@web/lib/types.ts';
 import { AvatarPair, Button, IconButton, RecipePhoto, T, toast } from '@/components/ui.tsx';
 import { AddToListSheet, loadProposals } from '@/features/groceries/AddToListSheet.tsx';
 import { RecipeFacts } from '@/features/recipes/RecipeBody.tsx';
-import { radius, space, useTheme, type Colors } from '@/theme/index.tsx';
+import { radius, space, useTheme } from '@/theme/index.tsx';
 import { NoMatchArt } from './DeckArt.tsx';
-
-/** Confetti around the title: positions (on a 390 pt wide screen) and colours are decoration only. */
-const CONFETTI: { l: number; t: number; w: number; h: number; c: keyof Colors; r?: number; round?: boolean }[] = [
-  { l: 22, t: 70, w: 10, h: 18, c: 'accent', r: -24 },
-  { l: 60, t: 40, w: 8, h: 8, c: 'star', round: true },
-  { l: 350, t: 52, w: 9, h: 16, c: 'sage-strong', r: 32 },
-  { l: 318, t: 30, w: 10, h: 10, c: 'accent-dash', round: true },
-  { l: 12, t: 150, w: 8, h: 14, c: 'star', r: 18 },
-  { l: 368, t: 140, w: 8, h: 14, c: 'accent', r: -40 },
-  { l: 196, t: 26, w: 7, h: 7, c: 'iris', round: true },
-  { l: 120, t: 20, w: 9, h: 9, c: 'sage-strong', round: true },
-];
 
 /** Matches whose moment has come in once: coming back to it (from the recipe) it's simply there. */
 const entered = new Set<string>();
 
 /**
  * The match coming in, the first time (web: app.css .moment--enter): the
- * confetti bursts out, then top to bottom the people, the title, the dish card
+ * people, then top to bottom, the title, the dish card
  * (the moment: it rises from below, lands with a little overshoot and settles
  * at its tilt) and the buttons. Times in ms from when the moment shows, after
  * the swipe screen has drawn back (DeckScreen.tsx).
  */
-const AT = { confetti: 40, head: 100, title: 200, card: 340, actions: 670, step: 60 };
+const AT = { head: 100, title: 200, card: 340, actions: 670, step: 60 };
 /** Lands with a small overshoot. */
 const CARD_SPRING = { damping: 13, stiffness: 170, mass: 1 };
 /** About when the card has landed: the success haptic. */
 const CARD_LANDS = AT.card + 280;
 
-type EnterKind = 'rise' | 'title' | 'fade' | 'card' | { x: number; y: number };
+type EnterKind = 'rise' | 'title' | 'fade' | 'card';
 
 /** One element of the match coming in; with `play` false it's simply there. Reduced motion: a plain fade. */
 function Enter({ play, at, kind = 'rise', style, children }: {
@@ -64,8 +52,7 @@ function Enter({ play, at, kind = 'rise', style, children }: {
     if (!play) return;
     const run = still ? withTiming(1, { duration: 250 })
       : kind === 'card' ? withSpring(1, CARD_SPRING)
-        : typeof kind === 'object' ? withTiming(1, { duration: 550, easing: Easing.out(Easing.back(1.4)) })
-          : withTiming(1, { duration: 360, easing: Easing.bezier(0.2, 0.9, 0.3, 1) });
+        : withTiming(1, { duration: 360, easing: Easing.bezier(0.2, 0.9, 0.3, 1) });
     p.set(withDelay(at, run));
   }, [play, at, kind, still, p]);
   const animated = useAnimatedStyle(() => {
@@ -76,9 +63,6 @@ function Enter({ play, at, kind = 'rise', style, children }: {
         opacity: Math.min(1, v * 2.5),
         transform: [{ translateY: (1 - v) * 56 }, { scale: 0.88 + 0.12 * v }, { rotate: `${-1.5 * v}deg` }],
       };
-    }
-    if (typeof kind === 'object') {
-      return { opacity: Math.min(1, v), transform: [{ translateX: (1 - v) * kind.x }, { translateY: (1 - v) * kind.y }, { scale: Math.max(0, v) }] };
     }
     const scale = kind === 'title' ? 0.96 + 0.04 * v : 1;
     return { opacity: v, transform: [{ translateY: (1 - v) * (kind === 'title' ? 10 : 12) }, { scale }] };
@@ -176,16 +160,6 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
   if (!recipe) return null;
   return (
     <Moment visible={visible} onClose={goHome} entering={entering}>
-      {CONFETTI.map((x, k) => (
-        // Bursts out from the middle, above the card.
-        <Enter key={k} play={play} at={AT.confetti + k * 30} kind={{ x: (195 - x.l) * 0.7, y: (170 - x.t) * 0.7 }}
-          style={{ position: 'absolute', left: `${(x.l / 390) * 100}%`, top: x.t }}>
-          <View pointerEvents="none" style={{
-            width: x.w, height: x.h, backgroundColor: c[x.c],
-            transform: x.r ? [{ rotate: `${x.r}deg` }] : undefined, borderRadius: x.round ? x.w / 2 : 2,
-          }} />
-        </Enter>
-      ))}
       {/* Absolute ignores the scroll padding: clear the status bar and Dynamic Island ourselves. */}
       <Enter play={play} at={AT.head} kind="fade" style={{ position: 'absolute', top: insets.top + space(2), right: space(5), zIndex: 1 }}>
         <IconButton name="x" filled label={t('app.close')} onPress={goHome} />
