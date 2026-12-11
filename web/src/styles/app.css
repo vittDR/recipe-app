@@ -4779,18 +4779,6 @@ body:has(.moment) .tabbar {
   max-width: 300px;
 }
 
-.done__confetti {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 50%;
-  pointer-events: none;
-}
-
-.done__confetti span {
-  position: absolute;
-  border-radius: 3px;
-}
-
 .done {
   position: relative;
   overflow: hidden;
@@ -4852,16 +4840,7 @@ body:has(.moment) .tabbar {
   from { opacity: 0; transform: translateY(-24px); }
 }
 
-/* Done: the confetti over the cards fades in one by one (delays inline). */
-.done__confetti span {
-  animation: ob-fade 700ms ease-out both;
-}
-
-@keyframes ob-fade {
-  from { opacity: 0; }
-}
-
-/* Then 22 pieces fall once across the screen, swaying and spinning (falling
+/* Done: 22 pieces of confetti fall once across the screen, swaying and spinning (falling
    faster as they go: the stops follow an ease-in). */
 .done__falling {
   position: absolute;
@@ -4890,10 +4869,6 @@ body:has(.moment) .tabbar {
   .ob-fan--open .fan,
   .ob-fan--float .fan--mid,
   .ob-rise,
-  .done__confetti span {
-    animation: none;
-  }
-
   .done__falling {
     display: none;
   }

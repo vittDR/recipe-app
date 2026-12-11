@@ -14,17 +14,6 @@ import { useSave } from '../../lib/hooks.ts';
 import { useSession } from '../../lib/session.tsx';
 import { useAsync } from '../../lib/useAsync.ts';
 
-const CONFETTI = [
-  { l: 6, t: 10, c: 'var(--accent)', w: 9, h: 15, r: 20 },
-  { l: 22, t: 4, c: 'var(--star)', w: 7, h: 7, r: 0 },
-  { l: 48, t: 2, c: 'var(--sage)', w: 8, h: 8, r: 0 },
-  { l: 70, t: 4, c: 'var(--iris)', w: 6, h: 6, r: 0 },
-  { l: 86, t: 5, c: 'var(--line-strong)', w: 8, h: 8, r: 0 },
-  { l: 92, t: 14, c: 'var(--sage)', w: 9, h: 14, r: 30 },
-  { l: 4, t: 30, c: 'var(--star)', w: 7, h: 12, r: 15 },
-  { l: 96, t: 28, c: 'var(--accent)', w: 9, h: 9, r: 40 },
-];
-
 /** The confetti that falls once, on arrival: a few of each colour, spread across the screen. */
 const FALL_COLORS = ['--accent', '--star', '--sage', '--iris', '--accent', '--sage', '--star', '--line-strong'];
 const FALLING = Array.from({ length: 22 }, (_, i) => ({
@@ -60,13 +49,6 @@ export function DoneScreen() {
 
   return (
     <main className="screen screen--plain done">
-      <div className="done__confetti" aria-hidden>
-        {CONFETTI.map((c, i) => (
-          <span key={i} style={{
-            left: `${c.l}%`, top: `${c.t}%`, width: c.w, height: c.h, background: c.c, transform: `rotate(${c.r}deg)`, animationDelay: `${1400 + i * 120}ms`,
-          }} />
-        ))}
-      </div>
       <div className="done__falling" aria-hidden>
         {FALLING.map((p, i) => (
           <span key={i} style={{

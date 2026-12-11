@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import Animated, {
-  Easing, FadeIn, FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming,
+  Easing, FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming,
 } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,18 +18,6 @@ import { FAN_OPEN_MS, Fan } from '@/features/onboarding/Fan.tsx';
 import { finishOnboarding } from '@/features/onboarding/setup.ts';
 import { StepFooter } from '@/features/onboarding/Step.tsx';
 import { space, useTheme, type Colors } from '@/theme/index.tsx';
-
-/** Confetti over the fan: left and top in % of the screen. */
-const CONFETTI: { l: number; t: number; c: keyof Colors; w: number; h: number; r: number }[] = [
-  { l: 6, t: 10, c: 'accent', w: 9, h: 15, r: 20 },
-  { l: 22, t: 4, c: 'star', w: 7, h: 7, r: 0 },
-  { l: 48, t: 2, c: 'sage', w: 8, h: 8, r: 0 },
-  { l: 70, t: 4, c: 'iris', w: 6, h: 6, r: 0 },
-  { l: 86, t: 5, c: 'line-strong', w: 8, h: 8, r: 0 },
-  { l: 92, t: 14, c: 'sage', w: 9, h: 14, r: 30 },
-  { l: 4, t: 30, c: 'star', w: 7, h: 12, r: 15 },
-  { l: 96, t: 28, c: 'accent', w: 9, h: 9, r: 40 },
-];
 
 /** The confetti that falls once, on arrival: a few of each colour, spread across the screen. */
 const FALL_COLORS: (keyof Colors)[] = ['accent', 'star', 'sage', 'iris', 'accent', 'sage', 'star', 'line-strong'];
@@ -90,12 +78,6 @@ export default function DoneStep() {
   return (
     <View style={{ flex: 1, backgroundColor: c.paper }}>
       <View accessible={false} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} pointerEvents="none">
-        {CONFETTI.map((p, i) => (
-          <Animated.View key={i} entering={still ? undefined : FadeIn.delay(1400 + i * 120).duration(700)} style={{
-            position: 'absolute', left: `${p.l}%`, top: `${p.t}%`, width: p.w, height: p.h, borderRadius: 2,
-            backgroundColor: c[p.c], transform: [{ rotate: `${p.r}deg` }],
-          }} />
-        ))}
         {!still && FALLING.map((p, i) => <Falling key={i} piece={p} height={height} />)}
       </View>
       {/* Same top as the quiz intro: its inset, then room for its back/skip bar (StepBar is 56 tall). */}
