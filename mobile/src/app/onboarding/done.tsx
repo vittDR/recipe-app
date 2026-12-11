@@ -102,7 +102,7 @@ export default function DoneStep() {
       <View style={{ flex: 1, justifyContent: 'center', marginTop: insets.top + space(4) + 56, paddingHorizontal: space(7) }}>
         <Fan art={DONE_FAN[diet]} open float />
         <Animated.View entering={FadeInDown.delay(FAN_OPEN_MS - 120).duration(480)}>
-          <T v="title-l" center accessibilityRole="header" style={{ marginBottom: space(3) }}>{t('ob.done.title')}</T>
+          <T v="title-m" center accessibilityRole="header" style={{ marginBottom: space(3) }}>{t('ob.done.title')}</T>
         </Animated.View>
         <Animated.View entering={FadeInDown.delay(FAN_OPEN_MS + 40).duration(480)}>
           <T color="ink-2" center>{t('ob.done.subtitle')}</T>
