@@ -367,7 +367,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Bols burrito au poulet chipotle, riz au citron vert et pico de gallo",
+        "title": "Bols burrito au poulet chipotle, riz au citron vert et pico de gallo (salsa de tomates fraîches)",
         "steps": [
           "Faire bouillir la bouilloire. Mettre le riz dans une casserole avec 220 ml d'eau bouillante et une pincée de sel, couvrir et cuire à feu doux 12 min.",
           "Pendant ce temps, mélanger les lanières de poulet avec la pâte de chipotle, le cumin, l'ail et une pincée de sel.",
@@ -377,7 +377,7 @@
         ]
       },
       "it": {
-        "title": "Burrito bowl con pollo al chipotle, riso al lime e pico de gallo",
+        "title": "Burrito bowl con pollo al chipotle, riso al lime e pico de gallo (salsa di pomodoro fresco)",
         "steps": [
           "Mettere a bollire il bollitore. Mettere il riso in una pentola con 220 ml di acqua bollente e un pizzico di sale, coprire e cuocere a fuoco basso per 12 min.",
           "Nel frattempo condire le strisce di pollo con la pasta di chipotle, il cumino, l'aglio e un pizzico di sale.",
@@ -408,7 +408,7 @@
   },
   {
     "id": "1a794768-d81e-479b-894e-d981981cbd73",
-    "title": "Harissa chicken with preserved lemon, green olives, courgettes and herby couscous",
+    "title": "Harissa chicken with preserved lemon, green olives, zucchini and herby couscous",
     "language": "en",
     "servings": 2,
     "prep_min": 6,
@@ -542,7 +542,7 @@
   },
   {
     "id": "de1898ee-7041-4524-b82c-00acb5975f51",
-    "title": "Aleppo pepper chicken with muhammara, labneh, bulgur and cucumber",
+    "title": "Aleppo pepper chicken with muhammara (red pepper & walnut dip), labneh, bulgur and cucumber",
     "language": "en",
     "servings": 2,
     "prep_min": 7,
@@ -640,7 +640,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Poulet au piment d'Alep, muhammara, labneh, boulgour et concombre",
+        "title": "Poulet au piment d'Alep, muhammara (purée de poivrons et noix), labneh, boulgour et concombre",
         "steps": [
           "Faire bouillir la bouilloire. Mettre le boulgour dans une casserole avec 220 ml d'eau bouillante et une pincée de sel, couvrir et cuire à feu doux 10 min, puis laisser hors du feu à couvert.",
           "Pendant ce temps, faire griller les noix à sec 2 min dans une grande poêle, les verser sur une planche et les hacher finement. Les mélanger avec la pâte de poivron, la mélasse de grenade, l'ail, la moitié de l'huile, la moitié du piment d'Alep et 1 à 2 c. à soupe d'eau pour faire la muhammara.",
@@ -650,7 +650,7 @@
         ]
       },
       "it": {
-        "title": "Pollo al peperoncino di Aleppo con muhammara, labneh, bulgur e cetriolo",
+        "title": "Pollo al peperoncino di Aleppo con muhammara (crema di peperoni e noci), labneh, bulgur e cetriolo",
         "steps": [
           "Mettere a bollire il bollitore. Mettere il bulgur in una pentola con 220 ml di acqua bollente e un pizzico di sale, coprire e cuocere a fuoco basso per 10 min, poi lasciarlo coperto fuori dal fuoco.",
           "Nel frattempo tostare le noci a secco per 2 min in una padella larga, rovesciarle su un tagliere e tritarle finemente. Mescolarle con la pasta di peperoni, la melassa di melograno, l'aglio, metà dell'olio, metà del peperoncino di Aleppo e 1-2 cucchiai d'acqua per preparare la muhammara.",
@@ -946,7 +946,7 @@
   },
   {
     "id": "d0aa1aa9-531f-48c1-b0e3-044e3cdc316c",
-    "title": "Tempeh and tofu sambal goreng with green beans and rice",
+    "title": "Tempeh and tofu sambal goreng (spicy chilli stir-fry) with green beans and rice",
     "language": "en",
     "servings": 2,
     "prep_min": 6,
@@ -1038,7 +1038,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Sambal goreng de tempeh et tofu aux haricots verts et riz",
+        "title": "Sambal goreng (sauté pimenté indonésien) de tempeh et tofu aux haricots verts et riz",
         "steps": [
           "Faire bouillir la bouilloire. Mettre le riz dans une casserole avec 200 ml d'eau bouillante et une pincée de sel, couvrir et cuire à feu doux 12 min.",
           "Pendant ce temps, chauffer l'huile dans une grande poêle antiadhésive à feu vif et faire dorer le tempeh et le tofu 5 min en les retournant ; les réserver sur une assiette.",
@@ -1048,7 +1048,7 @@
         ]
       },
       "it": {
-        "title": "Sambal goreng di tempeh e tofu con fagiolini e riso",
+        "title": "Sambal goreng (saltato piccante indonesiano) di tempeh e tofu con fagiolini e riso",
         "steps": [
           "Mettere a bollire il bollitore. Mettere il riso in una pentola con 200 ml di acqua bollente e un pizzico di sale, coprire e cuocere a fuoco basso per 12 min.",
           "Nel frattempo scaldare l'olio in una padella antiaderente larga a fuoco vivo e dorare tempeh e tofu per 5 min, girandoli; trasferirli su un piatto.",
@@ -1210,7 +1210,7 @@
   },
   {
     "id": "2a57d240-a3ff-4a17-b730-c03a81f526a8",
-    "title": "Kerala prawn moilee with lemon rice",
+    "title": "Kerala prawn moilee (coconut curry) with lemon rice",
     "language": "en",
     "servings": 2,
     "prep_min": 6,
@@ -1309,7 +1309,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Moilee de crevettes du Kerala, riz au citron",
+        "title": "Moilee (curry au lait de coco) de crevettes du Kerala, riz au citron",
         "steps": [
           "Faire bouillir la bouilloire. Mettre le riz dans une casserole avec 220 ml d'eau bouillante, une pincée de curcuma et une pincée de sel, couvrir et cuire à feu doux 12 min.",
           "Pendant ce temps, chauffer la moitié de l'huile dans une grande poêle et faire revenir les graines de moutarde et la moitié des feuilles de curry 30 s jusqu'à ce qu'elles éclatent ; les verser dans un petit bol.",
@@ -1319,7 +1319,7 @@
         ]
       },
       "it": {
-        "title": "Moilee di gamberi del Kerala con riso al limone",
+        "title": "Moilee (curry al cocco) di gamberi del Kerala con riso al limone",
         "steps": [
           "Mettere a bollire il bollitore. Mettere il riso in una pentola con 220 ml di acqua bollente, un pizzico di curcuma e un pizzico di sale, coprire e cuocere a fuoco basso per 12 min.",
           "Nel frattempo scaldare metà dell'olio in una padella larga e tostare i semi di senape e metà delle foglie di curry per 30 secondi finché scoppiettano; trasferirli in una ciotolina.",
@@ -1345,7 +1345,7 @@
   },
   {
     "id": "d59d3876-1ddf-4a8d-a94c-ba418bfe4c13",
-    "title": "Cod on labneh with dukkah, charred courgettes and pearl couscous",
+    "title": "Cod on labneh with dukkah (nut & spice blend), charred zucchini and pearl couscous",
     "language": "en",
     "servings": 2,
     "prep_min": 5,
@@ -1433,7 +1433,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Cabillaud sur labneh au dukkah, courgettes grillées et couscous perlé",
+        "title": "Cabillaud sur labneh au dukkah (mélange de graines et d'épices), courgettes grillées et couscous perlé",
         "steps": [
           "Faire bouillir la bouilloire. Verser l'eau bouillante dans une casserole, ajouter le couscous perlé et une pincée de sel et laisser frémir 8 min jusqu'à ce qu'il soit tendre, puis égoutter.",
           "Pendant ce temps, chauffer la moitié de l'huile dans une grande poêle à feu vif et faire griller les rondelles de courgette 3 min de chaque côté ; les réserver sur une assiette et assaisonner.",
@@ -1443,7 +1443,7 @@
         ]
       },
       "it": {
-        "title": "Merluzzo su labneh con dukkah, zucchine abbrustolite e cous cous perlato",
+        "title": "Merluzzo su labneh con dukkah (mix di semi e spezie), zucchine abbrustolite e cous cous perlato",
         "steps": [
           "Mettere a bollire il bollitore. Versare l'acqua bollente in una pentola, aggiungere il cous cous perlato e un pizzico di sale e cuocere a fuoco lento per 8 min finché è tenero, poi scolarlo.",
           "Nel frattempo scaldare metà dell'olio in una padella larga a fuoco vivo e abbrustolire le rondelle di zucchina per 3 min per lato; trasferirle su un piatto e condirle.",
@@ -1474,7 +1474,7 @@
   },
   {
     "id": "cf8ac5a8-6f01-404e-93b1-693222f9ccbe",
-    "title": "Shichimi-crusted tuna with warm soba, charred broccoli and rice vinegar-soy dressing",
+    "title": "Japanese seven-spice crusted tuna with warm soba, charred broccoli and rice vinegar-soy dressing",
     "language": "en",
     "servings": 2,
     "prep_min": 6,
@@ -1569,7 +1569,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Thon en croûte de shichimi, soba tièdes, brocoli grillé et sauce vinaigre de riz-soja",
+        "title": "Thon en croûte de sept-épices japonais, soba tièdes, brocoli grillé et sauce vinaigre de riz-soja",
         "steps": [
           "Faire bouillir la bouilloire et la verser dans une casserole. Cuire les soba 4 min en ajoutant le brocoli pour les 2 dernières minutes, puis égoutter et rincer rapidement à l'eau tiède.",
           "Pendant ce temps, mélanger la sauce soja, le vinaigre de riz, le gingembre, l'huile de sésame et 1 c. à soupe d'eau pour faire la sauce.",
@@ -1579,7 +1579,7 @@
         ]
       },
       "it": {
-        "title": "Tonno in crosta di shichimi con soba tiepidi, broccoli abbrustoliti e condimento all'aceto di riso e soia",
+        "title": "Tonno in crosta di sette spezie giapponesi con soba tiepidi, broccoli abbrustoliti e condimento all'aceto di riso e soia",
         "steps": [
           "Mettere a bollire il bollitore e versare l'acqua in una pentola. Cuocere i soba per 4 min, aggiungendo i broccoli negli ultimi 2 min, poi scolarli e sciacquarli brevemente sotto l'acqua tiepida.",
           "Nel frattempo mescolare salsa di soia, aceto di riso, zenzero, olio di sesamo e 1 cucchiaio d'acqua per preparare il condimento.",
@@ -2130,7 +2130,7 @@
   },
   {
     "id": "aa73aa07-5b35-48fa-bb43-5cd04cbd99f1",
-    "title": "Ají panca chicken with peppers, rice and salsa criolla",
+    "title": "Ají panca (Peruvian red chilli) chicken with peppers, rice and salsa criolla (onion & lime relish)",
     "language": "en",
     "servings": 2,
     "prep_min": 6,
@@ -2222,7 +2222,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Poulet à l'ají panca, poivrons, riz et salsa criolla",
+        "title": "Poulet à l'ají panca (piment rouge péruvien), poivrons, riz et salsa criolla (oignons au citron vert)",
         "steps": [
           "Rincer le riz et le cuire à couvert 12 min dans une petite casserole avec 240 ml d'eau et une pincée de sel, puis le laisser hors du feu avec le couvercle.",
           "Pendant ce temps, préparer la salsa criolla : émincer très finement l'oignon rouge, le mélanger avec le jus des citrons verts, une pincée de sel et la coriandre fraîche hachée et le laisser s'attendrir.",
@@ -2232,7 +2232,7 @@
         ]
       },
       "it": {
-        "title": "Pollo all'ají panca con peperoni, riso e salsa criolla",
+        "title": "Pollo all'ají panca (peperoncino rosso peruviano) con peperoni, riso e salsa criolla (cipolle al lime)",
         "steps": [
           "Sciacquare il riso e cuocerlo coperto in un pentolino con 240 ml d'acqua e un pizzico di sale per 12 min, poi lasciarlo fuori dal fuoco con il coperchio.",
           "Nel frattempo preparare la salsa criolla: affettare finissima la cipolla rossa, condirla con il succo dei lime, un pizzico di sale e il coriandolo fresco tritato e lasciarla ammorbidire.",
@@ -2524,7 +2524,7 @@
   },
   {
     "id": "5c60fbbd-f857-435c-8e8f-9076f2110dff",
-    "title": "Prawns with salsa macha, black beans, zucchini and rice",
+    "title": "Prawns with salsa macha (chilli-peanut oil), black beans, zucchini and rice",
     "language": "en",
     "servings": 2,
     "prep_min": 7,
@@ -2612,7 +2612,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Crevettes à la salsa macha, haricots noirs, courgettes et riz",
+        "title": "Crevettes à la salsa macha (huile pimentée aux cacahuètes), haricots noirs, courgettes et riz",
         "steps": [
           "Rincer le riz et le cuire à couvert 12 min dans une petite casserole avec 180 ml d'eau et une pincée de sel ; ajouter les haricots noirs pour les 2 dernières min, puis laisser hors du feu avec le couvercle.",
           "Pendant ce temps, préparer la salsa macha : couper les piments mexicains séchés en morceaux aux ciseaux (jeter les queues et les graines) et les faire frire avec l'ail émincé, les cacahuètes et les graines de sésame dans 1 c. à soupe d'huile dans une grande poêle à feu doux 2 min jusqu'à ce que l'ail soit doré pâle ; verser dans un bol, écraser à la fourchette ou hacher finement et saler.",
@@ -2622,7 +2622,7 @@
         ]
       },
       "it": {
-        "title": "Gamberi con salsa macha, fagioli neri, zucchine e riso",
+        "title": "Gamberi con salsa macha (olio piccante alle arachidi), fagioli neri, zucchine e riso",
         "steps": [
           "Sciacquare il riso e cuocerlo coperto in un pentolino con 180 ml d'acqua e un pizzico di sale per 12 min; unire i fagioli neri negli ultimi 2 min, poi lasciare fuori dal fuoco con il coperchio.",
           "Nel frattempo preparare la salsa macha: tagliare a pezzi con le forbici i peperoncini messicani secchi (eliminare piccioli e semi) e friggerli con l'aglio affettato, le arachidi e i semi di sesamo in 1 cucchiaio d'olio in una padella grande a fuoco basso per 2 min finché l'aglio è appena dorato; versare in una ciotola, schiacciare con una forchetta o tritare finemente e salare.",
@@ -2653,7 +2653,7 @@
   },
   {
     "id": "8e4dc2d0-b11f-4eda-89c7-a945386f9c05",
-    "title": "Ají amarillo salmon with quinoa, corn and tomato salad",
+    "title": "Ají amarillo (Peruvian yellow chilli) salmon with quinoa, corn and tomato salad",
     "language": "en",
     "servings": 2,
     "prep_min": 6,
@@ -2741,7 +2741,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Saumon à l'ají amarillo, salade de quinoa, maïs et tomates",
+        "title": "Saumon à l'ají amarillo (piment jaune péruvien), salade de quinoa, maïs et tomates",
         "steps": [
           "Rincer le quinoa et le cuire 12 min dans une petite casserole d'eau bouillante salée, puis l'égoutter.",
           "Pendant ce temps, mélanger 1 c. à soupe de pâte d'ají amarillo avec le jus d'un demi-citron vert et l'étaler sur la chair du saumon ; saler.",
@@ -2751,7 +2751,7 @@
         ]
       },
       "it": {
-        "title": "Salmone all'ají amarillo con insalata di quinoa, mais e pomodori",
+        "title": "Salmone all'ají amarillo (peperoncino giallo peruviano) con insalata di quinoa, mais e pomodori",
         "steps": [
           "Sciacquare la quinoa e cuocerla in un pentolino di acqua bollente salata per 12 min, poi scolarla.",
           "Nel frattempo mescolare 1 cucchiaio di pasta di ají amarillo con il succo di mezzo lime e spalmarlo sulla polpa del salmone; salare.",
@@ -2777,7 +2777,7 @@
   },
   {
     "id": "921046e7-7e75-49f4-98fd-0794dcbc8dcc",
-    "title": "Khmeli suneli chicken with walnut-garlic sauce, green beans and soft polenta",
+    "title": "Khmeli suneli (Georgian spice blend) chicken with walnut-garlic sauce, green beans and soft polenta",
     "language": "en",
     "servings": 2,
     "prep_min": 7,
@@ -2869,7 +2869,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Poulet au khmeli souneli, sauce noix-ail, haricots verts et polenta crémeuse",
+        "title": "Poulet au khmeli souneli (mélange d'épices géorgien), sauce noix-ail, haricots verts et polenta crémeuse",
         "steps": [
           "Faire bouillir la bouilloire. Couper chaque blanc de poulet en deux dans l'épaisseur et le frotter avec 1,5 c. à café de khmeli souneli, l'huile et une pincée de sel.",
           "Cuire les haricots verts 5 min dans une casserole d'eau bouillante salée, les sortir à l'écumoire, puis verser la polenta en fouettant dans 400 ml de l'eau bouillante restée dans la casserole et laisser frémir 5 min en remuant ; saler.",
@@ -2879,7 +2879,7 @@
         ]
       },
       "it": {
-        "title": "Pollo al khmeli suneli con salsa di noci e aglio, fagiolini e polenta morbida",
+        "title": "Pollo al khmeli suneli (mix di spezie georgiano) con salsa di noci e aglio, fagiolini e polenta morbida",
         "steps": [
           "Mettere a bollire il bollitore. Tagliare ogni petto di pollo a metà nello spessore e strofinarlo con 1,5 cucchiaini di khmeli suneli, l'olio e un pizzico di sale.",
           "Cuocere i fagiolini in una pentola di acqua bollente salata per 5 min, toglierli con una schiumarola, poi versare a pioggia la polenta in 400 ml dell'acqua bollente rimasta nella pentola, mescolando con la frusta, e cuocere per 5 min mescolando; salare.",
@@ -2910,7 +2910,7 @@
   },
   {
     "id": "56a03663-c998-4e6c-874d-c1e47f44c49b",
-    "title": "Amba chicken with Israeli chopped salad and couscous",
+    "title": "Amba (tangy mango sauce) chicken with Israeli chopped salad and couscous",
     "language": "en",
     "servings": 2,
     "prep_min": 7,
@@ -3001,7 +3001,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Poulet à l'amba, salade israélienne et couscous",
+        "title": "Poulet à l'amba (sauce à la mangue), salade israélienne et couscous",
         "steps": [
           "Faire bouillir la bouilloire. Verser 150 ml d'eau bouillante sur la semoule avec une pincée de sel dans un bol, couvrir et laisser gonfler 5 min.",
           "Pendant ce temps, mélanger les lanières de poulet avec le curcuma, le cumin, 1 c. à café d'huile et une pincée de sel et les faire dorer 6 min dans une poêle chaude jusqu'à ce qu'elles soient cuites.",
@@ -3011,7 +3011,7 @@
         ]
       },
       "it": {
-        "title": "Pollo all'amba con insalata israeliana e cous cous",
+        "title": "Pollo all'amba (salsa di mango) con insalata israeliana e cous cous",
         "steps": [
           "Mettere a bollire il bollitore. Versare 150 ml di acqua bollente sul cous cous con un pizzico di sale in una ciotola, coprire e lasciare riposare 5 min.",
           "Nel frattempo condire le strisce di pollo con curcuma, cumino, 1 cucchiaino d'olio e un pizzico di sale e rosolarle in una padella calda per 6 min finché sono cotte.",
@@ -3042,7 +3042,7 @@
   },
   {
     "id": "d3adfbeb-70b0-4a8b-9276-325da6a1effc",
-    "title": "Berbere chicken with spiced red lentils and garlicky kale",
+    "title": "Ethiopian-spiced chicken with spiced red lentils and garlicky kale",
     "language": "en",
     "servings": 2,
     "prep_min": 6,
@@ -3131,7 +3131,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Poulet au berbéré, lentilles corail épicées et chou kale à l'ail",
+        "title": "Poulet aux épices éthiopiennes, lentilles corail épicées et chou kale à l'ail",
         "steps": [
           "Rincer les lentilles corail et les faire mijoter 12 min dans une casserole avec 350 ml d'eau bouillante, la tomate hachée, le gingembre râpé, 1 c. à café de berbéré et une pincée de sel, jusqu'à ce qu'elles soient fondantes et épaisses, en remuant de temps en temps.",
           "Pendant ce temps, faire revenir l'oignon haché 3 min dans 2 c. à café d'huile dans une grande poêle, ajouter les lanières de poulet avec 1 c. à café de berbéré et une pincée de sel et cuire 6 min jusqu'à ce qu'elles soient dorées et cuites ; incorporer l'oignon et la moitié du jus du poulet aux lentilles et réserver le poulet sur une assiette.",
@@ -3141,7 +3141,7 @@
         ]
       },
       "it": {
-        "title": "Pollo al berbere con lenticchie rosse speziate e cavolo riccio all'aglio",
+        "title": "Pollo alle spezie etiopi con lenticchie rosse speziate e cavolo riccio all'aglio",
         "steps": [
           "Sciacquare le lenticchie rosse e cuocerle a fuoco lento in una pentola con 350 ml di acqua bollente, il pomodoro tritato, lo zenzero grattugiato, 1 cucchiaino di berbere e un pizzico di sale per 12 min finché sono morbide e dense, mescolando ogni tanto.",
           "Nel frattempo soffriggere la cipolla tritata in 2 cucchiaini d'olio in una padella grande per 3 min, aggiungere le strisce di pollo con 1 cucchiaino di berbere e un pizzico di sale e cuocere per 6 min finché sono dorate e cotte; unire alle lenticchie la cipolla e metà del fondo del pollo e mettere il pollo da parte su un piatto.",

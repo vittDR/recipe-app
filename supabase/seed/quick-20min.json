@@ -139,7 +139,7 @@
   },
   {
     "id": "488ee832-424d-4ab3-835b-d05b15781c4a",
-    "title": "Turkey and courgette rice bowls with tahini-orange sauce",
+    "title": "Turkey and zucchini rice bowls with tahini-orange sauce",
     "language": "en",
     "servings": 2,
     "prep_min": 6,
@@ -1006,7 +1006,7 @@
   },
   {
     "id": "ed9f37d2-22d2-4ee9-bb1e-429f7079361e",
-    "title": "Chicken with Greek lemon rice, courgette and olive-oregano salsa",
+    "title": "Chicken with Greek lemon rice, zucchini and olive-oregano salsa",
     "language": "en",
     "servings": 2,
     "prep_min": 6,
@@ -2092,7 +2092,7 @@
   },
   {
     "id": "1c5fa8e8-0d12-47b4-98c9-02b24513a686",
-    "title": "Harissa salmon with couscous, courgette and mint yogurt",
+    "title": "Harissa salmon with couscous, zucchini and mint yogurt",
     "language": "en",
     "servings": 2,
     "prep_min": 6,
@@ -2226,7 +2226,7 @@
   },
   {
     "id": "806c88bb-e1eb-4ed8-a2a0-f8bdcaa10be4",
-    "title": "Tuna steak with salmoriglio, cannellini and green beans",
+    "title": "Tuna steak with salmoriglio (lemon, garlic & oregano sauce), cannellini and green beans",
     "language": "en",
     "servings": 2,
     "prep_min": 6,
@@ -2313,7 +2313,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Steak de thon au salmoriglio, haricots cannellini et haricots verts",
+        "title": "Steak de thon au salmoriglio (sauce citron, ail et origan), haricots cannellini et haricots verts",
         "steps": [
           "Faire bouillir la bouilloire. Cuire les haricots verts 5 min dans une casserole d'eau bouillante salée.",
           "Pendant ce temps, préparer le salmoriglio : hacher finement le persil et 1 gousse d'ail et mélanger avec l'origan, le jus du citron, 1,5 c. à soupe d'huile, du sel et du poivre.",
@@ -2770,7 +2770,7 @@
   },
   {
     "id": "af1748f7-6eca-4465-a541-41f2099982a0",
-    "title": "Cod with green olive and parsley salsa, quinoa and courgette",
+    "title": "Cod with green olive and parsley salsa, quinoa and zucchini",
     "language": "en",
     "servings": 2,
     "prep_min": 6,
@@ -5540,7 +5540,7 @@
   },
   {
     "id": "9e0f7ab7-fffa-42ac-8196-a268110537c4",
-    "title": "Hoisin tofu rice bowls with cucumber and spring onion",
+    "title": "Hoisin tofu rice bowls with cucumber and scallion",
     "language": "en",
     "servings": 2,
     "prep_min": 6,
@@ -5958,7 +5958,7 @@
   },
   {
     "id": "5eab80c1-192b-43cc-8875-037308dd16cd",
-    "title": "Five-spice pork with rice, cucumber and spring onion",
+    "title": "Five-spice pork with rice, cucumber and scallion",
     "language": "en",
     "servings": 2,
     "prep_min": 7,
@@ -6516,7 +6516,7 @@
   },
   {
     "id": "9ba00726-cde2-418d-a611-6dc9c1da9def",
-    "title": "Sesame chicken udon with broccoli and spring onion",
+    "title": "Sesame chicken udon with broccoli and scallion",
     "language": "en",
     "servings": 2,
     "prep_min": 6,
@@ -6774,7 +6774,7 @@
   },
   {
     "id": "a52ccc5c-0e27-46ab-9d95-a8739aecd276",
-    "title": "Pollo alla diavola with rocket and crushed potatoes",
+    "title": "Pollo alla diavola (spicy grilled chicken) with arugula and crushed potatoes",
     "language": "en",
     "servings": 2,
     "prep_min": 6,
@@ -6862,7 +6862,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Pollo alla diavola, roquette et pommes de terre écrasées",
+        "title": "Pollo alla diavola (poulet grillé épicé), roquette et pommes de terre écrasées",
         "steps": [
           "Faire bouillir une bouilloire. Mettre les pommes de terre coupées en deux dans une casserole, couvrir d'eau bouillante, saler et cuire 12 min jusqu'à ce qu'elles soient tendres.",
           "Pendant ce temps, couper chaque filet de poulet en deux dans l'épaisseur et l'aplatir ; le frotter avec l'ail, les flocons de piment, le paprika, le zeste du citron, 1 c. à soupe d'huile, du sel et beaucoup de poivre noir.",
@@ -6905,7 +6905,7 @@
   },
   {
     "id": "e0288d17-d202-4903-ad9e-10167158beab",
-    "title": "Chilli-garlic chicken with courgette and rice noodles",
+    "title": "Chilli-garlic chicken with zucchini and rice noodles",
     "language": "en",
     "servings": 2,
     "prep_min": 6,
@@ -7026,7 +7026,7 @@
   },
   {
     "id": "ff672614-05cd-4e81-99c5-f3dbded4c187",
-    "title": "Chicken Milanese with rocket, tomato and new potatoes",
+    "title": "Chicken Milanese with arugula, tomato and new potatoes",
     "language": "en",
     "servings": 2,
     "prep_min": 8,
@@ -7412,7 +7412,7 @@
   },
   {
     "id": "d9a97c13-67ad-4eda-b7d7-1a64c016fd83",
-    "title": "Turkey steaks alla pizzaiola with green beans and bread",
+    "title": "Turkey steaks alla pizzaiola (tomato, garlic & oregano) with green beans and bread",
     "language": "en",
     "servings": 2,
     "prep_min": 6,
@@ -7508,7 +7508,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Escalopes de dinde à la pizzaiola, haricots verts et pain",
+        "title": "Escalopes de dinde à la pizzaiola (tomate, ail et origan), haricots verts et pain",
         "steps": [
           "Faire bouillir une bouilloire, verser l'eau dans une casserole, saler et cuire les haricots verts 6 min.",
           "Pendant ce temps, assaisonner la dinde et la saisir dans l'huile dans une grande poêle 1 à 2 min de chaque côté ; la retirer.",
@@ -7549,7 +7549,7 @@
   },
   {
     "id": "398de758-14ea-4656-be54-4c9e9900f2f6",
-    "title": "Chicken alla cacciatora with peppers, olives and soft polenta",
+    "title": "Chicken cacciatore with peppers, olives and soft polenta",
     "language": "en",
     "servings": 2,
     "prep_min": 6,
@@ -7641,7 +7641,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Poulet alla cacciatora, poivrons, olives et polenta crémeuse",
+        "title": "Poulet alla cacciatora (mijoté tomate et romarin), poivrons, olives et polenta crémeuse",
         "steps": [
           "Faire bouillir une bouilloire. Assaisonner le poulet et le faire dorer dans 1 c. à soupe d'huile dans une grande poêle 4 min ; le retirer.",
           "Mettre les poivrons, 1 gousse d'ail émincée et le romarin dans la poêle et cuire 5 min jusqu'à ce qu'ils soient tendres et légèrement grillés.",
@@ -7919,7 +7919,7 @@
   },
   {
     "id": "b9de5000-1581-4676-949c-8ef9a91ddf8b",
-    "title": "Tuna tataki with sesame rice and cucumber",
+    "title": "Tuna tataki (seared & thinly sliced) with sesame rice and cucumber",
     "language": "en",
     "servings": 2,
     "prep_min": 6,
@@ -8054,7 +8054,7 @@
   },
   {
     "id": "bd5925f5-342b-4da9-af8c-562660ac5ace",
-    "title": "Salmon fried rice with peas and spring onion",
+    "title": "Salmon fried rice with peas and scallion",
     "language": "en",
     "servings": 2,
     "prep_min": 5,
@@ -8174,7 +8174,7 @@
   },
   {
     "id": "0c258bdf-f74c-4db5-80ff-c183c7a1f4ac",
-    "title": "Cod with mojo rojo, rice and green beans",
+    "title": "Cod with mojo rojo (red pepper & garlic sauce), rice and green beans",
     "language": "en",
     "servings": 2,
     "prep_min": 6,
@@ -8263,7 +8263,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Cabillaud au mojo rojo, riz et haricots verts",
+        "title": "Cabillaud au mojo rojo (sauce poivron rouge et ail), riz et haricots verts",
         "steps": [
           "Rincer le riz, le mettre dans une casserole avec 260 ml d'eau bouillante de la bouilloire, couvrir et cuire à petit feu 12 min ; poser les haricots verts dessus les 6 dernières minutes et laisser reposer hors du feu.",
           "Pendant la cuisson du riz, faire griller le poivron dans 1 c. à café d'huile dans une poêle bien chaude 5 min.",
@@ -8273,7 +8273,7 @@
         ]
       },
       "it": {
-        "title": "Merluzzo con mojo rojo, riso e fagiolini",
+        "title": "Merluzzo con mojo rojo (salsa di peperone rosso e aglio), riso e fagiolini",
         "steps": [
           "Sciacquare il riso, metterlo in una pentola con 260 ml di acqua bollente del bollitore, coprire e cuocere a fuoco basso 12 min; adagiare sopra i fagiolini negli ultimi 6 min e lasciare riposare fuori dal fuoco.",
           "Mentre il riso cuoce, abbrustolire il peperone in 1 cucchiaino d'olio in una padella ben calda per 5 min.",
@@ -8442,7 +8442,7 @@
   },
   {
     "id": "14e258ef-f4a4-4c51-b7b0-53f1fb8eaca5",
-    "title": "Cod with sauce vierge, courgette and couscous",
+    "title": "Cod with sauce vierge (tomato, basil & olive oil), zucchini and couscous",
     "language": "en",
     "servings": 2,
     "prep_min": 7,
@@ -8534,7 +8534,7 @@
         ]
       },
       "it": {
-        "title": "Merluzzo con sauce vierge, zucchine e cuscus",
+        "title": "Merluzzo con sauce vierge (pomodorini, basilico e olio), zucchine e cuscus",
         "steps": [
           "Portare a bollore un bollitore. Mescolare in una ciotola pomodorini, scalogno, basilico, il succo del limone, 2 cucchiai d'olio, sale e pepe nero per la sauce vierge e lasciare insaporire.",
           "Versare 150 ml di acqua bollente sul cuscus con un pizzico di sale, coprire e lasciare riposare 5 min.",
@@ -9303,7 +9303,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Egg foo yong aux champignons et riz",
+        "title": "Egg foo yong (omelette chinoise) aux champignons et riz",
         "steps": [
           "Rincer le riz, le mettre dans une casserole avec 200 ml d'eau bouillante de la bouilloire, couvrir et cuire à petit feu 12 min, puis laisser reposer hors du feu.",
           "Pendant la cuisson du riz, faire sauter les champignons dans 1 c. à café d'huile dans une grande poêle antiadhésive à feu vif 4 min jusqu'à ce qu'ils soient dorés et secs.",
@@ -9314,7 +9314,7 @@
         ]
       },
       "it": {
-        "title": "Egg foo yong ai funghi con riso",
+        "title": "Egg foo yong (frittata cinese) ai funghi con riso",
         "steps": [
           "Sciacquare il riso, metterlo in una pentola con 200 ml di acqua bollente del bollitore, coprire e cuocere a fuoco basso 12 min, poi lasciarlo riposare fuori dal fuoco.",
           "Mentre il riso cuoce, saltare i funghi in 1 cucchiaino d'olio in una padella antiaderente grande a fuoco vivo per 4 min finché sono dorati e asciutti.",
@@ -9483,7 +9483,7 @@
   },
   {
     "id": "f3261797-228f-4a5d-9e4b-43ab4a4bfb87",
-    "title": "Eggs and peppers piperade with smoked tofu and bread",
+    "title": "Eggs and peppers piperade (Basque pepper & tomato stew) with smoked tofu and bread",
     "language": "en",
     "servings": 2,
     "prep_min": 7,
@@ -9587,7 +9587,7 @@
         ]
       },
       "it": {
-        "title": "Piperade di uova e peperoni con tofu affumicato e pane",
+        "title": "Piperade (peperonata basca) di uova e peperoni con tofu affumicato e pane",
         "steps": [
           "Rosolare il tofu affumicato in 1 cucchiaino d'olio in una padella grande per 3 min; toglierlo.",
           "Aggiungere il resto dell'olio, la cipolla e i peperoni con un pizzico di sale e cuocere a fuoco medio-alto per 6 min, affettando nel frattempo l'aglio e tagliando i pomodori.",
@@ -9754,7 +9754,7 @@
   },
   {
     "id": "4d0eaca1-a8d5-4535-b17d-44f947552b52",
-    "title": "Garlic tofu and aubergine stir-fry with rice",
+    "title": "Garlic tofu and eggplant stir-fry with rice",
     "language": "en",
     "servings": 2,
     "prep_min": 6,
@@ -10529,7 +10529,7 @@
   },
   {
     "id": "04ba4535-1188-4796-85c3-8cc5084a92bf",
-    "title": "Bistec a la mexicana with rice and black beans",
+    "title": "Mexican-style steak with rice and black beans",
     "language": "en",
     "servings": 2,
     "prep_min": 6,
@@ -10622,7 +10622,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Bistec a la mexicana, riz et haricots noirs",
+        "title": "Bifteck à la mexicaine, riz et haricots noirs",
         "steps": [
           "Rincer le riz et le cuire dans une casserole avec deux fois son volume d'eau salée et le cumin, à couvert, 12 min ; ajouter les haricots noirs les 3 dernières minutes pour les réchauffer.",
           "Pendant ce temps, chauffer l'huile dans une grande poêle à feu vif, assaisonner le bœuf et le saisir 2 min en une seule couche ; le réserver sur une assiette.",
@@ -10632,7 +10632,7 @@
         ]
       },
       "it": {
-        "title": "Bistec a la mexicana con riso e fagioli neri",
+        "title": "Bistecca alla messicana con riso e fagioli neri",
         "steps": [
           "Sciacquare il riso e cuocerlo in una pentola con il doppio del suo volume di acqua salata e il cumino, coperto, per 12 min; aggiungere i fagioli neri negli ultimi 3 min per scaldarli.",
           "Nel frattempo scaldare l'olio in una padella grande a fuoco vivo, condire la carne e rosolarla per 2 min in un solo strato; metterla da parte su un piatto.",
@@ -11915,7 +11915,7 @@
   },
   {
     "id": "3f22a3d1-caad-4281-9979-914e9591dd96",
-    "title": "One-pan chicken, courgette and dill rice with feta",
+    "title": "One-pan chicken, zucchini and dill rice with feta",
     "language": "en",
     "servings": 2,
     "prep_min": 5,
@@ -12159,7 +12159,7 @@
   },
   {
     "id": "431f0f21-a74d-4bcd-ae58-1d418fdc5c18",
-    "title": "Saumon à l'unilatérale with sauce vierge and crushed potatoes",
+    "title": "Skin-side seared salmon with sauce vierge (tomato, basil & olive oil) and crushed potatoes",
     "language": "en",
     "servings": 2,
     "prep_min": 6,
@@ -12250,7 +12250,7 @@
         ]
       },
       "it": {
-        "title": "Salmone all'unilaterale con salsa vergine e patate schiacciate",
+        "title": "Salmone scottato dal lato della pelle con salsa vergine (pomodorini, basilico e olio) e patate schiacciate",
         "steps": [
           "Far bollire il bollitore, versare l'acqua in una pentola con un pizzico di sale e cuocere le patate per 15 min finché sono tenere.",
           "Nel frattempo scaldare 1 cucchiaino d'olio in una padella a fuoco medio, condire il salmone e cuocerlo solo dal lato della pelle, senza girarlo, per 8-9 min finché la superficie è appena opaca e la pelle croccante.",
@@ -12281,7 +12281,7 @@
   },
   {
     "id": "d9189d2b-08f4-49b9-8288-c672427162a6",
-    "title": "Trout grenobloise with capers, croutons and crushed potatoes",
+    "title": "Trout grenobloise (brown butter, capers & lemon) with capers, croutons and crushed potatoes",
     "language": "en",
     "servings": 2,
     "prep_min": 6,
@@ -12377,7 +12377,7 @@
         ]
       },
       "it": {
-        "title": "Trota alla grenoblese con capperi, crostini e patate schiacciate",
+        "title": "Trota alla grenoblese (burro nocciola, capperi e limone) con capperi, crostini e patate schiacciate",
         "steps": [
           "Far bollire il bollitore, versare l'acqua in una pentola con un pizzico di sale e cuocere le patate per 15 min, aggiungendo i fagiolini negli ultimi 5 min.",
           "Nel frattempo dorare i cubetti di pane nell'olio in una padella per 3 min per fare i crostini; trasferirli in una ciotola. Pelare a vivo il limone e tagliare la polpa a dadini.",
@@ -13171,7 +13171,7 @@
   },
   {
     "id": "2eeb0bab-cf0e-45b8-acc6-e282423bead2",
-    "title": "Sea bass with pistachio gremolata, green beans and rice",
+    "title": "Sea bass with pistachio gremolata (parsley & lemon topping), green beans and rice",
     "language": "en",
     "servings": 2,
     "prep_min": 6,
@@ -13253,7 +13253,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Bar à la gremolata de pistaches, haricots verts et riz",
+        "title": "Bar à la gremolata de pistaches (persil et citron), haricots verts et riz",
         "steps": [
           "Faire chauffer la bouilloire. Mettre le riz dans une casserole avec 280 ml d'eau bouillante et une pincée de sel, couvrir et laisser frémir à feu doux 12 min.",
           "Pendant la cuisson du riz, équeuter les haricots verts, puis préparer la gremolata : hacher finement les pistaches, le persil et l'ail et les mélanger avec le zeste du citron, le jus d'un demi-citron, 1 c. à soupe d'huile d'olive et une pincée de sel.",
@@ -13548,7 +13548,7 @@
   },
   {
     "id": "5987ddee-adc3-4daa-8230-6e5f96bdde4d",
-    "title": "Prawn and courgette orzotto with lemon",
+    "title": "Prawn and zucchini orzotto (risotto-style orzo) with lemon",
     "language": "en",
     "servings": 2,
     "prep_min": 5,
@@ -13626,7 +13626,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Orzotto aux crevettes et courgettes au citron",
+        "title": "Orzotto (orzo façon risotto) aux crevettes et courgettes au citron",
         "steps": [
           "Remplir la bouilloire et la faire chauffer. Pendant ce temps, couper les courgettes en dés et émincer l'ail.",
           "Chauffer l'huile dans une grande sauteuse et faire revenir les courgettes et l'ail 4 min.",
@@ -13636,7 +13636,7 @@
         ]
       },
       "it": {
-        "title": "Orzotto di gamberi e zucchine al limone",
+        "title": "Risoni risottati ai gamberi e zucchine al limone",
         "steps": [
           "Riempire il bollitore e scaldarlo. Nel frattempo tagliare le zucchine a dadini e affettare l'aglio.",
           "Scaldare l'olio in una padella larga e cuocere zucchine e aglio per 4 min.",
@@ -14006,7 +14006,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Huevos rancheros aux haricots noirs et tortillas",
+        "title": "Huevos rancheros (œufs sauce tomate pimentée) aux haricots noirs et tortillas",
         "steps": [
           "Réchauffer les tortillas dans une poêle sèche 30 s de chaque côté et les envelopper dans un torchon propre.",
           "Hacher les tomates et le piment et émincer l'ail. Chauffer l'huile dans la même poêle et faire revenir l'ail, le piment et le cumin 30 s.",
@@ -14017,7 +14017,7 @@
         ]
       },
       "it": {
-        "title": "Huevos rancheros con fagioli neri e tortillas",
+        "title": "Huevos rancheros (uova al pomodoro piccante) con fagioli neri e tortillas",
         "steps": [
           "Scaldare le tortillas in una padella asciutta 30 s per lato e avvolgerle in un canovaccio pulito.",
           "Tritare i pomodori e il peperoncino e affettare l'aglio. Scaldare l'olio nella stessa padella e soffriggere aglio, peperoncino e cumino per 30 s.",
@@ -14049,7 +14049,7 @@
   },
   {
     "id": "66ef5642-abef-41de-9360-b089ee20df42",
-    "title": "Omelette aux fines herbes with cottage cheese, salad and sourdough",
+    "title": "Herb omelette with cottage cheese, salad and sourdough",
     "language": "en",
     "servings": 2,
     "prep_min": 7,
@@ -15081,7 +15081,7 @@
   },
   {
     "id": "cb7579ea-2258-4552-a081-648abf166075",
-    "title": "Steak with red pepper-walnut sauce, bulgur and rocket",
+    "title": "Steak with red pepper-walnut sauce, bulgur and arugula",
     "language": "en",
     "servings": 2,
     "prep_min": 5,
@@ -15592,7 +15592,7 @@
         ]
       },
       "it": {
-        "title": "Insalata di pollo, orzo, cetriolo e feta con condimento al limone e origano",
+        "title": "Insalata di pollo, risoni, cetriolo e feta con condimento al limone e origano",
         "steps": [
           "Scaldare il bollitore. Cuocere la pasta orzo in una pentola di acqua bollente salata 9 min, poi scolarla e passarla sotto l'acqua fredda.",
           "Nel frattempo tagliare ogni petto di pollo a metà nello spessore per ottenere fettine sottili, insaporirle con sale e metà dell'origano e cuocerle in 2 cucchiaini d'olio d'oliva in una padella 3 min per lato finché sono cotte; affettarle.",
@@ -15848,7 +15848,7 @@
         ]
       },
       "it": {
-        "title": "Cobb salad con pollo, uova e avocado",
+        "title": "Insalata Cobb con pollo, uova e avocado",
         "steps": [
           "Scaldare il bollitore, calare le uova in una pentola di acqua bollente e cuocerle 8 min, poi raffreddarle in acqua fredda.",
           "Nel frattempo tagliare ogni petto di pollo a metà nello spessore per ottenere fettine sottili, insaporirle e cuocerle in 1 cucchiaino d'olio in una padella 3 min per lato finché sono cotte.",
@@ -15879,7 +15879,7 @@
   },
   {
     "id": "f9e5c079-a59f-4965-9724-74a239e43ac4",
-    "title": "Coronation-style chicken rice salad with apple and yogurt",
+    "title": "Coronation-style (mild curry dressing) chicken rice salad with apple and yogurt",
     "language": "en",
     "servings": 2,
     "prep_min": 7,
@@ -15962,7 +15962,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Salade de riz au poulet façon coronation, pomme et yaourt",
+        "title": "Salade de riz au poulet façon coronation (sauce douce au curry), pomme et yaourt",
         "steps": [
           "Faire chauffer la bouilloire. Cuire le riz dans une casserole d'eau bouillante salée 11 min, puis l'égoutter et le rincer à l'eau froide jusqu'à ce qu'il soit froid.",
           "Pendant ce temps, mélanger les lanières de poulet avec 1 c. à café de curry et une pincée de sel et les faire sauter dans l'huile dans une poêle 5 à 6 min jusqu'à ce qu'elles soient cuites ; les laisser tiédir sur une planche.",
@@ -15972,7 +15972,7 @@
         ]
       },
       "it": {
-        "title": "Insalata di riso con pollo stile coronation, mela e yogurt",
+        "title": "Insalata di riso con pollo stile coronation (salsa delicata al curry), mela e yogurt",
         "steps": [
           "Scaldare il bollitore. Cuocere il riso in una pentola di acqua bollente salata 11 min, poi scolarlo e passarlo sotto l'acqua fredda finché è freddo.",
           "Nel frattempo mescolare le strisce di pollo con 1 cucchiaino di curry e un pizzico di sale e saltarle nell'olio in una padella 5–6 min finché sono cotte; lasciarle intiepidire su un tagliere.",
@@ -16516,7 +16516,7 @@
   },
   {
     "id": "20e8ba38-8a7e-4244-8cce-c31f243976de",
-    "title": "Tuna, white bean and charred pepper salad with rocket",
+    "title": "Tuna, white bean and charred pepper salad with arugula",
     "language": "en",
     "servings": 2,
     "prep_min": 5,
@@ -16883,7 +16883,7 @@
   },
   {
     "id": "bb329341-56ad-4b3c-9497-c11d0b889dbe",
-    "title": "Sardine panzanella with tomato and cucumber",
+    "title": "Sardine panzanella (Tuscan bread salad) with tomato and cucumber",
     "language": "en",
     "servings": 2,
     "prep_min": 8,
@@ -16974,7 +16974,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Panzanella aux sardines, tomates et concombre",
+        "title": "Panzanella (salade de pain toscane) aux sardines, tomates et concombre",
         "steps": [
           "Mélanger le pain avec 1 c. à soupe d'huile et le faire dorer dans une poêle à feu moyen 5 min en remuant.",
           "Pendant ce temps, mettre les tomates dans un grand saladier avec une bonne pincée de sel, y fouetter la moutarde, le vinaigre, l'ail et le reste de l'huile, et ajouter l'oignon et le concombre.",
@@ -17638,7 +17638,7 @@
   },
   {
     "id": "f651cdb9-4265-4ed1-a4e7-7ca1c6390d38",
-    "title": "Prawn, white bean and rocket salad with basil-almond dressing",
+    "title": "Prawn, white bean and arugula salad with basil-almond dressing",
     "language": "en",
     "servings": 2,
     "prep_min": 7,
@@ -17759,7 +17759,7 @@
   },
   {
     "id": "31d8ab86-dd6b-4cb1-90b4-bf8b263668ae",
-    "title": "Egg, asparagus and new potato salad with gribiche dressing",
+    "title": "Egg, asparagus and new potato salad with gribiche dressing (egg, gherkin & mustard)",
     "language": "en",
     "servings": 2,
     "prep_min": 6,
@@ -17856,7 +17856,7 @@
         ]
       },
       "it": {
-        "title": "Insalata di uova, asparagi e patate novelle con salsa gribiche",
+        "title": "Insalata di uova, asparagi e patate novelle con salsa gribiche (uova, cetriolini e senape)",
         "steps": [
           "Portare a ebollizione un bollitore. Mettere le patate in una pentola capiente, coprirle con l'acqua bollente, salare e cuocere 15 min.",
           "Dopo 6 min calare le uova nella pentola; dopo 12 min aggiungere gli asparagi per gli ultimi 3 min.",
@@ -19412,7 +19412,7 @@
   },
   {
     "id": "159fea49-b4cb-447b-9098-e36afb3d9e75",
-    "title": "Chicken, mushroom and thyme orzotto with parmesan",
+    "title": "Chicken, mushroom and thyme orzotto (risotto-style orzo) with parmesan",
     "language": "en",
     "servings": 2,
     "prep_min": 4,
@@ -19504,7 +19504,7 @@
     ],
     "translations": {
       "fr": {
-        "title": "Orzotto au poulet, champignons et thym, au parmesan",
+        "title": "Orzotto (orzo façon risotto) au poulet, champignons et thym, au parmesan",
         "steps": [
           "Faire chauffer une bouilloire. Chauffer l'huile dans une grande sauteuse et faire dorer le poulet assaisonné 4 min ; le réserver sur une assiette.",
           "Ajouter dans la sauteuse les champignons, l'échalote, le thym et 1 gousse d'ail râpée et cuire 4 min jusqu'à ce que les champignons soient dorés.",
@@ -19514,7 +19514,7 @@
         ]
       },
       "it": {
-        "title": "Orzotto di pollo, funghi e timo con parmigiano",
+        "title": "Risoni risottati con pollo, funghi e timo con parmigiano",
         "steps": [
           "Portare a ebollizione un bollitore. Scaldare l'olio in una padella larga e rosolare il pollo insaporito per 4 min; toglierlo e metterlo su un piatto.",
           "Aggiungere nella padella funghi, scalogno, timo e 1 spicchio d'aglio grattugiato e cuocere 4 min finché i funghi sono dorati.",
@@ -19919,7 +19919,7 @@
   },
   {
     "id": "9f12acef-7815-4197-9fe3-56ad1b6de6d6",
-    "title": "Tuna, cherry tomato and courgette penne with basil",
+    "title": "Tuna, cherry tomato and zucchini penne with basil",
     "language": "en",
     "servings": 2,
     "prep_min": 5,
@@ -20122,7 +20122,7 @@
         ]
       },
       "it": {
-        "title": "Orzo con salmone e asparagi al limone e aneto",
+        "title": "Risoni con salmone e asparagi al limone e aneto",
         "steps": [
           "Far bollire il bollitore, versare l'acqua in una pentola, salare e cuocere la pasta orzo per 9 min, aggiungendo gli asparagi negli ultimi 3 min.",
           "Nel frattempo condire il salmone e cuocerlo dal lato della pelle in una padella antiaderente con 1 cucchiaino di olio d'oliva per 5 min, poi girarlo per 2 min. Sfaldarlo a pezzi grandi, eliminando la pelle.",
@@ -20666,7 +20666,7 @@
   },
   {
     "id": "3c76484b-1be2-4a92-9820-36c3963b0135",
-    "title": "Prawn, lemon and rocket spaghetti",
+    "title": "Prawn, lemon and arugula spaghetti",
     "language": "en",
     "servings": 2,
     "prep_min": 5,
@@ -22101,7 +22101,7 @@
         ]
       },
       "it": {
-        "title": "Avgolemono (zuppa greca di pollo, uova e limone) con orzo",
+        "title": "Avgolemono (zuppa greca di pollo, uova e limone) con risoni",
         "steps": [
           "Far bollire il bollitore e preparare il brodo di pollo in una pentola. Portare a ebollizione, aggiungere la pasta orzo e la carota e cuocere 4 min.",
           "Aggiungere il petto di pollo e cuocere altri 5 min finché è cotto.",
@@ -25670,7 +25670,7 @@
   },
   {
     "id": "57aafa7f-6f8b-4e3d-b226-afd32cd392d1",
-    "title": "Steak sandwiches with rocket and charred spring onion sauce",
+    "title": "Steak sandwiches with arugula and charred scallion sauce",
     "language": "en",
     "servings": 2,
     "prep_min": 5,
