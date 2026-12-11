@@ -107,7 +107,7 @@ export function TonightScreen() {
   const dealPeople = [userId!, ...partners.map((p) => p.user_id)].filter((id) => settings.members.includes(id))
     .map((id) => ({ id, name: memberName(id), color: memberColor(id) }));
   // A deal that fails fades the loader out (its exiting animation), back to Ce soir underneath.
-  const loader = loaderUp && <DealLoader title={titleOf(selected)} people={dealPeople} lines={dealLines} onBegin={pace.begin} from={dealFrom} />;
+  const loader = loaderUp && <DealLoader title={titleOf(selected)} people={dealPeople} lines={dealLines} onBegin={pace.begin} from={dealFrom} stopAt={pace.stopAt} />;
   if ((loading && !data) || !diet) return <Screen tabs>{header}<Spinner /></Screen>;
 
   const gap = { gap: space(5) };

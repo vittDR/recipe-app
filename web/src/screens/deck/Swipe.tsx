@@ -16,9 +16,9 @@ import { useSession } from '../../lib/session.tsx';
 import { stampOpacity, SWIPE_UP, SWIPE_X, useSwipeDeck, verdictFor } from '../../lib/swipeQueue.ts';
 import type { DeckCard, Verdict } from '../../lib/types.ts';
 import { type CardDetails, type DeckData, useCardBadge, useCardDetails } from '../../lib/deckData.ts';
-import { DEAL, dealtColor } from '../../lib/dealLoader.ts';
+import { DEAL, dealtDeck, dealtHero, type DealtCard } from '../../lib/dealLoader.ts';
 import { useReducedMotion } from '../../lib/dealWeb.ts';
-import { CardBack } from './DealLoader.tsx';
+import { CardBack, DealRest } from './DealLoader.tsx';
 
 /** Moved less than this (px) between press and release: a tap, which opens the card. */
 export const TAP = 8;
@@ -107,6 +107,13 @@ type Role = 'top' | 'peek' | 'leaving';
  * loader's reveal (DealLoader.tsx): the deck's top card grows and flips over
  * into the first card, the one behind tucks in, the rest rises in.
  */
+/** The reveal's hero starts on the loader's top card: its place (from the deck's centre) and size. */
+function revealFrom(c: DealtCard): CSSProperties {
+  return {
+    left: `calc(50% + ${c.x - c.width / 2}px)`, top: `calc(var(--deal-mid) + ${c.y - c.height / 2}px)`, width: c.width, height: c.height,
+  };
+}
+
 export function SwipeView({ data, onDone, dealt = false }: { data: DeckData; onDone: () => Promise<void>; dealt?: boolean }) {
   const { t, locale } = useI18n();
   const { userId, household, partners, memberName, memberColor } = useSession();
@@ -244,10 +251,11 @@ export function SwipeView({ data, onDone, dealt = false }: { data: DeckData; onD
             </article>
           );
         })}
+        {hero && <DealRest cards={dealtDeck(data.deck.id)?.slice(0, -1) ?? []} />}
         {hero && (
-          <div className="deal-reveal" aria-hidden>
+          <div className="deal-reveal" aria-hidden style={revealFrom(dealtHero(data.deck.id))}>
             <div className="deal-reveal__flip">
-              <CardBack color={dealtColor(data.deck.id)} />
+              <CardBack color={dealtHero(data.deck.id).color} />
               <div className={`swipe-card deal-reveal__face${data.partnerMusts.has(hero.recipe_id) ? ' swipe-card--wanted' : ''}`}>
                 <CardFace card={hero} data={data} details={details} />
               </div>

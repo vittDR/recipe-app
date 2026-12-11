@@ -19,7 +19,7 @@ import { todayIn } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { type CardDetails, type DeckData, useCardBadge, useCardDetails } from '@web/lib/deckData.ts';
-import { DEAL, DECK_CARD, DECK_DROP, DECK_TOP, EASE, dealtColor, freshlyDealt } from '@web/lib/dealLoader.ts';
+import { DEAL, DECK_DROP, EASE, dealtDeck, dealtHero, freshlyDealt } from '@web/lib/dealLoader.ts';
 import { useEveningName } from '@web/lib/plan.ts';
 import { groupIngredients } from '@web/lib/products.ts';
 import { recipeTitle } from '@web/lib/recipeText.ts';
@@ -29,7 +29,7 @@ import { AvatarPair, Icon, Press, RecipePhoto, Screen, T, TabHeader, photoUrl, t
 import { RecipeFacts } from '@/features/recipes/RecipeBody.tsx';
 import { RecipeView } from '@/features/recipes/RecipeView.tsx';
 import { radius, space, useTheme } from '@/theme/index.tsx';
-import { bezier, CardBack, growEase } from './DealLoader.tsx';
+import { bezier, CardBack, DealRest, growEase } from './DealLoader.tsx';
 import { GlassBadge } from './parts.tsx';
 import { useSwipeCard } from './useSwipeCard.ts';
 
@@ -216,9 +216,9 @@ function DealIn({ mode, delay = 0, duration, hidden = false, style, pointerEvent
 }
 
 /**
- * The deal's reveal (DealLoader.tsx): the deck's top card grows from the
- * deck's place to the Swipe card's and turns over, lifting 14 pt halfway,
- * onto the real first card.
+ * The deal's reveal (DealLoader.tsx): the loader's top card grows from its
+ * place to the Swipe card's and turns over, lifting 14 pt halfway, onto the
+ * real first card, while the loader's other cards fade out.
  */
 function DealHero({ card, data, details, area }: { card: DeckCard; data: DeckData; details: CardDetails | null; area: { width: number; height: number } }) {
   const { c, shadow } = useTheme();
@@ -230,18 +230,17 @@ function DealHero({ card, data, details, area }: { card: DeckCard; data: DeckDat
     flip.set(withTiming(1, { duration: DEAL.flip, easing: Easing.linear }));
     text.set(withDelay(DEAL.riseAt, withTiming(1, { duration: 300, easing: Easing.out(Easing.quad) })));
   }, [grow, flip, text]);
-  const from = {
-    left: (area.width - DECK_CARD.width) / 2,
-    // On the top card, which rests a few slots above the deck's box.
-    top: area.height / 2 + DECK_DROP - DECK_CARD.height / 2 + DECK_TOP,
-  };
+  // The deck's point in the card area, and the loader's top card on it.
+  const centre = { x: area.width / 2, y: area.height / 2 + DECK_DROP };
+  const hero = dealtHero(data.deck.id);
+  const from = { left: centre.x + hero.x - hero.width / 2, top: centre.y + hero.y - hero.height / 2, width: hero.width, height: hero.height };
   const box = useAnimatedStyle(() => {
     const g = grow.get();
     return {
       left: from.left * (1 - g),
       top: from.top * (1 - g),
-      width: DECK_CARD.width + (area.width - DECK_CARD.width) * g,
-      height: DECK_CARD.height + (area.height - DECK_CARD.height) * g,
+      width: from.width + (area.width - from.width) * g,
+      height: from.height + (area.height - from.height) * g,
     };
   });
   // Each half of the turn eased on its own, as CSS eases between keyframes.
@@ -259,10 +258,12 @@ function DealHero({ card, data, details, area }: { card: DeckCard; data: DeckDat
   const wanted = data.partnerMusts.has(card.recipe_id);
   const fill = { position: 'absolute' as const, top: 0, left: 0, right: 0, bottom: 0 };
   return (
+    <>
+    <DealRest cards={dealtDeck(data.deck.id)?.slice(0, -1) ?? []} centre={centre} />
     <Animated.View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
       style={[{ position: 'absolute', zIndex: 5 }, box]}>
       <Animated.View style={[fill, turn]}>
-        <Animated.View style={[fill, { backfaceVisibility: 'hidden' }, back]}><CardBack color={dealtColor(data.deck.id)} shadow={false} /></Animated.View>
+        <Animated.View style={[fill, { backfaceVisibility: 'hidden' }, back]}><CardBack color={hero.color} shadow={false} /></Animated.View>
         <Animated.View style={[fill, {
           backfaceVisibility: 'hidden', transform: [{ rotateY: '180deg' }], borderRadius: radius['2xl'], backgroundColor: c.surface,
           boxShadow: wanted ? `0 0 0 2px ${c.star}, 0 0 28px ${c.star}, ${shadow.raised}` : shadow.raised,
@@ -273,6 +274,7 @@ function DealHero({ card, data, details, area }: { card: DeckCard; data: DeckDat
         </Animated.View>
       </Animated.View>
     </Animated.View>
+    </>
   );
 }
 

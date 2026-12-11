@@ -163,8 +163,8 @@ export interface TonightActions {
   debug?: boolean;
   /**
    * deal-deck answered (the deck's id, or null when it failed): resolves when
-   * the deal loader is ready to hand over (lib/dealLoader.ts, as a card lands
-   * on top of the deck), before the deck opens or the error shows.
+   * the deal loader is ready to hand over (lib/dealLoader.ts, at the loader's next
+   * natural break), before the deck opens or the error shows.
    */
   dealt?: (deckId: string | null) => Promise<void>;
 }

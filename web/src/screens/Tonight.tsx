@@ -92,7 +92,7 @@ export function TonightScreen() {
   const dealPeople = [userId!, ...partners.map((p) => p.user_id)].filter((id) => settings.members.includes(id))
     .map((id) => ({ id, name: memberName(id), color: memberColor(id) }));
   const loader = loaderShown && (
-    <DealLoader title={titleOf(selected)} people={dealPeople} lines={dealLines} onBegin={pace.begin} from={dealFrom}
+    <DealLoader title={titleOf(selected)} people={dealPeople} lines={dealLines} onBegin={pace.begin} from={dealFrom} stopAt={pace.stopAt}
       leaving={!loaderUp} onLeft={() => {
         setLoaderShown(false);
         setDealFrom(null);
