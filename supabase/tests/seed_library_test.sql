@@ -143,7 +143,7 @@ select pg_temp.check((select count(*) filter (where c.component is distinct from
                       join recipes r on r.id = c.recipe_id and s.recipe_id = r.copied_from where r.id = :'cp'),
                      'copy keeps which part each line is in');
 select pg_temp.check((select cook_min is not null from library_recipes where id = :'cp'), 'library view has prep and cook time');
-select id as aisrc from library_recipes where title = 'Pasta e ceci' and ai_generated_recipe \gset
+select id as aisrc from library_recipes where title = 'Pasta e ceci (pasta & chickpea soup)' and ai_generated_recipe \gset
 select copy_recipe(:'aisrc') as aicp \gset
 select pg_temp.check((select ai_generated_recipe from library_recipes where id = :'aicp'), 'copy keeps the AI-generated flag');
 select pg_temp.check((select c.translations = s.translations and c.translations <> '{}'
