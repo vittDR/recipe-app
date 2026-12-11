@@ -14,8 +14,10 @@
 // 1.7 and up is for physical jobs or hard daily training.
 // Losing takes 15% off the day and gaining adds 10%, a share rather than a
 // fixed amount, so a small person isn't cut as hard as a big one. Never below
-// resting energy or 1,200 kcal a day. Losing isn't offered under a BMI of
-// 18.5 (underweight): the estimate maintains instead.
+// resting energy or 1,200 kcal a day, unless what they burn is itself under
+// 1,200: then the floor is what they burn, so losing never ends up above it.
+// Losing isn't offered under a BMI of 18.5 (underweight): the estimate
+// maintains instead.
 // Dinner is the chosen share of the day (35% unless said otherwise). Someone
 // who often has a dessert or a starter keeps 20% of it for that, so the target
 // is the main dish's; its protein stays, the main dish carries it.
@@ -174,8 +176,10 @@ export const restingKcal = (b: Body) => 10 * b.weightKg + 6.25 * b.heightCm - 5 
 /** Calories a day for the aim, and whether the floor lifted them. */
 export function dailyKcal(b: Body): { kcal: number; floored: boolean } {
   const resting = restingKcal(b);
-  const aimed = resting * ACTIVITY_FACTOR[b.activity] * AIM_FACTOR[safeAim(b)];
-  const floor = Math.max(resting, MIN_DAILY_KCAL);
+  const burnt = resting * ACTIVITY_FACTOR[b.activity];
+  const aimed = burnt * AIM_FACTOR[safeAim(b)];
+  // 1,200 a day, or what they burn where that's less: the floor never puts anyone on a surplus.
+  const floor = Math.max(resting, Math.min(MIN_DAILY_KCAL, burnt));
   return aimed < floor ? { kcal: floor, floored: true } : { kcal: aimed, floored: false };
 }
 

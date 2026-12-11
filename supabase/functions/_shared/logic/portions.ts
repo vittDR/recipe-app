@@ -43,6 +43,14 @@ export const PROTEIN_SHORTFALL = 0.15;
 export const FIBRE_SHORTFALL = 0.1;
 /** Plate carbs and fat may go this far over target. */
 export const CEILING_OVERSHOOT = 0.1;
+/**
+ * In a deck, the least a plate's score falls to for going over carbs or fat: a
+ * rich dish (a creamy pasta, a curry) now and then is fine, so it ranks lower
+ * but at most half as well, where missing the calories or the protein can cost
+ * all of it. The pot's fat cut (splitPot) still reads the full score, so a cut
+ * that brings a plate near its fat goal is still made.
+ */
+export const CEILING_MIN_SCORE = 0.5;
 export const DEFAULT_SERVINGS = 1;
 /**
  * A standard dinner: what a plate aims for when its eater has no calorie (or
@@ -309,12 +317,12 @@ function plateFor(recipe: RecipeMacros, e: EaterTargets, fat: number): Plate {
   };
 }
 
-/** 0..1: how well a plate meets its eater's goals. */
-const plateScore = (p: Plate) => Math.min(
+/** 0..1: how well a plate meets its eater's goals; going over carbs or fat costs at most `1 - ceilingFloor`. */
+const plateScore = (p: Plate, ceilingFloor = 0) => Math.min(
   within(Math.abs(p.kcalGap), KCAL_TOLERANCE),
   within(Math.max(0, -p.proteinGap), PROTEIN_SHORTFALL),
-  within(Math.max(0, p.carbsGap), CEILING_OVERSHOOT),
-  within(Math.max(0, p.fatGap), CEILING_OVERSHOOT),
+  Math.max(ceilingFloor, within(Math.max(0, p.carbsGap), CEILING_OVERSHOOT)),
+  Math.max(ceilingFloor, within(Math.max(0, p.fatGap), CEILING_OVERSHOOT)),
   within(Math.max(0, -p.fibreGap), FIBRE_SHORTFALL),
 );
 
@@ -337,7 +345,9 @@ export function splitPot(recipe: RecipeMacros, eaters: EaterTargets[]): PotSplit
       if (t.fitScore > best.fitScore + TABLE_FAT_GAIN) best = t;
     }
   }
-  const { plates, fitScore, fat } = best;
+  const { plates, fat } = best;
+  // The deck's score: going over carbs or fat costs less there (CEILING_MIN_SCORE).
+  const fitScore = plates.reduce((sum, p) => sum + plateScore(p, CEILING_MIN_SCORE), 0) / plates.length;
   const potServings = plates.reduce((sum, p) => sum + p.servings, 0);
   const potFactors = Object.fromEntries(PLATE_PARTS.map((p) => [p, plates.reduce((sum, x) => sum + x.factors[p], 0)])) as PartFactors;
   return { potServings, potFactors, plates, fitsAll: plates.every((p) => p.fits), fitScore, fat };
