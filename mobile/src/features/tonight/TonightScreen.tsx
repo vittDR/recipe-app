@@ -7,11 +7,12 @@
 // past evening: what we ate and its rating, or a way to log it. The logic is
 // shared with the web app (@web/lib/tonight.ts); this screen draws it.
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut, LinearTransition, useReducedMotion } from 'react-native-reanimated';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { recipeTitle } from '@web/lib/recipeText.ts';
+import { useDealCopy, useDealPace } from '@web/lib/dealLoader.ts';
 import { type MealRecipe, useTonight } from '@web/lib/tonight.ts';
 import { DateSheet, DayCell, StatPills, useWeekdayNames } from '@/components/Choice.tsx';
 import {
@@ -20,6 +21,7 @@ import {
 import { AddToListSheet } from '@/features/groceries/AddToListSheet.tsx';
 import { RateSheet, Stars } from '@/features/recipes/Rating.tsx';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
+import { DealLoader, preloadPhoto } from './DealLoader.tsx';
 import { DealArt, JoinArt } from './DeckArt.tsx';
 import { DeckSettingsBar, DeckSettingsSheet, Notice } from './DeckSettings.tsx';
 import { GlassBadge, IconTile, PersonProgress } from './parts.tsx';
@@ -33,12 +35,14 @@ export function TonightScreen() {
   const router = useRouter();
   const shared = partners.length > 0;
   const weekdayNames = useWeekdayNames();
+  // Deal the deck: a deck riffles while deal-deck works, then turns into the first Swipe card.
+  const pace = useDealPace(preloadPhoto, useReducedMotion());
 
   // Any evening, from the strip, the calendar or a link (/?date=; links from before read /?day=).
   const params = useLocalSearchParams<{ date?: string; day?: string }>();
   const day = typeof params.date === 'string' ? params.date : typeof params.day === 'string' ? params.day : null;
   const {
-    today, selected, week, isToday, isPast, titleOf, eveningName, selectDay, moveWeek, backToTonight, longDate, dayLabel, forEvening,
+    coming, weekday, today, selected, week, isToday, isPast, titleOf, eveningName, selectDay, moveWeek, backToTonight, longDate, dayLabel, forEvening,
     diet, data, loading, dayLoading, deck, open, dayMeal, upcoming, myProgress, iSwipe, total, deckSummary, progressOf, markOf, plateOf,
     stripDay, weekDays, groceries, groceriesLine, showGroceries, canAddGroceries,
     table, settings, pick, settingsOpen, setSettingsOpen, settingsView, openSettings, dealing, error, deal,
@@ -50,6 +54,7 @@ export function TonightScreen() {
     confirm: confirmSheet,
     thumbUrl,
     debug: __DEV__,
+    dealt: pace.settle,
   });
 
   const header = (
@@ -76,6 +81,13 @@ export function TonightScreen() {
       )} />
   );
 
+  const dealLines = useDealCopy({ tonight: isToday, tomorrow: selected === coming[1], weekday: weekday(selected) },
+    settings.members.length + settings.eaters.length + settings.guests);
+  if (dealing || pace.holding) {
+    const people = [userId!, ...partners.map((p) => p.user_id)].filter((id) => settings.members.includes(id))
+      .map((id) => ({ id, name: memberName(id), color: memberColor(id) }));
+    return <DealLoader title={titleOf(selected)} people={people} lines={dealLines} onBegin={pace.begin} />;
+  }
   if ((loading && !data) || !diet) return <Screen tabs>{header}<Spinner /></Screen>;
 
   const gap = { gap: space(5) };

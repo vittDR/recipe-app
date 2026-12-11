@@ -6,7 +6,7 @@ import { toast } from '../components/ui.tsx';
 import { useSaveWith } from './live.ts';
 
 export { isoWeekday, todayIn } from './dates.ts';
-export { clearLiveMemory, loadCatalog, useCatalog, useLive, type Loaded } from './live.ts';
+export { clearLiveMemory, loadCatalog, rememberLive, useCatalog, useLive, type Loaded } from './live.ts';
 
 /**
  * Runs a write (a supabase-js query or RPC) and tells the person when it
