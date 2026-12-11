@@ -20,6 +20,9 @@ const SWIPES = [0.06, 0.2, 0.34, 0.48];
 const SWIPE_LEN = 0.08;
 /** Cards jump back, invisibly, here. */
 const RESET = 0.955;
+/** The stage, in design points: 390 wide; everything drawn on it (cards, their throw, confetti) fits 410 tall. */
+const STAGE_W = 390;
+const STAGE_H = 410;
 
 /** Six confetti pieces around the match, left/top on the 390 pt stage. */
 const CONFETTI = [
@@ -37,7 +40,9 @@ const CARD_INK = colors.light.ink;
 export function LandingDeck({ you, partner }: { you: string; partner: string }) {
   const { c, shadow } = useTheme();
   const { t } = useI18n();
-  const { width, height } = useWindowDimensions();
+  const { width } = useWindowDimensions();
+  // The room the screen leaves it (it takes what the title and buttons don't).
+  const [room, setRoom] = useState(0);
   const [still, setStill] = useState(false);
   const clock = useRef(new Animated.Value(0)).current;
 
@@ -63,10 +68,8 @@ export function LandingDeck({ you, partner }: { you: string; partner: string }) 
     return () => loop.stop();
   }, [still, clock]);
 
-  // Shorter phones: a smaller deck, so the buttons stay on screen.
-  const short = height <= 800;
-  const stageH = short ? 400 : 470;
-  const scale = Math.min(1, (width - space(6) * 2) / 330, short ? 0.86 : 1);
+  // Scaled down to the room it has, so the title and buttons always fit above the home indicator.
+  const scale = Math.min(1, (width - space(6) * 2) / 330, room / STAGE_H);
   const at = (input: number[], output: number[] | string[]) =>
     clock.interpolate({ inputRange: input, outputRange: output as number[], extrapolate: 'clamp' });
 
@@ -74,9 +77,10 @@ export function LandingDeck({ you, partner }: { you: string; partner: string }) 
 
   return (
     <Animated.View accessible={false} importantForAccessibility="no-hide-descendants"
-      style={{ height: stageH, alignSelf: 'stretch', opacity: stageOpacity, overflow: 'visible' }}>
-      <View style={{ position: 'absolute', left: 0, right: 0, top: 0, height: stageH, alignItems: 'center' }}>
-        <View style={{ width: 390, height: stageH, transform: [{ scale }] }}>
+      onLayout={(e) => setRoom(e.nativeEvent.layout.height)}
+      style={{ flex: 1, minHeight: 0, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', opacity: stageOpacity, overflow: 'visible' }}>
+      {room > 0 && (
+        <View style={{ width: STAGE_W, height: STAGE_H, transform: [{ scale }] }}>
           {CONFETTI.map((piece, i) => {
             const s = 0.66 + piece.d * 0.02;
             return (
@@ -112,7 +116,7 @@ export function LandingDeck({ you, partner }: { you: string; partner: string }) 
             }
             return (
               <Animated.View key={card.name} style={{
-                position: 'absolute', left: (390 - CARD_W) / 2, top: 24, width: CARD_W, zIndex: z,
+                position: 'absolute', left: (STAGE_W - CARD_W) / 2, top: 24, width: CARD_W, zIndex: z,
                 borderRadius: 26, overflow: 'hidden', backgroundColor: card.bg, boxShadow: shadow.raised, transform,
               }}>
                 <Image source={card.img} contentFit="cover" contentPosition="top" style={{ width: CARD_W, height: CARD_W / ART_RATIO }} />
@@ -154,7 +158,7 @@ export function LandingDeck({ you, partner }: { you: string; partner: string }) 
             </View>
           </Animated.View>
         </View>
-      </View>
+      )}
     </Animated.View>
   );
 }

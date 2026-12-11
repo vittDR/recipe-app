@@ -18,10 +18,10 @@ export default function Welcome() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   return (
-    <View style={{ flex: 1, backgroundColor: c.paper, paddingTop: insets.top + space(4), paddingBottom: insets.bottom + space(10), paddingHorizontal: space(6), overflow: 'hidden' }}>
+    <View style={{ flex: 1, backgroundColor: c.paper, paddingTop: insets.top + space(4), paddingBottom: insets.bottom + space(6), paddingHorizontal: space(6), overflow: 'hidden' }}>
+      {/* The deck takes the room the text below leaves it, scaling down on shorter phones. */}
       <LandingDeck you="V" partner="P" />
-      <View style={{ flex: 1 }} />
-      <View style={{ alignItems: 'center', gap: space(4) }}>
+      <View style={{ alignItems: 'center', gap: space(4), paddingTop: space(4) }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
           <Image source={ICON} style={{ width: 36, height: 36, borderRadius: 10 }} accessible={false} />
           <T v="title-s" weight="700">{APP_WORDMARK}</T>

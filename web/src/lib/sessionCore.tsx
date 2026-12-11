@@ -109,7 +109,10 @@ export function SessionCoreProvider({ options, children }: { options: SessionOpt
       const cached = cachedSessionFor(uid);
       dataFor.current = cached ? uid : null;
       setData(cached ?? EMPTY);
-      if (cached) setLoading(false);
+      // Nothing on the device for them (a fresh sign-in): loading until the
+      // server answers, so the gate doesn't take "no profile yet" for a new
+      // account and flash the first onboarding step.
+      setLoading(!cached);
     }
     try {
       const next = await loadSessionData(uid);
