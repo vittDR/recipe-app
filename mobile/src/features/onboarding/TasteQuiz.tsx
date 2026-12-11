@@ -80,13 +80,15 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
       <View style={{ flex: 1, backgroundColor: c.paper, paddingTop: insets.top + space(4) }}>
         <View style={{ flex: 1, paddingHorizontal: space(7) }}>
           <StepBar back={editing ? true : setup.back} right={!editing ? <SkipButton onPress={finish} /> : undefined} />
-          <Fan art={QUIZ_FAN} open />
-          <Animated.View entering={FadeInDown.delay(FAN_OPEN_MS - 120).duration(480)}>
-            <T v="title-m" center accessibilityRole="header">{t('quiz.introTitle')}</T>
-          </Animated.View>
-          <Animated.View entering={FadeInDown.delay(FAN_OPEN_MS + 40).duration(480)}>
-            <T color="ink-2" center style={{ marginTop: space(3) }}>{t('quiz.introText')}</T>
-          </Animated.View>
+          <View style={{ flex: 1, justifyContent: 'center' }}>
+            <Fan art={QUIZ_FAN} open />
+            <Animated.View entering={FadeInDown.delay(FAN_OPEN_MS - 120).duration(480)}>
+              <T v="title-m" center accessibilityRole="header">{t('quiz.introTitle')}</T>
+            </Animated.View>
+            <Animated.View entering={FadeInDown.delay(FAN_OPEN_MS + 40).duration(480)}>
+              <T color="ink-2" center style={{ marginTop: space(3) }}>{t('quiz.introText')}</T>
+            </Animated.View>
+          </View>
         </View>
         <StepFooter><Button block onPress={() => setStarted(true)}>{t('quiz.start')}</Button></StepFooter>
       </View>

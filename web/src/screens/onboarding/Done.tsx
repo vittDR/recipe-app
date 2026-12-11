@@ -75,6 +75,8 @@ export function DoneScreen() {
           } as CSSProperties} />
         ))}
       </div>
+      {/* Same room as the quiz intro's back/skip bar, so the fan sits at the same height. */}
+      <div className="ob__bar" aria-hidden />
       <div className="spacer" />
       <div className="ob-fan ob-fan--open ob-fan--float" aria-hidden>
         <img className="fan fan--left fan--art" src={left} alt="" />

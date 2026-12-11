@@ -85,6 +85,7 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
       <main className="screen screen--plain ob quiz-intro">
         <StepBar back={editing ? true : setup.back}
           right={!editing ? <button type="button" className="ob__skip" onClick={finish}>{t('ob.skip')}</button> : undefined} />
+        <div className="spacer" />
         <div className="ob-fan ob-fan--open" aria-hidden>
           <img className="fan fan--left fan--art" src={QUIZ_FAN[0]} alt="" />
           <img className="fan fan--right fan--art" src={QUIZ_FAN[1]} alt="" />
