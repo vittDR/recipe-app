@@ -2,7 +2,7 @@
 // aisle grouping, staple detection, list merging and macro estimates.
 // Handles common English, French and Italian recipe phrasing.
 
-import { gramsPerCup } from './density.ts';
+import { gramsPerCup, gramsPerPinch, gramsPerTsp } from './density.ts';
 import { foldKey } from './text.ts';
 
 export type Aisle =
@@ -214,6 +214,11 @@ export function gramsOf(ing: { quantity: number | null; unit: string | null }, e
   // A cup of flour weighs half a cup of water: by the ingredient when known.
   const perCup = unit === 'cup' ? gramsPerCup(entry?.name) : undefined;
   if (perCup) return ing.quantity * perCup;
+  // A spoon of ground cumin weighs 2 g, not 5; a pinch of saffron 0.1 g, not 0.5.
+  const perTsp = unit === 'tsp' || unit === 'tbsp' ? gramsPerTsp(entry?.name) : undefined;
+  if (perTsp) return ing.quantity * perTsp * (unit === 'tbsp' ? 3 : 1);
+  const perPinch = unit === 'pinch' ? gramsPerPinch(entry?.name) : undefined;
+  if (perPinch) return ing.quantity * perPinch;
   if (unit in GRAMS_PER_UNIT) return ing.quantity * GRAMS_PER_UNIT[unit];
   if (entry?.grams_per_unit) return ing.quantity * entry.grams_per_unit;
   return null;

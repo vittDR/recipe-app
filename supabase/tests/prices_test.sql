@@ -15,8 +15,8 @@ select pg_temp.check(not exists (select 1 from ingredient_catalog where price_eu
 select pg_temp.check(not exists (select 1 from ingredient_catalog
                                  where price_eur_kg <= 0 or (price_eur_kg > 200 and name <> 'saffron')),
                      'prices are positive and at most 200 € a kg, except saffron');
-select pg_temp.check((select price_eur_kg * 0.5 / 1000 from ingredient_catalog where name = 'saffron') between 1 and 4,
-                     'a pinch of saffron (0.5 g to the app) costs what a real 0.1 g dose does');
+select pg_temp.check((select price_eur_kg * 0.1 / 1000 from ingredient_catalog where name = 'saffron') between 1 and 4,
+                     'a pinch of saffron (a 0.1 g dose, GRAMS_PER_PINCH) costs 1 to 4 €');
 select pg_temp.check((select price_eur_kg from ingredient_catalog where name = 'pasta')
                        < (select price_eur_kg from ingredient_catalog where name = 'chicken breast')
                      and (select price_eur_kg from ingredient_catalog where name = 'chicken breast')

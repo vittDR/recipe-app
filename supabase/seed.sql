@@ -1816,9 +1816,9 @@ where c.name = v.name
 -- mid-range or store brand: fresh herbs from a bunch, spices from a jar, eggs
 -- about 0.33 € each. Good enough for a recipe's rough cost (estimateCost), not
 -- for a receipt. Every catalogue ingredient has one (tests/prices_test.sql).
--- Saffron is about 20,000 € a kg, but recipes ask for "a pinch", which the
--- app weighs 0.5 g while a real pinch is a 0.1 g dose (about 2 €): its price
--- is set so that a pinch costs what the dose does.
+-- Spices are priced by weight and weighed by the spoon (GRAMS_PER_TSP in
+-- logic/density.ts: a teaspoon of ground cumin is about 2 g); saffron is
+-- about 20,000 € a kg, and a recipe's pinch of it a 0.1 g dose (about 2 €).
 update public.ingredient_catalog c
 set price_eur_kg = v.price
 from (values
@@ -1897,7 +1897,7 @@ from (values
   ('five-spice', 50), ('garam masala', 50), ('gochugaru', 50), ('ground coriander', 35), ('ground ginger', 45),
   ('herbes de provence', 40), ('jerk seasoning', 60), ('kashmiri chili powder', 50), ('khmeli suneli', 60), ('msg', 15),
   ('mustard seeds', 30), ('nigella seeds', 50), ('nutmeg', 80), ('paprika', 35), ('ras el hanout', 50),
-  ('saffron', 4000), ('salt', 1), ('shichimi', 100), ('sichuan pepper', 100), ('star anise', 80),
+  ('saffron', 20000), ('salt', 1), ('shichimi', 100), ('sichuan pepper', 100), ('star anise', 80),
   ('sumac', 50), ('turmeric', 35), ('white pepper', 60), ('za''atar', 50),
   -- frozen
   ('edamame', 8), ('frozen fries', 2.5), ('frozen peas', 3),

@@ -46,3 +46,39 @@ export const GRAMS_PER_CUP: Record<string, number> = {
 export function gramsPerCup(name: string | null | undefined): number | undefined {
   return name ? GRAMS_PER_CUP[name] : undefined;
 }
+
+// Grams in a teaspoon of a dry spice or dried herb, by catalogue name: a
+// spoon holds 5 ml, but ground cumin is light (about 2 g) and dried oregano
+// lighter still (about 1 g), where water would be 5 g. A tablespoon is three
+// teaspoons. Salt, sugar and anything not listed keep 5 g a teaspoon.
+// Approximate: USDA FoodData Central household measures, rounded.
+export const GRAMS_PER_TSP: Record<string, number> = {
+  // Ground spices and blends
+  allspice: 1.9, baharat: 2, berbere: 2, 'cajun seasoning': 2.5, cardamom: 2, 'chaat masala': 2.5,
+  'chili powder': 2.7, cinnamon: 2.6, cloves: 2.1, cumin: 2.1, 'curry powder': 2, dukkah: 3,
+  'five-spice': 2, 'garam masala': 2, gochugaru: 2, 'ground coriander': 1.8, 'ground ginger': 1.8,
+  'jerk seasoning': 2.5, 'kashmiri chili powder': 2.5, 'khmeli suneli': 1.5, nutmeg: 2.2, paprika: 2.3,
+  'ras el hanout': 2, shichimi: 2, sumac: 2.5, turmeric: 3, 'black pepper': 2.3, 'white pepper': 2.4,
+  'aleppo pepper': 2, 'chili flakes': 1.8, "za'atar": 1.5,
+  // Whole seeds
+  ajwain: 2.5, 'caraway seeds': 2.1, 'coriander seeds': 1.8, 'fennel seeds': 2, 'mustard seeds': 3.3,
+  'nigella seeds': 2.5, 'sichuan pepper': 1.5, 'star anise': 2,
+  // Dried herbs and leaves
+  'dried oregano': 1, 'dried mint': 1, 'herbes de provence': 1, 'dried fenugreek leaves': 0.7,
+  // Crystals and small amounts of leavening
+  msg: 4, 'baking powder': 4.6, 'baking soda': 4.6, 'dry yeast': 3,
+};
+
+/** Grams in a teaspoon of this catalogue ingredient; undefined where 5 g (a 5 ml spoon of water) is right. */
+export function gramsPerTsp(name: string | null | undefined): number | undefined {
+  return name ? GRAMS_PER_TSP[name] : undefined;
+}
+
+// Grams in a pinch where the usual 0.5 g is far off: a recipe's "pinch of
+// saffron" is a dose of threads, about 0.1 g.
+export const GRAMS_PER_PINCH: Record<string, number> = { saffron: 0.1 };
+
+/** Grams in a pinch of this catalogue ingredient; undefined where 0.5 g is right. */
+export function gramsPerPinch(name: string | null | undefined): number | undefined {
+  return name ? GRAMS_PER_PINCH[name] : undefined;
+}

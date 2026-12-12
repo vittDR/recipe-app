@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Catalog, combineAmounts, estimateCost, estimateMacros, parseIngredientLine, dietClassOf } from '../ingredients.ts';
+import { Catalog, combineAmounts, estimateCost, estimateMacros, gramsOf, parseIngredientLine, dietClassOf } from '../ingredients.ts';
 
 const catalog = new Catalog([
   { name: 'spinach', name_fr: 'épinards', name_it: 'spinaci', aliases: ['baby spinach'], default_aisle: 'produce', is_staple: false, kcal_100g: 23, protein_100g: 2.9, grams_per_unit: 30, diet_class: 'veg' },
@@ -161,4 +161,18 @@ test('estimateCost prices the amounts used at the reference prices', () => {
   // A non-staple without an amount can't be priced either.
   assert.deepEqual(estimateCost([line('parsley', null, null)]), { eur: null, partial: true, unknown: ['parsley'] });
   assert.deepEqual(estimateCost([]), { eur: null, partial: false, unknown: [] });
+});
+
+test('gramsOf weighs spoons of spices and a pinch of saffron by the ingredient', () => {
+  const spice = (name: string) => ({ name, default_aisle: 'spices' as const, is_staple: false });
+  // Ground cumin: 2.1 g a teaspoon, three times that a tablespoon; dried oregano 1 g.
+  assert.equal(gramsOf({ quantity: 1, unit: 'tsp' }, spice('cumin')), 2.1);
+  assert.equal(Math.round(gramsOf({ quantity: 1, unit: 'tbsp' }, spice('cumin'))! * 10) / 10, 6.3);
+  assert.equal(gramsOf({ quantity: 2, unit: 'tsp' }, spice('dried oregano')), 2);
+  // A pinch of saffron is a 0.1 g dose; a pinch of anything else stays 0.5 g.
+  assert.equal(gramsOf({ quantity: 1, unit: 'pinch' }, spice('saffron')), 0.1);
+  assert.equal(gramsOf({ quantity: 1, unit: 'pinch' }, spice('cumin')), 0.5);
+  // Salt and liquids keep 5 g a teaspoon, 15 a tablespoon.
+  assert.equal(gramsOf({ quantity: 1, unit: 'tsp' }, spice('salt')), 5);
+  assert.equal(gramsOf({ quantity: 1, unit: 'tbsp' }, { name: 'olive oil', default_aisle: 'pantry', is_staple: true }), 15);
 });
