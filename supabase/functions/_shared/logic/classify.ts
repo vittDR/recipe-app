@@ -17,7 +17,7 @@ import { type CatalogEntry, type Catalog, estimateMacros, gramsOf, type Normalis
 import { type Flavour, flavoursOf, type IngredientFamily } from './flavours.ts';
 import { foldKey } from './text.ts';
 
-export const CLASSIFICATION_VERSION = 13;
+export const CLASSIFICATION_VERSION = 14;
 
 export const PROTEIN_GROUPS = [
   'poultry', 'beef', 'pork', 'lamb', 'veal', 'game', 'offal', 'fish', 'shellfish', 'eggs', 'legumes', 'soy', 'dairy',
@@ -133,12 +133,17 @@ export function plateParts(
   const s = servings > 0 ? servings : 1;
   const zero = (): PartMacros => ({ kcal: 0, protein_g: 0, carbs_g: 0, fat_g: 0, fiber_g: 0, grams: 0 });
   const parts = { ...Object.fromEntries(PLATE_PARTS.map((p) => [p, zero()])), starch_is_dish: dish } as PlateParts;
+  parts.protein.dairy_g = 0;
   for (const i of lines) {
     const e = i.catalog;
     const g = e ? gramsOf(i, e) : null;
     if (!e || g === null || e.kcal_100g == null) continue;
-    const part = parts[platePartOf(e)];
+    const partName = platePartOf(e);
+    const part = parts[partName];
     const per = g / s / 100;
+    if (partName === 'protein' && traitsOf(e).some((t) => t.kind === 'protein' && t.value === 'dairy')) {
+      part.dairy_g = (part.dairy_g ?? 0) + g / s;
+    }
     part.kcal += e.kcal_100g * per;
     part.protein_g += (e.protein_100g ?? 0) * per;
     part.carbs_g += (e.carbs_100g ?? 0) * per;
@@ -263,6 +268,12 @@ export interface PartMacros {
   fiber_g: number;
   /** Its lines' weight as bought, per serving; absent in parts worked out before it was kept. */
   grams?: number;
+  /**
+   * Protein part only: the weight of its dairy (cheese, yogurt) as bought, per
+   * serving. A part with any keeps its 2 servings (portions.ts PROTEIN_MAX_G):
+   * 25 g of grated parmesan isn't a chicken breast. Absent in parts worked out before it was kept.
+   */
+  dairy_g?: number;
 }
 export type PlateParts = Record<PlatePart, PartMacros> & {
   /**

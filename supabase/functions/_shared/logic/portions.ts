@@ -8,7 +8,9 @@ import { PLATE_PARTS, type PartMacros, type PlatePart, type PlateParts } from '.
 // - protein to their protein target (from 0.6 of a serving up to 2
 //   servings, or up to PROTEIN_MAX_G as bought where that's more: a chicken
 //   breast or a fish fillet can grow further than a heavy serving of beans or
-//   mussels in their shells), and up further when the plate is still short of calories; a fatty protein (guanciale, sausage,
+//   mussels in their shells; never past 2 servings when the part holds any
+//   dairy: grated parmesan, feta, yogurt are toppings and sauces, not a
+//   steak), and up further when the plate is still short of calories; a fatty protein (guanciale, sausage,
 //   eggs with yolks and cheese: under LEAN_PROTEIN_SHARE of its calories from
 //   protein) isn't raised for the protein target, since more of it adds far
 //   more fat than protein: the plate falls short and doesn't fit instead;
@@ -85,7 +87,9 @@ export const STARCH_SIDE_MIN = 0.25;
  * servings grow further, heavy ones keep their 2 servings. A ceiling at this
  * weight would cut plates that already reach high protein goals: the median
  * serving of the protein part is 200 g as bought, and it counts beans,
- * yogurt and shellfish in their shells too.
+ * yogurt and shellfish in their shells too. Not for a part with dairy in it
+ * (PartMacros dairy_g): a light serving of cheese is light because it's a
+ * topping, and 25 g of parmesan would otherwise grow to 120 g.
  */
 export const PROTEIN_MAX_G = 400;
 
@@ -251,7 +255,9 @@ export function planPlate(recipe: RecipeMacros, e: EaterTargets, fat = 1): PartF
     const [lo, hi] = PART_LIMITS[p].map((x) => x * (p === 'veg' ? Math.max(s, 1) : s));
     if (p === 'starch' && parts.starch_is_dish === false) return [STARCH_SIDE_MIN * s, hi];
     const grams = parts.protein?.grams ?? 0;
-    if (p === 'protein' && grams > 0) return [lo, Math.max(hi, PROTEIN_MAX_G / grams)];
+    if (p === 'protein' && grams > 0 && !(parts.protein?.dairy_g && parts.protein.dairy_g > 0)) {
+      return [lo, Math.max(hi, PROTEIN_MAX_G / grams)];
+    }
     return [lo, hi];
   };
   const total = (key: keyof PartMacros) => PLATE_PARTS.reduce((sum, q) => sum + m(q, key) * f[q], 0);
