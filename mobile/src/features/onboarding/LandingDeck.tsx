@@ -13,7 +13,7 @@ import { colors, radius, space, useTheme } from '@/theme/index.tsx';
 
 const LOOP_MS = 12_000;
 const CARD_W = 286;
-/** The illustration's top 70% (its own pastel, without the placeholder bars). */
+/** The card's photo, cropped to this ratio in src/assets/landing (web). */
 const ART_RATIO = 360 / 314;
 /** Swipe windows (fraction of the loop) of the four swiped cards; the stamp shows 3 % before. */
 const SWIPES = [0.06, 0.2, 0.34, 0.48];
@@ -34,7 +34,7 @@ const CONFETTI = [
   { left: 300, top: 370, w: 9, h: 15, c: 'accent', d: 0.25 },
 ] as const;
 
-/** The deck sits on the illustrations' own pastels: its text is always the light theme's ink. */
+/** The deck's cards are pastel: their text is always the light theme's ink. */
 const CARD_INK = colors.light.ink;
 
 export function LandingDeck({ you, partner }: { you: string; partner: string }) {
@@ -120,7 +120,7 @@ export function LandingDeck({ you, partner }: { you: string; partner: string }) 
                 borderRadius: 26, overflow: 'hidden', backgroundColor: card.bg, boxShadow: shadow.raised, transform,
               }}>
                 <Image source={card.img} contentFit="cover" contentPosition="top" style={{ width: CARD_W, height: CARD_W / ART_RATIO }} />
-                <View style={{ gap: 3, paddingTop: 2, paddingHorizontal: space(6), paddingBottom: space(6) }}>
+                <View style={{ gap: 3, paddingTop: 12, paddingHorizontal: space(6), paddingBottom: space(6) }}>
                   <Text style={{ fontSize: 19, fontWeight: '700', letterSpacing: -0.2, color: CARD_INK }}>{t(card.name)}</Text>
                   <Text style={{ fontSize: 13, fontWeight: '600', color: CARD_INK, opacity: 0.62 }}>{t(card.meta)}</Text>
                 </View>

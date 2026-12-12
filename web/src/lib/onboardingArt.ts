@@ -1,7 +1,7 @@
 // The illustrations onboarding shows (platform-free, shared with the native
 // app): the landing's self-swiping deck, and the three-card fans of the
-// account, taste quiz and done screens.
-import croqueMonsieur from '../assets/deck/croque-monsieur.webp';
+// account, taste quiz and done screens. The landing deck shows real recipe
+// photos from the library (cropped to the card), the fans illustrations.
 import greekSalad from '../assets/deck/greek-salad.webp';
 import herbOmelette from '../assets/deck/herb-omelette.webp';
 import mushroomRisotto from '../assets/deck/mushroom-risotto.webp';
@@ -12,16 +12,21 @@ import salmon from '../assets/deck/salmon.webp';
 import springRolls from '../assets/deck/spring-rolls.webp';
 import steak from '../assets/deck/steak.webp';
 import tacos from '../assets/deck/tacos.webp';
+import crispyGnocchi from '../assets/landing/crispy-gnocchi.webp';
+import korma from '../assets/landing/korma.webp';
+import prawnRice from '../assets/landing/prawn-rice.webp';
+import teriyakiSalmon from '../assets/landing/teriyaki-salmon.webp';
+import turkeyGnocchi from '../assets/landing/turkey-gnocchi.webp';
 import type { MessageKey } from '../i18n/core.ts';
 import type { Diet } from './types.ts';
 
-/** The landing deck in swipe order; the last one is the match. `bg` is the illustration's own pastel. */
+/** The landing deck in swipe order; the last one is the match. `bg` is the card's pastel under its name. */
 export const LANDING_CARDS: { img: string; bg: string; name: MessageKey; meta: MessageKey; swipe?: 'left' | 'right'; tilt: number }[] = [
-  { img: croqueMonsieur, bg: '#fbdad1', name: 'ob.landing.cards.croque', meta: 'ob.landing.cards.croqueMeta', swipe: 'left', tilt: -3 },
-  { img: greekSalad, bg: '#e2f2e3', name: 'ob.landing.cards.salad', meta: 'ob.landing.cards.saladMeta', swipe: 'right', tilt: 2 },
-  { img: steak, bg: '#d9a19b', name: 'ob.landing.cards.steak', meta: 'ob.landing.cards.steakMeta', swipe: 'left', tilt: -1.5 },
-  { img: springRolls, bg: '#ceece9', name: 'ob.landing.cards.rolls', meta: 'ob.landing.cards.rollsMeta', swipe: 'right', tilt: 2.5 },
-  { img: mushroomRisotto, bg: '#d9aebb', name: 'ob.landing.cards.risotto', meta: 'ob.landing.cards.risottoMeta', tilt: 0 },
+  { img: korma, bg: '#fbe6d4', name: 'ob.landing.cards.korma', meta: 'ob.landing.cards.kormaMeta', swipe: 'left', tilt: -3 },
+  { img: turkeyGnocchi, bg: '#f6ecd2', name: 'ob.landing.cards.turkeyGnocchi', meta: 'ob.landing.cards.turkeyGnocchiMeta', swipe: 'right', tilt: 2 },
+  { img: teriyakiSalmon, bg: '#e2f2e3', name: 'ob.landing.cards.salmon', meta: 'ob.landing.cards.salmonMeta', swipe: 'left', tilt: -1.5 },
+  { img: prawnRice, bg: '#dcebf2', name: 'ob.landing.cards.prawnRice', meta: 'ob.landing.cards.prawnRiceMeta', swipe: 'right', tilt: 2.5 },
+  { img: crispyGnocchi, bg: '#f7dcd6', name: 'ob.landing.cards.gnocchi', meta: 'ob.landing.cards.gnocchiMeta', tilt: 0 },
 ];
 
 /** A fan of three cards: left, right, then the one in front. */

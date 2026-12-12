@@ -943,11 +943,11 @@ export const fr: Dictionary = {
       yes: 'OUI',
       no: 'NON',
       cards: {
-        croque: 'Croque-monsieur', croqueMeta: '15 min · Facile',
-        salad: 'Salade grecque', saladMeta: '15 min · Facile',
-        steak: 'Steak au poivre', steakMeta: '25 min · Moyen',
-        rolls: 'Rouleaux de printemps', rollsMeta: '30 min · Facile',
-        risotto: 'Risotto aux champignons', risottoMeta: '35 min · Moyen',
+        korma: 'Korma de poulet', kormaMeta: '95 min · Moyen',
+        prawnRice: 'Riz aux crevettes', prawnRiceMeta: '50 min · Moyen',
+        turkeyGnocchi: 'Gnocchis dinde et sauge', turkeyGnocchiMeta: '19 min · Facile',
+        salmon: 'Saumon teriyaki', salmonMeta: '45 min · Facile',
+        gnocchi: 'Gnocchis croustillants', gnocchiMeta: '21 min · Facile',
       },
     },
     install: {
