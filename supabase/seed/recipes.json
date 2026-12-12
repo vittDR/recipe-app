@@ -16307,7 +16307,7 @@
         "id": "c2b458d7-8fc8-4b59-b5c4-6e318332afa2",
         "text": "1/2 cucumber, thinly sliced",
         "component": 2,
-        "role": "veg"
+        "role": "flavour"
       },
       {
         "id": "ede54a31-8ae7-4102-95b4-0702702293b4",
@@ -16949,7 +16949,7 @@
         "id": "e9ba5be3-681d-4514-b0a4-20c61a8ca405",
         "text": "1 can (240 g drained) black beans, rinsed",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "e6710c76-4cf4-468c-a394-6d4c1c843fae",
@@ -17996,7 +17996,7 @@
         "id": "a28c894c-b21e-4504-8fa3-67cbd7aa0568",
         "text": "120 g green lentils, Puy",
         "component": 1,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "21d55f8c-1cb6-426e-b5fd-2e787e623719",
@@ -19271,7 +19271,7 @@
         "id": "08d4a29b-9686-440d-93af-59ebe38c3e86",
         "text": "1 can white beans, drained and rinsed",
         "component": 1,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "3e7ddd18-467f-48e7-8f8a-6c70e55d9ad1",
@@ -24544,7 +24544,7 @@
         "id": "095f4979-4b49-4bf7-b033-ed36bdb0338a",
         "text": "240 g white beans, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "e419b419-04d0-46f4-96e4-8e4ac5056368",
@@ -24986,7 +24986,7 @@
         "id": "eafaa00c-20eb-4c70-8a69-5f04d7a296a0",
         "text": "240 g white beans, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "1a244f13-4847-4073-bf86-02346b59a405",
@@ -25269,7 +25269,7 @@
         "id": "fdb7a0b4-ca33-48a5-8689-75b43e8f2e68",
         "text": "240 g chickpeas, drained and dried",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "1eadafc5-5482-47c7-b604-1ea097460ab1",
@@ -28085,7 +28085,7 @@
         "id": "2e91b861-832d-4a83-8acd-3e84c3bff75b",
         "text": "240 g chickpeas, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "d9f315af-3bb8-4032-92bd-0eeefacbfbdd",
@@ -30348,7 +30348,7 @@
         "id": "6ea911c6-90c1-4af4-8ed6-999c828b001c",
         "text": "240 g chickpeas, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "b5cfe6e7-af03-420a-a9de-10c96eb8ce99",
@@ -38688,7 +38688,7 @@
         "id": "8e9b4faf-4f1b-4582-bee2-86f333b7c3e9",
         "text": "0.5 cucumber, very thinly sliced",
         "component": 2,
-        "role": "veg"
+        "role": "flavour"
       },
       {
         "id": "c34425d4-30be-475a-b5b6-0c2a79d613b4",
@@ -41097,7 +41097,7 @@
         "id": "85666d43-30c4-4ffc-b2c8-2fe29062f73f",
         "text": "120 g cucumber",
         "component": 2,
-        "role": "veg"
+        "role": "flavour"
       },
       {
         "id": "6a35b226-9b77-4bb6-a72a-dedc0a6c567b",
@@ -48557,7 +48557,7 @@
         "id": "65362aff-8ab2-4315-9a5b-2ccbce36874f",
         "text": "120 g kidney beans, drained",
         "component": 1,
-        "role": "starch"
+        "role": "veg"
       },
       {
         "id": "18786f1e-251f-4ae9-b3de-0c8504039e62",
@@ -49735,7 +49735,7 @@
         "id": "1e4b49b2-7c9d-4fea-933d-010100fef5c7",
         "text": "0.4 cucumber, thinly sliced",
         "component": 2,
-        "role": "veg"
+        "role": "flavour"
       },
       {
         "id": "ba0ab6d7-af2c-442a-9a84-a0c5abba9d63",
@@ -52801,7 +52801,7 @@
         "id": "1ae698ca-f277-44a1-b2e4-44762de73d94",
         "text": "480 g white beans, drained (2 cans), or 200 g dried, soaked overnight",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "70f6382a-642c-4db8-ab3a-1e7a8326faac",
@@ -53309,7 +53309,7 @@
         "id": "1b2c6bb5-62e1-4d54-8993-8e691b161c5a",
         "text": "100 g moong dal",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "c3a19dff-5606-4f91-9944-153b99687d57",
@@ -55711,7 +55711,7 @@
         "id": "6d17cb58-5c21-4cba-bcb5-ec6fc589c968",
         "text": "1 can black beans, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "e6451d86-dc97-4b7d-a60d-4da6e9432609",
@@ -57774,7 +57774,7 @@
         "id": "d63f4b6e-e259-5699-8ced-187563ef71d3",
         "text": "1 cucumber",
         "component": 2,
-        "role": "veg"
+        "role": "flavour"
       },
       {
         "id": "77e74a71-d359-569d-8e15-9c56510ec589",
@@ -60717,7 +60717,7 @@
         "id": "a3ab3855-ee52-5648-b0a9-5f0580b23009",
         "text": "1 cucumber, in thin half-moons",
         "component": 2,
-        "role": "veg"
+        "role": "flavour"
       },
       {
         "id": "2343e7df-0aa1-5d0e-bd40-5247f312cf06",
@@ -62563,7 +62563,7 @@
         "id": "c61da6a0-f651-4392-b10d-a9004f6a277b",
         "text": "1 cucumber, thinly sliced",
         "component": 2,
-        "role": "veg"
+        "role": "flavour"
       },
       {
         "id": "148ce349-7864-49b3-8a14-37bcff969d0a",
@@ -64158,7 +64158,7 @@
         "id": "96157a7c-c360-4ed7-a0be-c0cc85a1f325",
         "text": "1 can chickpeas, drained and patted dry",
         "component": 1,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "0886d6ab-009d-4d5a-b6ba-a7c70e0aa971",
@@ -64649,7 +64649,7 @@
         "id": "55a2e563-0e85-4732-9b06-7fb1318af75d",
         "text": "1 can black beans, drained and rinsed",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "c71459fe-c734-4cf2-8efa-d4c40b4bc071",
@@ -67082,7 +67082,7 @@
         "id": "fbe8e572-02af-5d3f-8fa1-4b0ab79ff6e3",
         "text": "240 g black beans, drained",
         "component": 2,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "71f97b3d-2de2-5f02-87fe-81446cbde7a6",
@@ -70292,7 +70292,7 @@
         "id": "0ecd73cd-1e86-42da-983c-c914a6fec49b",
         "text": "1 can black beans, drained and rinsed",
         "component": 2,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "905ab0cd-28be-4f7b-8cde-d238865b44b8",
@@ -70981,13 +70981,13 @@
         "id": "b1ab9d71-0a40-438c-92a7-8a5dffe09abf",
         "text": "150 g cucumber, in thin slices",
         "component": 2,
-        "role": "veg"
+        "role": "flavour"
       },
       {
         "id": "4a23308e-5416-42ad-9523-fb223a2147b1",
         "text": "2 carrot, coarsely grated",
         "component": 2,
-        "role": "veg"
+        "role": "flavour"
       },
       {
         "id": "a273113c-adfb-4093-8211-13c7a2a94960",
@@ -71513,7 +71513,7 @@
         "id": "468599e5-2c46-43ea-8c0e-d4905be81db0",
         "text": "1.5 can white beans, cannellini, drained",
         "component": 1,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "aa576f31-c96c-4399-88d3-f2b5f54d49f4",
@@ -72963,7 +72963,7 @@
         "id": "f871d39c-4aeb-4bd8-bbb2-851f4a2bcfcf",
         "text": "1.5 can chickpeas, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "81205ccf-0ead-4138-a0d9-7b945bdeb282",
@@ -76596,7 +76596,7 @@
         "id": "04371320-26cd-477f-abae-48448ee71f25",
         "text": "1 can chickpeas, drained and rinsed",
         "component": 1,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "989a5360-913d-4c2b-8ea4-97ca0b5e3137",
@@ -78904,7 +78904,7 @@
         "id": "a06a5485-82ab-516b-b28d-18a5b61cebcc",
         "text": "250 g black beans, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "dc125216-db1a-5d1c-a8e5-d4f85dbf4463",
@@ -82504,7 +82504,7 @@
         "id": "1373b35a-d42e-5f75-89f0-a645a9c1d075",
         "text": "200 g chickpeas, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "394aae1d-4896-5905-8f3d-16af6210025b",
@@ -89565,7 +89565,7 @@
         "id": "0e84e92d-0306-4dab-8235-8e09005beb26",
         "text": "200 g black beans, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "8963fb74-2385-458a-843d-551c70e352c5",
@@ -89744,7 +89744,7 @@
         "id": "15dc9f1d-e0ac-4c0f-b13d-ce5d08006380",
         "text": "200 g kidney beans, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "a60e74ab-c5a8-48d2-8ab8-7b4fc32e9ce9",
@@ -94020,7 +94020,7 @@
         "id": "017a21ae-d4d5-4573-82ad-9d551dc93ea1",
         "text": "120 g kidney beans, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "8308e7bc-45ed-4e82-ab5e-ea29f384ff02",
@@ -95500,7 +95500,7 @@
         "id": "eff1afbf-81fb-4d5b-ab55-b5a905cf6d96",
         "text": "1 cucumber, thinly sliced",
         "component": 0,
-        "role": "veg"
+        "role": "flavour"
       },
       {
         "id": "a6c010ff-1aea-453e-8b4a-71011023cf66",
@@ -95821,7 +95821,7 @@
         "id": "94824f2d-36d5-49b3-b261-dae419e88b23",
         "text": "150 g black beans, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "708b2e4a-2804-4209-8d28-fb8b8d2a8ba1",
@@ -96763,7 +96763,7 @@
         "id": "c00bac80-2c79-4c69-8a1c-5bf7a9114481",
         "text": "200 g chickpeas, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "4a6b4c2c-a3b9-4289-af5f-d2d6161051c1",
@@ -97094,7 +97094,7 @@
         "id": "b0e1e83e-94b9-41dc-8567-e4348af36cec",
         "text": "240 g white beans, 1 tin, drained",
         "component": 1,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "8f8ae4f2-6fc9-43fb-99d6-ecdaa0368fe6",
@@ -97439,7 +97439,7 @@
         "id": "86613236-0e4d-4fd2-a297-51129863451a",
         "text": "240 g butter beans, 1 tin, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "e7b5bf8c-198e-46d1-bd88-24ddf92a42d2",
@@ -97708,7 +97708,7 @@
         "id": "c9683131-86dc-47b1-8f64-2b86136405e5",
         "text": "120 g green lentils, puy",
         "component": 1,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "ba8da0cc-c831-4ced-939f-3c0fadcc20f9",
@@ -97853,7 +97853,7 @@
         "id": "68e765be-c695-58e0-bf37-d96409f3ee38",
         "text": "110 g red lentils, rinsed",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "6d2ef73e-c74d-58e2-a7c1-a3b70bbaa5a6",
@@ -106133,7 +106133,7 @@
         "id": "d6fa52ff-e81d-4494-9fb7-9e2f12d38131",
         "text": "250 g cabbage, finely shredded",
         "component": 2,
-        "role": "veg"
+        "role": "flavour"
       },
       {
         "id": "afd61b3a-03b6-406b-ba84-233908c39208",
@@ -110433,7 +110433,7 @@
         "id": "fca5582e-2118-5de7-bf80-941b59167acf",
         "text": "240 g white beans, cannellini, drained (1 can)",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "0edc1e9b-e990-557c-b26d-fc18bbc29ba5",
@@ -111844,7 +111844,7 @@
         "id": "8fa2e6dd-8c8f-541c-aaae-8532d2beb3d4",
         "text": "120 g green lentils, rinsed",
         "component": 1,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "2d6b418d-2dba-55f9-b5ca-8da8325d4f3d",
@@ -112576,7 +112576,7 @@
         "id": "c0c33b83-27c7-52bb-964b-c37d0adf994b",
         "text": "240 g white beans, drained (1 can)",
         "component": 1,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "6e8998cb-6747-5ead-aac8-472f25df2320",
@@ -112707,7 +112707,7 @@
         "id": "9ccbcec4-c0c9-5198-abb0-a5a7246a0045",
         "text": "240 g white beans, drained (1 can)",
         "component": 0,
-        "role": "flavour"
+        "role": "veg"
       },
       {
         "id": "fef9f8d9-4c55-5a05-aa14-d07cf3b748f4",
@@ -113674,7 +113674,7 @@
         "id": "0bbdd101-1c95-58c5-b758-aa71345fcae9",
         "text": "90 g green lentils, rinsed",
         "component": 1,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "63bab351-9c51-5522-8f35-2a65e87084fb",
@@ -114015,7 +114015,7 @@
         "id": "858cfa02-443b-5838-902a-9fcb74028c88",
         "text": "200 g black beans, drained and rinsed",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "d4606cca-47d0-5f93-861d-8da0dd112f30",
@@ -114363,7 +114363,7 @@
         "id": "1b432172-651c-5d03-a558-8f4dcb5c9fb8",
         "text": "240 g black beans, drained",
         "component": 2,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "f2269d50-7f86-593d-8e2f-3664456b9c3d",
@@ -115024,7 +115024,7 @@
         "id": "f524a981-7bea-59d3-8a6e-778eaa875eef",
         "text": "200 g kidney beans, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "c08f5acf-02b5-525a-9e1b-2cdbb6346db7",
@@ -115482,7 +115482,7 @@
         "id": "21df7d38-5b5c-573c-8969-32fbb9832d6a",
         "text": "160 g black beans, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "f0756548-05bc-5f9a-9724-2a5aa61047a0",
@@ -115814,7 +115814,7 @@
         "id": "75cb4a6a-6aa8-5b2d-9bc1-5a9be4fb539a",
         "text": "200 g white beans, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "69d8d3b5-11d1-50f0-ad94-4bfb37e1ce06",
@@ -116563,7 +116563,7 @@
         "id": "dbdcb6e9-da6c-5cf7-b35d-afd6d7339c29",
         "text": "240 g kidney beans, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "afdc1467-7e5d-5a4f-8a11-0bfabf717df5",
@@ -117170,7 +117170,7 @@
         "id": "4fbc08f0-7253-5ad8-a0f0-7648e4f43b45",
         "text": "240 g chickpeas, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "8fd207d5-9574-532e-b9dc-c30103adcb8e",
@@ -117507,7 +117507,7 @@
         "id": "8b1d08e6-f1c3-5dcc-a477-212e9a8b8e04",
         "text": "200 g kidney beans, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "c26516f8-2ed2-5b75-a1d4-542857f86b9a",
@@ -117671,7 +117671,7 @@
         "id": "ca2c5d84-6d0e-5296-95ba-95cebee062b5",
         "text": "200 g kidney beans, drained",
         "component": 1,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "347828ff-5ff2-5678-b993-fdaf36c380eb",
@@ -117806,13 +117806,13 @@
         "id": "9357e3ad-0919-5120-a609-ef83841aa894",
         "text": "1 carrot, in matchsticks",
         "component": 0,
-        "role": "veg"
+        "role": "flavour"
       },
       {
         "id": "f451b46b-f830-5697-a3c0-503d795a270e",
         "text": "1 bell pepper, red, in thin strips",
         "component": 0,
-        "role": "veg"
+        "role": "flavour"
       },
       {
         "id": "1be4fa78-e60c-5ce7-9e30-a784f2041504",
@@ -118284,7 +118284,7 @@
         "id": "568277f8-f730-4937-8c61-ff8fd97269f8",
         "text": "360 g black-eyed beans, canned, drained and rinsed",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "2ff53410-18c6-4926-862b-0fda21c85d4d",
@@ -120601,7 +120601,7 @@
         "id": "79742a9d-cb9f-4353-b555-95639932271d",
         "text": "240 g kidney beans, canned, drained and rinsed",
         "component": 1,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "c0546a8a-b329-4553-b7ab-c7af330a2bba",
@@ -121240,7 +121240,7 @@
         "id": "8362b16c-7f95-4035-9836-86f6e6171bd2",
         "text": "240 g white beans, canned, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "0e4d2dba-17ce-4e47-b77f-38a100b8571f",
@@ -123452,7 +123452,7 @@
         "id": "11eb5e68-11c2-5d1b-afa1-654539bf2175",
         "text": "120 g black beans, drained and rinsed",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "4acea5c7-6610-514a-923a-cf98ccebe46b",
@@ -124598,7 +124598,7 @@
         "id": "687894c8-28bf-594b-b3ec-b09357d14d99",
         "text": "240 g black beans, drained and rinsed",
         "component": 1,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "e17fdc0b-87e5-59d1-863c-00c38cc0b3f8",
@@ -124891,7 +124891,7 @@
         "id": "c67bcd3c-5523-5e4d-a298-7bbda50f6da3",
         "text": "240 g chickpeas, drained and rinsed",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "a07a8277-a36b-5047-a1f4-4dba54bb5451",
@@ -126604,7 +126604,7 @@
         "id": "b6a1daaf-cc9b-5c66-bf18-1d16eacfda96",
         "text": "1 can chickpeas, drained, liquid kept",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "9459ea53-0b2d-50dc-bc38-1a9f868a299b",
@@ -127877,7 +127877,7 @@
         "id": "15f1a941-9e92-5835-b699-ff6383cf7ea7",
         "text": "240 g kidney beans, drained (1 can)",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "ea0ee11c-4485-5768-904f-c7e5144c1ebc",
@@ -132043,7 +132043,7 @@
         "id": "09dd05f7-220c-5f5b-9f92-7a2f1cb5961f",
         "text": "240 g white beans, cannellini, cooked and drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "88ae8ea4-773e-58c4-84e4-61d312272fc5",
@@ -141399,7 +141399,7 @@
         "id": "074996f9-5b15-496c-bf97-442ff00f54e5",
         "text": "200 g cabbage, finely shredded",
         "component": 2,
-        "role": "veg"
+        "role": "flavour"
       },
       {
         "id": "b276743f-a11a-42f2-90a0-dd7ca72a13ec",
@@ -144193,7 +144193,7 @@
         "id": "6531f7be-59c6-4f7a-a4ff-f6ca5ad7d8c4",
         "text": "240 g black beans, drained",
         "component": 1,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "1504bea1-0bea-4716-ac1a-fdad37915eb8",
@@ -144658,7 +144658,7 @@
         "id": "ce3e4be0-05ed-425c-86df-dcf6f8eef30b",
         "text": "240 g black beans, drained",
         "component": 2,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "383a9949-a9e2-4791-be9c-d7c987ab4901",
@@ -146769,7 +146769,7 @@
         "id": "49d1af2b-00c5-4e70-8433-fe9c34ac4c52",
         "text": "240 g black beans, drained",
         "component": 1,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "db798b01-f244-4400-a706-08291badc31e",
@@ -147412,7 +147412,7 @@
         "id": "3781377a-4622-4731-bb6b-4f11c335565f",
         "text": "80 g black beans, drained",
         "component": 1,
-        "role": "starch"
+        "role": "veg"
       },
       {
         "id": "718cb14b-4710-4097-8e51-18303ff9ac46",
@@ -147560,7 +147560,7 @@
         "id": "8ab2d668-91f0-4b8b-befe-11392a225d15",
         "text": "120 g black beans, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "5bfc36cd-34ec-4ffb-bd9e-4a602e5f094b",
@@ -158880,7 +158880,7 @@
         "id": "9c92ae7e-8fee-4aae-92b2-9b11b41b9015",
         "text": "200 g black beans, drained",
         "component": 1,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "bb224148-c1c9-4f13-ad07-dbde6aa7e880",
@@ -161372,7 +161372,7 @@
         "id": "a39091ff-1b7a-4a51-ad53-db3a82472902",
         "text": "240 g black beans, drained",
         "component": 1,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "d218a343-f453-4cf9-8e76-114b9a8e536f",
@@ -162076,7 +162076,7 @@
         "id": "3b39663c-3822-43ef-909d-168f1703b23d",
         "text": "240 g white beans, drained",
         "component": 1,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "ce93134d-6083-439c-b1fc-4ff7bc6db97a",
@@ -162525,7 +162525,7 @@
         "id": "ce079b09-1692-4c80-a859-ac2203d8236c",
         "text": "200 g black beans, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "94736104-8c30-4e55-83e8-1d34fcc62ead",
@@ -162995,7 +162995,7 @@
         "id": "d9b8c1d5-b5a2-4c9a-b522-ac8a50aab8ae",
         "text": "200 g kidney beans, drained",
         "component": 1,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "a06906ab-fb4a-46f2-b37a-05b7b0c15e49",
@@ -164677,7 +164677,7 @@
         "id": "1bea5061-f408-4d85-8eef-058e553aa71d",
         "text": "240 g white beans, cannellini, drained",
         "component": 1,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "ef92813b-dcbb-4003-8b7c-403db4b5625c",
@@ -165433,7 +165433,7 @@
         "id": "a316fcba-1a7c-46e3-ad17-5d5d07914077",
         "text": "200 g black beans, drained",
         "component": 1,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "cb95b3d9-d984-4abd-802e-a783da44553c",
@@ -165726,7 +165726,7 @@
         "id": "44d0ba8d-4a4b-4ae0-b3ab-a446b3f38b5d",
         "text": "200 g chickpeas, drained",
         "component": 1,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "5d3e702e-18ce-4b79-a8ae-c898de9f5de4",
@@ -166040,7 +166040,7 @@
         "id": "2fb9cb8a-35eb-4114-81ac-7bc267d096b2",
         "text": "200 g black beans, drained",
         "component": 1,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "d614e8c5-74d3-4c31-91a9-dac10a5edbff",
@@ -167317,7 +167317,7 @@
         "id": "dd4c0079-2de7-455c-8cd2-6c031a23a408",
         "text": "240 g white beans, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "b7f69ca3-ffb1-49ac-9b03-89cb8738a791",
@@ -169115,7 +169115,7 @@
         "id": "470f01f5-058c-4343-a6b1-7733dd2d1189",
         "text": "150 g chickpeas, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "859cb2e2-083c-47be-b725-b1dbd5cf1ab5",
@@ -172547,7 +172547,7 @@
         "id": "4207f457-2ed7-4476-98f3-51b450580ddc",
         "text": "240 g black beans, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "fb720273-2e63-41f1-8ef6-0ee1666f1934",
@@ -172851,7 +172851,7 @@
         "id": "d43cae34-5b59-435c-bd85-213c22fcf412",
         "text": "240 g white beans, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "e7d81c73-459c-4e63-9504-c6ffde251903",
@@ -173430,7 +173430,7 @@
         "id": "63aef038-68b2-489f-b49f-cc10260cbd06",
         "text": "240 g black beans, drained",
         "component": 1,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "daea2630-c50b-40b6-887a-19104fce8c9a",
@@ -173888,7 +173888,7 @@
         "id": "01d881b3-3516-465e-a9e2-19ad79c0889c",
         "text": "240 g black beans, drained",
         "component": 1,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "3f282b78-9d57-4b2e-8575-2d978c074a9d",
@@ -174288,7 +174288,7 @@
         "id": "b5145897-b5b9-4b11-95fe-f3a6f89b553d",
         "text": "240 g white beans, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "2597e0b1-38e4-4e04-ac5a-7f3c5e22122d",
@@ -174562,7 +174562,7 @@
         "id": "d0dc769f-5ab6-47ec-b839-fd6fd669c031",
         "text": "240 g chickpeas, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "c33088d8-fd2a-4883-b2aa-90c02755ff85",
@@ -174984,7 +174984,7 @@
         "id": "ddb1db4c-3841-4887-b4d4-5d2f59598d12",
         "text": "240 g white beans, drained",
         "component": 1,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "187012c0-5910-41f9-8449-14f9eb9c0015",
@@ -175939,7 +175939,7 @@
         "id": "20bb79a3-02b5-4d69-85ca-1a813e5897b2",
         "text": "240 g white beans, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "5a3e9890-d2b5-4ba2-9690-6cc970222aa6",
@@ -177605,7 +177605,7 @@
         "id": "5f95da32-bffd-4d05-817e-017709db4cf2",
         "text": "240 g black beans, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "af8f505e-e573-4a51-8b91-bcda25bf0651",
@@ -179916,7 +179916,7 @@
         "id": "b7445f3b-0c78-45ce-abf5-fb398cd272ac",
         "text": "200 g black beans, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "365df0d8-516e-4607-9597-3b0eef73cafa",
@@ -180489,7 +180489,7 @@
         "id": "8a8e8443-7aaa-4dae-9bff-27622c4eea27",
         "text": "300 g white beans, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "50834920-1a29-4fd9-bb76-ab78cfb98944",
@@ -181167,7 +181167,7 @@
         "id": "c69c953f-78c6-49ce-b860-803f6eeea09e",
         "text": "240 g chickpeas, drained",
         "component": 1,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "f3de311a-3336-4145-bda9-a3dbd0805876",
@@ -181743,7 +181743,7 @@
         "id": "e2216105-4acd-45ba-b700-1242ce05297d",
         "text": "300 g white beans, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "f7105601-022d-4c0c-a51b-07f9f415684c",
@@ -182002,7 +182002,7 @@
         "id": "5bd74023-96be-4366-a05b-8a5b1a374093",
         "text": "240 g black beans, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "0bfe0be6-1d28-466d-ac55-0b53c328f48a",
@@ -183304,7 +183304,7 @@
         "id": "70227b83-f073-4a66-b28c-dbb87d11a8e1",
         "text": "200 g chickpeas, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "947d5392-58b4-4e37-9b43-3940577b5e32",
@@ -186701,7 +186701,7 @@
         "id": "85756e97-3e3e-48fb-b7db-224abce8a69f",
         "text": "240 g black beans, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "c612a860-8330-4887-95ce-99abc916972e",
@@ -187011,7 +187011,7 @@
         "id": "73f4be70-56d4-415e-9603-e25248a3257d",
         "text": "400 g white beans, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "f806110b-4632-473a-b06a-193f36ce5df8",
@@ -188249,7 +188249,7 @@
         "id": "add8d4c1-6709-48c4-84eb-df4e951f9398",
         "text": "240 g white beans, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "aa51c688-767d-405a-af63-0263a1d2809b",
@@ -188674,7 +188674,7 @@
         "id": "095f0b52-9624-42cf-ae15-0f74e8f31958",
         "text": "200 g chickpeas, drained",
         "component": 0,
-        "role": "main"
+        "role": "veg"
       },
       {
         "id": "ffbf8f50-6c64-4643-8f01-0e7708fcfcd2",
@@ -190333,7 +190333,7 @@
         "id": "83c78a79-b41d-407a-9346-7345a60ce2f7",
         "text": "140 g carrot, in thin matchsticks",
         "component": 0,
-        "role": "veg"
+        "role": "flavour"
       },
       {
         "id": "d3d41efd-a868-4286-989f-8d92d692afb4",

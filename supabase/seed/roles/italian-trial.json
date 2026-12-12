@@ -1,5 +1,5 @@
 {
- "about": "Italian role trial, five roles (main, starch, veg, fat, flavour): roles reviewed line by line against each recipe's steps, then converted from the first eight-role review. whole marks a dish that scales as one unit. rule_role is what logic/roles.ts drafts. Open cases were settled by the four conventions decided on 12 Dec 2026.",
+ "about": "Italian role trial, five roles (main, starch, veg, fat, flavour): roles reviewed line by line against each recipe's steps, then converted from the first eight-role review. whole marks a dish that scales as one unit. rule_role is what logic/roles.ts drafts. Open cases were settled by the four conventions decided on 12 Dec 2026. Decided 12 Dec 2026: legume threshold is dry weight (canned or cooked counts at 1/2.5); legumes cooked into rice are veg beside a main; pickled vegetables are flavour.",
  "recipes": [
   {
    "id": "70f177d7-58ea-423e-9d67-306187ff4f47",
@@ -889,7 +889,7 @@
     {
      "id": "09dd05f7-220c-5f5b-9f92-7a2f1cb5961f",
      "raw": "240 g white beans, cannellini, cooked and drained",
-     "role": "main",
+     "role": "veg",
      "rule_role": "main"
     },
     {
@@ -7895,7 +7895,7 @@
     {
      "id": "e2216105-4acd-45ba-b700-1242ce05297d",
      "raw": "300 g white beans, drained",
-     "role": "main",
+     "role": "veg",
      "rule_role": "main",
      "note": "150 g beans a serving alongside the prawns = second main"
     },
@@ -9680,7 +9680,7 @@
     {
      "id": "add8d4c1-6709-48c4-84eb-df4e951f9398",
      "raw": "240 g white beans, drained",
-     "role": "main",
+     "role": "veg",
      "rule_role": "main"
     },
     {
@@ -11237,7 +11237,7 @@
     {
      "id": "fca5582e-2118-5de7-bf80-941b59167acf",
      "raw": "240 g white beans, cannellini, drained (1 can)",
-     "role": "main",
+     "role": "veg",
      "rule_role": "main"
     },
     {
@@ -12153,7 +12153,7 @@
     {
      "id": "1bea5061-f408-4d85-8eef-058e553aa71d",
      "raw": "240 g white beans, cannellini, drained",
-     "role": "main",
+     "role": "veg",
      "rule_role": "main",
      "note": "120 g cannellini a serving: a substantial second protein, not a topping"
     },
@@ -12385,7 +12385,7 @@
     {
      "id": "8a8e8443-7aaa-4dae-9bff-27622c4eea27",
      "raw": "300 g white beans, drained",
-     "role": "main",
+     "role": "veg",
      "rule_role": "main",
      "note": "150 g white beans a serving, more than the tuna: second main"
     },
@@ -12981,7 +12981,7 @@
     {
      "id": "ddb1db4c-3841-4887-b4d4-5d2f59598d12",
      "raw": "240 g white beans, drained",
-     "role": "main",
+     "role": "veg",
      "rule_role": "main",
      "note": "120 g cannellini a serving, the Tuscan beans component: second main"
     },

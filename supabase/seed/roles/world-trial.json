@@ -1,5 +1,5 @@
 {
- "about": "Blind test of the five-role rules (frozen at commit 4d534bc) on 100 own recipes from ten other cuisines (Mexican, Chinese, Japanese, Spanish, Greek, Thai, Middle Eastern, British, Korean, North African). Three reviewers gave every line a role from the steps without seeing the rules draft. whole marks a dish that scales as one unit. rule_role and rule_whole are what logic/roles.ts drafts. Open cases were settled by the four conventions decided on 12 Dec 2026.",
+ "about": "Blind test of the five-role rules (frozen at commit 4d534bc) on 100 own recipes from ten other cuisines (Mexican, Chinese, Japanese, Spanish, Greek, Thai, Middle Eastern, British, Korean, North African). Three reviewers gave every line a role from the steps without seeing the rules draft. whole marks a dish that scales as one unit. rule_role and rule_whole are what logic/roles.ts drafts. Open cases were settled by the four conventions decided on 12 Dec 2026. Decided 12 Dec 2026: legume threshold is dry weight (canned or cooked counts at 1/2.5); legumes cooked into rice are veg beside a main; pickled vegetables are flavour.",
  "recipes": [
   {
    "id": "43a904db-41c6-56c6-9efe-ee6b7ae30125",
@@ -139,7 +139,7 @@
     {
      "id": "3781377a-4622-4731-bb6b-4f11c335565f",
      "raw": "80 g black beans, drained",
-     "role": "starch",
+     "role": "veg",
      "rule_role": "flavour",
      "note": "Stirred into the quinoa; part of the grain base."
     },
@@ -684,7 +684,7 @@
     {
      "id": "c61da6a0-f651-4392-b10d-a9004f6a277b",
      "raw": "1 cucumber, thinly sliced",
-     "role": "veg",
+     "role": "flavour",
      "rule_role": "veg"
     },
     {
@@ -2339,7 +2339,7 @@
     {
      "id": "b7445f3b-0c78-45ce-abf5-fb398cd272ac",
      "raw": "200 g black beans, drained",
-     "role": "main",
+     "role": "veg",
      "rule_role": "main",
      "note": "Legume of real size beside chicken"
     },
@@ -2508,7 +2508,7 @@
     {
      "id": "70227b83-f073-4a66-b28c-dbb87d11a8e1",
      "raw": "200 g chickpeas, drained",
-     "role": "main",
+     "role": "veg",
      "rule_role": "main",
      "note": "100 g/serving legume, co-main of the salad"
     },
@@ -3342,7 +3342,7 @@
     {
      "id": "8362b16c-7f95-4035-9836-86f6e6171bd2",
      "raw": "240 g white beans, canned, drained",
-     "role": "main",
+     "role": "veg",
      "rule_role": "main",
      "note": "Legume of real size beside the eggs"
     },
@@ -3417,7 +3417,7 @@
     {
      "id": "eafaa00c-20eb-4c70-8a69-5f04d7a296a0",
      "raw": "240 g white beans, drained",
-     "role": "main",
+     "role": "veg",
      "rule_role": "main",
      "note": "Legume side of real size (120 g a serving)."
     },
@@ -6822,7 +6822,7 @@
     {
      "id": "dd4c0079-2de7-455c-8cd2-6c031a23a408",
      "raw": "240 g white beans, drained",
-     "role": "main",
+     "role": "veg",
      "rule_role": "main",
      "note": "120 g/serving legume next to the eggs"
     },
@@ -7155,7 +7155,7 @@
     {
      "id": "8ab2d668-91f0-4b8b-befe-11392a225d15",
      "raw": "120 g black beans, drained",
-     "role": "main",
+     "role": "veg",
      "rule_role": "flavour",
      "note": "Stirred into the turkey; part of the main"
     },

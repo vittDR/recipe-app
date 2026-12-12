@@ -96,3 +96,23 @@ test('rolesOfRecipe: one role per line in order, from quantities as written', as
   ] });
   assert.deepEqual(r, { whole: false, roles: ['starch', 'fat', 'flavour', 'flavour'] });
 });
+
+test('legumes beside a main: main from 100 g dry a serving (canned counts at 1/2.5), else veg; alone they are the main', () => {
+  const chicken = line('m', entry('chicken breast', 110, 23, ['protein:poultry']), 150);
+  const canned = entry('black beans', 132, 8.9, ['protein:legumes']);
+  const lentils = entry('green lentils', 352, 24, ['protein:legumes']);
+  assert.equal(roles([chicken, line('b', canned, 120)], 'Chicken with rice and beans').b, 'veg');
+  assert.equal(roles([chicken, line('b', canned, 250)], 'Chicken with beans').b, 'main');
+  assert.equal(roles([chicken, line('l', lentils, 60)], 'Chicken with lentils').l, 'veg');
+  assert.equal(roles([chicken, line('l', lentils, 100)], 'Chicken with lentils').l, 'main');
+  assert.equal(roles([line('b', canned, 120)], 'Black bean tacos').b, 'main');
+});
+
+test('a pickled vegetable is flavour; a dressed salad stays veg', () => {
+  const cucumber = entry('cucumber', 15, 0.7, [], { default_aisle: 'produce' });
+  const fish = line('m', entry('salmon', 208, 20, ['protein:fish']), 150);
+  assert.equal(roles([fish, line('c', cucumber, 75)], 'Salmon bowl', ['Toss the cucumber with the rice vinegar and a pinch of sugar; set aside to quick-pickle.']).c, 'flavour');
+  assert.equal(roles([fish, line('c', cucumber, 75, '1 cucumber, pickled')], 'Salmon bowl').c, 'flavour');
+  assert.equal(roles([fish, line('c', cucumber, 75)], 'Salmon bowl', ['Serve with the cucumber and the pickled ginger.']).c, 'veg');
+  assert.equal(roles([fish, line('c', cucumber, 75)], 'Salmon bowl', ['For the salad, toss the cucumber with vinegar, sugar and oil.']).c, 'veg');
+});

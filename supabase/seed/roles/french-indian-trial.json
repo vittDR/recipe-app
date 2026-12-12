@@ -1,5 +1,5 @@
 {
- "about": "French and Indian role trial, five roles (main, starch, veg, fat, flavour): roles reviewed line by line against each recipe's steps, then converted from the first eight-role review. whole marks a dish that scales as one unit. rule_role is what logic/roles.ts drafts. Open cases were settled by the four conventions decided on 12 Dec 2026.",
+ "about": "French and Indian role trial, five roles (main, starch, veg, fat, flavour): roles reviewed line by line against each recipe's steps, then converted from the first eight-role review. whole marks a dish that scales as one unit. rule_role is what logic/roles.ts drafts. Open cases were settled by the four conventions decided on 12 Dec 2026. Decided 12 Dec 2026: legume threshold is dry weight (canned or cooked counts at 1/2.5); legumes cooked into rice are veg beside a main; pickled vegetables are flavour.",
  "recipes": [
   {
    "id": "03cda661-245c-51fc-9d5e-8eb63aae54ee",
@@ -5360,7 +5360,7 @@
     {
      "id": "0bbdd101-1c95-58c5-b758-aa71345fcae9",
      "raw": "90 g green lentils, rinsed",
-     "role": "main",
+     "role": "veg",
      "rule_role": "main"
     },
     {
@@ -5822,7 +5822,7 @@
     {
      "id": "68e765be-c695-58e0-bf37-d96409f3ee38",
      "raw": "110 g red lentils, rinsed",
-     "role": "main",
+     "role": "veg",
      "rule_role": "main"
     },
     {
@@ -8354,7 +8354,7 @@
     {
      "id": "1b2c6bb5-62e1-4d54-8993-8e691b161c5a",
      "raw": "100 g moong dal",
-     "role": "main",
+     "role": "veg",
      "rule_role": "main"
     },
     {
@@ -8974,7 +8974,7 @@
     {
      "id": "a28c894c-b21e-4504-8fa3-67cbd7aa0568",
      "raw": "120 g green lentils, Puy",
-     "role": "main",
+     "role": "veg",
      "rule_role": "main"
     },
     {
@@ -9529,7 +9529,7 @@
     {
      "id": "08d4a29b-9686-440d-93af-59ebe38c3e86",
      "raw": "1 can white beans, drained and rinsed",
-     "role": "main",
+     "role": "veg",
      "rule_role": "main"
     },
     {
@@ -12046,7 +12046,7 @@
     {
      "id": "d43cae34-5b59-435c-bd85-213c22fcf412",
      "raw": "240 g white beans, drained",
-     "role": "main",
+     "role": "veg",
      "rule_role": "main"
     },
     {
@@ -12447,7 +12447,7 @@
     {
      "id": "470f01f5-058c-4343-a6b1-7733dd2d1189",
      "raw": "150 g chickpeas, drained",
-     "role": "main",
+     "role": "veg",
      "rule_role": "main"
     },
     {

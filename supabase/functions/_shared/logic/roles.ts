@@ -73,8 +73,12 @@ const PASTRY = /^(puff pastry|shortcrust pastry|filo pastry|filo|pastry)$/;
 const PEAS = /^(frozen peas|peas|broad beans)$/;
 /** Dairy that melts or blends into a sauce, or is the sauce itself (yogurt, raita): flavour, never main. */
 const SAUCE_DAIRY = /^(blue cheese|fontina|emmental|provolone|cottage cheese|cream cheese|reblochon|greek yogurt|plain yogurt|skyr|fromage blanc)$/;
-/** A legume line this heavy is a main beside fish or meat. */
+/** A legume line this heavy, as dry weight, is a main beside another main; lighter, it is veg. */
 const LEGUME_MAIN_G = 100;
+/** Canned or cooked legumes weigh about this much more than dry ones (told apart by protein). */
+const LEGUME_COOKED_X = 2.5;
+/** A vegetable pickled in the recipe is a condiment: flavour. */
+const PICKLED = /pickl|escovitch/;
 /** Cured meat up to this much a serving is the flavour base; more is a main. */
 const CURED_BASE_G = 20;
 /** Sauce dairy this heavy is the main when nothing else is (kadhi, a fromage blanc dip). */
@@ -94,6 +98,11 @@ const COOKED_DOWN = /(break|broken|collaps|burst|cook down|cooked down|simmer|sa
 
 const hasTrait = (e: CatalogEntry | null, kind: string, value?: string) =>
   traitsOf(e ?? undefined).some((t) => t.kind === kind && (value === undefined || t.value === value));
+/** A legume line's weight a serving as dry legumes. */
+const legumeDryG = (l: RoleLine) => {
+  const g = l.gramsPerServing ?? 0;
+  return (l.catalog?.protein_100g ?? 0) >= 15 ? g : g / LEGUME_COOKED_X;
+};
 const proteinOf = (l: RoleLine) => ((l.catalog?.protein_100g ?? 0) * (l.gramsPerServing ?? 0)) / 100;
 
 /**
@@ -108,6 +117,20 @@ export function draftRoles(lines: RoleLine[], opts: { title: string; steps: stri
   const about = (l: RoleLine) => {
     const w = (name(l).split(' ').at(-1) ?? '').slice(0, 6);
     return w ? opts.steps.filter((s) => s.toLowerCase().includes(w)).join(' ').toLowerCase() : '';
+  };
+  /** Pickled in this recipe: said on the line, or a step that pickles it. */
+  const pickled = (l: RoleLine) => {
+    if (PICKLED.test(l.raw.toLowerCase())) return true;
+    const w = (name(l).split(' ').at(-1) ?? '').slice(0, 6).replace(/[^a-z]/g, '');
+    if (!w) return false;
+    // "pickled red cabbage", "cucumber pickle", or tossed with vinegar and sugar (a quick pickle).
+    const near = new RegExp(`(pickl|escovitch)\\w* +(\\w+ +)?\\w*${w}|${w}\\w* +pickle`);
+    return opts.steps.some((s) => {
+      const t = s.toLowerCase();
+      if (near.test(t)) return true;
+      if (!t.includes(w) || !/vinegar/.test(t) || /\b(oil|yogurt|mayo|mustard|salad|sauce|ketchup|glaze)\b/.test(t)) return false;
+      return /pickl/.test(t) || (/sugar/.test(t) && !/\b(fry|fried|simmer|boil|bake|roast|stir-fry|sauté)\b/.test(t));
+    });
   };
   const out = new Map<string, RoleDraft>();
   const set = (l: RoleLine, d: Omit<RoleDraft, 'id'>) => out.set(l.id, { id: l.id, ...d });
@@ -134,6 +157,9 @@ export function draftRoles(lines: RoleLine[], opts: { title: string; steps: stri
       else if (isCoating && n !== 'breadcrumbs') set(l, { role: safest('main', 'flavour'), rule: 'flour or starch coating', unsure: 'coating: part of the main, or flavour?' });
       else set(l, { role: 'flavour', rule: 'thickener, raising agent or crumbs' });
       continue;
+    }
+    if ((isVegetable(e) || BASE_VEG.test(n) || TOMATO.test(n)) && pickled(l)) {
+      set(l, { role: 'flavour', rule: 'pickled vegetable' }); continue;
     }
     if (SAUCE_TOMATO.test(n)) { set(l, { role: 'flavour', rule: 'tomatoes that come as a sauce' }); continue; }
     if (TOMATO.test(n)) {
@@ -184,7 +210,13 @@ export function draftRoles(lines: RoleLine[], opts: { title: string; steps: stri
   const top = Math.max(0, ...mains.map(proteinOf));
   for (const l of mains) {
     const p = proteinOf(l);
-    if (p >= 0.3 * top || (hasTrait(l.catalog, 'protein', 'legumes') && (l.gramsPerServing ?? 0) >= LEGUME_MAIN_G)) {
+    if (hasTrait(l.catalog, 'protein', 'legumes') && p < top) {
+      // A legume beside another main: a main of its own only at a real portion.
+      if (legumeDryG(l) >= LEGUME_MAIN_G) set(l, { role: 'main', rule: `legumes of ${LEGUME_MAIN_G} g or more dry a serving` });
+      else set(l, { role: 'veg', rule: `legumes under ${LEGUME_MAIN_G} g dry beside a main` });
+      continue;
+    }
+    if (p >= 0.3 * top) {
       set(l, { role: 'main', rule: p === top ? 'most protein' : 'a second main' });
     } else {
       set(l, { role: 'flavour', rule: 'small protein beside the main', unsure: `${name(l)}: flavour or a second main?` });
