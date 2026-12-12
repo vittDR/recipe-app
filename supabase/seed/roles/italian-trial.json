@@ -7226,8 +7226,10 @@
     {
      "id": "4e089ec7-4e8f-5249-a886-504a69a117ce",
      "raw": "2 eggs",
-     "role": "main",
-     "rule_role": "main"
+     "role": "sauce",
+     "rule_role": "main",
+     "follows": "starch",
+     "note": "convention 1: the eggs make the sauce"
     },
     {
      "id": "b5cc4952-5f99-5658-8ca0-5634d59ba12f",

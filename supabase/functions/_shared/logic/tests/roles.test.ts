@@ -35,8 +35,14 @@ test('fresh pasta: the egg holds the dough and follows the flour\'s starch', () 
   assert.equal(d[2].role, 'sauce');
 });
 
-test('peas with no other protein: main, marked unsure', () => {
-  const d = draftRoles([line('p', PASTA, 80), line('v', entry('frozen peas', 81, 5.4, ['protein:legumes']), 150)], { title: 'Pasta with peas', steps: [], starchIsDish: true });
-  assert.equal(d[1].role, 'main');
-  assert.ok(d[1].unsure);
+test('unsure: the role that moves the plate least, with the reason', () => {
+  const peas = draftRoles([line('p', PASTA, 80), line('v', entry('frozen peas', 81, 5.4, ['protein:legumes']), 150)], { title: 'Pasta with peas', steps: [], starchIsDish: true });
+  assert.equal(peas[1].role, 'veg', 'not pushed to the protein goal');
+  assert.ok(peas[1].unsure);
+  const gorgonzola = draftRoles([line('p', PASTA, 80), line('g', entry('blue cheese', 355, 20, ['protein:dairy', 'sauce:cheese']), 50)], { title: 'Pasta with gorgonzola', steps: [], starchIsDish: true });
+  assert.equal(gorgonzola[1].role, 'sauce');
+  assert.ok(gorgonzola[1].unsure);
+  const onion = draftRoles([line('o', entry('onion', 40, 1.1, [], { default_aisle: 'produce' }), 75)], { title: 'Soup', steps: [], starchIsDish: true });
+  assert.equal(onion[0].role, 'seasoning');
+  assert.ok(onion[0].unsure);
 });
