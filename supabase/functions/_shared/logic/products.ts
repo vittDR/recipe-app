@@ -20,7 +20,7 @@ export interface Product {
   default_qty?: number | null;
   /** Units that make sense for it, the default first. */
   suggested_units?: string[];
-  /** The measure recipe amounts round up to on the list (100 g of rice, 1 piece): roundUpToStep. */
+  /** A step set by hand for recipe amounts on the list (100 g of rice); null = the rule's (stepFor). */
   step_qty?: number | null;
   step_unit?: string | null;
 }

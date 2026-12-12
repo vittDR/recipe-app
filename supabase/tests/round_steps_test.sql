@@ -1,5 +1,5 @@
--- Rounding steps: every catalogue product has one, by what it is; both or
--- neither; a step someone set is never overwritten.
+-- Rounding steps set by hand: none by default (the app's rule applies), a
+-- value always with its unit, in g, ml or piece.
 \set ON_ERROR_STOP on
 
 create or replace function pg_temp.check(p_ok boolean, p_msg text) returns void language plpgsql as $$
@@ -8,22 +8,8 @@ begin
   raise notice 'ok - %', p_msg;
 end $$;
 
-create or replace function pg_temp.step(p_key text) returns text language sql as $$
-  select step_qty || ' ' || step_unit from public.products where search_key = p_key and household_id is null
-$$;
-
-select pg_temp.check((select count(*) = 0 from products p join ingredient_catalog c on c.name = p.ingredient
-                      where p.household_id is null and p.step_qty is null and not c.seasoning and c.default_aisle <> 'spices'),
-                     'every catalogue product but seasonings has a step');
-select pg_temp.check(pg_temp.step('cumin') is null, 'cumin: none, a spoonful stays a spoonful');
-select pg_temp.check(pg_temp.step('oeufs') = '1 piece', 'eggs: by the piece');
-select pg_temp.check(pg_temp.step('citron') = '1 piece', 'lemons: by the piece');
-select pg_temp.check(pg_temp.step('riz') = '100 g', 'rice: by 100 g');
-select pg_temp.check(pg_temp.step('pates') = '100 g', 'pasta: by 100 g');
-select pg_temp.check(pg_temp.step('creme fraiche') = '50 ml', 'cream: by 50 ml');
-select pg_temp.check(pg_temp.step('lait') = '50 ml', 'milk: by 50 ml');
-select pg_temp.check(pg_temp.step('persil') = '10 g', 'parsley: by 10 g');
-select pg_temp.check(pg_temp.step('lardons') = '50 g', 'lardons: by 50 g');
+select pg_temp.check((select count(*) = 0 from products where step_qty is not null or step_unit is not null),
+                     'no step is stored by default: the rule decides');
 
 do $$
 begin
@@ -39,7 +25,6 @@ begin
   end;
 end $$;
 
-update products set step_qty = 250 where search_key = 'riz' and household_id is null;
-select public.apply_round_steps();
-select pg_temp.check(pg_temp.step('riz') = '250 g', 'a step someone set is kept');
-update products set step_qty = 100 where search_key = 'riz' and household_id is null;
+update products set step_qty = 250, step_unit = 'g' where search_key = 'riz' and household_id is null;
+select pg_temp.check((select step_qty = 250 from products where search_key = 'riz' and household_id is null), 'a step can be set');
+update products set step_qty = null, step_unit = null where search_key = 'riz' and household_id is null;

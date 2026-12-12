@@ -5,9 +5,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { Redirect, useLocalSearchParams } from 'expo-router';
-import { DEFAULT_AISLE_ORDER, STEP_UNITS } from '@logic/groceries.ts';
+import { DEFAULT_AISLE_ORDER, STEP_UNITS, stepFor } from '@logic/groceries.ts';
 import { GROCERY_UNITS, ProductIndex, productName, unitsFor, type Product } from '@logic/products.ts';
-import { useLive } from '@platform/hooks';
+import { useCatalog, useLive } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
@@ -95,7 +95,8 @@ function ProductEditor({ product, onClose, onSaved }: {
 }) {
   const { t } = useI18n();
   const { c } = useTheme();
-  const { unitLabel } = useAmount();
+  const { amount, unitLabel } = useAmount();
+  const ingredientCatalog = useCatalog();
   const isNew = product === 'new';
   const p = product && product !== 'new' ? product : null;
   const [nameFr, setNameFr] = useState('');
@@ -106,6 +107,10 @@ function ProductEditor({ product, onClose, onSaved }: {
   const [unit, setUnit] = useState<string | null>(null);
   const [units, setUnits] = useState<string[]>([]);
   const [stepQty, setStepQty] = useState('');
+  // What the rule gives this product with no step set by hand (stepFor), shown as the default.
+  const autoStep = p?.ingredient
+    ? stepFor({ default_unit: unit }, ingredientCatalog?.find(p.ingredient)) : null;
+  const autoText = autoStep ? amount(autoStep.step_qty ?? null, autoStep.step_unit ?? null) : t('admin.stepAutoNone');
   const [stepUnit, setStepUnit] = useState<string | null>(null);
   const [customUnit, setCustomUnit] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -212,7 +217,7 @@ function ProductEditor({ product, onClose, onSaved }: {
           ))}
         </ChipRow>
         <View style={{ marginTop: space(5) }}>
-          <Field label={t('admin.stepQty')} hint={t('admin.stepQtyHint')}>
+          <Field label={t('admin.stepQty')} hint={t('admin.stepQtyHint', { auto: autoText })}>
             <Input value={stepQty} onChangeText={setStepQty} keyboardType="decimal-pad" accessibilityLabel={t('admin.stepQty')} />
           </Field>
         </View>

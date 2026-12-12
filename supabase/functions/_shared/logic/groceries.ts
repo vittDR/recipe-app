@@ -221,6 +221,48 @@ export interface RoundStep {
   step_unit?: string | null;
 }
 
+/** What stepFor reads of a product: its usual unit, and a step set by hand that overrides the rule. */
+export interface StepProduct extends RoundStep {
+  default_unit?: string | null;
+}
+
+/** The steps the rule hands out (stepFor). Change one here and every product of that kind follows. */
+export const STEP_RULES = {
+  /** Bought by the piece (usual unit "piece"): eggs, onions, lemons, peppers. */
+  piece: { step_qty: 1, step_unit: 'piece' },
+  /** Bought by the bunch: fresh herbs. */
+  herb: { step_qty: 10, step_unit: 'g' },
+  /** Liquids: milk, cream, wine, stock, coconut milk. */
+  liquid: { step_qty: 50, step_unit: 'ml' },
+  /** Rice, pasta, grains, noodles, potatoes. */
+  starch: { step_qty: 100, step_unit: 'g' },
+  /** Anything else: meat, fish, cheese, vegetables by weight. */
+  other: { step_qty: 50, step_unit: 'g' },
+} as const satisfies Record<string, RoundStep>;
+
+const STEP_STARCHES = ['starch:rice', 'starch:pasta', 'starch:grain', 'starch:noodles', 'starch:potato'];
+const LIQUID_UNITS = ['ml', 'cl', 'l', 'bottle'];
+
+/**
+ * The step a product's recipe amounts round up to: the one set on it by hand
+ * (step_qty, step_unit) when there is one, else the rule, from how it's
+ * bought (its usual unit) and what its catalogue ingredient is (STEP_RULES).
+ * Seasonings and spices get none (a spoonful stays a spoonful: the jar is
+ * bought whatever the amount), nor does a product with no catalogue
+ * ingredient (an everyday item a household added).
+ */
+export function stepFor(product: StepProduct, entry: CatalogEntry | null | undefined): RoundStep | null {
+  if (validStep(product)) return { step_qty: product.step_qty, step_unit: product.step_unit };
+  if (!entry || entry.seasoning || entry.default_aisle === 'spices') return null;
+  const unit = norm(product.default_unit);
+  const traits = entry.traits ?? [];
+  if (unit === 'piece') return STEP_RULES.piece;
+  if (unit === 'bunch') return STEP_RULES.herb;
+  if (traits.includes('liquid') || (unit && LIQUID_UNITS.includes(unit))) return STEP_RULES.liquid;
+  if (traits.some((t) => STEP_STARCHES.includes(t))) return STEP_RULES.starch;
+  return STEP_RULES.other;
+}
+
 /** Units a recipe amount converts from, by what they measure. */
 const MEASURES: Record<string, { base: 'g' | 'ml' | 'piece'; factor: number }> = {
   g: { base: 'g', factor: 1 }, kg: { base: 'g', factor: 1000 },

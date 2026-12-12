@@ -4,12 +4,12 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useSearchParams } from 'react-router';
-import { DEFAULT_AISLE_ORDER, STEP_UNITS } from '@logic/groceries.ts';
+import { DEFAULT_AISLE_ORDER, STEP_UNITS, stepFor } from '@logic/groceries.ts';
 import { GROCERY_UNITS, ProductIndex, productName, unitsFor, type Product } from '@logic/products.ts';
 import { Icon } from '../components/Icon.tsx';
 import { Button, Chip, Field, ListRow, Screen, SearchField, Section, Segmented, Sheet, SheetHeader, Spinner, toast } from '../components/ui.tsx';
 import { useI18n } from '../i18n/index.tsx';
-import { useLive } from '../lib/hooks.ts';
+import { useCatalog, useLive } from '../lib/hooks.ts';
 import { forgetSharedProducts } from '../lib/products.ts';
 import { useSession } from '../lib/session.tsx';
 import { must, supabase } from '../lib/supabase.ts';
@@ -89,7 +89,8 @@ function ProductEditor({ product, onClose, onSaved }: {
   onSaved: () => void;
 }) {
   const { t } = useI18n();
-  const { unitLabel } = useAmount();
+  const { amount, unitLabel } = useAmount();
+  const ingredientCatalog = useCatalog();
   const isNew = product === 'new';
   const p = product && product !== 'new' ? product : null;
   const [nameFr, setNameFr] = useState('');
@@ -100,6 +101,10 @@ function ProductEditor({ product, onClose, onSaved }: {
   const [unit, setUnit] = useState<string | null>(null);
   const [units, setUnits] = useState<string[]>([]);
   const [stepQty, setStepQty] = useState('');
+  // What the rule gives this product with no step set by hand (stepFor), shown as the default.
+  const autoStep = p?.ingredient
+    ? stepFor({ default_unit: unit }, ingredientCatalog?.find(p.ingredient)) : null;
+  const autoText = autoStep ? amount(autoStep.step_qty ?? null, autoStep.step_unit ?? null) : t('admin.stepAutoNone');
   const [stepUnit, setStepUnit] = useState<string | null>(null);
   const [customUnit, setCustomUnit] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -205,7 +210,7 @@ function ProductEditor({ product, onClose, onSaved }: {
           ))}
         </div>
         <div className="mt-4">
-          <Field label={t('admin.stepQty')} hint={t('admin.stepQtyHint')}>
+          <Field label={t('admin.stepQty')} hint={t('admin.stepQtyHint', { auto: autoText })}>
             <input className="input" inputMode="decimal" value={stepQty} onChange={(e) => setStepQty(e.target.value)} />
           </Field>
         </div>

@@ -1939,7 +1939,3 @@ on conflict do nothing;
 
 -- Staples are strict (migrations/20261210000001_learned_staples.sql).
 select public.narrow_staples();
-
--- The measure recipe amounts round up to on the list (100 g of rice, 1 lemon).
--- Fills products that have none; last, once the catalogue's traits are in.
-select public.apply_round_steps();
