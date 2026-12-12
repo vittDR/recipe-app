@@ -59,6 +59,7 @@ export function LandingDeck({ you, partner }: { you: string; partner: string }) 
             <div className="landing__card-text">
               <b>{t(card.name)}</b>
               <span>{t(card.meta)}</span>
+              <span>{t('recipe.kcal', { n: card.kcal })} · {t('recipe.protein', { n: card.protein })}</span>
             </div>
             {card.swipe && (
               <span className={`landing__stamp landing__stamp--${card.swipe === 'right' ? 'yes' : 'no'}`}>

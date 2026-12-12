@@ -5224,7 +5224,7 @@ body:has(.moment) .tabbar {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  padding: 2px 16px 16px;
+  padding: 12px 16px 16px;
 }
 
 .landing__card-text b {

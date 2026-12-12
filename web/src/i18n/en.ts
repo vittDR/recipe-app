@@ -950,11 +950,11 @@ export const en = {
       yes: 'YES',
       no: 'NO',
       cards: {
-        croque: 'Croque-monsieur', croqueMeta: '15 min · Easy',
-        salad: 'Greek salad', saladMeta: '15 min · Easy',
-        steak: 'Pepper steak', steakMeta: '25 min · Medium',
-        rolls: 'Spring rolls', rollsMeta: '30 min · Easy',
-        risotto: 'Mushroom risotto', risottoMeta: '35 min · Medium',
+        saag: 'Chicken saag', saagMeta: '27 min · Easy',
+        turkeyGnocchi: 'Turkey & sage gnocchi', turkeyGnocchiMeta: '19 min · Easy',
+        padThai: 'Pad Thai with prawns', padThaiMeta: '24 min · Easy',
+        salmon: 'Seared salmon bowl', salmonMeta: '20 min · Easy',
+        gnocchi: 'Crispy gnocchi', gnocchiMeta: '21 min · Easy',
       },
     },
     install: {
