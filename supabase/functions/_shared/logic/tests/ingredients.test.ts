@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Catalog, combineAmounts, estimateCost, estimateMacros, gramsOf, parseIngredientLine, dietClassOf } from '../ingredients.ts';
+import { Catalog, combineAmounts, estimateCost, estimateMacros, gramsOf, parseIngredientLine, priceTier, dietClassOf } from '../ingredients.ts';
 
 const catalog = new Catalog([
   { name: 'spinach', name_fr: 'épinards', name_it: 'spinaci', aliases: ['baby spinach'], default_aisle: 'produce', is_staple: false, kcal_100g: 23, protein_100g: 2.9, grams_per_unit: 30, diet_class: 'veg' },
@@ -175,4 +175,20 @@ test('gramsOf weighs spoons of spices and a pinch of saffron by the ingredient',
   // Salt and liquids keep 5 g a teaspoon, 15 a tablespoon.
   assert.equal(gramsOf({ quantity: 1, unit: 'tsp' }, spice('salt')), 5);
   assert.equal(gramsOf({ quantity: 1, unit: 'tbsp' }, { name: 'olive oil', default_aisle: 'pantry', is_staple: true }), 15);
+});
+
+test('priceTier: under 3 € a portion cheap, 3 to 5 normal, 5 and over pricey', () => {
+  const full = (eur: number | null) => ({ eur, partial: false });
+  assert.equal(priceTier(full(5.9), 2), 'cheap'); // 2.95 a portion
+  assert.equal(priceTier(full(6), 2), 'normal'); // 3.00
+  assert.equal(priceTier(full(9.98), 2), 'normal'); // 4.99
+  assert.equal(priceTier(full(10), 2), 'pricey'); // 5.00
+  assert.equal(priceTier(full(40), 2), 'pricey');
+  // A partial cost is a floor: it proves pricey, never cheap or normal.
+  assert.equal(priceTier({ eur: 12, partial: true }, 2), 'pricey');
+  assert.equal(priceTier({ eur: 4, partial: true }, 2), null);
+  assert.equal(priceTier({ eur: 8, partial: true }, 2), null);
+  // Nothing priced, or no portions: unknown.
+  assert.equal(priceTier(full(null), 2), null);
+  assert.equal(priceTier(full(6), 0), null);
 });

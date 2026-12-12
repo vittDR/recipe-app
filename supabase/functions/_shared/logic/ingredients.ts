@@ -491,6 +491,27 @@ export function estimateCost(
   };
 }
 
+/**
+ * Price tiers per person: under 3 € cheap, 3 to 5 € normal (about six
+ * recipes in ten), over 5 € pricey. Coarse on purpose: the reference prices
+ * are a third out either way in a real shop, so finer steps would be noise.
+ */
+export type PriceTier = 'cheap' | 'normal' | 'pricey';
+export const PRICE_TIERS = { cheapBelow: 3, priceyFrom: 5 } as const;
+
+/**
+ * A recipe's tier from its cost and the portions it makes; null when it can't
+ * be told. A partial cost is a floor, so it can only prove a recipe pricey:
+ * an unpriced line could push a cheap or normal one up a tier.
+ */
+export function priceTier(cost: Pick<CostEstimate, 'eur' | 'partial'>, portions: number): PriceTier | null {
+  if (cost.eur === null || !(portions > 0)) return null;
+  const perPortion = cost.eur / portions;
+  if (perPortion >= PRICE_TIERS.priceyFrom) return 'pricey';
+  if (cost.partial) return null;
+  return perPortion < PRICE_TIERS.cheapBelow ? 'cheap' : 'normal';
+}
+
 /** Meat beats fish beats veg: the diet class of a whole recipe. */
 export function dietClassOf(entries: (CatalogEntry | undefined)[]): 'veg' | 'fish' | 'meat' {
   let cls: 'veg' | 'fish' | 'meat' = 'veg';
