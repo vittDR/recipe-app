@@ -123,6 +123,9 @@ export function LandingDeck({ you, partner }: { you: string; partner: string }) 
                 <View style={{ gap: 3, paddingTop: 12, paddingHorizontal: space(6), paddingBottom: space(6) }}>
                   <Text style={{ fontSize: 19, fontWeight: '700', letterSpacing: -0.2, color: CARD_INK }}>{t(card.name)}</Text>
                   <Text style={{ fontSize: 13, fontWeight: '600', color: CARD_INK, opacity: 0.62 }}>{t(card.meta)}</Text>
+                  <Text style={{ fontSize: 13, fontWeight: '600', color: CARD_INK, opacity: 0.62 }}>
+                    {t('recipe.kcal', { n: card.kcal })} · {t('recipe.protein', { n: card.protein })}
+                  </Text>
                 </View>
                 {stampOpacity && (
                   <Animated.View style={[styles.stamp, {
