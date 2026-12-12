@@ -22,11 +22,14 @@ import {
 import { DIFFICULTIES, SPECIAL_EQUIPMENT, normaliseEquipment, type Difficulty, type Equipment } from '../supabase/functions/_shared/logic/facets.ts';
 import { MAX_TAGS, TagCatalog, type TagEntry } from '../supabase/functions/_shared/logic/tags.ts';
 import { classifyRecipe, isHealthy, type RecipeClassification } from '../supabase/functions/_shared/logic/classify.ts';
+import { isRole, rolesOfRecipe, type Role, type RoleSource } from '../supabase/functions/_shared/logic/roles.ts';
 
 interface SeedIngredient {
   id: string; text: string; original_text?: string; guessed?: boolean; optional?: boolean;
   /** The part of the dish it ends up in: an index into components. Absent for salt, pepper, water. */
   component?: number;
+  /** How it scales in this dish (logic/roles.ts), reviewed against the steps. Required on our own recipes. */
+  role?: Role;
 }
 interface SeedRecipe {
   /** Fixed uuid: the recipe has this id in every database. */
@@ -56,6 +59,10 @@ interface SeedRecipe {
   translations: Partial<Record<'en' | 'fr' | 'it', { title: string; steps: string[] }>>;
   /** The parts of the dish as served (the turkey in its sauce, the purée, the broccoli), main first, named in each language. */
   components?: Record<'en' | 'fr' | 'it', string>[];
+  /** Made as one unit (quiche, lasagne, filled pasta): scales with servings only. Reviewed with the roles. */
+  whole?: boolean;
+  /** Every line's role and whole were reviewed against the steps: stored as role_source 'confirmed'. */
+  roles_confirmed?: boolean;
 }
 
 const LANGUAGES = ['en', 'fr', 'it'] as const;
@@ -135,6 +142,8 @@ const photoRows: string[] = [];
 const names: string[] = [];
 const macroRows: string[] = [];
 const contentRows: string[] = [];
+const wholeRows: string[] = [];
+const roleRows: string[] = [];
 const lineRows: string[][] = [];
 const classified: RecipeClassification[] = [];
 
@@ -238,6 +247,26 @@ for (const r of recipes) {
     prepMin: r.prep_min, cookMin: r.cook_min, totalMin, difficulty: r.difficulty, equipment,
     ingredients,
   }));
+  // Roles: our own recipes carry reviewed ones (roles_confirmed); recipes from sites get the rules'.
+  const rule = rolesOfRecipe({ title: r.title, steps: r.steps, servings: r.servings, starchIsDish: classified[classified.length - 1].parts?.starch_is_dish, ingredients });
+  let roles: Role[] = rule.roles;
+  let whole = rule.whole;
+  let roleSource: RoleSource = 'rule';
+  if (r.roles_confirmed) {
+    const missing = r.ingredients.filter((i) => !isRole(i.role));
+    if (missing.length) errors.push(`${where} roles_confirmed, but ${missing.length} lines have no role ("${missing[0].text}")`);
+    if (typeof r.whole !== 'boolean') errors.push(`${where} roles_confirmed, but whole is not set`);
+    roles = r.ingredients.map((i, k) => (isRole(i.role) ? i.role : rule.roles[k]));
+    whole = r.whole ?? rule.whole;
+    roleSource = 'confirmed';
+  } else if (r.ingredients.some((i) => i.role !== undefined) || r.whole !== undefined) {
+    errors.push(`${where} has roles but not roles_confirmed`);
+  } else if (!r.source_url) {
+    // Our own recipes ship only with reviewed roles (design doc: "Confirmed roles for our own library").
+    (fileArg ? warnings : errors).push(`${where} has no reviewed roles (roles_confirmed)`);
+  }
+  wholeRows.push(`  (${lit(r.id)}::uuid, ${lit(whole)}, ${lit(roleSource)})`);
+  ingredients.forEach((i, k) => roleRows.push(`  (${lit(i.id)}::uuid, ${lit(r.id)}::uuid, ${i.position}, ${lit(roles[k])}, ${lit(roleSource)})`));
   summary.push(`${r.language}  ${String(macros.proteinGPerServing ?? '?').padStart(5)} g  ${String(macros.kcalPerServing ?? '?').padStart(5)} kcal  ${r.title}`);
   if (checkRules) {
     const c = classified[classified.length - 1];
@@ -397,6 +426,17 @@ for (let g = 0; g < recipes.length; g += LINE_GROUP) {
     '  is distinct from (excluded.position, excluded.name, excluded.quantity, excluded.unit, excluded.aisle,',
     '  excluded.is_staple, excluded.guessed, excluded.raw_text, excluded.original_text, excluded.optional, excluded.component);');
 }
+// Roles (migrations/20261231000001_ingredient_roles.sql): seed recipes and households' copies of them,
+// except a role a person set themselves.
+out.push('', '-- Ingredient roles and whole dishes for seed recipes and copies of them.',
+  'update public.recipes x set whole = v.whole, whole_source = v.source',
+  'from (values', wholeRows.join(',\n'), ') as v(id, whole, source)',
+  "where (x.id = v.id or x.copied_from = v.id) and x.whole_source is distinct from 'user'",
+  '  and (x.whole, x.whole_source) is distinct from (v.whole, v.source);',
+  'update public.recipe_ingredients i set role = v.role, role_source = v.source',
+  'from (values', roleRows.join(',\n'), ') as v(id, recipe_id, position, role, source)',
+  `where ${lineOrCopy} and i.role_source is distinct from 'user'`,
+  '  and (i.role, i.role_source) is distinct from (v.role, v.source);');
 out.push('', '-- Staples are strict (migrations/20261210000001_learned_staples.sql).', 'select public.narrow_staples();');
 out.push('', 'commit;', '');
 

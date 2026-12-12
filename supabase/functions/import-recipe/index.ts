@@ -15,6 +15,7 @@
 
 import { json, requireMember, serve, serviceClient, type Caller } from '../_shared/http.ts';
 import { classifyRecipe } from '../_shared/logic/classify.ts';
+import { rolesOfRecipe } from '../_shared/logic/roles.ts';
 import { extractJsonLdRecipe, totalMinutes, type ExtractedRecipe } from '../_shared/logic/jsonld.ts';
 import {
   instagramEmbedUrl, instagramPostFromEmbed, recipeFromCaption, socialPlatform, tiktokPostFromPage,
@@ -448,6 +449,18 @@ async function save(caller: Caller, r: SaveBody): Promise<Response> {
   const difficulty = r.difficulty && DIFFICULTIES.includes(r.difficulty) ? r.difficulty : null;
   const equipment = r.equipment ? normaliseEquipment(r.equipment) : null;
 
+  // Nothing to store: the classification is worked out wherever it's used. It's returned so the
+  // app can show what the recipe was understood as (logic/classify.ts).
+  const classification = classifyRecipe({
+    titles: [r.title], servings, tags, cuisine: r.cuisine ?? null, steps,
+    prepMin, cookMin, totalMin, difficulty, equipment,
+    ingredients,
+  });
+  // What each line does in the dish, from the rules (logic/roles.ts): stored with role_source 'rule'.
+  const roles = rolesOfRecipe({
+    title: r.title, steps, servings, starchIsDish: classification.parts?.starch_is_dish, ingredients,
+  });
+
   const { data: saved, error } = await caller.db.from('recipes').insert({
     household_id: caller.householdId,
     title: r.title.trim().slice(0, 200),
@@ -471,6 +484,8 @@ async function save(caller: Caller, r: SaveBody): Promise<Response> {
     difficulty,
     equipment,
     ai_generated_recipe: !!r.ai_generated_recipe,
+    whole: roles.whole,
+    whole_source: 'rule',
     created_by: caller.userId,
   }).select('id').single();
   if (error) {
@@ -482,7 +497,7 @@ async function save(caller: Caller, r: SaveBody): Promise<Response> {
   const { error: ingErr } = await caller.db.from('recipe_ingredients').insert(ingredients.map((i, position) => ({
     recipe_id: saved.id, position, name: i.name, quantity: i.quantity, unit: i.unit,
     aisle: i.aisle, is_staple: i.is_staple, guessed: i.guessed, optional: i.optional, raw_text: i.raw_text, original_text: i.original_text,
-    product_id: i.product_id,
+    product_id: i.product_id, role: roles.roles[position], role_source: 'rule',
   })));
   if (ingErr) {
     console.error('recipe_ingredients insert', ingErr.message);
@@ -491,13 +506,6 @@ async function save(caller: Caller, r: SaveBody): Promise<Response> {
     if (cleanupErr) console.error('recipes cleanup', saved.id, cleanupErr.message);
     return json({ error: 'save_failed' }, 500);
   }
-  // Nothing to store: the classification is worked out wherever it's used. It's returned so the
-  // app can show what the recipe was understood as (logic/classify.ts).
-  const classification = classifyRecipe({
-    titles: [r.title], servings, tags, cuisine: r.cuisine ?? null, steps,
-    prepMin, cookMin, totalMin, difficulty, equipment,
-    ingredients,
-  });
   return json({
     recipe_id: saved.id,
     macros_estimated: macros.estimated,

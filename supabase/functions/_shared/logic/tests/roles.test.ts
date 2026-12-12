@@ -85,3 +85,14 @@ test('grated or crumbled paneer is still the main', () => {
   const paneer = entry('paneer', 296, 18, ['protein:dairy']);
   assert.equal(roles([line('p', paneer, 90, '180 g paneer, grated')], 'Paneer-stuffed peppers').p, 'main');
 });
+
+test('rolesOfRecipe: one role per line in order, from quantities as written', async () => {
+  const { rolesOfRecipe } = await import('../roles.ts');
+  const r = rolesOfRecipe({ title: 'Pasta with butter and parmesan', steps: [], servings: 2, ingredients: [
+    { quantity: 160, unit: 'g', raw_text: '160 g pasta', catalog: PASTA },
+    { quantity: 40, unit: 'g', raw_text: '40 g butter', catalog: BUTTER },
+    { quantity: 50, unit: 'g', raw_text: '50 g parmesan, grated', catalog: PARMESAN },
+    { quantity: null, unit: null, raw_text: 'salt', catalog: null },
+  ] });
+  assert.deepEqual(r, { whole: false, roles: ['starch', 'fat', 'flavour', 'flavour'] });
+});

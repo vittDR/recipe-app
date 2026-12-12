@@ -1,4 +1,4 @@
-import type { CatalogEntry } from './ingredients.ts';
+import { gramsOf, type CatalogEntry } from './ingredients.ts';
 import { isVegetable, traitsOf } from './classify.ts';
 
 // What each ingredient line does in its dish (design doc: "Ingredient roles:
@@ -15,9 +15,10 @@ import { isVegetable, traitsOf } from './classify.ts';
 // A dish that is one unit (a quiche, a lasagne, a pie) scales whole: every line
 // with the servings, nothing fitted part by part (RoleDraftResult.whole).
 //
-// Draft rules: they fill roles for imported recipes and make the first draft
-// for our own library, where a person confirms every line. Not wired into the
-// plate sizer yet.
+// Draft rules: they fill roles for imported recipes (role_source 'rule') and
+// made the first draft for our own library, where every line was reviewed
+// against the steps (role_source 'confirmed'). Stored on recipe_ingredients.role
+// and recipes.whole; not read by the plate sizer yet.
 //
 // Safe fallback: rules can't read a recipe the way a cook does, so a rule that
 // is unsure picks the role that moves the plate least (SCALES_LEAST_FIRST) and
@@ -203,4 +204,35 @@ export function draftRoles(lines: RoleLine[], opts: { title: string; steps: stri
     wholeUnsure: whole ? 'is the dish one unit that scales whole?' : undefined,
     lines: lines.map((l) => out.get(l.id)!),
   };
+}
+
+/** Where a stored role came from: a reviewed line of our library, the rules, or a person's own edit. */
+export const ROLE_SOURCES = ['confirmed', 'rule', 'user'] as const;
+export type RoleSource = (typeof ROLE_SOURCES)[number];
+export const isRole = (v: unknown): v is Role => typeof v === 'string' && (ROLES as readonly string[]).includes(v);
+
+/** An ingredient line as the import function and the seed build hold it. */
+export interface RecipeRoleLine {
+  quantity: number | null;
+  unit: string | null;
+  raw_text?: string | null;
+  name?: string;
+  catalog?: CatalogEntry | null;
+}
+
+/**
+ * Roles for a whole recipe, one per line in order, from the rules. `starchIsDish`
+ * is the classification's (parts.starch_is_dish); absent reads as the dish.
+ */
+export function rolesOfRecipe(input: {
+  title: string; steps: string[]; servings: number; starchIsDish?: boolean; ingredients: RecipeRoleLine[];
+}): { whole: boolean; roles: Role[] } {
+  const servings = input.servings > 0 ? input.servings : 1;
+  const lines: RoleLine[] = input.ingredients.map((i, k) => {
+    const entry = i.catalog ?? null;
+    const g = entry ? gramsOf(i, entry) : null;
+    return { id: String(k), raw: i.raw_text ?? i.name ?? '', catalog: entry, gramsPerServing: g === null ? null : g / servings };
+  });
+  const d = draftRoles(lines, { title: input.title, steps: input.steps, starchIsDish: input.starchIsDish !== false });
+  return { whole: d.whole, roles: d.lines.map((l) => l.role) };
 }
