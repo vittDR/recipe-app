@@ -6802,7 +6802,7 @@ body:has(.moment) .tabbar {
 .deal-back {
   position: absolute;
   inset: 0;
-  border-radius: 15px;
+  border-radius: 13px;
   background: #c24e33;
   box-shadow:
     0 1px 1px rgba(90, 25, 10, 0.25),
@@ -6874,7 +6874,7 @@ body:has(.moment) .tabbar {
   inset: 0;
   transform: rotateY(180deg);
   border: 4px solid #fff;
-  border-radius: 15px;
+  border-radius: 13px;
   background: var(--surface) center / cover no-repeat;
   box-shadow:
     0 1px 1px rgba(90, 25, 10, 0.2),
@@ -6910,7 +6910,7 @@ body:has(.moment) .tabbar {
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(var(--deal-mid) + 80px + 44px);
+  top: calc(var(--deal-mid) + 67px + 44px);
   margin: 0;
   height: 20px;
   text-align: center;
@@ -6935,7 +6935,7 @@ body:has(.moment) .tabbar {
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(var(--deal-mid) + 80px + 76px);
+  top: calc(var(--deal-mid) + 67px + 76px);
   display: flex;
   justify-content: center;
   gap: 6px;

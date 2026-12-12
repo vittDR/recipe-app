@@ -51,11 +51,11 @@ export const DEAL = {
   photoWait: 3000,
 };
 
-/** A card back's drawing (pt): its inner rule, the white disc and the bowl on it. Size and corners are each loader's. */
-export const DECK_CARD = { width: 120, height: 160, radius: 15, inset: 7, innerRadius: 11, disc: 38, icon: 20 };
+/** A card back (pt): its size and corners (every loader's), its inner rule, the white disc and the bowl on it. */
+export const DECK_CARD = { width: 100, height: 134, radius: 13, inset: 7, innerRadius: 11, disc: 38, icon: 20 };
 /** The deck's centre sits this much lower than the middle of the Swipe card's area (392 vs 376 on the 390 × 844 reference). */
 export const DECK_DROP = 16;
-/** Copy line: this far below the bottom of a 160 pt card centred on the deck; the dots 32 pt under it. */
+/** Copy line: this far below the bottom of a 134 pt card centred on the deck; the dots 32 pt under it. */
 export const COPY_GAP = 44;
 
 /**
@@ -74,18 +74,19 @@ export const EASE = {
 
 export type LoaderKind = 'cut' | 'spin' | 'cascade' | 'trick' | 'fail' | 'cardTrick';
 
+const SIZE = { width: DECK_CARD.width, height: DECK_CARD.height, radius: DECK_CARD.radius };
 /** Each loader's deck: how many cards, their size and corners, their colours (card 0 at the bottom), and where they turn. */
 export const LOADERS: Record<LoaderKind, { count: number; width: number; height: number; radius: number; colors: string[]; origin: 'bottom' | 'centre' }> = {
-  // Smaller, so its two halves fit side by side.
-  cut: { count: 6, width: 100, height: 134, radius: 13, colors: DECK_COLORS, origin: 'bottom' },
-  spin: { count: 6, width: 120, height: 160, radius: 15, colors: DECK_COLORS, origin: 'centre' },
-  cascade: { count: 6, width: 120, height: 160, radius: 15, colors: DECK_COLORS, origin: 'centre' },
+  // Every loader's cards are one size (DECK_CARD): small enough for Cut & mix's two halves to fit side by side.
+  cut: { count: 6, ...SIZE, colors: DECK_COLORS, origin: 'bottom' },
+  spin: { count: 6, ...SIZE, colors: DECK_COLORS, origin: 'centre' },
+  cascade: { count: 6, ...SIZE, colors: DECK_COLORS, origin: 'centre' },
   // Sage, blue, and the dish card on top in terracotta.
-  trick: { count: 3, width: 120, height: 160, radius: 15, colors: ['#5E8B6A', '#6F7FD6', '#C24E33'], origin: 'centre' },
+  trick: { count: 3, ...SIZE, colors: ['#5E8B6A', '#6F7FD6', '#C24E33'], origin: 'centre' },
   // Cut & mix's deck.
-  fail: { count: 6, width: 100, height: 134, radius: 13, colors: DECK_COLORS, origin: 'bottom' },
+  fail: { count: 6, ...SIZE, colors: DECK_COLORS, origin: 'bottom' },
   // Sage, blue, the star's yellow (⚠ design sign-off), and terracotta on top.
-  cardTrick: { count: 4, width: 120, height: 160, radius: 15, colors: ['#5E8B6A', '#6F7FD6', '#E0A526', '#C24E33'], origin: 'centre' },
+  cardTrick: { count: 4, ...SIZE, colors: ['#5E8B6A', '#6F7FD6', '#E0A526', '#C24E33'], origin: 'centre' },
 };
 
 /** The trick's dish card (it shows the first dish, and is the one revealed). */
@@ -268,8 +269,8 @@ const LAUNCH = [0.2, 0.7, 0.4, 1];
 /** Keyframes per card: ms after the tap, x, y, rotation, scale across, scale up and down, and the easing to the next (linear when none). */
 const CARD_TRICK_FRAMES: (readonly number[])[][] = [
   [[0, 0, 0, 0, 1, 1]],
-  [[0, 0, 0, 0, 1, 1], [600, 0, 0, 0, 1, 1], [950, -46, 6, -12, 1, 1], [1250, -46, 6, -12, 1, 1], [1550, 0, -1, 0, 1, 1]],
-  [[0, 0, -2.2, 0, 1, 1], [600, 0, -2.2, 0, 1, 1], [950, 46, 6, 12, 1, 1], [1250, 46, 6, 12, 1, 1], [1550, 0, -2.2, 0, 1, 1],
+  [[0, 0, 0, 0, 1, 1], [600, 0, 0, 0, 1, 1], [950, -38, 6, -12, 1, 1], [1250, -38, 6, -12, 1, 1], [1550, 0, -1, 0, 1, 1]],
+  [[0, 0, -2.2, 0, 1, 1], [600, 0, -2.2, 0, 1, 1], [950, 38, 6, 12, 1, 1], [1250, 38, 6, 12, 1, 1], [1550, 0, -2.2, 0, 1, 1],
     [3250, 0, -2.2, 0, 1, 1, ...LAUNCH], [3350, 0, -9, 0, 1, 1], [3500, 0, -4.4, 0, 1, 1]],
   [[0, 0, -4.4, 0, 1, 1], [1550, 0, -4.4, 0, 1, 1], [1850, 0, -18, -5, 1.04, 1.04], [2000, 0, -20, 4, 1.04, 1.04],
     [2150, 0, -18, -2, 1.04, 1.04], [2350, 0, 8, 0, 1.02, 0.94, ...LAUNCH], [2750, 0, -215, 540, 1, 1, 0.5, 0, 0.9, 0.5],
@@ -350,13 +351,13 @@ function cascadePose(i: number, t: number): Pose {
 
 // ── D · Magic trick (board v14) ──
 // The top card lifts 44 pt and turns to show the first dish, then face down
-// again; three cards go to x −126, 0, +126, the dish card in the middle; then
+// again; three cards go to x −106, 0, +106, the dish card in the middle; then
 // pairs trade places, the dish card always arcing over (72 pt up, ±6°) and the
 // other sliding under (14 pt down). Four swaps at least, more while the deck
 // isn't ready; then five sparkles around the dish card, and it's revealed.
 export const TRICK = {
   start: 500, lift: 350, show: 450, back: 300, up: 44,
-  dealAt: 1700, deal: 450, slot: 126, lean: 2,
+  dealAt: 1700, deal: 450, slot: 106, lean: 2,
   swapAt: 2250, swapEvery: 580, swap: 460, arc: 72, under: 14, tilt: 6, swaps: 4,
   sparkGap: 120, beat: 320,
 };
@@ -422,7 +423,7 @@ function trickPose(i: number, t: number, stop: number | null): Pose {
 }
 
 /** The five sparkles around the dish card (offsets from its centre), and when each pops after the beat starts (ms). */
-const SPARKS = [[-46, -94, 0], [50, -102, 60], [54, 70, 120], [-42, 92, 40], [4, -116, 100]];
+const SPARKS = [[-39, -79, 0], [42, -86, 60], [45, 59, 120], [-35, 77, 40], [3, -97, 100]];
 
 /**
  * The marks drawn over a loader's deck: the trick's sparkles, "Oops." (thrown
@@ -441,8 +442,8 @@ export const MARKS: Record<LoaderKind, Mark[]> = {
 /** Thrown too hard's and the card trick's marks: top left (from the deck's centre), then when each starts, pops, settles, starts going and is gone (ms after the tap). */
 const POPS: Partial<Record<LoaderKind, number[][]>> = {
   fail: [[67, 148, 1870, 1946, 1999, 2371, 2447]],
-  cardTrick: [[48, -100, 3150, 3300, 3400, 3450, 3650], [-90, -114, 3200, 3350, 3450, 3700, 3900],
-    [72, -100, 3280, 3430, 3530, 3750, 3950], [-86, 70, 3360, 3510, 3610, 3800, 4000]],
+  cardTrick: [[40, -84, 3150, 3300, 3400, 3450, 3650], [-76, -96, 3200, 3350, 3450, 3700, 3900],
+    [60, -84, 3280, 3430, 3530, 3750, 3950], [-72, 59, 3360, 3510, 3610, 3800, 4000]],
 };
 
 /** Mark `k` of loader `kind` at `t`: its top left (from the deck's centre), scale, turn and opacity (0: not showing). */
