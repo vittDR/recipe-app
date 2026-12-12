@@ -76,6 +76,8 @@ const SAUCE_DAIRY = /^(blue cheese|fontina|emmental|provolone|cottage cheese|cre
 const LEGUME_MAIN_G = 100;
 /** Cured meat up to this much a serving is the flavour base; more is a main. */
 const CURED_BASE_G = 20;
+/** Sauce dairy this heavy is the main when nothing else is (kadhi, a fromage blanc dip). */
+const DAIRY_MAIN_G = 100;
 /** Onion family from this much a serving, cut in pieces, is a vegetable of the dish. */
 const BASE_VEG_G = 100;
 /** Titles of dishes that are one unit and scale whole. */
@@ -171,7 +173,7 @@ export function draftRoles(lines: RoleLine[], opts: { title: string; steps: stri
   for (const l of proteins) {
     const n = name(l);
     const g = l.gramsPerServing ?? 0;
-    if (GRATED_CHEESE.test(n) || /grated|salata|crumbled|to serve/.test(l.raw.toLowerCase()) && hasTrait(l.catalog, 'protein', 'dairy')) set(l, { role: 'flavour', rule: 'grated or crumbled cheese' });
+    if (GRATED_CHEESE.test(n) || /grated|salata|crumbled|to serve/.test(l.raw.toLowerCase()) && hasTrait(l.catalog, 'protein', 'dairy') && n !== 'paneer') set(l, { role: 'flavour', rule: 'grated or crumbled cheese' });
     else if (SAUCE_DAIRY.test(n)) set(l, { role: 'flavour', rule: 'yogurt or a cheese that makes the sauce' });
     else if (SALTED_FISH.test(n) && g <= 30) set(l, { role: 'flavour', rule: 'salted fish as seasoning' });
     else if (CURED.test(n) && g <= CURED_BASE_G) set(l, { role: 'flavour', rule: `cured meat up to ${CURED_BASE_G} g a serving` });
@@ -186,6 +188,13 @@ export function draftRoles(lines: RoleLine[], opts: { title: string; steps: stri
     } else {
       set(l, { role: 'flavour', rule: 'small protein beside the main', unsure: `${name(l)}: flavour or a second main?` });
     }
+  }
+
+  // Dairy that is the dish's protein: main when there is no other main and it is a real portion.
+  if (![...out.values()].some((d) => d.role === 'main')) {
+    const dairy = lines.filter((l) => SAUCE_DAIRY.test(name(l)) && (l.gramsPerServing ?? 0) >= DAIRY_MAIN_G)
+      .sort((a, b) => proteinOf(b) - proteinOf(a))[0];
+    if (dairy) set(dairy, { role: 'main', rule: `dairy of ${DAIRY_MAIN_G} g or more with no other main`, unsure: 'is the dairy the dish\'s protein?' });
   }
 
   const whole = WHOLE.test(title);

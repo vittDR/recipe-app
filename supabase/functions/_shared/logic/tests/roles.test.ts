@@ -37,7 +37,7 @@ test('part of something takes its role: dough egg is starch, meatball crumbs are
 });
 
 test('yogurt is flavour wherever it goes; peas with no other protein are veg', () => {
-  const r = roles([line('r', entry('rice', 360, 7, ['starch:rice']), 75), line('y', entry('greek yogurt', 97, 9, ['protein:dairy', 'sauce:yogurt']), 100), line('v', entry('frozen peas', 81, 5.4, ['protein:legumes']), 150)], 'Pea pulao with raita', [], false);
+  const r = roles([line('r', entry('rice', 360, 7, ['starch:rice']), 75), line('y', entry('greek yogurt', 97, 9, ['protein:dairy', 'sauce:yogurt']), 60), line('v', entry('frozen peas', 81, 5.4, ['protein:legumes']), 150)], 'Pea pulao with raita', [], false);
   assert.deepEqual(r, { r: 'starch', y: 'flavour', v: 'veg' });
 });
 
@@ -70,4 +70,18 @@ test('tomatoes are veg in pieces, flavour once cooked into the sauce', () => {
 test('dishes made as one unit: quiche, ravioli, stuffed peppers; not pizzaiola or a tian-ending word', () => {
   for (const t of ['Leek quiche', 'Ricotta and lemon ravioli', 'Paneer-stuffed peppers', 'Italian baked pasta']) assert.equal(draft([], t).whole, true, t);
   for (const t of ['Turkey alla pizzaiola', 'Alsatian sauerkraut', 'Herb omelette']) assert.equal(draft([], t).whole, false, t);
+});
+
+test('dairy is the main only when there is no other main and it is 100 g a serving or more', () => {
+  const skyr = entry('skyr', 63, 11, ['protein:dairy', 'sauce:yogurt']);
+  const potato = entry('potatoes', 77, 2, ['starch:potato']);
+  assert.equal(roles([line('s', skyr, 200), line('p', potato, 200)], 'Kadhi with rice', [], false).s, 'main');
+  assert.equal(roles([line('s', skyr, 60), line('p', potato, 200)], 'Potatoes with herb dip', [], false).s, 'flavour');
+  const fish = entry('smoked mackerel', 260, 19, ['protein:fish']);
+  assert.deepEqual(roles([line('f', fish, 80), line('s', skyr, 125)], 'Mackerel salad with skyr dressing'), { f: 'main', s: 'flavour' });
+});
+
+test('grated or crumbled paneer is still the main', () => {
+  const paneer = entry('paneer', 296, 18, ['protein:dairy']);
+  assert.equal(roles([line('p', paneer, 90, '180 g paneer, grated')], 'Paneer-stuffed peppers').p, 'main');
 });

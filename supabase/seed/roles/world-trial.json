@@ -1,5 +1,5 @@
 {
- "about": "Blind test of the five-role rules (frozen at commit 4d534bc) on 100 own recipes from ten other cuisines (Mexican, Chinese, Japanese, Spanish, Greek, Thai, Middle Eastern, British, Korean, North African). Three reviewers gave every line a role from the steps without seeing the rules draft. whole marks a dish that scales as one unit. Lines with \"open\" wait for the owner. rule_role and rule_whole are what logic/roles.ts drafts.",
+ "about": "Blind test of the five-role rules (frozen at commit 4d534bc) on 100 own recipes from ten other cuisines (Mexican, Chinese, Japanese, Spanish, Greek, Thai, Middle Eastern, British, Korean, North African). Three reviewers gave every line a role from the steps without seeing the rules draft. whole marks a dish that scales as one unit. rule_role and rule_whole are what logic/roles.ts drafts. Open cases were settled by the four conventions decided on 12 Dec 2026.",
  "recipes": [
   {
    "id": "43a904db-41c6-56c6-9efe-ee6b7ae30125",
@@ -424,8 +424,7 @@
      "raw": "½ red onion, finely chopped",
      "role": "flavour",
      "rule_role": "flavour",
-     "note": "Finely chopped raw onion in the pico.",
-     "open": "Is 38 g a serving of finely chopped raw onion in the pico veg, or flavour as chosen?"
+     "note": "Convention 4: raw condiments are flavour."
     },
     {
      "id": "6f59c399-8790-4676-a9cb-2454db333b03",
@@ -1486,10 +1485,9 @@
     {
      "id": "e293daa6-99f7-41bc-b809-5d0a12f1b138",
      "raw": "0.5 onion, roughly chopped",
-     "role": "flavour",
+     "role": "main",
      "rule_role": "flavour",
-     "note": "Pulsed into the falafel mixture.",
-     "open": "Onion is pulsed into the falafel mix (38 g a serving); flavour as chosen, or main as part of the patty?"
+     "note": "Existing rule: part of the falafel, so it takes the main role."
     },
     {
      "id": "8834deb7-f07f-46ca-9145-0d28f6c8d78f",
@@ -1973,7 +1971,7 @@
      "raw": "100 g kimchi",
      "role": "flavour",
      "rule_role": "veg",
-     "open": "Kimchi is 50 g per serving eaten in the wraps: scale it as veg, or keep it as a flavour condiment?"
+     "note": "Convention 4: raw condiments are flavour."
     },
     {
      "id": "46fce2ce-478f-4240-ab2a-ab9877264c75",
@@ -2286,7 +2284,7 @@
      "raw": "1 red onion, thinly sliced",
      "role": "flavour",
      "rule_role": "flavour",
-     "open": "The lime-pickled red onion is 75 g per serving as a taco topping: scale it as veg, or keep it as a flavour condiment?"
+     "note": "Convention 4: raw condiments are flavour."
     },
     {
      "id": "47e050b6-9678-45df-bdd7-0880bbd823b5",
@@ -2775,7 +2773,7 @@
      "raw": "200 g skyr",
      "role": "flavour",
      "rule_role": "flavour",
-     "open": "The skyr is 100 g per serving but used as the dressing: keep it as flavour, or count it as main protein?"
+     "note": "Convention 1: dairy is main only with no other main and 100 g a serving or more."
     },
     {
      "id": "c329f203-dba4-4b26-8193-a66a7132b885",
@@ -4254,14 +4252,14 @@
      "raw": "500 ml soy milk, unsweetened",
      "role": "flavour",
      "rule_role": "flavour",
-     "open": "The soy milk is the broth (250 g per serving) and a main protein source: keep it as flavour, or scale it as main?"
+     "note": "Convention 1: dairy is main only with no other main and 100 g a serving or more."
     },
     {
      "id": "41ceec4c-94b3-4528-ab96-29116756e09b",
      "raw": "300 g tofu",
-     "role": "main",
+     "role": "flavour",
      "rule_role": "main",
-     "open": "Two thirds of the tofu is blended into the broth and one third is cubes on top: scale the line as main or as flavour?"
+     "note": "Convention 3: a line used two ways takes the role of the larger use (a tie takes the safer one). Two thirds is blended into the broth; the eggs are the main."
     },
     {
      "id": "8ee09cf2-51e5-45e2-b10b-473be3a6bfe9",
@@ -5278,7 +5276,7 @@
      "raw": "3 tomatoes, chopped",
      "role": "flavour",
      "rule_role": "veg",
-     "open": "The tomatoes (180 g per serving) cook only briefly into the veracruzana sauce: count them as flavour (sauce) or veg?"
+     "note": "Convention 2: a vegetable cooked into the sauce is flavour, whatever the amount."
     },
     {
      "id": "a4d4fe8e-db4a-46a1-8bec-64f0a8920988",
@@ -6179,7 +6177,7 @@
      "raw": "0.5 cucumber",
      "role": "flavour",
      "rule_role": "veg",
-     "open": "Half is grated into tzatziki and half diced into salad: split the line, or keep it as flavour?"
+     "note": "Convention 3: a line used two ways takes the role of the larger use (a tie takes the safer one)."
     },
     {
      "id": "2467fe7e-ff50-4878-b1d3-c953077a47fe",
@@ -6347,7 +6345,7 @@
      "raw": "300 g cherry tomatoes, halved",
      "role": "flavour",
      "rule_role": "flavour",
-     "open": "The cherry tomatoes (150 g per serving) collapse into the curry sauce but are in the title: flavour or veg?"
+     "note": "Convention 2: a vegetable cooked into the sauce is flavour, whatever the amount."
     },
     {
      "id": "aaaa37d1-10a3-45d5-88d1-0cf0e5bedbfd",
@@ -6553,8 +6551,7 @@
      "raw": "80 g feta, crumbled",
      "role": "flavour",
      "rule_role": "flavour",
-     "note": "Crumbled cheese in the filling.",
-     "open": "Feta is a 40 g filling layer in a vegetarian burrito; flavour per the cheese rule, or main?"
+     "note": "Convention 1: dairy is main only with no other main and 100 g a serving or more."
     },
     {
      "id": "7f9cc5d2-1739-4da8-b357-3b1b7584cf6b",
@@ -6706,7 +6703,7 @@
      "raw": "250 g skyr",
      "role": "flavour",
      "rule_role": "flavour",
-     "open": "125 g skyr a serving is the dressing: keep flavour, or count it as main protein?"
+     "note": "Convention 1: dairy is main only with no other main and 100 g a serving or more."
     },
     {
      "id": "d9086b36-fe68-4067-9011-d0a5c4074fd0",
@@ -6776,8 +6773,7 @@
      "raw": "250 g skyr",
      "role": "flavour",
      "rule_role": "flavour",
-     "note": "Horseradish yogurt sauce.",
-     "open": "Skyr is 125 g a serving as the horseradish sauce; keep as flavour per the yogurt rule, or main?"
+     "note": "Convention 1: dairy is main only with no other main and 100 g a serving or more."
     },
     {
      "id": "23c79287-1a0e-4ddd-8017-3628544d59e7",
@@ -6910,7 +6906,7 @@
      "raw": "250 g skyr",
      "role": "flavour",
      "rule_role": "flavour",
-     "open": "125 g skyr a serving whipped with feta as a base: keep flavour, or count it as main protein?"
+     "note": "Convention 1: dairy is main only with no other main and 100 g a serving or more."
     },
     {
      "id": "e56ba5d6-ab82-4472-abdf-e991949490f1",
@@ -6990,10 +6986,9 @@
     {
      "id": "5dc2b943-5565-4800-a9b1-05e233dbc953",
      "raw": "2 bell pepper, sliced",
-     "role": "veg",
+     "role": "flavour",
      "rule_role": "veg",
-     "note": "Half blitzed into sauce, half kept as pieces.",
-     "open": "Half the peppers are blitzed into the sauce and half served in pieces; veg for the whole line, or flavour?"
+     "note": "Convention 3: a line used two ways takes the role of the larger use (a tie takes the safer one)."
     },
     {
      "id": "756b9da8-fcd6-4217-a3ba-a36eb336de71",
@@ -7281,8 +7276,7 @@
      "raw": "2 tomato, diced",
      "role": "flavour",
      "rule_role": "veg",
-     "note": "Diced tomato briefly cooked in the soup.",
-     "open": "Diced tomatoes simmer about 7 min in the soup broth; veg (pieces) or flavour (cooked down)?"
+     "note": "Convention 2: a vegetable cooked into the sauce is flavour, whatever the amount."
     },
     {
      "id": "84865f97-47cd-4170-9a4d-7e63f366ade2",
@@ -7357,7 +7351,7 @@
      "raw": "400 ml soy milk, unsweetened",
      "role": "flavour",
      "rule_role": "flavour",
-     "open": "The soy milk is the ramen broth (200 g per serving): keep it as flavour, or scale it as main protein?"
+     "note": "Convention 1: dairy is main only with no other main and 100 g a serving or more."
     },
     {
      "id": "4a0f2e0c-e696-4c58-a879-7517b830f6f7",
@@ -7574,8 +7568,7 @@
      "raw": "1 bell pepper, red, diced",
      "role": "flavour",
      "rule_role": "veg",
-     "note": "Diced pepper cooked with onion as a sofrito.",
-     "open": "Is the 80 g diced red pepper in the arroz a sofrito base (flavour) or veg in pieces?"
+     "note": "Convention 2: a vegetable cooked into the sauce is flavour, whatever the amount."
     },
     {
      "id": "ff06aa95-075e-4a10-833e-c9031e5713cb",
@@ -7757,7 +7750,7 @@
      "raw": "200 g cherry tomatoes, halved",
      "role": "flavour",
      "rule_role": "flavour",
-     "open": "Halved tomatoes simmered only 4 min with the beans: veg in pieces, or flavour in the sauce?"
+     "note": "Convention 2: a vegetable cooked into the sauce is flavour, whatever the amount."
     },
     {
      "id": "fafb4ea7-2c3e-4118-bd27-04577f0870ba",
@@ -8325,7 +8318,7 @@
      "raw": "150 g edamame, frozen",
      "role": "veg",
      "rule_role": "main",
-     "open": "75 g edamame a serving beside tofu: veg topping, or a second main?"
+     "note": "Existing rule: a legume below 100 g a serving beside a main is not a main."
     },
     {
      "id": "04180b1b-7a38-47b7-a123-b7cce1426f45",
@@ -8500,7 +8493,7 @@
      "raw": "250 g mushrooms, mixed, sliced",
      "role": "veg",
      "rule_role": "veg",
-     "open": "The mushrooms (125 g per serving) stay in slices but form the ankake sauce: veg or flavour?"
+     "note": "Existing rule: it stays in slices, so it is veg."
     },
     {
      "id": "0ee80571-fa6d-4dc0-adf1-7523ac50c160",

@@ -1,5 +1,5 @@
 {
- "about": "French and Indian role trial, five roles (main, starch, veg, fat, flavour): roles reviewed line by line against each recipe's steps, then converted from the first eight-role review. whole marks a dish that scales as one unit. Lines with \"open\" wait for the owner's decision. rule_role is what logic/roles.ts drafts.",
+ "about": "French and Indian role trial, five roles (main, starch, veg, fat, flavour): roles reviewed line by line against each recipe's steps, then converted from the first eight-role review. whole marks a dish that scales as one unit. rule_role is what logic/roles.ts drafts. Open cases were settled by the four conventions decided on 12 Dec 2026.",
  "recipes": [
   {
    "id": "03cda661-245c-51fc-9d5e-8eb63aae54ee",
@@ -1652,7 +1652,7 @@
      "id": "e3a1d25e-d8eb-5120-8c3f-76e1e7c16129",
      "raw": "180 g paneer, grated",
      "role": "main",
-     "rule_role": "flavour",
+     "rule_role": "main",
      "note": "grated paneer is folded into the filling: the protein the dish is built around"
     },
     {
@@ -3208,8 +3208,9 @@
     {
      "id": "b5f09881-779f-4ad8-9910-980ef9792566",
      "raw": "250 g greek yogurt",
-     "role": "flavour",
-     "rule_role": "flavour"
+     "role": "main",
+     "rule_role": "main",
+     "note": "Convention 1: 125 g a serving (mostly the raita), no other main."
     },
     {
      "id": "5d1cd85a-3c98-4b57-9d26-f8f5065a3739",
@@ -3266,8 +3267,7 @@
      "raw": "250 g fromage blanc",
      "role": "flavour",
      "rule_role": "flavour",
-     "note": "fromage blanc is the herbed cheese dip spooned alongside (convention 1)",
-     "open": "A dairy line that is the dish's only real protein (kadhi, cervelle de canut, ricotta on pecorara): main, or flavour as now?"
+     "note": "Convention 1: dairy is main only with no other main and 100 g a serving or more. The eggs are the main."
     },
     {
      "id": "e8fdec9f-3598-54a3-b21b-faa5127794a9",
@@ -5459,7 +5459,7 @@
      "raw": "400 g spinach",
      "role": "flavour",
      "rule_role": "veg",
-     "open": "A vegetable cooked down into the gravy at 100 g or more a serving (palak spinach, egg-curry onions): veg, or flavour as now?"
+     "note": "Convention 2: a vegetable cooked into the sauce is flavour, whatever the amount."
     },
     {
      "id": "1a06c151-ac7b-55f1-850f-287c5f7c1a0d",
@@ -5578,8 +5578,7 @@
      "raw": "2 onion, finely chopped",
      "role": "flavour",
      "rule_role": "flavour",
-     "note": "finely chopped onion cooked golden as the gravy base",
-     "open": "A vegetable cooked down into the gravy at 100 g or more a serving (palak spinach, egg-curry onions): veg, or flavour as now?"
+     "note": "Convention 2: a vegetable cooked into the sauce is flavour, whatever the amount."
     },
     {
      "id": "5afc2dbf-c087-4451-bc57-18beab017685",
@@ -7136,10 +7135,9 @@
     {
      "id": "86cb6b43-53ba-571b-8113-00ebacf3bcbe",
      "raw": "400 g skyr",
-     "role": "flavour",
-     "rule_role": "flavour",
-     "note": "skyr is the body of the kadhi gravy (conv. 1); pakoras sit in it",
-     "open": "A dairy line that is the dish's only real protein (kadhi, cervelle de canut, ricotta on pecorara): main, or flavour as now?"
+     "role": "main",
+     "rule_role": "main",
+     "note": "Convention 1: dairy is main only with no other main and 100 g a serving or more. 200 g a serving, no other main."
     },
     {
      "id": "fd502e5a-e9d7-5077-a033-9593c19a07e6",
@@ -7505,7 +7503,7 @@
      "raw": "2 onion, thinly sliced",
      "role": "flavour",
      "rule_role": "flavour",
-     "open": "A vegetable cooked down into the gravy at 100 g or more a serving (palak spinach, egg-curry onions): veg, or flavour as now?"
+     "note": "Convention 2: a vegetable cooked into the sauce is flavour, whatever the amount."
     },
     {
      "id": "96c9c5b6-d66a-572f-a327-502e39a3bd25",
@@ -8783,7 +8781,7 @@
      "raw": "400 g spinach, tough stems removed",
      "role": "flavour",
      "rule_role": "veg",
-     "open": "A vegetable cooked down into the gravy at 100 g or more a serving (palak spinach, egg-curry onions): veg, or flavour as now?"
+     "note": "Convention 2: a vegetable cooked into the sauce is flavour, whatever the amount."
     },
     {
      "id": "c0d0c97b-0385-4a5f-afa5-e57e875f4db5",
@@ -9085,7 +9083,7 @@
      "id": "d95aa7fa-7f6c-5909-92a2-155fa411063d",
      "raw": "120 g paneer, crumbled",
      "role": "main",
-     "rule_role": "flavour"
+     "rule_role": "main"
     },
     {
      "id": "a2aea2a7-dba7-54f7-b54a-de5324643d5b",
