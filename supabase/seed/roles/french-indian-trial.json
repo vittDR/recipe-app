@@ -1525,7 +1525,7 @@
   {
    "id": "22ac2fdb-6c42-4e22-8be1-8969ffeeae90",
    "title": "Air-fryer paneer kathi rolls (Indian flatbread wraps)",
-   "whole": false,
+   "whole": true,
    "rule_whole": false,
    "lines": [
     {
@@ -1753,7 +1753,7 @@
   {
    "id": "b5b1cd3f-52f7-47b0-8e3c-b0f1cf3c75cb",
    "title": "Air-fryer prawn tikka wraps with mint yogurt",
-   "whole": false,
+   "whole": true,
    "rule_whole": false,
    "lines": [
     {
@@ -8146,7 +8146,7 @@
   {
    "id": "e9fde5a2-68e4-4fb3-b1cc-42862d288556",
    "title": "Masala omelette wraps with tomato and coriander",
-   "whole": false,
+   "whole": true,
    "rule_whole": false,
    "lines": [
     {
@@ -13061,7 +13061,7 @@
   {
    "id": "242cb166-89f4-56e2-9114-74e632bbb51e",
    "title": "Tofu bhurji (Indian-style scramble) wraps with Indian chopped salad",
-   "whole": false,
+   "whole": true,
    "rule_whole": false,
    "lines": [
     {
@@ -13709,7 +13709,7 @@
   {
    "id": "4afc507a-0be4-450b-955b-0a8eb8eb173c",
    "title": "Turkey kathi rolls (Indian flatbread wraps) with peppers, onion and cucumber raita",
-   "whole": false,
+   "whole": true,
    "rule_whole": false,
    "lines": [
     {

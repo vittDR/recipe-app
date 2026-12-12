@@ -42502,7 +42502,7 @@
         "it": "Salsa di pomodoro"
       }
     ],
-    "whole": false,
+    "whole": true,
     "roles_confirmed": true
   },
   {
@@ -43168,7 +43168,7 @@
         "it": "Burritos di zucca e fagioli neri"
       }
     ],
-    "whole": false,
+    "whole": true,
     "roles_confirmed": true
   },
   {
@@ -46580,7 +46580,7 @@
         "it": "Wrap di pollo stile Caesar"
       }
     ],
-    "whole": false,
+    "whole": true,
     "roles_confirmed": true
   },
   {
@@ -58148,7 +58148,7 @@
         "it": "Wrap di pollo cajun"
       }
     ],
-    "whole": false,
+    "whole": true,
     "roles_confirmed": true
   },
   {
@@ -63150,7 +63150,7 @@
         "it": "Wrap di gamberi tikka"
       }
     ],
-    "whole": false,
+    "whole": true,
     "roles_confirmed": true
   },
   {
@@ -64458,7 +64458,7 @@
         "it": "Kathi roll al paneer"
       }
     ],
-    "whole": false,
+    "whole": true,
     "roles_confirmed": true
   },
   {
@@ -64777,7 +64777,7 @@
         "it": "Burritos con fagioli neri e uova"
       }
     ],
-    "whole": false,
+    "whole": true,
     "roles_confirmed": true
   },
   {
@@ -82399,7 +82399,7 @@
         "it": "Yogurt"
       }
     ],
-    "whole": false,
+    "whole": true,
     "roles_confirmed": true
   },
   {
@@ -87854,7 +87854,7 @@
         "it": "Wrap di pollo buffalo"
       }
     ],
-    "whole": false,
+    "whole": true,
     "roles_confirmed": true
   },
   {
@@ -95585,7 +95585,7 @@
         "it": "Wrap di manzo bulgogi"
       }
     ],
-    "whole": false,
+    "whole": true,
     "roles_confirmed": true
   },
   {
@@ -95746,7 +95746,7 @@
         "it": "Wrap di pollo peri-peri"
       }
     ],
-    "whole": false,
+    "whole": true,
     "roles_confirmed": true
   },
   {
@@ -95902,7 +95902,7 @@
         "it": "Burritos di tacchino e fagioli neri"
       }
     ],
-    "whole": false,
+    "whole": true,
     "roles_confirmed": true
   },
   {
@@ -96205,7 +96205,7 @@
         "it": "Wrap di tofu satay"
       }
     ],
-    "whole": false,
+    "whole": true,
     "roles_confirmed": true
   },
   {
@@ -101347,7 +101347,7 @@
         "it": "Wrap di bhurji di tofu"
       }
     ],
-    "whole": false,
+    "whole": true,
     "roles_confirmed": true
   },
   {
@@ -103795,7 +103795,7 @@
         "it": "Wrap mu shu con tofu e uova"
       }
     ],
-    "whole": false,
+    "whole": true,
     "roles_confirmed": true
   },
   {
@@ -111809,7 +111809,7 @@
         "it": "Insalata greca"
       }
     ],
-    "whole": false,
+    "whole": true,
     "roles_confirmed": true
   },
   {
@@ -122985,7 +122985,7 @@
         "it": "Wrap di frittata con spinaci e cottage cheese"
       }
     ],
-    "whole": false,
+    "whole": true,
     "roles_confirmed": true
   },
   {
@@ -123562,7 +123562,7 @@
         "it": "Wrap di tofu strapazzato"
       }
     ],
-    "whole": false,
+    "whole": true,
     "roles_confirmed": true
   },
   {
@@ -148022,7 +148022,7 @@
         "it": "Salsa criolla"
       }
     ],
-    "whole": false,
+    "whole": true,
     "roles_confirmed": true
   },
   {
@@ -151636,7 +151636,7 @@
         "it": "Raita al cetriolo"
       }
     ],
-    "whole": false,
+    "whole": true,
     "roles_confirmed": true
   },
   {
@@ -189559,7 +189559,7 @@
       }
     ],
     "image_url": "/recipe-photos/peri-peri-chicken-wraps-with-slaw.webp",
-    "whole": false,
+    "whole": true,
     "roles_confirmed": true
   },
   {
@@ -190287,7 +190287,7 @@
       }
     ],
     "image_url": "/recipe-photos/masala-omelette-wraps-with-tomato-and-coriander.webp",
-    "whole": false,
+    "whole": true,
     "roles_confirmed": true
   },
   {

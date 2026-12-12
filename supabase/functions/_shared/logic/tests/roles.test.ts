@@ -116,3 +116,10 @@ test('a pickled vegetable is flavour; a dressed salad stays veg', () => {
   assert.equal(roles([fish, line('c', cucumber, 75)], 'Salmon bowl', ['Serve with the cucumber and the pickled ginger.']).c, 'veg');
   assert.equal(roles([fish, line('c', cucumber, 75)], 'Salmon bowl', ['For the salad, toss the cucumber with vinegar, sugar and oil.']).c, 'veg');
 });
+
+test('filled flatbreads, wraps and rolls scale whole; lettuce wraps and burrito bowls do not', () => {
+  for (const t of ['Spinach and cheese gözleme', 'Arayes (spiced beef-stuffed pitta)', 'Chicken enchiladas', 'Prawn rice paper rolls', 'Cajun chicken wraps', 'Turkey burritos', 'Haemul pajeon (seafood pancake)', 'Black bean quesadillas'])
+    assert.equal(draft([], t).whole, true, t);
+  for (const t of ['Turkey taco lettuce wraps', 'Beef burrito bowls', 'Pork belly-wrapped asparagus', 'Soya keema pav (spiced soy mince & bread rolls)', 'Fish tacos'])
+    assert.equal(draft([], t).whole, false, t);
+});

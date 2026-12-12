@@ -86,7 +86,9 @@ const DAIRY_MAIN_G = 100;
 /** Onion family from this much a serving, cut in pieces, is a vegetable of the dish. */
 const BASE_VEG_G = 100;
 /** Titles of dishes that are one unit and scale whole. */
-const WHOLE = /quiche|\btartes?\b|\btarts?\b|\bpies?\b|lasagn|gratin|moussaka|parmigiana|pastilla|calzone|\bpizzas?\b|frittata|strata|\btian\b|pasta bake|\bbaked (pasta|gnocchi|ziti|rigatoni|penne)|\bstuffed\b|ravioli|tortell|culurgion|agnolott|cappellett|cannelloni|pithivier|en croûte|wellington|galette/i;
+const WHOLE = /quiche|\btartes?\b|\btarts?\b|\bpies?\b|lasagn|gratin|moussaka|parmigiana|pastilla|calzone|\bpizzas?\b|frittata|strata|\btian\b|pasta bake|\bbaked (pasta|gnocchi|ziti|rigatoni|penne)|\bstuffed\b|ravioli|tortell|culurgion|agnolott|cappellett|cannelloni|pithivier|en croûte|wellington|galette|\bwraps?\b|burrito|\brolls?\b|enchilad|quesadill|gözleme|gozleme|arayes|hawawshi|\bpide\b|lahmacun|empanad|pajeon|\bjeon\b/i;
+/** Titles that match WHOLE but are eaten in parts: each fills their own, or a bowl. */
+const NOT_WHOLE = /lettuce (wraps?|cups?)|\bbowls?\b|-wrapped|bread rolls?|beef rolls?/i;
 /** Steps that say a line is cut into pieces (and eaten as one), against chopped fine or blended into a base. */
 const IN_PIECES = /\b(slice|sliced|wedge|chunk|petal|ring|quarter|halve|roast|roasted|grill|griddle|skewer)/;
 const FINE = /(finely|blend|purée|puree|grate|grated|mince|paste)/;
@@ -132,6 +134,7 @@ export function draftRoles(lines: RoleLine[], opts: { title: string; steps: stri
       return /pickl/.test(t) || (/sugar/.test(t) && !/\b(fry|fried|simmer|boil|bake|roast|stir-fry|sauté)\b/.test(t));
     });
   };
+  const isWhole = WHOLE.test(title) && !NOT_WHOLE.test(title);
   const out = new Map<string, RoleDraft>();
   const set = (l: RoleLine, d: Omit<RoleDraft, 'id'>) => out.set(l.id, { id: l.id, ...d });
 
@@ -188,7 +191,7 @@ export function draftRoles(lines: RoleLine[], opts: { title: string; steps: stri
       set(l, { role: 'starch', rule: 'egg in a dough' });
     } else if ((isPatty || isCoating) && g <= 30) {
       set(l, { role: 'main', rule: 'egg binding or coating the main' });
-    } else if (opts.starchIsDish && !WHOLE.test(title) && !/soup|stracciatella|brodo|noodle|fried rice|omelet/.test(title)
+    } else if (opts.starchIsDish && !isWhole && !/soup|stracciatella|brodo|noodle|fried rice|omelet/.test(title)
       && /carbonara|yolk|egg mixture|pour in the eggs|(beat|whisk)[^.]*(egg|yolk)[^.]*(cheese|parm|pecorino)/.test(text)
       && !/fried egg|poach|soft[- ]boiled|boiled egg|halved egg|fry the egg|scramble/.test(text)) {
       set(l, { role: 'flavour', rule: 'eggs that make the pasta sauce' });
@@ -230,7 +233,7 @@ export function draftRoles(lines: RoleLine[], opts: { title: string; steps: stri
     if (dairy) set(dairy, { role: 'main', rule: `dairy of ${DAIRY_MAIN_G} g or more with no other main`, unsure: 'is the dairy the dish\'s protein?' });
   }
 
-  const whole = WHOLE.test(title);
+  const whole = isWhole;
   return {
     whole,
     wholeUnsure: whole ? 'is the dish one unit that scales whole?' : undefined,

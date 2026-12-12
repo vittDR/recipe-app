@@ -1,5 +1,5 @@
 {
- "about": "Our remaining 708 own recipes, every line reviewed against the steps with the five roles and the decided conventions (12 Dec 2026). rule_role is what logic/roles.ts drafts. Lines with \"open\" kept the role that scales least; the question is for the owner. Decided 12 Dec 2026: legume threshold is dry weight (canned or cooked counts at 1/2.5); legumes cooked into rice are veg beside a main; pickled vegetables are flavour.",
+ "about": "Our remaining 708 own recipes, every line reviewed against the steps with the five roles and the decided conventions (12 Dec 2026). rule_role is what logic/roles.ts drafts. Lines with \"open\" kept the role that scales least; the question is for the owner. Decided 12 Dec 2026: legume threshold is dry weight (canned or cooked counts at 1/2.5); legumes cooked into rice are veg beside a main; pickled vegetables are flavour. Decided 12 Dec 2026: filled flatbreads, wraps and rolls are whole.",
  "recipes": [
   {
    "id": "fdde8429-a4ec-4a80-a427-e6923f6512d8",
@@ -3401,7 +3401,7 @@
   {
    "id": "b85afec3-ff92-4b1a-8281-70cc6566442d",
    "title": "Air-fryer buffalo chicken wraps with celery-carrot slaw",
-   "whole": false,
+   "whole": true,
    "lines": [
     {
      "id": "f8a5ae8a-37f3-4e81-9b0f-0ca0eed1254f",
@@ -4247,7 +4247,7 @@
   {
    "id": "cff8a106-01b5-4807-a083-2debdb70eb88",
    "title": "Air-fryer chicken and pepper wraps with Argentine salsa criolla (onion, pepper & tomato relish)",
-   "whole": false,
+   "whole": true,
    "lines": [
     {
      "id": "1198268f-63f5-49ba-9348-93f1c4b13815",
@@ -8913,7 +8913,7 @@
   {
    "id": "504053fb-d532-5d57-a3af-20c5bba801ee",
    "title": "Air-fryer musakhan rolls (sumac chicken & onions) with yogurt and chopped salad",
-   "whole": false,
+   "whole": true,
    "lines": [
     {
      "id": "44e62afc-3d29-5e82-8fff-3a2ede26b04b",
@@ -9537,7 +9537,7 @@
   {
    "id": "bd7129c2-a51c-45c4-8504-3ad78de16dff",
    "title": "Air-fryer peri-peri chicken wraps with sweetcorn and lemon yogurt",
-   "whole": false,
+   "whole": true,
    "lines": [
     {
      "id": "12c20a04-b4d1-4338-83d6-ccfd3322787f",
@@ -11942,7 +11942,7 @@
   {
    "id": "d1e79393-aa9c-50d3-a80a-5d947f0ad65a",
    "title": "Air-fryer spanakopita (spinach & feta pie) wraps with cottage cheese and Greek salad",
-   "whole": false,
+   "whole": true,
    "whole_open": "Are these baked, sealed spanakopita wraps a filled pie-like unit (whole) rather than ordinary wraps?",
    "lines": [
     {
@@ -17715,7 +17715,7 @@
   {
    "id": "8c6694d6-a78f-4a4e-b68a-0aa18ebd4294",
    "title": "Black bean and egg burritos with tomato salsa",
-   "whole": false,
+   "whole": true,
    "lines": [
     {
      "id": "cf8d3762-99b3-43a9-b2ef-16c4ca3746e2",
@@ -17820,7 +17820,7 @@
   {
    "id": "dbb3e9ce-6c2a-4fd6-855e-868e35eb2ecb",
    "title": "Black bean and pepper quesadillas",
-   "whole": false,
+   "whole": true,
    "lines": [
     {
      "id": "17541170-d687-4681-9158-d084ad50997c",
@@ -19213,7 +19213,7 @@
   {
    "id": "ee81462d-a8ef-4523-9134-12fc2046f793",
    "title": "Bulgogi beef wraps with quick-pickled cucumber",
-   "whole": false,
+   "whole": true,
    "lines": [
     {
      "id": "a0a74396-cb87-4784-9257-ca9c562dad11",
@@ -20058,7 +20058,7 @@
   {
    "id": "f006e547-e528-5078-be45-4fe999de4982",
    "title": "Cajun chicken wraps with sweetcorn salsa",
-   "whole": false,
+   "whole": true,
    "lines": [
     {
      "id": "56f42f29-5e85-5362-9675-cc749c40266a",
@@ -21328,7 +21328,7 @@
   {
    "id": "547accca-910e-44d6-8b35-b5f9621f0bd1",
    "title": "Chicken Caesar-style wraps",
-   "whole": false,
+   "whole": true,
    "lines": [
     {
      "id": "1c4b8d3e-0388-46b9-9ebf-f8428921a54e",
@@ -42257,7 +42257,7 @@
   {
    "id": "319f6629-9e84-4641-acc5-6f6acb653c83",
    "title": "Mu shu (cabbage & mushroom stir-fry) tofu and egg wraps with hoisin",
-   "whole": false,
+   "whole": true,
    "lines": [
     {
      "id": "80f9d428-2379-4fec-8c2c-02aaaeb09853",
@@ -46030,7 +46030,7 @@
   {
    "id": "94fbf0dc-fd2f-4ee1-a230-50bd5656ac4a",
    "title": "Peri-peri chicken wraps with slaw",
-   "whole": false,
+   "whole": true,
    "lines": [
     {
      "id": "6f759cc0-c14f-4832-a297-33af5f1dc7f0",
@@ -51701,7 +51701,7 @@
   {
    "id": "98289af0-4f4d-43ab-a504-5f6e55117731",
    "title": "Satay tofu wraps with crunchy slaw and edamame",
-   "whole": false,
+   "whole": true,
    "lines": [
     {
      "id": "f3653da1-321f-47b3-8c48-5f7b3d267609",
@@ -56934,7 +56934,7 @@
   {
    "id": "3441747d-f1d5-5cb2-801e-1b01bac7b832",
    "title": "Spinach and cottage cheese omelette wraps with tomato salsa",
-   "whole": false,
+   "whole": true,
    "lines": [
     {
      "id": "89cff3b4-04e7-5ed6-9fa5-4ba367b47b28",
@@ -59960,7 +59960,7 @@
   {
    "id": "dc36ee69-141f-570d-9d3f-ef48bfc85dc8",
    "title": "Tofu scramble wraps with black beans and spinach",
-   "whole": false,
+   "whole": true,
    "lines": [
     {
      "id": "f3f021ff-1012-5163-a485-10e5ade0267c",
@@ -61354,7 +61354,7 @@
   {
    "id": "d51cc5c8-fbce-455b-bef2-f2aa92cd8c5b",
    "title": "Turkey and black bean burritos with fresh tomato salsa",
-   "whole": false,
+   "whole": true,
    "lines": [
     {
      "id": "d74f0e8b-2fa1-4923-aa8e-9ab3a91e5f21",
