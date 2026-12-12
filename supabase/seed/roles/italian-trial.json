@@ -508,8 +508,7 @@
      "role": "sauce",
      "follows": "starch",
      "rule_role": "main",
-     "note": "gorgonzola is melted into the bechamel that coats the gnocchi",
-     "open": "Gorgonzola is the only protein but is melted into the bechamel: main (the cheese the dish is about) or sauce?"
+     "note": "convention 1 (protein that is also the sauce): it makes the sauce; as main it would be pushed to the protein goal"
     },
     {
      "id": "60468185-2836-4847-a3ac-9a640627735d",
@@ -617,8 +616,7 @@
      "raw": "250 g cherry tomatoes, halved",
      "role": "veg",
      "rule_role": "veg",
-     "note": "open: Cherry tomatoes cooked until they burst into the pan sauce: veg or sauce?",
-     "open": "Cherry tomatoes cooked until they burst into the pan sauce: veg or sauce?"
+     "note": "convention 2 (cooked tomatoes): cooked but stays in pieces"
     },
     {
      "id": "ede6d6f2-c7e4-4b43-a946-11c45b1fd2d5",
@@ -764,9 +762,10 @@
     {
      "id": "08316a26-5ca1-5833-849c-a41d7cdc73fb",
      "raw": "40 g Pecorino Romano, grated (or Pecorino di Amatrice)",
-     "role": "topping",
-     "follows": "plate",
-     "rule_role": "topping"
+     "role": "sauce",
+     "follows": "starch",
+     "rule_role": "topping",
+     "note": "convention 5 (cheese stirred in): stirred in to make the sauce"
     },
     {
      "id": "1f5d9f79-5c07-556f-9aff-cf4b6997c9ca",
@@ -1066,10 +1065,10 @@
     {
      "id": "30d97f30-055b-5126-97d9-1f06508cbed9",
      "raw": "30 g parmigiano reggiano, grated, to serve",
-     "role": "sauce",
-     "follows": "starch",
+     "role": "topping",
+     "follows": "plate",
      "rule_role": "topping",
-     "note": "burro e parmigiano: the cheese layered with butter is the dressing"
+     "note": "convention 5 (cheese stirred in): sprinkled to serve"
     },
     {
      "id": "6d370b98-c377-5af5-b877-e7a0718a9fdf",
@@ -1132,9 +1131,10 @@
     {
      "id": "7dea07f6-1d74-4f24-b5f6-eff7a776720b",
      "raw": "30 g parmesan, grated",
-     "role": "topping",
-     "follows": "plate",
-     "rule_role": "topping"
+     "role": "sauce",
+     "follows": "starch",
+     "rule_role": "topping",
+     "note": "convention 5 (cheese stirred in): stirred in to make the sauce"
     },
     {
      "id": "b2822ee3-477e-4b0e-bdff-fd356649fbb6",
@@ -1179,8 +1179,10 @@
     {
      "id": "4737124e-6f2f-4695-be7a-b9549528bf4d",
      "raw": "250 g cherry tomatoes, halved",
-     "role": "veg",
-     "rule_role": "veg"
+     "role": "sauce",
+     "rule_role": "veg",
+     "follows": "plate",
+     "note": "convention 2 (cooked tomatoes): crushed or cooked down"
     },
     {
      "id": "cc0e4be5-978d-4937-a2f2-810f7206b81f",
@@ -1976,8 +1978,7 @@
      "raw": "300 g cherry tomatoes, halved",
      "role": "veg",
      "rule_role": "veg",
-     "note": "open: Cherry tomatoes simmered into the sauce the cod cooks in: veg or sauce?",
-     "open": "Cherry tomatoes simmered into the sauce the cod cooks in: veg or sauce?"
+     "note": "convention 2 (cooked tomatoes): cooked but stays in pieces"
     },
     {
      "id": "03d35763-a8e5-4837-a844-29e1431a5df0",
@@ -2120,7 +2121,8 @@
      "raw": "20 g pecorino sardo, grated, to serve",
      "role": "topping",
      "follows": "plate",
-     "rule_role": "topping"
+     "rule_role": "topping",
+     "note": "convention 5: served on top"
     },
     {
      "id": "10cab796-6589-5be5-b2f0-39e4bcdf7e79",
@@ -2230,8 +2232,7 @@
      "role": "sauce",
      "follows": "starch",
      "rule_role": "main",
-     "note": "gorgonzola melted into the cheese sauce",
-     "open": "In four-cheese pasta the melted cheeses are both the protein and the sauce: main or sauce?"
+     "note": "convention 1 (protein that is also the sauce): it makes the sauce; as main it would be pushed to the protein goal"
     },
     {
      "id": "7b92f6e9-fce2-59d6-a8fd-8fcd53dc4d33",
@@ -2239,8 +2240,7 @@
      "role": "sauce",
      "follows": "starch",
      "rule_role": "main",
-     "note": "fontina melted into the cheese sauce",
-     "open": "In four-cheese pasta the melted cheeses are both the protein and the sauce: main or sauce?"
+     "note": "convention 1 (protein that is also the sauce): it makes the sauce; as main it would be pushed to the protein goal"
     },
     {
      "id": "aae1169a-834c-5a97-b791-44ae36cfa918",
@@ -2248,8 +2248,7 @@
      "role": "sauce",
      "follows": "starch",
      "rule_role": "main",
-     "note": "emmental melted into the cheese sauce",
-     "open": "In four-cheese pasta the melted cheeses are both the protein and the sauce: main or sauce?"
+     "note": "convention 1 (protein that is also the sauce): it makes the sauce; as main it would be pushed to the protein goal"
     },
     {
      "id": "e42bad0b-50af-5da1-a433-a58a9201ac2c",
@@ -2446,17 +2445,18 @@
     {
      "id": "41eacfce-4752-4bd4-b07f-ffe2326b55d1",
      "raw": "300 g cottage cheese",
-     "role": "main",
+     "role": "sauce",
      "rule_role": "main",
-     "note": "open: 150 g/serving cottage cheese is stirred into the gnocchi as the creamy sauce: main (with the eggs) or sauce?",
-     "open": "150 g/serving cottage cheese is stirred into the gnocchi as the creamy sauce: main (with the eggs) or sauce?"
+     "note": "convention 1 (protein that is also the sauce): it makes the sauce; as main it would be pushed to the protein goal",
+     "follows": "starch"
     },
     {
      "id": "2b02b22b-f7e0-4192-838a-6e464f7f8bb2",
      "raw": "30 g parmesan, grated",
-     "role": "topping",
-     "follows": "plate",
-     "rule_role": "topping"
+     "role": "sauce",
+     "follows": "starch",
+     "rule_role": "topping",
+     "note": "convention 5 (cheese stirred in): stirred in to make the sauce"
     },
     {
      "id": "300df2a6-6083-4931-81d2-598d2030fba7",
@@ -2720,9 +2720,10 @@
     {
      "id": "c3186465-7339-5a30-a205-f61656cdf080",
      "raw": "50 g parmesan, grated",
-     "role": "topping",
-     "follows": "plate",
-     "rule_role": "topping"
+     "role": "sauce",
+     "follows": "starch",
+     "rule_role": "topping",
+     "note": "convention 5 (cheese stirred in): stirred in to make the sauce"
     },
     {
      "id": "e10aae4a-af8c-5664-afde-8c1f324becbe",
@@ -2888,7 +2889,7 @@
      "role": "sauce",
      "follows": "starch",
      "rule_role": "topping",
-     "note": "parmesan tossed in until creamy, no protein: the sauce"
+     "note": "convention 5: tossed in off the heat until creamy"
     },
     {
      "id": "860c633e-e6d3-5598-83f9-a50249e726ab",
@@ -3169,7 +3170,7 @@
      "role": "sauce",
      "follows": "starch",
      "rule_role": "topping",
-     "note": "pecorino worked into the ricotta cream that sauces the pasta"
+     "note": "convention 5: worked into the ricotta cream"
     },
     {
      "id": "304d3f87-d7a6-5993-bfcb-466dfa4e8a82",
@@ -3220,8 +3221,7 @@
      "raw": "250 g cherry tomatoes, halved",
      "role": "veg",
      "rule_role": "veg",
-     "note": "open: Cherry tomatoes cooked 8 min into the sauce: veg or sauce?",
-     "open": "Cherry tomatoes cooked 8 min into the sauce: veg or sauce?"
+     "note": "convention 2 (cooked tomatoes): cooked but stays in pieces"
     },
     {
      "id": "74b92534-05da-5056-aaad-4309dee889c9",
@@ -4141,7 +4141,8 @@
      "raw": "30 g pecorino, grated, plus more to serve",
      "role": "topping",
      "follows": "plate",
-     "rule_role": "topping"
+     "rule_role": "topping",
+     "note": "convention 5: half rolled inside the beef, half served on top; not in the sauce"
     },
     {
      "id": "fd915b2d-79b3-5f82-8b05-4b67967c5190",
@@ -4262,7 +4263,8 @@
      "raw": "20 g parmesan, grated",
      "role": "topping",
      "follows": "plate",
-     "rule_role": "topping"
+     "rule_role": "topping",
+     "note": "convention 5: served on top"
     },
     {
      "id": "9cc21d68-fa50-421f-836c-8045f7d3e318",
@@ -4327,10 +4329,10 @@
     {
      "id": "169ac754-9040-555f-84d1-8dac02de66c4",
      "raw": "4 tbsp extra-virgin olive oil",
-     "role": "fat",
+     "role": "sauce",
      "rule_role": "fat",
-     "note": "open: see question",
-     "open": "The garlic-anchovy oil the pasta is tossed in is effectively the sauce: keep as cooking fat or call it sauce (follows starch)?"
+     "note": "convention 4 (oil that is the sauce): the oil is the sauce",
+     "follows": "starch"
     },
     {
      "id": "92babaeb-f1ae-5ff9-b1b3-68d82ffe28c9",
@@ -4658,10 +4660,9 @@
      "id": "06c08b3a-198e-5b33-84ee-a03ccaa82346",
      "raw": "1 l beef stock",
      "role": "sauce",
-     "follows": "starch",
+     "follows": "plate",
      "rule_role": "sauce",
-     "note": "open: see question",
-     "open": "The broth is served as the soup around the passatelli: sauce (follows starch) or cooking-liquid seasoning?"
+     "note": "convention 3 (soup stock): the body of the soup"
     },
     {
      "id": "ea79b6e0-18c2-598d-aac7-3e74183d350e",
@@ -4991,9 +4992,10 @@
     {
      "id": "1f20350c-1a48-5411-b952-dd2c028b8a81",
      "raw": "20 g parmesan, grated",
-     "role": "topping",
-     "follows": "plate",
-     "rule_role": "topping"
+     "role": "sauce",
+     "follows": "starch",
+     "rule_role": "topping",
+     "note": "convention 5 (cheese stirred in): stirred in to make the sauce"
     },
     {
      "id": "e56cf8a5-342a-5041-a34b-675f202b1530",
@@ -5137,8 +5139,7 @@
      "role": "seasoning",
      "follows": "plate",
      "rule_role": "topping",
-     "note": "raw says pancetta (matched as bacon: fine); 20 g fried in the soffritto as a flavour base",
-     "open": "20 g pancetta fried in the soffritto alongside provola as main: flavour-base seasoning or topping?"
+     "note": "convention 6 (cured meat in the base): 20 g a serving, fried in the base"
     },
     {
      "id": "87943d82-8710-5543-9c3d-279c86339588",
@@ -5247,10 +5248,10 @@
     {
      "id": "61d65a73-0be0-570c-9f84-466a3fc75eb4",
      "raw": "5 tbsp extra-virgin olive oil",
-     "role": "fat",
+     "role": "sauce",
      "rule_role": "fat",
-     "note": "open: see question",
-     "open": "Most of the 5 tbsp oil becomes the anchovy oil the spaghetti is tossed in: cooking fat or the sauce (follows starch)?"
+     "note": "convention 4 (oil that is the sauce): the oil is the sauce",
+     "follows": "starch"
     },
     {
      "id": "9bfecbc5-ad25-5865-9e8d-7db9fca3e806",
@@ -5317,10 +5318,10 @@
     {
      "id": "a264867f-25ed-478d-8c7f-b44dd82dc948",
      "raw": "750 ml vegetable stock",
-     "role": "seasoning",
+     "role": "sauce",
      "follows": "plate",
      "rule_role": "sauce",
-     "note": "stock is the cooking liquid of the soup"
+     "note": "convention 3 (soup stock): the body of the soup"
     },
     {
      "id": "e89e11b7-082e-4462-a2f0-b32083eadd15",
@@ -5420,10 +5421,10 @@
     {
      "id": "c15dc1c1-7517-5563-8911-6a601156af03",
      "raw": "700 ml vegetable stock",
-     "role": "seasoning",
+     "role": "sauce",
      "follows": "plate",
      "rule_role": "sauce",
-     "note": "stock is the cooking liquid of the soup"
+     "note": "convention 3 (soup stock): the body of the soup"
     },
     {
      "id": "10fe51b7-2348-5917-8500-20fd0c3dbc8f",
@@ -5598,11 +5599,10 @@
     {
      "id": "f1df9dbc-61cb-52af-8481-26aa2036cf4f",
      "raw": "40 g Pecorino Romano, grated",
-     "role": "topping",
-     "follows": "plate",
+     "role": "sauce",
+     "follows": "starch",
      "rule_role": "topping",
-     "note": "open: see question",
-     "open": "Pecorino is tossed in off the heat to make it creamy (mantecatura) but broad beans are the protein: topping or sauce (follows starch)?"
+     "note": "convention 5 (cheese stirred in): stirred in to make the sauce"
     },
     {
      "id": "73d563df-1f55-547b-85eb-1b470bed9e83",
@@ -5780,9 +5780,10 @@
     {
      "id": "f9a358d3-3943-5499-b907-bc26cdc494d5",
      "raw": "30 g parmesan, grated",
-     "role": "topping",
-     "follows": "plate",
-     "rule_role": "topping"
+     "role": "sauce",
+     "follows": "starch",
+     "rule_role": "topping",
+     "note": "convention 5 (cheese stirred in): stirred in to make the sauce"
     },
     {
      "id": "0c0afe63-e1b9-582a-b1c1-e7b4d3faa28f",
@@ -5955,8 +5956,7 @@
      "raw": "250 g cherry tomatoes, halved",
      "role": "veg",
      "rule_role": "veg",
-     "note": "open: see question",
-     "open": "Halved cherry tomatoes cooked 8 min with eggplant into the pasta sauce: veg or sauce (follows starch)?"
+     "note": "convention 2 (cooked tomatoes): cooked but stays in pieces"
     },
     {
      "id": "ce102bd3-4d6f-5399-b1eb-a5e324ef2f0f",
@@ -6044,7 +6044,8 @@
      "raw": "20 g parmesan, grated",
      "role": "topping",
      "follows": "plate",
-     "rule_role": "topping"
+     "rule_role": "topping",
+     "note": "convention 5: served on top"
     },
     {
      "id": "977cf869-9043-5e55-aa92-677ccbfa00bc",
@@ -6078,8 +6079,7 @@
      "role": "sauce",
      "follows": "starch",
      "rule_role": "main",
-     "note": "raw says gorgonzola (matched as blue cheese: fine); melted with milk it is the sauce",
-     "open": "100 g gorgonzola melted with milk is the sauce but also the only protein: sauce (follows starch) or main?"
+     "note": "convention 1 (protein that is also the sauce): it makes the sauce; as main it would be pushed to the protein goal"
     },
     {
      "id": "4417c154-c09e-5aa8-87a0-0d5b960ecd33",
@@ -6218,9 +6218,10 @@
     {
      "id": "9dbd6429-1173-5653-a4f0-5a1434c4cc56",
      "raw": "30 g parmesan, grated",
-     "role": "topping",
-     "follows": "plate",
-     "rule_role": "topping"
+     "role": "sauce",
+     "follows": "starch",
+     "rule_role": "topping",
+     "note": "convention 5 (cheese stirred in): stirred in to make the sauce"
     },
     {
      "id": "17f7b6e7-6c91-5faa-bbf7-2e67a7278a94",
@@ -6333,8 +6334,7 @@
      "role": "seasoning",
      "follows": "plate",
      "rule_role": "topping",
-     "note": "raw says pancetta (matched as bacon: fine); optional 20 g fried with the onion as flavour base",
-     "open": "Optional 20 g pancetta fried with the onion: flavour-base seasoning or topping/main?"
+     "note": "convention 6 (cured meat in the base): 20 g a serving, fried in the base"
     },
     {
      "id": "cda0f915-84a4-5bac-91d4-77ca1594d60b",
@@ -6358,7 +6358,7 @@
      "role": "sauce",
      "follows": "starch",
      "rule_role": "topping",
-     "note": "parmigiano beaten with the egg into the creamy finish"
+     "note": "convention 5: beaten with the egg into the sauce"
     },
     {
      "id": "495df008-c391-5567-9034-cfb530af333b",
@@ -6426,9 +6426,10 @@
     {
      "id": "19f92d03-cfb0-5370-b596-b09c3dabfb02",
      "raw": "30 g parmesan, grated",
-     "role": "topping",
-     "follows": "plate",
-     "rule_role": "topping"
+     "role": "sauce",
+     "follows": "starch",
+     "rule_role": "topping",
+     "note": "convention 5 (cheese stirred in): stirred in to make the sauce"
     },
     {
      "id": "463eb5b3-a546-5cab-a24d-130a5c628e5b",
@@ -6625,9 +6626,10 @@
     {
      "id": "a5441256-2100-500e-9151-28a136de0571",
      "raw": "30 g parmesan, grated",
-     "role": "topping",
-     "follows": "plate",
-     "rule_role": "topping"
+     "role": "sauce",
+     "follows": "starch",
+     "rule_role": "topping",
+     "note": "convention 5 (cheese stirred in): stirred in to make the sauce"
     },
     {
      "id": "3a0d7085-f066-54fa-83f4-193f9ea047dc",
@@ -6692,7 +6694,8 @@
      "raw": "20 g Pecorino Romano, grated",
      "role": "topping",
      "follows": "plate",
-     "rule_role": "topping"
+     "rule_role": "topping",
+     "note": "convention 5: served on top"
     },
     {
      "id": "63a02759-ad0f-5778-b38b-7a3193940141",
@@ -6860,10 +6863,10 @@
     {
      "id": "e6e5fc9b-2d83-51d2-8aa1-7abf5d840b43",
      "raw": "150 g ricotta",
-     "role": "main",
+     "role": "sauce",
      "rule_role": "main",
-     "note": "open: see question",
-     "open": "150 g ricotta is both the creamy sauce for the pasta and the only protein: main or sauce (follows starch)?"
+     "note": "convention 1 (protein that is also the sauce): it makes the sauce; as main it would be pushed to the protein goal",
+     "follows": "starch"
     },
     {
      "id": "b683709b-4d7e-51c6-b61a-72db53e0d366",
@@ -6928,8 +6931,10 @@
     {
      "id": "f734a690-a3fb-5009-9422-a78729498618",
      "raw": "250 g cherry tomatoes, halved",
-     "role": "veg",
-     "rule_role": "veg"
+     "role": "sauce",
+     "rule_role": "veg",
+     "follows": "starch",
+     "note": "convention 2 (cooked tomatoes): crushed or cooked down"
     },
     {
      "id": "8049223f-25aa-5419-99a7-f1dd3901906e",
@@ -7115,9 +7120,10 @@
     {
      "id": "a4c84d1d-0c86-53c4-8a08-4ded63df0268",
      "raw": "30 g parmesan, grated",
-     "role": "topping",
-     "follows": "plate",
-     "rule_role": "topping"
+     "role": "sauce",
+     "follows": "starch",
+     "rule_role": "topping",
+     "note": "convention 5 (cheese stirred in): stirred in to make the sauce"
     },
     {
      "id": "09b2ae39-8f13-5700-92fd-12941ba047d6",
@@ -7581,7 +7587,8 @@
      "raw": "10 g parmesan, finely grated",
      "role": "topping",
      "follows": "plate",
-     "rule_role": "topping"
+     "rule_role": "topping",
+     "note": "convention 5: served on top"
     },
     {
      "id": "9de26eea-a6b9-5a8b-9058-f5bc2645e6b9",
@@ -7748,7 +7755,8 @@
      "raw": "10 g parmesan, grated",
      "role": "topping",
      "follows": "plate",
-     "rule_role": "topping"
+     "rule_role": "topping",
+     "note": "convention 5: served on top"
     },
     {
      "id": "08fac707-c630-4cf9-a316-34f454f42ebe",
@@ -8059,9 +8067,10 @@
     {
      "id": "dcd0afb2-5942-4f2a-8009-c727bfffdced",
      "raw": "30 g parmesan, grated",
-     "role": "topping",
-     "follows": "plate",
-     "rule_role": "topping"
+     "role": "sauce",
+     "follows": "starch",
+     "rule_role": "topping",
+     "note": "convention 5 (cheese stirred in): stirred in to make the sauce"
     },
     {
      "id": "bbdf1165-1e19-4450-b562-facf45994250",
@@ -9009,10 +9018,10 @@
     {
      "id": "b7bbb089-3d32-45d3-9242-d57379c8540b",
      "raw": "900 ml vegetable stock",
-     "role": "seasoning",
+     "role": "sauce",
      "follows": "plate",
      "rule_role": "sauce",
-     "note": "stock used as cooking liquid = seasoning"
+     "note": "convention 3 (soup stock): the body of the soup"
     },
     {
      "id": "3a721a01-9e1a-4b55-bcb4-be491f2430bb",
@@ -9086,9 +9095,12 @@
     {
      "id": "0273d5af-4e55-4a91-969e-b1d7fb9614d9",
      "raw": "30 g parmesan, grated, plus extra to serve",
-     "role": "topping",
-     "follows": "plate",
-     "rule_role": "topping"
+     "role": "structure",
+     "follows": {
+      "line": "5390c348-9429-4ee3-a440-035cc00689bb"
+     },
+     "rule_role": "topping",
+     "note": "mixed into the ricotta filling"
     },
     {
      "id": "17a98161-cd99-4eda-86a8-e1ec1a709de3",
@@ -9284,8 +9296,7 @@
      "role": "sauce",
      "follows": "starch",
      "rule_role": "veg",
-     "note": "roasted tomatoes are squashed into a rough sauce for the gnocchi",
-     "open": "Roasted cherry tomatoes are squashed into a rough sauce: sauce for the gnocchi, or veg as roasted tomatoes?"
+     "note": "convention 2 (cooked tomatoes): crushed or cooked down"
     },
     {
      "id": "1ea63894-1df0-4014-bda9-ac34929711f0",
@@ -9357,10 +9368,9 @@
     {
      "id": "9df20940-5b45-4878-a32e-ff89b18cdd0c",
      "raw": "300 g cherry tomatoes, halved",
-     "role": "sauce",
-     "follows": "main",
+     "role": "veg",
      "rule_role": "veg",
-     "note": "tomatoes burst into the puttanesca sauce the salmon is cooked and served in"
+     "note": "convention 2 (cooked tomatoes): cooked but stays in pieces"
     },
     {
      "id": "259a4aee-5b42-4e77-803c-07626285bd07",
@@ -9548,7 +9558,8 @@
      "id": "8aae89b4-39fb-47e6-92e8-ae7b115732e6",
      "raw": "3 tomatoes, chopped",
      "role": "veg",
-     "rule_role": "veg"
+     "rule_role": "veg",
+     "note": "convention 2: warmed 3 min, stay in pieces"
     },
     {
      "id": "d950a0dd-5e2e-4906-b433-8c05b71b851b",
@@ -10382,10 +10393,10 @@
     {
      "id": "3b395999-a16e-408f-b703-f08122b5939e",
      "raw": "700 ml vegetable stock",
-     "role": "seasoning",
+     "role": "sauce",
      "follows": "plate",
      "rule_role": "sauce",
-     "note": "stock used as cooking liquid = seasoning"
+     "note": "convention 3 (soup stock): the body of the soup"
     },
     {
      "id": "7fc0b495-36e9-4088-ba81-10f368ded21f",
@@ -10441,10 +10452,10 @@
     {
      "id": "8c2789fc-7bde-5c38-9357-b4e7e86f61e3",
      "raw": "3 eggs",
-     "role": "main",
+     "role": "sauce",
      "rule_role": "main",
-     "note": "open: eggs make the sauce but are a major protein",
-     "open": "Eggs (83 g a serving) make the carbonara sauce: second main beside the tofu, or sauce?"
+     "note": "convention 1 (protein that is also the sauce): it makes the sauce; as main it would be pushed to the protein goal",
+     "follows": "starch"
     },
     {
      "id": "3361e9cc-66fa-5438-b403-04e000d656ca",
@@ -10554,7 +10565,8 @@
      "raw": "20 g parmesan, grated",
      "role": "topping",
      "follows": "plate",
-     "rule_role": "topping"
+     "rule_role": "topping",
+     "note": "convention 5: served on top"
     },
     {
      "id": "b6492138-1b37-47b5-8db8-041e5ffe0c39",
@@ -10602,8 +10614,7 @@
      "role": "sauce",
      "follows": "starch",
      "rule_role": "fat",
-     "note": "the oil emulsified with pasta water is the sauce of aglio e olio",
-     "open": "Oil in aglio e olio both cooks the garlic and becomes the emulsified sauce: sauce or cooking fat?"
+     "note": "convention 4 (oil that is the sauce): the oil is the sauce"
     },
     {
      "id": "7290c578-7ecc-540f-93d9-4dab81f2f4a2",
@@ -10777,18 +10788,18 @@
     {
      "id": "93d8e9f9-016f-5938-95ee-76ce93633473",
      "raw": "3 eggs, yolks only",
-     "role": "main",
+     "role": "sauce",
      "rule_role": "main",
-     "note": "open: eggs make the sauce but are the largest protein",
-     "open": "Eggs (about 110 g a serving) make the carbonara cream: main protein with the guanciale, or sauce?"
+     "note": "convention 1 (protein that is also the sauce): it makes the sauce; as main it would be pushed to the protein goal",
+     "follows": "starch"
     },
     {
      "id": "7d2a1ba5-ab66-544e-9c58-0e06e0657f46",
      "raw": "1 egg",
-     "role": "main",
+     "role": "sauce",
      "rule_role": "main",
-     "note": "open: eggs make the sauce but are the largest protein",
-     "open": "Eggs (about 110 g a serving) make the carbonara cream: main protein with the guanciale, or sauce?"
+     "note": "convention 1 (protein that is also the sauce): it makes the sauce; as main it would be pushed to the protein goal",
+     "follows": "starch"
     },
     {
      "id": "75235d88-da59-5b21-95f5-479e1d88996e",
@@ -10828,9 +10839,9 @@
      "id": "3f1eebea-4be0-5096-b42c-490a9ee80126",
      "raw": "400 g tomato, very ripe, chopped",
      "role": "sauce",
-     "follows": "starch",
      "rule_role": "veg",
-     "note": "raw chopped tomatoes are the raw pasta sauce"
+     "note": "convention 2: raw tomato sauce",
+     "follows": "starch"
     },
     {
      "id": "e9b5bfa3-7a52-5254-8061-8d34c07ba4f6",
@@ -11087,8 +11098,7 @@
      "role": "sauce",
      "follows": "starch",
      "rule_role": "main",
-     "note": "provolone is tossed with zucchini and water into the cream that coats the pasta",
-     "open": "Provolone del Monaco (30 g a serving) is the only protein but melts into the cream: is it the main or the sauce?"
+     "note": "convention 1 (protein that is also the sauce): it makes the sauce; as main it would be pushed to the protein goal"
     },
     {
      "id": "67a387f2-5d41-5301-a8ee-cc50c797379b",
@@ -11096,7 +11106,7 @@
      "role": "sauce",
      "follows": "starch",
      "rule_role": "topping",
-     "note": "parmigiano tossed into the cream sauce, not sprinkled"
+     "note": "convention 5: tossed into the zucchini cream"
     },
     {
      "id": "3b524be1-7f50-53c7-8d1c-85154a8af633",
@@ -11223,9 +11233,9 @@
      "id": "c8573559-8b9f-5673-9874-d8b72ee95e71",
      "raw": "300 g cherry tomatoes, halved",
      "role": "sauce",
-     "follows": "starch",
      "rule_role": "veg",
-     "note": "cherry tomatoes are pressed down into the sauce the spaghetti finish in"
+     "note": "convention 2: pressed and cooked into the sauce",
+     "follows": "starch"
     },
     {
      "id": "dcd98da8-8b53-5ed1-bc4e-a7a823bbfb61",
@@ -11255,7 +11265,7 @@
      "role": "sauce",
      "follows": "starch",
      "rule_role": "topping",
-     "note": "pecorino tossed in until creamy: the cheese is the sauce"
+     "note": "convention 5: tossed in until creamy"
     },
     {
      "id": "a1026688-c235-5890-8fa5-7f834e28a1e7",
@@ -11263,7 +11273,7 @@
      "role": "sauce",
      "follows": "starch",
      "rule_role": "topping",
-     "note": "parmigiano tossed in until creamy: the cheese is the sauce"
+     "note": "convention 5: tossed in until creamy"
     },
     {
      "id": "0e25b9be-4d5a-5d21-b48a-c28e58655637",
@@ -11307,9 +11317,9 @@
      "id": "85c26108-2b38-46dd-af19-762519011c85",
      "raw": "200 g cherry tomatoes, halved",
      "role": "sauce",
-     "follows": "starch",
      "rule_role": "veg",
-     "note": "cherry tomatoes simmered 8 min into the tomato sauce"
+     "note": "convention 2: simmered into the sauce with the tinned tomatoes",
+     "follows": "starch"
     },
     {
      "id": "607a7dd0-9433-484a-a1d1-638b3c8bc517",
@@ -11380,11 +11390,9 @@
     {
      "id": "b074cecd-a14b-54f0-a25e-3a879ae1060b",
      "raw": "150 g cherry tomatoes, halved",
-     "role": "sauce",
-     "follows": "starch",
+     "role": "veg",
      "rule_role": "veg",
-     "note": "cherry tomatoes cooked with the mussel liquid as the pasta sauce",
-     "open": "Halved cherry tomatoes cooked 3 min with the mussel liquid: part of the sauce or a vegetable?"
+     "note": "convention 2 (cooked tomatoes): cooked but stays in pieces"
     },
     {
      "id": "530975ac-1313-5c97-9df3-f637deaacbce",
@@ -11443,9 +11451,9 @@
      "id": "8d684837-4fbb-5b4e-977a-793c2642d0f7",
      "raw": "500 g tomato, ripe, peeled and chopped (or canned San Marzano)",
      "role": "sauce",
-     "follows": "starch",
      "rule_role": "veg",
-     "note": "tomatoes simmered 15 min to a thick sauce (raw allows canned)"
+     "note": "convention 2: cooked into the sauce",
+     "follows": "starch"
     },
     {
      "id": "708ea0a3-c116-5247-b446-1cf206a8aa03",
@@ -11880,8 +11888,7 @@
      "role": "sauce",
      "follows": "starch",
      "rule_role": "main",
-     "note": "cottage cheese is blitzed into the green sauce",
-     "open": "200 g cottage cheese blitzed into the green sauce: sauce, or a second protein main alongside the eggs?"
+     "note": "convention 1 (protein that is also the sauce): it makes the sauce; as main it would be pushed to the protein goal"
     },
     {
      "id": "48f77d77-dfd9-4e95-8b68-69af49a9480d",
@@ -11889,7 +11896,7 @@
      "role": "sauce",
      "follows": "starch",
      "rule_role": "topping",
-     "note": "pecorino is blitzed into the sauce, not sprinkled"
+     "note": "convention 5: blitzed into the sauce"
     },
     {
      "id": "b7d96a3a-a7b9-42e8-b2d1-e58b96464d25",
@@ -12030,11 +12037,10 @@
     {
      "id": "2c60b47d-fcbf-5ae2-b59e-4ecc1db71e23",
      "raw": "900 ml vegetable stock",
-     "role": "seasoning",
+     "role": "sauce",
      "follows": "plate",
      "rule_role": "sauce",
-     "note": "stock is the cooking liquid (convention: stock = seasoning)",
-     "open": "900 ml stock is the body of the soup: seasoning by the stock convention, or sauce follows plate?"
+     "note": "convention 3 (soup stock): the body of the soup"
     },
     {
      "id": "fca5582e-2118-5de7-bf80-941b59167acf",
@@ -12135,11 +12141,10 @@
     {
      "id": "3705ef81-57fd-4a68-88fc-b4bb1d8bc764",
      "raw": "1 l chicken stock",
-     "role": "seasoning",
+     "role": "sauce",
      "follows": "plate",
      "rule_role": "sauce",
-     "note": "stock is the cooking liquid (convention: stock = seasoning)",
-     "open": "1 l stock is the body of the soup: seasoning by the stock convention, or sauce follows plate?"
+     "note": "convention 3 (soup stock): the body of the soup"
     },
     {
      "id": "0b6ad1bb-5e49-4b27-be53-c5193381f9fd",
@@ -12330,8 +12335,7 @@
      "raw": "60 g pancetta, finely chopped",
      "role": "main",
      "rule_role": "topping",
-     "note": "raw says pancetta, matched as bacon: ragù meat cooked into the sauce = main",
-     "open": "30 g a serving of pancetta melted at the start of the ragù: second ragù meat (main) or soffritto seasoning?"
+     "note": "convention 6: 30 g a serving: a second ragù meat"
     },
     {
      "id": "5cc49b0d-88cd-5e51-9efb-6e568fd0abbb",
@@ -12507,7 +12511,7 @@
      "role": "sauce",
      "follows": "starch",
      "rule_role": "topping",
-     "note": "parmigiano tossed until glossy: part of the butter sauce"
+     "note": "convention 5: tossed in until glossy"
     },
     {
      "id": "6af954fe-05cc-505c-b7e9-c4bafc8626c2",
@@ -12555,7 +12559,7 @@
      "role": "sauce",
      "follows": "starch",
      "rule_role": "topping",
-     "note": "parmigiano tossed with the butter until glossy: part of the sauce"
+     "note": "convention 5: tossed in until glossy"
     },
     {
      "id": "c87ca9d0-5c96-565b-8914-395e6d4cf71e",
@@ -12743,7 +12747,7 @@
      "role": "sauce",
      "follows": "starch",
      "rule_role": "topping",
-     "note": "parmigiano is stirred into the pesto"
+     "note": "convention 5: in the pesto"
     },
     {
      "id": "0a0a3519-b8c6-5653-85d2-e2462aa530fe",
@@ -12751,7 +12755,7 @@
      "role": "sauce",
      "follows": "starch",
      "rule_role": "topping",
-     "note": "pecorino is stirred into the pesto"
+     "note": "convention 5: in the pesto"
     },
     {
      "id": "e096b693-669b-5ec4-9102-dc9945f1f6f6",
@@ -12818,7 +12822,7 @@
      "role": "sauce",
      "follows": "starch",
      "rule_role": "topping",
-     "note": "parmigiano is stirred into the walnut sauce"
+     "note": "convention 5: in the walnut sauce"
     },
     {
      "id": "b8508632-15bf-5386-827d-0363d26fb15c",
@@ -13433,7 +13437,8 @@
      "raw": "20 g parmesan, grated, to serve",
      "role": "topping",
      "follows": "plate",
-     "rule_role": "topping"
+     "rule_role": "topping",
+     "note": "convention 5: served on top"
     },
     {
      "id": "b81fce22-e359-4571-8421-c832cd78c24f",
@@ -13743,9 +13748,9 @@
      "id": "9b70663a-d222-4611-9182-a36b7c034d9d",
      "raw": "300 g cherry tomatoes, halved",
      "role": "sauce",
-     "follows": "main",
+     "follows": "plate",
      "rule_role": "veg",
-     "note": "cherry tomatoes squashed into the pizzaiola sauce for the turkey"
+     "note": "convention 2 (cooked tomatoes): crushed or cooked down"
     },
     {
      "id": "ff3ee4a2-d39f-4fc1-ba17-8c688bc4522b",
@@ -14119,11 +14124,10 @@
     {
      "id": "c620dbeb-82b6-4681-a3c8-aaf10e57a28d",
      "raw": "800 ml chicken stock",
-     "role": "seasoning",
+     "role": "sauce",
      "follows": "plate",
      "rule_role": "sauce",
-     "note": "stock is the cooking liquid (convention: stock = seasoning)",
-     "open": "800 ml stock is the body of the soup: seasoning by the stock convention, or sauce follows plate?"
+     "note": "convention 3 (soup stock): the body of the soup"
     },
     {
      "id": "b6a2a472-3dbf-4d75-ae1e-98f6446c34f9",
@@ -14285,8 +14289,7 @@
      "role": "seasoning",
      "follows": "plate",
      "rule_role": "topping",
-     "note": "raw says guanciale, matched as bacon: 15 g rendered as the flavour base",
-     "open": "15 g guanciale rendered at the start of the vignarola: seasoning base, or topping beside the eggs?"
+     "note": "convention 6 (cured meat in the base): 15 g a serving, fried in the base"
     },
     {
      "id": "a5ed50cb-59e0-4155-a06f-7cf97400ae66",
@@ -14387,8 +14390,7 @@
      "role": "sauce",
      "follows": "starch",
      "rule_role": "main",
-     "note": "cottage cheese is blitzed with beans into the sauce that coats the pasta",
-     "open": "250 g cottage cheese (the largest protein) is blitzed into the sauce: sauce, or main alongside the beans?"
+     "note": "convention 1 (protein that is also the sauce): it makes the sauce; as main it would be pushed to the protein goal"
     },
     {
      "id": "0474e023-5590-4ff5-a952-01b0e85b9fd6",
@@ -14618,9 +14620,10 @@
     {
      "id": "f7cd472f-a754-57f3-a052-212bcbf91848",
      "raw": "20 g parmesan, grated",
-     "role": "topping",
-     "follows": "plate",
-     "rule_role": "topping"
+     "role": "sauce",
+     "follows": "starch",
+     "rule_role": "topping",
+     "note": "convention 5 (cheese stirred in): stirred in to make the sauce"
     },
     {
      "id": "5b75e71a-fef2-596c-a48c-1fbdb1491b89",
