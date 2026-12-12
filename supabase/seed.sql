@@ -1078,10 +1078,6 @@ where p.household_id is null and p.ingredient = v.ingredient and p.name_en is di
 -- products that have no default yet, never overwrites one.
 select public.apply_product_defaults();
 
--- What one package holds (200 g of lardons, 20 cl of cream): recipe amounts
--- go on the list as whole packages. Fills products that have none.
-select public.apply_pack_sizes();
-
 -- Fat, carbohydrate and fibre per 100 g (approximate, like kcal and protein
 -- above) and classification traits, read by logic/classify.ts to describe a
 -- recipe from its ingredients: protein:<group>, starch:<base>,
@@ -1943,3 +1939,7 @@ on conflict do nothing;
 
 -- Staples are strict (migrations/20261210000001_learned_staples.sql).
 select public.narrow_staples();
+
+-- The measure recipe amounts round up to on the list (100 g of rice, 1 lemon).
+-- Fills products that have none; last, once the catalogue's traits are in.
+select public.apply_round_steps();

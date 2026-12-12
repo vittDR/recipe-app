@@ -3,7 +3,7 @@ import { combineProposals, type ListProposal } from '@logic/groceries.ts';
 import { productName } from '@logic/products.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { useCatalog } from '../lib/hooks.ts';
-import { inPackages, learnStaples as recordChoices, loadProposalsMany, putLinesOnList, type MealForList } from '../lib/listProposals.ts';
+import { learnStaples as recordChoices, loadProposalsMany, putLinesOnList, roundedUp, type MealForList } from '../lib/listProposals.ts';
 import { potQuantity } from '../lib/portion.ts';
 import { ingredientName, useGroceryCatalog } from '../lib/products.ts';
 import { useSession } from '../lib/session.tsx';
@@ -36,8 +36,8 @@ export function AddToListSheet({ open, onClose, onAdded, meals }: {
   const ingredientCatalog = useCatalog();
   const [busy, setBusy] = useState(false);
 
-  // In whole packages: 130 ml of cream goes on the list as 1 pot (inPackages).
-  const linesOf = (all: ListProposal<RecipeIngredient>[][]) => inPackages(combineProposals(all,
+  // Rounded up to each product's step: 22 g of rice goes on the list as 100 g (roundedUp).
+  const linesOf = (all: ListProposal<RecipeIngredient>[][]) => roundedUp(combineProposals(all,
     (k, i) => potQuantity(i, meals[k].recipe.servings, { factors: meals[k].potFactors, servings: meals[k].potServings }, ingredientCatalog)),
   catalog, ingredientCatalog);
 
@@ -81,9 +81,9 @@ export function AddToListSheet({ open, onClose, onAdded, meals }: {
   };
 
   const several = meals.length > 1;
-  /** What the recipes need when it went up to a package ("130 ml needed"), then the meals' days. */
+  /** What the recipes need when it was rounded up ("Needed: 22 g"), then the meals' days. */
   const metaOf = (l: (typeof lines)[number]) => [
-    l.needed?.quantity ? t('addToList.needed', { amount: kitchenText(l.needed.quantity, l.needed.unit) }) : '',
+    l.needed?.quantity && l.needed.quantity !== l.quantity ? t('addToList.needed', { amount: kitchenText(l.needed.quantity, l.needed.unit) }) : '',
     several ? l.meals.map((k) => meals[k].day).filter(Boolean).join(', ') : '',
   ].filter(Boolean).join(' · ') || undefined;
   return (

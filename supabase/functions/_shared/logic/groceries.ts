@@ -1,7 +1,7 @@
 // Grocery list grouping, "what's missing for this recipe" and where a recipe
 // line lands on the list. Used by the app.
 
-import { gramsOf, roundQuantity, type Aisle, type CatalogEntry } from './ingredients.ts';
+import { roundQuantity, type Aisle, type CatalogEntry } from './ingredients.ts';
 import { DAY_MS } from './time.ts';
 
 export const DEFAULT_AISLE_ORDER: Aisle[] = [
@@ -169,7 +169,7 @@ export interface CombinedProposal<T extends RecipeIngredientLike> {
   add: boolean;
   /** Already on the list or bought recently for some meal: leaving it out says nothing about the pantry. */
   covered: boolean;
-  /** Rounded up to the product's package (packLines): what the recipes need, in the package's unit. */
+  /** Rounded up to the product's step (roundLines): what the recipes need, in the step's unit. */
   needed?: { quantity: number | null; unit: string };
 }
 
@@ -215,133 +215,106 @@ export function scaleQuantity(q: number | null, recipeServings: number, potServi
   return roundQuantity((q * potServings) / recipeServings, unit);
 }
 
-/** How a product is sold: what one package holds (pack_qty of pack_unit), and the unit it's bought in (default_unit). */
-export interface PackInfo {
-  default_unit?: string | null;
-  pack_qty?: number | null;
-  pack_unit?: string | null;
+/** The measure a product's recipe amounts round up to on the list: a value and a unit (1 piece, 50 g, 100 g of rice, 50 ml). */
+export interface RoundStep {
+  step_qty?: number | null;
+  step_unit?: string | null;
 }
 
-/** Units a package's content is given in, by what they measure. */
+/** Units a recipe amount converts from, by what they measure. */
 const MEASURES: Record<string, { base: 'g' | 'ml' | 'piece'; factor: number }> = {
   g: { base: 'g', factor: 1 }, kg: { base: 'g', factor: 1000 },
   ml: { base: 'ml', factor: 1 }, cl: { base: 'ml', factor: 10 }, l: { base: 'ml', factor: 1000 },
   piece: { base: 'piece', factor: 1 },
 };
-export const PACK_UNITS = Object.keys(MEASURES);
-
-/** A package filled up to this much over is still one package: 210 g from a 200 g pack doesn't take a second. */
-export const PACK_TOLERANCE = 0.1;
+/** Units a step is given in. */
+export const STEP_UNITS = ['g', 'ml', 'piece'] as const;
+type Base = (typeof STEP_UNITS)[number];
 
 const norm = (u: string | null | undefined) => u?.trim().toLowerCase() || null;
 
-/**
- * A recipe amount in the base unit of a package (g, ml or piece), or null
- * when it can't be told: grams and millilitres are taken as equal (a pot of
- * cream, a bottle of wine), pieces go through the catalogue's weight of one.
- * No unit is a count ("2 eggs"), like gramsOf.
- */
-function inBase(quantity: number, unit: string | null, base: 'g' | 'ml' | 'piece', entry?: CatalogEntry): number | null {
-  const u = norm(unit) ?? 'piece';
-  const m = MEASURES[u];
-  if (m && m.base === base) return quantity * m.factor;
-  const grams = gramsOf({ quantity, unit: u }, entry);
-  if (grams === null) return null;
-  if (base !== 'piece') return grams;
-  return entry?.grams_per_unit ? grams / entry.grams_per_unit : null;
-}
+const validStep = (step: RoundStep | null | undefined) => {
+  const unit = norm(step?.step_unit);
+  return step?.step_qty && step.step_qty > 0 && unit && (STEP_UNITS as readonly string[]).includes(unit)
+    ? { qty: step.step_qty, unit: unit as Base } : null;
+};
 
 /**
- * The packages to buy for an amount: how many, in the unit the product is
- * bought in. A product bought by weight, volume or count in the package's
- * kind of unit reads as the packages' total (lardons in 200 g packs: 150 g →
- * 200 g, 300 g → 400 g; eggs by 6: 3 → 6 pieces); one bought in jars, cans,
- * packs or bunches reads as that many of them (cream in 20 cl pots: 130 ml →
- * 1 jar). An amount in the unit it's bought in counts as is (2 cans → 2 cans);
- * no amount at all ("parsley") is one package. Null when the product has no
- * package size or the amount can't be put in its unit: the line stays exact.
+ * A recipe amount rounded up to the next multiple of the product's step:
+ * rice by 100 g (22 g → 100 g, 160 g → 200 g), cream by 50 ml (130 ml →
+ * 150 ml), lemons by the piece (½ → 1, 150 g → 2 with the catalogue's weight
+ * of one). Grams and millilitres are taken as equal, and the amount keeps the
+ * one the recipe used (400 g of tinned tomatoes by 50 ml stays 400 g). A count
+ * stays a count, up to whole pieces (2 eggs stay 2, 4 drumsticks stay 4).
+ * `needed` is the amount before rounding, in the result's unit. Null when
+ * there's no step, no amount, or the amount is in spoons, pinches or a unit
+ * of its own (a bunch, a clove, a can): the line stays as the recipe says.
  */
-export function toPackages(
+export function roundUpToStep(
   quantity: number | null,
   unit: string | null,
-  pack: PackInfo | null | undefined,
+  step: RoundStep | null | undefined,
   entry?: CatalogEntry,
-): { quantity: number; unit: string; needed: number | null } | null {
-  const packUnit = norm(pack?.pack_unit);
-  const measure = packUnit ? MEASURES[packUnit] : undefined;
-  if (!pack?.pack_qty || !(pack.pack_qty > 0) || !measure) return null;
-  const size = pack.pack_qty * measure.factor;
-  const buyUnit = norm(pack.default_unit);
-  const buyMeasure = buyUnit ? MEASURES[buyUnit] : undefined;
-  // Bought as a total of the package's kind (g, kg, piece...), or counted in its own unit (jar, can...).
-  const byTotal = !buyUnit || buyMeasure?.base === measure.base;
-
-  let packs: number;
-  let needed: number | null = null;
-  if (quantity === null || !(quantity > 0)) {
-    packs = 1;
-  } else if (!byTotal && norm(unit) === buyUnit) {
-    packs = Math.ceil(quantity - 1e-9);
-  } else {
-    const need = inBase(quantity, unit, measure.base, entry);
-    if (need === null) return null;
-    needed = need;
-    packs = Math.max(1, Math.ceil(need / size - PACK_TOLERANCE));
+): { quantity: number; unit: string; needed: number } | null {
+  const s = validStep(step);
+  if (!s || quantity === null || !(quantity > 0)) return null;
+  const m = MEASURES[norm(unit) ?? 'piece'];
+  if (!m) return null;
+  let needed = quantity * m.factor;
+  let out: Base = m.base;
+  let size = s.qty;
+  if (s.unit === 'piece' && m.base !== 'piece') {
+    // Weighed amount, bought by the piece: through the weight of one.
+    if (!entry?.grams_per_unit) return null;
+    needed /= entry.grams_per_unit;
+    out = 'piece';
+  } else if (m.base === 'piece' && s.unit !== 'piece') {
+    size = 1; // a count, for something measured by weight: whole pieces
   }
-  if (!byTotal) return { quantity: packs, unit: buyUnit!, needed };
-  // The total in the bought unit when it's of the same kind (2 × 500 g as 1 kg), else the package's.
-  const out = buyMeasure ? buyUnit! : packUnit!;
-  return { quantity: Number(((packs * size) / MEASURES[out].factor).toFixed(3)), unit: out, needed };
+  // Up, but a float's dust (0.30000000000000004 of a step) isn't another step.
+  const steps = Math.max(1, Math.ceil(needed / size - 1e-9));
+  return { quantity: Number((steps * size).toFixed(3)), unit: out, needed };
 }
 
 /**
- * Rounds the sheet's lines up to whole packages (toPackages), one line per
- * product: what every meal needs of it is added up in the package's unit
- * first, whatever unit each recipe wrote it in, so 130 ml and 2 tbsp of cream
- * are one pot, not two. Lines of a product without a package size, and
- * amounts that can't be converted, stay as they were.
+ * Rounds the sheet's lines up to each product's step (roundUpToStep), one
+ * line per product and rounded unit: every meal's need is added up first,
+ * whatever unit each recipe wrote it in, so 130 ml and 10 cl of cream are
+ * 250 ml, not 150 + 100 ml. Products without a step, lines without an amount
+ * and amounts that can't be rounded stay as they were.
  */
-export function packLines<T extends RecipeIngredientLike>(
+export function roundLines<T extends RecipeIngredientLike>(
   lines: CombinedProposal<T>[],
-  packOf: (ingredient: T) => { pack: PackInfo | null | undefined; entry?: CatalogEntry } | null,
+  stepOf: (ingredient: T) => { step: RoundStep | null | undefined; entry?: CatalogEntry } | null,
 ): CombinedProposal<T>[] {
   const out: CombinedProposal<T>[] = [];
-  const byProduct = new Map<string, { line: CombinedProposal<T>; need: number | null }>();
+  const groups = new Map<string, { line: CombinedProposal<T>; need: number; unit: string; step: RoundStep; entry?: CatalogEntry }>();
   for (const line of lines) {
     const id = line.ingredient.product_id;
-    const info = id ? packOf(line.ingredient) : null;
-    const packUnit = norm(info?.pack?.pack_unit);
-    const measure = packUnit ? MEASURES[packUnit] : undefined;
-    // Checked here so lines that can't be packed are left out of the product's total.
-    const probe = info && toPackages(line.quantity, line.unit, info.pack, info.entry);
-    if (!id || !info || !measure || !probe) {
+    const info = id ? stepOf(line.ingredient) : null;
+    const probe = info && roundUpToStep(line.quantity, line.unit, info.step, info.entry);
+    if (!id || !info || !probe) {
       out.push(line);
       continue;
     }
-    // In the unit it's bought in ("2 cans"): as many packages' worth.
-    const need = line.quantity === null || !(line.quantity > 0) ? null
-      : probe.needed ?? probe.quantity * info.pack!.pack_qty! * measure.factor;
-    const group = byProduct.get(id);
+    const key = `${id}|${probe.unit}`;
+    const group = groups.get(key);
     if (!group) {
-      const entry = { line: { ...line, meals: [...line.meals] }, need };
-      byProduct.set(id, entry);
-      out.push(entry.line);
+      const g = { line: { ...line, meals: [...line.meals], key }, need: probe.needed, unit: probe.unit, step: info.step!, entry: info.entry };
+      groups.set(key, g);
+      out.push(g.line);
       continue;
     }
-    // A meal that names no amount still needs some: at least one package, which an amount elsewhere already makes.
-    if (need !== null) group.need = (group.need ?? 0) + need;
+    group.need += probe.needed;
     for (const m of line.meals) if (!group.line.meals.includes(m)) group.line.meals.push(m);
     group.line.add ||= line.add;
     group.line.covered ||= line.covered;
   }
-  for (const [id, g] of byProduct) {
-    const { pack, entry } = packOf(g.line.ingredient)!;
-    const base = MEASURES[norm(pack!.pack_unit)!].base;
-    const packed = toPackages(g.need, base, pack, entry)!;
-    g.line.quantity = packed.quantity;
-    g.line.unit = packed.unit;
-    g.line.key = `${id}|${packed.unit}`;
-    g.line.needed = g.need === null ? undefined : { quantity: Number(g.need.toFixed(2)), unit: base };
+  for (const g of groups.values()) {
+    const rounded = roundUpToStep(g.need, g.unit, g.step, g.entry)!;
+    g.line.quantity = rounded.quantity;
+    g.line.unit = rounded.unit;
+    g.line.needed = { quantity: Number(g.need.toFixed(2)), unit: g.unit };
   }
   return out;
 }
