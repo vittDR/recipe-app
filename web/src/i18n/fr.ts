@@ -372,6 +372,8 @@ export const fr: Dictionary = {
     steps: 'Étapes',
     servings_one: '{count} portion',
     servings_other: '{count} portions',
+    cost: 'Environ {price} la portion',
+    costPartial: 'Au moins {price} la portion',
     perServing: 'par portion',
     prep: 'Préparation {n} min',
     cook: 'Cuisson {n} min',

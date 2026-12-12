@@ -27,6 +27,8 @@ export interface CatalogEntry {
   /** Reference only: not counted in estimateMacros, the healthy rule or the classification. */
   sodium_mg_100g?: number | null;
   sat_fat_100g?: number | null;
+  /** Reference price, € per kg as sold (per litre for liquids): see estimateCost. */
+  price_eur_kg?: number | null;
   /** Classification traits (protein:fish, starch:rice, sauce:coconut, heat:1.5, liquid): see classify.ts. */
   traits?: string[] | null;
   grams_per_unit?: number | null;
@@ -440,6 +442,46 @@ export function estimateMacros(
     carbsGPerServing: per('carbs'),
     fiberGPerServing: per('fiber'),
     estimated,
+    unknown,
+  };
+}
+
+export interface CostEstimate {
+  /** Euros for the lines that could be priced, to the cent; null when none could. */
+  eur: number | null;
+  /** Some lines that count couldn't be priced (no amount, no weight, no price): the real cost is higher. */
+  partial: boolean;
+  /** Ingredients that could not be priced. */
+  unknown: string[];
+}
+
+/**
+ * What the ingredients cost at the catalogue's reference prices: the amounts
+ * used, not the packs bought, so a recipe isn't charged a whole jar of cumin.
+ * Optional lines are left out (not everyone buys them), and so is seasoning
+ * without an amount ("salt", "oil for frying"), as in estimateMacros. A rough
+ * figure: shops, brands and seasons move real prices by a third or more.
+ */
+export function estimateCost(
+  ingredients: { name: string; quantity: number | null; unit: string | null; catalog?: CatalogEntry; optional?: boolean }[],
+): CostEstimate {
+  let eur = 0;
+  let measured = 0;
+  const unknown: string[] = [];
+  for (const ing of ingredients) {
+    if (ing.optional) continue;
+    const entry = ing.catalog;
+    const grams = gramsOf(ing, entry);
+    if (!entry || entry.price_eur_kg == null || grams === null) {
+      if (!((entry?.seasoning || entry?.is_staple) && grams === null)) unknown.push(ing.name);
+      continue;
+    }
+    eur += (entry.price_eur_kg * grams) / 1000;
+    measured += 1;
+  }
+  return {
+    eur: measured === 0 ? null : Math.round(eur * 100) / 100,
+    partial: unknown.length > 0,
     unknown,
   };
 }

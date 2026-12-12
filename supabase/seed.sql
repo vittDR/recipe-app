@@ -1809,6 +1809,106 @@ from (values
 where c.name = v.name
   and (c.sodium_mg_100g, c.sat_fat_100g) is distinct from (v.sodium::real, v.sat_fat::real);
 
+-- Reference prices (migrations/20261230000001_catalog_prices.sql), € per kg
+-- as sold: per litre for liquids (wine, milk, cream, sauces), per litre as
+-- prepared for stock (from a cube or powder), per kg drained for canned pulses
+-- and vegetables. Approximate French supermarket averages, end of 2026, a
+-- mid-range or store brand: fresh herbs from a bunch, spices from a jar, eggs
+-- about 0.33 € each. Good enough for a recipe's rough cost (estimateCost), not
+-- for a receipt. Every catalogue ingredient has one (tests/prices_test.sql).
+-- Saffron is about 20,000 € a kg, but recipes ask for "a pinch", which the
+-- app weighs 0.5 g while a real pinch is a 0.1 g dose (about 2 €): its price
+-- is set so that a pinch costs what the dose does.
+update public.ingredient_catalog c
+set price_eur_kg = v.price
+from (values
+  -- produce
+  ('apple', 2.8), ('artichoke', 5), ('arugula', 15), ('asparagus', 10), ('avocado', 7),
+  ('bean sprouts', 6), ('beetroot', 3), ('bell pepper', 4), ('bok choy', 6), ('broad beans', 6),
+  ('broccoli', 3.5), ('brussels sprouts', 4), ('butternut squash', 2), ('cabbage', 1.8), ('carrot', 1.5),
+  ('cassava', 4), ('cauliflower', 3), ('celeriac', 2.5), ('celery', 3), ('cherry tomatoes', 6),
+  ('chives', 40), ('cucumber', 3), ('curry leaves', 80), ('daikon', 4), ('dill', 40),
+  ('eggplant', 3.5), ('endive', 3.5), ('fennel', 3.5), ('fresh basil', 40), ('fresh chilli', 15),
+  ('fresh coriander', 35), ('fresh mint', 40), ('galangal', 15), ('garlic', 9), ('ginger', 8),
+  ('green beans', 6), ('green papaya', 5), ('kaffir lime leaves', 100), ('kale', 7), ('leek', 2.5),
+  ('lemon', 3.5), ('lemongrass', 12), ('lettuce', 3.5), ('lime', 6), ('mushrooms', 5),
+  ('onion', 1.6), ('orange', 2.5), ('parsley', 30), ('parsnip', 3.5), ('peach', 4),
+  ('pear', 3), ('pearl onions', 5), ('perilla leaves', 60), ('pineapple', 2.5), ('potato', 1.5),
+  ('pumpkin', 2), ('radish', 6), ('rosemary', 50), ('sage', 60), ('scotch bonnet', 20),
+  ('shallot', 5), ('snow peas', 12), ('sorrel', 30), ('spinach', 6), ('spring onion', 8),
+  ('sweet potato', 3), ('tarragon', 60), ('thai basil', 60), ('thyme', 50), ('tomato', 3.5),
+  ('turnip', 2.5), ('zucchini', 2.8),
+  -- meat and fish
+  ('andouille sausage', 16), ('bacon', 11), ('beef steak', 25), ('beef stew meat', 15), ('char siu', 20),
+  ('chicken', 8), ('chicken breast', 13), ('chicken drumsticks', 5.5), ('chicken thigh', 8), ('chicken wings', 6),
+  ('chorizo', 15), ('clams', 14), ('cod fillet', 25), ('ground beef', 13), ('ground chicken', 12),
+  ('ground pork', 9), ('ground turkey', 11), ('hake', 16), ('ham', 15), ('kielbasa', 12),
+  ('lamb', 20), ('mackerel', 10), ('merguez', 11), ('mussels', 5), ('octopus', 22),
+  ('offal', 8), ('pork belly', 10), ('pork chop', 9), ('pork shoulder', 9), ('pork tenderloin', 14),
+  ('prawns', 18), ('prosciutto', 35), ('rabbit', 13), ('salmon fillet', 25), ('salt cod', 22),
+  ('salt pork', 10), ('sausage', 9), ('sea bass', 20), ('sea bream', 17), ('smoked haddock', 22),
+  ('smoked mackerel', 14), ('smoked salmon', 40), ('sole', 35), ('squid', 14), ('swordfish', 28),
+  ('trout', 16), ('tuna steak', 30), ('turkey breast', 13), ('turkey thigh', 6), ('veal', 25),
+  ('whole chicken', 6),
+  -- dairy, eggs, chilled
+  ('blue cheese', 16), ('butter', 10), ('cheddar', 14), ('cheese curds', 15), ('cottage cheese', 6),
+  ('cream', 4), ('cream cheese', 9), ('crème fraîche', 5), ('eggs', 6), ('emmental', 10),
+  ('feta', 13), ('fontina', 20), ('fromage blanc', 3), ('goat cheese', 16), ('greek yogurt', 4),
+  ('halloumi', 17), ('kefalotyri', 20), ('labneh', 9), ('milk', 1.1), ('mozzarella', 9),
+  ('paneer', 15), ('parmesan', 25), ('pecorino', 22), ('pizza dough', 4), ('plain yogurt', 2.5),
+  ('provola', 16), ('provolone', 15), ('puff pastry', 4.5), ('queso fresco', 14), ('reblochon', 15),
+  ('ricotta', 9), ('seitan', 15), ('skyr', 4), ('smoked tofu', 12), ('soy mince', 12),
+  ('tempeh', 14), ('tofu', 9), ('valtellina casera', 20),
+  -- bakery
+  ('bread', 4), ('gingerbread', 7), ('injera', 10), ('pita', 5), ('tortillas', 5),
+  -- pantry
+  ('aji amarillo paste', 25), ('aji panca paste', 25), ('almonds', 15), ('amba', 15), ('anchovies', 40),
+  ('baking powder', 20), ('baking soda', 8), ('balsamic vinegar', 6), ('bamboo shoots', 6), ('barbecue sauce', 6),
+  ('barley', 3), ('beef stock', 0.4), ('black beans', 3), ('black vinegar', 8), ('black-eyed beans', 3),
+  ('breadcrumbs', 4), ('buckwheat flour', 4), ('bulgur', 3), ('butter beans', 4), ('canned fava beans', 4),
+  ('canned tomatoes', 2), ('capers', 18), ('cashews', 20), ('chestnuts', 12), ('chicken stock', 0.4),
+  ('chickpeas', 2.5), ('chilli oil', 20), ('chipotle paste', 25), ('coconut milk', 4.5), ('coconut oil', 12),
+  ('corn', 3.5), ('cornstarch', 6), ('couscous', 2.5), ('curry paste', 18), ('dark soy sauce', 8),
+  ('dashi', 3), ('desiccated coconut', 10), ('dijon mustard', 5), ('doenjang', 15), ('doubanjiang', 15),
+  ('dried apricots', 12), ('dried chickpeas', 3), ('dried porcini', 80), ('dried shiitake', 50), ('dry yeast', 40),
+  ('farro', 5), ('fermented black beans', 15), ('fish sauce', 8), ('fish stock', 1), ('flour', 1),
+  ('gherkins', 8), ('glass noodles', 10), ('gnocchi', 4), ('gochujang', 15), ('gram flour', 5),
+  ('gravy mix', 15), ('green lentils', 4), ('harissa', 12), ('hoisin sauce', 10), ('honey', 12),
+  ('horseradish', 15), ('hot sauce', 15), ('kecap manis', 10), ('ketchup', 4), ('kidney beans', 3),
+  ('korean rice cakes', 10), ('light coconut milk', 4.5), ('maple syrup', 25), ('mayonnaise', 6), ('mirin', 10),
+  ('miso paste', 15), ('moong dal', 6), ('mustard', 4), ('nasi goreng paste', 20), ('noodles', 6),
+  ('nori', 150), ('olive oil', 9), ('olives', 12), ('oyster sauce', 10), ('panko', 10),
+  ('passata', 2), ('pasta', 2), ('peanut butter', 10), ('peanuts', 8), ('pesto', 15),
+  ('pickled ginger', 15), ('pine nuts', 50), ('pistachios', 30), ('polenta', 3), ('pomegranate molasses', 20),
+  ('preserved lemon', 15), ('prunes', 10), ('quinoa', 8), ('raisins', 8), ('red lentils', 4),
+  ('red pepper paste', 12), ('rice', 2.5), ('rice paper', 15), ('rice syrup', 12), ('rice vinegar', 6),
+  ('rice wine', 8), ('rose harissa', 30), ('sambal oelek', 15), ('sardines', 12), ('sauerkraut', 3.5),
+  ('sesame oil', 18), ('sesame seeds', 12), ('sev', 12), ('soba noodles', 12), ('soy milk', 1.8),
+  ('soy sauce', 7), ('sriracha', 12), ('ssamjang', 15), ('sugar', 1.2), ('sweet chilli sauce', 7),
+  ('tahini', 14), ('tamarind paste', 15), ('tomato paste', 5), ('tuna', 12), ('udon noodles', 7),
+  ('vegetable oil', 2.5), ('vegetable stock', 0.4), ('vinegar', 2), ('walnuts', 18), ('water chestnuts', 8),
+  ('white beans', 3), ('wood ear mushrooms', 60), ('worcestershire sauce', 12),
+  -- spices (from a jar: a few euros for 30 to 50 g)
+  ('ajwain', 40), ('aleppo pepper', 60), ('allspice', 60), ('baharat', 60), ('bay leaf', 80),
+  ('berbere', 60), ('black pepper', 40), ('bouquet garni', 50), ('cajun seasoning', 50), ('caraway seeds', 40),
+  ('cardamom', 120), ('chaat masala', 50), ('chili flakes', 50), ('chili powder', 40), ('cinnamon', 40),
+  ('cloves', 80), ('coriander seeds', 30), ('cumin', 40), ('curry powder', 35), ('dried fenugreek leaves', 50),
+  ('dried mexican chillies', 60), ('dried mint', 60), ('dried oregano', 60), ('dukkah', 50), ('fennel seeds', 40),
+  ('five-spice', 50), ('garam masala', 50), ('gochugaru', 50), ('ground coriander', 35), ('ground ginger', 45),
+  ('herbes de provence', 40), ('jerk seasoning', 60), ('kashmiri chili powder', 50), ('khmeli suneli', 60), ('msg', 15),
+  ('mustard seeds', 30), ('nigella seeds', 50), ('nutmeg', 80), ('paprika', 35), ('ras el hanout', 50),
+  ('saffron', 4000), ('salt', 1), ('shichimi', 100), ('sichuan pepper', 100), ('star anise', 80),
+  ('sumac', 50), ('turmeric', 35), ('white pepper', 60), ('za''atar', 50),
+  -- frozen
+  ('edamame', 8), ('frozen fries', 2.5), ('frozen peas', 3),
+  -- drinks, per litre
+  ('beer', 3), ('cider', 3.5), ('marsala', 12), ('red wine', 6), ('sherry', 12), ('white wine', 6),
+  -- other
+  ('kimchi', 15)
+) as v(name, price)
+where c.name = v.name
+  and c.price_eur_kg is distinct from v.price::real;
+
 -- Allergens (migrations/20261120000001_allergies.sql): the catalogue
 -- ingredients and preparations that contain each one. When unsure, a
 -- preparation is linked (curry paste often holds shrimp paste and fish

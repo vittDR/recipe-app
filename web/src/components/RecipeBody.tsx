@@ -4,6 +4,7 @@
 import type { ReactNode } from 'react';
 import { useI18n } from '../i18n/index.tsx';
 import { equipmentLabels, exoticIngredients } from '../lib/facets.ts';
+import { formatEuros, portionCost } from '../lib/cost.ts';
 import { useCatalog } from '../lib/hooks.ts';
 import type { Plate } from '../lib/portion.ts';
 import { groupIngredients, ingredientName } from '../lib/products.ts';
@@ -76,13 +77,16 @@ export function RecipeBody({ recipe, ingredients, portions, onPortions, atHome, 
   const steps = recipeSteps(recipe, locale);
   const anyHome = lines.some((g) => g.some((l) => atHome?.has(l.id)));
   const split = recipe.prep_min != null && recipe.cook_min ? t('recipe.split', { prep: recipe.prep_min, cook: recipe.cook_min }) : null;
+  // Rough cost at reference prices: the pot over the portions it makes.
+  const cost = portionCost(ingredients, catalog, portions);
+  const costText = cost && t(cost.partial ? 'recipe.costPartial' : 'recipe.cost', { price: formatEuros(cost.eur, locale) });
 
   return (
     <div className="recipe-body">
       {overline && <span className="t-label muted">{overline}</span>}
       <h1 className="t-title-m m-0">{recipeTitle(recipe, locale)}</h1>
       <RecipeFacts recipe={recipe} plate={plate} />
-      {(portions != null || cookware.length > 0 || split) && (
+      {(portions != null || cookware.length > 0 || split || costText) && (
         <div className="recipe-body__meta">
           {portions != null && (
             <span className="row">
@@ -92,6 +96,7 @@ export function RecipeBody({ recipe, ingredients, portions, onPortions, atHome, 
           )}
           {cookware.length > 0 && <span className="row"><Icon name="pot" size={18} strokeWidth={2.5} /> {cookware.join(' · ')}</span>}
           {split && <span className="row"><Icon name="clock" size={18} strokeWidth={2.5} /> {split}</span>}
+          {costText && <span className="row"><Icon name="basket" size={18} strokeWidth={2.5} /> {costText}</span>}
         </div>
       )}
 

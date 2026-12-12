@@ -7,6 +7,7 @@ import type { ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useCatalog } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
+import { formatEuros, portionCost } from '@web/lib/cost.ts';
 import { equipmentLabels, exoticIngredients } from '@web/lib/facets.ts';
 import type { Plate } from '@web/lib/portion.ts';
 import { groupIngredients, ingredientName } from '@web/lib/products.ts';
@@ -85,13 +86,16 @@ export function RecipeBody({ recipe, ingredients, portions, onPortions, atHome, 
   const anyHome = lines.some((g) => g.some((l) => atHome?.has(l.id)));
   const split = recipe.prep_min != null && recipe.cook_min ? t('recipe.split', { prep: recipe.prep_min, cook: recipe.cook_min }) : null;
   const metaText = [type.callout, { fontSize: 15, color: c['ink-2'] }];
+  // Rough cost at reference prices: the pot over the portions it makes.
+  const cost = portionCost(ingredients, catalog, portions);
+  const costText = cost && t(cost.partial ? 'recipe.costPartial' : 'recipe.cost', { price: formatEuros(cost.eur, locale) });
 
   return (
     <View style={{ gap: space(4) }}>
       {overline != null && (typeof overline === 'string' ? <T v="label" color="muted">{overline}</T> : overline)}
       <T v="title-m" accessibilityRole="header">{recipeTitle(recipe, locale)}</T>
       <RecipeFacts recipe={recipe} plate={plate} />
-      {(portions != null || cookware.length > 0 || split) && (
+      {(portions != null || cookware.length > 0 || split || costText) && (
         <View style={{ gap: space(2) }}>
           {portions != null && (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
@@ -114,6 +118,12 @@ export function RecipeBody({ recipe, ingredients, portions, onPortions, atHome, 
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
               <Icon name="clock" size={18} strokeWidth={2.5} color={c['ink-2']} />
               <T style={metaText}>{split}</T>
+            </View>
+          )}
+          {costText && (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
+              <Icon name="basket" size={18} strokeWidth={2.5} color={c['ink-2']} />
+              <T style={metaText}>{costText}</T>
             </View>
           )}
         </View>

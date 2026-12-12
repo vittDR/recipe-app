@@ -377,6 +377,9 @@ export const en = {
     steps: 'Steps',
     servings_one: '{count} portion',
     servings_other: '{count} portions',
+    /** The rough cost per portion, from reference prices; `costPartial` when some ingredients couldn't be priced. */
+    cost: 'About {price} a portion',
+    costPartial: 'At least {price} a portion',
     perServing: 'per serving',
     prep: 'Prep {n} min',
     cook: 'Cooking {n} min',

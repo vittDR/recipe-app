@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Catalog, combineAmounts, estimateMacros, parseIngredientLine, dietClassOf } from '../ingredients.ts';
+import { Catalog, combineAmounts, estimateCost, estimateMacros, parseIngredientLine, dietClassOf } from '../ingredients.ts';
 
 const catalog = new Catalog([
   { name: 'spinach', name_fr: 'épinards', name_it: 'spinaci', aliases: ['baby spinach'], default_aisle: 'produce', is_staple: false, kcal_100g: 23, protein_100g: 2.9, grams_per_unit: 30, diet_class: 'veg' },
@@ -138,4 +138,27 @@ test('a recipe with nothing measured has unknown calories, not zero', () => {
 test('combining amounts never divides by a weightless line', () => {
   const r = combineAmounts([{ quantity: 2, unit: 'clove' }, { quantity: 1, unit: 'tsp' }], { name: 'x', default_aisle: 'other', is_staple: false });
   assert.ok(r && Number.isFinite(r.quantity));
+});
+
+test('estimateCost prices the amounts used at the reference prices', () => {
+  const priced = new Catalog([
+    { name: 'pasta', default_aisle: 'pantry', is_staple: false, price_eur_kg: 2, grams_per_unit: 85 },
+    { name: 'chicken breast', default_aisle: 'meat_fish', is_staple: false, price_eur_kg: 13, grams_per_unit: 150 },
+    { name: 'olive oil', default_aisle: 'pantry', is_staple: true, price_eur_kg: 9, grams_per_unit: 14 },
+    { name: 'salt', default_aisle: 'spices', is_staple: true, price_eur_kg: 1 },
+    { name: 'parsley', default_aisle: 'produce', is_staple: false, price_eur_kg: 30, grams_per_unit: 1 },
+    { name: 'mystery herb', default_aisle: 'produce', is_staple: false },
+  ]);
+  const line = (name: string, quantity: number | null, unit: string | null, optional = false) =>
+    ({ name, quantity, unit, optional, catalog: priced.find(name) });
+  // 400 g pasta (0.80) + 2 breasts, 300 g (3.90) + 2 tbsp oil, 30 g (0.27); salt without an amount says nothing.
+  const c = estimateCost([line('pasta', 400, 'g'), line('chicken breast', 2, null), line('olive oil', 2, 'tbsp'), line('salt', null, null)]);
+  assert.deepEqual(c, { eur: 4.97, partial: false, unknown: [] });
+  // Optional lines don't count; an item with no price, or not in the catalogue, makes the figure partial.
+  const p = estimateCost([line('pasta', 400, 'g'), line('parsley', 10, 'g', true), line('mystery herb', 5, 'g'),
+    { name: 'dragon fruit', quantity: 1, unit: null }]);
+  assert.deepEqual(p, { eur: 0.8, partial: true, unknown: ['mystery herb', 'dragon fruit'] });
+  // A non-staple without an amount can't be priced either.
+  assert.deepEqual(estimateCost([line('parsley', null, null)]), { eur: null, partial: true, unknown: ['parsley'] });
+  assert.deepEqual(estimateCost([]), { eur: null, partial: false, unknown: [] });
 });
