@@ -1,11 +1,9 @@
-import burger from '../assets/deck/burger.webp';
 import croqueMonsieur from '../assets/deck/croque-monsieur.webp';
 import curry from '../assets/deck/curry.webp';
 import greekSalad from '../assets/deck/greek-salad.webp';
 import herbOmelette from '../assets/deck/herb-omelette.webp';
 import mushroomRisotto from '../assets/deck/mushroom-risotto.webp';
 import pasta from '../assets/deck/pasta.webp';
-import pizza from '../assets/deck/pizza.webp';
 import pokeBowl from '../assets/deck/poke-bowl.webp';
 import roastChicken from '../assets/deck/roast-chicken.webp';
 import salmon from '../assets/deck/salmon.webp';
@@ -20,13 +18,11 @@ import type { Diet, Mood } from './types.ts';
 /** Illustrated recipe cards for the deck fans (Tonight, no match), by the colour of the card. */
 const CARDS = {
   pasta: [pasta, 'green'],
-  pizza: [pizza, 'yellow'],
   stirFry: [stirFry, 'cream'],
   tacos: [tacos, 'pink'],
   salmon: [salmon, 'blue'],
   shakshuka: [shakshuka, 'teal'],
   curry: [curry, 'lilac'],
-  burger: [burger, 'peach'],
   steak: [steak, 'rose'],
   mushroomRisotto: [mushroomRisotto, 'mauve'],
   scallops: [scallops, 'blue'],
@@ -43,10 +39,10 @@ type Card = keyof typeof CARDS;
 export const TRICK_DISH: string = pokeBowl;
 
 /** What each card shows, for the diets: meat, fish (or seafood), or neither. */
-const MEAT: Card[] = ['burger', 'croqueMonsieur', 'roastChicken', 'steak', 'tacos'];
+const MEAT: Card[] = ['croqueMonsieur', 'roastChicken', 'steak', 'tacos'];
 const FISH: Card[] = ['salmon', 'scallops', 'pokeBowl'];
 /** Meat-free cards that still show eggs or dairy: kept from vegans. */
-const NOT_VEGAN: Card[] = ['herbOmelette', 'shakshuka', 'pizza', 'greekSalad'];
+const NOT_VEGAN: Card[] = ['herbOmelette', 'shakshuka', 'greekSalad'];
 
 /**
  * The cards a diet can be shown: no meat for pescatarians, neither meat nor
@@ -68,7 +64,7 @@ function dietCards(diet: Diet): { ok: Card[]; last: Card[] } {
  * fewer cards than a fan needs is topped up from the others.
  */
 const MOOD_ART: Record<Exclude<Mood, 'any'>, Card[]> = {
-  comfort: ['pasta', 'pizza', 'curry', 'burger', 'shakshuka', 'croqueMonsieur'],
+  comfort: ['pasta', 'curry', 'shakshuka', 'croqueMonsieur', 'mushroomRisotto'],
   light: ['salmon', 'stirFry', 'greekSalad', 'pokeBowl', 'springRolls'],
   healthy: ['pokeBowl', 'greekSalad', 'salmon', 'stirFry', 'springRolls'],
   quick: ['stirFry', 'tacos', 'shakshuka', 'herbOmelette', 'croqueMonsieur'],
