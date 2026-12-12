@@ -950,8 +950,8 @@ export const en = {
       yes: 'YES',
       no: 'NO',
       cards: {
-        teriyaki: 'Chicken teriyaki bowl', teriyakiMeta: '25 min · Easy',
-        prawnRice: 'Prawn & chorizo rice', prawnRiceMeta: '23 min · Easy',
+        saag: 'Chicken saag', saagMeta: '27 min · Easy',
+        turkeyGnocchi: 'Turkey & sage gnocchi', turkeyGnocchiMeta: '19 min · Easy',
         padThai: 'Pad Thai with prawns', padThaiMeta: '24 min · Easy',
         salmon: 'Seared salmon bowl', salmonMeta: '20 min · Easy',
         gnocchi: 'Crispy gnocchi', gnocchiMeta: '21 min · Easy',

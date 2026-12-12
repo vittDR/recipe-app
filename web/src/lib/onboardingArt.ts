@@ -12,24 +12,24 @@ import salmon from '../assets/deck/salmon.webp';
 import springRolls from '../assets/deck/spring-rolls.webp';
 import steak from '../assets/deck/steak.webp';
 import tacos from '../assets/deck/tacos.webp';
+import chickenSaag from '../assets/landing/chicken-saag.webp';
 import crispyGnocchi from '../assets/landing/crispy-gnocchi.webp';
 import padThai from '../assets/landing/pad-thai.webp';
-import prawnChorizoRice from '../assets/landing/prawn-chorizo-rice.webp';
 import salmonBowl from '../assets/landing/salmon-bowl.webp';
-import teriyakiChicken from '../assets/landing/teriyaki-chicken.webp';
+import turkeyGnocchi from '../assets/landing/turkey-gnocchi.webp';
 import type { MessageKey } from '../i18n/core.ts';
 import type { Diet } from './types.ts';
 
 /**
  * The landing deck in swipe order; the last one is the match. Real library
- * recipes of 20 to 30 min, with their kcal and protein per serving.
+ * recipes of about 20 to 30 min, with their kcal and protein per serving.
  * `bg` is the card's pastel under its name.
  */
 export const LANDING_CARDS: {
   img: string; bg: string; name: MessageKey; meta: MessageKey; kcal: number; protein: number; swipe?: 'left' | 'right'; tilt: number;
 }[] = [
-  { img: teriyakiChicken, bg: '#fbe6d4', name: 'ob.landing.cards.teriyaki', meta: 'ob.landing.cards.teriyakiMeta', kcal: 745, protein: 46, swipe: 'left', tilt: -3 },
-  { img: prawnChorizoRice, bg: '#dcebf2', name: 'ob.landing.cards.prawnRice', meta: 'ob.landing.cards.prawnRiceMeta', kcal: 650, protein: 50, swipe: 'right', tilt: 2 },
+  { img: chickenSaag, bg: '#fbe6d4', name: 'ob.landing.cards.saag', meta: 'ob.landing.cards.saagMeta', kcal: 713, protein: 59, swipe: 'left', tilt: -3 },
+  { img: turkeyGnocchi, bg: '#dcebf2', name: 'ob.landing.cards.turkeyGnocchi', meta: 'ob.landing.cards.turkeyGnocchiMeta', kcal: 637, protein: 56, swipe: 'right', tilt: 2 },
   { img: padThai, bg: '#f6ecd2', name: 'ob.landing.cards.padThai', meta: 'ob.landing.cards.padThaiMeta', kcal: 793, protein: 55, swipe: 'left', tilt: -1.5 },
   { img: salmonBowl, bg: '#e2f2e3', name: 'ob.landing.cards.salmon', meta: 'ob.landing.cards.salmonMeta', kcal: 688, protein: 44, swipe: 'right', tilt: 2.5 },
   { img: crispyGnocchi, bg: '#f7dcd6', name: 'ob.landing.cards.gnocchi', meta: 'ob.landing.cards.gnocchiMeta', kcal: 577, protein: 38, tilt: 0 },

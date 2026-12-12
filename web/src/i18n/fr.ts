@@ -943,8 +943,8 @@ export const fr: Dictionary = {
       yes: 'OUI',
       no: 'NON',
       cards: {
-        teriyaki: 'Bol de poulet teriyaki', teriyakiMeta: '25 min · Facile',
-        prawnRice: 'Riz crevettes-chorizo', prawnRiceMeta: '23 min · Facile',
+        saag: 'Poulet saag', saagMeta: '27 min · Facile',
+        turkeyGnocchi: 'Gnocchis dinde et sauge', turkeyGnocchiMeta: '19 min · Facile',
         padThai: 'Pad thaï aux crevettes', padThaiMeta: '24 min · Facile',
         salmon: 'Bol de saumon saisi', salmonMeta: '20 min · Facile',
         gnocchi: 'Gnocchis croustillants', gnocchiMeta: '21 min · Facile',
