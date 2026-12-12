@@ -289,7 +289,7 @@ export const fr: Dictionary = {
     who: ['vous', 'vous deux', 'vous trois', 'vous quatre', 'vous cinq', 'vous six'],
     whoMany: 'vous {n}',
     flair: 'On mélange, avec panache…',
-    cardTrick: ['On préchauffe le deck…', 'Regardez bien…', 'Impeccable.', 'Pas du tout envie d’une pizza'],
+    cardTrick: ['On préchauffe le deck…', 'Regardez bien…', 'Impeccable.', 'Ce soir pas de livraison'],
     oops: 'Oups.',
   },
   swipe: {
