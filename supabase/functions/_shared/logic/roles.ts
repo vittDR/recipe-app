@@ -79,10 +79,15 @@ const CURED_BASE_G = 20;
 /** Onion family from this much a serving, cut in pieces, is a vegetable of the dish. */
 const BASE_VEG_G = 100;
 /** Titles of dishes that are one unit and scale whole. */
-const WHOLE = /quiche|\btarte?\b|\bpies?\b|lasagn|gratin|moussaka|parmigiana|pastilla|calzone|pizz|frittata|omelet|strata|tian\b|pasta bake|stuffed pasta|cannelloni|pithivier|en croûte|wellington|galette/i;
+const WHOLE = /quiche|\btartes?\b|\btarts?\b|\bpies?\b|lasagn|gratin|moussaka|parmigiana|pastilla|calzone|\bpizzas?\b|frittata|strata|\btian\b|pasta bake|\bbaked (pasta|gnocchi|ziti|rigatoni|penne)|\bstuffed\b|ravioli|tortell|culurgion|agnolott|cappellett|cannelloni|pithivier|en croûte|wellington|galette/i;
 /** Steps that say a line is cut into pieces (and eaten as one), against chopped fine or blended into a base. */
 const IN_PIECES = /\b(slice|sliced|wedge|chunk|petal|ring|quarter|halve|roast|roasted|grill|griddle|skewer)/;
 const FINE = /(finely|blend|purée|puree|grate|grated|mince|paste)/;
+/** Tomatoes that come as a sauce: flavour. */
+const SAUCE_TOMATO = /^(canned tomatoes|canned cherry tomatoes|crushed tomatoes|passata|tomato paste|tomato purée|sun-dried tomato paste)$/;
+const TOMATO = /^(tomato|tomatoes|cherry tomatoes|plum tomatoes|vine tomatoes)$/;
+/** Steps that cook a vegetable down into the sauce. */
+const COOKED_DOWN = /(break|broken|collaps|burst|cook down|cooked down|simmer|sauce|gravy|masala|jammy|squash|crush)/;
 
 const hasTrait = (e: CatalogEntry | null, kind: string, value?: string) =>
   traitsOf(e ?? undefined).some((t) => t.kind === kind && (value === undefined || t.value === value));
@@ -127,6 +132,14 @@ export function draftRoles(lines: RoleLine[], opts: { title: string; steps: stri
       else set(l, { role: 'flavour', rule: 'thickener, raising agent or crumbs' });
       continue;
     }
+    if (SAUCE_TOMATO.test(n)) { set(l, { role: 'flavour', rule: 'tomatoes that come as a sauce' }); continue; }
+    if (TOMATO.test(n)) {
+      // Veg only while it stays in pieces; cooked down into the sauce it is flavour.
+      const s = about(l);
+      if (FINE.test(l.raw.toLowerCase()) || COOKED_DOWN.test(s)) set(l, { role: 'flavour', rule: 'tomatoes cooked down or chopped fine', unsure: IN_PIECES.test(`${l.raw} ${s}`.toLowerCase()) ? 'tomatoes in pieces or cooked into the sauce?' : undefined });
+      else set(l, { role: 'veg', rule: 'tomatoes in pieces' });
+      continue;
+    }
     if (BASE_VEG.test(n)) {
       const s = about(l);
       if (g !== null && g >= BASE_VEG_G && IN_PIECES.test(s) && !FINE.test(s)) set(l, { role: 'veg', rule: `${n} in pieces, ${BASE_VEG_G} g or more a serving` });
@@ -146,7 +159,7 @@ export function draftRoles(lines: RoleLine[], opts: { title: string; steps: stri
       set(l, { role: 'starch', rule: 'egg in a dough' });
     } else if ((isPatty || isCoating) && g <= 30) {
       set(l, { role: 'main', rule: 'egg binding or coating the main' });
-    } else if (opts.starchIsDish && !WHOLE.test(title) && !/soup|stracciatella|brodo|noodle|fried rice/.test(title)
+    } else if (opts.starchIsDish && !WHOLE.test(title) && !/soup|stracciatella|brodo|noodle|fried rice|omelet/.test(title)
       && /carbonara|yolk|egg mixture|pour in the eggs|(beat|whisk)[^.]*(egg|yolk)[^.]*(cheese|parm|pecorino)/.test(text)
       && !/fried egg|poach|soft[- ]boiled|boiled egg|halved egg|fry the egg|scramble/.test(text)) {
       set(l, { role: 'flavour', rule: 'eggs that make the pasta sauce' });

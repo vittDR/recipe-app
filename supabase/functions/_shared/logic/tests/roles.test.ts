@@ -58,3 +58,16 @@ test('safest: of two roles, the one that moves the plate least', () => {
   assert.equal(safest('main', 'flavour'), 'flavour');
   assert.equal(safest('veg', 'starch'), 'veg');
 });
+
+test('tomatoes are veg in pieces, flavour once cooked into the sauce', () => {
+  const tomato = entry('tomato', 18, 0.9, [], { is_vegetable: true } as any);
+  const passata = entry('passata', 30, 1.4, [], { is_vegetable: true } as any);
+  assert.equal(roles([line('t', tomato, 120, '2 tomato, in wedges')], 'Greek salad', ['Arrange the tomato wedges on the plate.']).t, 'veg');
+  assert.equal(roles([line('t', tomato, 120, '2 tomato, chopped')], 'Keema', ['Cook the tomato until it breaks down.']).t, 'flavour');
+  assert.equal(roles([line('p', passata, 100)], 'Matar paneer').p, 'flavour');
+});
+
+test('dishes made as one unit: quiche, ravioli, stuffed peppers; not pizzaiola or a tian-ending word', () => {
+  for (const t of ['Leek quiche', 'Ricotta and lemon ravioli', 'Paneer-stuffed peppers', 'Italian baked pasta']) assert.equal(draft([], t).whole, true, t);
+  for (const t of ['Turkey alla pizzaiola', 'Alsatian sauerkraut', 'Herb omelette']) assert.equal(draft([], t).whole, false, t);
+});
