@@ -190,3 +190,16 @@ select pg_temp.check(not exists (select 1 from products p join ingredient_catalo
                      'a catalogue ingredient''s product has the ingredient''s id');
 select pg_temp.check((select id = '426208bd-c1e2-4974-938d-b5a64a13df1a' from products where household_id is null and search_key = 'ampoules'),
                      'shared everyday products have their fixed id');
+
+-- Ingredient roles: our own recipes carry reviewed roles, recipe-site ones rule roles.
+select pg_temp.check(not exists (select 1 from recipe_ingredients i join recipes r on r.id = i.recipe_id
+                                 where r.household_id is null and i.role is null), 'every seed line has a role');
+select pg_temp.check(not exists (select 1 from recipes where household_id is null and whole is null), 'every seed recipe says whether it is whole');
+select pg_temp.check(not exists (select 1 from recipe_ingredients i join recipes r on r.id = i.recipe_id
+                                 where r.household_id is null and r.source_url is null and i.role_source <> 'confirmed'),
+                     'our own recipes carry confirmed roles');
+select pg_temp.check(not exists (select 1 from recipe_ingredients i join recipes r on r.id = i.recipe_id
+                                 where r.household_id is null and r.source_url is not null and i.role_source <> 'rule'),
+                     'recipe-site recipes carry rule roles');
+select pg_temp.check(not exists (select 1 from recipe_ingredients i join ingredient_catalog c on c.id = i.product_id
+                                 where c.name in ('olive oil', 'butter') and i.role <> 'fat'), 'oil and butter are fat');

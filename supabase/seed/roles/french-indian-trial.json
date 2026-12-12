@@ -7244,9 +7244,9 @@
     {
      "id": "65f40ba3-d81a-422e-ae74-3add4b5ec7ba",
      "raw": "300 g potato, in 1.5 cm cubes",
-     "role": "veg",
+     "role": "starch",
      "rule_role": "starch",
-     "note": "potatoes cooked in the curry, flatbread is the starch"
+     "note": "Potatoes are starch, as chunks in a curry or soup."
     },
     {
      "id": "45551d34-5be6-4a83-a8b5-703d97963e47",
@@ -12232,9 +12232,9 @@
     {
      "id": "f0952f5b-eb71-4b26-a358-a1a1e024acdc",
      "raw": "200 g potato, in 1 cm dice",
-     "role": "veg",
+     "role": "starch",
      "rule_role": "starch",
-     "note": "diced potato is a soup vegetable; the pasta is the starch"
+     "note": "Potatoes are starch, as chunks in a curry or soup."
     },
     {
      "id": "7ea531cd-85fb-4cc3-b962-eee753bcac42",
