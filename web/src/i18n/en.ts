@@ -544,6 +544,7 @@ export const en = {
     fetchFailed: 'Couldn’t open that page. Check the link.',
     noCaptionRecipe: 'This post’s caption doesn’t spell out the recipe (it may only be in the video). Type it in; we prefilled the link.',
     checkCaption: 'Read from the post’s caption: check the ingredients and steps before saving.',
+    fromLinkedPage: 'Read from the recipe page the post links to ({site}).',
     already: 'You already have this recipe.',
     titleField: 'Title',
     ingredientsField: 'Ingredients',

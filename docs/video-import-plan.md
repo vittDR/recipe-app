@@ -1,6 +1,6 @@
 # Recipes from the video, not just the caption (plan)
 
-Status: sketch, nothing built yet.
+Status: step 3 (link in the caption) is built; the rest is a sketch.
 
 ## Where we are
 
@@ -32,8 +32,8 @@ secret, so the app still runs at €0 without it.
 previewSocial(url)
   0. ai_cache (by canonical post id, not the share link)
   1. caption parser                                   free, exists
+  3. link in the caption → JSON-LD page                free, built (runs before 2: free and exact)
   2. Claude on caption                                 exists, ANTHROPIC_API_KEY
-  3. link in the caption → JSON-LD page                free, NEW
   4. transcript
        4a. TikTok's own subtitles (WebVTT in page data) free, NEW
        4b. speech-to-text on the audio                  NEW, TRANSCRIBE_API_KEY
@@ -41,13 +41,21 @@ previewSocial(url)
   6. nothing → 422 no_video_recipe → type it in
 ```
 
-### 3. Link in the caption (free, do this first)
+### 3. Link in the caption (free, built)
 
 Lots of creators write "full recipe on my site: example.com/…" or put the link in
 their bio. When the caption has a URL that isn't a social link, run it through
 the existing `fetchFinal()` + `extractJsonLdRecipe()` path. Keep `source_type`
 as the platform and `source_name` as the @handle, and take everything else from
 the page. No AI, the most accurate source there is, and about 30 lines of code.
+
+As built: `linkedPagesFromCaption()` in `logic/social.ts` finds up to two links
+(written in full, or without `https://` but with a path), leaving out the apps
+themselves, link-in-bio pages and shops. `recipeFromLinkedPage()` in
+`import-recipe` tries them in order. It runs when the caption parser finds
+nothing or only a loose reading, before Claude. `source_url` stays the post, the
+response's `linked_url` names the page, and the review screen says which site it
+was read from. Cached as `ai_cache` kind `social_link`.
 
 A "link in bio" without a URL would mean reading the profile page, which needs a
 sign-in on Instagram. Skip it.
@@ -171,7 +179,7 @@ The review step still always happens before saving, as it does now.
 
 ## Order of work
 
-1. Step 3 (link in caption → JSON-LD). Free, small, and covers a surprising number of posts.
+1. ~~Step 3 (link in caption → JSON-LD).~~ Done.
 2. Cache by canonical post id.
 3. Step 4a + step 5 for TikTok only, synchronous (option A). Free apart from the Claude call.
 4. Step 4b behind `TRANSCRIBE_API_KEY`, then move to background jobs (option B)

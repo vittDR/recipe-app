@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  instagramEmbedUrl, instagramPostFromEmbed, recipeFromCaption, socialPlatform, tiktokPostFromPage,
+  captionTags, instagramEmbedUrl, instagramPostFromEmbed, linkedPagesFromCaption, recipeFromCaption, socialPlatform,
+  tiktokPostFromPage,
 } from '../social.ts';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -153,4 +154,34 @@ Ingredients:
 test('"for 2 hours" is not two servings', () => {
   const r = recipeFromCaption(`Slow beef ragù\nIngredients:\n500 g beef shin\n1 onion\nMethod:\nSimmer for 2 hours.`)!;
   assert.equal(r.servings, null);
+});
+
+test('finds the recipe page a caption links to', () => {
+  assert.deepEqual(linkedPagesFromCaption('Full recipe: https://www.myblog.com/creamy-pasta/ 🍝'), ['https://www.myblog.com/creamy-pasta/']);
+  // Written without https://, ending a sentence or in brackets.
+  assert.deepEqual(linkedPagesFromCaption('Recipe on myblog.com/pasta-alla-norma.'), ['https://myblog.com/pasta-alla-norma']);
+  assert.deepEqual(linkedPagesFromCaption('(recette ici : https://cuisine.fr/r/123?ref=ig)'), ['https://cuisine.fr/r/123?ref=ig']);
+  // Short links are kept: the function follows them.
+  assert.deepEqual(linkedPagesFromCaption('👉 bit.ly/3xYz'), ['https://bit.ly/3xYz']);
+});
+
+test('leaves out links that never hold the recipe', () => {
+  assert.deepEqual(linkedPagesFromCaption('Full recipe in bio 👉 linktr.ee/cook and on youtu.be/abc'), []);
+  assert.deepEqual(linkedPagesFromCaption('Follow @cook and https://www.instagram.com/cook/ 🔥'), []);
+  assert.deepEqual(linkedPagesFromCaption('My pan: https://amzn.to/3abc #ad'), []);
+  // A home page has no recipe data; an e-mail address isn't a link.
+  assert.deepEqual(linkedPagesFromCaption('More on myblog.com! hello@myblog.com/x'), []);
+  assert.deepEqual(linkedPagesFromCaption('Spent 2 days in Rome 😅 #pasta'), []);
+  assert.deepEqual(linkedPagesFromCaption('javascript:alert(1)/x'), []);
+});
+
+test('at most two links, each once, in the order written', () => {
+  const caption = 'https://a.com/x https://a.com/x#comments b.fr/y c.it/z';
+  assert.deepEqual(linkedPagesFromCaption(caption), ['https://a.com/x', 'https://b.fr/y']);
+  assert.deepEqual(linkedPagesFromCaption(caption, 5), ['https://a.com/x', 'https://b.fr/y', 'https://c.it/z']);
+});
+
+test('a caption\'s hashtags as tags, without the ones every post carries', () => {
+  assert.deepEqual(captionTags('So good #Pasta #fyp #pasta #recipe #weeknight_dinner'), ['pasta', 'weeknight_dinner']);
+  assert.deepEqual(captionTags('No tags here'), []);
 });

@@ -8,6 +8,9 @@
 //   Instagram  https://www.instagram.com/p/<code>/embed/captioned/  (the embed page
 //              carries the whole caption; the post page itself asks to sign in)
 //   TikTok     the video page's __UNIVERSAL_DATA_FOR_REHYDRATION__ JSON (`desc`)
+//
+// A caption that only points elsewhere ("full recipe on myblog.com/pasta") gives
+// its links (linkedPagesFromCaption), which import-recipe reads like any recipe page.
 
 import { decodeEntities, type ExtractedRecipe } from './jsonld.ts';
 import { parseIngredientLine } from './ingredients.ts';
@@ -38,6 +41,44 @@ export function socialPlatform(url: string): SocialPlatform | null {
 export function instagramEmbedUrl(url: string): string | null {
   const m = url.match(/instagr(?:am\.com|\.am)\/(?:[\w.]+\/)?(?:p|reels?|tv)\/([\w-]+)/i);
   return m ? `https://www.instagram.com/p/${m[1]}/embed/captioned/` : null;
+}
+
+// ---------------------------------------------------------------------------
+// Links in a caption
+
+/** Pages a caption can link to that never hold the recipe: the apps themselves, link hubs, shops. */
+const NOT_RECIPE_HOSTS = /(^|\.)(instagram\.com|instagr\.am|tiktok\.com|facebook\.com|fb\.watch|youtube\.com|youtu\.be|pinterest\.[a-z.]+|pin\.it|threads\.net|x\.com|twitter\.com|snapchat\.com|whatsapp\.com|wa\.me|t\.me|spotify\.com|linktr\.ee|beacons\.ai|lnk\.bio|linkin\.bio|campsite\.bio|stan\.store|bio\.link|msha\.ke|amazon\.[a-z.]+|amzn\.to|amzn\.eu|liketoknow\.it|ltk\.app|shopltk\.com|shopmy\.us|patreon\.com|substack\.com|apple\.co|apps\.apple\.com|play\.google\.com)$/i;
+
+/** An address written in full, or one written without https:// that has a path ("myblog.com/pasta"). */
+const CAPTION_LINK = /\bhttps?:\/\/[^\s<>"'“”‘’]+|(?<![@\w.\/-])(?:www\.)?(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}\/[^\s<>"'“”‘’]*/gi;
+
+/**
+ * The pages a caption sends you to for the recipe ("Full recipe: myblog.com/pasta"),
+ * in the order written, at most `max`: other apps, link-in-bio pages and shops
+ * left out, as are bare domains (a home page has no recipe data). These are
+ * only candidates: the caller fetches each and keeps one with schema.org Recipe data.
+ */
+export function linkedPagesFromCaption(caption: string, max = 2): string[] {
+  const found: string[] = [];
+  for (const m of caption.matchAll(CAPTION_LINK)) {
+    // A sentence's full stop or closing bracket isn't part of the address.
+    let raw = m[0].replace(/[.,;:!?…)\]}»>]+$/, '');
+    if (!/^https?:\/\//i.test(raw)) raw = `https://${raw}`;
+    let url: URL;
+    try {
+      url = new URL(raw);
+    } catch {
+      continue;
+    }
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') continue;
+    if (NOT_RECIPE_HOSTS.test(url.hostname)) continue;
+    if (url.pathname === '/' && !url.search) continue;
+    url.hash = '';
+    const href = url.href;
+    if (!found.includes(href)) found.push(href);
+    if (found.length >= max) break;
+  }
+  return found;
 }
 
 function htmlToText(html: string): string {
@@ -170,14 +211,19 @@ export interface CaptionRecipe extends ExtractedRecipe {
   loose: boolean;
 }
 
+/** The caption's hashtags as tags, lower case, without the ones every post carries (#fyp, #recipe…). */
+export function captionTags(caption: string): string[] {
+  return [...new Set((caption.match(/#[\p{L}\p{N}_]+/gu) ?? []).map((h) => h.slice(1).toLowerCase()))]
+    .filter((t) => !/^(fyp|foryou|foryoupage|viral|reels?|explore|tiktok\w*|instagood|recipe|recipes|recette|ricetta)$/.test(t));
+}
+
 /**
  * The recipe a caption spells out, or null when it doesn't list at least two
  * ingredients (a caption that only says "recipe on my blog", or one with the
  * recipe spoken in the video).
  */
 export function recipeFromCaption(caption: string, imageUrl: string | null = null): CaptionRecipe | null {
-  const tags = [...new Set((caption.match(/#[\p{L}\p{N}_]+/gu) ?? []).map((h) => h.slice(1).toLowerCase()))]
-    .filter((t) => !/^(fyp|foryou|foryoupage|viral|reels?|explore|tiktok\w*|instagood|recipe|recipes|recette|ricetta)$/.test(t));
+  const tags = captionTags(caption);
   const lines = caption.split(/\r?\n/).map((l) => l.trim());
 
   const ingredients: string[] = [];

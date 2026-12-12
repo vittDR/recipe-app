@@ -2,9 +2,10 @@
 //   { action: 'preview', url }  -> reads the page's schema.org Recipe data and
 //                                   returns it for review (nothing is saved).
 //                                   Instagram and TikTok posts have none: their
-//                                   caption is read instead (logic/social.ts), and
-//                                   only if that fails and ANTHROPIC_API_KEY is set,
-//                                   by Claude (ai.ts).
+//                                   caption is read instead (logic/social.ts); if it
+//                                   holds no recipe but links to one ("full recipe:
+//                                   myblog.com/pasta"), that page; and only if both
+//                                   fail and ANTHROPIC_API_KEY is set, Claude (ai.ts).
 //   { action: 'save', recipe }   -> normalises ingredients against the
 //                                   catalogue, estimates macros from them and
 //                                   saves the recipe to the caller's household.
@@ -17,7 +18,7 @@ import { json, requireMember, serve, serviceClient, type Caller } from '../_shar
 import { classifyRecipe } from '../_shared/logic/classify.ts';
 import { extractJsonLdRecipe, totalMinutes, type ExtractedRecipe } from '../_shared/logic/jsonld.ts';
 import {
-  instagramEmbedUrl, instagramPostFromEmbed, recipeFromCaption, socialPlatform, tiktokPostFromPage,
+  captionTags, instagramEmbedUrl, instagramPostFromEmbed, linkedPagesFromCaption, recipeFromCaption, socialPlatform, tiktokPostFromPage,
   type SocialPlatform, type SocialPost,
 } from '../_shared/logic/social.ts';
 import { aiEnabled, aiRecipeFromCaption } from './ai.ts';
@@ -262,7 +263,28 @@ function fetchFailure(e: unknown, where: string): Response {
   return json({ error: 'fetch_failed', detail }, 502);
 }
 
-/** A post's recipe from its caption: the plain parser first, then Claude if it's set up. */
+/**
+ * The recipe on a page the caption links to, and that page's address: the first
+ * link with schema.org Recipe data. Each fetch goes through the same checks as
+ * any import (fetchFinal); a link that fails is skipped, never an error.
+ */
+async function recipeFromLinkedPage(caption: string): Promise<{ recipe: ExtractedRecipe; url: string } | null> {
+  for (const link of linkedPagesFromCaption(caption)) {
+    if (!isPublicHttpUrl(link)) continue;
+    try {
+      const page = await fetchFinal(link);
+      // A short link can land back on Instagram or TikTok: that's not a recipe page.
+      if (socialPlatform(page.url)) continue;
+      const recipe = extractJsonLdRecipe(page.html, page.url);
+      if (recipe) return { recipe, url: page.url };
+    } catch (e) {
+      if (!(e instanceof FetchError)) console.warn('recipeFromLinkedPage', String(e));
+    }
+  }
+  return null;
+}
+
+/** A post's recipe from its caption: the plain parser first, then a page the caption links to, then Claude if it's set up. */
 async function previewSocial(platform: SocialPlatform, url: string, admin: ReturnType<typeof serviceClient>): Promise<Response> {
   const hash = await sha256(`social:${url}`);
   const { data: cached, error: cacheErr } = await admin.from('ai_cache').select('result').eq('input_hash', hash).maybeSingle();
@@ -279,13 +301,31 @@ async function previewSocial(platform: SocialPlatform, url: string, admin: Retur
   if (!post) return json({ error: 'no_caption_recipe' }, 422);
 
   let extracted: ExtractedRecipe | null = null;
-  let readBy: 'caption' | 'ai' = 'caption';
+  let readBy: 'caption' | 'link' | 'ai' = 'caption';
   let check = false;
+  let linkedUrl: string | null = null;
   const parsed = recipeFromCaption(post.caption, post.imageUrl);
   if (parsed) {
     const { loose, ...rest } = parsed;
     extracted = rest;
     check = loose;
+  }
+  // A caption that says where the recipe is: that page's structured data beats a
+  // loose reading of the caption, and costs nothing, so it comes before Claude.
+  if (!extracted || check) {
+    const linked = await recipeFromLinkedPage(post.caption);
+    if (linked) {
+      const { recipe: page, url: pageUrl } = linked;
+      // The post's cover when the page has no picture; the post's hashtags as well as the page's tags.
+      extracted = {
+        ...page,
+        imageUrl: page.imageUrl ?? post.imageUrl,
+        tags: [...new Set([...page.tags, ...captionTags(post.caption)])],
+      };
+      readBy = 'link';
+      check = false;
+      linkedUrl = pageUrl;
+    }
   }
   // A caption the parser can't lay out, or one whose method it had to guess at.
   if ((!extracted || check) && aiEnabled()) {
@@ -298,10 +338,14 @@ async function previewSocial(platform: SocialPlatform, url: string, admin: Retur
   }
   if (!extracted) return json({ error: 'no_caption_recipe' }, 422);
 
+  // The post stays the source (sharing it again finds the same recipe); linked_url
+  // says which page the recipe was read from.
   const recipe = {
     ...extracted, source_url: read.url, source_type: platform, source_name: post.author, read_by: readBy, check,
+    linked_url: linkedUrl,
   };
-  const { error: storeErr } = await admin.from('ai_cache').upsert({ input_hash: hash, kind: readBy === 'ai' ? 'social_ai' : 'social', result: recipe });
+  const kind = readBy === 'ai' ? 'social_ai' : readBy === 'link' ? 'social_link' : 'social';
+  const { error: storeErr } = await admin.from('ai_cache').upsert({ input_hash: hash, kind, result: recipe });
   if (storeErr) console.warn('ai_cache upsert', storeErr.message);
   return json({ recipe, cached: false });
 }

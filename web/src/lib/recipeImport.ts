@@ -43,6 +43,15 @@ export interface Draft<P> {
   special: string[];
 }
 
+/** "myblog.com" from a page's address, for a notice. */
+function siteName(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return url;
+  }
+}
+
 /** Where a link is from, for a recipe typed in after its page couldn't be read. */
 function sourceOf(link: string): Draft<never>['source_type'] {
   if (/(^|\.)(instagram\.com|instagr\.am)\//.test(link.replace(/^https?:\/\//, ''))) return 'instagram';
@@ -72,6 +81,8 @@ interface Preview {
   source_name?: string | null;
   /** Read from a caption loosely or by AI: worth a look before saving. */
   check?: boolean;
+  /** The recipe page the post's caption linked to, when the recipe was read from there. */
+  linked_url?: string | null;
 }
 
 export interface RecipeImportOptions<P> {
@@ -123,6 +134,7 @@ export function useRecipeImport<P>({ startTyping, startUrl, upload, onSaved, toa
         language: recipe.language,
       });
       if (recipe.check) setNotice(t('import.checkCaption'));
+      else if (recipe.linked_url) setNotice(t('import.fromLinkedPage', { site: siteName(recipe.linked_url) }));
     } catch (e) {
       const code = e instanceof Error ? e.message : '';
       if (code === 'no_recipe_data' || code === 'no_caption_recipe') {

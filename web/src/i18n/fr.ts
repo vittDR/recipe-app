@@ -539,6 +539,7 @@ export const fr: Dictionary = {
     fetchFailed: 'Impossible d’ouvrir cette page. Vérifiez le lien.',
     noCaptionRecipe: 'La légende de ce post ne détaille pas la recette (elle est peut-être seulement dans la vidéo). Saisissez-la ; le lien est déjà rempli.',
     checkCaption: 'Lue dans la légende du post : vérifiez les ingrédients et les étapes avant d’enregistrer.',
+    fromLinkedPage: 'Lue sur la page de recette indiquée dans le post ({site}).',
     already: 'Vous avez déjà cette recette.',
     titleField: 'Titre',
     ingredientsField: 'Ingrédients',
