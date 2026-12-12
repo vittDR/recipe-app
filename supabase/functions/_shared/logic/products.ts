@@ -20,6 +20,9 @@ export interface Product {
   default_qty?: number | null;
   /** Units that make sense for it, the default first. */
   suggested_units?: string[];
+  /** What one package holds (200 of ml for a pot of cream): recipe amounts go on the list as whole packages (toPackages). */
+  pack_qty?: number | null;
+  pack_unit?: string | null;
 }
 
 /** What a household remembers about a product. */

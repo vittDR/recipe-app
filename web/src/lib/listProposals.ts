@@ -2,8 +2,8 @@
 // ingredients would add to the list, and putting the ticked lines on it
 // through the list's queue. Shared by the web and native AddToListSheet.
 
-import { AT_HOME_DAYS, mergeTarget, proposeListItems, type CombinedProposal, type ListProposal } from '@logic/groceries.ts';
-import { toMetric } from '@logic/ingredients.ts';
+import { AT_HOME_DAYS, mergeTarget, packLines, proposeListItems, type CombinedProposal, type ListProposal } from '@logic/groceries.ts';
+import { toMetric, type Catalog } from '@logic/ingredients.ts';
 import type { PartFactors } from '@logic/portions.ts';
 import { sectionOf } from '@logic/products.ts';
 import { loadCatalog } from '@platform/hooks';
@@ -39,6 +39,24 @@ export async function loadProposalsMany(
   // a cup of rice as grams, a cup of stock as millilitres.
   const metric = (i: RecipeIngredient) => ({ ...i, ...toMetric(i.quantity, i.unit, ingredientCatalog?.find(i.name)) });
   return recipes.map((ingredients) => proposeListItems(ingredients.map(metric), list, stapleIds));
+}
+
+/**
+ * The sheet's lines in whole packages of each product (packLines): 130 ml of
+ * cream is 1 pot, 300 g of lardons 400 g. Products without a package size,
+ * or before the grocery catalogue has loaded, keep the recipes' amounts.
+ */
+export function inPackages(
+  lines: CombinedProposal<RecipeIngredient>[],
+  catalog: GroceryCatalog | null | undefined,
+  ingredientCatalog: Catalog | null | undefined,
+): CombinedProposal<RecipeIngredient>[] {
+  if (!catalog) return lines;
+  return packLines(lines, (i) => {
+    const product = i.product_id ? catalog.index.get(i.product_id) : undefined;
+    if (!product?.pack_qty) return null;
+    return { pack: product, entry: ingredientCatalog?.find(product.ingredient ?? i.name) };
+  });
 }
 
 /** One planned meal whose ingredients may go to the list. */

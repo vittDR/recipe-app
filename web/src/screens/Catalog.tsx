@@ -4,7 +4,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useSearchParams } from 'react-router';
-import { DEFAULT_AISLE_ORDER } from '@logic/groceries.ts';
+import { DEFAULT_AISLE_ORDER, PACK_UNITS } from '@logic/groceries.ts';
 import { GROCERY_UNITS, ProductIndex, productName, unitsFor, type Product } from '@logic/products.ts';
 import { Icon } from '../components/Icon.tsx';
 import { Button, Chip, Field, ListRow, Screen, SearchField, Section, Segmented, Sheet, SheetHeader, Spinner, toast } from '../components/ui.tsx';
@@ -99,6 +99,8 @@ function ProductEditor({ product, onClose, onSaved }: {
   const [qty, setQty] = useState('');
   const [unit, setUnit] = useState<string | null>(null);
   const [units, setUnits] = useState<string[]>([]);
+  const [packQty, setPackQty] = useState('');
+  const [packUnit, setPackUnit] = useState<string | null>(null);
   const [customUnit, setCustomUnit] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -111,6 +113,8 @@ function ProductEditor({ product, onClose, onSaved }: {
     setQty(p?.default_qty != null ? String(p.default_qty) : '');
     setUnit(p?.default_unit ?? null);
     setUnits(p ? unitsFor(p) : []);
+    setPackQty(p?.pack_qty != null ? String(p.pack_qty) : '');
+    setPackUnit(p?.pack_unit ?? null);
     setCustomUnit('');
     setError(null);
   }, [product]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -133,6 +137,8 @@ function ProductEditor({ product, onClose, onSaved }: {
     setSaving(true);
     setError(null);
     const suggested = unit ? [unit, ...units.filter((u) => u !== unit)] : units;
+    const packSize = parseQty(packQty);
+    const pack = packSize && packUnit ? { qty: packSize, unit: packUnit } : null;
     const row = {
       name_fr: nameFr.trim(),
       name_en: nameEn.trim() || null,
@@ -141,6 +147,9 @@ function ProductEditor({ product, onClose, onSaved }: {
       default_qty: parseQty(qty),
       default_unit: unit,
       suggested_units: suggested,
+      // Both or neither: a size without its unit means nothing.
+      pack_qty: pack ? pack.qty : null,
+      pack_unit: pack ? pack.unit : null,
     };
     const { error: e } = isNew
       ? await supabase.from('products').insert(row)
@@ -185,6 +194,19 @@ function ProductEditor({ product, onClose, onSaved }: {
         <div className="mt-4">
           <Field label={t('admin.defaultQty')} hint={t('admin.defaultQtyHint')}>
             <input className="input" inputMode="decimal" value={qty} onChange={(e) => setQty(e.target.value)} />
+          </Field>
+        </div>
+      </Section>
+
+      <Section label={t('admin.pack')}>
+        <div className="chips">
+          {PACK_UNITS.map((u) => (
+            <Chip key={u} pressed={u === packUnit} onClick={() => setPackUnit(u === packUnit ? null : u)}>{unitLabel(u)}</Chip>
+          ))}
+        </div>
+        <div className="mt-4">
+          <Field label={t('admin.packQty')} hint={t('admin.packQtyHint')}>
+            <input className="input" inputMode="decimal" value={packQty} onChange={(e) => setPackQty(e.target.value)} />
           </Field>
         </div>
       </Section>
