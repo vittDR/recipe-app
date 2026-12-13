@@ -123,3 +123,15 @@ test('filled flatbreads, wraps and rolls scale whole; lettuce wraps and burrito 
   for (const t of ['Turkey taco lettuce wraps', 'Beef burrito bowls', 'Pork belly-wrapped asparagus', 'Soya keema pav (spiced soy mince & bread rolls)', 'Fish tacos'])
     assert.equal(draft([], t).whole, false, t);
 });
+
+test('tuned on the reviewed library: carrot, onion wedges, coatings, eggs, edamame', () => {
+  const chicken = line('m', entry('chicken breast', 110, 23, ['protein:poultry']), 150);
+  const produce = (n: string, kcal = 40) => entry(n, kcal, 1, [], { default_aisle: 'produce' });
+  const r = roles([chicken, line('c', produce('carrot'), 35, '1 carrot, grated'), line('o', produce('onion'), 75, '1 onion, red, in wedges'),
+    line('a', entry('avocado', 160, 2, [], { default_aisle: 'produce' }), 50), line('e', EGGS, 55), line('d', entry('edamame', 121, 12, ['protein:legumes']), 75)], 'Chicken traybake');
+  assert.deepEqual(r, { m: 'main', c: 'veg', o: 'veg', a: 'veg', e: 'main', d: 'veg' });
+  const soffritto = roles([chicken, line('c', produce('carrot'), 35, '1 carrot, finely diced'), line('s', produce('celery', 15), 20, '1 celery stick, diced')], 'Chicken stew');
+  assert.equal(soffritto.c, 'flavour');
+  assert.equal(roles([chicken, line('f', entry('cornstarch', 381, 0), 8)], 'Crispy chicken', ['Coat the chicken in the cornstarch.']).f, 'main');
+  for (const t of ['Spanish potato omelette', 'Danish egg cake', 'Mushroom potstickers', 'Beef and orzo bake', 'Four-cheese baked macaroni']) assert.equal(draft([], t).whole, true, t);
+});

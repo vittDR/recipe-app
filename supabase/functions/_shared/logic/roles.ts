@@ -65,10 +65,10 @@ const GRATED_CHEESE = /^(parmesan|pecorino|kefalotyri|grana padano)$/;
 const CURED = /^(bacon|pancetta|guanciale|prosciutto|speck|chorizo|salt pork|salami|nduja|'nduja|lardo|ham)$/;
 const SALTED_FISH = /^(anchovies|salt cod|bottarga)$/;
 /** Onion and its family, roots for a base: flavour, or veg when there is a lot of it in pieces. */
-const BASE_VEG = /^(onion|red onion|shallot|shallots|celery|carrot|leek|spring onion)$/;
+const BASE_VEG = /^(onion|red onion|shallot|shallots|celery|carrot|spring onion)$/;
 const AROMATIC = /^(garlic|chilli|fresh chilli|ginger|lemongrass|kaffir lime leaves|preserved lemon)$/;
 const HERB = /^(sage|fresh basil|thai basil|basil|fresh coriander|parsley|flat-leaf parsley|chives|curry leaves|fresh mint|mint|rosemary|tarragon|thyme|dill|marjoram|oregano|bay leaf)$/;
-const BINDER = /^(flour|semolina|cornstarch|breadcrumbs|gram flour|dry yeast|baking powder|baking soda)$/;
+const BINDER = /^(flour|semolina|cornstarch|breadcrumbs|panko|gram flour|dry yeast|baking powder|baking soda)$/;
 const PASTRY = /^(puff pastry|shortcrust pastry|filo pastry|filo|pastry)$/;
 const PEAS = /^(frozen peas|peas|broad beans)$/;
 /** Dairy that melts or blends into a sauce, or is the sauce itself (yogurt, raita): flavour, never main. */
@@ -86,7 +86,7 @@ const DAIRY_MAIN_G = 100;
 /** Onion family from this much a serving, cut in pieces, is a vegetable of the dish. */
 const BASE_VEG_G = 100;
 /** Titles of dishes that are one unit and scale whole. */
-const WHOLE = /quiche|\btartes?\b|\btarts?\b|\bpies?\b|lasagn|gratin|moussaka|parmigiana|pastilla|calzone|\bpizzas?\b|frittata|strata|\btian\b|pasta bake|\bbaked (pasta|gnocchi|ziti|rigatoni|penne)|\bstuffed\b|ravioli|tortell|culurgion|agnolott|cappellett|cannelloni|pithivier|en croûte|wellington|galette|\bwraps?\b|burrito|\brolls?\b|enchilad|quesadill|gözleme|gozleme|arayes|hawawshi|\bpide\b|lahmacun|empanad|pajeon|\bjeon\b/i;
+const WHOLE = /quiche|\btartes?\b|\btarts?\b|\bpies?\b|lasagn|gratin|moussaka|parmigiana|pastilla|calzone|\bpizzas?\b|frittata|strata|\btian\b|pasta bake|\bbaked (pasta|gnocchi|ziti|rigatoni|penne|macaroni)|\bstuffed\b|ravioli|tortell|culurgion|agnolott|cappellett|cannelloni|pithivier|en croûte|wellington|galette|\bwraps?\b|burrito|\brolls?\b|enchilad|quesadill|gözleme|gozleme|arayes|hawawshi|\bpide\b|lahmacun|empanad|pajeon|\bjeon\b|potato omelet|egg cake|\bkuku\b|potsticker|gyoza|\bbake\b|cauliflower cheese/i;
 /** Titles that match WHOLE but are eaten in parts: each fills their own, or a bowl. */
 const NOT_WHOLE = /lettuce (wraps?|cups?)|\bbowls?\b|-wrapped|bread rolls?|beef rolls?/i;
 /** Steps that say a line is cut into pieces (and eaten as one), against chopped fine or blended into a base. */
@@ -156,8 +156,8 @@ export function draftRoles(lines: RoleLine[], opts: { title: string; steps: stri
     if (BINDER.test(n)) {
       // Part of something: takes its role.
       if (/^(flour|semolina)$/.test(n) && (isDough || !hasStarch) && hasEgg) set(l, { role: 'starch', rule: 'flour in a dough' });
-      else if (n === 'breadcrumbs' && isPatty) set(l, { role: 'main', rule: 'breadcrumbs in meatballs or a patty' });
-      else if (isCoating && n !== 'breadcrumbs') set(l, { role: safest('main', 'flavour'), rule: 'flour or starch coating', unsure: 'coating: part of the main, or flavour?' });
+      else if (/^(breadcrumbs|panko)$/.test(n) && isPatty) set(l, { role: 'main', rule: 'breadcrumbs in meatballs or a patty' });
+      else if (isCoating || (n === 'cornstarch' && /marinat|velvet/.test(about(l)))) set(l, { role: 'main', rule: 'flour or starch coating', unsure: 'coating: part of the main, or flavour?' });
       else set(l, { role: 'flavour', rule: 'thickener, raising agent or crumbs' });
       continue;
     }
@@ -174,12 +174,20 @@ export function draftRoles(lines: RoleLine[], opts: { title: string; steps: stri
     }
     if (BASE_VEG.test(n)) {
       const s = about(l);
+      // Carrot is mostly eaten as a vegetable, grated raw too; it is the base only in a soffritto or blended.
+      if (n === 'carrot' && !/finely (dice|chop)/.test(l.raw.toLowerCase()) && !(lines.some((x) => name(x) === 'celery') && /dice|chop/.test(l.raw.toLowerCase())) && !/blend|purée|puree/.test(s)) {
+        set(l, { role: 'veg', rule: 'carrot in pieces' }); continue;
+      }
+      // Onion in wedges or petals is eaten as a vegetable whatever the amount.
+      if (/onion/.test(n) && /wedge|petal|\bring|chunk|quarter/.test(l.raw.toLowerCase())) { set(l, { role: 'veg', rule: 'onion in wedges' }); continue; }
+      // Sliced and not cooked down (raw on a salad, or roasted in strips): a vegetable.
+      if (/onion/.test(n) && /red/.test(l.raw.toLowerCase()) && /slice/.test(l.raw.toLowerCase()) && !/soft|golden|caramel|sweat|translucent|brown|wilt|melt|jammy/.test(s)) { set(l, { role: 'veg', rule: 'sliced onion, not cooked down' }); continue; }
       if (g !== null && g >= BASE_VEG_G && IN_PIECES.test(s) && !FINE.test(s)) set(l, { role: 'veg', rule: `${n} in pieces, ${BASE_VEG_G} g or more a serving` });
       else set(l, { role: 'flavour', rule: 'base vegetable', unsure: g !== null && g >= 60 && IN_PIECES.test(s) ? `${Math.round(g)} g of ${n} in pieces: a vegetable of the dish?` : undefined });
       continue;
     }
     if (HERB.test(n) || AROMATIC.test(n) || hasTrait(e, 'sauce', 'citrus')) { set(l, { role: 'flavour', rule: 'herb, aromatic or citrus' }); continue; }
-    if (isVegetable(e)) { set(l, { role: 'veg', rule: 'vegetable' }); continue; }
+    if (isVegetable(e) || /^(edamame|avocado)$/.test(n)) { set(l, { role: 'veg', rule: 'vegetable' }); continue; }
     set(l, { role: 'flavour', rule: 'sauce, seasoning, liquid or condiment' });
   }
 
@@ -193,7 +201,7 @@ export function draftRoles(lines: RoleLine[], opts: { title: string; steps: stri
       set(l, { role: 'main', rule: 'egg binding or coating the main' });
     } else if (opts.starchIsDish && !isWhole && !/soup|stracciatella|brodo|noodle|fried rice|omelet/.test(title)
       && /carbonara|yolk|egg mixture|pour in the eggs|(beat|whisk)[^.]*(egg|yolk)[^.]*(cheese|parm|pecorino)/.test(text)
-      && !/fried egg|poach|soft[- ]boiled|boiled egg|halved egg|fry the egg|scramble/.test(text)) {
+      && !/fried egg|poach|soft[- ]boiled|boiled egg|halved egg|fry the egg|scramble|crack|wells?\b/.test(text)) {
       set(l, { role: 'flavour', rule: 'eggs that make the pasta sauce' });
     }
   }
@@ -208,6 +216,7 @@ export function draftRoles(lines: RoleLine[], opts: { title: string; steps: stri
     else if (SALTED_FISH.test(n) && g <= 30) set(l, { role: 'flavour', rule: 'salted fish as seasoning' });
     else if (CURED.test(n) && g <= CURED_BASE_G) set(l, { role: 'flavour', rule: `cured meat up to ${CURED_BASE_G} g a serving` });
     else if (PEAS.test(n)) set(l, { role: 'veg', rule: 'peas or broad beans' });
+    else if (n === 'edamame' && proteins.some((x) => x !== l && !PEAS.test(name(x)) && name(x) !== 'edamame' && name(x) !== 'eggs' && !hasTrait(x.catalog, 'protein', 'dairy'))) set(l, { role: 'veg', rule: 'edamame beside a main' });
   }
   const mains = proteins.filter((l) => !out.has(l.id));
   const top = Math.max(0, ...mains.map(proteinOf));
@@ -219,7 +228,7 @@ export function draftRoles(lines: RoleLine[], opts: { title: string; steps: stri
       else set(l, { role: 'veg', rule: `legumes under ${LEGUME_MAIN_G} g dry beside a main` });
       continue;
     }
-    if (p >= 0.3 * top) {
+    if (p >= 0.3 * top || name(l) === 'eggs' || CURED.test(name(l))) {
       set(l, { role: 'main', rule: p === top ? 'most protein' : 'a second main' });
     } else {
       set(l, { role: 'flavour', rule: 'small protein beside the main', unsure: `${name(l)}: flavour or a second main?` });
