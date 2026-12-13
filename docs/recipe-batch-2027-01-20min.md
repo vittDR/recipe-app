@@ -343,6 +343,15 @@ gaps set the mix for the second half, which changes the proportions above:
 | Italian | 83 | 9 |
 | East and South-East Asian | about 115 | 25 |
 
+**Chicken cuts:** the 20-minute library cooks chicken breast 64 times and
+thigh 4 times. Of these 30, 20 use boneless, skinless thigh (19 chicken, 1
+turkey), cut in strips or 2 cm pieces or flattened so it cooks in 8 minutes;
+8 use chicken breast, 1 turkey breast and 1 chicken mince. Thigh goes where the
+dish is traditionally dark meat or simmers in a sauce (adobo, paprikash,
+plov, kedjenou, groundnut soup); breast where it is poached, sliced or cooked
+in a cream sauce (chikhirtma, Olivier, à la king, tarragon cream). The cut is
+shown after each chicken title, and the recipe names it.
+
 **Proteins:** 30 chicken or turkey, 30 oily fish, 30 white fish, 18 prawns or
 shellfish, 22 eggs, 22 tofu or soy, 20 beef, pork or lamb, 28 pulses with dairy
 or eggs.
@@ -368,17 +377,17 @@ needs an ingredient the catalogue flags `exotic` (tempeh, berbere, aji amarillo,
 jerk seasoning, tamarind and Thai basil were avoided). Lemon is in 2 titles,
 no yogurt sauce.
 
-The season after each title is the tag it gets; _pantry_ marks pantry nights.
+The season after each title is the tag it gets; _pantry_ marks pantry nights; chicken titles show the cut.
 
 **Rice, quinoa and grain bowls or plates (45)**
 
-201. Peruvian-spiced chicken with rice, avocado and green chilli-coriander sauce · _spring_
-202. Pabellón-style bowl with shredded chicken, black beans, rice and sweet potato · _spring_
-203. Lebanese chicken with rice, spiced chickpeas and toum · _spring_
-204. Quick chicken plov with carrot, cumin and chickpeas · _autumn_
-205. Ginger-scallion chicken with rice and bok choy · _winter_
-206. Xinxim-style chicken with peanut-coconut sauce and rice · _summer_
-207. Chicken à la king with peppers, peas and rice · _autumn_
+201. Peruvian-spiced chicken with rice, avocado and green chilli-coriander sauce · _spring, thigh_
+202. Pabellón-style bowl with shredded chicken, black beans, rice and sweet potato · _spring, thigh_
+203. Lebanese chicken with rice, spiced chickpeas and toum · _spring, thigh_
+204. Quick chicken plov with carrot, cumin and chickpeas · _autumn, thigh_
+205. Ginger-scallion chicken with rice and bok choy · _winter, thigh_
+206. Xinxim-style chicken with peanut-coconut sauce and rice · _summer, thigh_
+207. Chicken à la king with peppers, peas and rice · _autumn, breast_
 208. Salmon with sorrel sauce, new potatoes and peas · _spring_
 209. Mackerel with beetroot, horseradish cream and dill potatoes · _winter_
 210. Tuna steak with chimichurri, quinoa and charred corn · _summer_
@@ -420,11 +429,11 @@ The season after each title is the tag it gets; _pantry_ marks pantry nights.
 
 **Stir-fries and pans (30)**
 
-246. Thai cashew chicken with peppers and rice · _summer_
-247. Chicken yakisoba with cabbage and carrot · _autumn_
-248. Pollo con rajas (chicken with roasted pepper strips and crème fraîche) with rice · _winter_
-249. Chettinad-style chicken pepper fry with rice · _summer_
-250. Chicken adobo-style strips with garlic rice and green beans · _winter_
+246. Thai cashew chicken with peppers and rice · _summer, breast_
+247. Chicken yakisoba with cabbage and carrot · _autumn, thigh_
+248. Pollo con rajas (chicken with roasted pepper strips and crème fraîche) with rice · _winter, breast_
+249. Chettinad-style chicken pepper fry with rice · _summer, thigh_
+250. Chicken adobo-style strips with garlic rice and green beans · _winter, thigh_
 251. Salmon and asparagus soba with sesame-ginger dressing · _spring_
 252. Nikkei-style tuna with soy-lime, quinoa and stir-fried greens · _summer_
 253. Smoked mackerel, cabbage and caraway pan-fry with potatoes · _winter, pantry_
@@ -453,13 +462,13 @@ The season after each title is the tag it gets; _pantry_ marks pantry nights.
 
 **One-pan plates (45)**
 
-276. Chicken paprikash with egg noodles and cucumber salad · _winter_
-277. Chicken with tarragon cream, asparagus and new potatoes · _spring_
-278. Pollo al ajillo (Spanish garlic chicken) with potatoes and peppers · _autumn_
-279. Kedjenou-style chicken with tomato, pepper and aubergine, with rice · _winter_
-280. Turkey schnitzel with Austrian potato salad and cucumber · _spring_
-281. Chicken with dill-cream sauce, new potatoes and mizeria (Polish cucumber salad) · _spring_
-282. Chicken with chestnuts, Brussels sprouts and bacon, with potatoes · _winter_
+276. Chicken paprikash with egg noodles and cucumber salad · _winter, thigh_
+277. Chicken with tarragon cream, asparagus and new potatoes · _spring, breast_
+278. Pollo al ajillo (Spanish garlic chicken) with potatoes and peppers · _autumn, thigh_
+279. Kedjenou-style chicken with tomato, pepper and aubergine, with rice · _winter, thigh_
+280. Turkey schnitzel with Austrian potato salad and cucumber · _spring, turkey breast_
+281. Chicken with dill-cream sauce, new potatoes and mizeria (Polish cucumber salad) · _spring, breast_
+282. Chicken with chestnuts, Brussels sprouts and bacon, with potatoes · _winter, thigh_
 283. Mackerel with apple, cider, mustard and potatoes · _autumn_
 284. Escabeche-style trout with potatoes and peppers · _summer_
 285. Salmon in Bengali mustard sauce (shorshe) with rice · _autumn_
@@ -502,9 +511,9 @@ The season after each title is the tag it gets; _pantry_ marks pantry nights.
 **Main-course salads (30)**
 
 321. Chickpea horiatiki with feta and toasted pitta · _summer_
-322. Olivier salad with chicken, potato, peas and gherkins · _winter_
-323. Larb gai (Thai minced chicken salad) with rice and herbs · _summer_
-324. Warm chicken, kale and apple salad with walnuts, blue cheese and bulgur · _autumn_
+322. Olivier salad with chicken, potato, peas and gherkins · _winter, breast_
+323. Larb gai (Thai minced chicken salad) with rice and herbs · _summer, mince_
+324. Warm chicken, kale and apple salad with walnuts, blue cheese and bulgur · _autumn, breast_
 325. Smoked mackerel, apple, fennel and potato salad with caper-chive dressing · _autumn, pantry_
 326. Hot-smoked salmon, asparagus and new potato salad with egg and chives · _spring_
 327. Peruvian quinoa salad with tuna, corn and avocado · _summer, pantry_
@@ -541,8 +550,8 @@ The season after each title is the tag it gets; _pantry_ marks pantry nights.
 355. Smoked mackerel, leek and crème fraîche fusilli · _winter_
 356. Ragù di pesce (white fish and cherry tomato sauce) with linguine · _summer_
 357. Cod, leek and saffron orzo · _autumn_
-358. Napolitan (Japanese ketchup spaghetti) with chicken and peppers · _autumn_
-359. Giouvetsi-style chicken orzo with tomato, feta and oregano · _winter_
+358. Napolitan (Japanese ketchup spaghetti) with chicken and peppers · _autumn, thigh_
+359. Giouvetsi-style chicken orzo with tomato, feta and oregano · _winter, thigh_
 360. Stovetop mac and cheese with peas and cottage cheese · _winter, pantry_
 361. Soy mince and aubergine pasta alla Norma · _summer, pantry_
 362. Łazanki with smoked tofu, cabbage and mushrooms · _winter_
@@ -559,15 +568,15 @@ The season after each title is the tag it gets; _pantry_ marks pantry nights.
 370. Trout and sorrel soup with new potatoes · _spring_
 371. Cullen skink (smoked haddock, leek and potato soup) · _winter_
 372. Moqueca-style cod and pepper soup with coconut and rice · _summer_
-373. West African groundnut soup with chicken, tomato and spinach over rice · _autumn_
+373. West African groundnut soup with chicken, tomato and spinach over rice · _autumn, thigh_
 374. Shorbat adas (Levantine red lentil soup) with crispy chickpeas and feta toasts · _winter, pantry_
 375. Sopa de ajo (Castilian garlic soup) with poached eggs, ham and bread · _winter, pantry_
 376. Avgolemono with orzo, white beans and spinach · _winter, pantry_
 377. Canh đậu hũ (Vietnamese tofu and tomato soup) with rice noodles · _winter_
-378. Ajiaco-style chicken, potato and corn soup with capers and avocado · _autumn_
+378. Ajiaco-style chicken, potato and corn soup with capers and avocado · _autumn, thigh_
 379. Mussel, fennel and saffron soup with garlic toast · _spring_
 380. Açorda (Portuguese garlic-coriander bread soup) with cod and poached eggs · _spring_
-381. Chikhirtma (Georgian chicken and herb soup) with bread · _winter_
+381. Chikhirtma (Georgian chicken and herb soup) with bread · _winter, breast_
 382. Quick goulash soup with beef, peppers, potatoes and caraway · _autumn_
 383. Coconut-lemongrass soup with smoked tofu, mushrooms and rice noodles · _autumn_
 384. Smoked mackerel, sweetcorn and potato chowder · _autumn, pantry_
@@ -576,7 +585,7 @@ The season after each title is the tag it gets; _pantry_ marks pantry nights.
 **Wraps, sandwiches and tacos (15)**
 
 386. Rolex (Ugandan egg and vegetable omelette rolled in a flatbread) · _summer, pantry_
-387. Suya-spiced chicken wraps with tomato, onion and cabbage · _summer_
+387. Suya-spiced chicken wraps with tomato, onion and cabbage · _summer, thigh_
 388. Bifanas (Portuguese garlic-wine pork sandwiches) · _summer_
 389. Ćevapi with roasted pepper relish, onion and flatbread · _summer_
 390. Smørrebrød with smoked mackerel, egg and radish · _spring_
@@ -584,8 +593,8 @@ The season after each title is the tag it gets; _pantry_ marks pantry nights.
 392. Räksmörgås (Swedish prawn and egg open sandwich) · _spring_
 393. Fish tostadas with avocado and pickled onion · _summer_
 394. Cod po'boy with remoulade and lettuce · _autumn_
-395. Turkey döner-style flatbreads with red cabbage · _winter_
-396. Chicken tikka kathi rolls with onion and green chutney · _autumn_
+395. Turkey döner-style flatbreads with red cabbage · _winter, turkey thigh_
+396. Chicken tikka kathi rolls with onion and green chutney · _autumn, thigh_
 397. Breakfast burritos with eggs, black beans and peppers · _autumn, pantry_
 398. Smoked tofu BLT with avocado · _winter, pantry_
 399. Seitan gyros with tomato, onion and pitta · _autumn, pantry_
