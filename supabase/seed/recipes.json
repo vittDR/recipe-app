@@ -20600,7 +20600,7 @@
     "ingredients": [
       {
         "id": "0e0fcfcd-6933-4bfa-b5c5-b62e47cbb5a8",
-        "text": "2 g dashi, instant granules",
+        "text": "240 ml vegetable stock",
         "component": 1
       },
       {
@@ -20662,7 +20662,7 @@
       }
     ],
     "steps": [
-      "Bring 240 ml water, the dashi, soy sauce, sake and sugar to the boil in a pot and boil 1 min. Pour into a bowl and chill it (a few ice cubes speed this up).",
+      "Bring the vegetable stock, soy sauce, sake and sugar to the boil in a pot and boil 1 min. Pour into a bowl and chill it (a few ice cubes speed this up).",
       "Pat the tofu dry and fry it in the oil in a frying pan over medium-high heat, 3 min per side, until golden. Cut into strips.",
       "Bring a large pot of water to a rolling boil, add the edamame and soba, stir, and cook for the time on the soba packet (usually 4-5 min).",
       "Drain and rinse under cold running water, rubbing the noodles to wash off the starch, then plunge briefly into iced water and drain well.",
@@ -20673,7 +20673,7 @@
       "fr": {
         "title": "Nouilles soba froides au tofu et edamame",
         "steps": [
-          "Porter 240 ml d'eau, le dashi, la sauce soja, le saké et le sucre à ébullition dans une casserole et laisser bouillir 1 min. Verser dans un bol et le mettre au frais (quelques glaçons accélèrent le refroidissement).",
+          "Porter le bouillon de légumes, la sauce soja, le saké et le sucre à ébullition dans une casserole et laisser bouillir 1 min. Verser dans un bol et le mettre au frais (quelques glaçons accélèrent le refroidissement).",
           "Sécher le tofu et le faire dorer dans l'huile dans une poêle à feu moyen-vif, 3 min par face. Le couper en lanières.",
           "Porter une grande casserole d'eau à gros bouillons, ajouter les edamame et les soba, remuer et cuire le temps indiqué sur le paquet de soba (souvent 4 à 5 min).",
           "Égoutter et rincer sous l'eau froide en frottant les nouilles pour enlever l'amidon, puis les plonger un instant dans de l'eau glacée et bien égoutter.",
@@ -20684,7 +20684,7 @@
       "it": {
         "title": "Noodles soba freddi con tofu ed edamame",
         "steps": [
-          "Portare a bollore 240 ml d'acqua, dashi, salsa di soia, sake e zucchero in una pentola e bollire 1 min. Versare in una ciotola e farla raffreddare (qualche cubetto di ghiaccio aiuta).",
+          "Portare a bollore il brodo vegetale, la salsa di soia, sake e zucchero in una pentola e bollire 1 min. Versare in una ciotola e farla raffreddare (qualche cubetto di ghiaccio aiuta).",
           "Asciugare il tofu e rosolarlo nell'olio in una padella a fuoco medio-alto, 3 min per lato, finché è dorato. Tagliarlo a strisce.",
           "Portare a bollore una pentola grande d'acqua, aggiungere edamame e soba, mescolare e cuocere per il tempo indicato sulla confezione dei soba (di solito 4-5 min).",
           "Scolare e sciacquare sotto l'acqua fredda strofinando i noodles per eliminare l'amido, poi immergerli un attimo in acqua ghiacciata e scolarli bene.",
@@ -56909,7 +56909,7 @@
       },
       {
         "id": "46302d31-e367-5cce-9987-c3bfefe0cbc3",
-        "text": "1 tsp dashi",
+        "text": "150 ml vegetable stock",
         "component": 0
       },
       {
@@ -56952,7 +56952,7 @@
       "Rinse the rice and simmer it covered in 225 ml water on low heat for 12 min.",
       "Take the rice off the heat and leave it covered to rest 5 min.",
       "Wilt the spinach in a frying pan with 2 tbsp water for 1-2 min. Squeeze it dry and dress it with 1 tsp of the soy sauce and the sesame seeds.",
-      "In the same pan, bring 150 ml water, the dashi, the rest of the soy sauce, the mirin and sugar to a simmer, add the onion and cook 3 min, then lay in the tofu and simmer 2-3 min, until hot through.",
+      "In the same pan, bring the vegetable stock, the rest of the soy sauce, the mirin and sugar to a simmer, add the onion and cook 3 min, then lay in the tofu and simmer 2-3 min, until hot through.",
       "Lightly beat the eggs and pour two thirds over the onion and tofu. Cover and cook 1 min, then add the rest of the egg and cook 30-60 seconds more, until just set and still soft.",
       "Spoon the rice into bowls, slide the tofu, egg and broth on top and scatter with scallion. Serve the spinach alongside."
     ],
@@ -56963,7 +56963,7 @@
           "Rincer le riz et le cuire à couvert dans 225 ml d'eau à feu doux 12 min.",
           "Retirer le riz du feu et le laisser reposer 5 min à couvert.",
           "Faire tomber les épinards dans une poêle avec 2 c. à soupe d'eau 1 à 2 min. Les presser et les assaisonner d'1 c. à café de sauce soja et des graines de sésame.",
-          "Dans la même poêle, porter à frémissement 150 ml d'eau, le dashi, le reste de sauce soja, le mirin et le sucre, ajouter l'oignon et cuire 3 min, puis ajouter le tofu et laisser frémir 2 à 3 min, jusqu'à ce qu'il soit chaud.",
+          "Dans la même poêle, porter à frémissement le bouillon de légumes, le reste de sauce soja, le mirin et le sucre, ajouter l'oignon et cuire 3 min, puis ajouter le tofu et laisser frémir 2 à 3 min, jusqu'à ce qu'il soit chaud.",
           "Battre légèrement les œufs et en verser les deux tiers sur l'oignon et le tofu. Couvrir et cuire 1 min, puis ajouter le reste et cuire encore 30 à 60 secondes, jusqu'à ce qu'ils soient juste pris et encore moelleux.",
           "Répartir le riz dans des bols, y faire glisser le tofu, l'œuf et le bouillon et parsemer d'oignon nouveau. Servir les épinards à côté."
         ]
@@ -56974,7 +56974,7 @@
           "Sciacquare il riso e cuocerlo coperto in 225 ml d'acqua a fuoco basso per 12 min.",
           "Togliere il riso dal fuoco e lasciarlo riposare coperto 5 min.",
           "Far appassire gli spinaci in padella con 2 cucchiai d'acqua per 1-2 min. Strizzarli e condirli con 1 cucchiaino di salsa di soia e il sesamo.",
-          "Nella stessa padella portare a sobbollire 150 ml d'acqua, il dashi, il resto della salsa di soia, il mirin e lo zucchero, aggiungere la cipolla e cuocere 4-5 min, finché è morbida.",
+          "Nella stessa padella portare a sobbollire il brodo vegetale, il resto della salsa di soia, il mirin e lo zucchero, aggiungere la cipolla e cuocere 3 min, poi adagiarvi il tofu e far sobbollire 2-3 min, finché è ben caldo.",
           "Sbattere leggermente le uova e versarne due terzi su cipolla e tofu. Coprire e cuocere 1 min, poi aggiungere il resto e cuocere ancora 30-60 secondi, finché sono appena rapprese e ancora morbide.",
           "Distribuire il riso nelle ciotole, farvi scivolare sopra tofu, uovo e brodo e cospargere di cipollotto. Servire gli spinaci a parte."
         ]
@@ -141023,7 +141023,7 @@
       },
       {
         "id": "9087d318-50aa-4c08-baf4-f7fed7aa8076",
-        "text": "1 tbsp worcestershire sauce",
+        "text": "1 tbsp soy sauce",
         "component": 0
       },
       {
@@ -141055,7 +141055,7 @@
     "steps": [
       "Rinse the rice, put it in a pot with 140 ml boiling water from the kettle, cover and simmer for 11 min.",
       "While the rice cooks, char the bell pepper in 1 tsp of the oil in a large pan for 6 min, adding the onion after 2 min, until soft and blackened in places; lift out half the peppers to serve.",
-      "Add the garlic and cumin for 30 s, then the black beans, worcestershire sauce and a splash of water and simmer for 2 min.",
+      "Add the garlic and cumin for 30 s, then the black beans, soy sauce and a splash of water and simmer for 2 min.",
       "Tip in the rice and fry everything together for 3 min, pressing it into the pan so it crisps a little; spoon onto plates.",
       "Fry the eggs in the rest of the oil in the same pan for 2–3 min.",
       "Serve the gallo pinto with the eggs, the reserved peppers, the cottage cheese and the coriander, with the hot sauce shaken over."
@@ -141066,7 +141066,7 @@
         "steps": [
           "Rincer le riz, le mettre dans une casserole avec 140 ml d'eau bouillante de la bouilloire, couvrir et cuire à petit feu 11 min.",
           "Pendant la cuisson du riz, faire griller les poivrons dans 1 c. à café d'huile dans une grande poêle 6 min, en ajoutant l'oignon au bout de 2 min, jusqu'à ce qu'ils soient tendres et noircis par endroits ; retirer la moitié des poivrons pour le service.",
-          "Ajouter l'ail et le cumin 30 s, puis les haricots noirs, la sauce worcestershire et un trait d'eau et laisser mijoter 2 min.",
+          "Ajouter l'ail et le cumin 30 s, puis les haricots noirs, la sauce soja et un trait d'eau et laisser mijoter 2 min.",
           "Ajouter le riz et faire revenir le tout 3 min en le pressant contre la poêle pour qu'il croustille un peu ; répartir dans les assiettes.",
           "Cuire les œufs au plat dans le reste de l'huile dans la même poêle 2 à 3 min.",
           "Servir le gallo pinto avec les œufs, les poivrons réservés, le cottage cheese et la coriandre, arrosé de sauce piquante."
@@ -141077,7 +141077,7 @@
         "steps": [
           "Sciacquare il riso, metterlo in una pentola con 140 ml di acqua bollente del bollitore, coprire e cuocere a fuoco basso 11 min.",
           "Mentre il riso cuoce, abbrustolire i peperoni in 1 cucchiaino d'olio in una padella grande per 6 min, aggiungendo la cipolla dopo 2 min, finché sono morbidi e anneriti qua e là; togliere metà dei peperoni per servire.",
-          "Aggiungere l'aglio e il cumino per 30 s, poi i fagioli neri, la salsa worcestershire e un goccio d'acqua e cuocere 2 min.",
+          "Aggiungere l'aglio e il cumino per 30 s, poi i fagioli neri, la salsa di soia e un goccio d'acqua e cuocere 2 min.",
           "Unire il riso e far saltare tutto insieme per 3 min, premendolo nella padella perché diventi un po' croccante; distribuirlo nei piatti.",
           "Cuocere le uova al tegamino nel resto dell'olio nella stessa padella per 2–3 min.",
           "Servire il gallo pinto con le uova, i peperoni tenuti da parte, i fiocchi di latte e il coriandolo, con la salsa piccante spruzzata sopra."

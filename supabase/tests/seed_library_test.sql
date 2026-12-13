@@ -28,6 +28,12 @@ select pg_temp.check(not exists (select 1 from lib where difficulty is null or e
 select pg_temp.check((select count(*) > 0 from ingredient_catalog where exotic)
                      and not (select exotic from ingredient_catalog where name = 'soy sauce'), 'exotic ingredients are flagged');
 
+-- Diet class is worked out from the ingredients: vegetarian-tagged recipes have no meat or fish.
+select pg_temp.check(not exists (
+  select 1 from lib r where 'vegetarian' = any (r.tags) and exists (
+    select 1 from recipe_ingredients i join ingredient_catalog c on c.name = i.name
+    where i.recipe_id = r.id and c.diet_class <> 'veg')), 'vegetarian recipes have no meat or fish');
+
 -- The old placeholder starters (seed recipes with no source) are removed by their migration.
 -- It ran before the seed library had recipes without a source, so it takes ours too here:
 -- loading seed_library.sql again brings them back.
