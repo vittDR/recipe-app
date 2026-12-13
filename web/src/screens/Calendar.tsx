@@ -1,5 +1,5 @@
 // Calendar (design/calendar/HANDOFF.md §3, design/HANDOFF-redesign §8): every
-// evening, month by month. Starts on this month; earlier months are above,
+// evening, month by month. Starts on this month (or ?from='s); earlier months are above,
 // back to the household's first logged dinner. Tapping any date opens Ce soir
 // on that evening (/?date=); Today scrolls back to today. Every cell is the
 // same height (52px) and draws "a day" with the shared DayCell:
@@ -105,7 +105,8 @@ export function CalendarScreen() {
     block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
   });
 
-  // Opens on this month: the earlier ones are a scroll up.
+  // Opens on this month, or the month of the date you came from (This week turned to another
+  // month) when the calendar has it: the earlier ones are a scroll up.
   const current = useRef<HTMLElement>(null);
   const scrolled = useRef(false);
   useLayoutEffect(() => {
@@ -121,6 +122,7 @@ export function CalendarScreen() {
   const badgeLabel = useBadgeLabel();
   const ringedUntil = addDays(weekOf(today)[0], RINGED_DAYS);
   const thisYear = today.slice(0, 4);
+  const openingMonth = months.includes(monthStart(from)) ? monthStart(from) : monthStart(today);
 
   return (
     <main className="calendar">
@@ -142,7 +144,7 @@ export function CalendarScreen() {
             const days = monthDays(m);
             const label = cap((m.slice(0, 4) === thisYear ? monthName : monthYear).format(noonUTC(m)));
             return (
-              <section key={m} className="calendar__month" ref={m === monthStart(today) ? current : undefined} aria-label={label}>
+              <section key={m} className="calendar__month" ref={m === openingMonth ? current : undefined} aria-label={label}>
                 <h2 className="calendar__month-name">{label}</h2>
                 <div className="calendar__grid">
                   {days.map((date, i) => {

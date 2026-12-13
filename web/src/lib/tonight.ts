@@ -494,6 +494,11 @@ export function useTonight(requested: string | null | undefined, actions: Tonigh
   const weekLoading = !data || (sheetOwn ? !sheetDates : weekOf(data.forDate)[0] !== week[0]);
   /** This week's arrows: the week before or after, Ce soir stays where it is. */
   const turnSheetWeek = (step: -1 | 1) => setSheetMonday(addDays(sheetStart, 7 * step));
+  /**
+   * Where This week's calendar button opens the calendar (?from=, ringed there): the selected
+   * evening while the sheet shows its week; turned elsewhere, that week (today in it, else its Monday).
+   */
+  const calendarFrom = !sheetOwn ? selected : sheetWeek.includes(today) ? today : sheetWeek[0];
   /** This week's way back: the week today is in. */
   const sheetThisWeek = () => setSheetMonday(weekOf(today)[0]);
 
@@ -517,7 +522,7 @@ export function useTonight(requested: string | null | undefined, actions: Tonigh
     today, coming, selected, week, isToday, isPast, titleOf, eveningName, selectDay, moveWeek, backToTonight, longDate, dayLabel, weekday, dayNum, forEvening,
     // Data
     diet, data, loading, dayLoading, deck, open, dayMeal, upcoming, myProgress, iSwipe, total, deckSummary, progressOf, markOf, plateOf,
-    stripDay, weekDays, weekLoading, turnSheetWeek, sheetThisWeek, groceries, groceriesLine, showGroceries, canAddGroceries,
+    stripDay, weekDays, weekLoading, turnSheetWeek, sheetThisWeek, calendarFrom, groceries, groceriesLine, showGroceries, canAddGroceries,
     // Deck settings
     table, settings, pick, settingsOpen, setSettingsOpen, settingsView, openSettings, dealing, error, deal,
     // Sheets
