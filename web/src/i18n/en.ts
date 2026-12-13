@@ -898,6 +898,12 @@ export const en = {
     tomorrow: 'Tomorrow',
     usual: 'Regular schedule',
     usualHint: 'Default evenings and reminders',
+    next: 'Next week',
+    last: 'Last week',
+    of: 'Week of {date}',
+    back: 'This week',
+    prev: 'Previous week',
+    following: 'Following week',
   },
   plan: {
     title: 'Regular schedule',

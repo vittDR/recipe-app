@@ -365,7 +365,7 @@ export function TonightScreen() {
         title={forEvening(t('tonight.settingsTitle'), t('tonight.settingsTitleTomorrow'), (d) => t('tonight.settingsTitleOn', { day: d }))}
         settings={settings} onApply={pick} table={table} diet={diet} error={error} />
       <WeekSheet open={weekOpen} onClose={() => setWeekOpen(false)} days={weekDays} today={today}
-        onToggle={(d, on) => void toggleDay(d, on)}
+        onToggle={(d, on) => void toggleDay(d, on)} onWeek={moveWeek} onThisWeek={backToTonight}
         onUsual={() => {
           setWeekOpen(false);
           router.push('/us/plan');
