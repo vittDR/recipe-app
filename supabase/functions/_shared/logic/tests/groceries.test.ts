@@ -218,7 +218,7 @@ test('checked items go to the cart, last checked first', () => {
   assert.deepEqual(cart.map((i) => i.name), ['bread', 'eggs']);
 });
 
-test('a recipe line adds to the same item in the same unit, not to a ticked one', () => {
+test('a recipe line adds to the same item in a unit it adds up in, not to a ticked one', () => {
   const lines = [
     { id: 'a', product_id: 'p1', unit: 'g', checked_at: '2026-01-01T00:00:00Z' },
     { id: 'b', product_id: 'p1', unit: 'g', checked_at: null },
@@ -227,11 +227,16 @@ test('a recipe line adds to the same item in the same unit, not to a ticked one'
   ];
   assert.equal(mergeTarget(lines, 'p1', 'G ')?.id, 'b');
   assert.equal(mergeTarget(lines, 'p1', null)?.id, 'c');
-  assert.equal(mergeTarget(lines, 'p1', 'kg'), undefined);
+  // Kilos add into the grams line; millilitres or pieces don't.
+  assert.equal(mergeTarget(lines, 'p1', 'kg')?.id, 'b');
+  assert.equal(mergeTarget(lines, 'p1', 'ml'), undefined);
+  assert.equal(mergeTarget(lines, 'p1', 'piece'), undefined);
   assert.equal(mergeTarget(lines, null, 'g'), undefined);
+  // The same unit first.
+  assert.equal(mergeTarget([{ id: 'x', product_id: 'p1', unit: 'g', checked_at: null }, { id: 'y', product_id: 'p1', unit: 'kg', checked_at: null }], 'p1', 'kg')?.id, 'y');
 });
 
-test('several meals: one line per product and unit, amounts added up', () => {
+test('several meals: one line per product and measure, amounts added up', () => {
   const ing = (name: string, over: Record<string, unknown> = {}) =>
     ({ name, product_id: null, quantity: null, unit: null, aisle: 'produce' as const, is_staple: false, ...over });
   const wed = [
@@ -244,14 +249,16 @@ test('several meals: one line per product and unit, amounts added up', () => {
     { ingredient: ing('basil', { quantity: 5, unit: 'G' }), add: true, why: 'to_buy' as const },
     { ingredient: ing('onion', { product_id: 'p-onion', quantity: 200, unit: 'g' }), add: true, why: 'to_buy' as const },
     { ingredient: ing('salt', { product_id: 'p-salt' }), add: false, why: 'staple' as const },
+    { ingredient: ing('onion', { product_id: 'p-onion', quantity: 0.1, unit: 'kg' }), add: true, why: 'to_buy' as const },
   ];
   // Thursday's pot is twice the recipe.
   const lines = combineProposals([wed, thu], (meal, i) => (i.quantity === null ? null : i.quantity * (meal === 1 ? 2 : 1)));
   assert.deepEqual(lines.map((l) => [l.key, l.quantity, l.meals, l.add]), [
     ['p-onion|', 4, [0, 1], true],
-    ['name:basil|g', 20, [0, 1], true],
+    ['name:basil|mass', 20, [0, 1], true],
     ['p-salt|', null, [0, 1], false],
-    ['p-onion|g', 400, [1], true],
+    // 400 g, and 0.2 kg in grams: one line.
+    ['p-onion|mass', 600, [1], true],
   ]);
   assert.equal(lines[0].ingredient.name, 'onion');
   // Bought recently for one meal: leaving basil out says nothing about the pantry. Salt does.

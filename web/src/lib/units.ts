@@ -3,16 +3,8 @@
 // translated; others (typed by someone) show as typed.
 
 import { combineAmounts, kitchenAmount, type CatalogEntry } from '@logic/ingredients.ts';
-import { GROCERY_UNITS } from '@logic/products.ts';
+import { unitKey } from '@logic/units.ts';
 import { useI18n } from '@platform/i18n';
-
-/** Units recipe lines are read in (parseIngredientLine) that the list doesn't offer. */
-const RECIPE_UNITS = ['tbsp', 'tsp', 'cup', 'oz', 'lb', 'clove', 'pinch', 'slice'] as const;
-const KNOWN_UNITS = [...GROCERY_UNITS, ...RECIPE_UNITS] as const;
-
-
-type KnownUnit = (typeof KNOWN_UNITS)[number];
-const isKnown = (u: string): u is KnownUnit => (KNOWN_UNITS as readonly string[]).includes(u);
 
 export function useAmount() {
   const { t, locale } = useI18n();
@@ -22,8 +14,9 @@ export function useAmount() {
   // Singular follows the language: "1,5 kg" / "1,5 paquet" in French, "1.5 packs" in English.
   const plural = new Intl.PluralRules(locale);
   const unitLabel = (unit: string, quantity: number | null = 1) => {
-    const u = unit.trim().toLowerCase();
-    if (!isKnown(u)) return unit;
+    // Known units (logic/units.ts) are translated; one someone typed shows as typed.
+    const u = unitKey(unit);
+    if (!u) return unit;
     const one = quantity === null || plural.select(quantity) === 'one';
     return t(`groceries.${one ? 'units' : 'unitsPlural'}.${u}`);
   };

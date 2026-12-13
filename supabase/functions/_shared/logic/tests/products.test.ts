@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { defaultAmount, matchProduct, suggestAisle, unitsFor, ProductIndex, productKey, productName, type Product } from '../products.ts';
+import { defaultAmount, matchProduct, isLiquid, suggestAisle, unitsFor, ProductIndex, productKey, productName, type Product } from '../products.ts';
 
 const product = (name_fr: string, over: Partial<Product> = {}): Product => ({
   id: name_fr, household_id: null, name_fr, name_en: null, aliases: [], ingredient: null, default_aisle: 'other', ...over,
@@ -125,4 +125,12 @@ test('a group rule stands for every product of its ingredients', async () => {
   assert.deepEqual(searchGroups(groups, 'yaourts').map((g) => g.key), ['cow_milk']);
   assert.deepEqual(searchGroups(groups, 'vache').map((g) => g.key), ['cow_milk']);
   assert.deepEqual(searchGroups(groups, 'chou').map((g) => g.key), []);
+});
+
+test('isLiquid: by trait, or bought by the bottle or by volume', () => {
+  assert.equal(isLiquid({ traits: ['liquid'] }), true);
+  assert.equal(isLiquid({ traits: [] }, 'bottle'), true);
+  assert.equal(isLiquid(null, 'l'), true);
+  assert.equal(isLiquid({ traits: [] }, 'jar'), false);
+  assert.equal(isLiquid(null), false);
 });

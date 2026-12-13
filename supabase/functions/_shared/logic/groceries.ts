@@ -3,6 +3,7 @@
 
 import { roundQuantity, type Aisle } from './ingredients.ts';
 import { DAY_MS } from './time.ts';
+import { addAmounts, measureKey, sameMeasure } from './units.ts';
 
 export const DEFAULT_AISLE_ORDER: Aisle[] = [
   'produce', 'meat_fish', 'dairy_eggs', 'bakery', 'pantry', 'spices', 'frozen', 'drinks', 'hygiene', 'household', 'other',
@@ -15,7 +16,9 @@ export const AT_HOME_DAYS = 7;
 
 /**
  * The line a recipe ingredient adds to instead of starting a new one: the
- * same item in the same unit, not ticked yet. Lines without an item never merge.
+ * same item, not ticked yet, in a unit its amount adds up in (the same unit,
+ * or g into kg, ml into l: addAmounts), the same unit first. Lines without
+ * an item never merge.
  */
 export function mergeTarget<T extends { product_id: string | null; unit: string | null; checked_at: string | null; cleared_at?: string | null }>(
   lines: T[],
@@ -24,7 +27,8 @@ export function mergeTarget<T extends { product_id: string | null; unit: string 
 ): T | undefined {
   if (!productId) return undefined;
   const u = unit?.trim().toLowerCase() || null;
-  return lines.find((l) => l.product_id === productId && (l.unit?.toLowerCase() || null) === u && !l.checked_at && !l.cleared_at);
+  const open = lines.filter((l) => l.product_id === productId && !l.checked_at && !l.cleared_at);
+  return open.find((l) => (l.unit?.trim().toLowerCase() || null) === u) ?? open.find((l) => sameMeasure(unit, l.unit));
 }
 
 export interface GroceryItem {
@@ -156,11 +160,11 @@ export function proposeListItems<T extends RecipeIngredientLike>(
 
 /** One line of the "What do you need to buy?" sheet, across several meals. */
 export interface CombinedProposal<T extends RecipeIngredientLike> {
-  /** Product (or name) + unit: the same thing bought the same way. */
+  /** Product (or name) + measure: the same thing bought the same way (g and kg are one). */
   key: string;
   /** The first meal's ingredient, for its name, product and aisle. */
   ingredient: T;
-  /** The amounts of every meal needing it, added up; null when none says. */
+  /** The amounts of every meal needing it, added up in the first one's unit; null when none says. */
   quantity: number | null;
   unit: string | null;
   /** Indexes of the meals that need it, in meal order. */
@@ -174,9 +178,9 @@ export interface CombinedProposal<T extends RecipeIngredientLike> {
 const isCovered = (p: ListProposal<RecipeIngredientLike>) => p.why === 'on_list' || p.why === 'bought_recently';
 
 /**
- * Folds several meals' proposals into one line per product and unit, so
+ * Folds several meals' proposals into one line per product and measure, so
  * onions for Wednesday and Thursday are one line ticked once, with both
- * amounts. Ingredients without a product match on their name. `quantityOf`
+ * amounts added up (300 g and 1 kg of potatoes: 1.3 kg in the first one's unit). Ingredients without a product match on their name. `quantityOf`
  * gives a meal's amount (scaled to its pot).
  */
 export function combineProposals<T extends RecipeIngredientLike>(
@@ -188,14 +192,14 @@ export function combineProposals<T extends RecipeIngredientLike>(
     for (const p of proposals) {
       const i = p.ingredient;
       const unit = i.unit?.trim().toLowerCase() || null;
-      const key = `${i.product_id ?? `name:${i.name.trim().toLowerCase()}`}|${unit ?? ''}`;
+      const key = `${i.product_id ?? `name:${i.name.trim().toLowerCase()}`}|${measureKey(unit)}`;
       const q = quantityOf(meal, i);
       const line = lines.get(key);
       if (!line) {
         lines.set(key, { key, ingredient: i, quantity: q, unit, meals: [meal], add: p.add, covered: isCovered(p) });
         continue;
       }
-      if (q !== null) line.quantity = (line.quantity ?? 0) + q;
+      line.quantity = addAmounts(line, { quantity: q, unit })!.quantity;
       if (!line.meals.includes(meal)) line.meals.push(meal);
       line.add ||= p.add;
       line.covered ||= isCovered(p);
