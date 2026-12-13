@@ -3,7 +3,8 @@
 // what to prefill when one is added (2 lemons, 2 l of milk). Where a recipe
 // line lands on the list: mergeTarget() in groceries.ts.
 
-import { gramsOf, type Aisle, type CatalogEntry } from './ingredients.ts';
+import type { Aisle, CatalogEntry } from './ingredients.ts';
+import { SHOP_UNITS, unitDef, unitKey } from './units.ts';
 import { foldKey } from './text.ts';
 
 export interface Product {
@@ -239,35 +240,16 @@ export function sectionOf(product: Product, hp?: HouseholdProduct): { aisle: Ais
   return { aisle: hp?.aisle ?? product.default_aisle, store_id: hp?.store_id ?? null };
 }
 
-/** Shopping units the app names in both languages; anything else shows as typed. */
-export const GROCERY_UNITS = ['piece', 'g', 'kg', 'ml', 'cl', 'l', 'pack', 'jar', 'bottle', 'can', 'bunch', 'bag', 'stalk'] as const;
-
-const LIQUID_UNITS = ['ml', 'cl', 'l', 'bottle'];
+/** Shopping units (units.ts), named in both languages; anything else shows as typed. */
+export const GROCERY_UNITS = SHOP_UNITS;
 
 /**
- * A recipe amount in units the list uses (GROCERY_UNITS), so a line from a
- * recipe reads like one typed on the list: spoons, pinches, cups, ounces,
- * cloves and slices become grams, or millilitres for a liquid (catalogue
- * trait "liquid", or bought by the bottle or the litre): 2 tbsp of olive oil is 30 ml, 1 clove of garlic its grams, a
- * cup of rice its grams. Amounts already in a list unit (g, kg, ml, piece,
- * can, bunch...) or with no unit ("2 eggs") are kept as they are. Not
- * rounded. An amount with no known weight stays as the recipe wrote it.
+ * Whether a recipe's spoons of it read as millilitres on the list: a liquid
+ * in the catalogue (trait "liquid": stock, cream, wine), or a product bought
+ * by the bottle or by volume (oils, vinegars, fish sauce).
  */
-export function toListAmount(
-  quantity: number | null,
-  unit: string | null,
-  entry?: CatalogEntry | null,
-  /** The product's usual unit: one bought by the bottle or the litre (oils, vinegars) is a liquid too. */
-  boughtIn?: string | null,
-): { quantity: number | null; unit: string | null } {
-  const u = unit?.trim().toLowerCase() || null;
-  if (u === null || (GROCERY_UNITS as readonly string[]).includes(u)) return { quantity, unit: u };
-  const liquid = !!entry?.traits?.includes('liquid') || LIQUID_UNITS.includes(boughtIn?.trim().toLowerCase() ?? '');
-  // A gram of a liquid is taken as a millilitre (a tablespoon is 15 of either).
-  const to = liquid ? 'ml' : 'g';
-  if (quantity === null || !(quantity > 0)) return { quantity, unit: to };
-  const grams = gramsOf({ quantity, unit: u }, entry ?? undefined);
-  return grams === null ? { quantity, unit } : { quantity: Number(grams.toFixed(2)), unit: to };
+export function isLiquid(entry: Pick<CatalogEntry, 'traits'> | null | undefined, boughtIn?: string | null): boolean {
+  return !!entry?.traits?.includes('liquid') || unitKey(boughtIn) === 'bottle' || unitDef(boughtIn)?.kind === 'volume';
 }
 
 // Same as the aisle defaults in public.apply_product_defaults().

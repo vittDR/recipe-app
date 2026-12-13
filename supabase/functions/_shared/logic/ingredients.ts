@@ -3,6 +3,7 @@
 // Handles common English, French and Italian recipe phrasing.
 
 import { gramsPerCup } from './density.ts';
+import { UNITS, unitDef, unitFactor, type Unit } from './units.ts';
 import { foldKey } from './text.ts';
 
 export type Aisle =
@@ -55,8 +56,8 @@ function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-// Canonical unit -> spellings (lowercase, without trailing dot).
-const UNIT_SPELLINGS: Record<string, string[]> = {
+// Unit (units.ts) -> spellings people write it in (lowercase, without trailing dot).
+const UNIT_SPELLINGS: Partial<Record<Unit, string[]>> = {
   g: ['g', 'gr', 'gram', 'grams', 'gramme', 'grammes'],
   kg: ['kg', 'kilo', 'kilos', 'kilogram', 'kilograms', 'kilogramme', 'kilogrammes'],
   ml: ['ml', 'millilitre', 'millilitres', 'milliliter', 'milliliters'],
@@ -78,16 +79,11 @@ const UNIT_SPELLINGS: Record<string, string[]> = {
 
 const UNIT_LOOKUP = new Map<string, string>();
 for (const [unit, spellings] of Object.entries(UNIT_SPELLINGS)) {
-  for (const s of spellings) UNIT_LOOKUP.set(s, unit);
+  for (const s of spellings ?? []) UNIT_LOOKUP.set(s, unit);
 }
 // Longest first so "c. à soupe" wins over "c"; each compiled once.
 const UNIT_PATTERNS = [...UNIT_LOOKUP.keys()].sort((a, b) => b.length - a.length)
   .map((spelling) => ({ spelling, re: new RegExp(`^${escapeRegExp(spelling)}\\.?(?=\\s|$|\\b)`, 'i') }));
-
-// Grams per unit for weight/volume units (volume assumes water density).
-const GRAMS_PER_UNIT: Record<string, number> = {
-  g: 1, kg: 1000, ml: 1, cl: 10, l: 1000, tbsp: 15, tsp: 5, cup: 240, oz: 28.35, lb: 453.6, pinch: 0.5,
-};
 
 const UNICODE_FRACTIONS: Record<string, number> = {
   '½': 0.5, '¼': 0.25, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': 0.125,
@@ -212,7 +208,9 @@ export function gramsOf(ing: { quantity: number | null; unit: string | null }, e
   // A cup of flour weighs half a cup of water: by the ingredient when known.
   const perCup = unit === 'cup' ? gramsPerCup(entry?.name) : undefined;
   if (perCup) return ing.quantity * perCup;
-  if (unit in GRAMS_PER_UNIT) return ing.quantity * GRAMS_PER_UNIT[unit];
+  // Units of fixed size (units.ts); a volume weighs what water does.
+  const factor = unitFactor(unit);
+  if (factor) return ing.quantity * factor;
   if (entry?.grams_per_unit) return ing.quantity * entry.grams_per_unit;
   return null;
 }
@@ -309,14 +307,16 @@ export function roundQuantity(quantity: number, unit: string | null | undefined)
   return Number(Math.max(finest, Math.round(quantity / finest) * finest).toFixed(2));
 }
 
-// Imperial units as metric: weights in grams, cups (and French "tasses",
-// read as cups) in millilitres, or in grams for a solid whose weight per cup
-// is known (density.ts). Fluid ounces aren't told apart from ounces.
-const METRIC_OF: Record<string, { unit: string; factor: number }> = {
-  oz: { unit: 'g', factor: 28.35 },
-  lb: { unit: 'g', factor: 453.6 },
-  cup: { unit: 'ml', factor: 240 },
-};
+// Imperial units as metric: the units only read from imports (units.ts: cups,
+// ounces, pounds), weights in grams, cups (and French "tasses", read as cups)
+// in millilitres, or in grams for a solid whose weight per cup is known
+// (density.ts). Fluid ounces aren't told apart from ounces.
+const METRIC_OF: Record<string, { unit: string; factor: number }> = Object.fromEntries(
+  Object.entries(UNITS).flatMap(([u, d]) => {
+    const def = unitDef(u)!;
+    return !def.shop && !def.cook && def.factor ? [[u, { unit: d.kind === 'mass' ? 'g' : 'ml', factor: def.factor }]] : [];
+  }),
+);
 /** From here up, grams read in kilos and millilitres in litres. */
 const TO_LARGER: Record<string, string> = { g: 'kg', ml: 'l' };
 const LARGER_FROM = 1000;

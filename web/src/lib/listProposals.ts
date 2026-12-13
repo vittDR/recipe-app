@@ -4,7 +4,8 @@
 
 import { AT_HOME_DAYS, mergeTarget, proposeListItems, type CombinedProposal, type ListProposal } from '@logic/groceries.ts';
 import type { PartFactors } from '@logic/portions.ts';
-import { sectionOf, toListAmount } from '@logic/products.ts';
+import { isLiquid, sectionOf } from '@logic/products.ts';
+import { addAmounts, toShopAmount } from '@logic/units.ts';
 import { loadCatalog } from '@platform/hooks';
 import { must, supabase } from '@platform/supabase';
 import { listQueue, withQueue } from './listQueue.ts';
@@ -37,7 +38,11 @@ export async function loadProposalsMany(
   // In the list's units, as if typed on the list: spoons, cups, cloves and slices
   // as grams, or millilitres for a liquid (2 tbsp of olive oil is 30 ml); g, kg,
   // pieces, cans... as they are. The same ingredient then adds up, here and on the list.
-  const inListUnits = (i: RecipeIngredient) => ({ ...i, ...toListAmount(i.quantity, i.unit, ingredientCatalog?.find(i.name), i.product?.default_unit) });
+  const inListUnits = (i: RecipeIngredient) => {
+    const entry = ingredientCatalog?.find(i.name);
+    return { ...i, ...toShopAmount(i.quantity, i.unit,
+      { liquid: isLiquid(entry, i.product?.default_unit), gramsPerUnit: entry?.grams_per_unit, name: entry?.name }) };
+  };
   return recipes.map((ingredients) => proposeListItems(ingredients.map(inListUnits), list, stapleIds));
 }
 
@@ -58,8 +63,8 @@ export interface MealForList {
 /**
  * Puts the ticked lines on the list through its queue, like every other list
  * change: shown at once, saved in the background. A line already on the list
- * (same item and unit, not checked off) gets the amount added to it instead
- * of a second line. Then marks the meals as listed. `newId` makes the new
+ * (same item, not checked off, in a unit the amount adds up in: mergeTarget)
+ * gets the amount added to it instead of a second line. Then marks the meals as listed. `newId` makes the new
  * rows' ids on this device. 'unread' when the list couldn't be read (nothing
  * was added); 'unlisted' when, with nothing to add, the meals couldn't be marked.
  */
@@ -85,10 +90,11 @@ export async function putLinesOnList({ householdId, userId, catalog, meals, line
     const { quantity, unit } = line;
     const same = mergeTarget(rows, i.product_id, unit);
     if (same) {
-      if (quantity !== null) {
-        const total = same.quantity === null ? quantity : same.quantity + quantity;
-        queue.push({ kind: 'patch', id: same.id, fields: { quantity: total, unit } });
-        same.quantity = total;
+      // Added in the line's own unit: 300 g into "1 kg" makes it 1.3 kg.
+      const total = addAmounts(same, { quantity, unit });
+      if (quantity !== null && total) {
+        queue.push({ kind: 'patch', id: same.id, fields: { quantity: total.quantity, unit: total.unit } });
+        same.quantity = total.quantity;
       }
       continue;
     }
