@@ -3,7 +3,7 @@
 About 400 high-protein dinners that are on the table **20 minutes after the cook walks
 into the kitchen**, for the night nobody wants to cook.
 
-**Status: first 200 written** (`supabase/seed/quick-20min.json`, December 2026), now in `recipes.json` with their photos. **Second 200: shortlist below, waiting for approval** (it changes the mix, see [Second 200](#second-200-different-mix)). Some titles changed slightly while writing (e.g. a carb or protein added to meet the rules); the file has the final ones.
+**Status: first 200 written** (`supabase/seed/quick-20min.json`, December 2026), now in `recipes.json` with their photos. **Second 200 written** (`supabase/seed/quick-20min-2.json`, December 2026), not yet in `recipes.json`: they wait for their photos. The mix changed, see [Second 200](#second-200-different-mix). Some titles changed slightly while writing (e.g. a carb or protein added to meet the rules); the file has the final ones.
 
 ## Why
 
@@ -376,6 +376,8 @@ follow the same rules: ingredients written raw.
 needs an ingredient the catalogue flags `exotic` (tempeh, berbere, aji amarillo,
 jerk seasoning, tamarind and Thai basil were avoided). Lemon is in 2 titles,
 no yogurt sauce.
+
+**As written:** all 200 pass `node scripts/build-seed-library.ts --file supabase/seed/quick-20min-2.json --rules=20`: 11–24 min (most 18–21), 30 g+ protein and 25 %+ of the calories from it, 450–750 kcal, at most 7 lines, every one healthy. Eight agents wrote 25 each; four reviewers read 50 each as cooks (timings, missing lines, near-copies, roles, translations) and cut the sauces back to the caps. Two titles changed: the okonomiyaki gained noodles (the checker counts no carb in flour) and the moussaka-style skillet lost the word moussaka (the classifier reads it as a gratin). Skyr and cottage cheese carry the protein share in the pulse, egg and cheese dishes (19 and 18 recipes), at most 16 as a sauce; rice, bulgur, couscous and quinoa are never under 70 g for two. 33 cuisines have no tag (Ukrainian, Nigerian, Colombian…) and carry their group's (`russian`, `african`, `caribbean`…).
 
 The season after each title is the tag it gets; _pantry_ marks pantry nights; chicken titles show the cut.
 
