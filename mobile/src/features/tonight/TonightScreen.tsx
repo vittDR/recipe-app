@@ -45,7 +45,7 @@ export function TonightScreen() {
   const {
     coming, weekday, today, selected, week, isToday, isPast, titleOf, eveningName, selectDay, moveWeek, backToTonight, longDate, dayLabel, forEvening,
     diet, data, loading, dayLoading, deck, open, dayMeal, upcoming, myProgress, iSwipe, total, deckSummary, progressOf, markOf, plateOf,
-    stripDay, weekDays, weekLoading, turnSheetWeek, sheetThisWeek, groceries, groceriesLine, showGroceries, canAddGroceries,
+    stripDay, weekDays, weekLoading, turnSheetWeek, sheetThisWeek, calendarFrom, groceries, groceriesLine, showGroceries, canAddGroceries,
     table, settings, pick, settingsOpen, setSettingsOpen, settingsView, openSettings, dealing, error, deal,
     listOpen, setListOpen, weekOpen, setWeekOpen, rateOpen, setRateOpen, pickOpen, setPickOpen, moveOpen, setMoveOpen, moving, moveMeals,
     moveAction, moveNote, toggleDay, logMeal, changeMeal, removeMeal, moveMeal, nudge, nudged, resetDeck, cook, openRecipe,
@@ -372,7 +372,7 @@ export function TonightScreen() {
         }}
         onCalendar={() => {
           setWeekOpen(false);
-          router.push(`/calendar?from=${selected}`);
+          router.push(`/calendar?from=${calendarFrom}`);
         }} />
       {rateOpen?.meal.recipe && (
         <RateSheet open onClose={() => setRateOpen(null)} recipe={rateOpen.meal.recipe} initialStars={rateOpen.stars}

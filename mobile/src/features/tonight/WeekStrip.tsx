@@ -187,7 +187,7 @@ export function WeekSheet({ open, onClose, days, loading, today, onToggle, onWee
   onThisWeek: () => void;
   /** Opens the regular schedule (Us). */
   onUsual: () => void;
-  /** Opens the calendar (/calendar?from=, the evening Ce soir shows). */
+  /** Opens the calendar (/calendar?from=: the evening Ce soir shows, or the week this sheet was turned to). */
   onCalendar: () => void;
 }) {
   const { t, list, locale } = useI18n();

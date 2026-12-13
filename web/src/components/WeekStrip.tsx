@@ -188,7 +188,7 @@ export function WeekSheet({ open, onClose, days, loading, today, selected, onTog
   /** The week was just turned and its evenings are loading: shown as the regular schedule has them, not switchable yet. */
   loading?: boolean;
   today: string;
-  /** The evening Ce soir shows: the calendar marks it. */
+  /** Where the calendar opens and what it rings: the evening Ce soir shows, or the week the sheet was turned to. */
   selected: string;
   onToggle: (date: string, cook: boolean) => void;
   /** To the week before (-1) or after (1). */
