@@ -350,7 +350,6 @@ export const en = {
     add_other: 'Add {count} items',
     added: 'Added to the list',
     learned: '{items}: now in Always at home',
-    needed: 'Needed: {amount}',
   },
   macros: {
     yourPlate: 'Your plate',
@@ -889,10 +888,6 @@ export const en = {
     defaultQty: 'Usual quantity',
     defaultQtyHint: 'Empty for no quantity',
     defaultUnit: 'Usual unit',
-    step: 'Recipe amounts round up by',
-    stepQty: 'Step',
-    stepQtyHint: 'Empty for automatic: {auto}',
-    stepAutoNone: 'recipe amounts as they are',
     units: 'Units to suggest',
     saved: 'Saved',
     nameRequired: 'A French name is needed',

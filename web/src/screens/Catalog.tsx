@@ -4,12 +4,12 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useSearchParams } from 'react-router';
-import { DEFAULT_AISLE_ORDER, STEP_UNITS, stepFor } from '@logic/groceries.ts';
+import { DEFAULT_AISLE_ORDER } from '@logic/groceries.ts';
 import { GROCERY_UNITS, ProductIndex, productName, unitsFor, type Product } from '@logic/products.ts';
 import { Icon } from '../components/Icon.tsx';
 import { Button, Chip, Field, ListRow, Screen, SearchField, Section, Segmented, Sheet, SheetHeader, Spinner, toast } from '../components/ui.tsx';
 import { useI18n } from '../i18n/index.tsx';
-import { useCatalog, useLive } from '../lib/hooks.ts';
+import { useLive } from '../lib/hooks.ts';
 import { forgetSharedProducts } from '../lib/products.ts';
 import { useSession } from '../lib/session.tsx';
 import { must, supabase } from '../lib/supabase.ts';
@@ -89,8 +89,7 @@ function ProductEditor({ product, onClose, onSaved }: {
   onSaved: () => void;
 }) {
   const { t } = useI18n();
-  const { amount, unitLabel } = useAmount();
-  const ingredientCatalog = useCatalog();
+  const { unitLabel } = useAmount();
   const isNew = product === 'new';
   const p = product && product !== 'new' ? product : null;
   const [nameFr, setNameFr] = useState('');
@@ -100,12 +99,6 @@ function ProductEditor({ product, onClose, onSaved }: {
   const [qty, setQty] = useState('');
   const [unit, setUnit] = useState<string | null>(null);
   const [units, setUnits] = useState<string[]>([]);
-  const [stepQty, setStepQty] = useState('');
-  // What the rule gives this product with no step set by hand (stepFor), shown as the default.
-  const autoStep = p?.ingredient
-    ? stepFor({ default_unit: unit }, ingredientCatalog?.find(p.ingredient)) : null;
-  const autoText = autoStep ? amount(autoStep.step_qty ?? null, autoStep.step_unit ?? null) : t('admin.stepAutoNone');
-  const [stepUnit, setStepUnit] = useState<string | null>(null);
   const [customUnit, setCustomUnit] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -118,8 +111,6 @@ function ProductEditor({ product, onClose, onSaved }: {
     setQty(p?.default_qty != null ? String(p.default_qty) : '');
     setUnit(p?.default_unit ?? null);
     setUnits(p ? unitsFor(p) : []);
-    setStepQty(p?.step_qty != null ? String(p.step_qty) : '');
-    setStepUnit(p?.step_unit ?? null);
     setCustomUnit('');
     setError(null);
   }, [product]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -142,8 +133,6 @@ function ProductEditor({ product, onClose, onSaved }: {
     setSaving(true);
     setError(null);
     const suggested = unit ? [unit, ...units.filter((u) => u !== unit)] : units;
-    const stepSize = parseQty(stepQty);
-    const step = stepSize && stepUnit ? { qty: stepSize, unit: stepUnit } : null;
     const row = {
       name_fr: nameFr.trim(),
       name_en: nameEn.trim() || null,
@@ -152,9 +141,6 @@ function ProductEditor({ product, onClose, onSaved }: {
       default_qty: parseQty(qty),
       default_unit: unit,
       suggested_units: suggested,
-      // Both or neither: a step without its unit means nothing.
-      step_qty: step ? step.qty : null,
-      step_unit: step ? step.unit : null,
     };
     const { error: e } = isNew
       ? await supabase.from('products').insert(row)
@@ -199,19 +185,6 @@ function ProductEditor({ product, onClose, onSaved }: {
         <div className="mt-4">
           <Field label={t('admin.defaultQty')} hint={t('admin.defaultQtyHint')}>
             <input className="input" inputMode="decimal" value={qty} onChange={(e) => setQty(e.target.value)} />
-          </Field>
-        </div>
-      </Section>
-
-      <Section label={t('admin.step')}>
-        <div className="chips">
-          {STEP_UNITS.map((u) => (
-            <Chip key={u} pressed={u === stepUnit} onClick={() => setStepUnit(u === stepUnit ? null : u)}>{unitLabel(u)}</Chip>
-          ))}
-        </div>
-        <div className="mt-4">
-          <Field label={t('admin.stepQty')} hint={t('admin.stepQtyHint', { auto: autoText })}>
-            <input className="input" inputMode="decimal" value={stepQty} onChange={(e) => setStepQty(e.target.value)} />
           </Field>
         </div>
       </Section>

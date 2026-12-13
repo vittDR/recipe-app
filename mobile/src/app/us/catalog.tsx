@@ -5,9 +5,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { Redirect, useLocalSearchParams } from 'expo-router';
-import { DEFAULT_AISLE_ORDER, STEP_UNITS, stepFor } from '@logic/groceries.ts';
+import { DEFAULT_AISLE_ORDER } from '@logic/groceries.ts';
 import { GROCERY_UNITS, ProductIndex, productName, unitsFor, type Product } from '@logic/products.ts';
-import { useCatalog, useLive } from '@platform/hooks';
+import { useLive } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
@@ -95,8 +95,7 @@ function ProductEditor({ product, onClose, onSaved }: {
 }) {
   const { t } = useI18n();
   const { c } = useTheme();
-  const { amount, unitLabel } = useAmount();
-  const ingredientCatalog = useCatalog();
+  const { unitLabel } = useAmount();
   const isNew = product === 'new';
   const p = product && product !== 'new' ? product : null;
   const [nameFr, setNameFr] = useState('');
@@ -106,12 +105,6 @@ function ProductEditor({ product, onClose, onSaved }: {
   const [qty, setQty] = useState('');
   const [unit, setUnit] = useState<string | null>(null);
   const [units, setUnits] = useState<string[]>([]);
-  const [stepQty, setStepQty] = useState('');
-  // What the rule gives this product with no step set by hand (stepFor), shown as the default.
-  const autoStep = p?.ingredient
-    ? stepFor({ default_unit: unit }, ingredientCatalog?.find(p.ingredient)) : null;
-  const autoText = autoStep ? amount(autoStep.step_qty ?? null, autoStep.step_unit ?? null) : t('admin.stepAutoNone');
-  const [stepUnit, setStepUnit] = useState<string | null>(null);
   const [customUnit, setCustomUnit] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -124,8 +117,6 @@ function ProductEditor({ product, onClose, onSaved }: {
     setQty(p?.default_qty != null ? String(p.default_qty) : '');
     setUnit(p?.default_unit ?? null);
     setUnits(p ? unitsFor(p) : []);
-    setStepQty(p?.step_qty != null ? String(p.step_qty) : '');
-    setStepUnit(p?.step_unit ?? null);
     setCustomUnit('');
     setError(null);
   }, [product]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -148,8 +139,6 @@ function ProductEditor({ product, onClose, onSaved }: {
     setSaving(true);
     setError(null);
     const suggested = unit ? [unit, ...units.filter((u) => u !== unit)] : units;
-    const stepSize = parseQty(stepQty);
-    const step = stepSize && stepUnit ? { qty: stepSize, unit: stepUnit } : null;
     const row = {
       name_fr: nameFr.trim(),
       name_en: nameEn.trim() || null,
@@ -158,9 +147,6 @@ function ProductEditor({ product, onClose, onSaved }: {
       default_qty: parseQty(qty),
       default_unit: unit,
       suggested_units: suggested,
-      // Both or neither: a step without its unit means nothing.
-      step_qty: step ? step.qty : null,
-      step_unit: step ? step.unit : null,
     };
     const { error: e } = isNew
       ? await supabase.from('products').insert(row)
@@ -206,19 +192,6 @@ function ProductEditor({ product, onClose, onSaved }: {
         <View style={{ marginTop: space(5) }}>
           <Field label={t('admin.defaultQty')} hint={t('admin.defaultQtyHint')}>
             <Input value={qty} onChangeText={setQty} keyboardType="decimal-pad" accessibilityLabel={t('admin.defaultQty')} />
-          </Field>
-        </View>
-      </Section>
-
-      <Section label={t('admin.step')}>
-        <ChipRow>
-          {STEP_UNITS.map((u) => (
-            <Chip key={u} pressed={u === stepUnit} onPress={() => setStepUnit(u === stepUnit ? null : u)}>{unitLabel(u)}</Chip>
-          ))}
-        </ChipRow>
-        <View style={{ marginTop: space(5) }}>
-          <Field label={t('admin.stepQty')} hint={t('admin.stepQtyHint', { auto: autoText })}>
-            <Input value={stepQty} onChangeText={setStepQty} keyboardType="decimal-pad" accessibilityLabel={t('admin.stepQty')} />
           </Field>
         </View>
       </Section>

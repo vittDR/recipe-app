@@ -2,10 +2,9 @@
 // ingredients would add to the list, and putting the ticked lines on it
 // through the list's queue. Shared by the web and native AddToListSheet.
 
-import { AT_HOME_DAYS, mergeTarget, proposeListItems, roundLines, stepFor, type CombinedProposal, type ListProposal } from '@logic/groceries.ts';
-import { toMetric, type Catalog } from '@logic/ingredients.ts';
+import { AT_HOME_DAYS, mergeTarget, proposeListItems, type CombinedProposal, type ListProposal } from '@logic/groceries.ts';
 import type { PartFactors } from '@logic/portions.ts';
-import { sectionOf } from '@logic/products.ts';
+import { sectionOf, toListAmount } from '@logic/products.ts';
 import { loadCatalog } from '@platform/hooks';
 import { must, supabase } from '@platform/supabase';
 import { listQueue, withQueue } from './listQueue.ts';
@@ -35,31 +34,11 @@ export async function loadProposalsMany(
   const list = (must(items) as (GroceryRow & { product: { ingredient: string | null } | null })[])
     .map(({ product, ...i }) => ({ ...i, ingredient: product?.ingredient ?? null }));
   const stapleIds = (must(staples) as { product_id: string }[]).map((s) => s.product_id);
-  // Imperial lines (recipes saved before import converted them) go on the list in metric:
-  // a cup of rice as grams, a cup of stock as millilitres.
-  const metric = (i: RecipeIngredient) => ({ ...i, ...toMetric(i.quantity, i.unit, ingredientCatalog?.find(i.name)) });
-  return recipes.map((ingredients) => proposeListItems(ingredients.map(metric), list, stapleIds));
-}
-
-/**
- * The sheet's lines rounded up to each product's step (stepFor, roundLines):
- * 22 g of rice is 100 g, half a lemon 1 lemon, 2 eggs stay 2. Products
- * without a step, or before the grocery catalogue has loaded, keep the
- * recipes' amounts.
- */
-export function roundedUp(
-  lines: CombinedProposal<RecipeIngredient>[],
-  catalog: GroceryCatalog | null | undefined,
-  ingredientCatalog: Catalog | null | undefined,
-): CombinedProposal<RecipeIngredient>[] {
-  if (!catalog) return lines;
-  return roundLines(lines, (i) => {
-    const product = i.product_id ? catalog.index.get(i.product_id) : undefined;
-    if (!product) return null;
-    // Before the ingredient catalogue has loaded, only a step set by hand counts.
-    const entry = ingredientCatalog?.find(product.ingredient ?? i.name);
-    return { step: stepFor(product, entry), entry };
-  });
+  // In the list's units, as if typed on the list: spoons, cups, cloves and slices
+  // as grams, or millilitres for a liquid (2 tbsp of olive oil is 30 ml); g, kg,
+  // pieces, cans... as they are. The same ingredient then adds up, here and on the list.
+  const inListUnits = (i: RecipeIngredient) => ({ ...i, ...toListAmount(i.quantity, i.unit, ingredientCatalog?.find(i.name), i.product?.default_unit) });
+  return recipes.map((ingredients) => proposeListItems(ingredients.map(inListUnits), list, stapleIds));
 }
 
 /** One planned meal whose ingredients may go to the list. */

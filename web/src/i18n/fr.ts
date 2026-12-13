@@ -346,7 +346,6 @@ export const fr: Dictionary = {
     add_other: 'Ajouter {count} articles',
     added: 'Ajouté à la liste',
     learned: '{items} : désormais dans Toujours à la maison',
-    needed: 'Besoin : {amount}',
   },
   macros: {
     yourPlate: 'Votre assiette',
@@ -882,10 +881,6 @@ export const fr: Dictionary = {
     defaultQty: 'Quantité habituelle',
     defaultQtyHint: 'Vide pour aucune quantité',
     defaultUnit: 'Unité habituelle',
-    step: 'Arrondir les quantités des recettes par',
-    stepQty: 'Pas',
-    stepQtyHint: 'Vide pour automatique : {auto}',
-    stepAutoNone: 'quantités des recettes telles quelles',
     units: 'Unités à proposer',
     saved: 'Enregistré',
     nameRequired: 'Il faut un nom en français',

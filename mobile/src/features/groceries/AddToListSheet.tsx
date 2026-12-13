@@ -9,7 +9,7 @@ import { productName } from '@logic/products.ts';
 import { useCatalog } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
-import { learnStaples as recordChoices, loadProposalsMany, putLinesOnList, roundedUp, type MealForList } from '@web/lib/listProposals.ts';
+import { learnStaples as recordChoices, loadProposalsMany, putLinesOnList, type MealForList } from '@web/lib/listProposals.ts';
 import { potQuantity } from '@web/lib/portion.ts';
 import { ingredientName, useGroceryCatalog } from '@web/lib/products.ts';
 import { toggled } from '@web/lib/sets.ts';
@@ -41,17 +41,15 @@ export function AddToListSheet({ open, onClose, onAdded, meals }: {
   meals: MealForList[];
 }) {
   const { t, tn, locale } = useI18n();
-  const { kitchenText } = useAmount();
+  const { amount } = useAmount();
   const { userId, household } = useSession();
   const hid = household!.id;
   const { data: catalog } = useGroceryCatalog(hid);
   const ingredientCatalog = useCatalog();
   const [busy, setBusy] = useState(false);
 
-  // Rounded up to each product's step: 22 g of rice goes on the list as 100 g (roundedUp).
-  const linesOf = (all: ListProposal<RecipeIngredient>[][]) => roundedUp(combineProposals(all,
-    (k, i) => potQuantity(i, meals[k].recipe.servings, { factors: meals[k].potFactors, servings: meals[k].potServings }, ingredientCatalog)),
-  catalog, ingredientCatalog);
+  const linesOf = (all: ListProposal<RecipeIngredient>[][]) => combineProposals(all,
+    (k, i) => potQuantity(i, meals[k].recipe.servings, { factors: meals[k].potFactors, servings: meals[k].potServings }, ingredientCatalog));
 
   // Loaded each time the sheet opens; the same meals in a new array (a parent's
   // re-render) are not a reason to load again and reset the ticks.
@@ -61,7 +59,7 @@ export function AddToListSheet({ open, onClose, onAdded, meals }: {
   useEffect(() => { if (loaded.error) toast(t('app.error')); }, [loaded.error, t]);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const lines = useMemo(() => (proposals ? linesOf(proposals) : []), [proposals, meals, ingredientCatalog, catalog]);
+  const lines = useMemo(() => (proposals ? linesOf(proposals) : []), [proposals, meals, ingredientCatalog]);
   /** Lines (product + unit) ticked to go on the list: the ones probably missing, until the person taps one. */
   const [ticks, setTicks] = useState<{ of: typeof proposals; keys: Set<string> } | null>(null);
   const picked = useMemo(() => (ticks && ticks.of === proposals ? ticks.keys : new Set(lines.filter((l) => l.add).map((l) => l.key))),
@@ -93,11 +91,6 @@ export function AddToListSheet({ open, onClose, onAdded, meals }: {
   };
 
   const several = meals.length > 1;
-  /** What the recipes need when it was rounded up ("Needed: 22 g"), then the meals' days. */
-  const metaOf = (l: (typeof lines)[number]) => [
-    l.needed?.quantity && l.needed.quantity !== l.quantity ? t('addToList.needed', { amount: kitchenText(l.needed.quantity, l.needed.unit) }) : '',
-    several ? l.meals.map((k) => meals[k].day).filter(Boolean).join(', ') : '',
-  ].filter(Boolean).join(' · ') || undefined;
   return (
     <Sheet open={open} onClose={onClose} label={t('addToList.title')}>
       <SheetHeader title={t('addToList.title')} subtitle={t('addToList.subtitle')} />
@@ -110,9 +103,9 @@ export function AddToListSheet({ open, onClose, onAdded, meals }: {
               const toggle = (v: boolean) => setPicked(toggled(picked, l.key, v));
               return (
                 <ListRow key={l.key} title={name} onPress={() => toggle(!on)}
-                  meta={metaOf(l)}
+                  meta={several ? l.meals.map((k) => meals[k].day).filter(Boolean).join(', ') || undefined : undefined}
                   icon={<Checkbox checked={on} label={name} onChange={toggle} />}
-                  value={kitchenText(l.quantity, l.unit) || undefined} />
+                  value={amount(l.quantity, l.unit) || undefined} />
               );
             })}
           </List>

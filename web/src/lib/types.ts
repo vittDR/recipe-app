@@ -119,8 +119,8 @@ export interface RecipeIngredient {
   component?: number | null;
   raw_text: string | null;
   product_id: string | null;
-  /** Embedded with `select('*, product:products(name_fr, name_en)')`. */
-  product?: { name_fr: string; name_en: string | null } | null;
+  /** Embedded with INGREDIENT_SELECT (lib/products.ts). */
+  product?: { name_fr: string; name_en: string | null; default_unit?: string | null } | null;
 }
 
 export interface Deck {
