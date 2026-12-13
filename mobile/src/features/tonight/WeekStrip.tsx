@@ -51,16 +51,30 @@ export function WeekStrip({ week, dayOf, today, selected, onSelect, onWeek }: {
   const [width, setWidth] = useState(0);
   const monday = week[0];
 
-  // A new week (swiped to, or picked elsewhere) is the middle page again. Before paint, so the
-  // dates under the finger don't move: the page it settled on now holds the same week.
+  // A new week is the middle page again. Before paint, so the dates under the finger don't move:
+  // swiped to, the page it settled on now holds the same week. Turned elsewhere (This week's
+  // arrows), the old week shows first and the new one slides in, as if swiped.
+  const shownMonday = useRef(monday);
+  const swiped = useRef(false);
+  const reduceMotion = useReducedMotion();
   useLayoutEffect(() => {
-    if (width) scroll.current?.scrollTo({ x: width, animated: false });
-  }, [monday, width]);
+    if (!width) return;
+    const was = shownMonday.current;
+    shownMonday.current = monday;
+    const step = was === addDays(monday, -7) ? 1 : was === addDays(monday, 7) ? -1 : 0;
+    const slide = step !== 0 && !swiped.current && !reduceMotion;
+    swiped.current = false;
+    scroll.current?.scrollTo({ x: slide ? (step > 0 ? 0 : 2 * width) : width, animated: false });
+    if (slide) requestAnimationFrame(() => scroll.current?.scrollTo({ x: width, animated: true }));
+  }, [monday, width, reduceMotion]);
 
   const settle = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (!width) return;
     const page = Math.round(e.nativeEvent.contentOffset.x / width);
-    if (page !== 1) onWeek?.(page < 1 ? -1 : 1);
+    if (page !== 1) {
+      swiped.current = true;
+      onWeek?.(page < 1 ? -1 : 1);
+    }
   };
 
   const names = useWeekdayNames();
@@ -172,10 +186,12 @@ const FLICK = 0.4;
  * swipe across the list, turn to the week before or after (the strip behind follows: both show
  * the selected evening's week); the calendar in between for the rest.
  */
-export function WeekSheet({ open, onClose, days, today, onToggle, onWeek, onThisWeek, onUsual, onCalendar }: {
+export function WeekSheet({ open, onClose, days, loading, today, onToggle, onWeek, onThisWeek, onUsual, onCalendar }: {
   open: boolean;
   onClose: () => void;
   days: SheetDay[];
+  /** The week was just turned and its evenings are loading: shown as the regular schedule has them, not switchable yet. */
+  loading?: boolean;
   today: string;
   onToggle: (date: string, cook: boolean) => void;
   /** To the week before (-1) or after (1). */
@@ -281,8 +297,12 @@ export function WeekSheet({ open, onClose, days, today, onToggle, onWeek, onThis
                       </View>
                     )}
                     meta={isToday ? t('week.today') : d.date === addDays(today, 1) ? t('week.tomorrow') : undefined}
-                    trailing={<Checkbox checked={d.together} label={`${name} ${dayMonth.format(noonUTC(d.date))}`}
-                      disabled={past} onChange={(v) => onToggle(d.date, v)} color={c.accent} />} />
+                    trailing={(
+                      <View style={loading && !past ? { opacity: 0.4 } : null}>
+                        <Checkbox checked={d.together} label={`${name} ${dayMonth.format(noonUTC(d.date))}`}
+                          disabled={past || loading} onChange={(v) => onToggle(d.date, v)} color={c.accent} />
+                      </View>
+                    )} />
                 </View>
               );
             })}

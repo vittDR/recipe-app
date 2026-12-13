@@ -6300,6 +6300,71 @@ body:has(.moment) .tabbar {
   }
 }
 
+/* This week's sheet: the dates and a way back under the title, the week pill, the list sliding between weeks. */
+.week-sheet__sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-4);
+}
+
+.week-sheet__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.week-sheet__switch {
+  flex: none;
+  height: 40px;
+}
+
+.week-sheet__switch .day-switch__cal {
+  width: 40px;
+  height: 40px;
+  color: var(--ink-2);
+}
+
+.week-sheet__switch .week-sheet__cal {
+  width: 44px;
+  color: var(--accent-text);
+}
+
+.week-sheet__pager {
+  overflow: hidden;
+  touch-action: pan-y;
+  margin: -8px;
+  padding: 8px;
+}
+
+.week-sheet__list--in {
+  animation: week-sheet-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.week-sheet__list--loading .checkbox {
+  opacity: 0.4;
+}
+
+@keyframes week-sheet-in {
+  from {
+    opacity: 0.2;
+    transform: translateX(calc(var(--dir) * 60% + var(--from)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .week-sheet__list--in {
+    animation: none;
+  }
+}
+
 /* A small tinted link on a sheet's title line ("Calendar"). */
 .pill-link {
   display: inline-flex;

@@ -466,6 +466,8 @@ export function useTonight(requested: string | null | undefined, actions: Tonigh
   };
   // This week's sheet: the same Monday to Sunday, each evening to come switched in or out.
   const weekDays: SheetDay[] = week.map((date) => ({ date, together: cooksOn(date, data?.plan, data?.dates) }));
+  // Just turned to another week (from the sheet or the strip): its one-off evenings aren't loaded yet.
+  const weekLoading = !data || weekOf(data.forDate)[0] !== week[0];
 
   // The groceries card's line: listed already, nothing to buy, or how many things for which evening(s).
   const groceriesLine = () => {
@@ -487,7 +489,7 @@ export function useTonight(requested: string | null | undefined, actions: Tonigh
     today, coming, selected, week, isToday, isPast, titleOf, eveningName, selectDay, moveWeek, backToTonight, longDate, dayLabel, weekday, dayNum, forEvening,
     // Data
     diet, data, loading, dayLoading, deck, open, dayMeal, upcoming, myProgress, iSwipe, total, deckSummary, progressOf, markOf, plateOf,
-    stripDay, weekDays, groceries, groceriesLine, showGroceries, canAddGroceries,
+    stripDay, weekDays, weekLoading, groceries, groceriesLine, showGroceries, canAddGroceries,
     // Deck settings
     table, settings, pick, settingsOpen, setSettingsOpen, settingsView, openSettings, dealing, error, deal,
     // Sheets

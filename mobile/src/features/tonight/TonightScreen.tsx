@@ -45,7 +45,7 @@ export function TonightScreen() {
   const {
     coming, weekday, today, selected, week, isToday, isPast, titleOf, eveningName, selectDay, moveWeek, backToTonight, longDate, dayLabel, forEvening,
     diet, data, loading, dayLoading, deck, open, dayMeal, upcoming, myProgress, iSwipe, total, deckSummary, progressOf, markOf, plateOf,
-    stripDay, weekDays, groceries, groceriesLine, showGroceries, canAddGroceries,
+    stripDay, weekDays, weekLoading, groceries, groceriesLine, showGroceries, canAddGroceries,
     table, settings, pick, settingsOpen, setSettingsOpen, settingsView, openSettings, dealing, error, deal,
     listOpen, setListOpen, weekOpen, setWeekOpen, rateOpen, setRateOpen, pickOpen, setPickOpen, moveOpen, setMoveOpen, moving, moveMeals,
     moveAction, moveNote, toggleDay, logMeal, changeMeal, removeMeal, moveMeal, nudge, nudged, resetDeck, cook, openRecipe,
@@ -364,7 +364,7 @@ export function TonightScreen() {
       <DeckSettingsSheet open={settingsOpen} onClose={() => setSettingsOpen(false)} startOn={settingsView}
         title={forEvening(t('tonight.settingsTitle'), t('tonight.settingsTitleTomorrow'), (d) => t('tonight.settingsTitleOn', { day: d }))}
         settings={settings} onApply={pick} table={table} diet={diet} error={error} />
-      <WeekSheet open={weekOpen} onClose={() => setWeekOpen(false)} days={weekDays} today={today}
+      <WeekSheet open={weekOpen} onClose={() => setWeekOpen(false)} days={weekDays} loading={weekLoading} today={today}
         onToggle={(d, on) => void toggleDay(d, on)} onWeek={moveWeek} onThisWeek={backToTonight}
         onUsual={() => {
           setWeekOpen(false);
