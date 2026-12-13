@@ -1,6 +1,7 @@
 // What the Ce soir week strip shows for each evening, and how a screen reader
 // reads its badge. Platform-free: shared by both apps' WeekStrip and calendar.
 import { useI18n } from '@platform/i18n';
+import { daysBetween, noonUTC, weekOf } from './dates.ts';
 
 /** What an evening shows in the strip. */
 export type DayState = 'out' | 'open' | 'deck' | 'chosen' | 'toRate' | 'rated' | 'favourite';
@@ -37,4 +38,21 @@ export function useBadgeLabel() {
 export interface SheetDay {
   date: string;
   together: boolean;
+}
+
+/**
+ * This week's sheet header for the week `days` covers: "This week", "Next week", "Last week",
+ * else "Week of Dec 21"; under it, the dates ("Dec 7 – 13"). `away`: not the week today is in.
+ */
+export function useWeekTitle(days: SheetDay[], today: string) {
+  const { t, locale } = useI18n();
+  if (!days.length) return { title: t('us.thisWeek'), range: undefined, away: false };
+  const short = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const first = noonUTC(days[0].date);
+  const last = noonUTC(days[days.length - 1].date);
+  const range = typeof short.formatRange === 'function' ? short.formatRange(first, last) : `${short.format(first)} – ${short.format(last)}`;
+  const weeks = Math.round(daysBetween(weekOf(today)[0], days[0].date) / 7);
+  const title = weeks === 0 ? t('us.thisWeek') : weeks === 1 ? t('week.next') : weeks === -1 ? t('week.last')
+    : t('week.of', { date: short.format(first) });
+  return { title, range, away: weeks !== 0 };
 }

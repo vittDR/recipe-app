@@ -192,7 +192,14 @@ export function useTonight(requested: string | null | undefined, actions: Tonigh
     setSettingsOpen(true);
   };
   const [listOpen, setListOpen] = useState(false);
-  const [weekOpen, setWeekOpen] = useState(false);
+  const [weekOpen, setWeekShown] = useState(false);
+  // The week This week shows: its own, turned with its arrows without touching Ce soir; null, the selected evening's.
+  const [sheetMonday, setSheetMonday] = useState<string | null>(null);
+  /** Opens This week on the selected evening's week (wherever it was last turned to), or closes it. */
+  const setWeekOpen = (show: boolean) => {
+    if (show) setSheetMonday(null);
+    setWeekShown(show);
+  };
   const [dealing, setDealing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [nudged, setNudged] = useState(false);
@@ -236,6 +243,20 @@ export function useTonight(requested: string | null | undefined, actions: Tonigh
       { table: 'plan_dates', filter: `household_id=eq.${household!.id}` },
       { table: 'household_recipes', filter: `household_id=eq.${household!.id}` },
     ],
+  );
+
+  // This week turned to another week than the selected evening's: that week's one-off evenings,
+  // loaded on their own (the regular schedule, plan_days, comes with Ce soir's data).
+  const sheetStart = sheetMonday ?? week[0];
+  const sheetOwn = weekOpen && sheetStart !== week[0];
+  const sheetWeek = weekOf(sheetStart);
+  const { data: sheetData, set: setSheetData } = useLive<{ monday: string; dates: PlanDate[] }>(
+    sheetOwn ? `tonight-week:${household!.id}:${sheetStart}` : null,
+    async () => ({
+      monday: sheetStart,
+      dates: must(await supabase.from('plan_dates').select('*').eq('household_id', household!.id).in('for_date', sheetWeek)) as PlanDate[],
+    }),
+    [{ table: 'plan_dates', filter: `household_id=eq.${household!.id}` }],
   );
 
   // Deck defaults are silent: both of us, with the time, mood and filters this
@@ -299,7 +320,9 @@ export function useTonight(requested: string | null | undefined, actions: Tonigh
 
   // Switched in This week: shown at once, saved in the background.
   const toggleDay = async (date: string, cook: boolean) => {
-    set((d) => d && { ...d, dates: [...d.dates.filter((x) => x.for_date !== date), { household_id: household!.id, for_date: date, cook_at_home: cook }] });
+    const row: PlanDate = { household_id: household!.id, for_date: date, cook_at_home: cook };
+    set((d) => d && { ...d, dates: [...d.dates.filter((x) => x.for_date !== date), row] });
+    setSheetData((d) => d && { ...d, dates: [...d.dates.filter((x) => x.for_date !== date), row] });
     await save(supabase.from('plan_dates').upsert({ household_id: household!.id, for_date: date, cook_at_home: cook }));
   };
 
@@ -465,7 +488,14 @@ export function useTonight(requested: string | null | undefined, actions: Tonigh
     return { date, state: date >= today && cooksOn(date, data?.plan, data?.dates) ? 'open' : 'out' };
   };
   // This week's sheet: the same Monday to Sunday, each evening to come switched in or out.
-  const weekDays: SheetDay[] = week.map((date) => ({ date, together: cooksOn(date, data?.plan, data?.dates) }));
+  // Its own week once turned; until that week's evenings load, its switches wait (they'd show the regular schedule).
+  const sheetDates = sheetOwn ? (sheetData?.monday === sheetStart ? sheetData.dates : undefined) : data?.dates;
+  const weekDays: SheetDay[] = sheetWeek.map((date) => ({ date, together: cooksOn(date, data?.plan, sheetDates) }));
+  const weekLoading = !data || (sheetOwn ? !sheetDates : weekOf(data.forDate)[0] !== week[0]);
+  /** This week's arrows: the week before or after, Ce soir stays where it is. */
+  const turnSheetWeek = (step: -1 | 1) => setSheetMonday(addDays(sheetStart, 7 * step));
+  /** This week's way back: the week today is in. */
+  const sheetThisWeek = () => setSheetMonday(weekOf(today)[0]);
 
   // The groceries card's line: listed already, nothing to buy, or how many things for which evening(s).
   const groceriesLine = () => {
@@ -487,7 +517,7 @@ export function useTonight(requested: string | null | undefined, actions: Tonigh
     today, coming, selected, week, isToday, isPast, titleOf, eveningName, selectDay, moveWeek, backToTonight, longDate, dayLabel, weekday, dayNum, forEvening,
     // Data
     diet, data, loading, dayLoading, deck, open, dayMeal, upcoming, myProgress, iSwipe, total, deckSummary, progressOf, markOf, plateOf,
-    stripDay, weekDays, groceries, groceriesLine, showGroceries, canAddGroceries,
+    stripDay, weekDays, weekLoading, turnSheetWeek, sheetThisWeek, groceries, groceriesLine, showGroceries, canAddGroceries,
     // Deck settings
     table, settings, pick, settingsOpen, setSettingsOpen, settingsView, openSettings, dealing, error, deal,
     // Sheets

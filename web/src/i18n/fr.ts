@@ -891,6 +891,12 @@ export const fr: Dictionary = {
     tomorrow: 'Demain',
     usual: 'Programme régulier',
     usualHint: 'Soirs par défaut et rappels',
+    next: 'Semaine prochaine',
+    last: 'Semaine dernière',
+    of: 'Semaine du {date}',
+    back: 'Cette semaine',
+    prev: 'Semaine précédente',
+    following: 'Semaine suivante',
   },
   plan: {
     title: 'Programme régulier',
