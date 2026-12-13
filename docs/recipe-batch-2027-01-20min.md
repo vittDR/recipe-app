@@ -3,7 +3,7 @@
 About 400 high-protein dinners that are on the table **20 minutes after the cook walks
 into the kitchen**, for the night nobody wants to cook.
 
-**Status: first 200 written** (`supabase/seed/quick-20min.json`, December 2026), now in `recipes.json` with their photos. Some titles changed slightly while writing (e.g. a carb or protein added to meet the rules); the file has the final ones.
+**Status: first 200 written** (`supabase/seed/quick-20min.json`, December 2026), now in `recipes.json` with their photos. **Second 200: shortlist below, waiting for approval** (it changes the mix, see [Second 200](#second-200-different-mix)). Some titles changed slightly while writing (e.g. a carb or protein added to meet the rules); the file has the final ones.
 
 ## Why
 
@@ -327,6 +327,269 @@ or soy, 18 beef or pork, 12 pulses. Lemon is in 9 titles and a yogurt sauce in
 198. Soy mince tacos with salsa and cabbage
 199. Steak sandwiches with rocket and charred spring onion sauce
 200. Cuban-style pork sandwiches with pickles and mustard
+
+## Second 200: different mix
+
+With the first 200 in, the library has 417 dinners of 24 minutes or less. Their
+gaps set the mix for the second half, which changes the proportions above:
+
+| Gap in the 20-minute library | Count | Second 200 |
+| --- | ---: | --- |
+| Soups | 23 | 20 soups (first plan: 17) |
+| Tagged winter / spring | 39 / 49 | 105 winter or spring (64 / 41) |
+| White fish | 30 | 30 (first half: 20) |
+| Pulses with dairy or eggs | 22 | 28 (first half: 12) |
+| Chicken | 85 | 30 (first half: 48) |
+| Italian | 83 | 9 |
+| East and South-East Asian | about 115 | 25 |
+
+**Proteins:** 30 chicken or turkey, 30 oily fish, 30 white fish, 18 prawns or
+shellfish, 22 eggs, 22 tofu or soy, 20 beef, pork or lamb, 28 pulses with dairy
+or eggs.
+
+**Formats:** 45 bowls and plates, 30 stir-fries and pans, 45 one-pan plates,
+30 salads, 15 pasta, 20 soups, 15 wraps and sandwiches.
+
+**Cuisines the library barely covers:** 71 titles. Latin America beyond Mexico
+(Peru, Brazil, Argentina, Colombia, Cuba, Venezuela, Chile, Honduras,
+Trinidad), West and East Africa, Georgia, Eastern Europe (Poland, Ukraine,
+Hungary, Romania, Bulgaria, Serbia), the Nordics and the Levant. No other cuisine has more than
+17 titles (Spanish).
+
+**Pantry nights:** 35 titles, marked _pantry_, are built mostly from canned
+fish, canned pulses, eggs, cheese and vegetables that keep (cabbage, kale,
+onions, potatoes, carrots), for the night the fridge is nearly empty. They
+follow the same rules: ingredients written raw.
+
+**Checks:** each title was compared with the 1,139 library titles (the first
+200 included); the 60-odd that came out as the same dish as a library recipe
+(caldo verde, lomo saltado, kuku sabzi, tofu tikka masala…) were replaced. No title
+needs an ingredient the catalogue flags `exotic` (tempeh, berbere, aji amarillo,
+jerk seasoning, tamarind and Thai basil were avoided). Lemon is in 2 titles,
+no yogurt sauce.
+
+The season after each title is the tag it gets; _pantry_ marks pantry nights.
+
+**Rice, quinoa and grain bowls or plates (45)**
+
+201. Peruvian-spiced chicken with rice, avocado and green chilli-coriander sauce · _spring_
+202. Pabellón-style bowl with shredded chicken, black beans, rice and sweet potato · _spring_
+203. Lebanese chicken with rice, spiced chickpeas and toum · _spring_
+204. Quick chicken plov with carrot, cumin and chickpeas · _autumn_
+205. Ginger-scallion chicken with rice and bok choy · _winter_
+206. Xinxim-style chicken with peanut-coconut sauce and rice · _summer_
+207. Chicken à la king with peppers, peas and rice · _autumn_
+208. Salmon with sorrel sauce, new potatoes and peas · _spring_
+209. Mackerel with beetroot, horseradish cream and dill potatoes · _winter_
+210. Tuna steak with chimichurri, quinoa and charred corn · _summer_
+211. Smoked salmon, quinoa and asparagus bowl with Swedish mustard-dill sauce · _spring_
+212. Miso-butter salmon with rice and charred cabbage · _winter_
+213. Trout with brown butter, radishes, dill and new potatoes · _spring_
+214. Mackerel with pipirrana (Andalusian tomato-pepper salad) and potatoes · _summer_
+215. Sole dugléré (tomato-cream sauce) with rice and spinach · _spring_
+216. Sea bream with Ligurian olive, tomato and pine nut sauce and couscous · _summer_
+217. Peruvian-style cod with quinoa, sweet potato and salsa criolla · _autumn_
+218. Thieboudienne-style cod with tomato rice, carrot and cabbage · _winter_
+219. Smoked haddock kedgeree with soft eggs and peas · _winter_
+220. Amritsari-style cod with jeera rice and cucumber-onion salad · _winter_
+221. Hake with pisto manchego and crispy potatoes · _autumn_
+222. Brazilian coconut-lime prawns with rice and coriander · _summer_
+223. Prawn rougaille (Mauritian tomato-thyme-chilli sauce) with rice · _winter_
+224. Garlic-chilli prawns with arroz de tomate · _summer_
+225. Shrimp creole with peppers, celery and rice · _autumn_
+226. Red lentil kitchari with fried eggs and spinach · _winter, pantry_
+227. Huevos pericos with rice, black beans and avocado · _summer, pantry_
+228. Khai jiao (Thai crispy omelette) over rice with cucumber and chilli sauce · _summer_
+229. Makhlama (Iraqi eggs with tomato, onion and minced lamb) with rice · _spring_
+230. Koshari-style rice and lentils with eggs and spiced tomato sauce · _autumn, pantry_
+231. Smoked tofu with paprikás krumpli (Hungarian paprika potatoes) and cucumber salad · _autumn_
+232. Tofu dengaku with rice and sesame spinach · _spring_
+233. Soy mince picadillo with rice, olives and raisins · _autumn, pantry_
+234. Black beans with kale, orange, smoked tofu and rice (feijoada-style) · _winter_
+235. Soy mince with spiced rice, peas and toasted almonds (riz a djej-style) · _spring_
+236. Kabuli-style lamb mince with carrot and raisin rice · _winter_
+237. Loco moco (beef patty, rice, fried egg and mushroom gravy) · _autumn_
+238. Vaca frita-style crispy beef with onions, lime, rice and black beans · _winter_
+239. Pork tenderloin with mujdei (Romanian garlic sauce), polenta and cucumber salad · _summer_
+240. Maharagwe (Swahili coconut kidney bean curry) with rice and fried eggs · _autumn, pantry_
+241. Paneer bhurji with rice and spinach · _winter_
+242. Mujaddara-style lentil rice with crispy onions, feta and cucumber · _autumn, pantry_
+243. Halloumi and chickpeas with sumac onions, bulgur and parsley · _summer_
+244. Mercimekli bulgur (Turkish lentil bulgur) with feta and tomato salad · _autumn_
+245. Lobio (Georgian kidney beans with walnuts and coriander) with feta and bread · _winter, pantry_
+
+**Stir-fries and pans (30)**
+
+246. Thai cashew chicken with peppers and rice · _summer_
+247. Chicken yakisoba with cabbage and carrot · _autumn_
+248. Pollo con rajas (chicken with roasted pepper strips and crème fraîche) with rice · _winter_
+249. Chettinad-style chicken pepper fry with rice · _summer_
+250. Chicken adobo-style strips with garlic rice and green beans · _winter_
+251. Salmon and asparagus soba with sesame-ginger dressing · _spring_
+252. Nikkei-style tuna with soy-lime, quinoa and stir-fried greens · _summer_
+253. Smoked mackerel, cabbage and caraway pan-fry with potatoes · _winter, pantry_
+254. Cod in Thai red curry with green beans and rice noodles · _autumn_
+255. Cod cafreal (Goan green masala) with rice and green beans · _winter_
+256. Hake, chorizo and pepper sauté with rice · _autumn_
+257. Prawn and broccoli lo mein · _summer_
+258. Salt-and-pepper squid with rice and green beans · _summer_
+259. Mie goreng with prawns, cabbage and fried shallots · _winter_
+260. Pancit canton (Filipino prawn and vegetable noodles) · _spring_
+261. Okonomiyaki (Japanese cabbage pancake) with prawns and spring onion · _winter_
+262. Five-spice tofu and celery stir-fry with rice · _winter_
+263. Smoked tofu fajita skillet with peppers, onions and rice · _summer_
+264. Smoked tofu saag aloo with kale and spiced potatoes · _winter_
+265. Lok lak-style tofu with lime-pepper sauce, tomato, lettuce and rice · _summer_
+266. Tofu in Thai green curry with aubergine and rice noodles · _summer_
+267. Butadon (Hokkaido-style glazed pork bowl) with rice and cabbage · _winter_
+268. Beef tibs (Ethiopian sautéed beef with onion, rosemary and chilli) with rice and greens · _winter_
+269. Pork tigania (Greek pan-fried pork with wine and mustard) with pitta and tomato · _summer_
+270. Chakapuli-style lamb with tarragon, white wine and potatoes · _spring_
+271. Halloumi, courgette and chickpea pan with harissa and couscous · _summer_
+272. Sukuma wiki (Kenyan braised greens) with eggs and potatoes · _winter_
+273. Paneer, pea and spinach stir-fry with cumin potatoes · _spring_
+274. Samaki wa kupaka (Swahili coconut-lime fish) with rice and greens · _winter_
+275. Trinidad curry fish with potatoes and rice · _winter_
+
+**One-pan plates (45)**
+
+276. Chicken paprikash with egg noodles and cucumber salad · _winter_
+277. Chicken with tarragon cream, asparagus and new potatoes · _spring_
+278. Pollo al ajillo (Spanish garlic chicken) with potatoes and peppers · _autumn_
+279. Kedjenou-style chicken with tomato, pepper and aubergine, with rice · _winter_
+280. Turkey schnitzel with Austrian potato salad and cucumber · _spring_
+281. Chicken with dill-cream sauce, new potatoes and mizeria (Polish cucumber salad) · _spring_
+282. Chicken with chestnuts, Brussels sprouts and bacon, with potatoes · _winter_
+283. Mackerel with apple, cider, mustard and potatoes · _autumn_
+284. Escabeche-style trout with potatoes and peppers · _summer_
+285. Salmon in Bengali mustard sauce (shorshe) with rice · _autumn_
+286. Tuna steak with ratatouille-style courgette and couscous · _summer_
+287. Smoked mackerel and potato hash with fried eggs and kale · _winter, pantry_
+288. Salmon with spring greens, broad beans, herb butter and new potatoes · _spring_
+289. Sardine and white bean skillet with tomato, kale and toast · _winter, pantry_
+290. Smoked haddock with leeks, mustard cream and potatoes · _winter_
+291. Escovitch-style cod with pickled peppers, carrot and rice · _summer_
+292. Cod a la vizcaína (Basque red pepper sauce) with potatoes · _autumn_
+293. Cod in obe ata (Nigerian tomato-pepper stew) with rice · _summer_
+294. Sea bass with tarator (tahini-walnut sauce) and herby bulgur · _spring_
+295. Cod po polsku (with egg and dill butter), potatoes and green beans · _spring_
+296. Gambas al pil-pil with potatoes and green beans · _summer_
+297. Prawn étouffée with rice · _winter_
+298. Mussels Bulhão Pato-style with garlic, coriander, white beans and bread · _spring_
+299. Mish-mash (Bulgarian peppers, tomato, eggs and feta) with bread · _summer_
+300. Frittata with asparagus, peas and ricotta, with potatoes · _spring_
+301. Huevos rotos (eggs over potatoes with ham and peppers) · _spring_
+302. Bayd bi banadoura (Lebanese eggs with tomato, garlic and mint) with chickpeas and pitta · _spring_
+303. Akuri (Parsi spiced scrambled eggs) with toast and kachumber salad · _winter, pantry_
+304. Bauernfrühstück (German potato, ham and egg pan) with gherkins · _spring_
+305. Ojja (Tunisian eggs with merguez and peppers) with bread · _winter_
+306. Eggs in horseradish sauce with potatoes and beetroot (Polish-style) · _winter, pantry_
+307. Kuru fasulye (Turkish white bean and tomato stew) with rice and pickled peppers · _winter, pantry_
+308. Enfrijoladas (tortillas in black bean sauce) with feta and avocado · _autumn, pantry_
+309. Japanese-style tofu curry with carrot, potato and rice · _winter_
+310. Patatas a la riojana (paprika potato stew) with smoked tofu · _winter, pantry_
+311. Unstuffed golubtsy (cabbage, soy mince and rice skillet with tomato) · _autumn_
+312. Pork tenderloin with apples, cider and mustard, and potatoes · _autumn_
+313. Steak with salsa criolla, potatoes and green beans · _summer_
+314. Lamb mince and aubergine skillet (moussaka-style) with bread · _summer_
+315. Porotos granados (Chilean bean, squash and corn stew) with feta · _autumn_
+316. Sausages with lentils, carrot and mustard · _winter, pantry_
+317. Mavromatika (Greek black-eyed beans) with spinach, feta and bread · _spring_
+318. Espinacas con garbanzos (Andalusian chickpeas and spinach) with fried eggs and bread · _winter, pantry_
+319. Spanakorizo (Greek spinach rice) with feta and chickpeas · _spring_
+320. Welsh rarebit butter beans with leeks on toast · _winter, pantry_
+
+**Main-course salads (30)**
+
+321. Chickpea horiatiki with feta and toasted pitta · _summer_
+322. Olivier salad with chicken, potato, peas and gherkins · _winter_
+323. Larb gai (Thai minced chicken salad) with rice and herbs · _summer_
+324. Warm chicken, kale and apple salad with walnuts, blue cheese and bulgur · _autumn_
+325. Smoked mackerel, apple, fennel and potato salad with caper-chive dressing · _autumn, pantry_
+326. Hot-smoked salmon, asparagus and new potato salad with egg and chives · _spring_
+327. Peruvian quinoa salad with tuna, corn and avocado · _summer, pantry_
+328. Seared salmon with fattoush · _summer_
+329. Seared trout with vinegret (Ukrainian beetroot, potato and pickle salad) · _autumn_
+330. Le grand aïoli (cod, eggs, potatoes and green beans with garlic mayonnaise) · _spring_
+331. Sea bass with panzanella · _summer_
+332. Seared cod with warm potato, radish and dill salad · _spring_
+333. Sea bream with çoban salatası (Turkish shepherd's salad) and bulgur · _summer_
+334. Bún tôm (Vietnamese prawn noodle salad with herbs) · _summer_
+335. Squid, chickpea and rocket salad with chorizo · _summer_
+336. Warm cod, white bean and roasted pepper salad with smoked paprika · _summer_
+337. Salade lyonnaise (frisée with bacon, poached eggs and croutons) with potatoes · _autumn_
+338. Salade piémontaise (potato, egg, ham, gherkin and tomato) · _summer_
+339. Spring salad of soft eggs, radish, peas and new potatoes with mustard vinaigrette · _spring_
+340. Smashed cucumber salad with crispy tofu and rice · _summer_
+341. Smoked tofu Waldorf with celery, apple, walnuts and bulgur · _autumn_
+342. Smoked tofu and cabbage slaw with sesame-orange dressing and quinoa · _winter_
+343. Roast pepper salad with seared pork tenderloin and potatoes · _summer_
+344. Yam nua (Thai beef salad) with rice · _summer_
+345. Kısır-style bulgur salad with halloumi and roasted peppers · _summer, pantry_
+346. Lentils with goat cheese, walnuts and pear · _autumn, pantry_
+347. Balela (black bean and chickpea salad) with feta and pita · _summer_
+348. Warm butter bean, kale and cheddar salad with mustard croutons · _winter_
+349. Azifa (Ethiopian lentil salad with mustard and chilli) with feta and bread · _spring_
+350. Broad bean, pea and feta salad with mint and bulgur · _spring_
+
+**Pasta (15)**
+
+351. Fideuà with prawns and squid, with alioli · _spring_
+352. Prawn, asparagus and mint orzo · _spring_
+353. Tuna, pea and mint orecchiette · _spring_
+354. Mackerel, Brussels sprouts and chilli spaghetti · _winter_
+355. Smoked mackerel, leek and crème fraîche fusilli · _winter_
+356. Ragù di pesce (white fish and cherry tomato sauce) with linguine · _summer_
+357. Cod, leek and saffron orzo · _autumn_
+358. Napolitan (Japanese ketchup spaghetti) with chicken and peppers · _autumn_
+359. Giouvetsi-style chicken orzo with tomato, feta and oregano · _winter_
+360. Stovetop mac and cheese with peas and cottage cheese · _winter, pantry_
+361. Soy mince and aubergine pasta alla Norma · _summer, pantry_
+362. Łazanki with smoked tofu, cabbage and mushrooms · _winter_
+363. Penne with pork, fennel and white wine ragù · _winter_
+364. Macarrones con chorizo y tomate (Spanish chorizo and tomato pasta) · _autumn_
+365. Túrós csusza (Hungarian noodles with cottage cheese, bacon and dill) · _winter_
+
+**Quick soups and broths (20)**
+
+366. Kapuśniak (Polish sauerkraut soup) with ham, potato and dill · _winter_
+367. Chupe de camarones (Peruvian prawn chowder with corn, potato and egg) · _winter_
+368. Fasolada (Greek white bean and tomato soup) with feta toasts · _winter, pantry_
+369. Quick borscht with white beans, cabbage, dill and soft-boiled eggs · _winter, pantry_
+370. Trout and sorrel soup with new potatoes · _spring_
+371. Cullen skink (smoked haddock, leek and potato soup) · _winter_
+372. Moqueca-style cod and pepper soup with coconut and rice · _summer_
+373. West African groundnut soup with chicken, tomato and spinach over rice · _autumn_
+374. Shorbat adas (Levantine red lentil soup) with crispy chickpeas and feta toasts · _winter, pantry_
+375. Sopa de ajo (Castilian garlic soup) with poached eggs, ham and bread · _winter, pantry_
+376. Avgolemono with orzo, white beans and spinach · _winter, pantry_
+377. Canh đậu hũ (Vietnamese tofu and tomato soup) with rice noodles · _winter_
+378. Ajiaco-style chicken, potato and corn soup with capers and avocado · _autumn_
+379. Mussel, fennel and saffron soup with garlic toast · _spring_
+380. Açorda (Portuguese garlic-coriander bread soup) with cod and poached eggs · _spring_
+381. Chikhirtma (Georgian chicken and herb soup) with bread · _winter_
+382. Quick goulash soup with beef, peppers, potatoes and caraway · _autumn_
+383. Coconut-lemongrass soup with smoked tofu, mushrooms and rice noodles · _autumn_
+384. Smoked mackerel, sweetcorn and potato chowder · _autumn, pantry_
+385. Marmitako (Basque tuna, pepper and potato stew) · _autumn_
+
+**Wraps, sandwiches and tacos (15)**
+
+386. Rolex (Ugandan egg and vegetable omelette rolled in a flatbread) · _summer, pantry_
+387. Suya-spiced chicken wraps with tomato, onion and cabbage · _summer_
+388. Bifanas (Portuguese garlic-wine pork sandwiches) · _summer_
+389. Ćevapi with roasted pepper relish, onion and flatbread · _summer_
+390. Smørrebrød with smoked mackerel, egg and radish · _spring_
+391. Balık ekmek (Istanbul mackerel sandwich) with onion and lettuce · _summer_
+392. Räksmörgås (Swedish prawn and egg open sandwich) · _spring_
+393. Fish tostadas with avocado and pickled onion · _summer_
+394. Cod po'boy with remoulade and lettuce · _autumn_
+395. Turkey döner-style flatbreads with red cabbage · _winter_
+396. Chicken tikka kathi rolls with onion and green chutney · _autumn_
+397. Breakfast burritos with eggs, black beans and peppers · _autumn, pantry_
+398. Smoked tofu BLT with avocado · _winter, pantry_
+399. Seitan gyros with tomato, onion and pitta · _autumn, pantry_
+400. Baleadas (Honduran flour tortillas with refried beans, cheese and egg) · _autumn, pantry_
 
 ## How it is written and checked
 
