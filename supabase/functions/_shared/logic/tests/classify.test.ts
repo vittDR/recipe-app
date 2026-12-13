@@ -314,6 +314,19 @@ test('plate parts: protein, starch, vegetables and the rest, per serving', () =>
   assert.equal(plateParts(lines, 2, false).starch_is_dish, false);
 });
 
+test('plateParts: the protein part says how much of it is dairy, for the protein cap', () => {
+  const entry = (name: string, kcal: number, protein: number, traits: string[]) =>
+    ({ name, kcal_100g: kcal, protein_100g: protein, carbs_100g: 0, fat_100g: 0, fiber_100g: 0, traits, default_aisle: 'dairy_eggs' }) as unknown as CatalogEntry;
+  const p = plateParts([
+    { quantity: 160, unit: 'g', catalog: entry('pasta', 371, 13, ['starch:pasta']) },
+    { quantity: 50, unit: 'g', catalog: entry('parmesan', 431, 38, ['protein:dairy', 'sauce:cheese@20']) },
+  ], 2);
+  assert.equal(p.protein.grams, 25);
+  assert.equal(p.protein.dairy_g, 25);
+  const chicken = plateParts([{ quantity: 300, unit: 'g', catalog: entry('chicken breast', 110, 23, ['protein:poultry']) }], 2);
+  assert.equal(chicken.protein.dairy_g, 0);
+});
+
 test('the starch is the dish in pasta, noodles, rice dishes, wraps…; served alongside elsewhere', () => {
   for (const f of ['pasta_dish', 'noodle_dish', 'rice_dish', 'wrap', 'sandwich', 'tacos', 'pizza', 'pie', 'gratin'] as const)
     assert.ok(starchIsDish([f]), f);

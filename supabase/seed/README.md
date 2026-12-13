@@ -1,6 +1,6 @@
 # Seed recipe library
 
-1139 recipes, all our own. The 109 recipes once taken from recipe sites (the `web` collection, hidden in the app since November 2026) were deleted in December 2026, with their photos (migration `20261231000001_delete_site_recipes.sql`).
+1139 recipes, all our own. The 109 recipes once taken from recipe sites (the `web` collection, hidden in the app since November 2026) were deleted in December 2026, with their photos (migration `20261231000002_delete_site_recipes.sql`).
 
 - **10 AI-generated recipes**, the first ones written for the app.
 - **The original library, 290 recipes written for the app** (November 2026): 240 from the plan, plus 50 everyday plates (30 of them air-fryer). It follows the plan in [docs/recipe-library-plan.md](../../docs/recipe-library-plan.md): the draft list's kept and reworked dishes, plus named additions across 14 cuisine groups.

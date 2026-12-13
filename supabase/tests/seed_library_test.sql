@@ -165,7 +165,7 @@ select pg_temp.check((select collection = 'web' from recipes where id = '0000000
 insert into recipes (household_id, copied_from, title, source_type, source_url)
   select household_id, '00000000-0000-0000-0000-00000000ae01', 'Our copy', 'seed', 'https://example.com/recipe'
   from recipes where id = :'cp';
-\i migrations/20261231000001_delete_site_recipes.sql
+\i migrations/20261231000002_delete_site_recipes.sql
 select pg_temp.check(not exists (select 1 from recipes where household_id is null and collection = 'web'), 'seed recipes taken from sites are gone');
 select pg_temp.check((select copied_from is null from recipes where title = 'Our copy' and household_id is not null), 'a household''s copy of one stays');
 select pg_temp.check((select count(*) = 1139 from recipes where household_id is null), 'our own seed recipes are kept');
@@ -201,3 +201,16 @@ select pg_temp.check(not exists (select 1 from products p join ingredient_catalo
                      'a catalogue ingredient''s product has the ingredient''s id');
 select pg_temp.check((select id = '426208bd-c1e2-4974-938d-b5a64a13df1a' from products where household_id is null and search_key = 'ampoules'),
                      'shared everyday products have their fixed id');
+
+-- Ingredient roles: our own recipes carry reviewed roles, recipe-site ones rule roles.
+select pg_temp.check(not exists (select 1 from recipe_ingredients i join recipes r on r.id = i.recipe_id
+                                 where r.household_id is null and i.role is null), 'every seed line has a role');
+select pg_temp.check(not exists (select 1 from recipes where household_id is null and whole is null), 'every seed recipe says whether it is whole');
+select pg_temp.check(not exists (select 1 from recipe_ingredients i join recipes r on r.id = i.recipe_id
+                                 where r.household_id is null and r.source_url is null and i.role_source <> 'confirmed'),
+                     'our own recipes carry confirmed roles');
+select pg_temp.check(not exists (select 1 from recipe_ingredients i join recipes r on r.id = i.recipe_id
+                                 where r.household_id is null and r.source_url is not null and i.role_source <> 'rule'),
+                     'recipe-site recipes carry rule roles');
+select pg_temp.check(not exists (select 1 from recipe_ingredients i join ingredient_catalog c on c.id = i.product_id
+                                 where c.name in ('olive oil', 'butter') and i.role <> 'fat'), 'oil and butter are fat');

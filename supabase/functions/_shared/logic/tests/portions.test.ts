@@ -278,6 +278,28 @@ test('parts: the protein goes up to 400 g as bought where 2 servings would be le
   assert.equal(splitPot(heavy, [lifter])!.plates[0].factors.protein, 2);
 });
 
+test('parts: a protein with dairy in it keeps its 2 servings: grated cheese is a topping', () => {
+  // Pasta with butter and parmesan: 80 g pasta, 20 g butter, 25 g parmesan a serving, for 975 kcal and 55 g protein.
+  const cacio = {
+    kcalPerServing: 548, proteinGPerServing: 20,
+    parts: {
+      protein: { kcal: 107.8, protein_g: 9.5, carbs_g: 0.8, fat_g: 7, fiber_g: 0, grams: 25, dairy_g: 25 },
+      starch: { kcal: 296.8, protein_g: 10.4, carbs_g: 60, fat_g: 1.2, fiber_g: 2.4, grams: 80 },
+      veg: { kcal: 0, protein_g: 0, carbs_g: 0, fat_g: 0, fiber_g: 0, grams: 0 },
+      fat: { kcal: 143.4, protein_g: 0.2, carbs_g: 0, fat_g: 16.2, fiber_g: 0, grams: 20 },
+      rest: { kcal: 0, protein_g: 0, carbs_g: 0, fat_g: 0, fiber_g: 0, grams: 0 },
+      starch_is_dish: true,
+    },
+  };
+  const eater = { userId: 'a', dinnerKcal: 975, dinnerProteinG: 55 };
+  const p = splitPot(cacio, [eater])!.plates[0];
+  assert.equal(p.factors.protein, 2, '50 g of parmesan, not 120 g');
+  assert.equal(p.fits, false, 'too little protein for this goal: not proposed');
+  // The same part without the dairy flag (parts stored before it): the 400 g allowance, as before.
+  const { dairy_g: _, ...protein } = cacio.parts.protein;
+  assert.ok(splitPot({ ...cacio, parts: { ...cacio.parts, protein } }, [eater])!.plates[0].factors.protein > 4);
+});
+
 test('a rich dish keeps half its score: over carbs or fat costs less than missing the calories', () => {
   // A plate on its calories and protein, with twice the fat goal and twice the carbs goal.
   const rich = (goal: { dinnerFatG?: number; dinnerCarbsG?: number }) => splitPot(

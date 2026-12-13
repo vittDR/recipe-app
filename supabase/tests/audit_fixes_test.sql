@@ -156,6 +156,12 @@ select pg_temp.check(:'c1' = :'c2', 'copy_recipe twice returns the same copy');
 select pg_temp.act_as(null);
 select pg_temp.check((select count(*) = 1 from recipes where household_id = :'ha' and copied_from = :'r1'),
                      'one copy in the household');
+select pg_temp.check(not exists (select 1 from recipe_ingredients o join recipe_ingredients c on c.position = o.position
+                                 where o.recipe_id = :'r1' and c.recipe_id = :'c1'
+                                   and (c.role is distinct from o.role or c.role_source is distinct from o.role_source)),
+                     'the copy keeps each line''s role');
+select pg_temp.check((select (c.whole, c.whole_source) = (o.whole, o.whole_source) from recipes o, recipes c
+                      where o.id = :'r1' and c.id = :'c1'), 'the copy keeps whole');
 select pg_temp.refused(format($$insert into recipes (household_id, copied_from, title, source_type)
                                 values (%L, %L, 'dup', 'typed')$$, :'ha', :'r1'),
                        '23505', 'a second copy of the same original is refused');
