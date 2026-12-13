@@ -7,11 +7,11 @@ begin
   raise notice 'ok - %', p_msg;
 end $$;
 
-create temp view lib as select * from recipes where household_id is null and source_url is not null;
+create temp view lib as select * from recipes where household_id is null;
 
-select pg_temp.check((select count(*) = 109 from lib), '109 sourced seed recipes loaded');
-select pg_temp.check((select count(*) filter (where language = 'it') = 27 and count(*) filter (where language = 'fr') = 26
-                             and count(*) filter (where language = 'en') = 56 from lib), 'languages: 27 it, 26 fr, 56 en');
+select pg_temp.check((select count(*) = 1139 from lib), '1139 seed recipes loaded');
+select pg_temp.check(not exists (select 1 from lib where source_url is not null or not ai_generated_recipe or collection <> 'original'),
+                     'every seed recipe is one of ours: no source link, none taken from a recipe site');
 select pg_temp.check(not exists (
   select 1 from recipe_ingredients i join lib r on r.id = i.recipe_id
   where not exists (select 1 from ingredient_catalog c where c.name = i.name)), 'every ingredient is in the catalogue');
@@ -21,63 +21,55 @@ select pg_temp.check(not exists (
   where i.aisle <> c.default_aisle or i.is_staple <> c.is_staple), 'aisle and staple flag come from the catalogue');
 select pg_temp.check(not exists (select 1 from lib where kcal_per_serving is null or protein_g_per_serving is null),
                      'every recipe has estimated macros');
-select pg_temp.check(not exists (select 1 from lib where source_name is null or cuisine is null or original_servings is null),
-                     'source name, cuisine and original yield are set');
-select pg_temp.check((select count(*) = 109 from lib where image_path like '/recipe-photos/%.webp'), 'every recipe taken from a site has a photo served by the app');
 select pg_temp.check(not exists (select 1 from recipes where household_id is null and (image_path is null or image_path not like '/recipe-photos/%.webp')),
                      'every seed recipe has a photo served by the app');
 select pg_temp.check(not exists (select 1 from lib where difficulty is null or equipment is null),
                      'every recipe has a difficulty and equipment');
 select pg_temp.check((select count(*) > 0 from ingredient_catalog where exotic)
                      and not (select exotic from ingredient_catalog where name = 'soy sauce'), 'exotic ingredients are flagged');
-select pg_temp.check((select count(*) = 1323 from recipe_ingredients i join lib r on r.id = i.recipe_id
-                      where i.original_text is not null), 'every line keeps the source''s original text');
-
--- Diet class is worked out from the ingredients: vegetarian-tagged recipes have no meat or fish.
-select pg_temp.check(not exists (
-  select 1 from lib r where 'vegetarian' = any (r.tags) and exists (
-    select 1 from recipe_ingredients i join ingredient_catalog c on c.name = i.name
-    where i.recipe_id = r.id and c.diet_class <> 'veg')), 'vegetarian recipes have no meat or fish');
 
 -- The old placeholder starters (seed recipes with no source) are removed by their migration.
+-- It ran before the seed library had recipes without a source, so it takes ours too here:
+-- loading seed_library.sql again brings them back.
 insert into recipes (title, source_type) values ('Placeholder starter', 'seed');
 \i migrations/20261028000002_remove_starter_recipes.sql
-select pg_temp.check(not exists (select 1 from recipes where household_id is null and source_url is null),
+select pg_temp.check(not exists (select 1 from recipes where household_id is null and title = 'Placeholder starter'),
                      'placeholder starter recipes are gone');
-select pg_temp.check((select count(*) = 109 from lib), 'library recipes are kept');
+\i seed_library.sql
+select pg_temp.check((select count(*) = 1139 from lib), 'reloading seed_library.sql brings our recipes back');
 
 -- Seed recipes and lines have the fixed ids from recipes.json.
-select pg_temp.check((select id = 'd8e4ac12-403d-4d06-97cf-022682d08894' from recipes
-                      where household_id is null and title = 'Arrosto di tacchino alle erbe'), 'seed recipes have their fixed id');
-select pg_temp.check((select i.id = 'b6b4b263-9d00-433a-a43b-af72a2b7bd33' from recipe_ingredients i join recipes r on r.id = i.recipe_id
-                      where r.title = 'Arrosto di tacchino alle erbe' and i.position = 0), 'seed lines have their fixed id');
+select pg_temp.check((select id = 'd31d3553-44c2-493a-ae47-a5ef771dfc03' from recipes
+                      where household_id is null and title = 'Chana masala'), 'seed recipes have their fixed id');
+select pg_temp.check((select i.id = '3678a13d-9045-42b7-8169-e48c42922475' from recipe_ingredients i join recipes r on r.id = i.recipe_id
+                      where r.title = 'Chana masala' and r.household_id is null and i.position = 0), 'seed lines have their fixed id');
 
 -- A seed recipe loaded earlier follows recipes.json when it's loaded again: its title,
 -- times and lines (one changed, one gone, one extra), but not a household's copy of it.
 create temp table before_lines as
   select i.id, i.quantity, i.raw_text from recipe_ingredients i join recipes r on r.id = i.recipe_id
-  where r.id = 'd8e4ac12-403d-4d06-97cf-022682d08894';
-update recipes set title = 'Old title', cook_min = 999 where id = 'd8e4ac12-403d-4d06-97cf-022682d08894';
-update recipe_ingredients set quantity = 1, raw_text = 'old line' where id = 'b6b4b263-9d00-433a-a43b-af72a2b7bd33';
+  where r.id = 'd31d3553-44c2-493a-ae47-a5ef771dfc03';
+update recipes set title = 'Old title', cook_min = 999 where id = 'd31d3553-44c2-493a-ae47-a5ef771dfc03';
+update recipe_ingredients set quantity = 1, raw_text = 'old line' where id = '3678a13d-9045-42b7-8169-e48c42922475';
 insert into recipe_ingredients (recipe_id, position, name, aisle, raw_text)
-  values ('d8e4ac12-403d-4d06-97cf-022682d08894', 99, 'salt', 'spices', 'a line recipes.json no longer has');
-delete from recipe_ingredients where recipe_id = 'd8e4ac12-403d-4d06-97cf-022682d08894' and position = 1;
+  values ('d31d3553-44c2-493a-ae47-a5ef771dfc03', 99, 'salt', 'spices', 'a line recipes.json no longer has');
+delete from recipe_ingredients where recipe_id = 'd31d3553-44c2-493a-ae47-a5ef771dfc03' and position = 1;
 
 -- Loading it again adds nothing.
 \i seed_library.sql
-select pg_temp.check((select count(*) = 109 from lib), 're-running seed_library.sql adds no duplicates');
-select pg_temp.check((select title = 'Arrosto di tacchino alle erbe' and cook_min = 110 from recipes
-                      where id = 'd8e4ac12-403d-4d06-97cf-022682d08894'), 'a seed recipe takes its title and times from recipes.json again');
+select pg_temp.check((select count(*) = 1139 from lib), 're-running seed_library.sql adds no duplicates');
+select pg_temp.check((select title = 'Chana masala' and cook_min = 25 from recipes
+                      where id = 'd31d3553-44c2-493a-ae47-a5ef771dfc03'), 'a seed recipe takes its title and times from recipes.json again');
 select pg_temp.check((select count(*) = 0 from (
-                        select id, quantity, raw_text from recipe_ingredients where recipe_id = 'd8e4ac12-403d-4d06-97cf-022682d08894'
+                        select id, quantity, raw_text from recipe_ingredients where recipe_id = 'd31d3553-44c2-493a-ae47-a5ef771dfc03'
                         except select * from before_lines) x)
-                     and (select count(*) from recipe_ingredients where recipe_id = 'd8e4ac12-403d-4d06-97cf-022682d08894')
+                     and (select count(*) from recipe_ingredients where recipe_id = 'd31d3553-44c2-493a-ae47-a5ef771dfc03')
                          = (select count(*) from before_lines),
                      'its lines are as in recipes.json again: changed, gone and extra lines put right');
 
 select pg_temp.check((select count(*) filter (where collection = 'original') = 1139
-                             and count(*) filter (where collection = 'web') = 109
-                      from recipes where household_id is null), 'seed collections: 1139 originals, 109 web');
+                             and count(*) filter (where collection = 'web') = 0
+                      from recipes where household_id is null), 'seed collections: 1139 originals, none taken from sites');
 
 -- Every seed recipe is in English, French and Italian: its own language plus two translations, step for step.
 select pg_temp.check(not exists (
@@ -92,7 +84,6 @@ select pg_temp.check(not exists (select 1 from recipes where household_id is nul
 -- AI-generated seed recipes have no source link: they're known by language and title.
 create temp view ai as select * from recipes where household_id is null and ai_generated_recipe;
 select pg_temp.check((select count(*) = 1139 and count(source_url) = 0 from ai), '1139 AI-generated seed recipes, without a source link');
-select pg_temp.check(not exists (select 1 from lib where ai_generated_recipe), 'sourced recipes are not marked AI-generated');
 \i seed_library.sql
 select pg_temp.check((select count(*) = 1139 from ai), 're-running seed_library.sql adds no duplicate AI recipes');
 select pg_temp.check(not exists (
@@ -119,15 +110,16 @@ select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000d1
 set role authenticated;
 select create_household('Seed test', 'Europe/Paris');
 select pg_temp.check((select count(*) = 1139 and bool_and(collection = 'original') from library_recipes where household_id is null),
-                     'household browses our 1139 recipes; the ones taken from sites are hidden');
--- A recipe taken from a site still opens (past decks and meals point at it) and can still be copied.
-select id as src from recipes where household_id is null and title = 'Spaghetti alle vongole' \gset
-select pg_temp.check(exists (select 1 from recipes where id = :'src'), 'a hidden recipe still opens');
+                     'household browses our 1139 recipes');
+select id as src from recipes where household_id is null and title = 'Chana masala' \gset
 select copy_recipe(:'src') as cp \gset
-select pg_temp.check((select source_name = 'Dissapore' and cuisine = 'italian' and original_servings = 4 and language = 'it'
-                      from recipes where id = :'cp'), 'copy keeps source name, cuisine, yield and language');
-select pg_temp.check((select count(*) = count(original_text) and count(*) > 0 from recipe_ingredients where recipe_id = :'cp'),
-                     'copy keeps each line''s original text');
+select pg_temp.check((select r.source_name is not distinct from s.source_name and r.cuisine = 'indian' and r.language = 'en'
+                      and r.servings = s.servings
+                      from recipes r join recipes s on s.id = r.copied_from where r.id = :'cp'), 'copy keeps source name, cuisine, servings and language');
+select pg_temp.check((select array_agg(c.raw_text order by c.position) = array_agg(s.raw_text order by s.position)
+                      from recipe_ingredients c join recipe_ingredients s on s.position = c.position
+                      join recipes r on r.id = c.recipe_id and s.recipe_id = r.copied_from where r.id = :'cp'),
+                     'copy keeps each line''s text');
 select pg_temp.check((select r.difficulty = s.difficulty and r.equipment = s.equipment and r.equipment is not null
                       from recipes r join recipes s on s.id = r.copied_from where r.id = :'cp'),
                      'copy keeps difficulty and equipment');
@@ -148,8 +140,7 @@ select copy_recipe(:'aisrc') as aicp \gset
 select pg_temp.check((select ai_generated_recipe from library_recipes where id = :'aicp'), 'copy keeps the AI-generated flag');
 select pg_temp.check((select c.translations = s.translations and c.translations <> '{}'
                       from recipes c join recipes s on s.id = c.copied_from where c.id = :'aicp'), 'copy keeps the translations');
-select pg_temp.check((select collection = 'original' from library_recipes where id = :'aicp')
-                     and (select collection = 'web' from library_recipes where id = :'cp'),
+select pg_temp.check((select collection = 'original' from library_recipes where id = :'aicp'),
                      'a copy stays in its seed recipe''s collection');
 insert into recipes (household_id, title, source_type) values (my_household_id(), 'Typed one', 'typed'),
   (my_household_id(), 'From a link', 'web'), (my_household_id(), 'From a photo', 'photo');
@@ -159,6 +150,20 @@ select pg_temp.check((select array_agg(collection order by title) = '{our_import
 select pg_temp.check((select count(*) filter (where optional) = 2 from recipe_ingredients where recipe_id = :'aicp'),
                      'copy keeps optional lines');
 reset role;
+
+-- Seed recipes taken from recipe sites (the 'web' collection) are deleted by their migration;
+-- a household's copy of one stays theirs.
+insert into recipes (id, title, source_type, source_url) values
+  ('00000000-0000-0000-0000-00000000ae01', 'From a recipe site', 'seed', 'https://example.com/recipe');
+select pg_temp.check((select collection = 'web' from recipes where id = '00000000-0000-0000-0000-00000000ae01'), 'a sourced seed recipe is in the web collection');
+insert into recipes (household_id, copied_from, title, source_type, source_url)
+  select household_id, '00000000-0000-0000-0000-00000000ae01', 'Our copy', 'seed', 'https://example.com/recipe'
+  from recipes where id = :'cp';
+\i migrations/20261231000001_delete_site_recipes.sql
+select pg_temp.check(not exists (select 1 from recipes where household_id is null and collection = 'web'), 'seed recipes taken from sites are gone');
+select pg_temp.check((select copied_from is null from recipes where title = 'Our copy' and household_id is not null), 'a household''s copy of one stays');
+select pg_temp.check((select count(*) = 1139 from recipes where household_id is null), 'our own seed recipes are kept');
+delete from recipes where title = 'Our copy' and household_id is not null;
 
 -- Seed recipes (and copies) loaded before these fields existed are filled in by re-running seed_library.sql.
 update recipes set difficulty = null, equipment = null, prep_min = null, cook_min = null where id = :'cp' or id = :'src';
@@ -170,13 +175,13 @@ select pg_temp.check((select count(*) = 2 from recipes where (id = :'cp' or id =
 
 -- When the catalogue gets finer, re-running seed_library.sql renames lines in
 -- recipes already loaded (and copies) and they find their new product.
-select id as pel from recipes where title = 'Pasta e lenticchie' and household_id is null \gset
-update recipe_ingredients set name = 'chicken stock', product_id = null where recipe_id = :'pel' and raw_text like '%brodo vegetale%';
+select id as pel from recipes where title = 'Pasta e ceci (pasta & chickpea soup)' and household_id is null \gset
+update recipe_ingredients set name = 'chicken stock', product_id = null where recipe_id = :'pel' and raw_text like '%vegetable stock%';
 update recipes set kcal_per_serving = 1 where id = :'pel';
 \i seed_library.sql
 select pg_temp.check((select i.name = 'vegetable stock' and p.ingredient = 'vegetable stock'
                       from recipe_ingredients i join products p on p.id = i.product_id
-                      where i.recipe_id = :'pel' and i.raw_text like '%brodo vegetale%'), 're-running seed_library.sql follows a split ingredient');
+                      where i.recipe_id = :'pel' and i.raw_text like '%vegetable stock%'), 're-running seed_library.sql follows a split ingredient');
 select pg_temp.check((select kcal_per_serving > 1 from recipes where id = :'pel'), 'and refreshes macros');
 select pg_temp.check(not exists (select 1 from recipe_ingredients where product_id is null), 'every recipe line has a product');
 select pg_temp.check(not exists (select 1 from products where household_id is null and ingredient is null

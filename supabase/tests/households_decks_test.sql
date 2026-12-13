@@ -87,9 +87,9 @@ select pg_temp.check((select quantity = 100 and aisle = 'produce' from grocery_i
 select pg_temp.check((select count(*) = 2 from grocery_items), 'two distinct items');
 
 -- Portions: A eats 1.5 servings, B the default 1; the pot is both plates.
--- (No parts stored for the recipe: each plate is servings times a serving.)
+-- (A one-part recipe: each plate is servings times a serving.)
 select id as rid, kcal_per_serving as rkcal, protein_g_per_serving as rprot
-from recipes where title = 'Spaghetti alle vongole' \gset
+from recipes where title = 'Air-fryer Cajun cod tacos with lime slaw' and household_id is null \gset
 update member_goals set servings = 1.5 where user_id = auth.uid();
 -- A's calorie goal sizes the plate: their servings don't count while it's on.
 select pg_temp.check((select abs(kcal - :rkcal) < 0.01 and servings = 1 and pot_servings = 2
