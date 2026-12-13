@@ -3,9 +3,9 @@
 // through the list's queue. Shared by the web and native AddToListSheet.
 
 import { AT_HOME_DAYS, mergeTarget, proposeListItems, type CombinedProposal, type ListProposal } from '@logic/groceries.ts';
-import { toMetric } from '@logic/ingredients.ts';
 import type { PartFactors } from '@logic/portions.ts';
-import { sectionOf } from '@logic/products.ts';
+import { isLiquid, sectionOf } from '@logic/products.ts';
+import { addAmounts, toShopAmount } from '@logic/units.ts';
 import { loadCatalog } from '@platform/hooks';
 import { must, supabase } from '@platform/supabase';
 import { listQueue, withQueue } from './listQueue.ts';
@@ -35,10 +35,15 @@ export async function loadProposalsMany(
   const list = (must(items) as (GroceryRow & { product: { ingredient: string | null } | null })[])
     .map(({ product, ...i }) => ({ ...i, ingredient: product?.ingredient ?? null }));
   const stapleIds = (must(staples) as { product_id: string }[]).map((s) => s.product_id);
-  // Imperial lines (recipes saved before import converted them) go on the list in metric:
-  // a cup of rice as grams, a cup of stock as millilitres.
-  const metric = (i: RecipeIngredient) => ({ ...i, ...toMetric(i.quantity, i.unit, ingredientCatalog?.find(i.name)) });
-  return recipes.map((ingredients) => proposeListItems(ingredients.map(metric), list, stapleIds));
+  // In the list's units, as if typed on the list: spoons, cups, cloves and slices
+  // as grams, or millilitres for a liquid (2 tbsp of olive oil is 30 ml); g, kg,
+  // pieces, cans... as they are. The same ingredient then adds up, here and on the list.
+  const inListUnits = (i: RecipeIngredient) => {
+    const entry = ingredientCatalog?.find(i.name);
+    return { ...i, ...toShopAmount(i.quantity, i.unit,
+      { liquid: isLiquid(entry, i.product?.default_unit), gramsPerUnit: entry?.grams_per_unit, name: entry?.name }) };
+  };
+  return recipes.map((ingredients) => proposeListItems(ingredients.map(inListUnits), list, stapleIds));
 }
 
 /** One planned meal whose ingredients may go to the list. */
@@ -58,8 +63,8 @@ export interface MealForList {
 /**
  * Puts the ticked lines on the list through its queue, like every other list
  * change: shown at once, saved in the background. A line already on the list
- * (same item and unit, not checked off) gets the amount added to it instead
- * of a second line. Then marks the meals as listed. `newId` makes the new
+ * (same item, not checked off, in a unit the amount adds up in: mergeTarget)
+ * gets the amount added to it instead of a second line. Then marks the meals as listed. `newId` makes the new
  * rows' ids on this device. 'unread' when the list couldn't be read (nothing
  * was added); 'unlisted' when, with nothing to add, the meals couldn't be marked.
  */
@@ -85,10 +90,11 @@ export async function putLinesOnList({ householdId, userId, catalog, meals, line
     const { quantity, unit } = line;
     const same = mergeTarget(rows, i.product_id, unit);
     if (same) {
-      if (quantity !== null) {
-        const total = same.quantity === null ? quantity : same.quantity + quantity;
-        queue.push({ kind: 'patch', id: same.id, fields: { quantity: total, unit } });
-        same.quantity = total;
+      // Added in the line's own unit: 300 g into "1 kg" makes it 1.3 kg.
+      const total = addAmounts(same, { quantity, unit });
+      if (quantity !== null && total) {
+        queue.push({ kind: 'patch', id: same.id, fields: { quantity: total.quantity, unit: total.unit } });
+        same.quantity = total.quantity;
       }
       continue;
     }

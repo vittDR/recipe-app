@@ -8,7 +8,7 @@ import { must, supabase } from '@platform/supabase';
 import type { Aisle, RecipeIngredient, Store } from './types.ts';
 
 /** Recipe ingredient columns plus its product's names, for display. */
-export const INGREDIENT_SELECT = '*, product:products(name_fr, name_en)';
+export const INGREDIENT_SELECT = '*, product:products(name_fr, name_en, default_unit)';
 
 /** A recipe line's name in the shopping language: its product's, else as saved. */
 export function ingredientName(i: Pick<RecipeIngredient, 'name' | 'product'>, locale: string): string {

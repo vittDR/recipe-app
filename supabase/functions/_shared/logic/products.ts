@@ -3,7 +3,8 @@
 // what to prefill when one is added (2 lemons, 2 l of milk). Where a recipe
 // line lands on the list: mergeTarget() in groceries.ts.
 
-import type { Aisle } from './ingredients.ts';
+import type { Aisle, CatalogEntry } from './ingredients.ts';
+import { SHOP_UNITS, unitDef, unitKey } from './units.ts';
 import { foldKey } from './text.ts';
 
 export interface Product {
@@ -239,8 +240,17 @@ export function sectionOf(product: Product, hp?: HouseholdProduct): { aisle: Ais
   return { aisle: hp?.aisle ?? product.default_aisle, store_id: hp?.store_id ?? null };
 }
 
-/** Shopping units the app names in both languages; anything else shows as typed. */
-export const GROCERY_UNITS = ['piece', 'g', 'kg', 'ml', 'cl', 'l', 'pack', 'jar', 'bottle', 'can', 'bunch', 'bag', 'stalk'] as const;
+/** Shopping units (units.ts), named in both languages; anything else shows as typed. */
+export const GROCERY_UNITS = SHOP_UNITS;
+
+/**
+ * Whether a recipe's spoons of it read as millilitres on the list: a liquid
+ * in the catalogue (trait "liquid": stock, cream, wine), or a product bought
+ * by the bottle or by volume (oils, vinegars, fish sauce).
+ */
+export function isLiquid(entry: Pick<CatalogEntry, 'traits'> | null | undefined, boughtIn?: string | null): boolean {
+  return !!entry?.traits?.includes('liquid') || unitKey(boughtIn) === 'bottle' || unitDef(boughtIn)?.kind === 'volume';
+}
 
 // Same as the aisle defaults in public.apply_product_defaults().
 const AISLE_UNITS: Record<Aisle, string[]> = {
