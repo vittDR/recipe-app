@@ -19,8 +19,7 @@ supabase/
   migrations/           schema, server rules (matching, no match, lists), RLS, cron
   seed.sql              ingredient catalogue (EN/FR/IT) and its grocery products
   personal/             one-off data for a household (a frequently-bought list, a head start for usuals)
-  seed_library.sql      1248 seed recipes, generated from seed/recipes.json (don't edit); the app
-                        shows our 1139 own ones, the 109 taken from recipe sites are hidden
+  seed_library.sql      our 1139 seed recipes, generated from seed/recipes.json (don't edit)
   seed/                 the seed library source: recipes.json + review sheet
   functions/            edge functions (Deno)
     deal-deck/          scores the library and deals tonight's 15 cards

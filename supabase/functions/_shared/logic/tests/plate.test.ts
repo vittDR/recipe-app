@@ -22,19 +22,19 @@ test('every library dish has a plate, inside the unit square', () => {
 });
 
 test('familiar dishes land where people would put them', () => {
-  const tartiflette = plate('Tartiflette traditionnelle');
-  const teriyaki = plate('Teriyaki chicken with rice');
+  const quiche = plate('Smoked salmon and leek quiche');
+  const ceviche = plate('Ceviche with sweet potato');
   const nicoise = plate('Salade niçoise with tuna and green beans');
-  const chips = plate('Fish and Chips');
-  // Cream and cheese make tartiflette as rich as it gets; olive oil leaves a Niçoise in between.
-  assert.equal(tartiflette.rich, 1);
-  assert.ok(teriyaki.rich < 0.1);
-  assert.ok(nicoise.rich > teriyaki.rich && nicoise.rich < tartiflette.rich - 0.3);
-  assert.ok(chips.rich > nicoise.rich);
-  // A salad is all vegetables; teriyaki chicken is a carb base with protein.
+  const fishPie = plate('Cod and potato fish pie');
+  // Pastry, cream and eggs make a quiche as rich as it gets; olive oil leaves a Niçoise in between.
+  assert.equal(quiche.rich, 1);
+  assert.ok(ceviche.rich < 0.1);
+  assert.ok(nicoise.rich > ceviche.rich && nicoise.rich < quiche.rich - 0.3);
+  assert.ok(fishPie.rich > nicoise.rich);
+  // A salad is all vegetables; ceviche with sweet potato is a carb base with protein.
   assert.equal(nicoise.veg, 1);
-  assert.ok(teriyaki.carb > 0.9 && teriyaki.veg < 0.2);
-  assert.ok(teriyaki.protein > tartiflette.protein);
+  assert.ok(ceviche.carb > 0.9 && ceviche.veg < 0.2);
+  assert.ok(ceviche.protein > quiche.protein);
 });
 
 test('no plate without readable nutrition', () => {
@@ -47,7 +47,7 @@ test('no plate without readable nutrition', () => {
 test('plate distance: symmetric, zero on itself, far corners 1 apart', () => {
   const a: Plate = { protein: 0, rich: 0, veg: 0, carb: 0 };
   const b: Plate = { protein: 1, rich: 1, veg: 1, carb: 1 };
-  const c = plate('Fish and Chips');
+  const c = plate('Cod and potato fish pie');
   assert.equal(plateDistance(a, a), 0);
   assert.equal(plateDistance(a, b), 1);
   assert.equal(plateDistance(a, c), plateDistance(c, a));
@@ -60,8 +60,8 @@ test('a dish is a second plate without its optional lines only when that changes
   const plates = platesOf(chilli.classification, chilli.withoutOptional);
   assert.equal(plates.length, 2);
   assert.ok(plates[1].rich < plates[0].rich); // the avocado on top is optional
-  const teriyaki = library.find((x) => x.title === 'Teriyaki chicken with rice')!;
-  assert.equal(platesOf(teriyaki.classification, teriyaki.withoutOptional).length, 1);
+  const ceviche = library.find((x) => x.title === 'Ceviche with sweet potato')!;
+  assert.equal(platesOf(ceviche.classification, ceviche.withoutOptional).length, 1);
   assert.deepEqual(platesOf(null), []);
 });
 

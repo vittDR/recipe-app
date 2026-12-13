@@ -1,9 +1,8 @@
 # Seed recipe library
 
-1248 recipes:
+1139 recipes, all our own. The 109 recipes once taken from recipe sites (the `web` collection, hidden in the app since November 2026) were deleted in December 2026, with their photos (migration `20261231000002_delete_site_recipes.sql`).
 
-- **109 from recipe sites (hidden in the app** since November 2026: the library view and the deck leave out the `web` collection; they still open from past decks and meals): 25 Italian, 24 French, 25 Asian, 25 from other cuisines and 10 "treat" dishes.
-- **10 AI-generated recipes**, whose Poulet basquaise replaced the Chef Simon one.
+- **10 AI-generated recipes**, the first ones written for the app.
 - **The original library, 290 recipes written for the app** (November 2026): 240 from the plan, plus 50 everyday plates (30 of them air-fryer). It follows the plan in [docs/recipe-library-plan.md](../../docs/recipe-library-plan.md): the draft list's kept and reworked dishes, plus named additions across 14 cuisine groups.
   - Each one was written for the app, informed by how the dish is commonly made (proportions, technique, times and temperatures), with quantities and steps in our own words. The recipes don't name or link any source.
   - They kept the dish's real ingredients, with anything most French supermarkets don't sell flagged `exotic` in the catalogue. Since the [weeknight rules](../../docs/recipe-library-plan.md#weeknight-rules), a supermarket stand-in replaces it where the dish works with one (dry sherry for Shaoxing wine, paprika for Kashmiri chilli…).
@@ -36,32 +35,24 @@ The script runs each ingredient line through the app's parser and catalogue, the
 
 ## How the recipes were written
 
-- Each recipe comes from its source page (`source_url`, credited by `source_name`). Titles, ingredient lines and steps are in the source's language: 27 Italian, 27 French, 56 English. Tags are always English.
-- Quantities are scaled to 2 servings. `original_text` keeps the source's line for `original_servings`. Vague amounts ("q.b.", "a glass") were converted to g/ml and marked `guessed`.
-- Steps are rewritten, one action per step.
+- Every recipe is written for the app (`ai_generated_recipe: true`, no `source_url`), in English, French or Italian, with translations into the other two. Tags are always English.
+- Steps are one action per step.
 - Collection rules for adding more: [docs/recipe-collection-guidelines.md](../../docs/recipe-collection-guidelines.md). What to add next (cuisine, base, time and season quotas): [docs/recipe-library-plan.md](../../docs/recipe-library-plan.md).
 
 ## Photos
 
-The photos are in `web/public/recipe-photos/` and ship with the app, so `image_url` is a path like `/recipe-photos/spaghetti-alle-vongole.webp`. `image_source_url` keeps where each photo came from.
+The photos are in `web/public/recipe-photos/` and ship with the app, so `image_url` is a path like `/recipe-photos/chana-masala.webp`.
 
-- Every recipe has a photo. The 11 site recipes whose source had none (or a dead link) have illustrations like the original library, so their `image_source_url` is the local path.
-- The 10 AI-generated recipes have AI-generated photos (4:3 PNGs converted with `to_webp` from `download_images.py`). Their `image_source_url` is left out, so it's stored as the local path.
-- 72 source photos were smaller than 1200×900 and were upscaled when downloaded (before the switch to 900×675), so some look soft.
-- A few carry the source blog's watermark (Arrosto di tacchino, Blanquette de veau légère, Frittata di zucchine, Saltimbocca).
+- Every recipe has a photo or an illustration. The first 10 have AI-generated photos (4:3 PNGs converted with `to_webp` from `download_images.py`). Their `image_source_url` is left out, so it's stored as the local path.
 - The service worker doesn't precache them: each loads the first time a card shows it.
 
 To replace or add photos, run `scripts/download_images.py` (needs `pip install requests pillow`), or drop a 4:3 WebP into the folder and point `image_url` at it. Then run `python3 scripts/make_thumbnails.py web/public/recipe-photos` to refresh the small copies in `recipe-photos/thumb/` that the Recipes grid uses. Regenerate `seed_library.sql` and reload it: recipes already in the database (and households' copies still showing the seed photo) pick up the new photo.
 
 ## Known limits
 
-- **Low protein:** eight of the healthy recipes estimate under 25 g per serving: Cozze alla tarantina, Frittata di zucchine e ricotta, Œufs pochés épinards et lentilles, Chicken tinga, Moules marinières, Spaghetti alle vongole, Poulet à l'estragon, Crispy scallion ginger salmon.
-- **Bone-in and in-shell weights overcount** protein and kcal, because the catalogue is per edible weight (satay drumsticks, Peruvian chicken, Moroccan tagine, mussels, clams).
-- **Long `total_min`** for marinated or soaked dishes (tandoori chicken 415 min, brandade 1,485 min), so the time filter treats them as slow. They're tagged `make ahead`. Their `prep_min` and `cook_min` stay short.
-- **AI-generated recipes:** 1139 recipes (`ai_generated_recipe: true`) were written by Claude rather than taken from a site. None has a source link, and none has been tested in a kitchen. The first 10 have AI-generated photos; the other 694 have illustrations, and the 90 Italian pasta dishes have photos supplied with them.
+- **Bone-in and in-shell weights overcount** protein and kcal, because the catalogue is per edible weight (Peruvian chicken, Moroccan tagine, mussels, clams).
+- **AI-generated recipes:** 1139 recipes (`ai_generated_recipe: true`) were written by Claude. None has a source link, and none has been tested in a kitchen. The first 10 have AI-generated photos; the other 694 have illustrations, and the 90 Italian pasta dishes have photos supplied with them.
 - **How the original library was checked:** many recipe sites refused automated reading, so quantities were often set from search summaries and the classic proportions of each dish. None has been cooked to test it.
 - **Ingredient mappings:** a few ingredients are mapped to the nearest catalogue entry rather than added (sour cream to crème fraîche, Comté to emmental, Napa cabbage to cabbage). Exotic ingredients the dish can't do without are kept and flagged.
 - **Protein:** the weeknight rules ask for 30 g a serving and 25 % of the calories. Recipes that miss it are mostly built on pulses, halloumi or cheese, or are long braises; they stay as written (gołąbki, pumpkin and sage risotto, rajma, chana masala, halloumi fajitas…).
-- **Optional lines** (garnishes, toppings) are judged per recipe; 74 lines in 54 recipes are marked so far.
-- **Estimated prep and cook times:** 42 source pages give no prep/cook split, so those times were estimated from the steps.
-- **Herb bunches** count as 1 g (`grams_per_unit = 1`), and `1 mazzetto rucola` is left out of the macros (arugula has no weight per bunch). Both are negligible.
+- **Optional lines** (garnishes, toppings) are judged per recipe.
