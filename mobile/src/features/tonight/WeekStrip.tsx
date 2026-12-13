@@ -11,7 +11,8 @@
 //   selected                       terracotta fill (number states) or a solid
 //                                  terracotta ring round the dish; the badge stays
 // Which evenings are in is set in WeekSheet, from the calendar button in Ce soir's title bar;
-// its arrows turn the week (the strip follows), the calendar between them opens any evening (app/calendar.tsx).
+// its arrows turn the sheet's own week (Ce soir and this strip stay put); it opens on the selected evening's week.
+// The calendar between the arrows opens any evening (app/calendar.tsx).
 // The strip is one continuous row of weeks: it follows the finger and snaps to a Monday.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Animated, Easing, PanResponder, Pressable, ScrollView, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
@@ -51,30 +52,16 @@ export function WeekStrip({ week, dayOf, today, selected, onSelect, onWeek }: {
   const [width, setWidth] = useState(0);
   const monday = week[0];
 
-  // A new week is the middle page again. Before paint, so the dates under the finger don't move:
-  // swiped to, the page it settled on now holds the same week. Turned elsewhere (This week's
-  // arrows), the old week shows first and the new one slides in, as if swiped.
-  const shownMonday = useRef(monday);
-  const swiped = useRef(false);
-  const reduceMotion = useReducedMotion();
+  // A new week (swiped to, or picked elsewhere) is the middle page again. Before paint, so the
+  // dates under the finger don't move: the page it settled on now holds the same week.
   useLayoutEffect(() => {
-    if (!width) return;
-    const was = shownMonday.current;
-    shownMonday.current = monday;
-    const step = was === addDays(monday, -7) ? 1 : was === addDays(monday, 7) ? -1 : 0;
-    const slide = step !== 0 && !swiped.current && !reduceMotion;
-    swiped.current = false;
-    scroll.current?.scrollTo({ x: slide ? (step > 0 ? 0 : 2 * width) : width, animated: false });
-    if (slide) requestAnimationFrame(() => scroll.current?.scrollTo({ x: width, animated: true }));
-  }, [monday, width, reduceMotion]);
+    if (width) scroll.current?.scrollTo({ x: width, animated: false });
+  }, [monday, width]);
 
   const settle = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (!width) return;
     const page = Math.round(e.nativeEvent.contentOffset.x / width);
-    if (page !== 1) {
-      swiped.current = true;
-      onWeek?.(page < 1 ? -1 : 1);
-    }
+    if (page !== 1) onWeek?.(page < 1 ? -1 : 1);
   };
 
   const names = useWeekdayNames();
@@ -182,9 +169,9 @@ const TURN_AT = 60;
 const FLICK = 0.4;
 
 /**
- * This week: Monday to Sunday, each switched in or out for that date only. The arrows, or a
- * swipe across the list, turn to the week before or after (the strip behind follows: both show
- * the selected evening's week); the calendar in between for the rest.
+ * This week: Monday to Sunday, each switched in or out for that date only. It opens on the
+ * selected evening's week; the arrows, or a swipe across the list, turn to the week before or
+ * after without moving Ce soir or its strip. The calendar in between for the rest.
  */
 export function WeekSheet({ open, onClose, days, loading, today, onToggle, onWeek, onThisWeek, onUsual, onCalendar }: {
   open: boolean;

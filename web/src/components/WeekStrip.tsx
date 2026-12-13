@@ -10,7 +10,7 @@
 //   selected                       terracotta fill (number states) or a solid
 //                                  terracotta ring round the dish; the badge stays
 // Which evenings are in is set in WeekSheet, from the calendar button in Ce soir's title bar;
-// its arrows turn the week, and the strip slides along.
+// it opens on the selected evening's week, and its arrows turn its own week (Ce soir and the strip stay put).
 // Swiping drags the dates with the finger; a new week slides in from that side
 // while the old one slides out the other way.
 import { useRef, useState } from 'react';
@@ -177,9 +177,9 @@ export function DayBadge({ state, starter }: { state: DayState; starter?: { name
 }
 
 /**
- * This week: Monday to Sunday, each switched in or out for that date only. The arrows, or a
- * swipe across the list, turn to the week before or after (the strip behind follows: both show
- * the selected evening's week); the calendar in between for the rest.
+ * This week: Monday to Sunday, each switched in or out for that date only. It opens on the
+ * selected evening's week; the arrows, or a swipe across the list, turn to the week before or
+ * after without moving Ce soir or its strip. The calendar in between for the rest.
  */
 export function WeekSheet({ open, onClose, days, loading, today, selected, onToggle, onWeek, onThisWeek, back }: {
   open: boolean;
