@@ -2,6 +2,7 @@
 // is: platform-free (the web and native ingredient editors share it).
 import { parseIngredientLine, type Catalog } from '@logic/ingredients.ts';
 import { matchProduct } from '@logic/products.ts';
+import { COOK_UNITS } from '@logic/units.ts';
 import type { GroceryCatalog } from './products.ts';
 
 /** A recipe line being reviewed or typed, with the item it is. */
@@ -40,8 +41,8 @@ export function draftFromLine(
   return { ...base, product_id: m?.product.id ?? null, match: m?.confidence ?? 'new', ...extra };
 }
 
-/** Units a recipe line can be written in and read back from (parseIngredientLine). */
-export const RECIPE_LINE_UNITS = ['piece', 'g', 'kg', 'ml', 'cl', 'l', 'tbsp', 'tsp', 'clove', 'pinch', 'bunch', 'slice', 'can', 'pack'] as const;
+/** Units a recipe line can be written in and read back from (parseIngredientLine): units.ts COOK_UNITS. */
+export const RECIPE_LINE_UNITS = COOK_UNITS;
 
 /** The line again from an amount and a name: "200 g framboises"; whole items as a bare count. */
 export function lineText(quantity: number | null, unit: string | null, name: string): string {

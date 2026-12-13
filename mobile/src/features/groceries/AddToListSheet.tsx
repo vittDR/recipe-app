@@ -41,7 +41,7 @@ export function AddToListSheet({ open, onClose, onAdded, meals }: {
   meals: MealForList[];
 }) {
   const { t, tn, locale } = useI18n();
-  const { kitchenText } = useAmount();
+  const { amount } = useAmount();
   const { userId, household } = useSession();
   const hid = household!.id;
   const { data: catalog } = useGroceryCatalog(hid);
@@ -105,7 +105,7 @@ export function AddToListSheet({ open, onClose, onAdded, meals }: {
                 <ListRow key={l.key} title={name} onPress={() => toggle(!on)}
                   meta={several ? l.meals.map((k) => meals[k].day).filter(Boolean).join(', ') || undefined : undefined}
                   icon={<Checkbox checked={on} label={name} onChange={toggle} />}
-                  value={kitchenText(l.quantity, l.ingredient.unit) || undefined} />
+                  value={amount(l.quantity, l.unit) || undefined} />
               );
             })}
           </List>
