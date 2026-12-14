@@ -96,10 +96,8 @@ function DeckCard({ kind, index, clock, stop, gather, starts }: {
         zIndex: p.z,
         opacity: Math.min(1, g / 0.4),
         transform: [
-          { perspective: 900 },
           { translateX: st.x + (p.x - st.x) * g },
           { translateY: st.y + (p.y - st.y) * g },
-          { rotateY: '0deg' },
           { rotate: `${st.r + (p.r - st.r) * g}deg` },
           { scaleX: st.s + (p.s - st.s) * g },
           { scaleY: st.s + (p.sy - st.s) * g },
@@ -110,9 +108,19 @@ function DeckCard({ kind, index, clock, stop, gather, starts }: {
       zIndex: p.z,
       opacity: 1,
       transform: [
-        { perspective: 900 }, { translateX: p.x }, { translateY: p.y }, { rotateY: `${p.ry}deg` }, { rotate: `${p.r}deg` }, { scaleX: p.s }, { scaleY: p.sy },
+        { translateX: p.x }, { translateY: p.y }, { rotate: `${p.r}deg` }, { scaleX: p.s }, { scaleY: p.sy },
       ],
     };
+  });
+  // The turn over, on a view of its own inside the card: iOS gives zIndex a depth (zPosition), so a
+  // card turning in 3D beside its zIndex would cut through the cards under it. A child is drawn
+  // flat into its parent, so turning there keeps the card wholly over the ones it sits on.
+  const turn = useAnimatedStyle(() => {
+    const st = starts.get()?.[index];
+    if (st && gather.get() < 1) return { transform: [{ perspective: 900 }, { rotateY: '0deg' }] };
+    const held = stop.get();
+    const ry = cardPose(kind, index, clock.get(), held < 0 ? null : held).ry;
+    return { transform: [{ perspective: 900 }, { rotateY: `${ry}deg` }] };
   });
   // Turned past halfway, the face shows (backface hiding isn't dependable on Android).
   const shows = (face: boolean) => () => {
@@ -129,18 +137,20 @@ function DeckCard({ kind, index, clock, stop, gather, starts }: {
       position: 'absolute', left: -spec.width / 2, top: -spec.height / 2, width: spec.width, height: spec.height,
       transformOrigin: spec.origin === 'bottom' ? '50% 100%' : '50% 50%',
     }, style]}>
-      <Animated.View style={[{ flex: 1 }, trickDish ? back : null]}>
-        <CardBack color={spec.colors[index]} radius={spec.radius} />
-      </Animated.View>
-      {trickDish && (
-        <Animated.View style={[{
-          position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, transform: [{ rotateY: '180deg' }],
-          borderRadius: spec.radius, borderWidth: 4, borderColor: '#fff', backgroundColor: '#fff', overflow: 'hidden',
-          boxShadow: '0 1px 1px rgba(90,25,10,0.2), 0 10px 24px rgba(90,25,10,0.16)',
-        }, face]}>
-          <Image source={TRICK_DISH} style={{ flex: 1 }} contentFit="cover" />
+      <Animated.View style={[{ flex: 1 }, turn]}>
+        <Animated.View style={[{ flex: 1 }, trickDish ? back : null]}>
+          <CardBack color={spec.colors[index]} radius={spec.radius} />
         </Animated.View>
-      )}
+        {trickDish && (
+          <Animated.View style={[{
+            position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, transform: [{ rotateY: '180deg' }],
+            borderRadius: spec.radius, borderWidth: 4, borderColor: '#fff', backgroundColor: '#fff', overflow: 'hidden',
+            boxShadow: '0 1px 1px rgba(90,25,10,0.2), 0 10px 24px rgba(90,25,10,0.16)',
+          }, face]}>
+            <Image source={TRICK_DISH} style={{ flex: 1 }} contentFit="cover" />
+          </Animated.View>
+        )}
+      </Animated.View>
     </Animated.View>
   );
 }
