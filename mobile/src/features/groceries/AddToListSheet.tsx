@@ -2,7 +2,7 @@
 // meals (web/src/components/AddToListSheet.tsx). The loading and the writes
 // are shared with the web app (@web/lib/listProposals.ts).
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { randomUUID } from 'expo-crypto';
 import { combineProposals, type ListProposal } from '@logic/groceries.ts';
 import { productName } from '@logic/products.ts';
@@ -86,13 +86,20 @@ export function AddToListSheet({ open, onClose, onAdded, meals }: {
       return;
     }
     if (toAdd.length > 0) toast(t('addToList.added'));
+    // onAdded once the sheet is gone (Sheet's onClosed): it may tear down a modal under it.
+    added.current = true;
     onClose();
+  };
+  const added = useRef(false);
+  const closed = () => {
+    if (!added.current) return;
+    added.current = false;
     onAdded?.();
   };
 
   const several = meals.length > 1;
   return (
-    <Sheet open={open} onClose={onClose} label={t('addToList.title')}>
+    <Sheet open={open} onClose={onClose} onClosed={closed} label={t('addToList.title')}>
       <SheetHeader title={t('addToList.title')} subtitle={t('addToList.subtitle')} />
       {proposals ? (
         lines.length > 0 && (

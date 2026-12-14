@@ -2,7 +2,7 @@
 // web app's web/src/components/ui.tsx where they translate (onClick → onPress,
 // `to` → an Expo Router href). Colours and sizes come from the tokens only.
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator, Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput,
   View, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle,
@@ -591,27 +591,59 @@ export function Stepper({ value, onChange, step, min, max, unit, label, format }
  * A sheet that slides up from the bottom over a scrim. Tap the scrim, drag
  * the grabber down or use the system back to close it.
  */
-export function Sheet({ open, onClose, children, label, full }: {
+export function Sheet({ open, onClose, onClosed, children, label, full }: {
   open: boolean; onClose: () => void; children: ReactNode; label: string;
+  /**
+   * Once the sheet is all the way gone, its native modal dismissed. Navigate
+   * from here, not from onClose: on iOS, a parent modal (a Moment) torn down
+   * while this one is still presented leaves a black screen that eats touches.
+   */
+  onClosed?: () => void;
   /** Full height whatever the content. */
   full?: boolean;
 }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
+  /** In the tree. */
   const [mounted, setMounted] = useState(open);
+  /** The native modal up: false once the slide down ends, then unmounted when iOS says it's dismissed. */
+  const [presented, setPresented] = useState(open);
   const shownChildren = useRef(children);
   if (open) shownChildren.current = children;
   const y = useRef(new Animated.Value(1)).current;
+  const openRef = useRef(open);
+  const onClosedRef = useRef(onClosed);
+  useLayoutEffect(() => {
+    openRef.current = open;
+    onClosedRef.current = onClosed;
+  });
+  const finish = () => {
+    if (openRef.current) return; // reopened meanwhile
+    setMounted(false);
+    onClosedRef.current?.();
+  };
 
   useEffect(() => {
     if (open) {
       setMounted(true);
+      setPresented(true);
       Animated.spring(y, { toValue: 0, useNativeDriver: true, friction: 10, tension: 70 }).start();
-    } else if (mounted) {
+    } else if (presented) {
       // Only once it's all the way down: reopened mid-close, the spring above stops this.
-      Animated.timing(y, { toValue: 1, duration: 220, useNativeDriver: true }).start(({ finished }) => finished && setMounted(false));
+      Animated.timing(y, { toValue: 1, duration: 220, useNativeDriver: true }).start(({ finished }) => finished && setPresented(false));
     }
-  }, [open, mounted, y]);
+  }, [open, presented, y]);
+  // Android has no onDismiss: the modal is gone with the render. On iOS, in
+  // case the dismissal is never reported, finish anyway after a while.
+  useEffect(() => {
+    if (!mounted || presented) return;
+    if (Platform.OS !== 'ios') {
+      finish();
+      return;
+    }
+    const timer = setTimeout(finish, 600);
+    return () => clearTimeout(timer);
+  }, [mounted, presented]);
 
   // Drag the grabber down to close.
   const drag = useRef(new Animated.Value(0)).current;
@@ -619,7 +651,8 @@ export function Sheet({ open, onClose, children, label, full }: {
 
   if (!mounted) return null;
   return (
-    <Modal transparent visible animationType="none" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
+    <Modal transparent visible={presented} animationType="none" onRequestClose={onClose} onDismiss={finish}
+      statusBarTranslucent navigationBarTranslucent>
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.scrim, opacity: y.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }]}>
         <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel={label} accessibilityRole="button" />
       </Animated.View>
