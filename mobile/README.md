@@ -88,7 +88,11 @@ The same app also builds for the browser, as a trial of replacing `web/` with it
 EXPO_TOKEN=proxy-injected npm run deploy:web-preview   # in a cloud session; locally, after `eas login`, just npm run deploy:web-preview
 ```
 
-`export:web` runs `scripts/fix-web-chunks.mjs` after the export: EAS Hosting doesn't serve the dynamic routes' chunks (`[id]-….js`) under the `%5Bid%5D` spelling that browsers request, so they're renamed without brackets. Not yet on the web build, compared with the PWA: the service worker (offline, cached photos), the manifest and share target, the iOS add-to-home-screen steps and Web Push (notification taps are skipped on web in `_layout.tsx`).
+`export:web` runs two scripts after the export:
+- `scripts/fix-web-chunks.mjs`: EAS Hosting doesn't serve the dynamic routes' chunks (`[id]-….js`) under the `%5Bid%5D` spelling that browsers request, so they're renamed without brackets;
+- `scripts/web-pwa.mjs`: makes it installable and usable offline, like the PWA. It writes `manifest.webmanifest` (the PWA's, with the Android share target into `/recipes/new`), copies the icons from `web/public`, and bundles the service worker `web/sw.ts` (the PWA's `web/src/sw.ts`, with recipe photos taken from the web app's address) with every exported file to precache. `public/index.html` is the page (Expo's template, plus the manifest and home-screen tags); `src/lib/serviceWorker.web.ts` registers the worker, and a new version reloads the app only while it's in the background.
+
+Not yet on the web build, compared with the PWA: the iOS add-to-home-screen steps and Web Push (the worker shows pushes, but nothing subscribes yet; notification taps are skipped on web in `_layout.tsx`).
 
 ## Builds (EAS)
 

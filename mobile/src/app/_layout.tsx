@@ -15,10 +15,13 @@ import { SessionProvider, useSession } from '@platform/session';
 import { Button, ConfirmHost, Spinner, T, ToastHost } from '@/components/ui.tsx';
 import { gateTarget, sessionUnavailable } from '@/lib/gate.ts';
 import { refreshPushToken, watchPushToken } from '@/lib/push.ts';
+import { registerServiceWorker } from '@/lib/serviceWorker';
 import { useSharedRecipe } from '@/lib/share.ts';
 import { space, ThemeProvider, useTheme } from '@/theme/index.tsx';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
+// Web only: installable and offline (src/lib/serviceWorker.web.ts).
+registerServiceWorker();
 
 /** Need a session: naming yourself and setting up or joining a household. */
 const SIGNED_IN = ['onboarding/profile', 'onboarding/household/index', 'onboarding/household/name'];
