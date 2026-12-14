@@ -203,7 +203,7 @@ export function TonightScreen() {
         <IconTile name="utensils" />
         <T v="title-s" center>{t('calendar.nothing')}</T>
         <T color="muted" center>{t('calendar.nothingHint')}</T>
-        <Button block variant="secondary" icon="plus" onPress={() => setPickOpen(true)}>{t('calendar.add')}</Button>
+        <Button block variant="inCard" icon="plus" onPress={() => setPickOpen(true)}>{t('calendar.add')}</Button>
       </Card>
     );
   } else if (dayMeal && !open) {
