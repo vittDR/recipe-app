@@ -21,6 +21,8 @@
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "ios": { "appleTeamId": "JJS55ARG75", "ascAppId": "6847142834" }
+    }
   }
 }

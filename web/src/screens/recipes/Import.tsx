@@ -26,7 +26,7 @@ export function ImportScreen() {
   } = useRecipeImport<{ blob: Blob; preview: string }>({
     startTyping: params.get('mode') === 'type',
     startUrl: params.get('url') ?? params.get('text') ?? '',
-    upload: (householdId, photo) => uploadPhoto(householdId, photo.blob),
+    upload: (photo) => uploadPhoto(photo.blob),
     toast,
   });
   const [sheet, setSheet] = useState<'time' | 'servings' | 'difficulty' | 'details' | null>(null);

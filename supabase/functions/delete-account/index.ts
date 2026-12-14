@@ -4,10 +4,13 @@
 // first, the last one out deletes it), then the auth user: the profile and
 // everything personal (tastes, goals, swipes, ratings, push devices) cascade
 // from it. In that order because the household's owner and the decks someone
-// started point at the profile and would stop the delete.
+// started point at the profile and would stop the delete. When that leaves the
+// household with nobody, it's deleted, and so are its photos in the photo
+// bucket (u/<household>/, the photo-upload function's).
 // Body: none. Answers { deleted: true }.
 
 import { json, serve, serviceClient } from '../_shared/http.ts';
+import { deletePrefix, r2Configured } from '../_shared/r2.ts';
 
 serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
@@ -20,6 +23,9 @@ serve(async (req) => {
   if (error || !auth.user) return json({ error: 'not_authenticated' }, 401);
   const userId = auth.user.id;
 
+  const { data: membership } = await admin.from('household_members').select('household_id').eq('user_id', userId).maybeSingle();
+  const householdId = (membership?.household_id as string | undefined) ?? null;
+
   const { error: cleanup } = await admin.rpc('prepare_account_deletion', { p_user: userId });
   if (cleanup) {
     console.error('prepare_account_deletion', cleanup.message);
@@ -29,6 +35,20 @@ serve(async (req) => {
   if (deleted) {
     console.error('deleteUser', deleted.message);
     return json({ error: 'delete_failed' }, 500);
+  }
+  // The account is gone either way: a photo left behind is logged, not an error for the person.
+  if (householdId) {
+    const { data: still } = await admin.from('households').select('id').eq('id', householdId).maybeSingle();
+    if (!still) {
+      if (!r2Configured()) console.error('delete-account: R2 secrets are not set, photos kept for', householdId);
+      else {
+        try {
+          console.log('delete-account: deleted photos', await deletePrefix(`u/${householdId}/`));
+        } catch (e) {
+          console.error('delete-account: photos', householdId, e instanceof Error ? e.message : e);
+        }
+      }
+    }
   }
   return json({ deleted: true });
 });

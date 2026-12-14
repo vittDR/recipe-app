@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <!-- The web build's page (expo export --platform web): Expo's template plus what installs it as an app (scripts/web-pwa.mjs writes the manifest and service worker). -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#F8F5F0" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#181614" media="(prefers-color-scheme: dark)" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="%WEB_TITLE%" />
+    <meta name="description" content="Tonight’s dinner, decided together." />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <title>%WEB_TITLE%</title>
+    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        overflow: hidden;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+      /* Photos are never dragged out of the app: the browser's own image drag
+         would take over a swipe that starts on a card's photo (with a mouse). */
+      img {
+        -webkit-user-drag: none;
+        user-select: none;
+      }
+    </style>
+    <script>
+      // The same for browsers without -webkit-user-drag (Firefox).
+      document.addEventListener('dragstart', function (e) {
+        if (e.target instanceof HTMLImageElement) e.preventDefault();
+      });
+    </script>
+  </head>
+
+  <body>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root"></div>
+  </body>
+</html>

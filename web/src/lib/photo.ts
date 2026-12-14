@@ -1,6 +1,7 @@
 // Photos people add to a recipe: shrunk on the phone to the seed photos' size
-// (900x675, cropped to fill), then uploaded to the recipe-photos bucket under
-// the household's folder. Returns the public URL to save as the recipe's image.
+// (900x675, cropped to fill), then sent to the photo-upload function, which
+// stores it in the photo bucket under the household. Returns the key to save as
+// the recipe's image (web/src/lib/photoUrl.ts).
 import { supabase } from './supabase.ts';
 
 const WIDTH = 900;
@@ -27,10 +28,11 @@ export async function shrinkPhoto(file: Blob): Promise<Blob> {
   return jpeg;
 }
 
-export async function uploadPhoto(householdId: string, photo: Blob): Promise<string> {
-  const ext = photo.type === 'image/webp' ? 'webp' : 'jpg';
-  const path = `${householdId}/${crypto.randomUUID()}.${ext}`;
-  const { error } = await supabase.storage.from('recipe-photos').upload(path, photo, { contentType: photo.type, cacheControl: '31536000' });
-  if (error) throw new Error(error.message);
-  return supabase.storage.from('recipe-photos').getPublicUrl(path).data.publicUrl;
+export async function uploadPhoto(photo: Blob): Promise<string> {
+  const { data, error } = await supabase.functions.invoke<{ key: string }>('photo-upload', {
+    body: photo,
+    headers: { 'Content-Type': photo.type },
+  });
+  if (error || !data?.key) throw new Error(error?.message ?? 'photo_upload');
+  return data.key;
 }

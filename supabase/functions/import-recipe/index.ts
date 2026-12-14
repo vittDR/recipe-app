@@ -461,6 +461,11 @@ async function save(caller: Caller, r: SaveBody): Promise<Response> {
     title: r.title, steps, servings, starchIsDish: classification.parts?.starch_is_dish, ingredients,
   });
 
+  // A photo someone added (photo-upload) sits under their household: never point at another's.
+  if (r.image_url?.startsWith('u/') && !r.image_url.startsWith(`u/${caller.householdId}/`)) {
+    return json({ error: 'invalid_photo' }, 400);
+  }
+
   const { data: saved, error } = await caller.db.from('recipes').insert({
     household_id: caller.householdId,
     title: r.title.trim().slice(0, 200),

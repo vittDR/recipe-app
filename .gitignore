@@ -6,3 +6,6 @@ supabase/.temp/
 supabase/functions/.env
 supabase/.env
 supabase/functions/node_modules/
+
+# App Store Connect API keys (.p8): never in the repo, EAS keeps its own copy
+Appstores/

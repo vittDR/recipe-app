@@ -38,7 +38,7 @@ export function TonightScreen() {
   const {
     coming, weekday, today, selected, week, isToday, isPast, titleOf, eveningName, selectDay, moveWeek, backToTonight, longDate, dayLabel, forEvening,
     diet, data, loading, dayLoading, deck, open, dayMeal, upcoming, myProgress, iSwipe, total, deckSummary, progressOf, markOf, plateOf,
-    stripDay, weekDays, groceriesLine, showGroceries, canAddGroceries, groceries,
+    stripDay, weekDays, weekLoading, turnSheetWeek, sheetThisWeek, calendarFrom, groceriesLine, showGroceries, canAddGroceries, groceries,
     table, settings, pick, settingsOpen, setSettingsOpen, settingsView, openSettings, dealing, error, deal,
     listOpen, setListOpen, weekOpen, setWeekOpen, rateOpen, setRateOpen, pickOpen, setPickOpen, moveOpen, setMoveOpen, moving, moveMeals,
     moveAction, moveNote, toggleDay, logMeal, changeMeal, removeMeal, moveMeal, nudge, nudged, resetDeck, cook,
@@ -367,8 +367,8 @@ export function TonightScreen() {
       <DeckSettingsSheet open={settingsOpen} onClose={() => setSettingsOpen(false)} startOn={settingsView}
         title={forEvening(t('tonight.settingsTitle'), t('tonight.settingsTitleTomorrow'), (d) => t('tonight.settingsTitleOn', { day: d }))}
         settings={settings} onApply={pick} table={table} diet={diet} error={error} />
-      <WeekSheet open={weekOpen} onClose={() => setWeekOpen(false)} days={weekDays} today={today} selected={selected}
-        onToggle={(d, c) => void toggleDay(d, c)} back={eveningPath(selected, today)} />
+      <WeekSheet open={weekOpen} onClose={() => setWeekOpen(false)} days={weekDays} loading={weekLoading} today={today} selected={calendarFrom}
+        onToggle={(d, c) => void toggleDay(d, c)} onWeek={turnSheetWeek} onThisWeek={sheetThisWeek} back={eveningPath(selected, today)} />
       {rateOpen?.meal.recipe && (
         <RateSheet open onClose={() => setRateOpen(null)} recipe={rateOpen.meal.recipe} initialStars={rateOpen.stars}
           dateLabel={longDate(rateOpen.meal.for_date)} rating={markOf(rateOpen.meal.recipe_id)} />

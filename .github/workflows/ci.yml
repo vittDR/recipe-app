@@ -54,9 +54,11 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      - name: Typecheck
-        run: npx tsc --noEmit
+      - name: Typecheck (the app, and the web build's service worker)
+        run: npm run typecheck
       - name: Lint
         run: npx expo lint
       - name: Bundle for Android and iOS (Metro resolves every shared import)
         run: npx expo export --platform android --platform ios --output-dir /tmp/mobile-export
+      - name: Web build (manifest and service worker)
+        run: npm run export:web

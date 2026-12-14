@@ -1,6 +1,6 @@
 // Calendar (web/src/screens/Calendar.tsx, design/calendar/HANDOFF.md §3,
 // design/HANDOFF-redesign §8): every evening, month by month. Starts on this
-// month; earlier months are above, back to the household's first logged
+// month (or the month of ?from=); earlier months are above, back to the household's first logged
 // dinner. Tapping any date opens Ce soir on that evening (?date=); Today
 // scrolls back to today. Every cell is the same height (52) and draws "a day"
 // with the shared DayCell:
@@ -132,6 +132,8 @@ export function CalendarScreen() {
     });
   }, [months]);
   const current = Math.max(0, months.indexOf(monthStart(today)));
+  // Opens on the month of the date you came from (This week turned to another month), else this one.
+  const opening = months.includes(monthStart(from)) ? months.indexOf(monthStart(from)) : current;
 
   // Each date as the calendar shows it, by month.
   const cells = useMemo(() => {
@@ -207,7 +209,7 @@ export function CalendarScreen() {
       {!data ? <Spinner /> : (
         <FlatList ref={listRef} data={months} keyExtractor={(m) => m}
           onLayout={(e) => setViewport(e.nativeEvent.layout.height)}
-          initialScrollIndex={current}
+          initialScrollIndex={opening}
           getItemLayout={(_, i) => ({ ...layouts[i], index: i })}
           initialNumToRender={2} windowSize={5}
           contentContainerStyle={{ paddingHorizontal: space(5) }}

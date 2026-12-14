@@ -1,6 +1,6 @@
 # Seed recipe library
 
-1139 recipes, all our own. The 109 recipes once taken from recipe sites (the `web` collection, hidden in the app since November 2026) were deleted in December 2026, with their photos (migration `20270101000001_delete_site_recipes.sql`).
+1339 recipes, all our own. The 109 recipes once taken from recipe sites (the `web` collection, hidden in the app since November 2026) were deleted in December 2026, with their photos (migration `20270101000001_delete_site_recipes.sql`).
 
 - **10 AI-generated recipes**, the first ones written for the app.
 - **The original library, 290 recipes written for the app** (November 2026): 240 from the plan, plus 50 everyday plates (30 of them air-fryer). It follows the plan in [docs/recipe-library-plan.md](../../docs/recipe-library-plan.md): the draft list's kept and reworked dishes, plus named additions across 14 cuisine groups.
@@ -16,11 +16,13 @@
 - **120 lean everyday dinners** (December 2026, [docs/recipe-batch-2026-12.md](../../docs/recipe-batch-2026-12.md)): a lean protein (60 chicken or turkey, 48 fish, 12 prawns), a carb (76 rice, 44 potatoes, couscous, bulgur, orzo, quinoa, tortillas), at least 100 g of vegetables and a condiment, for people who eat that most nights with almost no effort. They meet the weeknight rules and more: 30 min or less, effort level 0–1, at most 8 lines that aren't staples, 480–750 kcal and 30 g+ protein (25 %+ of the calories) a serving, from 5 cuisine groups (Mediterranean, Latin American, Indian / Persian / Middle Eastern, African, French and European). Five agents wrote them in parallel, each checking its file with `build-seed-library.ts --file … --rules`; a sixth reviewed all 120 as a cook and editor (timings, missing lines, near-copies of the library, condiment repeats, translations) and fixed what it found. Stand-ins where the catalogue has no item or flags it exotic: pineapple for mango, kidney beans for pintos, smoked paprika for chipotle, a spice mix for berbere, a raisin-lemon chutney for tamarind. Their photos were supplied with them (900×675 WebP).
 - **155 recipes retimed** (December 2026, [docs/TIMING-AUDIT-2026-12.md](../../docs/TIMING-AUDIT-2026-12.md)): recipes that took 21–25 min were rewritten so their steps run in parallel (water boiled in a kettle, chopping while something cooks), in all three languages, with honest new times of 14–24 min. Ingredients, amounts, cut sizes and cooking times are unchanged.
 - **200 twenty-minute dinners** (December 2026, [docs/recipe-batch-2027-01-20min.md](../../docs/recipe-batch-2027-01-20min.md)) are in `recipes.json`, also kept on their own in `quick-20min.json`. Their photos were supplied with them (900×675 WebP). All pass `node scripts/build-seed-library.ts --file supabase/seed/quick-20min.json --rules=20`: 10–24 min (most 18–21), 30 g+ protein, 450–750 kcal, at most 7 lines.
+- **200 more twenty-minute dinners** (December 2026, second half of [docs/recipe-batch-2027-01-20min.md](../../docs/recipe-batch-2027-01-20min.md)) are in `recipes.json`, also kept on their own in `quick-20min-2.json`. Their photos were supplied with them (900×675 WebP). The mix aims at the library's gaps: 20 soups, 105 tagged winter or spring, 30 white fish, 28 pulses with cheese or eggs, 71 from cuisines the library barely covered, 35 pantry nights (tag `pantry`). All pass `node scripts/build-seed-library.ts --file supabase/seed/quick-20min-2.json --rules=20`: 11–24 min, 30 g+ protein, 450–750 kcal, at most 7 lines, healthy.
 - **25 one-jar dinners** (December 2026) are in `recipes.json`, also kept on their own in `specialty-jars.json`. Their photos were supplied with them (900×675 WebP). Each is built on a specialty jar or spice (gochujang, tamarind, chipotle, preserved lemon, red pepper paste, sambal oelek, labneh, dukkah, shichimi, dried shiitake, nori, rose harissa, baharat, aji panca, aji amarillo, khmeli suneli, amba, berbere…), so they carry the exotic flag. All pass `node scripts/build-seed-library.ts --file supabase/seed/specialty-jars.json --rules=20 --allow-exotic`: 15–21 min, 40 g+ protein, 530–735 kcal.
 
 | File | What it is |
 | --- | --- |
 | `quick-20min.json` | The 200 twenty-minute dinners, on their own. |
+| `quick-20min-2.json` | The second 200 twenty-minute dinners, on their own. |
 | `specialty-jars.json` | The 25 one-jar dinners (specialty-shop ingredients), on their own. |
 | `recipes.json` | The recipes, in the `import-recipe` save shape (format: [docs/recipe-template.md](../../docs/recipe-template.md)). This is the source of truth. |
 
@@ -51,7 +53,7 @@ To replace or add photos, run `scripts/download_images.py` (needs `pip install r
 ## Known limits
 
 - **Bone-in and in-shell weights overcount** protein and kcal, because the catalogue is per edible weight (Peruvian chicken, Moroccan tagine, mussels, clams).
-- **AI-generated recipes:** 1139 recipes (`ai_generated_recipe: true`) were written by Claude. None has a source link, and none has been tested in a kitchen. The first 10 have AI-generated photos; the other 694 have illustrations, and the 90 Italian pasta dishes have photos supplied with them.
+- **AI-generated recipes:** 1339 recipes (`ai_generated_recipe: true`) were written by Claude. None has a source link, and none has been tested in a kitchen. The first 10 have AI-generated photos; the other 694 have illustrations, and the 90 Italian pasta dishes have photos supplied with them.
 - **How the original library was checked:** many recipe sites refused automated reading, so quantities were often set from search summaries and the classic proportions of each dish. None has been cooked to test it.
 - **Ingredient mappings:** a few ingredients are mapped to the nearest catalogue entry rather than added (sour cream to crème fraîche, Comté to emmental, Napa cabbage to cabbage). Exotic ingredients the dish can't do without are kept and flagged.
 - **Protein:** the weeknight rules ask for 30 g a serving and 25 % of the calories. Recipes that miss it are mostly built on pulses, halloumi or cheese, or are long braises; they stay as written (gołąbki, pumpkin and sage risotto, rajma, chana masala, halloumi fajitas…).

@@ -2,8 +2,9 @@
 // (Us > Profile settings), like the web app's lib/theme.ts.
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
-import { Appearance, useColorScheme } from 'react-native';
+import { Appearance, Platform, useColorScheme } from 'react-native';
 import { readLocal, removeLocal, writeLocal } from '@web/lib/storage.ts';
+import { DARK_MODE_ENABLED } from '@web/lib/theme.ts';
 import { colors, shadows, type Colors, type Scheme } from './tokens.ts';
 
 export * from './tokens.ts';
@@ -11,8 +12,13 @@ export * from './tokens.ts';
 export type ThemePref = 'system' | 'light' | 'dark';
 export const THEMES: ThemePref[] = ['system', 'light', 'dark'];
 const STORAGE_KEY = 'dineamite.theme';
+/** Dark mode is switched off for now (as on the web, lib/theme.ts): the app is
+ *  always light and the setting is greyed out. app.json's userInterfaceStyle
+ *  is "light" to match, so native pickers, alerts and the keyboard are too. */
+export { DARK_MODE_ENABLED };
 
 function savedPref(): ThemePref {
+  if (!DARK_MODE_ENABLED) return 'light';
   const saved = readLocal(STORAGE_KEY);
   return saved === 'light' || saved === 'dark' ? saved : 'system';
 }
@@ -27,18 +33,23 @@ interface Theme {
 
 const ThemeContext = createContext<Theme | null>(null);
 
+/** Native pickers, alerts and the keyboard follow the theme. Not on the web: react-native-web has no setColorScheme. */
+function setNativeScheme(p: ThemePref): void {
+  if (Platform.OS !== 'web') Appearance.setColorScheme(p === 'system' ? 'unspecified' : p);
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [pref, setPrefState] = useState<ThemePref>(() => {
     const p = savedPref();
-    if (p !== 'system') Appearance.setColorScheme(p);
+    if (p !== 'system') setNativeScheme(p);
     return p;
   });
   const system = useColorScheme();
   const scheme: Scheme = pref === 'system' ? (system === 'dark' ? 'dark' : 'light') : pref;
   const setPref = useCallback((p: ThemePref) => {
+    if (!DARK_MODE_ENABLED) return;
     setPrefState(p);
-    // Native pickers, alerts and the keyboard follow it too.
-    Appearance.setColorScheme(p === 'system' ? 'unspecified' : p);
+    setNativeScheme(p);
     if (p === 'system') removeLocal(STORAGE_KEY);
     else writeLocal(STORAGE_KEY, p);
   }, []);

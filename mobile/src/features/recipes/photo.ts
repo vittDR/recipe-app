@@ -1,8 +1,8 @@
 // Photos people add to a recipe, as on the web (web/src/lib/photo.ts): taken
 // with the camera or picked from the phone's library, cropped and shrunk on the phone to the seed
-// photos' size (900x675, cropped to fill), then uploaded to the recipe-photos
-// bucket under the household's folder. Returns the public URL to save as the
-// recipe's image.
+// photos' size (900x675, cropped to fill), then sent to the photo-upload
+// function, which stores it in the photo bucket under the household. Returns
+// the key to save as the recipe's image (web/src/lib/photoUrl.ts).
 import * as ImagePicker from 'expo-image-picker';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { supabase } from '@platform/supabase';
@@ -50,13 +50,12 @@ export async function pickPhoto(source: PhotoSource = 'library'): Promise<Picked
   return shrinkPhoto(result.assets[0].uri);
 }
 
-const randomId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}${Math.random().toString(36).slice(2, 10)}`;
-
-export async function uploadPhoto(householdId: string, photo: PickedPhoto): Promise<string> {
-  const ext = photo.type === 'image/webp' ? 'webp' : 'jpg';
-  const path = `${householdId}/${randomId()}.${ext}`;
+export async function uploadPhoto(photo: PickedPhoto): Promise<string> {
   const body = await (await fetch(photo.uri)).arrayBuffer();
-  const { error } = await supabase.storage.from('recipe-photos').upload(path, body, { contentType: photo.type, cacheControl: '31536000' });
-  if (error) throw new Error(error.message);
-  return supabase.storage.from('recipe-photos').getPublicUrl(path).data.publicUrl;
+  const { data, error } = await supabase.functions.invoke<{ key: string }>('photo-upload', {
+    body,
+    headers: { 'Content-Type': photo.type },
+  });
+  if (error || !data?.key) throw new Error(error?.message ?? 'photo_upload');
+  return data.key;
 }

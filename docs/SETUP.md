@@ -84,7 +84,7 @@ All commands in this guide run from the `recipe-app` folder unless they say othe
 
 ## Step 2: Point the code at your project
 
-Three files in the repository name the original project. Change them to yours.
+Four files in the repository name the original project. Change them to yours.
 
 1. **`web/.env`**: the web app's settings. Replace the first two values with yours and leave the last one for Step 5:
    ```
@@ -94,16 +94,18 @@ Three files in the repository name the original project. Change them to yours.
    ```
    Everything in this file is public by design: it ends up in the app that every visitor downloads. **Never put the secret key here.**
 
-   The file is listed in `.gitignore` but is already tracked, so git still picks up your changes. That's on purpose: Cloudflare builds the app from it.
+   The file is listed in `.gitignore` but is already tracked, so git still picks up your changes. That's on purpose.
 
-2. **`.github/workflows/keep-alive.yml`**: replace the project URL and the `apikey` value with your `<project-ref>` and `<publishable-key>`.
+2. **`mobile/.env`**: the same settings for the Expo app, which is also what Cloudflare builds for the web (Step 6). Set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the same two values, `EXPO_PUBLIC_WEB_ORIGIN` to your Pages address once you have it, and leave `EXPO_PUBLIC_VAPID_PUBLIC_KEY` for Step 5. `EXPO_PUBLIC_PHOTOS_URL` is the photo bucket's public address (see [Recipe photos](#recipe-photos-cloudflare-r2) below).
 
-3. **`supabase/config.toml`**: set `project_id = "<project-ref>"`. (This is only a label for the Supabase CLI; `supabase link` in Step 3 is what actually connects the folder.)
+3. **`.github/workflows/keep-alive.yml`**: replace the project URL and the `apikey` value with your `<project-ref>` and `<publishable-key>`.
+
+4. **`supabase/config.toml`**: set `project_id = "<project-ref>"`. (This is only a label for the Supabase CLI; `supabase link` in Step 3 is what actually connects the folder.)
 
 Commit and push:
 
 ```bash
-git add web/.env .github/workflows/keep-alive.yml supabase/config.toml
+git add web/.env mobile/.env .github/workflows/keep-alive.yml supabase/config.toml
 git commit -m "Point the app at my Supabase project"
 git push
 ```
@@ -286,14 +288,15 @@ Use the same `<cron-secret>` as in 5b. To change one of these later, delete it u
 
 ### 5e. Put the public notification key in the app
 
-1. In `web/.env`, fill in the last line with the **public** key from 5a:
+1. Put the **public** key from 5a in both `web/.env` and `mobile/.env`:
    ```
    VITE_VAPID_PUBLIC_KEY=<public key>
+   EXPO_PUBLIC_VAPID_PUBLIC_KEY=<public key>
    ```
    Only the public key goes here. It's safe to commit.
 2. Commit and push:
    ```bash
-   git add web/.env
+   git add web/.env mobile/.env
    git commit -m "Set Web Push public key"
    git push
    ```
@@ -311,13 +314,13 @@ Use the same `<cron-secret>` as in 5b. To change one of these later, delete it u
    | Project name | Anything, for example `dineamite`. It becomes your address: `https://<name>.pages.dev`. |
    | Production branch | `main` |
    | Framework preset | **None** |
-   | Build command | `npm run build` |
+   | Build command | `npm run export:web` |
    | Build output directory | `dist` |
-   | Root directory (under *Advanced*) | `web` |
+   | Root directory (under *Advanced*) | `mobile` |
    | Environment variable | `NODE_VERSION` = `22` |
 
-   The Supabase URL, publishable key and VAPID public key come from `web/.env` in the repository, so you don't add them here. (If you'd rather keep them out of git, add `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` and `VITE_VAPID_PUBLIC_KEY` as environment variables here instead; Vite reads both.)
-4. **Deploy:** click **Save and Deploy**. The first build takes 1–2 minutes.
+   This builds the web version of the Expo app in `mobile/`. The Supabase URL, publishable key, VAPID public key and photo address come from `mobile/.env` in the repository, so you don't add them here. (If you'd rather keep them out of git, add the `EXPO_PUBLIC_…` variables from that file as environment variables here instead.)
+4. **Deploy:** click **Save and Deploy**. The first build takes 2–3 minutes.
 5. **Deploy only when you say so:** by default Cloudflare redeploys on every push. To trigger deploys yourself instead:
    1. In your Pages project open **Settings → Build → Branch control**. Turn off **Enable automatic production branch deployments**, set **Preview branch** to **None**, and click **Save**.
    2. On the same page, under **Deploy hooks**, click **Add deploy hook**. Name it `github-manual`, choose branch `main`, and click **Save**. Copy the URL it shows; treat it as a secret, since anyone with it can start a deploy.
@@ -326,7 +329,18 @@ Use the same `<cron-secret>` as in 5b. To change one of these later, delete it u
 6. **Optional:** back in Supabase, open **Authentication → URL Configuration**, set **Site URL** to your Pages address and click **Save**. Password sign-in doesn't depend on it.
 7. **Optional, custom domain:** in your Pages project, open **Custom domains → Set up a custom domain**. Web Push and installing to the home screen need HTTPS, which Cloudflare provides.
 
-`web/public/_headers` tells Cloudflare not to cache the service worker and manifest, so a new deploy reaches phones on the next launch.
+`mobile/public/_headers` tells Cloudflare not to cache the service worker and manifest, so a new deploy reaches phones on the next launch.
+
+### Recipe photos (Cloudflare R2)
+
+1. In Cloudflare open **R2 Object Storage**, create a bucket (for example `dineamite-photos`), and under its **Settings** turn on **Public Development URL** (`https://pub-….r2.dev`). Under **CORS policy** allow `GET` and `HEAD` from your site. Put that address in `EXPO_PUBLIC_PHOTOS_URL` (`mobile/.env`) and `VITE_PHOTOS_URL` (`web/.env`).
+2. Upload the catalogue photos with a Cloudflare API token that has **Workers R2 Storage: Edit**:
+   ```bash
+   CLOUDFLARE_API_TOKEN=<token> CLOUDFLARE_ACCOUNT_ID=<account-id> node scripts/upload-photos.ts
+   ```
+3. For uploads from the app, create an R2 API token under **R2 → Manage API tokens** with **Object Read & Write** on that bucket only. In Supabase, add these function secrets under **Edge Functions → Secrets**: `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`. Until they're set, adding a photo to a recipe fails and the rest of the app works.
+
+Before launch, move the bucket to your own domain: see `docs/PRODUCTION.md`.
 
 ---
 
@@ -534,7 +548,7 @@ each time a deck is dealt.
 - **Row-level security** is on for every table. The rule of thumb: household data is readable by its members (policies compare with `my_household_id()`), personal data only by its owner, the catalogue and seed library by everyone signed in, the shared catalogue is written only by `app_admins`, and server tables by nobody but the functions.
 - **On the phone**, the app keeps a copy of the shared catalogues (`ingredient_catalog`, shared `products` and shared tags) and of the household's grocery setup (own items, stores, aisle order, frequents) in local storage. Each launch it asks `catalog_version()` for a fingerprint of the shared catalogues and downloads one again only when it changed, e.g. after a `seed.sql` run. The household's copy is shown while the live one loads and is cleared on sign-out.
 - **Realtime** is enabled for `grocery_items`, `household_products`, `household_stores`, `products`, `tag_catalog`, `decks`, `deck_members`, `tiebreak_picks` and `meals`, so both phones update live.
-- **Photos** ship with the app (`web/public/recipe-photos/`); there is no storage bucket.
+- **Photos** live in a Cloudflare R2 bucket. `recipes.image_path` stores a key (`seed/…` for the catalogue, `u/<household>/…` for uploads), and the apps add the bucket's address (`web/src/lib/photoUrl.ts`). Uploads go through the `photo-upload` function; deleting the last account of a household removes its photos.
 - **pg_cron jobs**: `dineamite-prompts` (every 5 minutes, queues the evening prompt and reminder), `dineamite-grocery-pushes` (every minute, "<name> added N items"), `dineamite-push-dispatch` (every minute, only does anything when `push_outbox` has unsent rows), `dineamite-purge-invites` (nightly), `dineamite-purge-list-history` (weekly).
 
 ### Test accounts (going through onboarding again)
@@ -613,7 +627,7 @@ generated from it.
    }
    ```
    Give each seed recipe a unique `source_url`: it's how reloading the file skips recipes that are already in.
-2. Optional photo: put a 4:3 WebP (900 × 675, under 200 KB) in `web/public/recipe-photos/`, then run `python3 scripts/make_thumbnails.py web/public/recipe-photos`.
+2. Optional photo: put a 4:3 WebP (900 × 675, under 200 KB) in `web/public/recipe-photos/`, run `python3 scripts/make_thumbnails.py web/public/recipe-photos`, then upload it to the bucket with `scripts/upload-photos.ts` (see [Recipe photos](#recipe-photos-cloudflare-r2)). That records its key in `supabase/seed/photos.json`; regenerating the SQL fails for a photo that isn't uploaded yet.
 3. Regenerate the SQL. This needs a local Postgres (see [Local development](#local-development-and-tests)):
    ```bash
    npm run test:sql
@@ -757,12 +771,12 @@ GitHub Actions (`.github/workflows/ci.yml`) runs both, checks that `seed_library
 
 | Symptom | Likely cause / fix |
 | --- | --- |
-| The app shows a blank page or "Invalid API key" | `web/.env` still has another project's values, or a typo. Fix it (Step 2), push, and run the **Deploy to Cloudflare Pages** workflow (Step 6). |
+| The app shows a blank page or "Invalid API key" | `mobile/.env` still has another project's values, or a typo. Fix it (Step 2), push, and run the **Deploy to Cloudflare Pages** workflow (Step 6). |
 | "Account created, but email confirmation is still on" | Turn off **Confirm email** (Step 4). Then delete the half-created user in **Authentication → Users** and sign up again. |
 | "Wrong email or password" | Check for a typo. Forgotten password: see the end of Step 4. |
 | "Deal the deck" fails | Open **Edge Functions → deal-deck → Logs**. A missing key error means Step 5b is incomplete. `no_recipes` means the seed files weren't loaded (Step 3.4), or the filters are too strict. |
 | Scheduled jobs are missing from **Cron** | `pg_cron`/`pg_net` weren't enabled when the platform migration ran. Enable them, then run the second `do $$ … $$;` block of `supabase/migrations/20261027000004_platform.sql` in **SQL Editor**. |
-| No notifications | The app isn't installed to the home screen, notifications are off in **Us**, the Vault secrets are missing (Step 5d), or the VAPID key in `web/.env` differs from the one in the function secrets. Check **Edge Functions → push-dispatch → Logs** and the `push_outbox` table: its `error` column says why a send failed. |
+| No notifications | The app isn't installed to the home screen, notifications are off in **Us**, the Vault secrets are missing (Step 5d), or the VAPID key in `mobile/.env` differs from the one in the function secrets. Check **Edge Functions → push-dispatch → Logs** and the `push_outbox` table: its `error` column says why a send failed. |
 | Link import says "no recipe data" | That site doesn't publish structured recipe data. Type the recipe in; the link is kept. |
 | `build-seed-library.ts` stops on an ingredient | It isn't in the catalogue. Add it to `seed.sql` ([see above](#reference-adding-ingredients-to-the-catalogue)), re-run `npm run test:sql`, then the script. |
 | The project stopped responding after a quiet week | It paused. Click **Restore project** in Supabase, then check the keep-alive workflow is enabled (Step 8). |

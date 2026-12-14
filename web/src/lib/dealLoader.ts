@@ -150,9 +150,11 @@ function mix(a: Pose, b: Pose, e: number, z: number): Pose {
 }
 
 /** From `a` to `b`, `u` of the way (0..1) along a card move's easing (or `curve`); stacked at `z`. */
-function move(a: Pose, b: Pose, u: number, z: number, curve: readonly number[] = EASE.move): Pose {
+// The default curve is read in the body: a worklet doesn't capture what a default parameter reads,
+// so on the UI thread `EASE` would not exist.
+function move(a: Pose, b: Pose, u: number, z: number, curve?: readonly number[]): Pose {
   'worklet';
-  return mix(a, b, cubic(curve, Math.min(1, Math.max(0, u))), z);
+  return mix(a, b, cubic(curve ?? EASE.move, Math.min(1, Math.max(0, u))), z);
 }
 
 /** Through `mid`, each half eased on its own (as CSS eases between keyframes), `u` 0..1 over the whole. */
