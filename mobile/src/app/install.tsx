@@ -117,7 +117,7 @@ export default function Install() {
         <Card style={{ width: '100%', flexDirection: 'row', alignItems: 'center', gap: space(3), paddingVertical: space(3), paddingRight: space(3) }}>
           <Icon name="link" size={16} color={c.muted} />
           <T v="callout" style={{ flex: 1 }} numberOfLines={1}>{host}</T>
-          <Button small variant="secondary" icon="copy" onPress={() => void copy()}>{t('ob.install.copy')}</Button>
+          <Button small variant="inCard" icon="copy" onPress={() => void copy()}>{t('ob.install.copy')}</Button>
         </Card>
         <T v="footnote" color="muted" center style={{ marginTop: space(4), maxWidth: 300 }}>{t('ob.install.openHint')}</T>
         <View style={{ flex: 1 }} />

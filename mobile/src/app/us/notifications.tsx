@@ -86,7 +86,7 @@ export default function NotificationsScreen() {
   // browser tab (the web build), reminders need the app installed first.
   const problem = pushProblem(push);
   const fix = problem === 'blocked'
-    ? <PushFix>{(label, onPress) => <Button small variant="secondary" onPress={onPress}>{label}</Button>}</PushFix>
+    ? <PushFix>{(label, onPress) => <Button small variant="inCard" onPress={onPress}>{label}</Button>}</PushFix>
     : null;
 
   return (
