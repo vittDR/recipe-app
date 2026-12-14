@@ -136,7 +136,7 @@ export function DealLoader({ title, people, lines, onBegin, from, stopAt, firstD
         if (leaving && e.target === e.currentTarget && e.animationName === 'deal-out') onLeft?.();
       }}>
     <main className="screen swipe-screen deal-screen">
-      <TabHeader overline={kind === 'cardTrick' ? t('deal.flair') : t('tonight.dealing')} title={title} right={<AvatarPair people={people} />} />
+      <TabHeader overline={'\u00a0'} title={title} right={<AvatarPair people={people} />} />
       <div className="segments deal-hidden" aria-hidden><span /></div>
       <div className="deck">
         <div ref={deck} className={`deal-deck${gather ? ' deal-deck--gather' : ''}`} aria-hidden>
