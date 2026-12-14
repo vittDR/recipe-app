@@ -325,16 +325,16 @@ export function Section({ label, hint, action, children, flush, style }: {
   );
 }
 
-export function Segmented<T extends string>({ value, options, onChange, label }: {
-  value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label: string;
+export function Segmented<T extends string>({ value, options, onChange, label, disabled }: {
+  value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label: string; disabled?: boolean;
 }) {
   const { c, shadow } = useTheme();
   return (
-    <View accessibilityRole="tablist" accessibilityLabel={label} style={{ flexDirection: 'row', padding: 3, borderRadius: radius.md, backgroundColor: c.stack }}>
+    <View accessibilityRole="tablist" accessibilityLabel={label} style={{ flexDirection: 'row', padding: 3, borderRadius: radius.md, backgroundColor: c.stack, opacity: disabled ? 0.5 : 1 }}>
       {options.map((o) => {
         const on = o.value === value;
         return (
-          <Pressable key={o.value} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => onChange(o.value)}
+          <Pressable key={o.value} accessibilityRole="tab" accessibilityState={{ selected: on, disabled }} disabled={disabled} onPress={() => onChange(o.value)}
             style={{ flex: 1, minHeight: 36, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md - 3, backgroundColor: on ? c.surface : undefined, boxShadow: on ? shadow.control : undefined }}>
             <Text style={[type.callout, { fontWeight: '600', color: on ? c.ink : c['ink-2'] }]}>{o.label}</Text>
           </Pressable>
