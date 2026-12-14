@@ -102,6 +102,12 @@
         },
         "projectId": "0f66edf5-37fe-4b15-bbbf-729d1873921c"
       }
+    },
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/0f66edf5-37fe-4b15-bbbf-729d1873921c"
     }
   }
 }
