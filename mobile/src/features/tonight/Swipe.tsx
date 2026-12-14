@@ -19,7 +19,7 @@ import { todayIn } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { type CardDetails, type DeckData, useCardBadge, useCardDetails } from '@web/lib/deckData.ts';
-import { DEAL, DECK_DROP, EASE, dealtDeck, dealtHero, dealtKind, freshlyDealt } from '@web/lib/dealLoader.ts';
+import { DEAL, DECK_DROP, EASE, dealtDeck, dealtHero, freshlyDealt } from '@web/lib/dealLoader.ts';
 import { useEveningName } from '@web/lib/plan.ts';
 import { groupIngredients } from '@web/lib/products.ts';
 import { recipeTitle } from '@web/lib/recipeText.ts';
@@ -390,7 +390,7 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
   return (
     <Screen tabs scroll={false} contentStyle={{ gap: space(5) }}>
       <View style={{ marginBottom: -space(5) }}>
-        <TabHeader overline={hero ? <DealOverline progress={progress} flair={dealtKind(data.deck.id) === 'cardTrick'} /> : progress}
+        <TabHeader overline={hero ? <DealOverline progress={progress} /> : progress}
           title={eveningName(data.deck.for_date, todayIn(household!.timezone))} right={<AvatarPair people={people} />} />
       </View>
       <DealIn mode={rise} delay={riseAt} duration={riseFor} style={{ flexDirection: 'row', gap: space(1) }}>
@@ -442,8 +442,8 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
   );
 }
 
-/** The overline during the reveal: "Shuffling…" (the card trick's: "Shuffling, with flair…") gives way to "1 of 15". */
-function DealOverline({ progress, flair }: { progress: string; flair: boolean }) {
+/** The overline during the reveal: "Shuffling…" gives way to "1 of 15". */
+function DealOverline({ progress }: { progress: string }) {
   const { t } = useI18n();
   const p = useSharedValue(0);
   useEffect(() => {
@@ -454,7 +454,7 @@ function DealOverline({ progress, flair }: { progress: string; flair: boolean })
   const line = (s: string) => <T v="callout" color="muted" weight="500" numberOfLines={1} style={{ fontSize: 15 }}>{s}</T>;
   return (
     <View>
-      <Animated.View style={out}>{line(flair ? t('deal.flair') : t('tonight.dealing'))}</Animated.View>
+      <Animated.View style={out}>{line(t('tonight.dealing'))}</Animated.View>
       <Animated.View style={[{ position: 'absolute', top: 0, left: 0, width: 240 }, into]}>{line(progress)}</Animated.View>
     </View>
   );

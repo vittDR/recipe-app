@@ -293,7 +293,7 @@ export function DealLoader({ title, people, lines, onBegin, from, stopAt, firstD
       }}>
       <View style={{ marginBottom: -space(5) }}>
         <TabHeader title={title}
-          overline={<Animated.View entering={fade}><T v="callout" color="muted" weight="500" style={{ fontSize: 15 }}>{kind === 'cardTrick' ? t('deal.flair') : t('tonight.dealing')}</T></Animated.View>}
+          overline={<Animated.View entering={fade}><T v="callout" color="muted" weight="500" style={{ fontSize: 15 }}>{t('tonight.dealing')}</T></Animated.View>}
           right={<Animated.View entering={fade}><AvatarPair people={people} /></Animated.View>} />
       </View>
       <View style={{ height: 4 }} />
