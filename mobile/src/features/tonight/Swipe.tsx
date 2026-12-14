@@ -442,8 +442,9 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
   );
 }
 
-/** The overline during the reveal: "1 of 15" fades in over an empty line. */
+/** The overline during the reveal: "Shuffling…" gives way to "1 of 15". */
 function DealOverline({ progress }: { progress: string }) {
+  const { t } = useI18n();
   const p = useSharedValue(0);
   useEffect(() => {
     p.set(withDelay(DEAL.overlineAt, withTiming(1, { duration: 200 })));
@@ -453,7 +454,7 @@ function DealOverline({ progress }: { progress: string }) {
   const line = (s: string) => <T v="callout" color="muted" weight="500" numberOfLines={1} style={{ fontSize: 15 }}>{s}</T>;
   return (
     <View>
-      <Animated.View style={out}>{line('\u00a0')}</Animated.View>
+      <Animated.View style={out}>{line(t('tonight.dealing'))}</Animated.View>
       <Animated.View style={[{ position: 'absolute', top: 0, left: 0, width: 240 }, into]}>{line(progress)}</Animated.View>
     </View>
   );

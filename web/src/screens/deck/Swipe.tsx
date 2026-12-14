@@ -234,7 +234,7 @@ export function SwipeView({ data, onDone, dealt = false }: { data: DeckData; onD
 
   return (
     <main className={`screen swipe-screen${revealing ? (reduced ? ' swipe-screen--calm' : ' swipe-screen--reveal') : entering ? ' swipe-screen--enter' : ''}`}>
-      <TabHeader overline={hero ? <span className="deal-over"><span>{'\u00a0'}</span><span>{progress}</span></span> : progress} title={eveningName(data.deck.for_date, todayIn(household!.timezone))}
+      <TabHeader overline={hero ? <span className="deal-over"><span>{t('tonight.dealing')}</span><span>{progress}</span></span> : progress} title={eveningName(data.deck.for_date, todayIn(household!.timezone))}
         right={<AvatarPair people={people} />} />
       <div className="segments" aria-hidden>
         {data.cards.map((c, k) => <span key={c.recipe_id} className={k < done ? 'segments__on' : undefined} />)}
