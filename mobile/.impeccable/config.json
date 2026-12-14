@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "public/index.html"
+        ],
+        "createdAt": "2026-12-14T22:46:34.022Z",
+        "reason": "The app's existing paper token (--paper in web/src/styles/tokens.css, the manifest's colours); this page only matches it behind the iPhone status bar"
+      }
+    ]
+  }
+}

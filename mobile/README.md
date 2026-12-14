@@ -116,6 +116,18 @@ In a cloud session, EAS signs in with an Expo access token that the environment'
 
 iOS devices and TestFlight need an Apple Developer account ($99 a year). Android APKs can be installed without the Play Store.
 
+### Updates without a new build (EAS Update)
+
+Each build profile has a channel of the same name (`eas.json`), and builds made since `expo-updates` was added check it on launch. A JavaScript-only change reaches installed apps without going through TestFlight or the stores:
+
+```bash
+npx eas-cli@latest update --channel production --message "What changed"
+```
+
+The phone downloads the update in the background and runs it on the next launch. TestFlight builds use the `production` profile, so they follow the `production` channel; use `--channel preview` for the household APK.
+
+An update only reaches builds with the same runtime version. `app.json` sets it from the project's fingerprint (`runtimeVersion.policy: fingerprint`): adding a native module, a config plugin or changing native settings in `app.json` gives a new fingerprint, so that change needs a new build. `npx expo-updates fingerprint:generate` prints the current one. Builds made before `expo-updates` was added (iOS build 2, the Android APK from Dec 8) never receive updates.
+
 ## Push notifications
 
 Every push the server queues (`push_outbox`) goes to the person's Web Push subscriptions and their phones in `push_devices` (`supabase/migrations/20261219000001_native_push.sql`). `push-dispatch` sends to phones through the Expo push service, and deletes tokens the service reports as unregistered. The app registers its token through `claim_push_device()` when notifications are turned on, and refreshes it on each launch. A tapped notification opens its screen: the same paths as on the web (`/`, `/deck/<id>`, `/groceries`).

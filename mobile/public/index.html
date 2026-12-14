@@ -4,8 +4,8 @@
     <!-- The web build's page (expo export --platform web): Expo's template plus what installs it as an app (scripts/web-pwa.mjs writes the manifest and service worker). -->
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#F8F5F0" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#181614" media="(prefers-color-scheme: dark)" />
+    <!-- The app is always light (dark mode is off), so the browser bars are paper too. -->
+    <meta name="theme-color" content="#F8F5F0" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -22,6 +22,9 @@
       }
       body {
         overflow: hidden;
+        /* Paper (c.paper): an installed app on iPhone shows the page's own
+           background behind the status bar, and the default is white. */
+        background-color: #F8F5F0;
       }
       #root {
         display: flex;
