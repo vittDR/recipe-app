@@ -12,7 +12,8 @@
 // left; `bottomInset` leaves room under the content for the caller's pinned
 // action, which `bottom` draws over the scroll.
 import { useState, type ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
+import Animated, { interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import * as WebBrowser from 'expo-web-browser';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { classifyRow, plateParts } from '@logic/classify.ts';
@@ -74,13 +75,19 @@ export function RecipeView({ id, preview, table, leading, badge, children, botto
 
   const photoHeight = PHOTO_HEIGHT + insets.top;
   const top = insets.top + space(5);
+  // Pulled down past the top (iOS bounce): the photo grows to fill the gap
+  // instead of leaving bare paper above it, and the buttons stay put.
+  const scrollY = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((e) => { scrollY.value = e.contentOffset.y; });
   const photo = (shown: Pick<Recipe, 'title' | 'tags' | 'image_path'> | undefined, right?: ReactNode) => (
     <View style={{ height: photoHeight }}>
-      {shown
-        ? <RecipePhoto recipe={shown} emojiSize={80} style={{ flex: 1 }} />
-        : <View style={{ flex: 1, backgroundColor: c['accent-soft'] }} />}
-      <View style={{ position: 'absolute', top, left: space(5) }}>{leading}</View>
-      {right && <View style={{ position: 'absolute', top, right: space(5), flexDirection: 'row', gap: space(3) }}>{right}</View>}
+      <Stretch y={scrollY} height={photoHeight}>
+        {shown
+          ? <RecipePhoto recipe={shown} emojiSize={80} style={{ flex: 1 }} />
+          : <View style={{ flex: 1, backgroundColor: c['accent-soft'] }} />}
+      </Stretch>
+      <Pinned y={scrollY} style={{ position: 'absolute', top, left: space(5) }}>{leading}</Pinned>
+      {right && <Pinned y={scrollY} style={{ position: 'absolute', top, right: space(5), flexDirection: 'row', gap: space(3) }}>{right}</Pinned>}
       {badge != null && <View style={{ position: 'absolute', bottom: OVERLAP + space(4), left: space(5) }}>{badge}</View>}
     </View>
   );
@@ -129,7 +136,8 @@ export function RecipeView({ id, preview, table, leading, badge, children, botto
 
   return (
     <View style={{ flex: 1, backgroundColor: c.paper }}>
-      <ScrollView contentContainerStyle={{ paddingBottom: bottomInset + insets.bottom + space(7) }}>
+      <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16}
+        contentContainerStyle={{ paddingBottom: bottomInset + insets.bottom + space(7) }}>
         {photo(recipe, (
           <>
             <IconButton name="chart" filled strokeWidth={2.6} label={t('macros.open')} onPress={() => setAboutOpen(true)} />
@@ -152,7 +160,7 @@ export function RecipeView({ id, preview, table, leading, badge, children, botto
             {children?.(recipe)}
           </RecipeBody>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
 
       {data.plates && (
         <PortionSplit open={splitOpen} onClose={() => setSplitOpen(false)} plates={data.plates}
@@ -173,4 +181,21 @@ export function RecipeView({ id, preview, table, leading, badge, children, botto
       {bottom?.(recipe)}
     </View>
   );
+}
+
+/** The photo, scaled up from its bottom edge by however far the page is pulled down past the top. */
+function Stretch({ y, height, children }: { y: SharedValue<number>; height: number; children: ReactNode }) {
+  const style = useAnimatedStyle(() => {
+    const pull = Math.max(0, -y.value);
+    // Scaling about the centre grows it pull/2 each way: shift up by pull/2 so
+    // its top meets the screen's top and its bottom stays under the sheet.
+    return { transform: [{ translateY: -pull / 2 }, { scale: interpolate(pull, [0, height], [1, 2]) }] };
+  });
+  return <Animated.View style={[{ flex: 1 }, style]}>{children}</Animated.View>;
+}
+
+/** Buttons over the photo: held at the top of the screen while it stretches. */
+function Pinned({ y, style, children }: { y: SharedValue<number>; style: object; children: ReactNode }) {
+  const pinned = useAnimatedStyle(() => ({ transform: [{ translateY: Math.min(0, y.value) }] }));
+  return <Animated.View style={[style, pinned]}>{children}</Animated.View>;
 }
