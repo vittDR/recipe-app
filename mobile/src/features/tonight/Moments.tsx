@@ -3,7 +3,7 @@
 // with a new deck. They show in a Modal while the deck route is focused, so
 // opening the recipe or going back to Ce soir takes them away.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Modal, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Modal, ScrollView, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
@@ -70,19 +70,54 @@ function Enter({ play, at, kind = 'rise', style, children }: {
   return <Animated.View style={[style, animated]}>{children}</Animated.View>;
 }
 
-/** A full-screen moment on paper, over the tab bar. `entering`: its content brings itself in, no fade. */
-function Moment({ visible, onClose, entering = false, children }: { visible: boolean; onClose: () => void; entering?: boolean; children: ReactNode }) {
+/** How long a moment takes to slide away (leaving). */
+const LEAVE_MS = 320;
+
+/**
+ * A full-screen moment on paper, over the tab bar. `entering`: its content
+ * brings itself in, no fade. `leaving`: it stays up and slides away to the
+ * right, like a swipe back, uncovering the screen already navigated to under
+ * it (the modal is transparent), then `onLeft`. Reduced motion: it fades.
+ */
+function Moment({ visible, onClose, entering = false, leaving = false, onLeft, children }: {
+  visible: boolean; onClose: () => void; entering?: boolean; leaving?: boolean; onLeft?: () => void; children: ReactNode;
+}) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const still = useReducedMotion();
+  const p = useSharedValue(0);
+  /** Slid away: it goes without a fade. */
+  const [slid, setSlid] = useState(false);
+  if (slid && visible && !leaving) setSlid(false);
+  useEffect(() => {
+    if (!leaving) return;
+    p.set(withTiming(1, { duration: LEAVE_MS, easing: Easing.bezier(0.4, 0, 0.2, 1) }));
+    const timer = setTimeout(() => {
+      setSlid(true);
+      onLeft?.();
+    }, LEAVE_MS);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [leaving, p]);
+  // Back in place for the next time it shows (coming back to the deck).
+  useEffect(() => {
+    if (visible && !leaving) p.set(0);
+  }, [visible, leaving, p]);
+  const slide = useAnimatedStyle(() => (still
+    ? { opacity: 1 - p.get() }
+    : { transform: [{ translateX: p.get() * width }] }));
   return (
-    <Modal visible={visible} animationType={entering ? 'none' : 'fade'} onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
-      <View style={{ flex: 1, backgroundColor: c.paper, overflow: 'hidden' }}>
+    // Gone at once after leaving: it has already slid out of sight.
+    <Modal transparent visible={visible || leaving} animationType={entering || slid ? 'none' : 'fade'} onRequestClose={onClose}
+      statusBarTranslucent navigationBarTranslucent>
+      <Animated.View style={[{ flex: 1, backgroundColor: c.paper, overflow: 'hidden' }, slide]}>
         <ScrollView contentContainerStyle={{
           flexGrow: 1, gap: space(6), paddingTop: insets.top, paddingHorizontal: space(7), paddingBottom: insets.bottom + space(9),
         }}>
           {children}
         </ScrollView>
-      </View>
+      </Animated.View>
     </Modal>
   );
 }
@@ -156,10 +191,17 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
     ? eaters.length === 1 ? t('match.youYes') : eaters.length === 2 ? t('match.bothYes') : t('match.allYes')
     : t('match.pickedTogether');
   const goHome = () => router.navigate(home);
+  // After the groceries, in turn: the sheet has gone (AddToListSheet's onAdded),
+  // Ce soir comes in under the moment, then the moment slides away.
+  const [leaving, setLeaving] = useState(false);
+  const leave = () => {
+    setLeaving(true);
+    goHome();
+  };
 
   if (!recipe) return null;
   return (
-    <Moment visible={visible} onClose={goHome} entering={entering}>
+    <Moment visible={visible} onClose={goHome} entering={entering} leaving={leaving} onLeft={() => setLeaving(false)}>
       {/* Absolute ignores the scroll padding: clear the status bar and Dynamic Island ourselves. */}
       <Enter play={play} at={AT.head} kind="fade" style={{ position: 'absolute', top: insets.top + space(2), right: space(5), zIndex: 1 }}>
         <IconButton name="x" filled label={t('app.close')} onPress={goHome} />
@@ -200,7 +242,7 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
       </View>
 
       {/* Once the groceries are sorted, the evening is decided: back to Ce soir. */}
-      <AddToListSheet open={sheet && !!match} onClose={() => setSheet(false)} onAdded={goHome} meals={listMeals} />
+      <AddToListSheet open={sheet && !!match} onClose={() => setSheet(false)} onAdded={leave} meals={listMeals} />
     </Moment>
   );
 }
