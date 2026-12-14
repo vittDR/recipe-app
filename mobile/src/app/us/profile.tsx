@@ -5,7 +5,7 @@ import Constants from 'expo-constants';
 import { LOCALE_NAMES, LOCALES, useI18n, type Locale } from '@platform/i18n';
 import { Screen, Section, Segmented, T } from '@/components/ui.tsx';
 import { space } from '@/theme/index.tsx';
-import { THEMES, useTheme, type ThemePref } from '@/theme/index.tsx';
+import { DARK_MODE_ENABLED, THEMES, useTheme, type ThemePref } from '@/theme/index.tsx';
 
 export default function UsProfile() {
   const { t, locale, setLocale } = useI18n();
@@ -18,8 +18,8 @@ export default function UsProfile() {
           options={LOCALES.map((l) => ({ value: l, label: LOCALE_NAMES[l] }))} />
       </Section>
 
-      <Section label={t('profile.appearance')} hint={t('profile.appearanceHint')}>
-        <Segmented<ThemePref> label={t('profile.appearance')} value={pref} onChange={setPref}
+      <Section label={t('profile.appearance')} hint={t(DARK_MODE_ENABLED ? 'profile.appearanceHint' : 'profile.appearanceSoon')}>
+        <Segmented<ThemePref> label={t('profile.appearance')} value={pref} onChange={setPref} disabled={!DARK_MODE_ENABLED}
           options={THEMES.map((v) => ({ value: v, label: t(`profile.themes.${v}`) }))} />
       </Section>
 

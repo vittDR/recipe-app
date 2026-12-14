@@ -6,7 +6,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "app.dineamite",
@@ -39,10 +39,7 @@
         {
           "image": "./assets/splash-icon.png",
           "imageWidth": 120,
-          "backgroundColor": "#F8F5F0",
-          "dark": {
-            "backgroundColor": "#181614"
-          }
+          "backgroundColor": "#F8F5F0"
         }
       ],
       [
