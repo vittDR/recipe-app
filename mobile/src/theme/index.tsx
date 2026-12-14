@@ -2,7 +2,7 @@
 // (Us > Profile settings), like the web app's lib/theme.ts.
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
-import { Appearance, useColorScheme } from 'react-native';
+import { Appearance, Platform, useColorScheme } from 'react-native';
 import { readLocal, removeLocal, writeLocal } from '@web/lib/storage.ts';
 import { DARK_MODE_ENABLED } from '@web/lib/theme.ts';
 import { colors, shadows, type Colors, type Scheme } from './tokens.ts';
@@ -33,10 +33,15 @@ interface Theme {
 
 const ThemeContext = createContext<Theme | null>(null);
 
+/** Native pickers, alerts and the keyboard follow the theme. Not on the web: react-native-web has no setColorScheme. */
+function setNativeScheme(p: ThemePref): void {
+  if (Platform.OS !== 'web') Appearance.setColorScheme(p === 'system' ? 'unspecified' : p);
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [pref, setPrefState] = useState<ThemePref>(() => {
     const p = savedPref();
-    if (p !== 'system') Appearance.setColorScheme(p);
+    if (p !== 'system') setNativeScheme(p);
     return p;
   });
   const system = useColorScheme();
@@ -44,8 +49,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const setPref = useCallback((p: ThemePref) => {
     if (!DARK_MODE_ENABLED) return;
     setPrefState(p);
-    // Native pickers, alerts and the keyboard follow it too.
-    Appearance.setColorScheme(p === 'system' ? 'unspecified' : p);
+    setNativeScheme(p);
     if (p === 'system') removeLocal(STORAGE_KEY);
     else writeLocal(STORAGE_KEY, p);
   }, []);
