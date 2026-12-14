@@ -4,7 +4,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { useMemo, type ReactNode } from 'react';
 import { SessionCoreProvider, type SessionOptions } from '@web/lib/sessionCore.tsx';
-import { disablePush } from '@/lib/push.ts';
+import { disablePush } from '@/lib/push';
 import { useTheme } from '@/theme/index.tsx';
 import { supabase } from './supabase.ts';
 

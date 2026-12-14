@@ -6,7 +6,7 @@
 import { useRouter, type Href } from 'expo-router';
 import { useSession } from '@platform/session';
 import { headerProgress, previousStep, setupSteps, stepPath, type HeaderStep, type SetupStep } from '@web/lib/setup.ts';
-import { pushSupported } from '@/lib/push.ts';
+import { pushSupported } from '@/lib/push';
 
 export { finishOnboarding, stepPath, type SetupStep } from '@web/lib/setup.ts';
 

@@ -1,4 +1,5 @@
-// Native push (the web app's lib/push.ts does Web Push). The phone's Expo push
+// Native push (push.web.ts, like the web app's lib/push.ts, does Web Push in
+// the web build; both have the same functions). The phone's Expo push
 // token is stored in public.push_devices; push-dispatch sends every queued
 // push there as well as to Web Push, so a household can mix both apps.
 // Needs a development or store build (not Expo Go) and an Expo project ID
@@ -10,9 +11,12 @@ import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 import { supabase } from '@platform/supabase';
+import type { MessageKey } from '@platform/i18n';
 import { APP_NAME } from '@web/brand.ts';
 
 export type PushState = 'unsupported' | 'denied' | 'off' | 'on';
+/** What stops notifications here, named with its fix: refused in the system settings, or (web) a tab that needs installing. */
+export type PushProblem = 'blocked' | 'install' | null;
 
 // Shown while the app is open too (the server already skips people looking at the list).
 Notifications.setNotificationHandler({
@@ -103,3 +107,11 @@ export function watchPushToken(): () => void {
   });
   return () => sub.remove();
 }
+
+/** Refused in the phone's settings: the Turn on button opens them. */
+export function pushProblem(state: PushState | null): PushProblem {
+  return state === 'denied' ? 'blocked' : null;
+}
+
+/** How a refused permission is named: the place to turn it back on. */
+export const PUSH_BLOCKED: MessageKey = Platform.OS === 'ios' ? 'us.notificationsOffIos' : 'us.notificationsOffAndroid';

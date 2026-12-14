@@ -4,13 +4,16 @@
 // skips them. Turning it on also registers this phone; where it can't be (the
 // simulator, a build without push), the choice is still saved and the row says
 // this phone can't receive them yet. Only a refused permission blocks the switch:
-// the row then names the place ("Off in iPhone Settings") with a "Turn on" chip.
+// the row then names the place ("Off in iPhone Settings") with a "Turn on" chip
+// (on the web: "Blocked in this browser" and the steps to allow them again).
+// In a browser tab, the row says to install the app first.
 // The two evening notifications and their times live here only.
 import { useEffect, useState } from 'react';
-import { Linking, Platform } from 'react-native';
+import { Platform } from 'react-native';
 import { Button, List, ListRow, Screen, Section, Spinner, Switch, T } from '@/components/ui.tsx';
 import { TimedNotifications } from '@/features/us/TimedNotifications.tsx';
-import { enablePush, pushState, type PushState } from '@/lib/push.ts';
+import { PUSH_BLOCKED, enablePush, pushProblem, pushState, type PushState } from '@/lib/push';
+import { PushFix } from '@/features/us/PushFix';
 import { useLive, useSave } from '@platform/hooks';
 import { useI18n, type MessageKey } from '@platform/i18n';
 import { useSession } from '@platform/session';
@@ -77,8 +80,14 @@ export default function NotificationsScreen() {
   };
 
   const allowed = push !== 'denied' && !!prefs?.push_enabled;
-  /** On, but nothing reaches this phone yet. */
+  /** On, but nothing reaches this phone (or browser) yet. */
   const undelivered = allowed && push !== 'on';
+  // Refused: the fix is the phone's settings, or (web) the browser's. In a
+  // browser tab (the web build), reminders need the app installed first.
+  const problem = pushProblem(push);
+  const fix = problem === 'blocked'
+    ? <PushFix>{(label, onPress) => <Button small variant="secondary" onPress={onPress}>{label}</Button>}</PushFix>
+    : null;
 
   return (
     <Screen back="/us" title={t('notifications.title')}>
@@ -86,14 +95,13 @@ export default function NotificationsScreen() {
         <>
           <List style={{ marginTop: 24 }}>
             <ListRow title={t('notifications.allow')}
-              meta={push === 'denied' ? <T v="footnote" color="danger">{t(Platform.OS === 'ios' ? 'us.notificationsOffIos' : 'us.notificationsOffAndroid')}</T>
+              meta={problem ? <T v="footnote" color="danger">{t(problem === 'blocked' ? PUSH_BLOCKED : 'us.notificationsInstall')}</T>
                 : undelivered ? t('notifications.unavailable') : allowed ? t('notifications.allowHint') : t('notifications.allowOffHint')}
-              // Denied: the system settings are the only place to turn it back on. On but not
-              // reaching this phone: try registering it again.
-              onPress={push === 'denied' ? () => void Linking.openSettings() : undelivered ? () => void register() : undefined}
-              trailing={push === 'denied'
-                ? <Button small variant="secondary" onPress={() => void Linking.openSettings()}>{t('us.turnOn')}</Button>
-                : <Switch checked={allowed} label={t('notifications.allow')} onChange={(v) => void setAllowed(v)} />} />
+              // On but not reaching this phone (or browser): try registering it again.
+              onPress={problem !== 'blocked' && undelivered ? () => void register() : undefined}
+              // A browser that can't push at all (an iPhone tab): nothing to switch until it's installed.
+              trailing={fix ?? <Switch checked={allowed} disabled={Platform.OS === 'web' && push === 'unsupported'}
+                label={t('notifications.allow')} onChange={(v) => void setAllowed(v)} />} />
           </List>
 
           {allowed && (

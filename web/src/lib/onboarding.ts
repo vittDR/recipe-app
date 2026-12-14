@@ -2,38 +2,18 @@
 // browser gets, and the setup steps for a creator or a joiner.
 
 import { useNavigate } from 'react-router';
+import { INSTALL_VARIANTS, installVariant as variantFor, type InstallVariant } from './install.ts';
 import { isStandalone, pushSupported } from './push.ts';
 import { useSession } from './session.tsx';
 import {
   APP_HOST, finishOnboarding, headerProgress, previousStep, setupSteps as stepsFor, stepPath, type HeaderStep, type SetupStep,
 } from './setup.ts';
 
-export { APP_HOST, finishOnboarding, stepPath, type SetupStep };
+export { APP_HOST, finishOnboarding, INSTALL_VARIANTS, stepPath, type InstallVariant, type SetupStep };
 
-/** The four install screens: Safari 26+, Safari 18 and older, Chrome on iOS, anything else (sent to Safari). */
-export type InstallVariant = 'safari26' | 'safari18' | 'chrome' | 'other';
-export const INSTALL_VARIANTS: InstallVariant[] = ['safari26', 'safari18', 'chrome', 'other'];
-
-/** iPhone, iPod, or an iPad (which reports a Mac user agent but has touch). */
-function isIos(ua = navigator.userAgent, touchPoints = navigator.maxTouchPoints): boolean {
-  return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && touchPoints > 1);
-}
-
-/**
- * Which install screen, or null when there's nothing to install: already
- * opened from the Home Screen, or not on iOS (other platforms aren't designed).
- * Safari is read from its `Version/NN` token, not the iOS number: Safari 26
- * freezes "iPhone OS 18_6".
- */
+/** Which install screen this browser gets (lib/install.ts), or null when there's nothing to install. */
 export function installVariant(ua = navigator.userAgent, touchPoints = navigator.maxTouchPoints, standalone = isStandalone()): InstallVariant | null {
-  if (standalone || !isIos(ua, touchPoints)) return null;
-  if (/CriOS/.test(ua)) return 'chrome';
-  if (/FxiOS|EdgiOS|OPiOS|GSA\/|FBAN|FBAV|Instagram|Line\/|Snapchat|WhatsApp|LinkedInApp|Twitter|MicroMessenger|Gmail/.test(ua)) return 'other';
-  const version = /Version\/(\d+)/.exec(ua);
-  if (/Safari\//.test(ua) && version) return Number(version[1]) >= 26 ? 'safari26' : 'safari18';
-  // An in-app web view (no Safari token) can't add to the Home Screen.
-  if (!/Safari\//.test(ua)) return 'other';
-  return 'safari26';
+  return variantFor(ua, touchPoints, standalone);
 }
 
 /** The setup steps in order (lib/setup.ts); notifications only where this browser can push. */

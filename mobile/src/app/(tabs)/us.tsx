@@ -3,7 +3,7 @@
 // are), Preferences (us/preferences: allergies, tastes, goals), notifications,
 // app settings and, for catalogue admins, the catalogue.
 import { useCallback, useState } from 'react';
-import { Linking, Platform, View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { useLive } from '@platform/hooks';
 import { LOCALE_NAMES, useI18n } from '@platform/i18n';
@@ -12,7 +12,8 @@ import { must, supabase } from '@platform/supabase';
 import { useEaters } from '@web/lib/eaters.ts';
 import { usePeople } from '@web/lib/people.ts';
 import { Icon, List, ListRow, Press, Screen, TabHeader, T } from '@/components/ui.tsx';
-import { pushState, type PushState } from '@/lib/push.ts';
+import { PUSH_BLOCKED, pushProblem, pushState, type PushState } from '@/lib/push';
+import { PushFix } from '@/features/us/PushFix';
 import { YouCard } from '@/features/us/People.tsx';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 
@@ -31,11 +32,13 @@ export default function Us() {
     void reloadPeople();
     void pushState().then(setPush).catch(() => setPush('unsupported'));
   }, [reload, reloadPeople]));
-  // Off in the phone's settings: name the place, and offer the way there.
-  const denied = push === 'denied';
-  const pushMeta = denied
-    ? <T v="footnote" color="danger">{t(Platform.OS === 'ios' ? 'us.notificationsOffIos' : 'us.notificationsOffAndroid')}</T>
-    : prefs ? t(prefs.push_enabled ? 'us.notificationsOn' : 'us.notificationsOff') : undefined;
+  // Refused (in the phone's settings, or blocked in the browser): name the place, and offer the way there.
+  // In a browser tab (the web build), reminders need the app installed first.
+  const problem = pushProblem(push);
+  const pushMeta = problem
+    ? <T v="footnote" color="danger">{t(problem === 'blocked' ? PUSH_BLOCKED : 'us.notificationsInstall')}</T>
+    // On the web, on only where this browser gets them (a phone always can, once allowed).
+    : prefs ? t(prefs.push_enabled && (Platform.OS !== 'web' || push === 'on') ? 'us.notificationsOn' : 'us.notificationsOff') : undefined;
   const extra = eaters?.length ?? 0;
 
   return (
@@ -56,11 +59,13 @@ export default function Us() {
             title={t('us.preferences')} meta={t('us.preferencesHint')} />
           <ListRow key="notifications" href="/us/notifications" tile="accent" icon={<Icon name="bell" size={18} color={c['accent-text']} />}
             title={t('notifications.title')} meta={pushMeta}
-            trailing={denied ? (
-              <Press onPress={() => void Linking.openSettings()} accessibilityLabel={t('us.turnOn')}
-                style={{ minHeight: 32, justifyContent: 'center', paddingHorizontal: space(4), borderRadius: radius.chip, backgroundColor: c.surface, boxShadow: shadow.card }}>
-                <T v="callout" color="accent-text" weight="600">{t('us.turnOn')}</T>
-              </Press>
+            trailing={problem === 'blocked' ? (
+              <PushFix>{(label, onPress) => (
+                <Press onPress={onPress} accessibilityLabel={label}
+                  style={{ minHeight: 32, justifyContent: 'center', paddingHorizontal: space(4), borderRadius: radius.chip, backgroundColor: c.surface, boxShadow: shadow.card }}>
+                  <T v="callout" color="accent-text" weight="600">{label}</T>
+                </Press>
+              )}</PushFix>
             ) : undefined} />
         </List>
 

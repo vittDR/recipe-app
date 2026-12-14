@@ -7,7 +7,7 @@ import { View } from 'react-native';
 import { Button, Icon, T } from '@/components/ui.tsx';
 import { useSetup } from '@/features/onboarding/setup.ts';
 import { Step } from '@/features/onboarding/Step.tsx';
-import { enablePush } from '@/lib/push.ts';
+import { enablePush } from '@/lib/push';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { radius, space, useTheme } from '@/theme/index.tsx';

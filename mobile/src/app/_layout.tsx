@@ -14,7 +14,7 @@ import { I18nProvider, useI18n } from '@platform/i18n';
 import { SessionProvider, useSession } from '@platform/session';
 import { Button, ConfirmHost, Spinner, T, ToastHost } from '@/components/ui.tsx';
 import { gateTarget, sessionUnavailable } from '@/lib/gate.ts';
-import { refreshPushToken, watchPushToken } from '@/lib/push.ts';
+import { refreshPushToken, watchPushToken } from '@/lib/push';
 import { registerServiceWorker } from '@/lib/serviceWorker';
 import { useSharedRecipe } from '@/lib/share.ts';
 import { space, ThemeProvider, useTheme } from '@/theme/index.tsx';
@@ -74,14 +74,26 @@ function Gate() {
   // deep link, a notification, or just /), through the gate's rules.
   const opened = useRef(pathname);
   const settled = useRef(false);
+  // Where that first move goes, until it lands. A session change before then
+  // (offline, the cached session then the failed refresh, a moment apart)
+  // would otherwise be judged on the screen shown while loading (/signin) and
+  // send the person to / instead of where they opened the app.
+  const landing = useRef<string | null>(null);
   useEffect(() => {
     // Nothing known yet (loading, or offline with nothing loaded): keep where the app was opened at.
     if (session.loading || unavailable) return;
     if (!settled.current) {
       settled.current = true;
       const first = gateTarget(session, opened.current) ?? opened.current;
-      if (first !== pathname) router.replace(first as never);
+      if (first !== pathname) {
+        landing.current = first;
+        router.replace(first as never);
+      }
       return;
+    }
+    if (landing.current) {
+      if (landing.current !== pathname) return;
+      landing.current = null;
     }
     if (target && target !== pathname) router.replace(target);
   }, [session, unavailable, target, pathname, router]);
@@ -126,6 +138,7 @@ function Gate() {
       */}
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.paper } }}>
         <Stack.Screen name="welcome" options={{ animation: 'fade' }} />
+        <Stack.Screen name="install" options={{ animation: 'fade' }} />
         <Stack.Screen name="signin" />
         <Stack.Screen name="join/index" />
         <Stack.Screen name="join/[code]" />

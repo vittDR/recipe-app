@@ -92,7 +92,9 @@ EXPO_TOKEN=proxy-injected npm run deploy:web-preview   # in a cloud session; loc
 - `scripts/fix-web-chunks.mjs`: EAS Hosting doesn't serve the dynamic routes' chunks (`[id]-….js`) under the `%5Bid%5D` spelling that browsers request, so they're renamed without brackets;
 - `scripts/web-pwa.mjs`: makes it installable and usable offline, like the PWA. It writes `manifest.webmanifest` (the PWA's, with the Android share target into `/recipes/new`), copies the icons from `web/public`, and bundles the service worker `web/sw.ts` (the PWA's `web/src/sw.ts`, with recipe photos taken from the web app's address) with every exported file to precache. `public/index.html` is the page (Expo's template, plus the manifest and home-screen tags); `src/lib/serviceWorker.web.ts` registers the worker, and a new version reloads the app only while it's in the background.
 
-Not yet on the web build, compared with the PWA: the iOS add-to-home-screen steps and Web Push (the worker shows pushes, but nothing subscribes yet; notification taps are skipped on web in `_layout.tsx`).
+What else differs on the web, through files with a `.web.ts(x)` twin that Metro picks for the web build (import them without the extension):
+- Push: `src/lib/push.web.ts` is Web Push (the PWA's `lib/push.ts`, with the same functions as `push.ts`), storing the browser's subscription in `push_subscriptions` for `push-dispatch`. It needs `EXPO_PUBLIC_VAPID_PUBLIC_KEY` in `.env` (the same public key as `web/.env`). Blocked in the browser, Us and Notifications say so with a "How to fix" sheet (`src/features/us/PushFix.web.tsx`); in a browser tab they say to install the app. The worker shows the push and opens its screen when tapped.
+- Install: on an iPhone, "Get started" first shows the add-to-Home-Screen step (`src/app/install.tsx`, the PWA's, one variant per browser from the shared `web/src/lib/install.ts`; `/install?v=safari18|chrome|other` previews one).
 
 ## Builds (EAS)
 

@@ -28,7 +28,19 @@
         height: 100%;
         flex: 1;
       }
+      /* Photos are never dragged out of the app: the browser's own image drag
+         would take over a swipe that starts on a card's photo (with a mouse). */
+      img {
+        -webkit-user-drag: none;
+        user-select: none;
+      }
     </style>
+    <script>
+      // The same for browsers without -webkit-user-drag (Firefox).
+      document.addEventListener('dragstart', function (e) {
+        if (e.target instanceof HTMLImageElement) e.preventDefault();
+      });
+    </script>
   </head>
 
   <body>
