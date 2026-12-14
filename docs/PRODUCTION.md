@@ -1,0 +1,53 @@
+# Before real production
+
+What's left to do before the app is open to many households, and why. Tick
+items off here as they're done.
+
+## Domain and photos
+
+- [ ] **Buy a domain** (Cloudflare Registrar sells at cost) and add it to the Cloudflare account.
+- [ ] **Serve the photo bucket from `img.<domain>`**: R2 → `dineamite-photos` → Settings → Custom Domains. Then:
+  - set `EXPO_PUBLIC_PHOTOS_URL` (mobile/.env) and `VITE_PHOTOS_URL` (web/.env) to `https://img.<domain>`;
+  - turn off the bucket's `r2.dev` address (Settings → Public Development URL). Cloudflare rate-limits it and
+    doesn't cache it, so it's for development only. Until then, it's what serves the photos;
+  - set the CORS rule's allowed origins to the app's addresses instead of `*`, if you want to keep other sites
+    from using the photos.
+  Nothing in the database changes: recipes store keys (`seed/…`, `u/…`), not addresses (web/src/lib/photoUrl.ts).
+- [ ] **Move the app to the domain**: the Pages project's custom domain (`<domain>` or `app.<domain>`), then
+  `APP_HOST` (web/src/lib/setup.ts) and `EXPO_PUBLIC_WEB_ORIGIN` (mobile/.env), which invite links use.
+  Installed home-screen apps and Web Push subscriptions belong to an address: people who installed it from
+  `dineamite.pages.dev` need to install it again from the new one, so do this before many people have.
+- [ ] **Take the seed photos out of git** (`web/public/recipe-photos`, 150 MB, most of the repository). They're
+  in the bucket, and `supabase/seed/photos.json` records them. Keep the originals somewhere else (a second
+  bucket, or a drive), so `scripts/upload-photos.ts` can read them, and stop checking for them in
+  `build-seed-library.ts` (it already skips files that photos.json lists).
+- [ ] **Photos of imported recipes**: a recipe imported from a website shows the site's own photo, loaded from
+  that site (`image_path` is its URL). It can break or change at any time, and it's someone else's photo:
+  decide whether to keep linking, or store a copy (check the rights first).
+- [ ] **Clean up orphaned photos**: a photo replaced on a recipe, or a recipe deleted, leaves its file in the
+  bucket (only a household's deletion removes its folder). A weekly job that deletes `u/` keys no recipe uses.
+- [ ] **Delete the old Supabase bucket** (`recipe-photos`) once nothing points at it (it's empty today).
+
+## Accounts and data
+
+- [ ] **Supabase Pro plan**: the free plan pauses a project after a week without activity (keep-alive.yml
+  works around it) and has no backups.
+- [ ] **Backups**: daily database backups (Pro), and an R2 copy of the bucket, or versioning, if photos matter.
+- [ ] **Apple and Google sign-in** (`VITE_AUTH_PROVIDERS` on the web, `PROVIDERS` in
+  mobile/src/features/onboarding/auth.ts, with `detectSessionInUrl` for the web build).
+- [ ] **Email**: sign-up sends no emails today. Set up an SMTP provider for password resets and confirmations.
+- [ ] **Privacy policy and terms**: needed for the App Store and Play Store, and for GDPR.
+
+## Apps
+
+- [ ] **App Store and Play Store**: store listings, `eas build --profile production`, `eas submit`
+  (mobile/README.md, Builds).
+- [ ] **Push on real devices**: native push through Expo, Web Push on an installed home-screen app (iOS) and in
+  Chrome (Android, desktop).
+- [ ] **Error reporting** for the apps and the edge functions.
+
+## Costs to watch
+
+- Photos: R2 storage is ~$0.015 per GB-month after 10 GB; downloads are free.
+- Supabase: database size, edge function calls (photo-upload, deal-deck), and egress on the Pro plan.
+- EAS: builds and updates on the free plan's limits.

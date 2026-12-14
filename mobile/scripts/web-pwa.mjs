@@ -53,9 +53,13 @@ const walk = (dir) => {
 walk(dist);
 const precache = files
   .map((path) => '/' + relative(dist, path).split('\\').join('/'))
-  .filter((url) => url !== '/sw.js' && url !== '/metadata.json' && url !== '/manifest.webmanifest')
+  .filter((url) => !['/sw.js', '/metadata.json', '/manifest.webmanifest', '/_headers'].includes(url))
   .sort()
   .map((url) => ({ url, revision: createHash('md5').update(readFileSync(join(dist, url))).digest('hex') }));
+
+// The photo bucket's address (EXPO_PUBLIC_PHOTOS_URL in .env, or the environment, as Expo reads it).
+const envFile = readFileSync(join(app, '.env'), 'utf8');
+const photosUrl = (process.env.EXPO_PUBLIC_PHOTOS_URL ?? /^EXPO_PUBLIC_PHOTOS_URL=(.*)$/m.exec(envFile)?.[1] ?? '').trim().replace(/\/$/, '');
 
 await build({
   entryPoints: [join(app, 'web/sw.ts')],
@@ -65,7 +69,11 @@ await build({
   format: 'iife',
   target: 'es2020',
   // Workbox logs only outside production.
-  define: { 'process.env.NODE_ENV': '"production"', 'self.__WB_MANIFEST': JSON.stringify(precache) },
+  define: {
+    'process.env.NODE_ENV': '"production"',
+    'self.__WB_MANIFEST': JSON.stringify(precache),
+    __PHOTOS_URL__: JSON.stringify(photosUrl),
+  },
   nodePaths: [join(app, 'node_modules')],
   logLevel: 'warning',
 });

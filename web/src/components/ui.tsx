@@ -8,6 +8,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { useI18n } from '../i18n/index.tsx';
 import { Icon } from './Icon.tsx';
 import { recipeEmoji } from '../lib/recipeText.ts';
+import { resolvePhoto, resolveThumb, type PhotoOrigins } from '../lib/photoUrl.ts';
 
 /** Emoji placeholder for recipes without a photo (lib/recipeText.ts), for the screens that draw it. */
 export { recipeEmoji };
@@ -739,9 +740,13 @@ export function Spinner() {
 }
 
 
-/** The photo's URL when it can be shown: absolute URLs, or photos served by the app itself ("/recipe-photos/…"). */
+// Photos: keys in the photo bucket (VITE_PHOTOS_URL), absolute URLs, or the
+// old "/recipe-photos/…" paths this app served (lib/photoUrl.ts).
+const PHOTOS: PhotoOrigins = { photos: ((import.meta.env.VITE_PHOTOS_URL as string | undefined) ?? '').replace(/\/$/, ''), legacy: '' };
+
+/** The photo's URL when it can be shown. */
 export function photoUrl(path: string | null): string | null {
-  return path && /^(https?:\/\/|blob:|\/(?!\/))/.test(path) ? path : null;
+  return resolvePhoto(path, PHOTOS);
 }
 
 export function imageStyle(path: string | null): React.CSSProperties | undefined {
@@ -751,7 +756,7 @@ export function imageStyle(path: string | null): React.CSSProperties | undefined
 
 /** The small copy of a seed photo (scripts/make_thumbnails.py); other photos as they are. */
 export function thumbUrl(path: string | null): string | null {
-  return photoUrl(path)?.replace(/^\/recipe-photos\/(?!thumb\/)/, '/recipe-photos/thumb/') ?? null;
+  return resolveThumb(path, PHOTOS);
 }
 
 /** Photo for grids and lists: a thumbnail, fetched only when scrolled near. */

@@ -24,6 +24,27 @@ import { MAX_TAGS, TagCatalog, type TagEntry } from '../supabase/functions/_shar
 import { classifyRecipe, isHealthy, type RecipeClassification } from '../supabase/functions/_shared/logic/classify.ts';
 import { isRole, rolesOfRecipe, type Role, type RoleSource } from '../supabase/functions/_shared/logic/roles.ts';
 
+/**
+ * The seed photos in the photo bucket: file name in web/public/recipe-photos → content hash
+ * (scripts/upload-photos.ts writes it). A recipe stores the photo's key, "seed/<name>.<hash>.webp"
+ * (web/src/lib/photoUrl.ts), so a changed photo gets a new address and caches never go stale.
+ */
+const PHOTOS_FILE = new URL('../supabase/seed/photos.json', import.meta.url);
+const photoHashes: Record<string, string> = existsSync(PHOTOS_FILE) ? JSON.parse(readFileSync(PHOTOS_FILE, 'utf8')) : {};
+
+/** The bucket key of one of our photos ("/recipe-photos/<name>.webp"), or null before it's uploaded. */
+function photoKey(imageUrl: string): string | null {
+  const name = imageUrl.slice('/recipe-photos/'.length);
+  const hash = photoHashes[name];
+  return hash ? `seed/${name.replace(/\.webp$/, '')}.${hash}.webp` : null;
+}
+
+/** What recipes.image_path stores: the key for our photos, a photo elsewhere as its URL. */
+function imagePath(imageUrl: string | null | undefined): string | null {
+  if (!imageUrl) return null;
+  return imageUrl.startsWith('/recipe-photos/') ? photoKey(imageUrl) : imageUrl;
+}
+
 interface SeedIngredient {
   id: string; text: string; original_text?: string; guessed?: boolean; optional?: boolean;
   /** The part of the dish it ends up in: an index into components. Absent for salt, pepper, water. */
@@ -189,12 +210,16 @@ for (const r of recipes) {
   for (const k of equipment.special) {
     if (!(SPECIAL_EQUIPMENT as readonly string[]).includes(k)) errors.push(`${where} unknown special equipment "${k}"`);
   }
-  if (r.image_url?.startsWith('/')) {
-    // Photos the app serves itself live in web/public.
-    if (!existsSync(`${root}web/public${r.image_url}`)) errors.push(`${where} photo ${r.image_url} not found in web/public`);
-    // Lists and grids show the small copy (scripts/make_thumbnails.py).
-    const thumb = r.image_url.replace('/recipe-photos/', '/recipe-photos/thumb/');
-    if (!existsSync(`${root}web/public${thumb}`)) errors.push(`${where} thumbnail ${thumb} not found: run python3 scripts/make_thumbnails.py web/public/recipe-photos`);
+  if (r.image_url?.startsWith('/recipe-photos/')) {
+    // Our photos go to the photo bucket (scripts/upload-photos.ts, which records each in
+    // supabase/seed/photos.json); before that they live in web/public, with the small copy
+    // lists and grids show (scripts/make_thumbnails.py).
+    if (!photoKey(r.image_url)) {
+      if (!existsSync(`${root}web/public${r.image_url}`)) errors.push(`${where} photo ${r.image_url} not found in web/public`);
+      const thumb = r.image_url.replace('/recipe-photos/', '/recipe-photos/thumb/');
+      if (!existsSync(`${root}web/public${thumb}`)) errors.push(`${where} thumbnail ${thumb} not found: run python3 scripts/make_thumbnails.py web/public/recipe-photos`);
+      errors.push(`${where} photo ${r.image_url} isn't in the photo bucket yet: run node scripts/upload-photos.ts`);
+    }
   } else if (r.image_url && !r.image_url.startsWith('https://')) errors.push(`${where} image_url must be https:// or /recipe-photos/…`);
   for (const k of ['prep_min', 'cook_min'] as const) {
     if (!Number.isInteger(r[k]) || r[k] < 0) errors.push(`${where} ${k} must be a whole number of minutes`);
@@ -297,7 +322,7 @@ for (const r of recipes) {
     '  insert into public.recipes (id, household_id, title, source_type, source_url, source_name, image_path, image_source_url,',
     '    servings, original_servings, total_min, prep_min, cook_min, steps, tags, cuisine, kcal_per_serving, protein_g_per_serving,',
     '    macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations, components)',
-    `  select ${lit(r.id)}::uuid, null, ${lit(r.title.trim().slice(0, 200))}, 'seed', ${lit(r.source_url)}, ${lit(r.source_name)}, ${lit(r.image_url)}, ${lit(r.image_source_url ?? r.image_url)},`,
+    `  select ${lit(r.id)}::uuid, null, ${lit(r.title.trim().slice(0, 200))}, 'seed', ${lit(r.source_url)}, ${lit(r.source_name)}, ${lit(imagePath(r.image_url))}, ${lit(r.image_source_url ?? imagePath(r.image_url))},`,
     `    ${r.servings}, ${lit(r.original_servings)}, ${lit(totalMin)}, ${lit(r.prep_min)}, ${lit(r.cook_min)}, ${lit(JSON.stringify(r.steps))}::jsonb,`,
     `    array[${r.tags.map(lit).join(', ')}]::text[], ${lit(r.cuisine)}, ${lit(macros.kcalPerServing)}, ${lit(macros.proteinGPerServing)},`,
     `    ${lit(macros.estimated)}, ${lit(r.language)}, ${lit(r.difficulty)}, ${lit(JSON.stringify(equipment))}::jsonb, ${lit(!!r.ai_generated_recipe)},`,
@@ -314,7 +339,7 @@ for (const r of recipes) {
   translationRows.push(`  (${lit(r.id)}::uuid, ${lit(JSON.stringify(translations))}::jsonb)`);
   componentRows.push(`  (${lit(r.id)}::uuid, ${components ? `${lit(JSON.stringify(components))}::jsonb` : 'null::jsonb'})`);
   for (const i of ingredients) partLines.push(`  (${lit(i.id)}::uuid, ${lit(r.id)}::uuid, ${i.position}, ${lit(i.component)}::smallint)`);
-  photoRows.push(`  (${lit(r.id)}::uuid, ${lit(r.image_url)}, ${lit(r.image_source_url ?? r.image_url)})`);
+  photoRows.push(`  (${lit(r.id)}::uuid, ${lit(imagePath(r.image_url))}, ${lit(r.image_source_url ?? imagePath(r.image_url))})`);
   times.push(`  (${lit(r.id)}::uuid, ${lit(totalMin)}, ${lit(r.prep_min)}, ${lit(r.cook_min)})`);
   facets.push(`  (${lit(r.id)}::uuid, ${lit(r.difficulty)}, ${lit(JSON.stringify(equipment))}::jsonb)`);
   for (const i of ingredients) {

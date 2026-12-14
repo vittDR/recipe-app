@@ -21,8 +21,8 @@ select pg_temp.check(not exists (
   where i.aisle <> c.default_aisle or i.is_staple <> c.is_staple), 'aisle and staple flag come from the catalogue');
 select pg_temp.check(not exists (select 1 from lib where kcal_per_serving is null or protein_g_per_serving is null),
                      'every recipe has estimated macros');
-select pg_temp.check(not exists (select 1 from recipes where household_id is null and (image_path is null or image_path not like '/recipe-photos/%.webp')),
-                     'every seed recipe has a photo served by the app');
+select pg_temp.check(not exists (select 1 from recipes where household_id is null and (image_path is null or image_path !~ '^seed/[a-z0-9-]+\.[0-9a-f]{10}\.webp$')),
+                     'every seed recipe has a photo in the photo bucket (seed/<name>.<hash>.webp)');
 select pg_temp.check(not exists (select 1 from lib where difficulty is null or equipment is null),
                      'every recipe has a difficulty and equipment');
 select pg_temp.check((select count(*) > 0 from ingredient_catalog where exotic)

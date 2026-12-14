@@ -1,0 +1,13 @@
+# Cloudflare Pages: how long browsers keep each file (the web app's web/public/_headers).
+# The worker and the manifest are checked every time, so a new version arrives at once.
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+# Bundles and pictures carry a hash in their name: they never change.
+/_expo/static/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

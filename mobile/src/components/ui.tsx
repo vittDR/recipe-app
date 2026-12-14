@@ -15,6 +15,7 @@ import { radius, space, touch, type, useTheme, type Colors, type TypeName } from
 import { Icon, type IconName } from './Icon.tsx';
 import { useConfirmHost } from './toast.tsx';
 import { recipeEmoji } from '@web/lib/recipeText.ts';
+import { resolvePhoto, resolveThumb, type PhotoOrigins } from '@web/lib/photoUrl.ts';
 
 export { confirmSheet, dismissToast, toast, ToastHost } from './toast.tsx';
 export { Icon, type IconName };
@@ -709,26 +710,25 @@ export function Empty({ icon, title, detail, action }: { icon?: IconName; title:
 }
 
 
-const WEB_ORIGIN = (process.env.EXPO_PUBLIC_WEB_ORIGIN ?? '').replace(/\/$/, '');
+// Photos: keys in the photo bucket (EXPO_PUBLIC_PHOTOS_URL), absolute URLs, or
+// the old "/recipe-photos/…" paths the web app served (EXPO_PUBLIC_WEB_ORIGIN),
+// as in web/src/lib/photoUrl.ts.
+const PHOTOS: PhotoOrigins = {
+  photos: (process.env.EXPO_PUBLIC_PHOTOS_URL ?? '').replace(/\/$/, ''),
+  legacy: (process.env.EXPO_PUBLIC_WEB_ORIGIN ?? '').replace(/\/$/, ''),
+};
 
-/**
- * The photo's URL when it can be shown: absolute URLs as they are, and seed
- * photos the web app serves ("/recipe-photos/…") from its address (EXPO_PUBLIC_WEB_ORIGIN).
- */
+/** The photo's URL when it can be shown. */
 export function photoUrl(path: string | null): string | null {
-  if (!path) return null;
-  if (/^https?:\/\//.test(path)) return path;
-  if (/^\/(?!\/)/.test(path) && WEB_ORIGIN) return WEB_ORIGIN + path;
-  return null;
+  // The old paths need the web app's address; without one there's nothing to show.
+  if (path?.startsWith('/') && !PHOTOS.legacy) return null;
+  return resolvePhoto(path, PHOTOS);
 }
 
 /** The small copy of a seed photo (scripts/make_thumbnails.py); other photos as they are. */
 export function thumbUrl(path: string | null): string | null {
-  // Only seed photos ("/recipe-photos/…", served by the web app) have a thumb/ copy.
-  // Uploaded photos are full Supabase Storage URLs that also contain "/recipe-photos/"
-  // (the bucket name), so the rewrite must look at the stored path, not the final URL.
-  const seed = path?.replace(/^\/recipe-photos\/(?!thumb\/)/, '/recipe-photos/thumb/') ?? null;
-  return photoUrl(seed);
+  if (path?.startsWith('/') && !PHOTOS.legacy) return null;
+  return resolveThumb(path, PHOTOS);
 }
 
 /** A recipe's photo, or its emoji on a warm ground. `thumb` for lists and grids. */

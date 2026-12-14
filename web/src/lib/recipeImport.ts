@@ -79,7 +79,7 @@ export interface RecipeImportOptions<P> {
   startTyping: boolean;
   startUrl: string;
   /** Uploads a picked photo; its public URL. */
-  upload: (householdId: string, photo: P) => Promise<string>;
+  upload: (photo: P) => Promise<string>;
   /** Saved (a haptic). */
   onSaved?: () => void;
   toast: (message: string) => void;
@@ -168,7 +168,7 @@ export function useRecipeImport<P>({ startTyping, startUrl, upload, onSaved, toa
     setNotice(null);
     const minutes = (s: string) => (s.trim() && Number(s) >= 0 ? Math.round(Number(s)) : null);
     try {
-      const imageUrl = draft.photo ? await upload(household!.id, draft.photo) : draft.image_url;
+      const imageUrl = draft.photo ? await upload(draft.photo) : draft.image_url;
       const res = await callFunction<{ recipe_id: string; unknown_ingredients: string[] }>('import-recipe', {
         action: 'save',
         recipe: {
