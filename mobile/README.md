@@ -80,6 +80,16 @@ Without the Apple Developer account, Xcode can still install the app on your own
 
 `app.config.js` builds this as "Dineamite Dev" (`app.dineamite.dev`), without push notifications and without the share extension, which a free Apple ID can't sign. Apple makes it stop opening after 7 days; run `npm run ios:free` again to renew it. It loads its JavaScript from your Mac while `npx expo start` runs, so the Mac and the iPhone need the same Wi-Fi.
 
+## On the web (preview)
+
+The same app also builds for the browser, as a trial of replacing `web/` with it. It's deployed to EAS Hosting as preview URLs only (`*.expo.app`), never `--prod`, while the PWA on Cloudflare Pages stays the real web app:
+
+```bash
+EXPO_TOKEN=proxy-injected npm run deploy:web-preview   # in a cloud session; locally, after `eas login`, just npm run deploy:web-preview
+```
+
+`export:web` runs `scripts/fix-web-chunks.mjs` after the export: EAS Hosting doesn't serve the dynamic routes' chunks (`[id]-….js`) under the `%5Bid%5D` spelling that browsers request, so they're renamed without brackets. Not yet on the web build, compared with the PWA: the service worker (offline, cached photos), the manifest and share target, the iOS add-to-home-screen steps and Web Push (notification taps are skipped on web in `_layout.tsx`).
+
 ## Builds (EAS)
 
 One-time setup, with an Expo account:

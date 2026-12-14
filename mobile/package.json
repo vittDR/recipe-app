@@ -54,9 +54,10 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
-    "export:web": "expo export --platform web",
+    "export:web": "expo export --platform web && node scripts/fix-web-chunks.mjs",
     "doctor": "expo-doctor",
-    "ios:free": "DINEAMITE_FREE_SIGNING=1 expo prebuild --clean --platform ios && DINEAMITE_FREE_SIGNING=1 expo run:ios --device"
+    "ios:free": "DINEAMITE_FREE_SIGNING=1 expo prebuild --clean --platform ios && DINEAMITE_FREE_SIGNING=1 expo run:ios --device",
+    "deploy:web-preview": "npm run export:web && npx eas-cli@latest deploy"
   },
   "private": true
 }

@@ -3,7 +3,7 @@ import '@/platform/intl.ts';
 
 import 'expo-sqlite/localStorage/install';
 import { useEffect, useRef } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { Stack, usePathname, useRouter } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import * as SplashScreen from 'expo-splash-screen';
@@ -98,8 +98,9 @@ function Gate() {
   useSharedRecipe(onboarded);
 
   // A tapped notification opens its screen (the same paths as the web app's: /, /deck/<id>, /groceries).
+  // Not on web: expo-notifications has no notification responses there (and throws).
   useEffect(() => {
-    if (!onboarded) return;
+    if (!onboarded || Platform.OS === 'web') return;
     const open = (n: Notifications.Notification) => {
       const url = n.request.content.data?.url;
       if (typeof url === 'string' && url.startsWith('/')) router.push(url as never);
