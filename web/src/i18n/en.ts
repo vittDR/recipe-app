@@ -777,8 +777,6 @@ export const en = {
     vegetables: 'Vegetables & herbs',
     pantry: 'Pantry & other',
     doneCount: 'Done · {count}',
-    favourites_one: '{count} favourite',
-    favourites_other: '{count} favourites',
     joined: 'Joined {when}',
     allergic: 'Allergic to {item}',
     quizAgain: 'Retake the taste quiz',

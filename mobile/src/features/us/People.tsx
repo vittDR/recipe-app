@@ -9,14 +9,13 @@ import { joinedAgo, type Person } from '@web/lib/people.ts';
 import { Avatar, Card, Icon, Press, T } from '@/components/ui.tsx';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
 
-export function YouCard({ person, favourites }: { person: Person; favourites: number }) {
-  const { t, tn } = useI18n();
+export function YouCard({ person }: { person: Person }) {
+  const { t } = useI18n();
   const { c } = useTheme();
   const router = useRouter();
   const meta = [
     t('app.you'),
     person.diet && t(`tastes.diets.${person.diet}`),
-    tn('us.favourites', favourites),
   ].filter(Boolean).join(' · ');
   return (
     <Press onPress={() => router.push('/us/account')} accessibilityRole="link" accessibilityLabel={`${person.name}, ${meta}`}>

@@ -15,12 +15,11 @@ function tint(color: string) {
     : { background: `color-mix(in srgb, ${color} 14%, var(--surface))`, color };
 }
 
-export function YouCard({ person, favourites }: { person: Person; favourites: number }) {
-  const { t, tn } = useI18n();
+export function YouCard({ person }: { person: Person }) {
+  const { t } = useI18n();
   const meta = [
     t('app.you'),
     person.diet && t(`tastes.diets.${person.diet}`),
-    tn('us.favourites', favourites),
   ].filter(Boolean).join(' · ');
   return (
     <Link to="/us/account" className="card person-card person-card--link">
