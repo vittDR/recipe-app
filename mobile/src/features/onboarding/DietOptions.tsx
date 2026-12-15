@@ -5,7 +5,7 @@ import { useI18n } from '@platform/i18n';
 import { DIET_ICONS } from '@shared/lib/diet.ts';
 import { DIETS, type Diet } from '@shared/lib/types.ts';
 import { Icon, IconTile, Press, T } from '@/components/ui.tsx';
-import { radius, space, useTheme } from '@/theme/index.tsx';
+import { radius, space, selectable, useTheme } from '@/theme/index.tsx';
 
 /** A card that is one choice of several: icon tile, title, a line under it, the radio. */
 export function OptionCard({ on, onPress, icon, tile, title, meta }: {
@@ -17,7 +17,7 @@ export function OptionCard({ on, onPress, icon, tile, title, meta }: {
     <Press onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={meta ? `${title}, ${meta}` : title}
       style={{
         flexDirection: 'row', alignItems: 'center', gap: space(4), padding: space(5), borderRadius: radius.xl,
-        backgroundColor: on ? c['accent-soft'] : c.surface, boxShadow: on ? shadow.chosen : shadow.card,
+        ...selectable({ c, shadow }, on),
       }}>
       {icon && tile && <IconTile name={icon} tone={tile} iconSize={22} />}
       <View style={{ flex: 1, gap: 2 }}>

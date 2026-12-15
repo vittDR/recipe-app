@@ -9,7 +9,7 @@ import { Image } from 'expo-image';
 import { useRouter, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useI18n } from '@platform/i18n';
-import { radius, space, touch, type, useTheme, type Colors, type TypeName } from '@/theme/index.tsx';
+import { radius, selectable, space, touch, type, useTheme, type Colors, type TypeName } from '@/theme/index.tsx';
 import { Icon, type IconName } from './Icon.tsx';
 import { useConfirmHost } from './toast.tsx';
 import { recipeEmoji } from '@shared/lib/recipeText.ts';
@@ -165,8 +165,7 @@ export function Chip({ pressed, onPress, children, onRemove, removeLabel, varian
   const box: ViewStyle = {
     flexDirection: 'row', alignItems: 'center', gap: space(2),
     minHeight: fact ? 34 : 38, paddingHorizontal: fact ? space(4) : space(5), borderRadius: radius.chip,
-    backgroundColor: fact ? c.sunken : variant === 'dashed' ? undefined : on ? c['accent-soft'] : c.surface,
-    boxShadow: fact || variant === 'dashed' ? undefined : on ? shadow.chosen : shadow.card,
+    ...(fact ? { backgroundColor: c.sunken } : variant === 'dashed' ? null : selectable({ c, shadow }, on)),
     borderWidth: variant === 'dashed' ? 1.5 : 0, borderStyle: 'dashed', borderColor: c['line-strong'],
   };
   const label = (
@@ -626,6 +625,22 @@ export function RoundStep({ name, label, onPress, disabled, size = 32 }: {
       style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: c.sunken, opacity: disabled ? 0.4 : 1 }}>
       <Icon name={name} size={size >= 32 ? 18 : 16} color={c.ink} />
     </Press>
+  );
+}
+
+/**
+ * − value +, in a row: two RoundSteps round the value (`children`: a number,
+ * or a field to type it). Labelled "<label> −" and "<label> +".
+ */
+export function InlineStepper({ label, onMinus, onPlus, minusDisabled, plusDisabled, size, children }: {
+  label: string; onMinus: () => void; onPlus: () => void; minusDisabled?: boolean; plusDisabled?: boolean; size?: number; children: ReactNode;
+}) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
+      <RoundStep name="minus" label={`${label} −`} onPress={onMinus} disabled={minusDisabled} size={size} />
+      {children}
+      <RoundStep name="plus" label={`${label} +`} onPress={onPlus} disabled={plusDisabled} size={size} />
+    </View>
   );
 }
 

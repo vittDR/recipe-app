@@ -19,9 +19,9 @@ import type { Diet } from '@shared/lib/types.ts';
 import { toggledIn } from '@shared/lib/sets.ts';
 import { AnyIcon, DeckFields, TimeIcon } from '@/components/Choice.tsx';
 import {
-  Avatar, AvatarPair, Button, Chip, ChipRow, Icon, type IconName, List, ListRow, NumberField, Press, RoundStep, Section, Sheet, SheetHeader, T,
+  Avatar, AvatarPair, Button, Chip, ChipRow, Icon, type IconName, List, ListRow, InlineStepper, NumberField, Press, Section, Sheet, SheetHeader, T,
 } from '@/components/ui.tsx';
-import { radius, space, touch, useTheme } from '@/theme/index.tsx';
+import { radius, space, touch, selectable, useTheme } from '@/theme/index.tsx';
 import { useDraft } from '@/lib/draft.ts';
 
 export {
@@ -131,12 +131,11 @@ function NutritionRow({ icon, label, unit, value, start, step, min, max, onChang
           <T v="callout" color="ink-2" weight="600">{t('tonight.filters.noLimit')}</T>
         </Press>
       ) : (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
-          <RoundStep name="minus" label={`${label} −`} onPress={() => onChange(value - step < min ? undefined : value - step)} />
+        <InlineStepper label={label} onMinus={() => onChange(value - step < min ? undefined : value - step)}
+          onPlus={() => onChange(Math.min(max, value + step))} plusDisabled={value >= max}>
           {/* Typed: capped at max; empty or 0 lifts the limit. */}
           <NumberField label={label} unit={unit} value={value} onCommit={(n) => onChange(n && n > 0 ? Math.min(n, max) : undefined)} />
-          <RoundStep name="plus" label={`${label} +`} onPress={() => onChange(Math.min(max, value + step))} disabled={value >= max} />
-        </View>
+        </InlineStepper>
       )} />
   );
 }
@@ -239,8 +238,7 @@ export function DeckSettingsSheet({ open, onClose, title, settings, onApply, tab
     <Press key={key} onPress={onPress} disabled={!onPress} accessibilityRole="checkbox" accessibilityLabel={name} accessibilityState={{ checked: on }}
       style={{
         flex: 1, minWidth: 0, height: 64, flexDirection: 'row', alignItems: 'center', gap: space(3), paddingHorizontal: space(4),
-        borderRadius: radius.lg, backgroundColor: on ? c['accent-wash'] : c.surface,
-        boxShadow: on ? shadow.chosen : shadow.control,
+        borderRadius: radius.lg, ...selectable({ c, shadow }, on, { wash: c['accent-wash'], rest: shadow.control }),
       }}>
       <View style={{ opacity: on ? 1 : 0.4 }}><Avatar name={name} color={color} /></View>
       <T v="headline" numberOfLines={1} style={{ flex: 1 }}>{name}</T>
@@ -251,9 +249,6 @@ export function DeckSettingsSheet({ open, onClose, title, settings, onApply, tab
         {on && <Icon name="check" size={12} strokeWidth={3.2} color={c['on-accent']} />}
       </View>
     </Press>
-  );
-  const step = (name: IconName, a11y: string, n: number, disabled: boolean) => (
-    <RoundStep name={name} label={a11y} onPress={() => setGuests(n)} disabled={disabled} size={28} />
   );
 
   // Members first (you deal, so you swipe: your card stays on; leaving the
@@ -289,9 +284,10 @@ export function DeckSettingsSheet({ open, onClose, title, settings, onApply, tab
         <View accessibilityLabel={t('tonight.others')}
           style={{ flexDirection: 'row', alignItems: 'center', gap: space(3), minHeight: touch, marginTop: space(3), paddingHorizontal: space(1) }}>
           <T color="ink-2" style={{ flex: 1 }}>{t('tonight.others')}</T>
-          {step('minus', `${t('tonight.others')} −`, guests - 1, guests === 0)}
-          <T v="headline" center style={{ minWidth: 24, fontVariant: ['tabular-nums'] }}>{String(guests)}</T>
-          {step('plus', `${t('tonight.others')} +`, guests + 1, guests >= MAX_GUESTS)}
+          <InlineStepper label={t('tonight.others')} size={28} onMinus={() => setGuests(guests - 1)} minusDisabled={guests === 0}
+            onPlus={() => setGuests(guests + 1)} plusDisabled={guests >= MAX_GUESTS}>
+            <T v="headline" center style={{ minWidth: 24, fontVariant: ['tabular-nums'] }}>{String(guests)}</T>
+          </InlineStepper>
         </View>
       </Section>
       <View style={{ marginTop: space(6) }}>

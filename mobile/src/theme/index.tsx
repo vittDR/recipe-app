@@ -69,6 +69,18 @@ function withDrawn(scheme: Scheme): Shadows {
   return { ...s, chosen: `inset 0 0 0 1.5px ${c['accent-border']}`, must: `0 0 0 2px ${c.star}, 0 0 28px ${c.star}, ${s.raised}` };
 }
 
+/**
+ * The picked / not picked look of a chip, tile or card: the accent tint and
+ * ring when on; off, the surface on its card shadow. `wash` replaces the tint,
+ * `rest` the shadow when off (`null`: none), `off` the background when off.
+ */
+export function selectable({ c, shadow }: { c: Colors; shadow: Shadows }, on: boolean, o: { wash?: string; rest?: string | null; off?: string } = {}) {
+  return {
+    backgroundColor: on ? (o.wash ?? c['accent-soft']) : (o.off ?? c.surface),
+    boxShadow: on ? shadow.chosen : o.rest === null ? undefined : (o.rest ?? shadow.card),
+  };
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [pref, setPrefState] = useState<ThemePref>(() => {
     const p = savedPref();

@@ -16,9 +16,9 @@ import { allergenName } from '@shared/lib/noEat.ts';
 import { groupLabel, productLabel, searchProducts, useGroceryCatalog, useIngredientGroups } from '@shared/lib/products.ts';
 import { ALLERGENS } from '@shared/lib/tasteLists.ts';
 import { toggledIn } from '@shared/lib/sets.ts';
-import { Button, Chip, ChipRow, confirmSheet, IconButton, Input, List, ListRow, Press, SearchField, Sheet, T, toast } from '@/components/ui.tsx';
+import { Button, Chip, ChipRow, confirmSheet, InlineStepper, Input, List, ListRow, Press, SearchField, Sheet, T, toast } from '@/components/ui.tsx';
 import { StepGroup } from '@/features/onboarding/Step.tsx';
-import { radius, space, type, useTheme } from '@/theme/index.tsx';
+import { radius, space, type, selectable, useTheme } from '@/theme/index.tsx';
 import { useAllergies } from './Allergies.tsx';
 import { PickResults } from './PickResults.tsx';
 import { useDraft } from '@/lib/draft.ts';
@@ -150,7 +150,7 @@ export function EaterSheet({ open, eater, onClose }: {
                 <Press key={b} onPress={() => pickBand(b)} accessibilityRole="radio" accessibilityState={{ checked: on }}
                   style={{
                     flex: 1, alignItems: 'center', gap: 2, paddingVertical: space(4), paddingHorizontal: space(2), borderRadius: radius.lg,
-                    backgroundColor: on ? c['accent-soft'] : c.surface, boxShadow: on ? shadow.chosen : shadow.card,
+                    ...selectable({ c, shadow }, on),
                   }}>
                   <T v="callout" weight="600" center color={on ? 'accent-strong' : 'ink'}>
                     {t(`eaters.bands.${b === '14+' ? 'adult' : b === '4-8' ? 'young' : 'older'}`)}
@@ -163,13 +163,10 @@ export function EaterSheet({ open, eater, onClose }: {
         </StepGroup>
         <List>
           <ListRow key="portion" title={t('eaters.portion')} trailing={(
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
-              <IconButton name="minus" filled size={18} label={`${t('eaters.portion')} −`}
-                onPress={() => draft.portion > PORTION_MIN && stepPortion(-1)} />
+            <InlineStepper label={t('eaters.portion')} onMinus={() => stepPortion(-1)} minusDisabled={draft.portion <= PORTION_MIN}
+              onPlus={() => stepPortion(1)} plusDisabled={draft.portion >= PORTION_MAX}>
               <T v="headline" style={{ minWidth: 28, textAlign: 'center' }}>{portionText(draft.portion)}</T>
-              <IconButton name="plus" filled size={18} label={`${t('eaters.portion')} +`}
-                onPress={() => draft.portion < PORTION_MAX && stepPortion(1)} />
-            </View>
+            </InlineStepper>
           )} />
           <ListRow key="noEat" title={t('eaters.noEat')} meta={excluded.length ? excluded.join(', ') : undefined} chevron
             onPress={() => setView('exclusions')} />

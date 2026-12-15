@@ -15,7 +15,7 @@ import {
 } from '@shared/lib/deckOptions.ts';
 import { cap } from '@shared/lib/text.ts';
 import type { Mood } from '@shared/lib/types.ts';
-import { space, useTheme, type Colors } from '@/theme/index.tsx';
+import { space, selectable, useTheme, type Colors } from '@/theme/index.tsx';
 import { Icon } from './Icon.tsx';
 import { Button, PhotoDim, Press, Sheet, SheetHeader, T, thumbUrl } from './ui.tsx';
 
@@ -86,8 +86,7 @@ export function ChoiceTiles<T>({ label, choices, value, onChange }: {
             accessibilityState={{ checked: on }}
             style={{
               flex: 1, height: 66, borderRadius: 12, alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 2,
-              backgroundColor: on ? c['accent-wash'] : 'transparent',
-              boxShadow: on ? shadow.chosen : undefined,
+              ...selectable({ c, shadow }, on, { wash: c['accent-wash'], off: 'transparent', rest: null }),
             }}>
             <View style={{ width: 24, height: 24 }}>{ch.icon}</View>
             <T v="caption" color={on ? 'ink' : 'ink-2'} numberOfLines={1} style={{ fontSize: 12.5, lineHeight: 16, fontWeight: '600' }}>{ch.label}</T>
