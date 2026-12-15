@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  convertMeasure, fractionText, measuresIn, renderMeasures, shopAmountIn, stepIngredients, toCelsius, toFahrenheit, tokeniseMeasures,
+  amountIn, convertMeasure, fractionText, measuresIn, renderMeasures, shopAmountIn, stepIngredients, toCelsius, toFahrenheit, tokeniseMeasures,
   untokenise, usKitchenAmount, usShopAmount, type MeasureFormat,
 } from '../measures.ts';
 import { detectRegion, measureSystemOf, regionalAllergens } from '../region.ts';
@@ -72,6 +72,29 @@ test('usKitchenAmount: cups for what a US cook measures by the cup, ounces and p
     assert.deepEqual(usKitchenAmount(q, u, 'x'), { quantity: q, unit: u });
   }
   assert.deepEqual(usKitchenAmount(null, 'g'), { quantity: null, unit: 'g' });
+});
+
+test('amountIn: as typed in the reader\'s own system, converted for the other', () => {
+  // US typed, US reader: untouched.
+  for (const [q, u, n] of [[1.5, 'cup', 'flour'], [1 / 3, 'cup', 'sugar'], [8, 'oz', 'cheddar'], [0.75, 'lb', 'ground beef'], [4, 'tbsp', 'butter'], [0.25, 'tsp', 'salt'], [12, 'floz', 'milk'], [2, 'pinch', 'salt']] as const) {
+    assert.deepEqual(amountIn('us', q, u, n), { quantity: q, unit: u }, `${q} ${u} ${n}`);
+  }
+  // Metric typed, metric reader: untouched.
+  for (const [q, u] of [[263, 'g'], [125, 'ml'], [1.5, 'tbsp'], [2, 'piece']] as const) {
+    assert.deepEqual(amountIn('metric', q, u, 'flour'), { quantity: q, unit: u });
+  }
+  // Across: converted for the reader.
+  assert.deepEqual(amountIn('metric', 1.5, 'cup', 'flour'), { quantity: 200, unit: 'g' });
+  assert.deepEqual(amountIn('metric', 8, 'oz', 'cheddar'), { quantity: 225, unit: 'g' });
+  assert.deepEqual(amountIn('metric', 1, 'cup', 'milk'), { quantity: 250, unit: 'ml' });
+  assert.deepEqual(amountIn('us', 125, 'g', 'flour'), { quantity: 1, unit: 'cup' });
+  assert.deepEqual(amountIn('us', 450, 'g', 'chicken thigh'), { quantity: 1, unit: 'lb' });
+  // A scaled US amount that no longer reads well: the nearest measure.
+  assert.deepEqual(amountIn('us', 1.4, 'cup', 'flour'), { quantity: 1.3333, unit: 'cup' });
+  assert.deepEqual(amountIn('us', 0.2, 'tbsp'), { quantity: 0.625, unit: 'tsp' });
+  assert.deepEqual(amountIn('us', 0.1, 'cup', 'milk'), { quantity: 1.5, unit: 'tbsp' });
+  assert.deepEqual(amountIn('us', 2.6, 'oz', 'cheddar'), { quantity: 2.5, unit: 'oz' });
+  assert.deepEqual(amountIn('us', 1.4, 'pinch'), { quantity: 1, unit: 'pinch' });
 });
 
 test('usShopAmount: rounded to what a shopper writes, close to what the recipe needs', () => {

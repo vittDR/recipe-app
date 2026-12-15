@@ -10,6 +10,7 @@
 // tokeniseMeasures() writes them, renderMeasures() reads them.
 
 import { gramsPerCup } from './density.ts';
+import { kitchenAmount } from './ingredients.ts';
 import type { Amount } from './units.ts';
 import { unitDef, unitKey } from './units.ts';
 import type { MeasureSystem } from './region.ts';
@@ -98,17 +99,48 @@ function metricOf(quantity: number, unit: string | null): { value: number; kind:
   return { value: quantity * d.factor, kind: d.kind };
 }
 
+/** Units of the US system; a US reader sees amounts in them as typed. */
+export const US_UNITS: ReadonlySet<string> = new Set(['cup', 'oz', 'lb', 'floz', 'pt', 'qt', 'gal']);
+/** Spoons and pinches, in both systems. */
+const SPOONS: ReadonlySet<string> = new Set(['tbsp', 'tsp', 'pinch']);
+
+/** Reads well as typed: a whole number or common fraction, and not too small for its spoon. */
+function readable(q: number, u: string): boolean {
+  if (fractionText(q) === null) return false;
+  if (u === 'tbsp') return q >= 0.5;
+  if (u === 'tsp') return q >= 0.125;
+  if (u === 'pinch') return Number.isInteger(q);
+  return true;
+}
+
+/**
+ * An amount already in US measure: as typed when it reads well ("⅓ cup",
+ * "4 tbsp", "12 oz"), else in the nearest measure a cook has, which is what
+ * a scaled recipe needs (1.4 cups → 1⅓ cups, 0.1 cup → 1½ tbsp).
+ */
+function usTidy(q: number, u: string): Amount {
+  if (readable(q, u)) return { quantity: q, unit: u };
+  if (u === 'cup') return q < 0.25 ? usVolume(q * CUP_ML) : { quantity: nearestCupFraction(q), unit: 'cup' };
+  if (u === 'tbsp') return usVolume(q * TBSP_ML);
+  if (u === 'tsp') return usVolume(q * TSP_ML);
+  if (u === 'pinch') return { quantity: Math.max(1, Math.round(q)), unit: 'pinch' };
+  return { quantity: nearest(q, [1, 0.5, 0.25]), unit: u };
+}
+
 /**
  * A recipe amount as a US cook writes it: cups and spoons for liquids and for
  * solids measured by the cup (flour, rice, grated cheese, herbs...),
  * tablespoons of butter, ounces and pounds for the rest (meat, vegetables,
  * pasta). Under ½ oz, spoons: by the ingredient's density when we know it
  * (10 g grated ginger → 1½ tbsp), else ¼ oz, else teaspoons of a spice.
- * Spoons, pinches, pieces, cloves and cans stay as they are.
+ * US measures and spoons stay as typed when they read well (usTidy); pieces,
+ * cloves and cans as they are.
  */
 export function usKitchenAmount(quantity: number | null, unit: string | null, name?: string | null): Amount {
   const u = unitKey(unit);
-  if (quantity === null || !(quantity > 0) || !u || u === 'tbsp' || u === 'tsp' || u === 'pinch') return { quantity, unit };
+  if (quantity === null || !(quantity > 0) || !u) return { quantity, unit };
+  // Already a US measure (or a spoon): as typed.
+  if (US_UNITS.has(u) || SPOONS.has(u)) return usTidy(quantity, u);
   const m = metricOf(quantity, u);
   if (!m) return { quantity, unit };
   if (m.kind === 'volume') return usVolume(m.value);
@@ -123,6 +155,18 @@ export function usKitchenAmount(quantity: number | null, unit: string | null, na
   const perCup = density && (BY_CUP.has(name!) || m.value < OZ_G / 2) ? density : undefined;
   if (perCup) return usVolume((m.value / perCup) * CUP_ML);
   return usWeight(m.value);
+}
+
+/**
+ * The conversion engine: a recipe amount in a reader's system, whatever it
+ * was typed in. Stored amounts are never converted; this is how they read.
+ * Metric: kitchenAmount (cups of flour in grams, 8 oz as 225 g); US:
+ * usKitchenAmount. An amount already in the reader's system reads as typed.
+ * Mirrored in SQL by public.amount_in() (migration 20270104000001_amounts.sql);
+ * scripts/check-amounts.ts checks both give the same.
+ */
+export function amountIn(system: MeasureSystem, quantity: number | null, unit: string | null, name?: string | null): Amount {
+  return system === 'us' ? usKitchenAmount(quantity, unit, name) : kitchenAmount(quantity, unit, name ? { name } : null);
 }
 
 /**

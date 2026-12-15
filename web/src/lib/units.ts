@@ -5,8 +5,8 @@
 // measures (logic/measures.ts), with fractions: "1½ cups"; small weights in
 // spoons, by the ingredient ("10 g ginger" → "1½ tbsp").
 
-import { combineAmounts, kitchenAmount, type CatalogEntry } from '@logic/ingredients.ts';
-import { fractionText, renderMeasures, stepIngredients, usKitchenAmount, usShopAmount } from '@logic/measures.ts';
+import { combineAmounts, type CatalogEntry } from '@logic/ingredients.ts';
+import { amountIn, fractionText, renderMeasures, stepIngredients, usShopAmount } from '@logic/measures.ts';
 import { unitKey } from '@logic/units.ts';
 import { useI18n } from '@platform/i18n';
 import { useMeasureSystem } from './region.ts';
@@ -52,10 +52,9 @@ export function useAmount() {
   /** On a recipe, whole items read as a bare count: "2", not "2 pcs". */
   const recipeAmount = (quantity: number | null, unit: string | null) =>
     format(quantity, unit?.trim().toLowerCase() === 'piece' ? null : unit);
-  /** An amount in the measure a cook uses (kitchenAmount): "1,25 kg", "1 c. à s.", "1 pincée"; "1 cup", "8 oz" in the US. */
+  /** An amount in the measure a cook uses (amountIn): "1,25 kg", "1 c. à s.", "1 pincée"; "1 cup", "8 oz" in the US; as typed when it's in the reader's system. */
   const kitchenText = (quantity: number | null, unit: string | null, entry?: CatalogEntry) => {
-    const metric = kitchenAmount(quantity, unit, entry);
-    const shown = us ? usKitchenAmount(metric.quantity, metric.unit, entry?.name) : metric;
+    const shown = amountIn(system, quantity, unit, entry?.name);
     return recipeAmount(shown.quantity, shown.unit);
   };
   /** Several lines of one item, in one unit: "1.5 cloves" + "1 tsp" of garlic reads "2 cloves" or so; shown in the measure a cook uses (kitchenAmount). */

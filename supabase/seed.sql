@@ -1078,6 +1078,7 @@ where p.household_id is null and p.ingredient = v.ingredient and p.name_en is di
 -- products that have no default yet, never overwrites one.
 select public.apply_product_defaults();
 select public.apply_product_region_defaults();
+select public.apply_ingredient_densities();
 
 -- Fat, carbohydrate and fibre per 100 g (approximate, like kcal and protein
 -- above) and classification traits, read by logic/classify.ts to describe a
