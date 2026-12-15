@@ -634,11 +634,14 @@ export function gatherStart(kind: LoaderKind, fan: FanPose[], deck: { x: number;
 }
 
 /** Which copy line shows `elapsed` ms after the tap: -1 none yet, then 0, 1, 2. */
-/** When each copy line shows (ms after the tap): the card trick's four are scripted to its motion (and the last one holds). */
+/**
+ * When each copy line shows (ms after the tap): the card trick's four are scripted to its motion, then
+ * "Still shuffling…" as it goes on into Cut & mix (and holds).
+ */
 export function copyTimes(kind: LoaderKind): readonly number[] {
   return kind === 'cardTrick' ? CARD_TRICK_COPY : DEAL.copyAt;
 }
-const CARD_TRICK_COPY = [300, 1600, 3200, 4000] as const;
+const CARD_TRICK_COPY = [300, 1600, 3200, 4000, CARD_TRICK_LOOP] as const;
 
 /** Which copy line shows `elapsed` ms after the tap: -1 none yet, then 0, 1, … */
 export function copyStep(elapsed: number, times: readonly number[] = DEAL.copyAt): number {
