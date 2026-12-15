@@ -32,6 +32,12 @@ export function serve(handler: (req: Request) => Response | Promise<Response>): 
   });
 }
 
+/** The request's JSON body when it is an object (not an array, not a value), else null. */
+export async function readObject(req: Request): Promise<Record<string, unknown> | null> {
+  const raw: unknown = await req.json().catch(() => null);
+  return raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : null;
+}
+
 // Projects on the newer API keys may not expose the legacy anon / service_role
 // keys to functions; SECRET_KEY and PUBLISHABLE_KEY are then set as function
 // secrets (the CLI refuses names starting with SUPABASE_).

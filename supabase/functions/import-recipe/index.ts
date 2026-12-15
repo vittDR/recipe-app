@@ -13,7 +13,7 @@
 // to typing the recipe in. Every address fetched, share-link redirects included,
 // goes through the same checks (fetchFinal).
 
-import { json, requireMember, serve, serviceClient, type Caller } from '../_shared/http.ts';
+import { json, readObject, requireMember, serve, serviceClient, type Caller } from '../_shared/http.ts';
 import { classifyRecipe } from '../_shared/logic/classify.ts';
 import { rolesOfRecipe } from '../_shared/logic/roles.ts';
 import { extractJsonLdRecipe, totalMinutes, type ExtractedRecipe } from '../_shared/logic/jsonld.ts';
@@ -522,8 +522,8 @@ async function save(caller: Caller, r: SaveBody): Promise<Response> {
 serve(async (req) => {
   const caller = await requireMember(req);
   if (caller instanceof Response) return caller;
-  const body = await req.json().catch(() => null);
-  if (!body || typeof body !== 'object') return json({ error: 'bad_body' }, 400);
+  const body = await readObject(req);
+  if (!body) return json({ error: 'bad_body' }, 400);
 
   if (body.action === 'preview') return await preview(body);
   if (body.action === 'save') {

@@ -253,16 +253,20 @@ export function passesHardFilters(recipe: CandidateRecipe, members: DeckMember[]
   // The recipe as it's still made when every optional line is left out.
   const essential = recipe.productIds?.filter((id) => !recipe.optionalProductIds?.includes(id));
   const names = recipe.allIngredients ?? recipe.ingredientNames;
-  for (const m of members) {
-    if (!fitsDiet(recipe.dietClass, m.diet, recipe.tags)) return false;
-    if (usesProduct(essential, m.never)) return false;
-    if (m.allergies?.length && names.some((n) => m.allergies!.includes(n.toLowerCase()))) return false;
-  }
-  for (const e of opts.extraEaters ?? []) {
-    if (usesProduct(essential, e.never)) return false;
-    if (e.allergies.length && names.some((n) => e.allergies.includes(n.toLowerCase()))) return false;
-  }
-  return true;
+  // Members also keep to their diet; everyone eating keeps off what they never eat and their allergies.
+  if (!members.every((m) => fitsDiet(recipe.dietClass, m.diet, recipe.tags))) return false;
+  return ![...members, ...(opts.extraEaters ?? [])].some((e) => usesProduct(essential, e.never) || allergicTo(names, e.allergies));
+}
+
+/** Allergy lists as sets, made once per list: every recipe of a deal is checked against the same ones. */
+const allergySets = new WeakMap<readonly string[], Set<string>>();
+
+/** Whether any of a recipe's ingredient names is on an allergy list (lowercase catalogue names). */
+function allergicTo(names: readonly string[], allergies: readonly string[] | null | undefined): boolean {
+  if (!allergies?.length) return false;
+  let set = allergySets.get(allergies);
+  if (!set) allergySets.set(allergies, (set = new Set(allergies)));
+  return names.some((n) => set.has(n.toLowerCase()));
 }
 
 function moodScore(recipe: CandidateRecipe, mood: Mood | undefined): number {

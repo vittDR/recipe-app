@@ -1,20 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import type { RecipeClassification } from '../classify.ts';
-import { platesOf } from '../plate.ts';
 import { OFF_WEEKNIGHT, quizPrior, quizRelevance } from '../quiz.ts';
 import { fitStyle, nextQuizCard, quizBeliefs, type QuizCandidate, STYLE_REGIONS } from '../style.ts';
 import { mulberry32 as rng } from '../random.ts';
+import { libraryWithPlates, quizPoolOf } from './helpers.ts';
 
-interface Row {
-  id: string; title: string; hasPhoto: boolean; features: string[]; facets: string[];
-  classification: RecipeClassification; withoutOptional: RecipeClassification | null;
-}
-const library = (JSON.parse(readFileSync(new URL('./fixtures/library.json', import.meta.url), 'utf8')) as Row[])
-  .map((r) => ({ ...r, plates: platesOf(r.classification, r.withoutOptional) }))
-  .filter((r) => r.plates.length > 0);
-const pool: QuizCandidate[] = library.map((r) => ({ id: r.id, plate: r.plates[0], features: r.features, facets: r.facets, hasPhoto: r.hasPhoto }));
+const library = libraryWithPlates({ withPlatesOnly: true });
+const pool = quizPoolOf(library);
 const byId = new Map(library.map((r) => [r.id, r]));
 
 

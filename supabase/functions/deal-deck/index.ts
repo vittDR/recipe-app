@@ -4,7 +4,7 @@
 // extra_eaters: household_eaters at the table (absent: all of them).
 // guests: people eating here exceptionally, one plain portion each (0 to portions.ts MAX_GUESTS; absent: none).
 
-import { json, requireMember, serve, serviceClient } from '../_shared/http.ts';
+import { json, readObject, requireMember, serve, serviceClient } from '../_shared/http.ts';
 import { buildDeck, OCCASIONAL_DAYS, ROTATION_DAYS, type CandidateRecipe, type DeckMember, type Diet, type Mood, type RecipeHistory } from '../_shared/logic/deck.ts';
 import { deckFacets, normaliseFilters } from '../_shared/logic/deckFilters.ts';
 import { normaliseEquipment } from '../_shared/logic/facets.ts';
@@ -57,8 +57,7 @@ serve(async (req) => {
   const { userId, householdId } = caller;
   const admin = serviceClient();
 
-  const raw = await req.json().catch(() => null);
-  const body = (raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}) as Record<string, unknown>;
+  const body = (await readObject(req)) ?? {};
   const mood: Mood = MOODS.includes(body.mood as Mood) ? body.mood as Mood : 'any';
   const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
   const maxMinutes = (num(body.max_minutes) ?? 0) > 0 ? Math.round(num(body.max_minutes)!) : null;
@@ -239,7 +238,11 @@ serve(async (req) => {
   // An allergy stands for catalogue ingredients: an allergen for every ingredient and preparation
   // linked to it, a group for its ingredients, an ingredient for itself. Members and extra eaters alike.
   const linkedTo = new Map<string, string[]>();
-  for (const l of allergenLinks.data ?? []) linkedTo.set(l.allergen, [...(linkedTo.get(l.allergen) ?? []), l.ingredient as string]);
+  for (const l of allergenLinks.data ?? []) {
+    const list = linkedTo.get(l.allergen);
+    if (list) list.push(l.ingredient as string);
+    else linkedTo.set(l.allergen, [l.ingredient as string]);
+  }
   const allergyIngredients = (a: { allergen?: string | null; ingredient?: string | null; group_key?: string | null }): string[] =>
     a.ingredient ? [a.ingredient]
       : a.group_key ? groups.find((x) => x.key === a.group_key)?.ingredients ?? []

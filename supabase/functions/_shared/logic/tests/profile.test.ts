@@ -2,9 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildProfile, signalsFor, occasionalKinds, pickStarterSet, signalWeight, type Signal } from '../profile.ts';
 import type { RecipeClassification } from '../classify.ts';
+import { isoDaysAgo } from './helpers.ts';
 
 const now = Date.UTC(2026, 5, 1);
-const at = (daysAgo = 0) => new Date(now - daysAgo * 86_400_000).toISOString();
+const at = (daysAgo = 0) => isoDaysAgo(now, daysAgo);
 
 test('signals weigh by what they say', () => {
   const f = ['dish:curry', 'intent:comfort'];
