@@ -1,4 +1,4 @@
--- Fixes from docs/DB-AUDIT-2026-12.md (migrations/20270106000001_db_audit_fixes.sql):
+-- Fixes from docs/DB-AUDIT-2026-12.md (migrations/20270107000001_db_audit_fixes.sql):
 -- time zones checked, catalog fingerprints stored, recipe lines carry their
 -- household and ingredient, classification cleared per statement, the
 -- population snapshot gives the old numbers, retention, regions and locales.

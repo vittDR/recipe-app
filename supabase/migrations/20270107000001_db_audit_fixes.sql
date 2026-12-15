@@ -28,8 +28,8 @@ create trigger households_timezone_check
 
 -- ---------------------------------------------------------------------------
 -- S2. Prompts and reminders in one set-based statement instead of a loop with
--- a few queries per household. Same rules as before: the latest slot today or
--- yesterday, sent within two hours, once a day, only on cook-at-home days, and
+-- a few queries per household. Same rules as the loop in
+-- 20270106000002_sql_helpers.sql: the latest slot (due_slot), sent within two hours, once a day, only on cook-at-home days, and
 -- not when the evening already has a deck (prompt) or a dinner (reminder).
 -- Overlapping runs skip instead of sending twice.
 -- ---------------------------------------------------------------------------
@@ -47,23 +47,16 @@ begin
     return 0;
   end if;
 
-  with local as (
-    select h.id, h.name, h.prompt_time, h.reminder_time, h.last_prompt_on, h.last_reminder_on,
-           (p_now at time zone h.timezone) as ts
+  with slots as (
+    -- due_slot() (20270106000002_sql_helpers.sql): the evening due at local time, for two hours.
+    select h.id, h.name, k.kind, k.day
     from public.households h
-  ), slots as (
-    select l.id, l.name, k.kind, k.slot::date as day
-    from local l
     cross join lateral (values
-      ('prompt', l.ts::date + l.prompt_time
-         - case when l.ts::date + l.prompt_time > l.ts then interval '1 day' else interval '0' end,
-       l.last_prompt_on),
-      ('reminder', l.ts::date + l.reminder_time
-         - case when l.ts::date + l.reminder_time > l.ts then interval '1 day' else interval '0' end,
-       l.last_reminder_on)
-    ) as k(kind, slot, last_on)
-    where l.ts < k.slot + interval '2 hours'
-      and k.last_on is distinct from k.slot::date
+      ('prompt', public.due_slot(p_now at time zone h.timezone, h.prompt_time), h.last_prompt_on),
+      ('reminder', public.due_slot(p_now at time zone h.timezone, h.reminder_time), h.last_reminder_on)
+    ) as k(kind, day, last_on)
+    where k.day is not null
+      and k.last_on is distinct from k.day
   ), due as (
     select s.* from slots s
     where public.is_cook_day(s.id, s.day)
@@ -127,29 +120,37 @@ create policy invites_select on public.invites for select to authenticated
 -- member_goals: the person writes theirs; the household reads them.
 drop policy if exists goals_all on public.member_goals;
 drop policy if exists goals_household_select on public.member_goals;
+drop policy if exists goals_select on public.member_goals;
 create policy goals_select on public.member_goals for select to authenticated
   using (user_id = (select auth.uid())
          or user_id in (select m.user_id from public.household_members m
                         where m.household_id = (select public.my_household_id())));
+drop policy if exists goals_insert on public.member_goals;
 create policy goals_insert on public.member_goals for insert to authenticated
   with check (user_id = (select auth.uid()));
+drop policy if exists goals_update on public.member_goals;
 create policy goals_update on public.member_goals for update to authenticated
   using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+drop policy if exists goals_delete on public.member_goals;
 create policy goals_delete on public.member_goals for delete to authenticated
   using (user_id = (select auth.uid()));
 
 -- taste_rules: the person's own; diets and nevers readable by the household.
 drop policy if exists taste_all on public.taste_rules;
 drop policy if exists taste_rules_household_read on public.taste_rules;
+drop policy if exists taste_rules_select on public.taste_rules;
 create policy taste_rules_select on public.taste_rules for select to authenticated
   using (user_id = (select auth.uid())
          or (kind in ('diet', 'never')
              and user_id in (select m.user_id from public.household_members m
                              where m.household_id = (select public.my_household_id()))));
+drop policy if exists taste_rules_insert on public.taste_rules;
 create policy taste_rules_insert on public.taste_rules for insert to authenticated
   with check (user_id = (select auth.uid()));
+drop policy if exists taste_rules_update on public.taste_rules;
 create policy taste_rules_update on public.taste_rules for update to authenticated
   using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+drop policy if exists taste_rules_delete on public.taste_rules;
 create policy taste_rules_delete on public.taste_rules for delete to authenticated
   using (user_id = (select auth.uid()));
 
@@ -202,11 +203,14 @@ drop policy if exists ingredients_select on public.recipe_ingredients;
 drop policy if exists ingredients_write on public.recipe_ingredients;
 create policy ingredients_select on public.recipe_ingredients for select to authenticated
   using (household_id is null or household_id = (select public.my_household_id()));
+drop policy if exists ingredients_insert on public.recipe_ingredients;
 create policy ingredients_insert on public.recipe_ingredients for insert to authenticated
   with check (household_id = (select public.my_household_id()));
+drop policy if exists ingredients_update on public.recipe_ingredients;
 create policy ingredients_update on public.recipe_ingredients for update to authenticated
   using (household_id = (select public.my_household_id()))
   with check (household_id = (select public.my_household_id()));
+drop policy if exists ingredients_delete on public.recipe_ingredients;
 create policy ingredients_delete on public.recipe_ingredients for delete to authenticated
   using (household_id = (select public.my_household_id()));
 

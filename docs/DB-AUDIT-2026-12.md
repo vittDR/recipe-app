@@ -6,7 +6,7 @@ Severity: **P0** = fix before production, **P1** = fix before growth (≈1k hous
 
 ## Status (done on this branch)
 
-`migrations/20270106000001_db_audit_fixes.sql`, tested by `tests/db_audit_fixes_test.sql`, covers the fixes that need no app change. What the apps and edge functions read keeps its shape.
+`migrations/20270107000001_db_audit_fixes.sql`, tested by `tests/db_audit_fixes_test.sql`, covers the fixes that need no app change. What the apps and edge functions read keeps its shape.
 
 | Finding | Done |
 | --- | --- |
