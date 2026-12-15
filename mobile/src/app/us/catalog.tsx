@@ -13,6 +13,7 @@ import { must, supabase } from '@platform/supabase';
 import { forgetSharedProducts } from '@shared/lib/products.ts';
 import type { Aisle } from '@shared/lib/types.ts';
 import { useAmount } from '@shared/lib/units.ts';
+import { toggledIn } from '@shared/lib/sets.ts';
 import {
   Button, Chip, ChipRow, Field, IconButton, Input, List, ListRow, Screen, SearchField, Section, Segmented, Sheet, SheetHeader, Spinner, T, toast,
 } from '@/components/ui.tsx';
@@ -123,7 +124,7 @@ function ProductEditor({ product, onClose, onSaved }: {
   }, [product]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const choices = [...new Set([...GROCERY_UNITS, ...units, ...(unit ? [unit] : [])])];
-  const toggleUnit = (u: string) => setUnits((us) => (us.includes(u) ? us.filter((x) => x !== u) : [...us, u]));
+  const toggleUnit = (u: string) => setUnits((us) => toggledIn(us, u));
   const addCustom = () => {
     const u = customUnit.trim().toLowerCase();
     if (!u) return;

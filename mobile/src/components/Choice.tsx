@@ -87,7 +87,7 @@ export function ChoiceTiles<T>({ label, choices, value, onChange }: {
             style={{
               flex: 1, height: 66, borderRadius: 12, alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 2,
               backgroundColor: on ? c['accent-wash'] : 'transparent',
-              boxShadow: on ? `inset 0 0 0 1.5px ${c['accent-border']}` : undefined,
+              boxShadow: on ? shadow.chosen : undefined,
             }}>
             <View style={{ width: 24, height: 24 }}>{ch.icon}</View>
             <T v="caption" color={on ? 'ink' : 'ink-2'} numberOfLines={1} style={{ fontSize: 12.5, lineHeight: 16, fontWeight: '600' }}>{ch.label}</T>

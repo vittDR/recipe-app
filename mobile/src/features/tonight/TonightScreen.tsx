@@ -17,7 +17,7 @@ import { fanPoses, useDealCopy, useDealPace, type FanPose } from '@shared/lib/de
 import { type MealRecipe, useTonight } from '@shared/lib/tonight.ts';
 import { DateSheet, DayCell, StatPills, useWeekdayNames } from '@/components/Choice.tsx';
 import {
-  Avatar, AvatarPair, Button, Card, confirmSheet, Icon, List, ListRow, Press, RecipePhoto, Screen, Section, Spinner, T, TabHeader, Tag, thumbUrl,
+  Avatar, AvatarPair, Button, Card, confirmSheet, Icon, IconTile, List, ListRow, Press, RecipePhoto, Screen, Section, Spinner, T, TabHeader, Tag, thumbUrl,
 } from '@/components/ui.tsx';
 import { AddToListSheet } from '@/features/groceries/AddToListSheet.tsx';
 import { RateSheet, Stars } from '@/features/recipes/Rating.tsx';
@@ -25,7 +25,7 @@ import { radius, space, type, useTheme } from '@/theme/index.tsx';
 import { DealLoader, preloadPhoto } from './DealLoader.tsx';
 import { DealArt, JoinArt } from './DeckArt.tsx';
 import { DeckSettingsBar, DeckSettingsSheet, Notice } from './DeckSettings.tsx';
-import { GlassBadge, IconTile, PersonProgress } from './parts.tsx';
+import { GlassBadge, PersonProgress } from './parts.tsx';
 import { PickRecipeSheet, RowThumb } from './PickRecipeSheet.tsx';
 import { WeekSheet, WeekStrip } from './WeekStrip.tsx';
 
@@ -344,7 +344,7 @@ export function TonightScreen() {
         {error && !settingsOpen && <Notice>{error}</Notice>}
         {!shared && (
           <List>
-            <ListRow href="/us/invite" tile="accent" icon={<Icon name="people" size={18} color={c['accent-text']} />} title={t('tonight.noPartner')} />
+            <ListRow href="/us/invite" tile="accent" icon="people" title={t('tonight.noPartner')} />
           </List>
         )}
         {upcomingSection}

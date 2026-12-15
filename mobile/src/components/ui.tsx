@@ -164,7 +164,7 @@ export function Chip({ pressed, onPress, children, onRemove, removeLabel, varian
     flexDirection: 'row', alignItems: 'center', gap: space(2),
     minHeight: fact ? 34 : 38, paddingHorizontal: fact ? space(4) : space(5), borderRadius: radius.chip,
     backgroundColor: fact ? c.sunken : variant === 'dashed' ? undefined : on ? c['accent-soft'] : c.surface,
-    boxShadow: fact || variant === 'dashed' ? undefined : on ? `inset 0 0 0 1.5px ${c['accent-border']}` : shadow.card,
+    boxShadow: fact || variant === 'dashed' ? undefined : on ? shadow.chosen : shadow.card,
     borderWidth: variant === 'dashed' ? 1.5 : 0, borderStyle: 'dashed', borderColor: c['line-strong'],
   };
   const label = (
@@ -239,8 +239,36 @@ export function List({ children, style }: { children: ReactNode; style?: StylePr
  * of detail, then trailing controls or a chevron. A link with `href`, a
  * button with `onPress`, otherwise a plain row (its controls are in `trailing`).
  */
+/** What a tile's colour means: terracotta for tonight and actions, sage for groceries and home, iris for the partner. */
+export type Tone = 'accent' | 'sage' | 'iris' | 'plain';
+
+/** Each tone's tile background and the icon colour on it. */
+export function toneColors(c: Colors): Record<Tone, readonly [bg: string, fg: string]> {
+  return {
+    accent: [c['accent-tile'], c['accent-text']], sage: [c['sage-soft'], c['sage-strong']],
+    iris: [c['iris-soft'], c['iris-strong']], plain: [c.sunken, c['ink-2']],
+  };
+}
+
+/** A rounded tile holding an icon, tinted by meaning: 34 pt in rows, 40 pt on cards. */
+export function IconTile({ name, tone = 'accent', size = 40, iconSize = size >= 40 ? 20 : 18, filled, solid }: {
+  name: IconName; tone?: Tone; size?: number; iconSize?: number; filled?: boolean;
+  /** The tone's strong colour with a white icon (the groceries card). */
+  solid?: boolean;
+}) {
+  const { c } = useTheme();
+  const tones = toneColors(c);
+  const [bg, fg] = solid ? [tone === 'sage' ? c['sage-fill'] : tones[tone][1], c['on-accent']] : tones[tone];
+  return (
+    <View style={{ width: size, height: size, borderRadius: size >= 40 ? 12 : 10, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name={name} size={iconSize} filled={filled} color={fg} />
+    </View>
+  );
+}
+
 export function ListRow({ icon, title, badge, meta, href, onPress, trailing, chevron = !!href, accent, value, tile, checked, numberOfLines }: {
-  icon?: ReactNode;
+  /** A node, or with `tile` an icon name. */
+  icon?: ReactNode | IconName;
   /** Pass a string: the row then styles it (bold when there is a meta line). */
   title: ReactNode;
   /** A tag after the title ("Le plus rapide"); keeps the title's card-heading weight. */
@@ -254,8 +282,8 @@ export function ListRow({ icon, title, badge, meta, href, onPress, trailing, che
   accent?: boolean;
   /** A muted value before the chevron ("17:30", "14 articles"). */
   value?: ReactNode;
-  /** Puts the icon in a 34 pt tile in this section colour (settings rows). */
-  tile?: 'accent' | 'sage' | 'iris' | 'plain';
+  /** Puts the icon in a 34 pt tile in this section colour (settings rows); an icon name is then drawn in the tile's colour. */
+  tile?: Tone;
   /** Struck through and muted (a bought grocery). */
   checked?: boolean;
   numberOfLines?: number;
@@ -263,12 +291,13 @@ export function ListRow({ icon, title, badge, meta, href, onPress, trailing, che
   // A row with a meta line is a card heading: its title is bold, the meta muted under it.
   const { c } = useTheme();
   const router = useRouter();
-  const tiles = { accent: [c['accent-tile'], c['accent-text']], sage: [c['sage-soft'], c['sage-strong']], iris: [c['iris-soft'], c['iris-strong']], plain: [c.sunken, c['ink-2']] } as const;
   const body = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(4), minHeight: 48, paddingVertical: space(3), paddingHorizontal: space(6) }}>
-      {icon && (tile
-        ? <View style={{ width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: tiles[tile][0] }}>{icon}</View>
-        : <View style={{ minWidth: 24, alignItems: 'center', justifyContent: 'center' }}>{icon}</View>)}
+      {icon && (tile && typeof icon === 'string'
+        ? <IconTile name={icon as IconName} tone={tile} size={34} />
+        : tile
+          ? <View style={{ width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: toneColors(c)[tile][0] }}>{icon}</View>
+          : <View style={{ minWidth: 24, alignItems: 'center', justifyContent: 'center' }}>{icon}</View>)}
       <View style={{ flex: 1, minWidth: 0 }}>
         {(() => {
           const text = typeof title === 'string'

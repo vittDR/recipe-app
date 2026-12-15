@@ -27,22 +27,6 @@ export function GlassBadge({ children, icon, star, style }: { children: ReactNod
   );
 }
 
-/** A 34–40 pt rounded tile holding an icon, tinted by meaning. */
-export function IconTile({ name, tone = 'accent', size = 40, filled, solid }: {
-  name: IconName; tone?: 'accent' | 'sage' | 'iris' | 'plain'; size?: number; filled?: boolean;
-  /** The tone's strong colour with a white icon (the groceries card). */
-  solid?: boolean;
-}) {
-  const { c } = useTheme();
-  const tiles = { accent: [c['accent-tile'], c['accent-text']], sage: [c['sage-soft'], c['sage-strong']], iris: [c['iris-soft'], c['iris-strong']], plain: [c.sunken, c['ink-2']] } as const;
-  const [bg, fg] = solid ? [tone === 'sage' ? c['sage-fill'] : tiles[tone][1], c['on-accent']] : tiles[tone];
-  return (
-    <View style={{ width: size, height: size, borderRadius: size >= 40 ? 12 : 10, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
-      <Icon name={name} size={size >= 40 ? 20 : 18} filled={filled} color={fg} />
-    </View>
-  );
-}
-
 /** "Name ━━━━── 12 / 15": how far a partner is through the deck, in iris. */
 export function PersonProgress({ name, n, total }: { name?: string; n: number; total: number }) {
   const { c } = useTheme();

@@ -9,6 +9,7 @@ import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
 import type { DeckData } from './deckData.ts';
 import type { DeckCard, Verdict } from './types.ts';
+import { toggled } from './sets.ts';
 
 /** Dragged this far (px) right or left: yes or pass. */
 export const SWIPE_X = 100;
@@ -46,12 +47,6 @@ export function timeoutSignal(ms: number): AbortSignal {
   setTimeout(() => ctrl.abort(), ms);
   return ctrl.signal;
 }
-
-const without = (s: Set<string>, id: string) => {
-  const next = new Set(s);
-  next.delete(id);
-  return next;
-};
 
 export interface Leaving { id: string; verdict: Verdict }
 
@@ -119,7 +114,7 @@ export function useSwipeDeck(data: DeckData, { onDone, onError, onDecide, onUndo
       }
     }).catch(() => {
       failed.current.add(recipeId);
-      setSwiped((s) => without(s, recipeId));
+      setSwiped((s) => toggled(s, recipeId, false));
       setHistory((h) => h.filter((x) => x.id !== recipeId));
       onError();
     });
@@ -145,7 +140,7 @@ export function useSwipeDeck(data: DeckData, { onDone, onError, onDecide, onUndo
     const last = remaining.length === 1;
     const timer = setTimeout(() => {
       timers.current.delete(timer);
-      setSwiped((s) => new Set(s).add(id));
+      setSwiped((s) => toggled(s, id, true));
       setHistory((h) => [...h, { id, verdict }]);
       setLeaving(null);
       if (last) void saved.then(onDone);
@@ -161,7 +156,7 @@ export function useSwipeDeck(data: DeckData, { onDone, onError, onDecide, onUndo
     setUndoing(true);
     setPinned(last.id);
     setHistory((h) => h.slice(0, -1));
-    setSwiped((s) => without(s, last.id));
+    setSwiped((s) => toggled(s, last.id, false));
     setReturning(last);
     onUndo?.();
     const run = queue.current.then(async (): Promise<{ back: unknown; error: unknown }> => {
@@ -173,7 +168,7 @@ export function useSwipeDeck(data: DeckData, { onDone, onError, onDecide, onUndo
     const { back, error } = await run;
     setUndoing(false);
     if (error || !back) {
-      setSwiped((s) => new Set(s).add(last.id));
+      setSwiped((s) => toggled(s, last.id, true));
       setHistory((h) => [...h, last]);
       setReturning(null);
       onError();
@@ -181,7 +176,7 @@ export function useSwipeDeck(data: DeckData, { onDone, onError, onDecide, onUndo
     }
     if (back !== last.id) {
       // The server took back a different choice (made on another device): show that one instead.
-      setSwiped((s) => without(new Set(s).add(last.id), back as string));
+      setSwiped((s) => toggled(toggled(s, last.id, true), back as string, false));
       setHistory((h) => [...h.filter((x) => x.id !== back), last]);
       setReturning(null);
       setPinned(back as string);

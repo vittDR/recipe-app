@@ -8,8 +8,8 @@ import { useLive, useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
-import { Button, Chip, Icon, List, ListRow, Sheet, SheetHeader, Stepper, Switch } from '@/components/ui.tsx';
-import { space, useTheme } from '@/theme/index.tsx';
+import { Button, Chip, List, ListRow, Sheet, SheetHeader, Stepper, Switch } from '@/components/ui.tsx';
+import { space } from '@/theme/index.tsx';
 
 interface Prefs {
   push_muted: string[];
@@ -42,7 +42,6 @@ function TimeSheet({ open, title, value, onClose, onDone }: {
 
 export function TimedNotifications() {
   const { t } = useI18n();
-  const { c } = useTheme();
   const { userId, household, refresh } = useSession();
   const save = useSave();
   const [editing, setEditing] = useState<'prompt_time' | 'reminder_time' | null>(null);
@@ -75,7 +74,7 @@ export function TimedNotifications() {
         {rows.map((r) => {
           const on = !!prefs && !prefs.push_muted.includes(r.kind);
           return (
-            <ListRow key={r.kind} tile="accent" icon={<Icon name={r.icon} size={18} color={c['accent-text']} />} title={r.title} trailing={(
+            <ListRow key={r.kind} tile="accent" icon={r.icon} title={r.title} trailing={(
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
                 {on && <Chip onPress={() => setEditing(r.field)}>{r.time}</Chip>}
                 <Switch checked={on} disabled={!prefs} label={r.title} onChange={(v) => void toggle(r.kind, v)} />

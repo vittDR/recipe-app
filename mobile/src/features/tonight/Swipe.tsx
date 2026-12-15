@@ -146,7 +146,7 @@ function SwipeCard({ card, role, leaving, returnFrom, pull, data, details, onVer
   const face = useAnimatedStyle(() => ({ opacity: risen.get() }));
 
   const glow = wanted || verdict === 'must'
-    ? `0 0 0 2px ${c.star}, 0 0 28px ${c.star}, ${shadow.raised}`
+    ? shadow.must
     : role === 'peek' ? undefined : shadow.raised;
   return (
     <GestureDetector gesture={gesture}>
@@ -296,7 +296,7 @@ function DealHero({ card, data, details, area }: { card: DeckCard; data: DeckDat
         <Animated.View style={[fill, { backfaceVisibility: 'hidden' }, back]}><CardBack color={hero.color} shadow={false} /></Animated.View>
         <Animated.View style={[fill, {
           backfaceVisibility: 'hidden', transform: [{ rotateY: '180deg' }], borderRadius: radius['2xl'], backgroundColor: c.surface,
-          boxShadow: wanted ? `0 0 0 2px ${c.star}, 0 0 28px ${c.star}, ${shadow.raised}` : shadow.raised,
+          boxShadow: wanted ? shadow.must : shadow.raised,
         }, face]}>
           <View style={{ flex: 1, borderRadius: radius['2xl'], overflow: 'hidden' }}>
             <CardFace card={card} data={data} details={details} bodyStyle={body} />

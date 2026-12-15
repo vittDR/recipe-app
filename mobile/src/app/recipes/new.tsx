@@ -167,7 +167,7 @@ export default function ImportScreen() {
             <StepEditor steps={form.steps} onChange={(steps) => update({ steps })} />
 
             <List style={{ marginTop: space(8) }}>
-              <ListRow tile="accent" icon={<Icon name="gear" size={18} color={c['accent-text']} />} title={t('import.details')} meta={t('import.detailsHint')}
+              <ListRow tile="accent" icon="gear" title={t('import.details')} meta={t('import.detailsHint')}
                 onPress={() => setSheet('details')} chevron />
             </List>
           </View>
@@ -292,8 +292,8 @@ function PhotoPicker({ image, onPick }: { image: string | null; onPick: (photo: 
     <Sheet open={asking} onClose={() => setAsking(false)} label={t('import.addPhoto')}>
       <SheetHeader title={t('import.addPhoto')} />
       <List>
-        <ListRow onPress={() => void take('camera')} tile="accent" icon={<Icon name="camera" size={18} color={c['accent-text']} />} title={t('import.takePhoto')} />
-        <ListRow onPress={() => void take('library')} tile="plain" icon={<Icon name="book" size={18} color={c['ink-2']} />} title={t('import.choosePhoto')} />
+        <ListRow onPress={() => void take('camera')} tile="accent" icon="camera" title={t('import.takePhoto')} />
+        <ListRow onPress={() => void take('library')} tile="plain" icon="book" title={t('import.choosePhoto')} />
       </List>
     </Sheet>
   );

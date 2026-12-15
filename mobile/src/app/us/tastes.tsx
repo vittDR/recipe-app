@@ -14,10 +14,10 @@ import { avoidsGarlic, groupName, searchProducts, useGroceryCatalog, useIngredie
 import { TASTE_SUGGESTED, TASTE_SUGGESTED_GROUPS } from '@shared/lib/tasteLists.ts';
 import { useRuleName } from '@shared/lib/people.ts';
 import type { Diet, TasteRule } from '@shared/lib/types.ts';
-import { Button, Chip, ChipRow, Icon, List, ListRow, Screen, SearchField, Section, T, toast } from '@/components/ui.tsx';
+import { Button, Chip, ChipRow, List, ListRow, Screen, SearchField, Section, T, toast } from '@/components/ui.tsx';
 import { CreateItemSheet } from '@/features/groceries/GrocerySheets.tsx';
 import { PickResults } from '@/features/us/PickResults.tsx';
-import { space, useTheme } from '@/theme/index.tsx';
+import { space } from '@/theme/index.tsx';
 
 const RESULTS = 5;
 
@@ -88,7 +88,6 @@ function RuleList({ kind, rules, catalog, groups, onAdd, onAddGroup, onCreate, o
 
 export default function UsTastes() {
   const { t } = useI18n();
-  const { c } = useTheme();
   const { userId, household, isCatalogAdmin } = useSession();
   const router = useRouter();
   const save = useSave();
@@ -132,9 +131,9 @@ export default function UsTastes() {
     <Screen back="/us" title={t('tastes.title')} subtitle={t('tastes.subtitle')}
       footer={<Button block onPress={() => router.back()}>{t('app.done')}</Button>}>
       <List style={{ marginTop: space(7) }}>
-        <ListRow key="diet" href="/us/diet" tile="sage" icon={<Icon name="leaf" size={18} color={c['sage-strong']} />} title={t('tastes.diet')}
+        <ListRow key="diet" href="/us/diet" tile="sage" icon="leaf" title={t('tastes.diet')}
           meta={t(`tastes.diets.${diet}`)} />
-        <ListRow key="quiz" href="/us/quiz" tile="accent" icon={<Icon name="star" size={18} color={c['accent-text']} />} title={t('us.quizAgain')}
+        <ListRow key="quiz" href="/us/quiz" tile="accent" icon="star" title={t('us.quizAgain')}
           meta={t('us.quizMeta')} />
       </List>
       <RuleList kind="never" rules={rules} catalog={catalog} groups={groups ?? []}

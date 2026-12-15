@@ -6,8 +6,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Catalog, type CatalogEntry } from '@logic/ingredients.ts';
 import { onForeground } from '@platform/env';
 import { useI18n } from '@platform/i18n';
-import { supabase } from '@platform/supabase';
-import { cachedCatalogue, peekCatalogue, peekCatalogueVersion } from './cache.ts';
+import { must, supabase } from '@platform/supabase';
+import { peekCatalogue, peekCatalogueVersion, sharedCatalogue } from './cache.ts';
 
 export interface Loaded<T> {
   data: T | null;
@@ -155,25 +155,16 @@ export function useSaveWith(toast: (message: string) => void): (write: Write, do
   }, [t, toast]);
 }
 
-let catalogPromise: Promise<Catalog> | null = null;
 let storedCatalog: Catalog | null = null;
 
+const ingredients = sharedCatalogue<CatalogEntry[], Catalog>(
+  'ingredients',
+  async () => must(await supabase.from('ingredient_catalog').select('*')) as CatalogEntry[],
+  (entries) => (storedCatalog = new Catalog(entries, peekCatalogueVersion('ingredients'))),
+);
+
 /** The ingredient catalogue: kept on the device, downloaded again only when it changed. */
-export function loadCatalog(): Promise<Catalog> {
-  catalogPromise ??= cachedCatalogue<CatalogEntry[]>(
-    'ingredients',
-    async () => {
-      const { data, error } = await supabase.from('ingredient_catalog').select('*');
-      if (error) throw new Error(error.message);
-      return (data ?? []) as CatalogEntry[];
-    },
-    (fresh) => { catalogPromise = Promise.resolve((storedCatalog = new Catalog(fresh, peekCatalogueVersion('ingredients')))); },
-  ).then((entries) => (storedCatalog = new Catalog(entries, peekCatalogueVersion('ingredients')))).catch((e) => {
-    catalogPromise = null;
-    throw e;
-  });
-  return catalogPromise;
-}
+export const loadCatalog = (): Promise<Catalog> => ingredients.load();
 
 export function useCatalog(): Catalog | null {
   const [catalog, setCatalog] = useState<Catalog | null>(() => {

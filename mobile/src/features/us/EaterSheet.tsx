@@ -15,6 +15,7 @@ import {
 import { allergenName } from '@shared/lib/noEat.ts';
 import { groupLabel, productLabel, searchProducts, useGroceryCatalog, useIngredientGroups } from '@shared/lib/products.ts';
 import { ALLERGENS } from '@shared/lib/tasteLists.ts';
+import { toggledIn } from '@shared/lib/sets.ts';
 import { Button, Chip, ChipRow, confirmSheet, IconButton, Input, List, ListRow, Press, SearchField, Sheet, T, toast } from '@/components/ui.tsx';
 import { StepGroup } from '@/features/onboarding/Step.tsx';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
@@ -71,7 +72,7 @@ export function EaterSheet({ open, eater, onClose }: {
     ...d, portion: Math.min(PORTION_MAX, Math.max(PORTION_MIN, d.portion + dir * PORTION_STEP)),
   }));
   const toggle = <K extends 'allergens' | 'never_products' | 'allergy_groups'>(key: K, v: string) =>
-    setDraft((d) => ({ ...d, [key]: d[key].includes(v) ? d[key].filter((x) => x !== v) : [...d[key], v] }));
+    setDraft((d) => ({ ...d, [key]: toggledIn(d[key], v) }));
 
   const allergen = (key: string) => allergenName(key, allergies?.allergens, locale);
   const productOf = (id: string) => productLabel(id, catalog, locale);
@@ -157,7 +158,7 @@ export function EaterSheet({ open, eater, onClose }: {
                 <Press key={b} onPress={() => pickBand(b)} accessibilityRole="radio" accessibilityState={{ checked: on }}
                   style={{
                     flex: 1, alignItems: 'center', gap: 2, paddingVertical: space(4), paddingHorizontal: space(2), borderRadius: radius.lg,
-                    backgroundColor: on ? c['accent-soft'] : c.surface, boxShadow: on ? `inset 0 0 0 1.5px ${c['accent-border']}` : shadow.card,
+                    backgroundColor: on ? c['accent-soft'] : c.surface, boxShadow: on ? shadow.chosen : shadow.card,
                   }}>
                   <T v="callout" weight="600" center color={on ? 'accent-strong' : 'ink'}>
                     {t(`eaters.bands.${b === '14+' ? 'adult' : b === '4-8' ? 'young' : 'older'}`)}

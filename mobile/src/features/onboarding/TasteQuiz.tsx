@@ -160,7 +160,7 @@ function QuizCard({ dish, leaving, returnFrom, onAnswer, onOpen }: {
   // As on a deck card: time, difficulty, and kcal and protein for this person's plate.
   const plate = myPlate(dish.row, goals);
   const { x, y, gesture, style } = useSwipeCard({ enabled: !leaving, leaving, returnFrom, onVerdict: onAnswer, onOpen });
-  const glow = leaving === 'must' ? `0 0 0 2px ${c.star}, 0 0 28px ${c.star}, ${shadow.raised}` : shadow.raised;
+  const glow = leaving === 'must' ? shadow.must : shadow.raised;
 
   return (
     <GestureDetector gesture={gesture}>

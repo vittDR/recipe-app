@@ -78,7 +78,7 @@ export default function UsPreferences() {
         </Card>
 
         <List>
-          <ListRow key="goals" href="/us/goals" tile="accent" icon={<Icon name="target" size={18} color={c['accent-text']} />}
+          <ListRow key="goals" href="/us/goals" tile="accent" icon="target"
             title={t('us.yourGoals')} meta={goalsMeta} />
         </List>
       </View>

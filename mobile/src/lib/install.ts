@@ -6,7 +6,7 @@ import { installVariant as variantFor, type InstallVariant } from '@shared/lib/i
 export { INSTALL_VARIANTS, type InstallVariant } from '@shared/lib/install.ts';
 
 /** Opened from the Home Screen (or as an installed app), not in a browser tab. */
-function standalone(): boolean {
+export function isStandalone(): boolean {
   return window.matchMedia('(display-mode: standalone)').matches ||
     (navigator as Navigator & { standalone?: boolean }).standalone === true;
 }
@@ -14,5 +14,5 @@ function standalone(): boolean {
 /** The install screen for this browser, or null: not the web, already installed, or not on iOS. */
 export function installVariant(): InstallVariant | null {
   if (Platform.OS !== 'web' || typeof navigator === 'undefined') return null;
-  return variantFor(navigator.userAgent, navigator.maxTouchPoints, standalone());
+  return variantFor(navigator.userAgent, navigator.maxTouchPoints, isStandalone());
 }

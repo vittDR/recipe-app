@@ -16,6 +16,7 @@ import {
 } from '@shared/lib/deckOptions.ts';
 import { usePortionTotal } from '@shared/lib/eaters.ts';
 import type { Diet } from '@shared/lib/types.ts';
+import { toggledIn } from '@shared/lib/sets.ts';
 import { AnyIcon, DeckFields, TimeIcon } from '@/components/Choice.tsx';
 import {
   Avatar, Button, Chip, ChipRow, fitText, Icon, type IconName, List, ListRow, Press, Section, Sheet, SheetHeader, T,
@@ -165,7 +166,7 @@ function NutritionRow({ icon, label, unit, value, start, step, min, max, onChang
     </Press>
   );
   return (
-    <ListRow tile="plain" icon={<Icon name={icon} size={18} color={c['ink-2']} />} title={label} meta={t('recipe.perServing')}
+    <ListRow tile="plain" icon={icon} title={label} meta={t('recipe.perServing')}
       trailing={value == null ? (
         <Press onPress={() => onChange(start)} style={{ minHeight: 32, paddingHorizontal: space(4), borderRadius: radius.chip, backgroundColor: c.sunken, justifyContent: 'center' }}>
           <T v="callout" color="ink-2" weight="600">{t('tonight.filters.noLimit')}</T>
@@ -285,7 +286,7 @@ export function DeckSettingsSheet({ open, onClose, title, settings, onApply, tab
       style={{
         flex: 1, minWidth: 0, height: 64, flexDirection: 'row', alignItems: 'center', gap: space(3), paddingHorizontal: space(4),
         borderRadius: radius.lg, backgroundColor: on ? c['accent-wash'] : c.surface,
-        boxShadow: on ? `inset 0 0 0 1.5px ${c['accent-border']}` : shadow.control,
+        boxShadow: on ? shadow.chosen : shadow.control,
       }}>
       <View style={{ opacity: on ? 1 : 0.4 }}><Avatar name={name} color={color} /></View>
       <T v="headline" numberOfLines={1} style={{ flex: 1 }}>{name}</T>
@@ -311,12 +312,12 @@ export function DeckSettingsSheet({ open, onClose, title, settings, onApply, tab
       const on = current.members.includes(m.id);
       const fixed = m.id === table.me;
       return { key: m.id, card: whoCard(m.id, on, fixed ? t('app.you') : m.name, m.color, fixed ? undefined
-        : () => onChange({ ...current, members: on ? current.members.filter((x) => x !== m.id) : [...current.members, m.id] })) };
+        : () => onChange({ ...current, members: toggledIn(current.members, m.id, !on) })) };
     }),
     ...table.eaters.map((e) => {
       const on = current.eaters.includes(e.id);
       return { key: e.id, card: whoCard(e.id, on, e.name, c.sage,
-        () => onChange({ ...current, eaters: on ? current.eaters.filter((x) => x !== e.id) : [...current.eaters, e.id] })) };
+        () => onChange({ ...current, eaters: toggledIn(current.eaters, e.id, !on) })) };
     }),
   ];
 

@@ -174,11 +174,11 @@ export default function RecipesScreen() {
         <CopiedLink open={adding} onImport={(url) => { setAdding(false); router.push({ pathname: '/recipes/new', params: { url } }); }} />
         {/* The same menu card as on Nous: rows in one list, each with its icon tile. */}
         <List>
-          <ListRow tile="accent" icon={<Icon name="link" size={18} color={c['accent-text']} />} chevron
+          <ListRow tile="accent" icon="link" chevron
             onPress={() => { setAdding(false); router.push('/recipes/new?mode=link'); }}
             title={t('import.fromLink')} badge={<Tag tone="success">{t('import.fastest')}</Tag>}
             meta={t('import.fromLinkHint')} />
-          <ListRow tile="accent" icon={<Icon name="pencil" size={18} color={c['accent-text']} />} chevron
+          <ListRow tile="accent" icon="pencil" chevron
             onPress={() => { setAdding(false); router.push('/recipes/new?mode=type'); }}
             title={t('import.write')} meta={t('import.writeHint')} />
         </List>

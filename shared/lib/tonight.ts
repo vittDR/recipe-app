@@ -27,6 +27,7 @@ import type {
   Deck, DeckMemberProgress, HouseholdRecipe, Meal, PlanDate, PlanDay, Recipe, RecipeIngredient, Verdict,
 } from './types.ts';
 import type { DayState, SheetDay, StripDay } from './weekStrip.ts';
+import { groupBy } from './sets.ts';
 
 export type MealRecipe = Pick<Recipe, 'id' | 'title' | 'language' | 'translations' | 'image_path' | 'tags' | 'total_min' | 'difficulty'
   | 'kcal_per_serving' | 'protein_g_per_serving' | 'servings'>;
@@ -111,7 +112,8 @@ export async function loadTonightGroceries(householdId: string, unlisted: Planne
   const ingredients = must(await supabase.from('recipe_ingredients').select(INGREDIENT_SELECT)
     .in('recipe_id', unlisted.map((m) => m.recipe_id)).order('position')) as RecipeIngredient[];
   // One pot: everyone eating, each plate scaled part by part, as on the match screen.
-  const linesOf = (m: PlannedMeal) => ingredients.filter((i) => i.recipe_id === m.recipe_id);
+  const byRecipe = groupBy(ingredients, (i) => i.recipe_id);
+  const linesOf = (m: PlannedMeal) => byRecipe.get(m.recipe_id) ?? [];
   const [pots, catalog] = await Promise.all([
     Promise.all(unlisted.map((m) => fetchPortion(m.recipe as Recipe, linesOf(m), {
       eaters: m.deck?.who_eating ?? members, extra: m.deck?.extra_eaters ?? null, guests: m.deck?.guests ?? 0,

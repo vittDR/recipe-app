@@ -302,7 +302,7 @@ export function WeekSheet({ open, onClose, days, loading, today, onToggle, onWee
         </Animated.View>
       </View>
       <List style={{ marginTop: space(6) }}>
-        <ListRow onPress={onUsual} chevron tile="plain" icon={<Icon name="sync" size={18} color={c['ink-2']} />}
+        <ListRow onPress={onUsual} chevron tile="plain" icon="sync"
           title={t('week.usual')} meta={t('week.usualHint')} />
       </List>
     </Sheet>

@@ -2,10 +2,11 @@
 
 import { storeKey } from '@logic/groceries.ts';
 import { groupsFrom, ProductIndex, productName, type HouseholdProduct, type IngredientGroup, type Product } from '@logic/products.ts';
-import { cachedCatalogue, forgetCatalogueVersions, peekCatalogue, readCache, writeCache } from './cache.ts';
+import { forgetCatalogueVersions, peekCatalogue, readCache, sharedCatalogue, writeCache } from './cache.ts';
 import { useLive } from '@platform/hooks';
 import { must, supabase } from '@platform/supabase';
 import type { Aisle, RecipeIngredient, Store } from './types.ts';
+import { groupBy } from './sets.ts';
 
 /** Recipe ingredient columns plus its product's names, for display. */
 export const INGREDIENT_SELECT = '*, product:products(name_fr, name_en, default_unit)';
@@ -22,14 +23,7 @@ export function ingredientName(i: Pick<RecipeIngredient, 'name' | 'product'>, lo
  * apart so "Optional" still means something. Keeps the recipe's order.
  */
 export function groupIngredients<T extends Pick<RecipeIngredient, 'id' | 'name' | 'product_id' | 'optional'>>(lines: T[]): T[][] {
-  const groups = new Map<string, T[]>();
-  for (const l of lines) {
-    const key = `${l.product_id ?? l.name}|${l.optional}`;
-    const g = groups.get(key);
-    if (g) g.push(l);
-    else groups.set(key, [l]);
-  }
-  return [...groups.values()];
+  return [...groupBy(lines, (l) => `${l.product_id ?? l.name}|${l.optional}`).values()];
 }
 
 export interface GroceryCatalog {
@@ -41,24 +35,15 @@ export interface GroceryCatalog {
   sectionOrder: string[];
 }
 
-let sharedProducts: Promise<Product[]> | null = null;
-
 /** The shared catalogue: kept on the phone, downloaded again only when it changed. */
-function loadSharedProducts(): Promise<Product[]> {
-  sharedProducts ??= cachedCatalogue<Product[]>(
-    'products',
-    async () => must(await supabase.from('products').select('*').is('household_id', null)) as Product[],
-    (fresh) => { sharedProducts = Promise.resolve(fresh); },
-  ).catch((e) => {
-    sharedProducts = null;
-    throw e;
-  });
-  return sharedProducts;
-}
+const sharedProducts = sharedCatalogue<Product[]>(
+  'products',
+  async () => must(await supabase.from('products').select('*').is('household_id', null)) as Product[],
+);
 
 /** After editing the shared catalogue: the next load checks for the new version. */
 export function forgetSharedProducts(): void {
-  sharedProducts = null;
+  sharedProducts.forget();
   forgetCatalogueVersions();
 }
 
@@ -87,7 +72,7 @@ function buildCatalog(shared: Product[], h: HouseholdRows): GroceryCatalog {
 
 async function loadGroceryCatalog(hid: string): Promise<GroceryCatalog> {
   const [shared, own, prefs, stores, aisles] = await Promise.all([
-    loadSharedProducts(),
+    sharedProducts.load(),
     supabase.from('products').select('*').eq('household_id', hid),
     supabase.from('household_products').select('*').eq('household_id', hid),
     supabase.from('household_stores').select('id, name, position').eq('household_id', hid),

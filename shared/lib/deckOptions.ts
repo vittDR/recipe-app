@@ -4,6 +4,7 @@
 import { type DeckFilters, FILTER_EFFORTS } from '@logic/deckFilters.ts';
 import { useI18n } from '@platform/i18n';
 import type { Mood } from './types.ts';
+import { toggledIn } from './sets.ts';
 
 export interface DeckSettings {
   /** Members eating, who swipe; always includes the person dealing. */
@@ -77,7 +78,7 @@ export const othersCount = (s: Pick<DeckSettings, 'eaters' | 'guests'>) => s.eat
 
 /** Adds or removes `v` from a row of choices; an emptied row is no filter. */
 export function toggle<T extends string>(list: T[] | undefined, v: T): T[] | undefined {
-  const next = list?.includes(v) ? list.filter((x) => x !== v) : [...(list ?? []), v];
+  const next = toggledIn(list, v);
   return next.length ? next : undefined;
 }
 

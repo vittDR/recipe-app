@@ -166,23 +166,23 @@ export default function UsHousehold() {
       {/* The kitchen belongs to the household, not to one person (it was under Preferences). */}
       <Section label={t('settings.kitchen')}>
         <List>
-          <ListRow key="equipment" href="/us/equipment" tile="sage" icon={<Icon name="pot" size={18} color={c['sage-strong']} />}
+          <ListRow key="equipment" href="/us/equipment" tile="sage" icon="pot"
             title={t('us.equipment')} meta={equipmentMeta} />
-          <ListRow key="staples" tile="sage" icon={<Icon name="home" size={18} color={c['sage-strong']} />} title={t('settings.staplesRow')}
+          <ListRow key="staples" tile="sage" icon="home" title={t('settings.staplesRow')}
             value={tn('settings.items', staples.length)} chevron onPress={() => setOpen('staples')} />
         </List>
       </Section>
 
       <Section label={t('settings.groceries')}>
         <List>
-          <ListRow key="aisles" tile="sage" icon={<Icon name="basket" size={18} color={c['sage-strong']} />} title={t('settings.aisleOrder')}
+          <ListRow key="aisles" tile="sage" icon="basket" title={t('settings.aisleOrder')}
             value={sections.length || undefined} chevron onPress={() => setOpen('aisles')} />
         </List>
       </Section>
 
       <Section label={t('settings.programme')}>
         <List>
-          <ListRow key="plan" href="/us/plan" tile="accent" icon={<Icon name="calendar" size={18} color={c['accent-text']} />} title={t('plan.title')} />
+          <ListRow key="plan" href="/us/plan" tile="accent" icon="calendar" title={t('plan.title')} />
         </List>
       </Section>
 

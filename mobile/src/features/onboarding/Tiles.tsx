@@ -34,7 +34,7 @@ export function Tile({ on, onPress, path, name, hint }: { on: boolean; onPress: 
         width: width ?? undefined, minHeight: 92, paddingVertical: space(3), paddingHorizontal: space(1), borderRadius: radius.md,
         alignItems: 'center', justifyContent: 'center', gap: space(2),
         backgroundColor: on ? c['accent-soft'] : c.surface,
-        boxShadow: on ? `inset 0 0 0 1.5px ${c['accent-border']}` : shadow.card,
+        boxShadow: on ? shadow.chosen : shadow.card,
       }}>
       {on && (
         <View style={{ position: 'absolute', top: 5, right: 5, width: 16, height: 16, borderRadius: 8, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>

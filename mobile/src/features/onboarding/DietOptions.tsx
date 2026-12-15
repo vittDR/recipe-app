@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { useI18n } from '@platform/i18n';
 import { DIET_ICONS } from '@shared/lib/diet.ts';
 import { DIETS, type Diet } from '@shared/lib/types.ts';
-import { Icon, Press, T } from '@/components/ui.tsx';
+import { Icon, IconTile, Press, T } from '@/components/ui.tsx';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 
 /** A card that is one choice of several: icon tile, title, a line under it, the radio. */
@@ -13,18 +13,13 @@ export function OptionCard({ on, onPress, icon, tile, title, meta }: {
   title: string; meta?: string;
 }) {
   const { c, shadow } = useTheme();
-  const tiles = { accent: [c['accent-tile'], c['accent-text']], sage: [c['sage-soft'], c['sage-strong']], iris: [c['iris-soft'], c['iris-strong']] } as const;
   return (
     <Press onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={meta ? `${title}, ${meta}` : title}
       style={{
         flexDirection: 'row', alignItems: 'center', gap: space(4), padding: space(5), borderRadius: radius.xl,
-        backgroundColor: on ? c['accent-soft'] : c.surface, boxShadow: on ? `inset 0 0 0 1.5px ${c['accent-border']}` : shadow.card,
+        backgroundColor: on ? c['accent-soft'] : c.surface, boxShadow: on ? shadow.chosen : shadow.card,
       }}>
-      {icon && tile && (
-        <View style={{ width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: tiles[tile][0] }}>
-          <Icon name={icon} size={22} color={tiles[tile][1]} />
-        </View>
-      )}
+      {icon && tile && <IconTile name={icon} tone={tile} iconSize={22} />}
       <View style={{ flex: 1, gap: 2 }}>
         <T v="headline">{title}</T>
         {meta && <T v="footnote" color="muted">{meta}</T>}
