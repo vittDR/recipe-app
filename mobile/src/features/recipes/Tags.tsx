@@ -6,6 +6,7 @@ import { MAX_TAGS, newTagName, tagKey, type TagCatalog } from '@logic/tags.ts';
 import { useI18n } from '@platform/i18n';
 import { Chip, Input, T } from '@/components/ui.tsx';
 import { space } from '@/theme/index.tsx';
+import { ChipRow } from '@/features/onboarding/Step.tsx';
 
 /** Picks a recipe's tags: catalogue tags by their label in either language,
  *  or new words, which become the household's own tags on save. */
@@ -42,13 +43,13 @@ export function TagEditor({ value, onChange, tags }: {
   return (
     <View style={{ gap: space(4) }}>
       {value.length > 0 && (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2) }}>
+        <ChipRow>
           {value.map((name) => (
             <Chip key={name} onRemove={() => onChange(value.filter((x) => x !== name))} removeLabel={t('tags.remove', { tag: label(name) })}>
               {`${label(name)}${tags && !tags.find(name) ? ` · ${t('tags.new')}` : ''}`}
             </Chip>
           ))}
-        </View>
+        </ChipRow>
       )}
       {value.length < MAX_TAGS && (
         <Input value={text} placeholder={t('tags.add')} accessibilityLabel={t('tags.add')} returnKeyType="done" autoCapitalize="none"

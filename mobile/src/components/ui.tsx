@@ -6,6 +6,8 @@ import {
   View, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle,
 } from 'react-native';
 import { Image } from 'expo-image';
+import { scheduleOnRN } from 'react-native-worklets';
+import Reanimated, { Easing, FadeIn, FadeOut, interpolateColor, LayoutAnimationConfig, LinearTransition, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useRouter, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useI18n } from '@platform/i18n';
@@ -46,7 +48,22 @@ export function T({ v = 'body', color = 'ink', weight, center, style, numberOfLi
   );
 }
 
-/** Pressable that shrinks a little while held. */
+/** Pressable that dims and shrinks a little while held, like the web buttons' :active. Every tappable thing needs a pressed state. */
+/**
+ * 0 → 1 as `on` turns true (and back), over `duration` ms: a selection
+ * changes, never jumps. Reanimated skips it when the system reduces motion.
+ */
+export function useOn(on: boolean, duration = 180): SharedValue<number> {
+  const v = useSharedValue(on ? 1 : 0);
+  useEffect(() => {
+    v.set(withTiming(on ? 1 : 0, { duration, easing: Easing.out(Easing.cubic) }));
+  }, [on, v, duration]);
+  return v;
+}
+
+/** The pressed look of `Press`, for a raw Pressable that can't use it. */
+export const PRESSED = { transform: [{ scale: 0.97 }], opacity: 0.7 } as const;
+
 export function Press({ onPress, disabled, style, children, accessibilityLabel, accessibilityRole = 'button', accessibilityState, hitSlop, onLongPress }: {
   onPress?: () => void;
   onLongPress?: () => void;
@@ -62,7 +79,7 @@ export function Press({ onPress, disabled, style, children, accessibilityLabel, 
     <Pressable onPress={onPress} onLongPress={onLongPress} disabled={disabled} hitSlop={hitSlop}
       accessibilityRole={accessibilityRole} accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled, ...accessibilityState }}
-      style={({ pressed }) => [typeof style === 'function' ? style(pressed) : style, pressed && !disabled ? { transform: [{ scale: 0.97 }], opacity: 0.92 } : null]}>
+      style={({ pressed }) => [typeof style === 'function' ? style(pressed) : style, pressed && !disabled ? PRESSED : null]}>
       {children}
     </Pressable>
   );
@@ -160,18 +177,25 @@ export function Chip({ pressed, onPress, children, onRemove, removeLabel, varian
   const fact = variant === 'fact';
   const on = pressed || variant === 'suggested';
   const fg = on ? c['accent-strong'] : c.ink;
+  // A plain chip's selection fades in: the soft fill and its ring over the white, the label's colour with it.
+  const plain = !variant && !onRemove;
+  const p = useOn(on);
+  const fill = useAnimatedStyle(() => ({ opacity: p.get() }));
+  const ink = useAnimatedStyle(() => ({ color: interpolateColor(p.get(), [0, 1], [c.ink, c['accent-strong']]) }));
   const box: ViewStyle = {
     flexDirection: 'row', alignItems: 'center', gap: space(2),
     minHeight: fact ? 34 : 38, paddingHorizontal: fact ? space(4) : space(5), borderRadius: radius.chip,
-    backgroundColor: fact ? c.sunken : variant === 'dashed' ? undefined : on ? c['accent-soft'] : c.surface,
-    boxShadow: fact || variant === 'dashed' ? undefined : on ? `inset 0 0 0 1.5px ${c['accent-border']}` : shadow.card,
+    backgroundColor: fact ? c.sunken : variant === 'dashed' ? undefined : on && !plain ? c['accent-soft'] : c.surface,
+    boxShadow: fact || variant === 'dashed' ? undefined : on && !plain ? `inset 0 0 0 1.5px ${c['accent-border']}` : on ? undefined : shadow.card,
     borderWidth: variant === 'dashed' ? 1.5 : 0, borderStyle: 'dashed', borderColor: c['line-strong'],
   };
   const label = (
     <>
       {icon && <Icon name={icon} size={iconSize} color={fact ? c.accent : fg} />}
       {typeof children === 'string' || typeof children === 'number'
-        ? <Text style={[type.callout, { color: variant === 'dashed' ? c['ink-2'] : fg, fontWeight: '600' }]}>{children}</Text>
+        ? plain
+          ? <Reanimated.Text style={[type.callout, { fontWeight: '600' }, ink]}>{children}</Reanimated.Text>
+          : <Text style={[type.callout, { color: variant === 'dashed' ? c['ink-2'] : fg, fontWeight: '600' }]}>{children}</Text>
         : children}
     </>
   );
@@ -185,7 +209,13 @@ export function Chip({ pressed, onPress, children, onRemove, removeLabel, varian
     );
   }
   return (
-    <Press onPress={onPress} style={box} accessibilityState={{ selected: !!pressed }}>{label}</Press>
+    <Press onPress={onPress} style={box} accessibilityState={{ selected: !!pressed }}>
+      {plain && (
+        <Reanimated.View pointerEvents="none"
+          style={[StyleSheet.absoluteFill, { borderRadius: radius.chip, backgroundColor: c['accent-soft'], boxShadow: `inset 0 0 0 1.5px ${c['accent-border']}` }, fill]} />
+      )}
+      {label}
+    </Press>
   );
 }
 
@@ -222,14 +252,113 @@ export function Card({ children, style, tone, flush }: {
 }
 
 /** A group of ListRows in one card, divided by hairlines. */
+/** How an item comes and goes in a list or a row of chips: it fades, and the others close up or make room. */
+export const ITEM = {
+  entering: FadeIn.duration(200),
+  exiting: FadeOut.duration(150),
+  layout: LinearTransition.duration(220).easing(Easing.out(Easing.cubic)),
+} as const;
+
+/**
+ * Each child in a Reanimated view that fades in when added and out when
+ * removed, the rest sliding into place (for chips, which move but keep their
+ * size; a List closes its rows itself). Not on first render: the list is
+ * simply there when the screen opens.
+ */
+export function Items({ children, style }: { children: ReactNode; style?: (i: number) => StyleProp<ViewStyle> }) {
+  const items = (Array.isArray(children) ? children.flat(Infinity) : [children]).filter((x) => x !== null && x !== undefined && x !== false && x !== '');
+  return (
+    <LayoutAnimationConfig skipEntering>
+      {items.map((item, i) => (
+        <Reanimated.View key={(item as { key?: string })?.key ?? i} {...ITEM} style={style?.(i)}>{item as ReactNode}</Reanimated.View>
+      ))}
+    </LayoutAnimationConfig>
+  );
+}
+
+type Row = { key: string; node: ReactNode; leaving: boolean; entering: boolean };
+
+/** The rows to show: the current ones, plus removed ones kept where they were (after the row before them) until they have closed. */
+function mergeRows(prev: Row[], current: { key: string; node: ReactNode }[]): Row[] {
+  const now = new Set(current.map((r) => r.key));
+  const before = new Set(prev.map((r) => r.key));
+  const rows: Row[] = current.map((r) => ({ ...r, leaving: false, entering: !before.has(r.key) }));
+  prev.forEach((r, i) => {
+    if (now.has(r.key)) return;
+    const after = prev.slice(0, i).reverse().find((p) => rows.some((x) => x.key === p.key));
+    rows.splice(after ? rows.findIndex((x) => x.key === after.key) + 1 : 0, 0, { ...r, leaving: true, entering: false });
+  });
+  return rows;
+}
+
+/**
+ * A list's rows, coming and going: a new row opens from nothing and fades
+ * in, a removed one fades and closes, and the rows below follow. Heights,
+ * not transforms, so it looks the same on the web (where Reanimated's layout
+ * transitions scale what they resize). Not on first render.
+ */
+function Rows({ children, style }: { children: ReactNode; style: (i: number) => StyleProp<ViewStyle> }) {
+  const items = (Array.isArray(children) ? children.flat(Infinity) : [children]).filter((x) => x !== null && x !== undefined && x !== false && x !== '');
+  const current = items.map((node, i) => ({ key: String((node as { key?: string | null })?.key ?? `#${i}`), node: node as ReactNode }));
+  const [seen, setSeen] = useState(children);
+  const [rows, setRows] = useState<Row[]>(() => current.map((r) => ({ ...r, leaving: false, entering: false })));
+  if (children !== seen) {
+    setSeen(children);
+    setRows(mergeRows(rows, current));
+  }
+  return rows.map((r, i) => (
+    <RowPresence key={r.key} entering={r.entering} leaving={r.leaving} style={style(i)}
+      onGone={() => setRows((now) => now.filter((x) => !(x.key === r.key && x.leaving)))}>
+      {r.node}
+    </RowPresence>
+  ));
+}
+
+function RowPresence({ entering, leaving, onGone, style, children }: {
+  entering: boolean; leaving: boolean; onGone: () => void; style: StyleProp<ViewStyle>; children: ReactNode;
+}) {
+  // -1: its own height. Otherwise the height it is opening or closing through.
+  const h = useSharedValue(entering ? 0 : -1);
+  const o = useSharedValue(entering ? 0 : 1);
+  const measured = useRef(0);
+  const opened = useRef(!entering);
+  useEffect(() => {
+    const ease = Easing.out(Easing.cubic);
+    if (leaving) {
+      if (h.get() < 0) h.set(measured.current);
+      o.set(withTiming(0, { duration: 150, easing: ease }));
+      h.set(withTiming(0, { duration: 220, easing: ease }, (done) => { if (done) scheduleOnRN(onGone); }));
+    } else if (h.get() >= 0 && opened.current) {
+      // Back before it had closed: open again.
+      o.set(withTiming(1, { duration: 200, easing: ease }));
+      h.set(withTiming(measured.current, { duration: 220, easing: ease }, (done) => { if (done) h.set(-1); }));
+    }
+    // onGone is a new function each render; only `leaving` matters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [leaving]);
+  const animated = useAnimatedStyle(() => (h.get() < 0 ? { opacity: o.get() } : { height: h.get(), opacity: o.get(), overflow: 'hidden' }));
+  return (
+    <Reanimated.View style={[style, animated]} pointerEvents={leaving ? 'none' : 'auto'}>
+      <View onLayout={(e) => {
+        const height = e.nativeEvent.layout.height;
+        measured.current = height;
+        if (opened.current) return;
+        opened.current = true;
+        const ease = Easing.out(Easing.cubic);
+        o.set(withTiming(1, { duration: 200, easing: ease }));
+        h.set(withTiming(height, { duration: 220, easing: ease }, (done) => { if (done) h.set(-1); }));
+      }}>
+        {children}
+      </View>
+    </Reanimated.View>
+  );
+}
+
 export function List({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const { c, shadow } = useTheme();
-  const rows = (Array.isArray(children) ? children.flat() : [children]).filter((x) => x !== null && x !== undefined && x !== false);
   return (
     <View style={[{ backgroundColor: c.surface, borderRadius: radius.xl, boxShadow: shadow.card, overflow: 'hidden' }, style]}>
-      {rows.map((row, i) => (
-        <View key={(row as { key?: string })?.key ?? i} style={i > 0 ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line } : null}>{row}</View>
-      ))}
+      <Rows style={(i) => (i > 0 ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line } : null)}>{children}</Rows>
     </View>
   );
 }
@@ -324,17 +453,45 @@ export function Section({ label, hint, action, children, flush, style }: {
   );
 }
 
+/**
+ * A highlight under one of `count` equal cells in a row with `inset` padding,
+ * sliding to `index` when it changes (placed at once on the first layout).
+ */
+export function useSlidingThumb(index: number, count: number, inset: number) {
+  const width = useSharedValue(0);
+  const x = useSharedValue(0);
+  const placed = useRef(false);
+  useEffect(() => {
+    if (!placed.current) return;
+    x.set(withTiming(index * width.get(), { duration: 240, easing: Easing.out(Easing.cubic) }));
+  }, [index, x, width]);
+  const style = useAnimatedStyle(() => ({ width: width.get(), opacity: width.get() ? 1 : 0, transform: [{ translateX: x.get() }] }));
+  const onLayout = (e: { nativeEvent: { layout: { width: number } } }) => {
+    const w = (e.nativeEvent.layout.width - inset * 2) / count;
+    width.set(w);
+    x.set(index * w);
+    placed.current = true;
+  };
+  return { style, onLayout };
+}
+
 export function Segmented<T extends string>({ value, options, onChange, label, disabled }: {
   value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label: string; disabled?: boolean;
 }) {
   const { c, shadow } = useTheme();
+  const index = Math.max(0, options.findIndex((o) => o.value === value));
+  const thumb = useSlidingThumb(index, options.length, 3);
   return (
-    <View accessibilityRole="tablist" accessibilityLabel={label} style={{ flexDirection: 'row', padding: 3, borderRadius: radius.md, backgroundColor: c.stack, opacity: disabled ? 0.5 : 1 }}>
+    <View accessibilityRole="tablist" accessibilityLabel={label} onLayout={thumb.onLayout}
+      style={{ flexDirection: 'row', padding: 3, borderRadius: radius.md, backgroundColor: c.stack, opacity: disabled ? 0.5 : 1 }}>
+      {/* The white thumb slides to the picked option. */}
+      <Reanimated.View pointerEvents="none"
+        style={[{ position: 'absolute', top: 3, bottom: 3, left: 3, borderRadius: radius.md - 3, backgroundColor: c['segment-on'], boxShadow: shadow.control }, thumb.style]} />
       {options.map((o) => {
         const on = o.value === value;
         return (
           <Pressable key={o.value} accessibilityRole="tab" accessibilityState={{ selected: on, disabled }} disabled={disabled} onPress={() => onChange(o.value)}
-            style={{ flex: 1, minHeight: 36, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md - 3, backgroundColor: on ? c['segment-on'] : undefined, boxShadow: on ? shadow.control : undefined }}>
+            style={({ pressed }) => ({ flex: 1, minHeight: 36, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md - 3, backgroundColor: pressed && !on ? c.sunken : undefined, opacity: pressed && on ? 0.7 : 1 })}>
             <Text style={[type.callout, { fontWeight: '600', color: on ? c.ink : c['ink-2'] }]}>{o.label}</Text>
           </Pressable>
         );
@@ -351,11 +508,17 @@ export function Checkbox({ checked, onChange, label, color, disabled, ring }: {
   const { c } = useTheme();
   const fill = color ?? (ring ? c.sage : c.accent);
   const d = ring ? 24 : 26;
+  // Ticking: the fill grows from the middle over the ring, the tick with it.
+  const p = useOn(checked, 160);
+  const dot = useAnimatedStyle(() => ({ opacity: p.get(), transform: [{ scale: 0.5 + 0.5 * p.get() }] }));
   return (
     <Pressable accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked, disabled }} disabled={disabled}
       hitSlop={ring ? 10 : 9} onPress={() => onChange(!checked)}
-      style={{ width: d, height: d, borderRadius: d / 2, borderWidth: 2, borderColor: checked ? fill : ring ? c['check-ring'] : c['line-strong'], backgroundColor: checked ? fill : undefined, alignItems: 'center', justifyContent: 'center' }}>
-      {checked && <Icon name="check" size={ring ? 14 : 16} strokeWidth={ring ? 2.6 : 3} color={c['on-accent']} />}
+      style={({ pressed }) => ({ ...(pressed ? PRESSED : null), width: d, height: d, borderRadius: d / 2, borderWidth: 2, borderColor: ring ? c['check-ring'] : c['line-strong'], alignItems: 'center', justifyContent: 'center' })}>
+      <Reanimated.View pointerEvents="none"
+        style={[{ position: 'absolute', top: -2, left: -2, width: d, height: d, borderRadius: d / 2, backgroundColor: fill, alignItems: 'center', justifyContent: 'center' }, dot]}>
+        <Icon name="check" size={ring ? 14 : 16} strokeWidth={ring ? 2.6 : 3} color={c['on-accent']} />
+      </Reanimated.View>
     </Pressable>
   );
 }
@@ -371,7 +534,7 @@ export function Switch({ checked, onChange, label, disabled }: {
   return (
     <Pressable accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked, disabled }} disabled={disabled}
       onPress={() => onChange(!checked)}
-      style={{ width: 51, height: 31, borderRadius: 999, backgroundColor: checked ? c.accent : c['line-strong'], opacity: disabled ? 0.5 : 1 }}>
+      style={({ pressed }) => ({ width: 51, height: 31, borderRadius: 999, backgroundColor: checked ? c.accent : c['line-strong'], opacity: disabled ? 0.5 : pressed ? 0.7 : 1 })}>
       <Animated.View style={{ position: 'absolute', top: 2, left: 2, width: 27, height: 27, borderRadius: 14, backgroundColor: c['on-accent'], boxShadow: shadow.knob, transform: [{ translateX: x }] }} />
     </Pressable>
   );

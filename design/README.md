@@ -46,6 +46,21 @@ The system font (SF Pro). Titles bold with tight tracking (`title-l` 32, `title-
 
 Line icons, 24px grid, 2–2.2px stroke, round caps and joins, drawn in `ink-2` (or the meaning colour on a tinted block). Filled glyphs only for heart (like), star (indispensable) and sparkle (smart suggestion). No emoji. Icon tiles are 34px, `radius-md`, filled with the soft colour of their section (all Courses rows sage, all Notifications rows accent): never one colour per icon.
 
+## Motion & feedback
+
+Every interaction answers the touch. Nothing changes on screen without a visible response.
+
+- **Every tappable thing has a pressed state:** buttons, icon buttons, chips, rows, tabs, toggles, links and photos that open something. The default is `Press` (mobile `components/ui.tsx`): it dims to 70% and shrinks to 97% while held. A raw `Pressable` that can't use it takes `PRESSED`, or for a row or tab a `sunken` background. A selected item still reacts when pressed.
+- **Every change of screen or state is animated:** screens slide in and out, sheets rise, items appear and leave. No hard cuts.
+  - Steps of one flow (onboarding up to the taste quiz) slide in from the right and back out to the right.
+  - A new flow (the taste quiz, the end of onboarding) and landing screens (welcome, the app after onboarding) fade.
+  - Back always looks like back: the screen leaves to the right, even when the step before wasn't in the history.
+  - The app's own screens slide in from the right, on phones and on the web alike.
+  - A running deck grows out of its card on Ce soir: Ce soir fades to paper around the card, which grows into the top card while the rest of the deck rises in. Ce soir in the tab bar puts it back: the card shrinks into its place and Ce soir fades in around it. A deck just dealt opens with the deal loader's reveal instead.
+  - A selection moves or fades, never jumps: the tab bar's pill and a segmented control's thumb slide to the new choice, a chip's soft fill fades in, a checkbox fills from the middle (`useOn`, `useSlidingThumb`).
+  - An item added to a list or a row of chips fades in while the others make room; a removed one fades out while they close up (`List` does it for its rows, `ChipRow` for chips). Not when the screen first opens.
+- **When the right animation isn't obvious, ask** before picking one (slide, fade, rise from the bottom, none).
+
 ## Components
 
 Button, Chip, Card, ListRow, Controls, Avatar, WeekStrip, SwipeCard, Sheet, TabBar. Each has a preview and a README with its rules.

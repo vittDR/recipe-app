@@ -141,7 +141,7 @@ export default function GroceriesScreen() {
         <View style={[edge, rowStyle]}>
           {/* Sage whoever ticked it: the avatar says who. */}
           <Checkbox ring checked label={item.display} onChange={(v) => toggle(item, v)} />
-          <Pressable style={{ flex: 1, minWidth: 0 }} accessibilityRole="button" accessibilityLabel={item.display} onPress={() => toggle(item, false)}>
+          <Pressable style={({ pressed }) => ({ flex: 1, minWidth: 0, opacity: pressed ? 0.5 : 1 })} accessibilityRole="button" accessibilityLabel={item.display} onPress={() => toggle(item, false)}>
             {name(true)}
           </Pressable>
           {item.quantity !== null && <T v="callout" color="muted">{amount(item.quantity, item.unit)}</T>}
@@ -158,7 +158,7 @@ export default function GroceriesScreen() {
         <SwipeRow label={item.display} onRemove={() => remove(item)}>
           <View style={rowStyle}>
             <Checkbox ring checked={false} label={item.display} onChange={(v) => toggle(item, v)} />
-            <Pressable style={{ flex: 1, minWidth: 0, alignSelf: 'stretch', justifyContent: 'center' }} accessibilityRole="button"
+            <Pressable style={({ pressed }) => ({ flex: 1, minWidth: 0, alignSelf: 'stretch', justifyContent: 'center', opacity: pressed ? 0.5 : 1 })} accessibilityRole="button"
               accessibilityLabel={item.display} onPress={() => setOpenId(item.id)}>
               {name(false)}
             </Pressable>
