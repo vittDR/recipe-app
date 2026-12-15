@@ -1,4 +1,4 @@
--- Regions (migrations/20270103000001_regions.sql): a household's region from
+-- Regions (migrations/20270105000001_regions.sql): a household's region from
 -- its time zone, the US's nine allergens, US pack sizes, and measures in step
 -- text as tokens.
 \set ON_ERROR_STOP on

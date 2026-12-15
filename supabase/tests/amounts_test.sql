@@ -1,4 +1,4 @@
--- Amounts (migrations/20270104000001_amounts.sql): recipe lines stored as
+-- Amounts (migrations/20270105000002_amounts.sql): recipe lines stored as
 -- typed and read in either system by public.amount_in(). The full comparison
 -- with the apps' amountIn() is scripts/check-amounts.ts.
 \set ON_ERROR_STOP on

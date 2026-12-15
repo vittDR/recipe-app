@@ -1864,7 +1864,7 @@ from (values
 join public.ingredient_catalog c on c.name = v.ingredient
 on conflict do nothing;
 
--- Wheat (the US's major allergen; migrations/20270103000001_regions.sql):
+-- Wheat (the US's major allergen; migrations/20270105000001_regions.sql):
 -- gluten's links, less what holds only barley.
 insert into public.allergen_ingredients (allergen, ingredient)
 select 'wheat', ingredient from public.allergen_ingredients

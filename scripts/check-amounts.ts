@@ -1,5 +1,5 @@
 // Checks that the database's conversion engine, public.amount_in()
-// (migrations/20270104000001_amounts.sql), reads every amount the way the
+// (migrations/20270105000002_amounts.sql), reads every amount the way the
 // apps' amountIn() does (logic/measures.ts), in both systems, and that the
 // catalogue's weights per cup match logic/density.ts. Run it after changing
 // either side:

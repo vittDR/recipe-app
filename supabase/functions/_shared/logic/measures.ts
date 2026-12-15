@@ -162,7 +162,7 @@ export function usKitchenAmount(quantity: number | null, unit: string | null, na
  * was typed in. Stored amounts are never converted; this is how they read.
  * Metric: kitchenAmount (cups of flour in grams, 8 oz as 225 g); US:
  * usKitchenAmount. An amount already in the reader's system reads as typed.
- * Mirrored in SQL by public.amount_in() (migration 20270104000001_amounts.sql);
+ * Mirrored in SQL by public.amount_in() (migration 20270105000002_amounts.sql);
  * scripts/check-amounts.ts checks both give the same.
  */
 export function amountIn(system: MeasureSystem, quantity: number | null, unit: string | null, name?: string | null): Amount {
