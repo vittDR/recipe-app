@@ -2,14 +2,14 @@
 
 Scope: duplicated and near-duplicated behaviour across `mobile/`, `shared/`, `supabase/functions/` (edge functions and `_shared/logic`), `scripts/` and `supabase/migrations/`. The aim is one code block for each behaviour.
 
-Refactors that keep behaviour the same were made on this branch. The ones that would change behaviour, need a migration, or touch the SQL/TypeScript parity are listed in §3 and left for a decision.
+Refactors that keep behaviour the same were made first (§1). Then everything left for a decision in the first version of this audit was done too (§3); §4 lists what was deliberately left.
 
 Checks, before and after every commit:
-- `npm run test:logic`: 297 pass, 0 fail.
+- `npm run test:logic`: 299 pass, 0 fail (2 new tests for `text.ts`).
 - `npm run test:sql`: passes on local Postgres 16.
 - `mobile` `tsc --noEmit`: clean.
 - `expo lint`: 41 warnings, 0 errors, unchanged from main.
-- Edge functions: `deno check */index.ts` passes.
+- Edge functions: `deno check */index.ts` passes, and now `_shared/logic/tests/*.ts` too.
 - `node scripts/build-seed-library.ts`: no diff to `seed_library.sql`.
 - `export-recipes` and `export-plates`: output byte-identical to main.
 
@@ -36,54 +36,56 @@ Two internal details changed, which no screen can see:
 
 The deck's art pick per seed is different now that it uses the shared PRNG. This is cosmetic: the same seed still gives the same art.
 
-## 2. Pre-existing issues found
+## 2. Pre-existing issues found, and fixed
 
-- **`tests/fixtures/library.json` is stale on main.** Running `export-plates` changes it. Regenerate it in its own commit.
-- **Deno type errors in three logic test files** (`portionParity`, `portions`, `profile` under `_shared/logic/tests`). The counts are the same before and after this branch, and CI only checks `*/index.ts`.
-- **`backfill-roles` crashed** on its psql read. This is fixed by `scripts/lib/db.ts`.
-- **The taste quiz's leave timer** isn't cleared when the screen unmounts mid-animation (already noted in AUDIT-2026-12). This is a likely source of a "state update on unmounted component" warning.
+- **`tests/fixtures/library.json` was stale on main.** Regenerated with `export-plates` in its own commit (0cd3907). With the current library the taste quiz brings fish back at card 5 for every seed (it used to be within 4); the quiz itself is unchanged, so `quiz.test.ts` now looks at cards 2–6 instead of 2–5.
+- **Deno type errors in the logic tests** (`portionParity`, `portions`, `profile`). Fixed: `PlateParts` now says what every reader already assumed, that any part can be absent (parts from before `fat` was its own part, or a part with no lines). `plateParts()` still returns all five.
+- **`backfill-roles` crashed** on its psql read: fixed by `scripts/lib/db.ts` (§1).
+- **The taste quiz's leave timer** wasn't cleared on unmount: fixed by `useCardFlight` (§3c).
 
-## 3. Left for a decision
+## 3. Done in the follow-up
 
-### 3a. Would change behaviour
+### 3a. Behaviour changes
 
-| Finding | Where | Proposal | Risk |
-| --- | --- | --- | --- |
-| Diet of a catalogue line | `deal-deck/index.ts:159` uses an exact-name `dietOf` map; the app uses `Catalog.find` | Classify with the shared `Catalog` / `dietClassOf` | Lines that only match by plural, accent or contained name start counting as meat or fish: some decks change |
-| Two `singular()` folds | `_shared/logic/ingredients.ts:139`, `_shared/logic/products.ts:37` | One `singular` in `@logic/text` | Their rules differ slightly (‑oes, ‑aux). Picking one changes matches for a few words; `Classification` version bump needed |
-| Grams per unit | `gramsOf` (`ingredients.ts:213`) and `toShopAmount` (`units.ts:122`) each convert | A shared `gramsPer(unit, entry)` | Rounding of shopping amounts could move by a gram |
-| Import creates products directly | `import-recipe/index.ts:311` `createItem` inserts rows | Call the `create_household_product` RPC the app uses | The RPC applies its own validation and name normalising, so imported names may change |
-| SQL `product_key` vs JS `foldKey` | migrations / `@logic/text.ts` | Make the SQL fold accents the way JS does (`unaccent` or a translate table) | Needs a migration and rewritten keys; a SQL parity fixture like the portions one |
-| Push-mute toggles | `us/notifications.tsx` and `TimedNotifications` both read and write `push_muted` | One `usePushMuted()` hook | The notifications screen re-reads after save; unifying changes which write wins on a fast double tap |
-| Optimistic grocery add | `listQueue.ts:208` `rowFromAdd` vs the screen's own optimistic row | Export and reuse `rowFromAdd` | They differ in `sort_key` (0 vs time): the new line's position in the list would change |
+| Change | What it does now | Measured effect |
+| --- | --- | --- |
+| Diet of a catalogue line in `deal-deck` | `dietClassOf(lines.map(Catalog.find))`, as the app does | 0 of 1,350 library recipes change class |
+| One plural rule | `singular()` / `matchKey()` in `@logic/text.ts` back ingredient and product keys (‑ies/‑ie → y; ≤3 letters kept; ‑oes → o; else a final s/x unless ‑ss). `CLASSIFICATION_VERSION` 15 | 0 library classifications differ |
+| Grams per unit | `gramsPerOne(unit, entry)` (`units.ts`) behind `gramsOf` and `toShopAmount` | Shopping amounts unchanged on the fixtures |
+| Import creates products through the RPC | `import-recipe` `createItem` calls `create_household_product` (aisle "other") | Imported names get the RPC's checks and normalising |
+| SQL `product_key` folds accents like `foldKey` | Migration `20270105000001_product_key_fold.sql`: a translate table generated from JS (U+00C0–024F, U+1E00–1EFF, œ/æ), combining marks stripped; stops with the clashing names if two products would share a key; rewrites `search_key` / `match_keys` | New SQL test `fold_keys_test.sql` checks every fixture against `foldKey` |
+| Push mutes | `usePushMuted()` (`shared/lib/pushMuted.ts`) for the notifications screen and `TimedNotifications` | The last tap wins |
+| Proposed grocery lines | `listProposals` builds its rows with `rowFromAdd` | A proposed line sorts by when it was added (`sort_key` was 0) |
+| Edge functions reject other methods | `serve(handler, { methods: ['POST'] })` on deal-deck, import-recipe, delete-account, photo-upload | 405 instead of a body-parse error |
+| Push sender name | `enqueue_push(…, p_from)` adds the sender's first name in SQL | `deal-deck` no longer fetches it |
+| Names in Ce soir's waiting line | `listFormat` ("Alex and Sam") | Was a comma list |
+| Onboarding saves | Profile, household name and Goals save through `useSave` | A failed save toasts like everywhere else, instead of an inline error (profile showed the raw database message) |
+| An eater's portion stepper | `InlineStepper` (round steps) | The buttons look like the deck's and grey out at the ends |
 
-### 3b. Need a migration (SQL repetition)
+### 3b. SQL helpers
 
-The latest definitions are repeated across functions:
-- the "household others" member subquery
-- the push enqueue insert
-- the due-slot computation in `enqueue_due_prompts`
-- `recipe_title` (localized title with fallback)
-- the "lock my open deck" select
-- a duplicated `id_taken` check
+Migration `20270105000002_sql_helpers.sql`: `household_others`, `recipe_title`, `due_slot`, `lock_my_deck`, `product_with_id`, and `enqueue_push` with a sender. `create_household_product`, `choose_match`, `close_deck`, `enqueue_due_prompts`, `enqueue_grocery_pushes`, `notify_meal`, `nudge`, `on_swipe` and `redeem_invite` use them. `test:sql` passes with both migrations.
 
-Each could be a small `stable` SQL helper. This is one migration, plus `test:sql`. The risk is low, but it touches live functions, so it is better shipped on its own.
+### 3c. UI factoring
 
-### 3c. Larger UI factoring (no behaviour change intended, but wide)
-
-- **Motion.** `AnimateIn` for the Enter/DealIn fade-and-rise wrappers. `useCardFlight` / a serial queue shared by `swipeQueue.ts` and `quizPool.ts`; this would also fix the quiz leave timer. `useReduceMotion` used everywhere it is read by hand.
-- **Recipe view.** `IngredientLine` / `MetaLine` in `RecipeBody`. Memo `RecipeView` and the `IngredientEditor` parse. `cook.tsx`'s `fetchRecipeLines` / `potOf` should move next to the recipe loaders.
-- **Small components.** `ReorderButtons`, `RoundButton` (with add), `WeekDayRow`, `FanIntro`, `PaperPage`, and `StyleSheet.absoluteFill` instead of hand-written fills.
-- **Formatting.** `useDayWords()` builds the day formatters once per locale. `listFormat` (`AddToListSheet.tsx:25`) moves to `text.ts`. `parseSectionKey`'s aisle part should be shared.
-- **Tonight.** Use one name for `TableAt` / `Table` and reuse `deckTable`. Combine `settingsOfDeck` / `dealDeck` setup. `useEveningHome` for the screen's state.
-- **Perf.** Style objects in `groceries.tsx` rows; DealLoader `cardPose` memo.
-- **Portions.** `uniform`, `partsWeighted` and `toTablePlate` are close duplicates, but they sit under the SQL parity fixtures. Change them only together with `portions.json`.
+- **Motion.** `AnimateIn` (poses fade, rise, lift, title, tuck, enter, card) behind `DealIn` and `Enter`. `useCardFlight` and `useSerial` (`swipeQueue.ts`) for the deck and the quiz. `useStill()` (`lib/motion.ts`) is the only reduce-motion read. DealLoader works a card's pose out once a frame (`useDerivedValue`), and only the trick's dish card computes its face.
+- **Recipe view.** `MetaLine`, `IngredientRow` (also in PortionSplit), `loadRecipeLines` (6 sites), `potOf`. `RecipeView` works out the pot, macros and tags once per load; `IngredientEditor` parses each line once per change.
+- **Small components.** `RoundButton`, `ReorderButtons`, `InlineStepper`, `WeekDayRow`, `FanIntro`, `PillGroup` / `PillDivider` / `UndoLink`, `Avatar` with a numeric size and ring colour, `FanCard` with a width and corner (NoMatchArt), `usePaperPage`, `selectable()` (Chip, Choice, Tiles, DietOptions, eater sheet, the deck's who cards), `StyleSheet.absoluteFill`.
+- **Hooks.** `useBusy()` (8 onboarding steps), `useDraft()` (deck settings, eater sheet), `useEveningHome`, `settingsOfDeck` / `dealDeck`, `createHouseholdProduct`.
+- **Formatting.** `dateFormats(locale)`, cached per locale (6 sites); `listFormat` and `parseSectionKey` shared.
+- **Tonight.** One `TableAt` (recipeView's `Table` is gone); tonight's groceries use `deckTable`.
+- **Perf.** The groceries rows' styles are made once (`StyleSheet` + one memo per theme).
+- **Portions.** `partsWeighted` behind `partsSum`, `plateValue` and the app's `plateMacros`; `uniformFactors` shared. Same arithmetic in the same order, so `portions.json` and the SQL parity test still hold.
 
 ### 3d. Shared types and validation
 
-- `Diet` / `Mood` are declared in more than one place.
-- `oneOf` / `dietOf` request validation and the `mustRes` / `check` result helpers repeat across edge functions.
-- `wait()` is defined twice (`sessionCore.tsx:79`, `dealLoader.ts:686`; the second clamps at 0).
-- The edge functions could share `requireUser`, an `ai_cache` read-through, and a `methods` option on `serve`.
+`Diet` / `Mood` in `@logic/deck.ts`, `DietClass` in `@logic/ingredients.ts`, `Goal` is `Aim` from `macroEstimate.ts`. `oneOf` / `dietOf`, `mustRes`, `wait()` (`@logic/time.ts`), `requireUser`, `rollback`, an `ai_cache` read-through, and `serve`'s `methods` option.
 
-Each of these is a small commit that keeps behaviour the same. They are listed here because each one touches many call sites.
+## 4. Left as they are
+
+- `new.tsx`'s `BigStepper` (52-point buttons round a typed number): a different control from `InlineStepper`.
+- The week strip's `DayBadge` initial: a status badge that only sometimes shows an initial, not an avatar.
+- `done.tsx` and `MacroHelper`'s pages: their insets go on inner views (a centred block, a pinned footer that follows the keyboard), not on the page.
+- `toTablePlate`: no function of that name exists any more; the table plates are built in one place (`fetchTablePlates`).
+
+Animations moved onto `AnimateIn` and `useCardFlight`; they type-check and their timings are copied over, but they are worth a look on a device.
