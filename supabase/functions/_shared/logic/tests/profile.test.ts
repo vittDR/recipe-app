@@ -57,11 +57,11 @@ test('a rating after eating outweighs a swipe; old signals fade', () => {
 });
 
 const c = (over: Partial<RecipeClassification>): RecipeClassification => ({
-  version: 1, cuisines: [], protein_groups: [], starch_bases: [], dish_families: ['plated'], sauce_families: [],
+  version: 1, cuisines: [], protein_groups: [], protein_items: [], starch_bases: [], dish_families: ['plated'], sauce_families: [],
   cooking_methods: [], heat_level: 0, heat_adjustable: false, sauce_level: 1,
   nutrition: { kcal: 500, protein_g: 30, fat_g: 20, carbs_g: 50, fiber_g: 5, estimated: false },
-  nutrition_goals: [], meal_intents: [], sourced: [], ...over,
-});
+  nutrition_goals: [], meal_intents: [], sourced: [], seasons: null, ...over,
+}) as RecipeClassification;
 
 test('the starter set varies proteins, dishes and heat before repeating them', () => {
   const recipes = [
