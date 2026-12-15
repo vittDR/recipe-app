@@ -4,6 +4,28 @@ Scope: whether the database is structured correctly, easy to maintain, logical a
 
 Severity: **P0** = fix before production, **P1** = fix before growth (≈1k households or a second market), **P2** = cleanup / when convenient.
 
+## Status (done on this branch)
+
+`migrations/20270106000001_db_audit_fixes.sql`, tested by `tests/db_audit_fixes_test.sql`, covers the fixes that need no app change. What the apps and edge functions read keeps its shape.
+
+| Finding | Done |
+| --- | --- |
+| S1 | Time zones are checked on save (`invalid_timezone`). |
+| S2 | Prompts are worked out in one set-based statement, with the same rules and the same tests as before. Overlapping runs skip. `next_prompt_at` wasn't needed at this point. |
+| S3 | `population_answers` reads an hourly snapshot (`population_totals` / `population_contributions`, cron `dineamite-population-stats`). Leaving the eaters out subtracts their part, which gives the same numbers as the old query, at most an hour old. |
+| S5 | `catalog_version()` reads stored fingerprints (`catalog_meta`). They are the same md5s, recomputed only when a statement changes a shared row, so stored classifications stay valid. Delta sync is still to do. |
+| S6, S7 | Every policy wraps `auth.uid()` / `my_household_id()` in a select, there is one permissive policy per action, and `library_recipes` is wrapped too. `recipe_ingredients` now carries `household_id`, which a trigger fills from the recipe, so its policies compare a column. The deck child tables still join `decks` by primary key. |
+| S8, S10 | 28 indexes on foreign keys and on `grocery_add_batches.last_add_at`. |
+| S9 | Recipe lines clear their recipe's classification once per statement, not once per line. Changes to the derived columns alone leave it. The seed's slow bulk updates had two more causes: an `OR` join (each line compared with every other line), now an id join through the copies' lines (`build-seed-library.ts`), and stale statistics right after the reload, now an `analyze`. The SQL test suite went from 17 min to 4 min. |
+| L1, L2 | `purge_stale_rows()` runs daily: sent pushes go after 14 days, the AI cache after 90 days, and cards and portions of decks after 180 days. Swipes and decks are kept. Partitioning isn't done. |
+| L3 | `updated_at` is maintained on `recipes` (ignoring classification) and on `member_goals`. |
+| G2, G4 (first step) | `locales` (`ui` marks the languages the app's interface is translated into) and `regions` (measurement system) are reference tables. FKs replace the `CHECK` lists on `profiles.locale`, `recipes.language`, `households.region` and `allergen_regions.region`. `markets` / `product_markets` aren't done. |
+| M1 (first step) | `recipe_ingredients.ingredient_id`, an FK to `ingredient_catalog(id)`, is filled from the name by a trigger. The other FKs still use the English name. |
+| M7 | `scripts/check-migrations.sh` lists migrations not applied yet and fails on drift. |
+| §5 | Trigger functions are no longer callable through the API. The membership helpers are for signed-in callers only. `pg_net`'s schema and leaked-password protection are dashboard steps. |
+
+**Still to do**, because each one needs app or edge-function changes: G1 and G3 (translation tables, a language-neutral product key, grocery lines and pushes in the reader's locale), G4 and G5 (markets, per-market products, seasons and aisles), G6 and M4 (one eaters model, junction tables instead of arrays), the rest of M1 (ids instead of names in the remaining FKs), M2, M5 (classification in its own table), M6 (squash migrations when the production project is created; content import path), S4 (candidate RPC for deal-deck), S11, L4, M8–M10.
+
 ## Verdict
 
 The base is sound and better than most apps at this stage. Every table has RLS, security-definer functions pin `search_path`, the central-vs-household split is clean, constraints are thorough, and there are SQL tests in CI. **Keep the general logic.**

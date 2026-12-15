@@ -26,6 +26,9 @@ insert into taste_signals (user_id, recipe_id, kind, value)
 insert into taste_signals (user_id, recipe_id, kind, value)
   select '00000000-0000-0000-0000-0000000b0b03', id, 'starter', 'must' from dishes where n <= 2;
 
+-- Answers reach other households through the hourly snapshot.
+select public.refresh_population_stats();
+
 select id as first from dishes where n = 1 \gset
 select id as second from dishes where n = 2 \gset
 

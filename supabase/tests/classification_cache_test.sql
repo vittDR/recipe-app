@@ -14,6 +14,10 @@ select pg_temp.check((select classification is not null from recipes where id = 
 update recipes set total_min = coalesce(total_min, 30) + 1 where id = :'rid';
 select pg_temp.check((select classification is null and classified_with is null from recipes where id = :'rid'), 'a recipe change clears it');
 select store_classifications(jsonb_build_array(jsonb_build_object('id', :'rid', 'classification', '{"version":1}'::jsonb, 'classified_with', 'v1')));
-update recipe_ingredients set quantity = quantity where id = (select id from recipe_ingredients where recipe_id = :'rid' limit 1);
+update recipe_ingredients set quantity = quantity where recipe_id = :'rid';
+select pg_temp.check((select classification is not null from recipes where id = :'rid'), 'an update that changes no line keeps it');
+select id as line from recipe_ingredients where recipe_id = :'rid' order by position limit 1 \gset
+update recipe_ingredients set quantity = coalesce(quantity, 0) + 1 where id = :'line';
 select pg_temp.check((select classification is null from recipes where id = :'rid'), 'an ingredient change clears it');
+update recipe_ingredients set quantity = nullif(quantity - 1, 0) where id = :'line';
 update recipes set total_min = total_min - 1 where id = :'rid';

@@ -29,7 +29,7 @@ select pg_temp.check((select region = 'eu' from households where id = :'h1'), 'a
 do $$ begin
   update households set region = 'mars';
   raise exception 'should have failed';
-exception when check_violation then null;
+exception when foreign_key_violation then null; -- regions is a table (20270106000001_db_audit_fixes.sql)
 end $$;
 
 select pg_temp.act_as('00000000-0000-0000-0000-0000000001e2');

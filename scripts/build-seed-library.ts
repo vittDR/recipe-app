@@ -371,9 +371,15 @@ out.push('', '-- Fixed ids for seed recipes loaded before they had them.',
   'where i.recipe_id = v.recipe_id and i.position = v.position and i.id <> v.id',
   '  and not exists (select 1 from public.recipe_ingredients x where x.id = v.id);');
 out.push(...inserts);
-// A seed line by its id; a household's copy of it by position.
-const lineOrCopy = '(i.id = v.id or (i.position = v.position and exists ('
-  + 'select 1 from public.recipes x where x.id = i.recipe_id and x.copied_from = v.recipe_id)))';
+// Fresh statistics after the inserts: on a table just emptied and refilled, the
+// planner otherwise picks plans that take minutes for the updates below.
+out.push('', 'analyze public.recipes, public.recipe_ingredients;');
+// A seed line by its id; a household's copy of it by position. The lines are
+// resolved first and joined on id: an OR in the join made Postgres compare
+// every line with every line (tens of seconds per statement).
+const lineOrCopy = 'cross join lateral (select v.id union all select c.id from public.recipes x'
+  + ' join public.recipe_ingredients c on c.recipe_id = x.id and c.position = v.position'
+  + ' where x.copied_from = v.recipe_id) as t(id)\nwhere i.id = t.id';
 out.push('', '-- Difficulty and equipment for seed recipes (and copies) loaded before those fields existed.',
   'update public.recipes x set difficulty = v.difficulty, equipment = v.equipment',
   'from (values', facets.join(',\n'), ') as v(id, difficulty, equipment)',
@@ -387,12 +393,12 @@ out.push('', '-- Prep, cook and total time for seed recipes (and copies) loaded 
 out.push('', '-- Ingredient names for seed recipes (and copies) loaded before the catalogue last changed.',
   'update public.recipe_ingredients i set name = v.name, aisle = v.aisle, is_staple = v.is_staple',
   'from (values', names.join(',\n'), ') as v(id, recipe_id, position, name, aisle, is_staple, optional)',
-  `where ${lineOrCopy} and i.name is distinct from v.name;`);
+  `${lineOrCopy} and i.name is distinct from v.name;`);
 // Optional lines are decided per recipe and can change as the library is reviewed.
 out.push('', '-- Optional lines for seed recipes (and copies).',
   'update public.recipe_ingredients i set optional = v.optional',
   'from (values', names.join(',\n'), ') as v(id, recipe_id, position, name, aisle, is_staple, optional)',
-  `where ${lineOrCopy} and i.optional is distinct from v.optional;`);
+  `${lineOrCopy} and i.optional is distinct from v.optional;`);
 // Copies a household edited keep their own text: only untouched ones (same title) follow.
 out.push('', '-- Translations for seed recipes and copies of them.',
   'update public.recipes x set translations = v.translations',
@@ -406,7 +412,7 @@ out.push('', '-- Parts of the dish for seed recipes, and copies without parts of
   'where (x.id = v.id or (x.copied_from = v.id and x.components is null)) and x.components is distinct from v.components;',
   'update public.recipe_ingredients i set component = v.component',
   'from (values', partLines.join(',\n'), ') as v(id, recipe_id, position, component)',
-  `where ${lineOrCopy} and i.component is distinct from v.component`,
+  `${lineOrCopy} and i.component is distinct from v.component`,
   '  and (i.id = v.id or i.component is null);');
 // Photos can be added or replaced later. Copies follow only while they still show the seed's
 // photo (the subquery reads the rows as they were before this update).
@@ -465,7 +471,7 @@ out.push('', '-- Ingredient roles and whole dishes for seed recipes and copies o
   '  and (x.whole, x.whole_source) is distinct from (v.whole, v.source);',
   'update public.recipe_ingredients i set role = v.role, role_source = v.source',
   'from (values', roleRows.join(',\n'), ') as v(id, recipe_id, position, role, source)',
-  `where ${lineOrCopy} and i.role_source is distinct from 'user'`,
+  `${lineOrCopy} and i.role_source is distinct from 'user'`,
   '  and (i.role, i.role_source) is distinct from (v.role, v.source);');
 out.push('', '-- Staples are strict (migrations/20261210000001_learned_staples.sql).', 'select public.narrow_staples();');
 out.push('', 'commit;', '');

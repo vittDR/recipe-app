@@ -107,7 +107,7 @@ select pg_temp.check((select name from ingredient_catalog where name_it = 'vino 
 do $$ begin
   insert into recipes (title, source_type, language) values ('x', 'typed', 'de');
   raise exception 'should have failed';
-exception when check_violation then null;
+exception when foreign_key_violation then null; -- languages are the locales table
 end $$;
 
 -- A household's copy of a seed recipe keeps the new fields.
