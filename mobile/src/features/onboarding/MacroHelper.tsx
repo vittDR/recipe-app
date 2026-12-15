@@ -19,7 +19,7 @@ import { MACRO_ICONS } from '@web/lib/goals.ts';
 import {
   CALC_DOTS, CALC_STEPS, dotIndex, isNumberStep, isOptionalStep, useMacroCalc, type CalcChoice, type CalcPart, type CalcStep,
 } from '@web/lib/macroCalc.ts';
-import { Button, Icon, IconButton, Press, Segmented, T } from '@/components/ui.tsx';
+import { Button, fitText, Icon, IconButton, Press, Segmented, T } from '@/components/ui.tsx';
 import { radius, space, touch, useTheme, type Colors } from '@/theme/index.tsx';
 import { SkipButton, useKeyboardShown } from './Step.tsx';
 
@@ -105,10 +105,10 @@ function BigNumber({ parts, onChange, onEnter }: {
               // Feet are one digit: then on to the inches.
               if (v.length === p.digits) fields.current[i + 1]?.focus();
             }}
-            style={{
+            style={[{
               minWidth: 56, padding: 0, fontSize: 84, lineHeight: 92, fontWeight: '700', letterSpacing: -3,
               color: c.ink, textAlign: 'center', fontVariant: ['tabular-nums'],
-            }} />
+            }, fitText(drafts[i], p.digits)]} />
           <T style={{ fontSize: 24, lineHeight: 30, fontWeight: '600' }} color="muted">{p.unit}</T>
         </View>
       ))}

@@ -16,7 +16,7 @@ import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
 import { initialMacros, MACRO_COLUMN, MACRO_ICONS, MACROS, type MacroState, withEstimate } from '@web/lib/goals.ts';
 import type { Goal } from '@web/lib/types.ts';
-import { Card, Icon, Press, Stepper, Switch, T, toast } from '@/components/ui.tsx';
+import { Card, fitText, Icon, Press, Stepper, Switch, T, toast } from '@/components/ui.tsx';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
 import { MacroHelper } from './MacroHelper.tsx';
 import { useSetup } from './setup.ts';
@@ -46,7 +46,7 @@ function MacroValue({ value, min, max, unit, label, onValue }: {
       <TextInput value={shown} keyboardType="number-pad" returnKeyType="done" selectTextOnFocus accessibilityLabel={`${label} (${unit})`}
         onFocus={() => setDraft(String(value))} onChangeText={(v) => setDraft(v.replace(/\D/g, '').slice(0, 4))}
         onBlur={commit} onSubmitEditing={commit}
-        style={[type['title-s'], { color: c.ink, padding: 0, textAlign: 'right', fontVariant: ['tabular-nums'] }]} />
+        style={[type['title-s'], { color: c.ink, padding: 0, textAlign: 'right', fontVariant: ['tabular-nums'] }, fitText(shown, 2)]} />
       <T v="footnote" color="muted">{unit}</T>
     </View>
   );

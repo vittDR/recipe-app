@@ -10,7 +10,7 @@ import { DIFFICULTIES, SPECIAL_EQUIPMENT } from '@logic/facets.ts';
 import { useI18n } from '@platform/i18n';
 import { type Draft as ImportDraft, useRecipeImport } from '@web/lib/recipeImport.ts';
 import {
-  Button, Card, Chip, Field, Icon, Input, List, ListRow, ModeBar, Press, RecipePhoto, SectionHeading, Segmented, Sheet, SheetHeader,
+  Button, Card, Chip, Field, fitText, Icon, Input, List, ListRow, ModeBar, Press, RecipePhoto, SectionHeading, Segmented, Sheet, SheetHeader,
   Spinner, Switch, T, toast, useBack,
 } from '@/components/ui.tsx';
 import { IngredientEditor } from '@/features/recipes/IngredientEditor.tsx';
@@ -259,7 +259,7 @@ function BigStepper({ value, onChange, min, max, step, unit }: {
           keyboardAppearance={scheme} selectTextOnFocus maxLength={3}
           onChangeText={(v) => onChange(Math.min(max, Number(v.replace(/\D/g, '').slice(0, 3))))}
           onBlur={() => value < min && onChange(min)}
-          style={{ fontSize: 44, lineHeight: 50, fontWeight: '700', letterSpacing: -0.9, fontVariant: ['tabular-nums'], color: c.ink, textAlign: 'right', minWidth: 28, paddingVertical: 0, borderBottomWidth: 2, borderStyle: 'dashed', borderBottomColor: c['line-strong'] }} />
+          style={[{ fontSize: 44, lineHeight: 50, fontWeight: '700', letterSpacing: -0.9, fontVariant: ['tabular-nums'], color: c.ink, textAlign: 'right', minWidth: 28, paddingVertical: 0, borderBottomWidth: 2, borderStyle: 'dashed', borderBottomColor: c['line-strong'] }, fitText(value === 0 ? '0' : String(value))]} />
         {unit ? <T v="headline" color="muted">{` ${unit}`}</T> : null}
       </View>
       {round('plus', '+', () => onChange(Math.min(max, value + step)))}

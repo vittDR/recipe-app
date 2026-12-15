@@ -521,6 +521,17 @@ export function Field({ label, children, hint }: { label: string; children: Reac
   );
 }
 
+/**
+ * On the web a TextInput is an <input>, as wide as the browser makes it (about
+ * 20 characters) whatever it holds; on iOS and Android it fits its text. For a
+ * field that sits inline (a number before its unit), this sizes it to `text`
+ * on the web too. Use with tabular figures.
+ */
+export function fitText(text: string, minChars = 1): TextStyle | null {
+  if (Platform.OS !== 'web') return null;
+  return { width: `${Math.max(minChars, text.length) + 0.5}ch` as unknown as number };
+}
+
 /** A text box on a white card. */
 export function Input({ style, ...props }: TextInputProps) {
   const { c, shadow, scheme } = useTheme();

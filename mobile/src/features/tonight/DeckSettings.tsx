@@ -17,7 +17,7 @@ import {
 import { usePortionTotal } from '@web/lib/eaters.ts';
 import type { Diet } from '@web/lib/types.ts';
 import { AnyIcon, DeckFields, TimeIcon } from '@/components/Choice.tsx';
-import { Avatar, Button, Chip, Icon, List, ListRow, Press, Section, Sheet, SheetHeader, T, type IconName } from '@/components/ui.tsx';
+import { Avatar, Button, Chip, fitText, Icon, List, ListRow, Press, Section, Sheet, SheetHeader, T, type IconName } from '@/components/ui.tsx';
 import { radius, space, touch, type, useTheme } from '@/theme/index.tsx';
 
 export {
@@ -144,7 +144,7 @@ function AmountValue({ label, unit, value, max, onChange }: {
       <TextInput accessibilityLabel={label} value={draft ?? String(value)} keyboardType="number-pad" returnKeyType="done" selectTextOnFocus
         onFocus={() => setDraft(String(value))} onChangeText={(v) => setDraft(v.replace(/\D/g, '').slice(0, 4))}
         onBlur={commit} onSubmitEditing={commit}
-        style={[type.headline, { color: c.ink, fontVariant: ['tabular-nums'], padding: 0, minWidth: 12, textAlign: 'right' }]} />
+        style={[type.headline, { color: c.ink, fontVariant: ['tabular-nums'], padding: 0, minWidth: 12, textAlign: 'right' }, fitText(draft ?? String(value))]} />
       <T v="callout" color="muted">{unit}</T>
     </View>
   );
