@@ -446,6 +446,20 @@ export function AvatarPair({ people, size, border, overlap = 8 }: {
   );
 }
 
+/**
+ * A full-screen page on paper, clear of the notch and the home indicator:
+ * `top` and `bottom` are added to the safe area (bottom: none, the content
+ * reaches the edge), `x` pads both sides.
+ */
+export function usePaperPage({ top = space(4), bottom, x }: { top?: number; bottom?: number; x?: number } = {}): ViewStyle {
+  const { c } = useTheme();
+  const insets = useSafeAreaInsets();
+  return {
+    flex: 1, backgroundColor: c.paper, paddingTop: insets.top + top,
+    paddingBottom: bottom == null ? undefined : insets.bottom + bottom, paddingHorizontal: x,
+  };
+}
+
 /** Goes back, or to `fallback` when there's nothing to go back to (opened from a link or a notification). */
 export function useBack(fallback: Href = '/') {
   const router = useRouter();

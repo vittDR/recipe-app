@@ -14,7 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useI18n, type MessageKey } from '@platform/i18n';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { useStill } from '@/lib/motion.ts';
-import { Button, Card, T, toast } from '@/components/ui.tsx';
+import { Button, Card, T, toast, usePaperPage } from '@/components/ui.tsx';
 import { INSTALL_VARIANTS, installVariant, type InstallVariant } from '@/lib/install.ts';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 
@@ -91,12 +91,12 @@ export default function Install() {
   const { t } = useI18n();
   const { c, shadow } = useTheme();
   const router = useRouter();
-  const insets = useSafeAreaInsets();
+  const paper = usePaperPage({ top: space(8), bottom: space(6), x: space(6) });
   const { v } = useLocalSearchParams<{ v?: string }>();
   const forced = INSTALL_VARIANTS.find((x) => x === v);
   const variant = forced ?? installVariant() ?? 'safari26';
   const icon = <Image source={ICON} style={{ width: 72, height: 72, borderRadius: 18, boxShadow: shadow.raised }} accessible={false} />;
-  const page = { flex: 1, backgroundColor: c.paper, alignItems: 'center' as const, paddingTop: insets.top + space(8), paddingBottom: insets.bottom + space(6), paddingHorizontal: space(6) };
+  const page = { ...paper, alignItems: 'center' as const };
 
   if (variant === 'other') {
     // This app's own address, so Safari opens the same app.

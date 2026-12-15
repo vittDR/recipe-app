@@ -4,23 +4,21 @@
 import { View } from 'react-native';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useI18n } from '@platform/i18n';
 import { APP_WORDMARK } from '@shared/brand.ts';
-import { Button, T } from '@/components/ui.tsx';
+import { Button, T, usePaperPage } from '@/components/ui.tsx';
 import { LandingDeck } from '@/features/onboarding/LandingDeck.tsx';
 import { installVariant } from '@/lib/install.ts';
-import { space, useTheme } from '@/theme/index.tsx';
+import { space } from '@/theme/index.tsx';
 
 const ICON = require('../../assets/icon.png');
 
 export default function Welcome() {
-  const { c } = useTheme();
   const { t } = useI18n();
   const router = useRouter();
-  const insets = useSafeAreaInsets();
+  const page = usePaperPage({ bottom: space(6), x: space(6) });
   return (
-    <View style={{ flex: 1, backgroundColor: c.paper, paddingTop: insets.top + space(4), paddingBottom: insets.bottom + space(6), paddingHorizontal: space(6), overflow: 'hidden' }}>
+    <View style={[page, { overflow: 'hidden' }]}>
       {/* The deck takes the room the text below leaves it, scaling down on shorter phones. */}
       <LandingDeck you="V" partner="P" />
       <View style={{ alignItems: 'center', gap: space(4), paddingTop: space(4) }}>

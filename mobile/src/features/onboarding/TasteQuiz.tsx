@@ -16,7 +16,6 @@ import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { QUIZ_CARDS, QUIZ_MIN } from '@logic/style.ts';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
@@ -25,7 +24,7 @@ import { myPlate } from '@shared/lib/portion.ts';
 import { type QuizDish, useTasteQuiz } from '@shared/lib/quizPool.ts';
 import { recipeTitle } from '@shared/lib/recipeText.ts';
 import type { Recipe, Verdict } from '@shared/lib/types.ts';
-import { Button, RecipePhoto, Screen, Spinner, T } from '@/components/ui.tsx';
+import { Button, RecipePhoto, Screen, Spinner, T, usePaperPage } from '@/components/ui.tsx';
 import { RecipeFacts } from '@/features/recipes/RecipeBody.tsx';
 import { Actions, ExpandedRecipe, SegmentBar, Stamps } from '@/features/tonight/Swipe.tsx';
 import { useSwipeCard } from '@/features/tonight/useSwipeCard.ts';
@@ -41,7 +40,8 @@ const TOTAL = QUIZ_CARDS;
 export function TasteQuizScreen({ editing }: { editing?: boolean }) {
   const { t } = useI18n();
   const { c } = useTheme();
-  const insets = useSafeAreaInsets();
+  const bare = usePaperPage();
+  const page = usePaperPage({ bottom: space(5), x: space(7) });
   const router = useRouter();
   const setup = useSetup('quiz');
   // In onboarding, "Building your profile" comes before Done.
@@ -76,7 +76,7 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
 
   if (!started && step === 0) {
     return (
-      <View style={{ flex: 1, backgroundColor: c.paper, paddingTop: insets.top + space(4) }}>
+      <View style={bare}>
         <View style={{ flex: 1, paddingHorizontal: space(7) }}>
           <StepBar back={editing ? true : setup.back} right={!editing ? <SkipButton onPress={finish} /> : undefined} />
           <View style={{ flex: 1, justifyContent: 'center' }}>
@@ -92,7 +92,7 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
   const decide = (verdict: Verdict) => void answer(verdict);
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.paper, paddingTop: insets.top + space(4), paddingHorizontal: space(7), paddingBottom: insets.bottom + space(5), gap: space(4) }}>
+    <View style={[page, { gap: space(4) }]}>
       {/* One line where the deck has its header: where it is in the test, and the way out. */}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <T v="callout" color="muted" weight="600">{t('quiz.progress', { n: Math.min(step + 1, TOTAL), total: TOTAL })}</T>
