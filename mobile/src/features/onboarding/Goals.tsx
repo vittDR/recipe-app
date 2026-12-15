@@ -11,6 +11,7 @@
 import { useEffect, useState } from 'react';
 import { BackHandler, View } from 'react-native';
 import { Stack } from 'expo-router';
+import { useBusy, useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
@@ -21,7 +22,7 @@ import { radius, space, useTheme } from '@/theme/index.tsx';
 import { MacroHelper } from './MacroHelper.tsx';
 import { useStepFlow } from './setup.ts';
 import { Slider } from './Slider.tsx';
-import { ErrorText, Step } from './Step.tsx';
+import { Step } from './Step.tsx';
 
 /**
  * The target, typed: tap the number to edit it. Saved when you leave the
@@ -73,8 +74,8 @@ export function GoalsScreen({ editing }: { editing?: boolean }) {
   const flow = useStepFlow('goals', editing, { skip: false });
   const [state, setState] = useState<MacroState>(() => initialMacros(goals));
   const [servings, setServings] = useState(goals?.servings ?? 1);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { busy, run } = useBusy();
+  const write = useSave();
   const [aim, setAim] = useState<Goal>(goals?.goal ?? 'maintain');
   const [flash, setFlash] = useState(false);
   const [helpPage, setHelpPage] = useState(0);
@@ -95,21 +96,14 @@ export function GoalsScreen({ editing }: { editing?: boolean }) {
     return () => sub.remove();
   }, [helpPage]);
 
-  const save = async () => {
-    setBusy(true);
+  const save = () => run(async () => {
     const row = Object.fromEntries(MACROS.map((m) => [MACRO_COLUMN[m.key], state[m.key].on ? state[m.key].value : null]));
-    const { error: err } = await supabase.from('member_goals').upsert({
+    if (!(await write(supabase.from('member_goals').upsert({
       user_id: userId, ...row, goal: aim, servings, updated_at: new Date().toISOString(),
-    });
-    if (err) {
-      setError(t('app.error'));
-      setBusy(false);
-      return;
-    }
+    })))) return;
     await refresh();
-    setBusy(false);
     flow.done();
-  };
+  });
 
   // While the calculator is open, the swipe back would leave Goals: its × closes it instead.
   const gesture = <Stack.Screen options={{ gestureEnabled: helpPage === 0 }} />;
@@ -160,7 +154,6 @@ export function GoalsScreen({ editing }: { editing?: boolean }) {
           {editing && !state.kcal.on && (
             <Stepper label={t('goals.servings')} unit={t('goals.servingsUnit')} value={servings} onChange={setServings} step={0.25} min={0.25} max={4} />
           )}
-          {error && <ErrorText>{error}</ErrorText>}
         </View>
       </Step>
     </>

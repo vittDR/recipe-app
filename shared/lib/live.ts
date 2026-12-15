@@ -155,6 +155,31 @@ export function useSaveWith(toast: (message: string) => void): (write: Write, do
   }, [t, toast]);
 }
 
+/**
+ * A button's busy state around one async task: busy while it runs, so a second
+ * tap does nothing. The task resolving `true` means the screen is moving on
+ * (router.replace): it stays busy until it goes. Not reset once unmounted.
+ */
+export function useBusy(): { busy: boolean; run: (task: () => Promise<boolean | void>) => Promise<void> } {
+  const [busy, setBusy] = useState(false);
+  const mounted = useRef(true);
+  useEffect(() => () => { mounted.current = false; }, []);
+  const running = useRef(false);
+  const run = useCallback(async (task: () => Promise<boolean | void>) => {
+    if (running.current) return;
+    running.current = true;
+    setBusy(true);
+    let leaving = false;
+    try {
+      leaving = (await task()) === true;
+    } finally {
+      running.current = leaving;
+      if (mounted.current && !leaving) setBusy(false);
+    }
+  }, []);
+  return { busy, run };
+}
+
 let storedCatalog: Catalog | null = null;
 
 const ingredients = sharedCatalogue<CatalogEntry[], Catalog>(

@@ -3,7 +3,7 @@
 // (households.equipment); the deck never deals a recipe needing one it lacks.
 import { useState } from 'react';
 import { APPLIANCES, type Appliance } from '@logic/facets.ts';
-import { useSave } from '@platform/hooks';
+import { useBusy, useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
@@ -20,18 +20,15 @@ export function EquipmentScreen({ editing }: { editing?: boolean }) {
   const saved = household?.equipment as Appliance[] | null | undefined;
   const [have, setHave] = useState<Set<Appliance>>(() => new Set(saved ?? DEFAULT_EQUIPMENT));
   const save = useSave();
-  const [busy, setBusy] = useState(false);
+  const { busy, run } = useBusy();
 
   const toggle = (a: Appliance) => setHave((h) => toggled(h, a));
 
-  const next = async () => {
-    setBusy(true);
-    const ok = await save(supabase.from('households').update({ equipment: APPLIANCES.filter((a) => have.has(a)) }).eq('id', household!.id));
-    if (ok) await refresh();
-    setBusy(false);
-    if (!ok) return;
+  const next = () => run(async () => {
+    if (!(await save(supabase.from('households').update({ equipment: APPLIANCES.filter((a) => have.has(a)) }).eq('id', household!.id)))) return;
+    await refresh();
     flow.done();
-  };
+  });
 
   return (
     <Step {...flow.stepProps}

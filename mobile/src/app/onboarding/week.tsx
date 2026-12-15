@@ -2,7 +2,7 @@
 // as the This week sheet. "Pareil chaque semaine" also makes it the usual week.
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { isoWeekday, useSave } from '@platform/hooks';
+import { isoWeekday, useBusy, useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
@@ -24,7 +24,7 @@ export default function WeekStep() {
   const save = useSave();
   const [edits, setEdits] = useState<Record<string, boolean>>({});
   const [routine, setRoutine] = useState(true);
-  const [busy, setBusy] = useState(false);
+  const { busy, run } = useBusy();
   const names = list('plan.daysLong');
   const short = list('plan.days');
 
@@ -43,13 +43,11 @@ export default function WeekStep() {
   useEffect(() => { if (prefill.error) toast(t('app.error')); }, [prefill.error, t]);
   const cook: Record<string, boolean> = { ...prefill.data, ...edits };
 
-  const next = async () => {
-    setBusy(true);
+  const next = () => run(async () => {
     const ok = await save(supabase.from('plan_dates').upsert(days.map((day) => ({ household_id: hid, for_date: day, cook_at_home: cook[day] ?? true }))))
       && (!routine || await save(supabase.from('plan_days').upsert(days.map((day) => ({ household_id: hid, weekday: isoWeekday(day), cook_at_home: cook[day] ?? true })))));
-    setBusy(false);
     if (ok) setup.next();
-  };
+  });
 
   return (
     <Step back={setup.back} progress={setup} title={t('ob.week.title')} action={{ onPress: () => void next(), disabled: busy || prefill.loading }}>

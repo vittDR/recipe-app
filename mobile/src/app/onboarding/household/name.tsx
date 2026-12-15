@@ -3,12 +3,13 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useBusy, useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
 import { Chip, ChipRow, Input } from '@/components/ui.tsx';
 import { useStepProgress } from '@/features/onboarding/setup.ts';
-import { ErrorText, Step } from '@/features/onboarding/Step.tsx';
+import { Step } from '@/features/onboarding/Step.tsx';
 import { space, type } from '@/theme/index.tsx';
 
 export default function HouseholdNameStep() {
@@ -17,24 +18,18 @@ export default function HouseholdNameStep() {
   const router = useRouter();
   const progress = useStepProgress('household/name');
   const [name, setName] = useState(household?.name ?? '');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { busy, run } = useBusy();
+  const save = useSave();
 
-  const create = async () => {
-    setBusy(true);
-    setError(null);
+  const create = () => run(async () => {
     const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Paris';
-    const { error: err } = household
-      ? await supabase.from('households').update({ name: name.trim() }).eq('id', household.id)
-      : await supabase.rpc('create_household', { p_name: name.trim(), p_timezone: timezone });
-    if (err) {
-      setError(t('app.error'));
-      setBusy(false);
-      return;
-    }
+    if (!(await save(household
+      ? supabase.from('households').update({ name: name.trim() }).eq('id', household.id)
+      : supabase.rpc('create_household', { p_name: name.trim(), p_timezone: timezone })))) return;
     await refresh();
     router.replace('/onboarding/invite');
-  };
+    return true;
+  });
 
   return (
     <Step back="/onboarding/household" progress={progress} title={t('household.nameTitle')}
@@ -48,7 +43,6 @@ export default function HouseholdNameStep() {
             <Chip key={s} variant="dashed" onPress={() => setName(s)}>{s}</Chip>
           ))}
         </ChipRow>
-        {error && <ErrorText>{error}</ErrorText>}
       </View>
     </Step>
   );

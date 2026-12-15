@@ -4,7 +4,7 @@
 // Only tiles whose state changed are written, so items added or learned one
 // by one (record_list_choices) stay.
 import { useEffect, useMemo, useState } from 'react';
-import { useSave } from '@platform/hooks';
+import { useBusy, useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
@@ -25,7 +25,7 @@ export function PantryScreen({ editing }: { editing?: boolean }) {
   const { data: catalog } = useGroceryCatalog(hid);
   const save = useSave();
   const [have, setHave] = useState<Set<PantryGroup> | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, run } = useBusy();
 
   // Not loaded: start from nothing kept rather than leave Save disabled for good.
   const staples = useAsync(() => Promise.resolve(supabase.from('household_staples').select('product_id').eq('household_id', hid))
@@ -55,19 +55,17 @@ export function PantryScreen({ editing }: { editing?: boolean }) {
 
   const toggle = (g: PantryGroup) => setHave((h) => toggled(h, g));
 
-  const next = async () => {
+  const next = () => run(async () => {
     if (!have || !initial) return;
-    setBusy(true);
     const add = PANTRY_GROUPS.filter((g) => have.has(g) && !initial.has(g)).flatMap((g) => products[g]);
     const remove = PANTRY_GROUPS.filter((g) => !have.has(g) && initial.has(g)).flatMap((g) => products[g]);
     const saved = await Promise.all([
       add.length ? save(supabase.from('household_staples').upsert(add.map((product_id) => ({ household_id: hid, product_id })))) : true,
       remove.length ? save(supabase.from('household_staples').delete().eq('household_id', hid).in('product_id', remove)) : true,
     ]);
-    setBusy(false);
     if (!saved.every(Boolean)) return;
     flow.done();
-  };
+  });
 
   return (
     <Step {...flow.stepProps}

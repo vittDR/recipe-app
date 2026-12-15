@@ -1,6 +1,6 @@
 // 12 Done: onboarding is over; "Lancer mon premier deck" opens Ce soir (a
 // joiner whose partner already launched a deck lands on that deck's state there).
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming,
@@ -9,7 +9,7 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
-import { useSave } from '@platform/hooks';
+import { useBusy, useSave } from '@platform/hooks';
 import { loadDiet } from '@shared/lib/diet.ts';
 import { DONE_FAN } from '@shared/lib/onboardingArt.ts';
 import { useAsync } from '@shared/lib/useAsync.ts';
@@ -63,18 +63,15 @@ export default function DoneStep() {
   const { userId, refresh } = useSession();
   const router = useRouter();
   const save = useSave();
-  const [busy, setBusy] = useState(false);
+  const { busy, run } = useBusy();
   const diet = useAsync(() => loadDiet(userId!), [userId]).data ?? 'everything';
 
-  const start = async () => {
-    setBusy(true);
-    if (!(await save(finishOnboarding(userId!)))) {
-      setBusy(false);
-      return;
-    }
+  const start = () => run(async () => {
+    if (!(await save(finishOnboarding(userId!)))) return;
     await refresh();
     router.replace('/');
-  };
+    return true;
+  });
 
   return (
     <View style={{ flex: 1, backgroundColor: c.paper }}>
