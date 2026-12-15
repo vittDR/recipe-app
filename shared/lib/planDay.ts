@@ -13,19 +13,23 @@ import type { Recipe } from './types.ts';
 
 type PlanRecipe = Pick<Recipe, 'id' | 'title' | 'language' | 'translations'>;
 
-interface PlannedMeal {
-  for_date: string;
-  status: string;
-  recipe_id: string;
-  recipe: Pick<Recipe, 'title' | 'language' | 'translations' | 'image_path'> | null;
-}
-
-/** A dinner on the sheet: what the day cell shows, and which recipe it is. */
+/** A dinner on a month grid (the plan and move sheets): what the day cell shows, and which recipe it is. */
 export interface PlannedDay {
   title: string;
   image_path: string | null;
   cooked: boolean;
   recipeId: string;
+}
+
+/** The household's dinners from `from` on, by date, titled in `locale`. */
+export async function loadDinnersFrom(householdId: string, from: string, locale: string): Promise<Map<string, PlannedDay>> {
+  const rows = must(await supabase.from('meals').select('for_date, status, recipe_id, recipe:recipes(title, language, translations, image_path)')
+    .eq('household_id', householdId).gte('for_date', from).neq('status', 'skipped')) as unknown as {
+      for_date: string; status: string; recipe_id: string; recipe: Pick<Recipe, 'title' | 'language' | 'translations' | 'image_path'> | null;
+    }[];
+  return new Map(rows.flatMap((m) => (m.recipe ? [[m.for_date, {
+    title: recipeTitle(m.recipe, locale), image_path: m.recipe.image_path, cooked: m.status === 'cooked', recipeId: m.recipe_id,
+  }] as const] : [])));
 }
 
 /**
@@ -41,13 +45,9 @@ export function usePlanDay(recipe: PlanRecipe, open: boolean, confirm: (question
   const today = todayIn(household!.timezone);
   // The sheet opens on this month and can't go back: its dinners and every later one.
   const from = monthStart(today);
-  const { data } = useLive<PlannedMeal[]>(open ? `plan-days:${household!.id}:${from}` : null, async () =>
-    must(await supabase.from('meals').select('for_date, status, recipe_id, recipe:recipes(title, language, translations, image_path)')
-      .eq('household_id', household!.id).gte('for_date', from).neq('status', 'skipped')) as unknown as PlannedMeal[],
-  [{ table: 'meals', filter: `household_id=eq.${household!.id}` }]);
-  const meals = useMemo(() => new Map<string, PlannedDay>((data ?? []).flatMap((m) => (m.recipe ? [[m.for_date, {
-    title: recipeTitle(m.recipe, locale), image_path: m.recipe.image_path, cooked: m.status === 'cooked', recipeId: m.recipe_id,
-  }] as const] : []))), [data, locale]);
+  const { data } = useLive<Map<string, PlannedDay>>(open ? `plan-days:${household!.id}:${from}:${locale}` : null,
+    () => loadDinnersFrom(household!.id, from, locale), [{ table: 'meals', filter: `household_id=eq.${household!.id}` }]);
+  const meals = useMemo(() => data ?? new Map<string, PlannedDay>(), [data]);
 
   // "Saturday 12" / "samedi 12": the weekday as the language writes it mid-sentence.
   const words = useMemo(() => {

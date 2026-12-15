@@ -19,9 +19,10 @@ import { useEaters } from './eaters.ts';
 import { HOUSEHOLD_RECIPE } from './library.ts';
 import { loadProposalsMany, type MealForList } from './listProposals.ts';
 import { comingDays, cooksOn, useEveningName } from './plan.ts';
+import { loadDinnersFrom, type PlannedDay } from './planDay.ts';
 import { fetchPortion, myPlate, potQuantity } from './portion.ts';
 import { INGREDIENT_SELECT } from './products.ts';
-import { recipeEmoji, recipeTitle } from './recipeText.ts';
+import { recipeEmoji } from './recipeText.ts';
 import { cap } from './text.ts';
 import type {
   Deck, DeckMemberProgress, HouseholdRecipe, Meal, PlanDate, PlanDay, Recipe, RecipeIngredient, Verdict,
@@ -34,7 +35,7 @@ export type MealRecipe = Pick<Recipe, 'id' | 'title' | 'language' | 'translation
 export type PlannedMeal = Meal & { listed_at: string | null; recipe: MealRecipe | null; deck: { who_eating: string[]; extra_eaters: string[]; guests: number } | null };
 export type RateMeal = { id: string; recipe_id: string; for_date: string; recipe: MealRecipe | null };
 /** A dinner to come, for the Move sheet's month grid (Choice.tsx's DayMeal). */
-export interface MoveMeal { title: string; image_path: string | null; cooked: boolean }
+export type MoveMeal = PlannedDay;
 
 export interface TonightData {
   /** The evening the deck part was loaded for. */
@@ -140,15 +141,6 @@ export async function loadPlate(recipe: Recipe) {
     .eq('recipe_id', recipe.id).order('position')) as RecipeIngredient[];
   const p = await fetchPortion(recipe, ingredients);
   return { recipeId: recipe.id, plate: p && { kcal: p.kcal, protein_g: p.protein_g } };
-}
-
-/** The dinners to come, by date, for the Move sheet's month grid. */
-export async function loadMoveMeals(householdId: string, today: string, locale: string): Promise<Map<string, MoveMeal>> {
-  const rows = must(await supabase.from('meals').select('for_date, status, recipe:recipes(title, language, translations, image_path)')
-    .eq('household_id', householdId).gte('for_date', today).neq('status', 'skipped')) as unknown as
-    { for_date: string; status: string; recipe: Pick<Recipe, 'title' | 'language' | 'translations' | 'image_path'> | null }[];
-  return new Map(rows.filter((m) => m.recipe).map((m) => [m.for_date,
-    { title: recipeTitle(m.recipe!, locale), image_path: m.recipe!.image_path, cooked: m.status === 'cooked' }]));
 }
 
 /** What Ce soir asks of its app: the router, the confirmation sheet and the photo URLs. */
@@ -380,7 +372,8 @@ export function useTonight(requested: string | null | undefined, actions: Tonigh
 
   // A decided dinner can change (design/HANDOFF-redesign §3). Days inside a sentence
   // ("Move to Saturday 12", "Déplacer au samedi 12"): as the locale writes them mid-sentence.
-  const weekday = (d: string) => new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }).format(noonUTC(d));
+  const weekdayFormat = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
+  const weekday = (d: string) => weekdayFormat.format(noonUTC(d));
   // Built by hand: Intl writes "12 Saturday" in some English locales.
   const dayNum = (d: string) => `${weekday(d)} ${Number(d.slice(8))}`;
   /** "Tonight", "Tomorrow" or "On Saturday" versions of a sentence about the selected evening. */
@@ -394,7 +387,7 @@ export function useTonight(requested: string | null | undefined, actions: Tonigh
   };
   // The dinners to come, by date, for the Move sheet's month grid.
   const { data: moveMeals } = useLive<Map<string, MoveMeal>>(moveOpen ? `move-meals:${household!.id}:${today}:${locale}` : null,
-    () => loadMoveMeals(household!.id, today, locale), [{ table: 'meals', filter: `household_id=eq.${household!.id}` }]);
+    () => loadDinnersFrom(household!.id, today, locale), [{ table: 'meals', filter: `household_id=eq.${household!.id}` }]);
   const moveMeal = async (meal: PlannedMeal, to: string) => {
     if (to === meal.for_date) {
       setMoveOpen(false);
