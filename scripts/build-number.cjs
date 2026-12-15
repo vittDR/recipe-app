@@ -1,8 +1,8 @@
-// The build number both apps show at the bottom of Us › App settings
-// (web/vite.config.ts, mobile/app.config.js): one more for each change merged
-// into main (its first-parent commits), counted from 100 for the change that
-// brought it in. Without git history (a copy, or a fetch that fails), the
-// commit instead, or "dev".
+// The build number the app shows at the bottom of Us › App settings
+// (mobile/app.config.js): one more for each change merged into main (its
+// first-parent commits), counted from 100 for the change that brought it in.
+// Without git history (a copy, or a fetch that fails), the commit instead, or
+// "dev".
 const { execSync } = require('node:child_process');
 
 const FIRST = { commits: 169, build: 100 };

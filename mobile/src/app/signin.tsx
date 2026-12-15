@@ -1,5 +1,5 @@
-// 03 Account (the web app's screens/onboarding/Account.tsx): e-mail and
-// password to create an account, or "Se connecter" for returning users.
+// 03 Account: e-mail and password to create an account, or "Se connecter" for
+// returning users.
 // E-mail + password sends no e-mails (Supabase "Confirm email" off).
 // `?mode=signin` signs in, `?with=email` is the e-mail sign-up form.
 // Apple and Google come in phase 2 (features/onboarding/auth.ts): until a
@@ -9,7 +9,7 @@ import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useI18n } from '@platform/i18n';
 import { supabase } from '@platform/supabase';
-import { ACCOUNT_FAN } from '@web/lib/onboardingArt.ts';
+import { ACCOUNT_FAN } from '@shared/lib/onboardingArt.ts';
 import { Button, Field, Input, PasswordInput, T } from '@/components/ui.tsx';
 import { PROVIDERS, signInWithProvider, type Provider } from '@/features/onboarding/auth.ts';
 import { Fan } from '@/features/onboarding/Fan.tsx';

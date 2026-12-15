@@ -1,9 +1,9 @@
-// Which install screen this browser gets (web/src/lib/install.ts), in the web
+// Which install screen this browser gets (shared/lib/install.ts), in the web
 // build only: the native app is installed already.
 import { Platform } from 'react-native';
-import { installVariant as variantFor, type InstallVariant } from '@web/lib/install.ts';
+import { installVariant as variantFor, type InstallVariant } from '@shared/lib/install.ts';
 
-export { INSTALL_VARIANTS, type InstallVariant } from '@web/lib/install.ts';
+export { INSTALL_VARIANTS, type InstallVariant } from '@shared/lib/install.ts';
 
 /** Opened from the Home Screen (or as an installed app), not in a browser tab. */
 function standalone(): boolean {

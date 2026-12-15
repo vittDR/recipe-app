@@ -1,6 +1,6 @@
-// 04d Join (joiner; the web app's screens/onboarding/Join.tsx): six boxes,
-// typing moves on by itself; "Rejoindre" once all six are in. A link
-// /join/CODE fills them. Signed out, the code is kept for after the account.
+// 04d Join (joiner): six boxes, typing moves on by itself; "Rejoindre" once all
+// six are in. A link /join/CODE fills them. Signed out, the code is kept for
+// after the account.
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { Redirect, useRouter } from 'expo-router';

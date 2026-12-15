@@ -1,7 +1,7 @@
 // "Plan for a day" from a recipe page: the DateSheet over the household's
-// dinners (@web/lib/planDay.ts). Web: web/src/screens/recipes/PlanSheet.tsx.
-import { usePlanDay } from '@web/lib/planDay.ts';
-import type { Recipe } from '@web/lib/types.ts';
+// dinners (@shared/lib/planDay.ts)..
+import { usePlanDay } from '@shared/lib/planDay.ts';
+import type { Recipe } from '@shared/lib/types.ts';
 import { DateSheet } from '@/components/Choice.tsx';
 import { confirmSheet } from '@/components/ui.tsx';
 

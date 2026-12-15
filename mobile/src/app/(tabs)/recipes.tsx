@@ -1,6 +1,6 @@
 // The Recipes tab: the household's library in a two-column grid, in a new
-// order each day, with search, the collection chips and the facet chips.
-// Web: web/src/screens/recipes/Recipes.tsx (order and search: @web/lib/library.ts).
+// order each day, with search, the collection chips and the facet chips
+// (order and search: @shared/lib/library.ts).
 import { useMemo, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -14,13 +14,13 @@ import { todayIn, useCatalog, useLive } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
-import { useDiet } from '@web/lib/diet.ts';
-import { effortLabels } from '@web/lib/facets.ts';
-import { dailyOrder, LIBRARY_FILTERS, LIBRARY_SELECT, searchLibrary, type LibraryFilter, type LibraryRow } from '@web/lib/library.ts';
-import { myPlate } from '@web/lib/portion.ts';
-import { recipeTitle } from '@web/lib/recipeText.ts';
-import { toggled } from '@web/lib/sets.ts';
-import { useTags } from '@web/lib/tags.ts';
+import { useDiet } from '@shared/lib/diet.ts';
+import { effortLabels } from '@shared/lib/facets.ts';
+import { dailyOrder, LIBRARY_FILTERS, LIBRARY_SELECT, searchLibrary, type LibraryFilter, type LibraryRow } from '@shared/lib/library.ts';
+import { myPlate } from '@shared/lib/portion.ts';
+import { recipeTitle } from '@shared/lib/recipeText.ts';
+import { toggled } from '@shared/lib/sets.ts';
+import { useTags } from '@shared/lib/tags.ts';
 import {
   Button, Chip, Icon, List, ListRow, Press, RecipePhoto, SearchField, Sheet, SheetHeader, Spinner, T, TabHeader, Tag,
 } from '@/components/ui.tsx';

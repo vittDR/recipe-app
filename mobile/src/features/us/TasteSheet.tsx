@@ -1,9 +1,9 @@
-// "I like…" / "I avoid…" (the web app's components/TasteSheet.tsx, logic in
-// @web/lib/tasteSheet.ts): a search, suggested chips in three groups, "Done · 3".
+// "I like…" / "I avoid…" (logic in @shared/lib/tasteSheet.ts): a search,
+// suggested chips in three groups, "Done · 3".
 import { View } from 'react-native';
 import { useI18n } from '@platform/i18n';
-import { useTasteSheet, type TasteItem, type TasteVerdict } from '@web/lib/tasteSheet.ts';
-import type { TasteRule } from '@web/lib/types.ts';
+import { useTasteSheet, type TasteItem, type TasteVerdict } from '@shared/lib/tasteSheet.ts';
+import type { TasteRule } from '@shared/lib/types.ts';
 import { Button, Chip, SearchField, Sheet, SheetHeader, T } from '@/components/ui.tsx';
 import { ChipRow } from '@/features/onboarding/Step.tsx';
 import { space } from '@/theme/index.tsx';

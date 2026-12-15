@@ -1,7 +1,7 @@
-// 08 Goals (the web app's screens/onboarding/Goals.tsx): per dinner, shared
-// with the household. Calories and protein on by default; carbs, fat and fibre
-// off, their slider shows once switched on. Off = no target (null). Also
-// Us > Goals (`editing`), with servings while the calorie goal is off.
+// 08 Goals: per dinner, shared with the household. Calories and protein on by
+// default; carbs, fat and fibre off, their slider shows once switched on. Off =
+// no target (null). Also Us > Goals (`editing`), with servings while the
+// calorie goal is off.
 // "Not sure what you need?" opens the macro calculator (MacroHelper), one
 // question at a time inside this screen: Android's back steps back through
 // them, × returns here with the sliders as they were. Its estimate switches
@@ -14,8 +14,8 @@ import { Stack, useRouter } from 'expo-router';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
-import { initialMacros, MACRO_COLUMN, MACRO_ICONS, MACROS, type MacroState, withEstimate } from '@web/lib/goals.ts';
-import type { Goal } from '@web/lib/types.ts';
+import { initialMacros, MACRO_COLUMN, MACRO_ICONS, MACROS, type MacroState, withEstimate } from '@shared/lib/goals.ts';
+import type { Goal } from '@shared/lib/types.ts';
 import { Card, fitText, Icon, Press, Stepper, Switch, T, toast } from '@/components/ui.tsx';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
 import { MacroHelper } from './MacroHelper.tsx';

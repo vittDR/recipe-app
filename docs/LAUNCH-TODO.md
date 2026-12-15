@@ -17,7 +17,7 @@ Items marked *(check)* are suspicions from a read of the code, not confirmed pro
 - [ ] 🟠 Migrations reach production from CI (`supabase db push`, triggered by hand like `deploy.yml`), never from a laptop.
 - [ ] 🟠 Run the dashboard's **Security Advisor** and **Performance Advisor** on production; fix what they flag.
 - [ ] 🟡 Squash the migrations into one baseline for the new project (L11 in [AUDIT-2026-10.md](AUDIT-2026-10.md)).
-- [ ] 🟠 **Seed recipe photos in Supabase Storage, not only in the web bundle.** Today the 1248 photos and their thumbnails (`web/public/recipe-photos/`, about 165 MB) ship with the web app, and the mobile app loads them from the web address (`EXPO_PUBLIC_WEB_ORIGIN`), so a new photo needs a web deploy before any phone sees it. Upload them to the public `recipe-photos` bucket under the same names (one-year cache header), keep `image_path` as `/recipe-photos/<name>.webp` and resolve it to the bucket's public URL in `photoUrl` (web and mobile); load photos with `seed_library.sql`. Then drop them from the web bundle. Mind the egress: the free plan's 5 GB a month is about 50,000 full photos (Pro, or Cloudflare R2 with free egress, beyond that).
+- [ ] 🟠 **Seed recipe photos in Supabase Storage, not only in the web bundle.** Today the 1248 photos and their thumbnails (`supabase/seed/recipe-photos/`, about 165 MB) ship with the web app, and the mobile app loads them from the web address (`EXPO_PUBLIC_WEB_ORIGIN`), so a new photo needs a web deploy before any phone sees it. Upload them to the public `recipe-photos` bucket under the same names (one-year cache header), keep `image_path` as `/recipe-photos/<name>.webp` and resolve it to the bucket's public URL in `photoUrl` (web and mobile); load photos with `seed_library.sql`. Then drop them from the web bundle. Mind the egress: the free plan's 5 GB a month is about 50,000 full photos (Pro, or Cloudflare R2 with free egress, beyond that).
 
 ## 2. Database security
 
@@ -64,7 +64,7 @@ The server sends through **Expo's push service** (`supabase/functions/push-dispa
 **Expo and the server**
 - [ ] 🟠 **Enhanced Push Security** on for the Expo project, access token set as the `EXPO_ACCESS_TOKEN` function secret. Without it anyone holding a push token can notify that device.
 - [ ] 🟠 **Read Expo push receipts.** `sendExpo` reads only the immediate tickets; `DeviceNotRegistered` and credential errors usually arrive later in receipts (`/--/api/v2/push/getReceipts`, ~15 minutes on). Store the ticket IDs and check them in a second job, or dead tokens pile up and credential failures go unseen.
-- [ ] 🟠 `VAPID_SUBJECT` set to a real `mailto:` (the code falls back to `mailto:admin@example.com`). **New VAPID key pair** for production (the current public key is in `web/.env`).
+- [ ] 🟠 `VAPID_SUBJECT` set to a real `mailto:` (the code falls back to `mailto:admin@example.com`). **New VAPID key pair** for production (the current public key is in `mobile/.env`).
 - [ ] 🟠 All function secrets set in production: `CRON_SECRET`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `SECRET_KEY`, `PUBLISHABLE_KEY`, `EXPO_ACCESS_TOKEN`, `ANTHROPIC_API_KEY`.
 - [ ] 🟠 Test on real devices: app closed, app in background, permission revoked, reinstall (stale token), two phones on one account, a tap opening the right screen.
 - [ ] 🟡 Android notification channels per kind (e.g. groceries separate from meal prompts) so people can mute one.
@@ -81,7 +81,7 @@ All four run with `verify_jwt = false` and check callers themselves.
 
 ## 6. Secrets and repository hygiene
 
-- [ ] 🔴 **Scan git history** (`gitleaks detect` or `trufflehog git file://.`) and rotate anything found. Publishable keys in `mobile/.env`, `web/.env` and `keep-alive.yml` are fine; `sb_secret_…`, `service_role` JWTs, `.p8` files and FCM JSON keys are not.
+- [ ] 🔴 **Scan git history** (`gitleaks detect` or `trufflehog git file://.`) and rotate anything found. Publishable keys in `mobile/.env` and `keep-alive.yml` are fine; `sb_secret_…`, `service_role` JWTs, `.p8` files and FCM JSON keys are not.
 - [ ] 🟠 Separate keys per environment (staging / production). Production public config in EAS environment variables for the `production` profile, not the committed `.env`.
 - [ ] 🟠 GitHub secret scanning, push protection and Dependabot on; `main` protected (PR review, CI passing).
 - [ ] 🟡 Pin GitHub Actions to commit SHAs.
@@ -94,14 +94,15 @@ All four run with `verify_jwt = false` and check callers themselves.
 - [ ] 🔴 **App Review demo account** in production (a test account that resets on sign-in fits well).
 - [ ] 🟠 **EAS Update** configured (`runtimeVersion` policy, channels) to fix JavaScript bugs without a store release.
 - [ ] 🟠 Crash and error reporting: none today. Sentry, or `expo-observe` since the app is on EAS.
-- [ ] 🟠 **Universal links / app links** (verification files on the web domain) so invite links like `/join/[code]` open the app; today only the `dineamite://` scheme works.
+- [x] **Universal links / app links** on `dineamite.pages.dev`: invite links (`/join/CODE`) open the app from the first build made after Dec 15, 2026 (`LINK_DOMAINS` in `mobile/app.config.js`, files in `mobile/public/.well-known/`).
+- [ ] 🟠 **Android on the Play Store:** Google re-signs the app there. Add Play Console's *app signing key* SHA-256 (Setup → App signing) to `mobile/public/.well-known/assetlinks.json`, next to the EAS key already listed, or App Links stop opening the Play Store version.
 - [ ] 🟠 Store listings in FR and EN: screenshots, description, keywords, age rating, support URL.
 - [ ] 🟡 Internal testing first (TestFlight, Play internal track), then a closed beta.
 
 ## 8. Web (Cloudflare Pages)
 
-- [ ] 🟠 Security headers in `web/public/_headers`: `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors 'none'`.
-- [ ] 🟠 **Custom domain** instead of `dineamite.pages.dev`: needed for universal links, email links and branding. Update `EXPO_PUBLIC_WEB_ORIGIN` with it.
+- [ ] 🟠 Security headers in `mobile/public/_headers`: `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors 'none'`.
+- [ ] 🟠 **Custom domain** instead of `dineamite.pages.dev`, for email links and branding. Steps in [PRODUCTION.md](PRODUCTION.md), "Move the app to the domain".
 - [ ] 🟡 Check the service worker's update path (`sw.js` is already `no-cache`).
 
 ## 9. Legal and GDPR

@@ -6,7 +6,7 @@ import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useI18n } from '@platform/i18n';
-import { APP_WORDMARK } from '@web/brand.ts';
+import { APP_WORDMARK } from '@shared/brand.ts';
 import { Button, T } from '@/components/ui.tsx';
 import { LandingDeck } from '@/features/onboarding/LandingDeck.tsx';
 import { installVariant } from '@/lib/install.ts';

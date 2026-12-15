@@ -1,5 +1,5 @@
 // The household's rating of a dish and its favourite heart (household_recipes,
-// design/calendar/HANDOFF.md §4), as on the web (web/src/components/Rating.tsx).
+// design/calendar/HANDOFF.md §4).
 // One rating per household and dish: the first person to rate it rates it for
 // both, either can change it later (the last edit wins). The heart here and on
 // the recipe screen are the same value.
@@ -10,12 +10,12 @@ import { useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
-import { recipeTitle } from '@web/lib/recipeText.ts';
-import type { HouseholdRecipe, Recipe } from '@web/lib/types.ts';
+import { recipeTitle } from '@shared/lib/recipeText.ts';
+import type { HouseholdRecipe, Recipe } from '@shared/lib/types.ts';
 import { Avatar, Button, Card, Icon, Press, RecipePhoto, Sheet, T } from '@/components/ui.tsx';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 
-export { HOUSEHOLD_RECIPE } from '@web/lib/library.ts';
+export { HOUSEHOLD_RECIPE } from '@shared/lib/library.ts';
 
 /** Saves the heart; the rating, if any, stays as it is. */
 export async function saveFavorite(householdId: string, recipeId: string, favorite: boolean) {

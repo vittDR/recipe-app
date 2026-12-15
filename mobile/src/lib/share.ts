@@ -1,6 +1,6 @@
 // Recipes shared to DINEAMITE from another app (a browser, Instagram,
 // Messages…): a link or some text opens the new-recipe screen with it filled
-// in, as the web app's share target does (/recipes/new?url=&text=).
+// in (/recipes/new?url=&text=).
 // expo-share-intent adds the iOS share extension and the Android intent
 // filters; its native module exists only in a development or store build, so
 // in Expo Go this does nothing.

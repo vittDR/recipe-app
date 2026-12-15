@@ -1,5 +1,5 @@
-// Shared pieces from the Dec 2026 redesign (design/HANDOFF-redesign: section 0),
-// the native twins of web/src/components/Choice.tsx: the Any icon, the time
+// Shared pieces from the Dec 2026 redesign (design/HANDOFF-redesign: section 0):
+// the Any icon, the time
 // and effort level icons, ChoiceTiles, DeckFields, StatPills, the day cell
 // and the DateSheet.
 import { useMemo, useState, type ReactNode } from 'react';
@@ -9,12 +9,12 @@ import { Image } from 'expo-image';
 import type { FilterEffort } from '@logic/deckFilters.ts';
 import { useI18n } from '@platform/i18n';
 import { isoWeekday } from '@platform/hooks';
-import { monthDays, monthStart, noonUTC } from '@web/lib/dates.ts';
+import { monthDays, monthStart, noonUTC } from '@shared/lib/dates.ts';
 import {
   effortLevel, EFFORTS, type Level, MOOD_CHOICES, MOOD_ICON, TIMES, timeLevel, useDeckLabels, WEEKDAY_FORMAT,
-} from '@web/lib/deckOptions.ts';
-import { cap } from '@web/lib/text.ts';
-import type { Mood } from '@web/lib/types.ts';
+} from '@shared/lib/deckOptions.ts';
+import { cap } from '@shared/lib/text.ts';
+import type { Mood } from '@shared/lib/types.ts';
 import { space, useTheme, type Colors } from '@/theme/index.tsx';
 import { Icon } from './Icon.tsx';
 import { Button, PhotoDim, Press, Sheet, SheetHeader, T, thumbUrl } from './ui.tsx';

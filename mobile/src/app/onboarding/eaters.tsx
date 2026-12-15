@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
-import { useEaters, usePortionTotal } from '@web/lib/eaters.ts';
+import { useEaters, usePortionTotal } from '@shared/lib/eaters.ts';
 import { Avatar, Icon, List, ListRow, T } from '@/components/ui.tsx';
 import { useStepProgress } from '@/features/onboarding/setup.ts';
 import { Step, StepGroup } from '@/features/onboarding/Step.tsx';

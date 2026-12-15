@@ -1,4 +1,4 @@
-// Monday to Sunday under the Ce soir title (web/src/components/WeekStrip.tsx);
+// Monday to Sunday under the Ce soir title;
 // tapping an evening switches Ce soir to it.
 //   out, or not logged             a plain grey number
 //   eating in, nothing decided     dotted terracotta ring
@@ -24,11 +24,11 @@ import { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 import { isoWeekday } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
-import { addDays, noonUTC } from '@web/lib/dates.ts';
+import { addDays, noonUTC } from '@shared/lib/dates.ts';
 import { useWeekdayNames } from '@/components/Choice.tsx';
 import { Checkbox, Icon, List, ListRow, PhotoDim, Press, Sheet, SheetHeader, T } from '@/components/ui.tsx';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
-import { type DayState, type SheetDay, type StripDay, useBadgeLabel, useWeekTitle } from '@web/lib/weekStrip.ts';
+import { type DayState, type SheetDay, type StripDay, useBadgeLabel, useWeekTitle } from '@shared/lib/weekStrip.ts';
 
 const PICTURE: DayState[] = ['chosen', 'toRate', 'rated', 'favourite'];
 

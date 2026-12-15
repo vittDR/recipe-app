@@ -1,7 +1,6 @@
-// Us > Preferences (the web app's screens/Us.tsx, view "preferences"):
-// everyone's allergies, your tastes (likes and avoids, "I like…" / "I
-// avoid…" to add), and your goals. Equipment and Always at home are the
-// household's: they're in Us › Household.
+// Us > Preferences: everyone's allergies, your tastes (likes and avoids, "I
+// like…" / "I avoid…" to add), and your goals. Equipment and Always at home are
+// the household's: they're in Us › Household.
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -9,9 +8,9 @@ import { useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
-import { usePeople, useRuleName } from '@web/lib/people.ts';
-import type { TasteVerdict } from '@web/lib/tasteSheet.ts';
-import type { TasteRule } from '@web/lib/types.ts';
+import { usePeople, useRuleName } from '@shared/lib/people.ts';
+import type { TasteVerdict } from '@shared/lib/tasteSheet.ts';
+import type { TasteRule } from '@shared/lib/types.ts';
 import { Button, Card, Icon, List, ListRow, Press, Screen, T } from '@/components/ui.tsx';
 import { ChipRow } from '@/features/onboarding/Step.tsx';
 import { AllergiesCard } from '@/features/us/Allergies.tsx';

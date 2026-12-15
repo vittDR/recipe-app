@@ -1,4 +1,4 @@
-// "What did you eat?" (web/src/components/PickRecipeSheet.tsx): a past evening
+// "What did you eat?": a past evening
 // with no dinner logged gets one. Dishes the household has had come first,
 // then the rest of the library A to Z.
 import { useMemo, useState } from 'react';
@@ -6,8 +6,8 @@ import { useLive } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
-import { allTitles, recipeTitle } from '@web/lib/recipeText.ts';
-import type { Recipe } from '@web/lib/types.ts';
+import { allTitles, recipeTitle } from '@shared/lib/recipeText.ts';
+import type { Recipe } from '@shared/lib/types.ts';
 import { List, ListRow, RecipePhoto, SearchField, Sheet, SheetHeader, Spinner, T } from '@/components/ui.tsx';
 import { space } from '@/theme/index.tsx';
 

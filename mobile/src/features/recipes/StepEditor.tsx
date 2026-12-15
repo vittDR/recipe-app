@@ -1,4 +1,4 @@
-// Steps one at a time, as on the web (web/src/components/StepEditor.tsx):
+// Steps one at a time:
 // type a step and add it; edit, move or remove the ones already there.
 import { useState } from 'react';
 import { View } from 'react-native';

@@ -1,8 +1,8 @@
-// Add or edit a person who eats but doesn't choose (handoff v2, 04f; the web
-// app's components/EaterSheet.tsx): name, age band (which sets the default
-// portion), portion in quarter steps, and what they don't eat (the same
-// allergens and catalogue search as a member's "Je ne mange pas", and
-// ingredient groups they're allergic to). Onboarding (04e) and household settings.
+// Add or edit a person who eats but doesn't choose (handoff v2, 04f): name, age
+// band (which sets the default portion), portion in quarter steps, and what
+// they don't eat (the same allergens and catalogue search as a member's "Je ne
+// mange pas", and ingredient groups they're allergic to). Onboarding (04e) and
+// household settings.
 import { useState } from 'react';
 import { View } from 'react-native';
 import { productName, searchGroups } from '@logic/products.ts';
@@ -11,9 +11,9 @@ import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
 import {
   AGE_BANDS, DEFAULT_PORTION, type AgeBand, type Eater, PORTION_MAX, PORTION_MIN, PORTION_STEP, portionText,
-} from '@web/lib/eaters.ts';
-import { groupName, searchProducts, useGroceryCatalog, useIngredientGroups } from '@web/lib/products.ts';
-import { ALLERGENS } from '@web/lib/tasteLists.ts';
+} from '@shared/lib/eaters.ts';
+import { groupName, searchProducts, useGroceryCatalog, useIngredientGroups } from '@shared/lib/products.ts';
+import { ALLERGENS } from '@shared/lib/tasteLists.ts';
 import {
   Button, Chip, confirmSheet, Icon, IconButton, Input, List, ListRow, Press, SearchField, Sheet, T, toast,
 } from '@/components/ui.tsx';
@@ -25,7 +25,7 @@ type Draft = { name: string; age_band: AgeBand; portion: number; allergens: stri
 
 const blank: Draft = { name: '', age_band: '4-8', portion: DEFAULT_PORTION['4-8'], allergens: [], never_products: [], allergy_groups: [] };
 
-/** Cancel / Back on the left, the title centred, as the web sheet's head. */
+/** Cancel / Back on the left, the title centred. */
 function SheetHead({ left, onLeft, title }: { left: string; onLeft: () => void; title: string }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: space(5), minHeight: 44 }}>

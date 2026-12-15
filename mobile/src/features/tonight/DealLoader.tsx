@@ -1,5 +1,5 @@
-// "Deal the deck" (web/src/screens/deck/DealLoader.tsx; the loaders'
-// motion, the timing and the pacing are shared, @web/lib/dealLoader.ts): over
+// "Deal the deck" (the loaders'
+// motion, the timing and the pacing are shared, @shared/lib/dealLoader.ts): over
 // Ce soir while deal-deck works. Its paper fades in over the screen while the
 // deal card's fanned cards gather into the deck (or it rises into place,
 // without the fan), which then plays one of the loaders (cut & mix, the trick,
@@ -19,8 +19,8 @@ import { useI18n } from '@platform/i18n';
 import {
   cardPose, copyStep, copyTimes, cubic, DEAL, DECK_CARD, DECK_COLORS, DECK_DROP, COPY_GAP, DISH, EASE, GATHER, gatherStart, LOADERS, markAt, MARKS,
   pickLoader, type DealtCard, type FanPose, type LoaderKind,
-} from '@web/lib/dealLoader.ts';
-import { TRICK_DISH } from '@web/lib/deckArt.ts';
+} from '@shared/lib/dealLoader.ts';
+import { TRICK_DISH } from '@shared/lib/deckArt.ts';
 import { AvatarPair, Icon, T, TabHeader, photoUrl } from '@/components/ui.tsx';
 import { space, useTheme } from '@/theme/index.tsx';
 

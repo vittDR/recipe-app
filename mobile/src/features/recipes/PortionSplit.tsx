@@ -1,4 +1,4 @@
-// Who eats what, as on the web (web/src/components/PortionSplit.tsx): each
+// Who eats what: each
 // plate's share of every part of the dish as served (the turkey in its sauce,
 // the purée, the broccoli), with about how much it weighs; for a recipe
 // without parts, its core lines (protein, starch, vegetables). Each plate has
@@ -7,11 +7,11 @@ import { View } from 'react-native';
 import { useCatalog } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
-import { portionText } from '@web/lib/eaters.ts';
-import { componentShares, coreLines, potQuantity, shareFraction, type TablePlate } from '@web/lib/portion.ts';
-import { groupIngredients, ingredientName } from '@web/lib/products.ts';
-import type { Recipe, RecipeIngredient } from '@web/lib/types.ts';
-import { useAmount } from '@web/lib/units.ts';
+import { portionText } from '@shared/lib/eaters.ts';
+import { componentShares, coreLines, potQuantity, shareFraction, type TablePlate } from '@shared/lib/portion.ts';
+import { groupIngredients, ingredientName } from '@shared/lib/products.ts';
+import type { Recipe, RecipeIngredient } from '@shared/lib/types.ts';
+import { useAmount } from '@shared/lib/units.ts';
 import { Avatar, List, Sheet, SheetHeader, T } from '@/components/ui.tsx';
 import { space, useTheme } from '@/theme/index.tsx';
 

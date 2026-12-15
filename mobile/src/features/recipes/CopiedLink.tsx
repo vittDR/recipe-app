@@ -1,6 +1,5 @@
 // The new-recipe sheet's "Link copied" card: one tap imports the link on the
-// clipboard (copied from Instagram, TikTok or a browser). Web: CopiedLink in
-// web/src/screens/recipes/Recipes.tsx.
+// clipboard (copied from Instagram, TikTok or a browser).
 //
 // iOS asks before an app reads the clipboard, so there the card shows only that
 // something was copied, and Apple's own Paste button reads it without asking
@@ -9,7 +8,7 @@ import { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { useI18n } from '@platform/i18n';
-import { linkIn, shortLink } from '@web/lib/pastedLink.ts';
+import { linkIn, shortLink } from '@shared/lib/pastedLink.ts';
 import { Button, Card, Icon, T, toast } from '@/components/ui.tsx';
 import { space, useTheme } from '@/theme/index.tsx';
 

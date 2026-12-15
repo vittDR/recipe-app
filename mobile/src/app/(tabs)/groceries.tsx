@@ -1,7 +1,7 @@
-// The Groceries tab (web/src/screens/Groceries.tsx): the household's live list,
+// The Groceries tab: the household's live list,
 // by aisle / recipe / A–Z, stores as sections; search to add; quantities;
 // checking off into the cart; usuals. Every change goes through the shared
-// list queue (@web/lib/listQueue.ts): shown at once, saved in the background.
+// list queue (@shared/lib/listQueue.ts): shown at once, saved in the background.
 
 import { useCallback, useEffect, useState } from 'react';
 import { AccessibilityInfo, AppState, Keyboard, LayoutAnimation, Pressable, SectionList, View } from 'react-native';
@@ -12,8 +12,8 @@ import type { GroupMode } from '@logic/groceries.ts';
 import { productName, unitsFor } from '@logic/products.ts';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
-import { groceryPresence, seenAt, useGroceryList } from '@web/lib/groceryList.ts';
-import { useAmount } from '@web/lib/units.ts';
+import { groceryPresence, seenAt, useGroceryList } from '@shared/lib/groceryList.ts';
+import { useAmount } from '@shared/lib/units.ts';
 import {
   Avatar, Button, Checkbox, CreateRow, dismissToast, Icon, List, ListRow, Press, ProgressBar, SearchField, Segmented, Spinner,
   T, TabHeader, toast,
@@ -25,7 +25,7 @@ import { radius, space, useTheme } from '@/theme/index.tsx';
 /**
  * While the tab is on screen (focused, app in the foreground), tell the
  * server, so "added to the list" pushes skip this person; remember when they
- * last saw the list, for the dots on items others added since (@web/lib/groceryList.ts).
+ * last saw the list, for the dots on items others added since (@shared/lib/groceryList.ts).
  */
 function usePresence(hid: string, userId: string) {
   const [seenBefore, setSeenBefore] = useState(() => seenAt(hid));
@@ -66,7 +66,7 @@ export default function GroceriesScreen() {
     const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setStill);
     return () => sub.remove();
   }, []);
-  // The list, its changes and search: shared with the web app (@web/lib/groceryList.ts).
+  // The list, its changes and search: shared (@shared/lib/groceryList.ts).
   const {
     queue, status, reloadAll, catalog, data, loading, mode, setMode, query, setQuery, creating, setCreating,
     productOf, items, cart, onListByProduct, groups, total, recipeTitleOf,

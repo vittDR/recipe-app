@@ -1,8 +1,8 @@
 /// <reference lib="webworker" />
 // Service worker of the web build (npm run export:web): offline app shell,
 // recipe photos kept once seen, Web Push display and notification taps.
-// The web app's web/src/sw.ts, except that the seed photos come from the web
-// app's address (EXPO_PUBLIC_WEB_ORIGIN), not this one. Bundled and given its
+// The old seed photos come from the site's address (EXPO_PUBLIC_WEB_ORIGIN),
+// where the old web app served them, not this one. Bundled and given its
 // precache list by scripts/web-pwa.mjs.
 import { clientsClaim } from 'workbox-core';
 import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching';
@@ -10,7 +10,7 @@ import { NavigationRoute, registerRoute } from 'workbox-routing';
 import { CacheableResponsePlugin } from 'workbox-cacheable-response';
 import { ExpirationPlugin } from 'workbox-expiration';
 import { CacheFirst, StaleWhileRevalidate } from 'workbox-strategies';
-import { APP_NAME } from '../../web/src/brand.ts';
+import { APP_NAME } from '../../shared/brand.ts';
 
 declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: { url: string; revision: string | null }[] };
 /** The photo bucket's address (EXPO_PUBLIC_PHOTOS_URL), set by scripts/web-pwa.mjs. */
@@ -22,7 +22,7 @@ cleanupOutdatedCaches();
 precacheAndRoute(self.__WB_MANIFEST);
 // Single-page app: every navigation serves index.html from the cache.
 registerRoute(new NavigationRoute(createHandlerBoundToURL('/index.html')));
-// Photos in the photo bucket (seed library and people's own, web/src/lib/photoUrl.ts):
+// Photos in the photo bucket (seed library and people's own, shared/lib/photoUrl.ts):
 // a key's content never changes, so each is downloaded once and kept. The bucket
 // allows CORS, so the worker asks for a CORS response, which has a real status:
 // only a photo is kept, never a failure, and it counts for its real size.
@@ -38,7 +38,7 @@ registerRoute(
     ],
   }),
 );
-// Until every recipe uses a key: the old seed photos (/recipe-photos/ on the web app's address) and
+// Until every recipe uses a key: the old seed photos (/recipe-photos/ on the site's address) and
 // people's own (the project's public bucket). They load as <img> from another
 // origin without CORS, so the responses are opaque (status 0): a failure can't
 // be told from a photo. Shown from the cache at once but fetched again behind

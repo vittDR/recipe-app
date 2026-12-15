@@ -52,10 +52,10 @@ export default function RootLayout() {
 }
 
 /**
- * Sends people to the first onboarding step they haven't finished, like the
- * web app's router Gate (lib/gate.ts has the rules). Signed in but unable to
- * load anything yet (offline start), it offers a retry rather than
- * onboarding; with something loaded before, a failed refresh keeps it.
+ * Sends people to the first onboarding step they haven't finished (lib/gate.ts
+ * has the rules). Signed in but unable to load anything yet (offline start), it
+ * offers a retry rather than onboarding; with something loaded before, a failed
+ * refresh keeps it.
  */
 function Gate() {
   const { c, scheme } = useTheme();
@@ -113,7 +113,7 @@ function Gate() {
   // A link or text shared from another app opens the new-recipe screen.
   useSharedRecipe(onboarded);
 
-  // A tapped notification opens its screen (the same paths as the web app's: /, /deck/<id>, /groceries).
+  // A tapped notification opens its screen (/, /deck/<id>, /groceries).
   // Not on web: expo-notifications has no notification responses there (and throws).
   useEffect(() => {
     if (!onboarded || Platform.OS === 'web') return;
@@ -133,9 +133,8 @@ function Gate() {
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       {/*
         Screens render only once what they read exists (a session, a household,
-        finished onboarding): the web app's Gate renders nothing until its
-        redirect lands, and Stack.Protected does the same here. Where to go is
-        still gateTarget's call (above).
+        finished onboarding): Stack.Protected holds them back until the
+        redirect lands. Where to go is still gateTarget's call (above).
       */}
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.paper } }}>
         <Stack.Screen name="welcome" options={{ animation: 'fade' }} />

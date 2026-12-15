@@ -1,6 +1,6 @@
 -- The parts of a dish as it's served (the turkey in its sauce, the purée,
 -- the broccoli), so the recipe page can show each person's share of every
--- part once cooked (web/src/lib/portion.ts componentShares).
+-- part once cooked (shared/lib/portion.ts componentShares).
 --
 -- recipes.components: the parts' names, [{ "en": …, "fr": …, "it": … }, …],
 --   main first; null when the recipe has none (shares then go ingredient by

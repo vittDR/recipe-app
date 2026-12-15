@@ -1,5 +1,5 @@
-// Three illustrated recipe cards fanned out (the web app's .ob-fan): left,
-// right, and the one in front. Account, taste quiz intro and Done.
+// Three illustrated recipe cards fanned out: left, right, and the one in front.
+// Account, taste quiz intro and Done.
 // `open`: the cards start stacked, the front one rises in and the other two
 // fan out from behind it. `float`: then the front card drifts gently up and
 // down. Neither moves with Reduce Motion on.
@@ -10,7 +10,7 @@ import Animated, {
   Easing, Extrapolation, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
-import type { Fan as FanArt } from '@web/lib/onboardingArt.ts';
+import type { Fan as FanArt } from '@shared/lib/onboardingArt.ts';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 
 const W = 150;

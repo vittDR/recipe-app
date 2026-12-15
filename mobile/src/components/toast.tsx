@@ -1,6 +1,6 @@
-// Toasts and confirmation sheets, called from anywhere (as in the web app's
-// ui.tsx): toast('Saved'), await confirmSheet('Leave?', { confirmLabel }).
-// Their hosts sit once in the root layout.
+// Toasts and confirmation sheets, called from anywhere: toast('Saved'), await
+// confirmSheet('Leave?', { confirmLabel }). Their hosts sit once in the root
+// layout.
 
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';

@@ -1,5 +1,5 @@
-// Renders the native app icons from the web app's icon (web/public/favicon.svg)
-// with the pre-installed Chromium, so both apps share one artwork.
+// Renders the native app icons (assets/) and the web build's icons (public/icons/)
+// from public/favicon.svg with the pre-installed Chromium, so all share one artwork.
 // Run: NODE_PATH=$(npm root -g) node scripts/gen-icons.mjs
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -8,8 +8,8 @@ import { createRequire } from 'node:module';
 // Playwright is not a project dependency; it resolves from NODE_PATH or a global install.
 const { chromium } = createRequire(import.meta.url)('playwright');
 
-const svg = readFileSync(fileURLToPath(new URL('../../web/public/favicon.svg', import.meta.url)), 'utf8');
-const out = (p) => fileURLToPath(new URL(`../assets/${p}`, import.meta.url));
+const svg = readFileSync(fileURLToPath(new URL('../public/favicon.svg', import.meta.url)), 'utf8');
+const out = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url));
 const bowl = /<path d="([^"]+)"/.exec(svg)[1];
 const ACCENT = '#C24E33';
 const PAPER = '#F8F5F0';
@@ -21,6 +21,9 @@ const art = (fill, scale) => {
   return `<g transform="translate(${off} ${off - 6 * s}) scale(${s})"><path d="${bowl}" fill="${fill}"/></g>`;
 };
 const doc = (body, bg) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${bg ? `<rect width="512" height="512" fill="${bg}"/>` : ''}${body}</svg>`;
+
+// Maskable web icons need the artwork inside the central 80% safe zone and a full bleed.
+const maskable = svg.replace('rx="112"', 'rx="0"').replace('<g ', '<g transform="translate(51.2 51.2) scale(0.8)"><g ').replace('</g>', '</g></g>');
 
 const variants = [
   // iOS rounds the corners itself: full bleed, no transparency.
@@ -34,7 +37,13 @@ const variants = [
   // Splash: the rounded icon on paper.
   { file: 'splash-icon.png', size: 512, svg, transparent: true },
   { file: 'favicon.png', size: 48, svg, transparent: true },
-];
+].map((v) => ({ ...v, file: `assets/${v.file}` })).concat([
+  // The web build (manifest.webmanifest, public/index.html).
+  { file: 'public/icons/icon-192.png', size: 192, svg, transparent: true },
+  { file: 'public/icons/icon-512.png', size: 512, svg, transparent: true },
+  { file: 'public/icons/icon-maskable-512.png', size: 512, svg: maskable },
+  { file: 'public/icons/apple-touch-icon.png', size: 180, svg: maskable },
+]);
 
 const browser = await chromium.launch();
 const page = await browser.newPage();
