@@ -12,6 +12,7 @@ import { useI18n } from '@platform/i18n';
 import Reanimated from 'react-native-reanimated';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { useSlidingThumb } from '@/components/ui.tsx';
+import { backToTonight, crossfading } from '@/features/tonight/DeckZoom.tsx';
 import { space, type, useTheme } from '@/theme/index.tsx';
 
 const TABS: { name: string; icon: IconName; label: 'tabs.tonight' | 'tabs.recipes' | 'tabs.groceries' | 'tabs.us' }[] = [
@@ -46,7 +47,10 @@ function TabBar({ state, navigateToTab, navRef }: BottomTabBarProps & { navRef: 
           <Pressable key={tab.name} accessibilityRole="tab" accessibilityState={{ selected: on }}
             onPress={() => {
               const route = state.routes.find((r) => r.name === tab.name);
-              if (route) navigateToTab(route.key);
+              if (!route) return;
+              // From a deck, Ce soir puts the deck back into its card first (DeckZoom.tsx).
+              if (tab.name === 'index' && current?.startsWith('deck')) backToTonight(() => navigateToTab(route.key));
+              else navigateToTab(route.key);
             }}
             style={({ pressed }) => ({ flex: 1, height: 50, borderRadius: 999, alignItems: 'center', justifyContent: 'center', gap: 3, backgroundColor: pressed && !on ? c.sunken : undefined, opacity: pressed && on ? 0.7 : 1 })}>
             <Icon name={tab.icon} color={color} />
@@ -107,10 +111,11 @@ export default function TabsLayout() {
     <TabSwipe navRef={navRef}>
       <Tabs tabBar={(props) => <TabBar {...props} navRef={navRef} />}
         screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: c.paper }, animation: 'shift' }}>
-        {TABS.map((tab) => <Tabs.Screen key={tab.name} name={tab.name} />)}
+        {/* Back from a deck that went into its card: Ce soir fades in around it rather than shifting. */}
+        {TABS.map((tab) => <Tabs.Screen key={tab.name} name={tab.name} options={() => (crossfading() ? { animation: 'fade' } : {})} />)}
         {/* Not href: null. Expo Router redirects away from a focused hidden tab,
             which bounced every deck straight back to Ce soir. TabBar only draws TABS. */}
-        <Tabs.Screen name="deck/[id]" options={{ animation: 'none' }} />
+        <Tabs.Screen name="deck/[id]" options={() => ({ animation: crossfading() ? 'fade' : 'none' })} />
       </Tabs>
     </TabSwipe>
   );

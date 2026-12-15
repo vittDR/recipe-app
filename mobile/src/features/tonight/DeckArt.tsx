@@ -45,14 +45,35 @@ export function DealArt({ seed, mood, diet, height = 250, artRef }: {
   );
 }
 
+const JOIN = { height: 240, card: 168, front: { x: 24, rotate: 4 } };
+
+/**
+ * Where JoinArt's front card is on screen, from the panel's place (measured
+ * in the window): the deck grows from it (DeckZoom.tsx).
+ */
+export function joinFront(deckId: string, mood: Mood | null, diet: Diet, panel: { x: number; y: number; width: number; height: number }) {
+  const [src] = pickDeckArt(deckId, 2, mood, diet);
+  const height = JOIN.card;
+  const width = height * RATIO;
+  return {
+    src, width, height, rotate: JOIN.front.rotate,
+    x: panel.x + panel.width / 2 + JOIN.front.x - width / 2,
+    y: panel.y + panel.height / 2 - height / 2,
+  };
+}
+
 /** Two cards on a tint, for a running deck: iris when the partner launched it. Same cards as its no-match screen. */
-export function JoinArt({ deckId, mood, diet, iris }: { deckId: string; mood: Mood | null; diet: Diet; iris?: boolean }) {
+export function JoinArt({ deckId, mood, diet, iris, artRef }: {
+  deckId: string; mood: Mood | null; diet: Diet; iris?: boolean;
+  /** The panel, measured when the deck opens: it grows from the front card (joinFront()). */
+  artRef?: Ref<ComponentRef<typeof View>>;
+}) {
   const { c } = useTheme();
   const [front, back] = pickDeckArt(deckId, 2, mood, diet);
   return (
-    <View accessible={false} style={{ height: 240, backgroundColor: iris ? c['iris-soft'] : c['accent-soft'] }}>
-      <FanCard src={back} height={168} transform={[{ translateX: -24 }, { rotate: '-9deg' }]} />
-      <FanCard src={front} height={168} transform={[{ translateX: 24 }, { rotate: '4deg' }]} />
+    <View ref={artRef} accessible={false} style={{ height: JOIN.height, backgroundColor: iris ? c['iris-soft'] : c['accent-soft'] }}>
+      <FanCard src={back} height={JOIN.card} transform={[{ translateX: -24 }, { rotate: '-9deg' }]} />
+      <FanCard src={front} height={JOIN.card} transform={[{ translateX: JOIN.front.x }, { rotate: `${JOIN.front.rotate}deg` }]} />
     </View>
   );
 }
