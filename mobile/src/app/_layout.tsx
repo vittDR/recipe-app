@@ -151,9 +151,14 @@ function Gate() {
         Screens render only once what they read exists (a session, a household,
         finished onboarding): Stack.Protected holds them back until the
         redirect lands. Where to go is still gateTarget's call (above).
+
+        Web: flex: 1 keeps each card the window's height. A card that fills
+        the page otherwise only gets minHeight: 100% (the JS stack's "page"
+        mode, which expects the document to scroll), grows to its content,
+        and with the body's overflow hidden its ScrollView never scrolls.
       */}
       <Stack screenOptions={WEB
-        ? { headerShown: false, animation: 'none', cardStyle: { backgroundColor: c.paper } } as object
+        ? { headerShown: false, animation: 'none', cardStyle: { flex: 1, backgroundColor: c.paper } } as object
         : { headerShown: false, contentStyle: { backgroundColor: c.paper } }}>
         <Stack.Screen name="welcome" options={FADE} />
         <Stack.Screen name="install" options={SLIDE} />
