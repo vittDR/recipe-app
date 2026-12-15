@@ -7,6 +7,7 @@ import type { Session } from '@supabase/supabase-js';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useI18n } from '@platform/i18n';
 import { supabase } from '@platform/supabase';
+import { wait } from '@logic/time.ts';
 import { clearHouseholdCache, readCache, writeCache } from './cache.ts';
 import { clearListQueues } from './listQueue.ts';
 import { clearLiveMemory } from './live.ts';
@@ -76,7 +77,6 @@ export interface SessionOptions {
 }
 
 const SIGN_OUT_GRACE_MS = 4000;
-const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 export function SessionCoreProvider({ options, children }: { options: SessionOptions; children: ReactNode }) {
   const { devSignIn, beforeSignOut } = options;

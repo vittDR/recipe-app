@@ -22,11 +22,13 @@ import {
 } from './recommend.ts';
 import { type EaterTargets, type PotSplit, type RecipeMacros, splitPot } from './portions.ts';
 import type { Plate } from './plate.ts';
+import type { DietClass } from './ingredients.ts';
 import { clampFrequency } from './frequency.ts';
 import type { StyleModel } from './style.ts';
 
 /** Flexitarian filters nothing but leans away from meat; vegan keeps only recipes tagged vegan. */
-export type Diet = 'everything' | 'flexitarian' | 'pescatarian' | 'vegetarian' | 'vegan';
+export const DIETS = ['everything', 'flexitarian', 'pescatarian', 'vegetarian', 'vegan'] as const;
+export type Diet = (typeof DIETS)[number];
 export type Mood = 'any' | 'comfort' | 'light' | 'healthy' | 'quick' | 'fancy';
 
 export interface CandidateRecipe extends RecipeMacros {
@@ -39,7 +41,7 @@ export interface CandidateRecipe extends RecipeMacros {
   productIds?: string[]; // the catalogue items its ingredients are, staples included
   /** Items found only on optional lines: a "never" rule doesn't rule the recipe out for them. */
   optionalProductIds?: string[];
-  dietClass: 'veg' | 'fish' | 'meat';
+  dietClass: DietClass;
   totalMin: number | null;
   /** Pots, oven and special equipment (facets.ts); absent: no appliance asked for. */
   equipment?: Equipment | null;
@@ -237,7 +239,7 @@ const usesProduct = (productIds: string[] | undefined, ids: string[]) =>
  * ingredient catalogue can't tell eggs and butter from plants): without the
  * tags, a vegan is only sure of the veg class.
  */
-export function fitsDiet(dietClass: 'veg' | 'fish' | 'meat', diet: Diet, tags?: string[]): boolean {
+export function fitsDiet(dietClass: DietClass, diet: Diet, tags?: string[]): boolean {
   if (diet === 'vegan') return dietClass === 'veg' && (!tags || tags.includes('vegan'));
   if (diet === 'vegetarian') return dietClass === 'veg';
   if (diet === 'pescatarian') return dietClass !== 'meat';

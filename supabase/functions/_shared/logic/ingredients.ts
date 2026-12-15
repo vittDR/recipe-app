@@ -6,6 +6,9 @@ import { gramsPerCup } from './density.ts';
 import { normUnit, UNITS, unitDef, unitFactor, type Unit } from './units.ts';
 import { foldKey } from './text.ts';
 
+/** What a dish is for diets: meat beats fish beats vegetarian. */
+export type DietClass = 'veg' | 'fish' | 'meat';
+
 export type Aisle =
   | 'produce' | 'meat_fish' | 'dairy_eggs' | 'bakery' | 'pantry' | 'spices'
   | 'frozen' | 'drinks' | 'hygiene' | 'household' | 'other';
@@ -31,7 +34,7 @@ export interface CatalogEntry {
   /** Classification traits (protein:fish, starch:rice, sauce:coconut, heat:1.5, liquid): see classify.ts. */
   traits?: string[] | null;
   grams_per_unit?: number | null;
-  diet_class?: 'veg' | 'fish' | 'meat';
+  diet_class?: DietClass;
   /** Not sold in most French supermarkets. */
   exotic?: boolean;
   /** Seasons it's in season in France (spring, summer, autumn, winter); null or empty = all year. */
@@ -451,8 +454,8 @@ export function estimateMacros(
 }
 
 /** Meat beats fish beats veg: the diet class of a whole recipe. */
-export function dietClassOf(entries: (CatalogEntry | undefined)[]): 'veg' | 'fish' | 'meat' {
-  let cls: 'veg' | 'fish' | 'meat' = 'veg';
+export function dietClassOf(entries: (CatalogEntry | undefined)[]): DietClass {
+  let cls: DietClass = 'veg';
   for (const e of entries) {
     if (e?.diet_class === 'meat') return 'meat';
     if (e?.diet_class === 'fish') cls = 'fish';

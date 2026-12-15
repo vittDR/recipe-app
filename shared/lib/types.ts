@@ -1,15 +1,14 @@
 // Row shapes used by the app (subset of columns it reads).
 import type { DeckFilters } from '@logic/deckFilters.ts';
 import type { Difficulty, Equipment } from '@logic/facets.ts';
-import type { Aisle } from '@logic/ingredients.ts';
+import { DIETS, type Diet, type Mood } from '@logic/deck.ts';
+import type { Aisle, DietClass } from '@logic/ingredients.ts';
 
-export type { Aisle };
+export { DIETS };
+export type { Aisle, Diet, DietClass, Mood };
 export type Verdict = 'pass' | 'yes' | 'must';
-export type Mood = 'any' | 'comfort' | 'light' | 'healthy' | 'quick' | 'fancy';
 export type DeckStatus = 'open' | 'matched' | 'no_match' | 'closed';
 export type Goal = 'lean' | 'maintain' | 'build';
-export const DIETS = ['everything', 'flexitarian', 'pescatarian', 'vegetarian', 'vegan'] as const;
-export type Diet = (typeof DIETS)[number];
 
 export interface Profile {
   id: string;

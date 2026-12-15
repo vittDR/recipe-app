@@ -5,6 +5,7 @@
 // thresholds the deck and the taste quiz share. Platform-free: the screens
 // bring the gestures and the animation.
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { wait } from '@logic/time.ts';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
 import type { DeckData } from './deckData.ts';
@@ -146,7 +147,7 @@ export function useSwipeDeck(data: DeckData, { onDone, onError, onDecide, onUndo
         // A duplicate means this card was already swiped (e.g. on another device).
         if (!err || err.code === '23505') return;
         if (attempt === SAVE_RETRIES) throw err;
-        await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt));
+        await wait(1000 * 2 ** attempt);
       }
     } catch {
       failed.current.add(recipeId);

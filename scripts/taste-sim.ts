@@ -22,13 +22,14 @@ import {
   quizBeliefs, STYLE_REGIONS, type StyleOptions, TASTE_CLEAR,
 } from '../supabase/functions/_shared/logic/style.ts';
 import type { RecipeClassification } from '../supabase/functions/_shared/logic/classify.ts';
+import type { DietClass } from '../supabase/functions/_shared/logic/ingredients.ts';
 import { dishFeature } from '../supabase/functions/_shared/logic/profile.ts';
 import { type PopulationAnswer, populationEffects, populationMean } from '../supabase/functions/_shared/logic/population.ts';
 import { mulberry32 as rng } from '../supabase/functions/_shared/logic/random.ts';
 
 const root = new URL('..', import.meta.url).pathname;
 interface Row {
-  id: string; title: string; hasPhoto: boolean; diet: 'veg' | 'fish' | 'meat'; features: string[]; facets: string[];
+  id: string; title: string; hasPhoto: boolean; diet: DietClass; features: string[]; facets: string[];
   classification: RecipeClassification; withoutOptional: RecipeClassification | null;
 }
 const library = (JSON.parse(readFileSync(`${root}supabase/functions/_shared/logic/tests/fixtures/library.json`, 'utf8')) as Row[])

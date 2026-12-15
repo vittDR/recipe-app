@@ -9,7 +9,7 @@ import { buildDeck, OCCASIONAL_DAYS, ROTATION_DAYS, type CandidateRecipe, type D
 import { deckFacets, normaliseFilters } from '../_shared/logic/deckFilters.ts';
 import { normaliseEquipment } from '../_shared/logic/facets.ts';
 import { classifyColumns, classifyRow, isHealthy, seasonOfMonth, storedClassification, type ClassifiableRow } from '../_shared/logic/classify.ts';
-import { Catalog, type CatalogEntry } from '../_shared/logic/ingredients.ts';
+import { Catalog, type CatalogEntry, dietClassOf } from '../_shared/logic/ingredients.ts';
 import { recipeFeatures } from '../_shared/logic/preferences.ts';
 import { macrosOf, type RecipeMacros, splitPot, tableGuests, targetsOf } from '../_shared/logic/portions.ts';
 import {
@@ -156,7 +156,6 @@ serve(async (req) => {
   const productIdsOf = (rs: { product_id: string | null; group_key: string | null }[]) =>
     ruleProductIds(rs, groups, (i) => productOfIngredient.get(i));
 
-  const dietOf = new Map((catalog.data ?? []).map((c) => [c.name as string, c.diet_class as 'veg' | 'fish' | 'meat']));
   const { data: versions, error: versionErr } = await admin.rpc('catalog_version');
   if (versionErr) return failed('catalog_version', versionErr);
   const ingredientCatalog = new Catalog((catalog.data ?? []) as CatalogEntry[], (versions as { ingredients?: string } | null)?.ingredients ?? null);
@@ -191,7 +190,6 @@ serve(async (req) => {
       featuresById.set(r.copied_from as string, features);
       platesById.set(r.copied_from as string, plates);
     }
-    const classes = ings.map((i) => dietOf.get(i.name));
     return {
       allIngredients: ings.map((i) => i.name.toLowerCase()),
       id: r.id,
@@ -200,7 +198,8 @@ serve(async (req) => {
       ingredientNames: names,
       productIds: ings.flatMap((i) => (i.product_id ? [i.product_id] : [])),
       optionalProductIds: optional.flatMap((i) => (i.product_id && !required.some((x) => x.product_id === i.product_id) ? [i.product_id] : [])),
-      dietClass: classes.includes('meat') ? 'meat' : classes.includes('fish') ? 'fish' : 'veg',
+      // As the app reads it (plurals, accents, contained names), not by exact catalogue name.
+      dietClass: dietClassOf(ings.map((i) => ingredientCatalog.find(i.name))),
       totalMin: r.total_min ?? null,
       equipment: normaliseEquipment(r.equipment),
       ...macrosOf(r, classification.nutrition, classification.parts),

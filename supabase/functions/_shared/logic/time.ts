@@ -26,3 +26,8 @@ export function daysBetween(a: string, b: string): number {
 export function addDays(date: string, days: number): string {
   return new Date(noonUTC(date) + days * DAY_MS).toISOString().slice(0, 10);
 }
+
+/** Resolves after `ms` milliseconds (at once when it is negative). */
+export function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, Math.max(0, ms)));
+}

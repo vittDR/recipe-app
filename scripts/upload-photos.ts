@@ -14,6 +14,7 @@
 
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { wait } from '../supabase/functions/_shared/logic/time.ts';
 
 const root = new URL('..', import.meta.url).pathname;
 const dir = `${root}supabase/seed/recipe-photos`;
@@ -47,7 +48,7 @@ async function put(key: string, body: Buffer): Promise<void> {
     if (res.ok) return;
     const text = await res.text();
     if (attempt >= 4 || (res.status < 500 && res.status !== 429)) throw new Error(`${key}: ${res.status} ${text.slice(0, 200)}`);
-    await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt));
+    await wait(1000 * 2 ** attempt);
   }
 }
 

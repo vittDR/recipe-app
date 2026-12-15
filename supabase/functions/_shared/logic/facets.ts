@@ -4,6 +4,7 @@
 
 import { isHealthy, QUICK_MAX_MIN, type RecipeClassification } from './classify.ts';
 import { MOOD_TAGS } from './deck.ts';
+import type { DietClass } from './ingredients.ts';
 
 export type Difficulty = 'easy' | 'medium' | 'hard';
 export const DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard'];
@@ -52,7 +53,7 @@ export interface FacetRecipe {
   totalMin: number | null;
   kcalPerServing: number | null;
   proteinGPerServing: number | null;
-  dietClass: 'veg' | 'fish' | 'meat';
+  dietClass: DietClass;
   difficulty: Difficulty | null;
   equipment: Equipment | null;
   /** Ingredients not sold in most French supermarkets. */

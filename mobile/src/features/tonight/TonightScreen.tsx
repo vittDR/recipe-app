@@ -15,6 +15,7 @@ import { useSession } from '@platform/session';
 import { recipeTitle } from '@shared/lib/recipeText.ts';
 import { fanPoses, useDealCopy, useDealPace, type FanPose } from '@shared/lib/dealLoader.ts';
 import { type MealRecipe, useTonight } from '@shared/lib/tonight.ts';
+import { listFormat } from '@shared/lib/text.ts';
 import { DateSheet, DayCell, StatPills, useWeekdayNames } from '@/components/Choice.tsx';
 import {
   Avatar, AvatarPair, Button, Card, confirmSheet, Icon, IconTile, List, ListRow, Press, RecipePhoto, Screen, Section, Spinner, T, TabHeader, Tag, thumbUrl,
@@ -285,7 +286,7 @@ export function TonightScreen() {
   } else if (deck && open) {
     // I'm done (or not eating): waiting for the others.
     const waitingFor = deck.who_eating.filter((u) => u !== userId && !progressOf(u)?.finished_at);
-    const names = waitingFor.map(memberName).join(', ');
+    const names = listFormat(waitingFor.map(memberName), locale);
     main = (
       <View style={gap}>
         {waitingFor.map((u) => {
