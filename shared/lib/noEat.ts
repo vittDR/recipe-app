@@ -5,11 +5,13 @@
 // rule on a group ("Pork (all)") or an item. Both are this person's but
 // filter every deck they eat from.
 import { productName, searchGroups, type IngredientGroup, type Product } from '@logic/products.ts';
-import { regionalAllergens, type Allergen, type AllergenRegionRow } from '@logic/region.ts';
+import { regionalAllergens, type Allergen, type AllergenRegionRow, type Region } from '@logic/region.ts';
 import { useLive } from '@platform/hooks';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
-import { avoidsGarlic, groupName, searchProducts, useGroceryCatalog, useIngredientGroups } from './products.ts';
+import {
+  avoidsGarlic, groupLabel, groupName, ruleLabel, searchProducts, useGroceryCatalog, useIngredientGroups, type GroceryCatalog,
+} from './products.ts';
 import { useRegion } from './region.ts';
 import { NO_EAT_OFTEN, noEatAllergiesFor, type NoEatChip } from './tasteLists.ts';
 import type { TasteRule } from './types.ts';
@@ -26,19 +28,45 @@ export interface MemberAllergy {
 
 const ALLERGY_COLUMNS = 'id, user_id, allergen, ingredient, group_key';
 
+/** The allergen list for a region, in the order the screens show it: its major allergens first. */
+export async function loadAllergens(region: Region): Promise<Allergen[]> {
+  const [a, r] = await Promise.all([
+    supabase.from('allergens').select('key, name_fr, name_en').order('position'),
+    supabase.from('allergen_regions').select('allergen, position, name_fr, name_en').eq('region', region),
+  ]);
+  // An older server has no allergen_regions: the list as it was.
+  const regional = r.error ? [] : (r.data ?? []) as AllergenRegionRow[];
+  return regionalAllergens(must(a) as Omit<Allergen, 'major'>[], regional);
+}
+
+/** An allergen's name in the app's language, or its key while the list isn't loaded. */
+export function allergenName(key: string, allergens: Allergen[] | null | undefined, locale: string): string {
+  const a = allergens?.find((x) => x.key === key);
+  return a ? groupName(a, locale) : key;
+}
+
+/** What an allergy is to: an allergen, an ingredient group or a catalogue item. */
+export function allergyLabel(
+  a: Pick<MemberAllergy, 'allergen' | 'group_key' | 'ingredient'>,
+  { allergens, groups, catalog }: { allergens?: Allergen[] | null; groups?: IngredientGroup[] | null; catalog?: GroceryCatalog | null },
+  locale: string,
+): string {
+  if (a.allergen) return allergenName(a.allergen, allergens, locale);
+  if (a.group_key) return groupLabel(a.group_key, groups, locale);
+  const p = a.ingredient ? catalog?.index.ofIngredient(a.ingredient) : undefined;
+  return p ? productName(p, locale) : a.ingredient ?? '';
+}
+
 /** Everyone's allergies in the household (they cook for each other), and the allergen list for its region. */
 export function useAllergies() {
   const { household } = useSession();
   const region = useRegion();
   return useLive<{ allergens: Allergen[]; mine: MemberAllergy[] }>(`allergies:${household!.id}:${region}`, async () => {
-    const [a, r, m] = await Promise.all([
-      supabase.from('allergens').select('key, name_fr, name_en').order('position'),
-      supabase.from('allergen_regions').select('allergen, position, name_fr, name_en').eq('region', region),
+    const [allergens, m] = await Promise.all([
+      loadAllergens(region),
       supabase.from('member_allergies').select(ALLERGY_COLUMNS).order('created_at'),
     ]);
-    // An older server has no allergen_regions: the list as it was.
-    const regional = r.error ? [] : (r.data ?? []) as AllergenRegionRow[];
-    return { allergens: regionalAllergens(must(a) as Omit<Allergen, 'major'>[], regional), mine: must(m) as MemberAllergy[] };
+    return { allergens, mine: must(m) as MemberAllergy[] };
   }, [{ table: 'member_allergies' }]);
 }
 
@@ -139,29 +167,11 @@ export function useNoEat(query: string, onError: () => void) {
     extras(locale: string): { allergies: NoEatExtra[]; never: NoEatExtra[] } {
       const chipAllergens = chips.flatMap((c) => c.allergens ?? []);
       const chipRules = new Set(NO_EAT_OFTEN.map((c) => ruleOf(c)?.id).filter(Boolean));
-      const allergyLabel = (a: MemberAllergy) => {
-        if (a.allergen) {
-          const x = allergies?.allergens.find((e) => e.key === a.allergen);
-          return x ? (locale === 'fr' ? x.name_fr : x.name_en) : a.allergen;
-        }
-        if (a.group_key) {
-          const g = groups?.find((x) => x.key === a.group_key);
-          return g ? groupName(g, locale) : a.group_key;
-        }
-        const p = a.ingredient ? catalog?.index.ofIngredient(a.ingredient) : undefined;
-        return p ? productName(p, locale) : a.ingredient ?? '';
-      };
-      const ruleLabel = (r: TasteRule) => {
-        const g = r.group_key ? groups?.find((x) => x.key === r.group_key) : undefined;
-        if (g) return groupName(g, locale);
-        const p = r.product_id ? catalog?.index.get(r.product_id) : undefined;
-        return p ? productName(p, locale) : r.value;
-      };
       return {
         allergies: mine.filter((a) => !a.allergen || !chipAllergens.includes(a.allergen))
-          .map((a) => ({ id: a.id, label: allergyLabel(a), remove: () => removeAllergies([a]) })),
+          .map((a) => ({ id: a.id, label: allergyLabel(a, { allergens: allergies?.allergens, groups, catalog }, locale), remove: () => removeAllergies([a]) })),
         never: never.filter((r) => !chipRules.has(r.id))
-          .map((r) => ({ id: r.id, label: ruleLabel(r), remove: () => removeNever(r) })),
+          .map((r) => ({ id: r.id, label: ruleLabel(r, catalog, groups, locale), remove: () => removeNever(r) })),
       };
     },
     /** What the search finds that isn't picked yet: groups first ("Cheese (all)"), then items. */

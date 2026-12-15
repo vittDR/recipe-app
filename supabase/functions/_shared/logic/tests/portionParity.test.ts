@@ -66,8 +66,8 @@ test('portion parity: the cases cover what the SQL has to agree on', () => {
   assert.ok(fixtures.cases.length >= 10);
   assert.ok(all.some((x) => x.fat < 1), 'a pot whose fat is cut');
   assert.ok(all.some((x) => x.plates.some((p) => !p.fits)), 'a plate that does not fit');
-  assert.ok(all.some((x) => x.plates.some((p) => p.factors.protein > 2)), 'protein past two servings');
-  assert.ok(all.some((x) => x.plates.some((p) => p.factors.starch < 0.75)), 'a side starch under the dish minimum');
+  assert.ok(all.some((x) => x.plates.some((p) => (p.factors.protein ?? 0) > 2)), 'protein past two servings');
+  assert.ok(all.some((x) => x.plates.some((p) => (p.factors.starch ?? 1) < 0.75)), 'a side starch under the dish minimum');
   assert.ok(fixtures.cases.some((c) => (c.guests ?? 0) > 20), 'guests over the cap');
   assert.ok(fixtures.cases.some((c) => !c.recipe.nutrition && c.recipe.parts && c.eaters.some((e) => e?.dinner_carbs_g)),
     'a carbs goal held by the parts sum');

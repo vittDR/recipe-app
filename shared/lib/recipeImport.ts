@@ -13,6 +13,7 @@ import { untokenise } from '@logic/measures.ts';
 import { draftFromLine, type DraftIngredient } from './draftIngredient.ts';
 import { useGroceryCatalog } from './products.ts';
 import { useTags } from './tags.ts';
+import { toggledIn } from './sets.ts';
 
 export interface Draft<P> {
   title: string;
@@ -212,7 +213,7 @@ export function useRecipeImport<P>({ startTyping, startUrl, upload, onSaved, toa
   const form: Draft<P> | null = draft ?? (mode === 'type' ? EMPTY : null);
   const update = (patch: Partial<Draft<P>>) => setDraft((d) => ({ ...(d ?? EMPTY), ...patch }));
   const toggleSpecial = (item: string) => update({
-    special: form!.special.includes(item) ? form!.special.filter((x) => x !== item) : [...form!.special, item],
+    special: toggledIn(form!.special, item),
   });
   /** Typing a recipe from scratch. */
   const write = () => {

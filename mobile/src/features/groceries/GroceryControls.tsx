@@ -4,14 +4,14 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, Pressable, ScrollView, Text, View, type ScrollViewInstance, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
-import * as Haptics from 'expo-haptics';
 import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { shopUnitsFor } from '@logic/units.ts';
 import { useI18n } from '@platform/i18n';
 import type { SyncStatus } from '@shared/lib/listQueue.ts';
 import { readLocalJson, writeLocalJson } from '@shared/lib/storage.ts';
 import { useAmount } from '@shared/lib/units.ts';
-import { Button, Chip, Icon, IconButton, Input, Press, Sheet, SheetHeader, T } from '@/components/ui.tsx';
+import { Button, Chip, ChipRow, Icon, IconButton, Input, Press, RoundButton, Sheet, SheetHeader, T } from '@/components/ui.tsx';
+import { tick } from '@/lib/haptics.ts';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
 
 /** The amount of an item on the list, edited in place. */
@@ -20,10 +20,6 @@ export interface Amount {
   unit: string | null;
 }
 
-/** A light tap. */
-export function tick() {
-  void Haptics.selectionAsync().catch(() => undefined);
-}
 
 /**
  * + when the item isn't on the list; once it is, the module that edits it.
@@ -56,10 +52,7 @@ export function AmountControl({
 
   if (!amount) {
     return (
-      <Press onPress={onAdd} accessibilityLabel={t('groceries.addNamed', { name })} hitSlop={4}
-        style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: c['accent-soft'] }}>
-        <Icon name="plus" size={20} color={c['accent-text']} />
-      </Press>
+      <RoundButton tone="soft" size={40} iconSize={20} hitSlop={4} onPress={onAdd} label={t('groceries.addNamed', { name })} />
     );
   }
   const box: ViewStyle = { minHeight: 34, paddingHorizontal: space(3), borderRadius: radius.sm, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' };
@@ -198,7 +191,7 @@ export function AmountSheet({ open, title, value, units, allUnits, onClose, onDo
           {!allUnits && <Chip icon="plus" onPress={() => setNaming(true)}>{t('groceries.newUnit')}</Chip>}
         </ScrollView>
       )}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2) }}>
+      <ChipRow>
         {KEYS.map((k) => (
           <Pressable key={k} onPress={() => press(k)} accessibilityRole="button"
             accessibilityLabel={k === 'back' ? t('app.delete') : k === 'sep' ? sep : k}
@@ -210,7 +203,7 @@ export function AmountSheet({ open, title, value, units, allUnits, onClose, onDo
             {k === 'back' ? <Icon name="backspace" color={c.ink} /> : <T v="title-s">{k === 'sep' ? sep : k}</T>}
           </Pressable>
         ))}
-      </View>
+      </ChipRow>
       <View style={{ flexDirection: 'row', gap: space(3), marginTop: space(6) }}>
         <Button variant="secondary" style={{ flex: 1 }} onPress={() => onDone({ quantity: null, unit })}>{t('groceries.noQuantity')}</Button>
         <Button style={{ flex: 1 }} onPress={done}>{t('app.done')}</Button>

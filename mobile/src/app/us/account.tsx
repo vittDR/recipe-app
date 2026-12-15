@@ -11,7 +11,6 @@ import { space, useTheme } from '@/theme/index.tsx';
 
 export default function UsAccount() {
   const { t } = useI18n();
-  const { c } = useTheme();
   const { session, members, signOut } = useSession();
   const [open, setOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -35,8 +34,8 @@ export default function UsAccount() {
   return (
     <Screen back="/us" title={t('us.account')}>
       <List style={{ marginTop: space(6) }}>
-        <ListRow key="email" tile="plain" icon={<Icon name="mail" size={18} color={c['ink-2']} />} title={t('us.email')} meta={session?.user.email} />
-        <ListRow key="password" tile="plain" icon={<Icon name="key" size={18} color={c['ink-2']} />} title={t('us.changePassword')}
+        <ListRow key="email" tile="plain" icon="mail" title={t('us.email')} meta={session?.user.email} />
+        <ListRow key="password" tile="plain" icon="key" title={t('us.changePassword')}
           chevron onPress={() => setOpen(true)} />
       </List>
       {/* Signing out is a tertiary action (terracotta text); deleting the account stays quiet under it (it asks first). */}

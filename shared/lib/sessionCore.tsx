@@ -7,6 +7,8 @@ import type { Session } from '@supabase/supabase-js';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useI18n } from '@platform/i18n';
 import { supabase } from '@platform/supabase';
+import { wait } from '@logic/time.ts';
+import { mustRes as check } from './api.ts';
 import { clearHouseholdCache, readCache, writeCache } from './cache.ts';
 import { clearListQueues } from './listQueue.ts';
 import { clearLiveMemory } from './live.ts';
@@ -35,11 +37,6 @@ interface CachedSession { uid: string; data: SessionData }
 function cachedSessionFor(uid: string): SessionData | null {
   const c = readCache<CachedSession>(SESSION_CACHE);
   return c && c.uid === uid && c.data ? c.data : null;
-}
-
-function check<T extends { error: { message: string } | null }>(res: T): T {
-  if (res.error) throw new Error(res.error.message);
-  return res;
 }
 
 /** Loads everything the session holds for `uid`. Throws if any query fails. */
@@ -76,7 +73,6 @@ export interface SessionOptions {
 }
 
 const SIGN_OUT_GRACE_MS = 4000;
-const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 export function SessionCoreProvider({ options, children }: { options: SessionOptions; children: ReactNode }) {
   const { devSignIn, beforeSignOut } = options;
@@ -178,6 +174,15 @@ export function SessionCoreProvider({ options, children }: { options: SessionOpt
   const value = useMemo<SessionState>(() => {
     const { members } = data;
     const byId = new Map(members.map((m) => [m.user_id, m.profile]));
+    const memberName = (id: string | null | undefined) => (id ? byId.get(id)?.first_name ?? '' : '');
+    // Colour = meaning: you are always person-1, the first partner iris;
+    // anyone after that keeps the colour they picked.
+    const memberColor = (id: string | null | undefined) => {
+      if (!id) return muted;
+      if (id === userId) return me;
+      if (id === members.find((m) => m.user_id !== userId)?.user_id) return partner;
+      return byId.get(id)?.color ?? muted;
+    };
     return {
       loading,
       session,
@@ -199,15 +204,9 @@ export function SessionCoreProvider({ options, children }: { options: SessionOpt
           clearLiveMemory();
         }
       },
-      memberName: (id) => (id ? byId.get(id)?.first_name ?? '' : ''),
-      // Colour = meaning: you are always person-1, the first partner iris;
-      // anyone after that keeps the colour they picked.
-      memberColor: (id) => {
-        if (!id) return muted;
-        if (id === userId) return me;
-        if (id === members.find((m) => m.user_id !== userId)?.user_id) return partner;
-        return byId.get(id)?.color ?? muted;
-      },
+      memberName,
+      memberColor,
+      memberPerson: (id) => ({ id, name: memberName(id), color: memberColor(id) }),
     };
   }, [loading, session, userId, data, error, load, beforeSignOut, muted, me, partner]);
 

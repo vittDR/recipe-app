@@ -1,27 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { type Plate, plateDistance, platesOf } from '../plate.ts';
+import { type Plate, plateDistance } from '../plate.ts';
 import {
   COOKED_FREQUENCY, FREQUENCY, fitStyle, nextQuizCard, nextQuizPair, type Observation, observationsFor, PAIR_MIN_DISTANCE,
   type QuizCandidate, RATING_FREQUENCY, STARS_FREQUENCY, SIGNAL_WEIGHT, STYLE_HALF_LIFE_DAYS, STYLE_REGIONS, styleModelFor, styleSummary, SWIPE_FREQUENCY,
   MAX_OBSERVATIONS, tasteFeatures, withStyleEdits,
 } from '../style.ts';
 import { type MealRow, type Signal, signalsFor, type SwipeRow, type TasteSignalRow } from '../profile.ts';
-import type { RecipeClassification } from '../classify.ts';
+import { mulberry32 as rng } from '../random.ts';
+import { isoDaysAgo, libraryWithPlates, quizPoolOf } from './helpers.ts';
 
 const plate = (rich: number, protein = 0.5, veg = 0.5, carb = 0.6): Plate => ({ protein, rich, veg, carb });
 
-function rng(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 test('answers are frequencies', () => {
   assert.deepEqual(FREQUENCY, { pass: 0, sometimes: 1, yes: 3, must: 4 });
@@ -113,13 +103,8 @@ test('no answers yet: everything is middling and unsure', () => {
 // The quiz, on the library
 // ---------------------------------------------------------------------------
 
-interface Row {
-  id: string; title: string; hasPhoto: boolean; features: string[]; facets: string[];
-  classification: RecipeClassification; withoutOptional: RecipeClassification | null;
-}
-const library = (JSON.parse(readFileSync(new URL('./fixtures/library.json', import.meta.url), 'utf8')) as Row[])
-  .map((r) => ({ ...r, plates: platesOf(r.classification, r.withoutOptional) }));
-const pool: QuizCandidate[] = library.map((r) => ({ id: r.id, plate: r.plates[0], features: r.features, facets: r.facets, hasPhoto: r.hasPhoto }));
+const library = libraryWithPlates();
+const pool = quizPoolOf(library);
 
 test('quiz cards: unseen, with a photo, none when the pool is used up', () => {
   const r = rng(1);
@@ -199,7 +184,7 @@ function spearman(a: number[], b: number[]) {
 // ---------------------------------------------------------------------------
 
 const now = Date.UTC(2026, 10, 1);
-const daysAgo = (d: number) => new Date(now - d * 86_400_000).toISOString();
+const daysAgo = (d: number) => isoDaysAgo(now, d);
 const plates: Record<string, Plate[]> = {
   light: [plate(0.1)], rich: [plate(0.9)], mid: [plate(0.5)], other: [plate(0.3, 0.8)],
 };

@@ -22,6 +22,7 @@
 // draws it (mobile/src/features/tonight/DealLoader.tsx).
 import { useCallback, useRef, useState } from 'react';
 import { DECK_SIZE } from '@logic/deck.ts';
+import { wait } from '@logic/time.ts';
 import { rememberLive } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
@@ -707,7 +708,6 @@ export function firstCard(data: DeckData) {
 }
 
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
-const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, Math.max(0, ms)));
 
 export interface DealPace {
   /** Shown while dealing, and for a moment after, while the Swipe screen takes over. */

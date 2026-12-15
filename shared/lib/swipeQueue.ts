@@ -5,10 +5,12 @@
 // thresholds the deck and the taste quiz share. Platform-free: the screens
 // bring the gestures and the animation.
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { wait } from '@logic/time.ts';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
 import type { DeckData } from './deckData.ts';
 import type { DeckCard, Verdict } from './types.ts';
+import { toggled } from './sets.ts';
 
 /** Dragged this far (px) right or left: yes or pass. */
 export const SWIPE_X = 100;
@@ -47,13 +49,54 @@ export function timeoutSignal(ms: number): AbortSignal {
   return ctrl.signal;
 }
 
-const without = (s: Set<string>, id: string) => {
-  const next = new Set(s);
-  next.delete(id);
-  return next;
-};
-
 export interface Leaving { id: string; verdict: Verdict }
+
+/**
+ * A card flying off (leaving) or back in (returning), for the deck and the quiz.
+ * The leave timers are cleared if the screen closes mid-flight.
+ */
+export function useCardFlight() {
+  const [leaving, setLeaving] = useState<Leaving | null>(null);
+  // A card undo is bringing back, flying in from where it left (the way its verdict sent it).
+  const [returning, setReturning] = useState<Leaving | null>(null);
+  const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
+  useEffect(() => {
+    const pending = timers.current;
+    return () => {
+      for (const id of pending) clearTimeout(id);
+    };
+  }, []);
+  /** Throws a card off the way its verdict sends it (a must-have lifts, glows and flies up), then `left`. */
+  const send = (card: Leaving, left: () => void) => {
+    setReturning(null);
+    setLeaving(card);
+    const timer = setTimeout(() => {
+      timers.current.delete(timer);
+      setLeaving(null);
+      left();
+    }, card.verdict === 'must' ? FAV_MS : LEAVE_MS);
+    timers.current.add(timer);
+  };
+  /** The returning card has landed (or is being dragged again). */
+  const landed = () => setReturning(null);
+  return { leaving, returning, setReturning, send, landed };
+}
+
+/**
+ * Tasks run one after another, in order, each once the one before has settled
+ * (a failed one doesn't stop the next). `idle` waits for all of them.
+ */
+export function useSerial() {
+  const tail = useRef<Promise<unknown>>(Promise.resolve());
+  return useMemo(() => ({
+    run<T>(task: () => PromiseLike<T>): Promise<T> {
+      const run = tail.current.then(task, task);
+      tail.current = run.then(undefined, () => undefined);
+      return run;
+    },
+    idle: () => tail.current.then(() => undefined),
+  }), []);
+}
 
 export interface SwipeDeckOptions {
   /** The last card is saved: on to the match (or the wait). */
@@ -71,23 +114,12 @@ export function useSwipeDeck(data: DeckData, { onDone, onError, onDecide, onUndo
   const [swiped, setSwiped] = useState<Set<string>>(() => new Set(data.mySwipes.map((s) => s.recipe_id)));
   // Choices made on this screen, newest last: what undo takes back (and which way it comes back from).
   const [history, setHistory] = useState<Leaving[]>([]);
-  const [leaving, setLeaving] = useState<Leaving | null>(null);
-  // A card undo is bringing back, flying in from where it left (the way its verdict sent it).
-  const [returning, setReturning] = useState<Leaving | null>(null);
+  const { leaving, returning, setReturning, send, landed } = useCardFlight();
   // The top card opened into its recipe page.
   const [expanded, setExpanded] = useState(false);
   const [undoing, setUndoing] = useState(false);
   // Saves that failed: their card is already back, so undo must not take back another.
   const failed = useRef(new Set<string>());
-  // The leave animations' timers, cleared if the screen closes mid-swipe.
-  const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
-  useEffect(() => {
-    const pending = timers.current;
-    return () => {
-      for (const id of pending) clearTimeout(id);
-    };
-  }, []);
-
   // A partner's must-haves come first, in deck order.
   const ordered = useMemo(() => {
     const wanted = (x: DeckCard) => data.partnerMusts.has(x.recipe_id);
@@ -103,11 +135,11 @@ export function useSwipeDeck(data: DeckData, { onDone, onError, onDecide, onUndo
 
   // Saves (and undos) run one at a time, in order: the server counts each member's
   // swipes to tell when they are done, and parallel inserts could each miss the other.
-  const queue = useRef<Promise<void>>(Promise.resolve());
+  const serial = useSerial();
 
   /** Saves a verdict in the background; on failure the card comes back. */
-  const save = (recipeId: string, verdict: Verdict): Promise<void> => {
-    const run = queue.current.then(async () => {
+  const save = (recipeId: string, verdict: Verdict): Promise<void> => serial.run(async () => {
+    try {
       for (let attempt = 0; ; attempt++) {
         const { error: err } = await supabase.from('swipes')
           .insert({ deck_id: data.deck.id, recipe_id: recipeId, user_id: userId, verdict })
@@ -115,17 +147,15 @@ export function useSwipeDeck(data: DeckData, { onDone, onError, onDecide, onUndo
         // A duplicate means this card was already swiped (e.g. on another device).
         if (!err || err.code === '23505') return;
         if (attempt === SAVE_RETRIES) throw err;
-        await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt));
+        await wait(1000 * 2 ** attempt);
       }
-    }).catch(() => {
+    } catch {
       failed.current.add(recipeId);
-      setSwiped((s) => without(s, recipeId));
+      setSwiped((s) => toggled(s, recipeId, false));
       setHistory((h) => h.filter((x) => x.id !== recipeId));
       onError();
-    });
-    queue.current = run;
-    return run;
-  };
+    }
+  });
 
   // While a card leaves, the one behind is already on top (it can be swiped at once).
   const stack = leaving ? remaining.filter((x) => x.recipe_id !== leaving.id) : remaining;
@@ -137,20 +167,15 @@ export function useSwipeDeck(data: DeckData, { onDone, onError, onDecide, onUndo
     if (!top || leaving) return false;
     const id = top.recipe_id;
     setExpanded(false);
-    setReturning(null);
-    setLeaving({ id, verdict });
     onDecide?.(verdict);
     failed.current.delete(id);
     const saved = save(id, verdict);
     const last = remaining.length === 1;
-    const timer = setTimeout(() => {
-      timers.current.delete(timer);
-      setSwiped((s) => new Set(s).add(id));
+    send({ id, verdict }, () => {
+      setSwiped((s) => toggled(s, id, true));
       setHistory((h) => [...h, { id, verdict }]);
-      setLeaving(null);
       if (last) void saved.then(onDone);
-    }, verdict === 'must' ? FAV_MS : LEAVE_MS);
-    timers.current.add(timer);
+    });
     return true;
   };
 
@@ -161,19 +186,17 @@ export function useSwipeDeck(data: DeckData, { onDone, onError, onDecide, onUndo
     setUndoing(true);
     setPinned(last.id);
     setHistory((h) => h.slice(0, -1));
-    setSwiped((s) => without(s, last.id));
+    setSwiped((s) => toggled(s, last.id, false));
     setReturning(last);
     onUndo?.();
-    const run = queue.current.then(async (): Promise<{ back: unknown; error: unknown }> => {
+    const { back, error } = await serial.run(async (): Promise<{ back: unknown; error: unknown }> => {
       if (failed.current.has(last.id)) return { back: last.id, error: null };
       const { data: back, error } = await supabase.rpc('undo_swipe', { p_deck: data.deck.id });
       return { back, error };
     }).catch((error: unknown) => ({ back: null, error }));
-    queue.current = run.then(() => undefined);
-    const { back, error } = await run;
     setUndoing(false);
     if (error || !back) {
-      setSwiped((s) => new Set(s).add(last.id));
+      setSwiped((s) => toggled(s, last.id, true));
       setHistory((h) => [...h, last]);
       setReturning(null);
       onError();
@@ -181,7 +204,7 @@ export function useSwipeDeck(data: DeckData, { onDone, onError, onDecide, onUndo
     }
     if (back !== last.id) {
       // The server took back a different choice (made on another device): show that one instead.
-      setSwiped((s) => without(new Set(s).add(last.id), back as string));
+      setSwiped((s) => toggled(toggled(s, last.id, true), back as string, false));
       setHistory((h) => [...h.filter((x) => x.id !== back), last]);
       setReturning(null);
       setPinned(back as string);
@@ -189,8 +212,6 @@ export function useSwipeDeck(data: DeckData, { onDone, onError, onDecide, onUndo
   };
 
   const canUndo = history.length > 0 && !undoing && !leaving;
-  /** The returning card has landed (or is being dragged again). */
-  const landed = () => setReturning(null);
 
   return { remaining, stack, top, total, done, leaving, returning, landed, expanded, setExpanded, decide, undo, canUndo };
 }

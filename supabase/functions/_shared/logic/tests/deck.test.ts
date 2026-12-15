@@ -1,16 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  buildDeck, type CandidateRecipe, concentration, type DeckMember, deckShape, FREQUENCY_OUT, FREQUENCY_REGULAR, nowAndThenShare,
+  buildDeck, concentration, type DeckMember, deckShape, FREQUENCY_OUT, FREQUENCY_REGULAR, nowAndThenShare,
   type RecipeHistory, scoreRecipe, softmin, STYLE_FIT_FACTOR, tableVariety, VARIETY_MITIGATION, VARIETY_NARROW, varietyOf,
 } from '../deck.ts';
 import type { Plate } from '../plate.ts';
 import { fitStyle } from '../style.ts';
+import { candidate } from './helpers.ts';
 
-const recipe = (id: string, over: Partial<CandidateRecipe> = {}): CandidateRecipe => ({
-  id, title: id, tags: [], ingredientNames: [], dietClass: 'veg', totalMin: 30,
-  kcalPerServing: 600, proteinGPerServing: 40, ...over,
-});
+const recipe = candidate;
 const member = (over: Partial<DeckMember> = {}): DeckMember => ({
   userId: 'u', dinnerKcal: 600, dinnerProteinG: 40, never: [], loves: [], diet: 'everything', weights: new Map(), ...over,
 });

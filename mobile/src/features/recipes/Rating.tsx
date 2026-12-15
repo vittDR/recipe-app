@@ -5,7 +5,6 @@
 // the recipe screen are the same value.
 import { useState } from 'react';
 import { View } from 'react-native';
-import * as Haptics from 'expo-haptics';
 import { useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
@@ -13,17 +12,21 @@ import { supabase } from '@platform/supabase';
 import { recipeTitle } from '@shared/lib/recipeText.ts';
 import type { HouseholdRecipe, Recipe } from '@shared/lib/types.ts';
 import { Avatar, Button, Card, Icon, Press, RecipePhoto, Sheet, T } from '@/components/ui.tsx';
+import { success, tick } from '@/lib/haptics.ts';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 
 export { HOUSEHOLD_RECIPE } from '@shared/lib/library.ts';
 
-/** Saves the heart; the rating, if any, stays as it is. */
-export async function saveFavorite(householdId: string, recipeId: string, favorite: boolean) {
+/** Saves the household's mark on a dish (stars, the heart); what `patch` leaves out stays as it is. */
+function saveMark(householdId: string, recipeId: string, patch: { stars?: number; favorite?: boolean }) {
   return supabase.from('household_recipes').upsert(
-    { household_id: householdId, recipe_id: recipeId, favorite },
+    { household_id: householdId, recipe_id: recipeId, ...patch },
     { onConflict: 'household_id,recipe_id' },
   );
 }
+
+/** Saves the heart; the rating, if any, stays as it is. */
+export const saveFavorite = (householdId: string, recipeId: string, favorite: boolean) => saveMark(householdId, recipeId, { favorite });
 
 /** Five stars, read-only: star yellow when on, an outline when off. */
 export function Stars({ value, size = 18 }: { value: number | null; size?: number }) {
@@ -49,7 +52,7 @@ export function HeartButton({ on, onChange, glass }: { on: boolean; onChange: (o
     <Press accessibilityLabel={on ? t('rating.removeFavorite') : t('rating.addFavorite')} accessibilityState={{ selected: on }}
       hitSlop={glass ? 3 : 0}
       onPress={() => {
-        void Haptics.selectionAsync().catch(() => undefined);
+        tick();
         onChange(!on);
       }}
       style={{
@@ -102,13 +105,10 @@ function RateForm({ onClose, recipe, dateLabel, rating, initialStars }: {
   const submit = async () => {
     if (!stars) return;
     setSaving(true);
-    const ok = await save(supabase.from('household_recipes').upsert(
-      { household_id: household!.id, recipe_id: recipe.id, stars, favorite },
-      { onConflict: 'household_id,recipe_id' },
-    ));
+    const ok = await save(saveMark(household!.id, recipe.id, { stars, favorite }));
     setSaving(false);
     if (ok) {
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
+      success();
       onClose();
     }
   };
@@ -130,7 +130,7 @@ function RateForm({ onClose, recipe, dateLabel, rating, initialStars }: {
               <Press key={n} accessibilityRole="radio" accessibilityState={{ checked: stars === n }}
                 accessibilityLabel={`${tn('rating.star', n)} · ${labels[n - 1]}`}
                 onPress={() => {
-                  void Haptics.selectionAsync().catch(() => undefined);
+                  tick();
                   setStars(n);
                 }}
                 style={{ padding: space(1) }}>

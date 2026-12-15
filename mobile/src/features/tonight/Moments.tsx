@@ -4,23 +4,26 @@
 // opening the recipe or going back to Ce soir takes them away.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Modal, ScrollView, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
-import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { todayIn, useLive, useSave } from '@platform/hooks';
+import { useLive, useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
-import { callFunction, must, supabase } from '@platform/supabase';
+import { must, supabase } from '@platform/supabase';
 import type { DeckData } from '@shared/lib/deckData.ts';
-import { eveningPath } from '@shared/lib/plan.ts';
+import { dealDeck, settingsOfDeck } from '@shared/lib/deckOptions.ts';
+import { useEveningHome } from '@shared/lib/plan.ts';
 import { deckTable, fetchPortion, type Portion } from '@shared/lib/portion.ts';
-import { INGREDIENT_SELECT } from '@shared/lib/products.ts';
+import { loadRecipeLines } from '@shared/lib/products.ts';
 import { recipeTitle } from '@shared/lib/recipeText.ts';
 import type { Recipe, RecipeIngredient } from '@shared/lib/types.ts';
 import { AvatarPair, Button, IconButton, RecipePhoto, T, toast } from '@/components/ui.tsx';
 import { AddToListSheet, loadProposals } from '@/features/groceries/AddToListSheet.tsx';
 import { RecipeFacts } from '@/features/recipes/RecipeBody.tsx';
+import { AnimateIn } from '@/components/AnimateIn.tsx';
+import { success } from '@/lib/haptics.ts';
+import { useStill } from '@/lib/motion.ts';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 import { NoMatchArt } from './DeckArt.tsx';
 
@@ -45,28 +48,15 @@ type EnterKind = 'rise' | 'title' | 'fade' | 'card';
 function Enter({ play, at, kind = 'rise', style, children }: {
   play: boolean; at: number; kind?: EnterKind; style?: StyleProp<ViewStyle>; children?: ReactNode;
 }) {
-  const still = useReducedMotion();
-  const p = useSharedValue(play ? 0 : 1);
-  useEffect(() => {
-    if (!play) return;
-    const run = still ? withTiming(1, { duration: 250 })
-      : kind === 'card' ? withSpring(1, CARD_SPRING)
-        : withTiming(1, { duration: 360, easing: Easing.bezier(0.2, 0.9, 0.3, 1) });
-    p.set(withDelay(at, run));
-  }, [play, at, kind, still, p]);
-  const animated = useAnimatedStyle(() => {
-    const v = p.get();
-    if (still || kind === 'fade') return { opacity: v };
-    if (kind === 'card') {
-      return {
-        opacity: Math.min(1, v * 2.5),
-        transform: [{ translateY: (1 - v) * 56 }, { scale: 0.88 + 0.12 * v }, { rotate: `${-1.5 * v}deg` }],
-      };
-    }
-    const scale = kind === 'title' ? 0.96 + 0.04 * v : 1;
-    return { opacity: v, transform: [{ translateY: (1 - v) * (kind === 'title' ? 10 : 12) }, { scale }] };
-  });
-  return <Animated.View style={[style, animated]}>{children}</Animated.View>;
+  const still = useStill();
+  const run = () => still ? withTiming(1, { duration: 250 })
+    : kind === 'card' ? withSpring(1, CARD_SPRING)
+      : withTiming(1, { duration: 360, easing: Easing.bezier(0.2, 0.9, 0.3, 1) });
+  return (
+    <AnimateIn pose={still ? 'fade' : kind === 'rise' ? 'lift' : kind} play={play} delay={at} run={run} style={style}>
+      {children}
+    </AnimateIn>
+  );
 }
 
 /** How long a moment takes to slide away (leaving). */
@@ -84,7 +74,7 @@ function Moment({ visible, onClose, entering = false, leaving = false, onLeft, c
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const still = useReducedMotion();
+  const still = useStill();
   const p = useSharedValue(0);
   /** Slid away: it goes without a fade. */
   const [slid, setSlid] = useState(false);
@@ -128,10 +118,10 @@ function Moment({ visible, onClose, entering = false, leaving = false, onLeft, c
 export function MatchView({ data, visible }: { data: DeckData; visible: boolean }) {
   const { t, locale } = useI18n();
   const { c, shadow } = useTheme();
-  const { userId, household, memberName, memberColor } = useSession();
+  const { userId, household, memberPerson } = useSession();
   const router = useRouter();
   const recipeId = data.deck.matched_recipe_id!;
-  const home = eveningPath(data.deck.for_date, todayIn(household!.timezone));
+  const home = useEveningHome(data.deck.for_date);
   const card = data.cards.find((x) => x.recipe_id === recipeId);
   const [sheet, setSheet] = useState(false);
   const key = `${data.deck.id}:${recipeId}`;
@@ -145,7 +135,7 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
     entered.add(key);
     const timer = setTimeout(() => {
       setEntering(false);
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
+      success();
     }, CARD_LANDS);
     return () => clearTimeout(timer);
   }, [play, key]);
@@ -154,12 +144,12 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
   }>(`match:${data.deck.id}:${recipeId}`, async () => {
     const [r, ings, m, meal] = await Promise.all([
       card ? Promise.resolve({ data: card.recipe, error: null }) : supabase.from('recipes').select('*').eq('id', recipeId).single(),
-      supabase.from('recipe_ingredients').select(INGREDIENT_SELECT).eq('recipe_id', recipeId).order('position'),
+      loadRecipeLines(recipeId),
       supabase.rpc('deck_matches', { p_deck: data.deck.id }),
       supabase.from('meals').select('id').eq('deck_id', data.deck.id).maybeSingle(),
     ]);
     const recipe = must(r) as Recipe;
-    const ingredients = must(ings) as RecipeIngredient[];
+    const ingredients = ings;
     const [proposals, portion] = await Promise.all([
       loadProposals(household!.id, ingredients),
       fetchPortion(recipe, ingredients, deckTable(data.deck)),
@@ -208,7 +198,7 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
 
       <View style={{ alignItems: 'center', gap: space(2), marginTop: space(10) + 50 }}>
         <Enter play={play} at={AT.head} style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
-          <AvatarPair people={eaters.map((id) => ({ id, name: memberName(id), color: memberColor(id) }))} />
+          <AvatarPair people={eaters.map(memberPerson)} />
           <T v="callout" color="muted">{said}</T>
         </Enter>
         <Enter play={play} at={AT.title} kind="title">
@@ -258,16 +248,14 @@ export function NoMatchView({ data, visible }: { data: DeckData; visible: boolea
   const save = useSave();
   const [dealing, setDealing] = useState(false);
   const { deck } = data;
-  const home = eveningPath(deck.for_date, todayIn(household!.timezone));
+  const home = useEveningHome(deck.for_date);
 
   const deal = async () => {
     setDealing(true);
     try {
-      const res = await callFunction<{ deck_id: string }>('deal-deck', {
-        who_eating: deck.who_eating, extra_eaters: deck.extra_eaters ?? [], guests: deck.guests ?? 0, max_minutes: deck.max_minutes, mood: deck.mood, filters: deck.filters ?? {}, for_date: deck.for_date,
-      }, 30_000);
+      const id = await dealDeck(settingsOfDeck(deck), deck.for_date);
       setDealing(false);
-      router.setParams({ id: res.deck_id });
+      router.setParams({ id });
     } catch {
       setDealing(false);
       router.navigate(home);

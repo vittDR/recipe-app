@@ -11,7 +11,7 @@ import Reanimated, { Easing, FadeIn, FadeOut, interpolateColor, LayoutAnimationC
 import { useRouter, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useI18n } from '@platform/i18n';
-import { radius, space, touch, type, useTheme, type Colors, type TypeName } from '@/theme/index.tsx';
+import { radius, selectable, space, touch, type, useTheme, type Colors, type TypeName } from '@/theme/index.tsx';
 import { Icon, type IconName } from './Icon.tsx';
 import { useConfirmHost } from './toast.tsx';
 import { recipeEmoji } from '@shared/lib/recipeText.ts';
@@ -167,12 +167,14 @@ export function Chip({ pressed, onPress, children, onRemove, removeLabel, varian
   onPress?: () => void;
   children: ReactNode;
   onRemove?: () => void;
+  /** The remove button's label; "Delete <the chip's text>" by default. */
   removeLabel?: string;
   variant?: 'dashed' | 'suggested' | 'fact';
   icon?: IconName;
   /** 18 for the line icons of "I don't eat…". */
   iconSize?: number;
 }) {
+  const { t } = useI18n();
   const { c, shadow } = useTheme();
   const fact = variant === 'fact';
   const on = pressed || variant === 'suggested';
@@ -185,8 +187,9 @@ export function Chip({ pressed, onPress, children, onRemove, removeLabel, varian
   const box: ViewStyle = {
     flexDirection: 'row', alignItems: 'center', gap: space(2),
     minHeight: fact ? 34 : 38, paddingHorizontal: fact ? space(4) : space(5), borderRadius: radius.chip,
-    backgroundColor: fact ? c.sunken : variant === 'dashed' ? undefined : on && !plain ? c['accent-soft'] : c.surface,
-    boxShadow: fact || variant === 'dashed' ? undefined : on && !plain ? `inset 0 0 0 1.5px ${c['accent-border']}` : on ? undefined : shadow.card,
+    // A plain chip draws its picked look on the fading layer below, so its box stays the resting one (shadow off once picked).
+    ...(fact ? { backgroundColor: c.sunken } : variant === 'dashed' ? null
+      : plain ? { backgroundColor: c.surface, boxShadow: on ? undefined : shadow.card } : selectable({ c, shadow }, on)),
     borderWidth: variant === 'dashed' ? 1.5 : 0, borderStyle: 'dashed', borderColor: c['line-strong'],
   };
   const label = (
@@ -204,7 +207,10 @@ export function Chip({ pressed, onPress, children, onRemove, removeLabel, varian
     return (
       <View style={[box, { paddingRight: space(2) }]}>
         {label}
-        <Press onPress={onRemove} accessibilityLabel={removeLabel} hitSlop={8}><Icon name="x" size={16} color={fg} /></Press>
+        <Press onPress={onRemove} hitSlop={8}
+          accessibilityLabel={removeLabel ?? (typeof children === 'string' ? `${t('app.delete')} ${children}` : undefined)}>
+          <Icon name="x" size={16} color={fg} />
+        </Press>
       </View>
     );
   }
@@ -212,7 +218,7 @@ export function Chip({ pressed, onPress, children, onRemove, removeLabel, varian
     <Press onPress={onPress} style={box} accessibilityState={{ selected: !!pressed }}>
       {plain && (
         <Reanimated.View pointerEvents="none"
-          style={[StyleSheet.absoluteFill, { borderRadius: radius.chip, backgroundColor: c['accent-soft'], boxShadow: `inset 0 0 0 1.5px ${c['accent-border']}` }, fill]} />
+          style={[StyleSheet.absoluteFill, { borderRadius: radius.chip }, selectable({ c, shadow }, true), fill]} />
       )}
       {label}
     </Press>
@@ -368,8 +374,36 @@ export function List({ children, style }: { children: ReactNode; style?: StylePr
  * of detail, then trailing controls or a chevron. A link with `href`, a
  * button with `onPress`, otherwise a plain row (its controls are in `trailing`).
  */
+/** What a tile's colour means: terracotta for tonight and actions, sage for groceries and home, iris for the partner. */
+export type Tone = 'accent' | 'sage' | 'iris' | 'plain';
+
+/** Each tone's tile background and the icon colour on it. */
+export function toneColors(c: Colors): Record<Tone, readonly [bg: string, fg: string]> {
+  return {
+    accent: [c['accent-tile'], c['accent-text']], sage: [c['sage-soft'], c['sage-strong']],
+    iris: [c['iris-soft'], c['iris-strong']], plain: [c.sunken, c['ink-2']],
+  };
+}
+
+/** A rounded tile holding an icon, tinted by meaning: 34 pt in rows, 40 pt on cards. */
+export function IconTile({ name, tone = 'accent', size = 40, iconSize = size >= 40 ? 20 : 18, filled, solid }: {
+  name: IconName; tone?: Tone; size?: number; iconSize?: number; filled?: boolean;
+  /** The tone's strong colour with a white icon (the groceries card). */
+  solid?: boolean;
+}) {
+  const { c } = useTheme();
+  const tones = toneColors(c);
+  const [bg, fg] = solid ? [tone === 'sage' ? c['sage-fill'] : tones[tone][1], c['on-accent']] : tones[tone];
+  return (
+    <View style={{ width: size, height: size, borderRadius: size >= 40 ? 12 : 10, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name={name} size={iconSize} filled={filled} color={fg} />
+    </View>
+  );
+}
+
 export function ListRow({ icon, title, badge, meta, href, onPress, trailing, chevron = !!href, accent, value, tile, checked, numberOfLines }: {
-  icon?: ReactNode;
+  /** A node, or with `tile` an icon name. */
+  icon?: ReactNode | IconName;
   /** Pass a string: the row then styles it (bold when there is a meta line). */
   title: ReactNode;
   /** A tag after the title ("Le plus rapide"); keeps the title's card-heading weight. */
@@ -383,8 +417,8 @@ export function ListRow({ icon, title, badge, meta, href, onPress, trailing, che
   accent?: boolean;
   /** A muted value before the chevron ("17:30", "14 articles"). */
   value?: ReactNode;
-  /** Puts the icon in a 34 pt tile in this section colour (settings rows). */
-  tile?: 'accent' | 'sage' | 'iris' | 'plain';
+  /** Puts the icon in a 34 pt tile in this section colour (settings rows); an icon name is then drawn in the tile's colour. */
+  tile?: Tone;
   /** Struck through and muted (a bought grocery). */
   checked?: boolean;
   numberOfLines?: number;
@@ -392,12 +426,13 @@ export function ListRow({ icon, title, badge, meta, href, onPress, trailing, che
   // A row with a meta line is a card heading: its title is bold, the meta muted under it.
   const { c } = useTheme();
   const router = useRouter();
-  const tiles = { accent: [c['accent-tile'], c['accent-text']], sage: [c['sage-soft'], c['sage-strong']], iris: [c['iris-soft'], c['iris-strong']], plain: [c.sunken, c['ink-2']] } as const;
   const body = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(4), minHeight: 48, paddingVertical: space(3), paddingHorizontal: space(6) }}>
-      {icon && (tile
-        ? <View style={{ width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: tiles[tile][0] }}>{icon}</View>
-        : <View style={{ minWidth: 24, alignItems: 'center', justifyContent: 'center' }}>{icon}</View>)}
+      {icon && (tile && typeof icon === 'string'
+        ? <IconTile name={icon as IconName} tone={tile} size={34} />
+        : tile
+          ? <View style={{ width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: toneColors(c)[tile][0] }}>{icon}</View>
+          : <View style={{ minWidth: 24, alignItems: 'center', justifyContent: 'center' }}>{icon}</View>)}
       <View style={{ flex: 1, minWidth: 0 }}>
         {(() => {
           const text = typeof title === 'string'
@@ -435,6 +470,11 @@ export function CreateRow({ title, meta, onPress }: { title: string; meta?: stri
         trailing={<Icon name="plus" size={20} color={c['accent-text']} />} />
     </View>
   );
+}
+
+/** A row of chips (or pills, tags) that wraps. */
+export function ChipRow({ children, gap = 2, style }: { children: ReactNode; gap?: number; style?: StyleProp<ViewStyle> }) {
+  return <View style={[{ flexDirection: 'row', flexWrap: 'wrap', gap: space(gap) }, style]}><Items>{children}</Items></View>;
 }
 
 /** A labelled part of a screen: the small label, an optional hint, then its content. */
@@ -540,12 +580,18 @@ export function Switch({ checked, onChange, label, disabled }: {
   );
 }
 
-export function Avatar({ name, color, size }: { name: string; color: string; size?: 'sm' | 'lg' }) {
+/**
+ * A person's initial on their colour. `size` is sm (20), lg (40), the default
+ * 30, or any diameter; `border` is the ring's colour, the paper by default
+ * (the surface it sits on, so overlapping avatars stay apart).
+ */
+export function Avatar({ name, color, size, border }: { name: string; color: string; size?: 'sm' | 'lg' | number; border?: string }) {
   const { c } = useTheme();
-  const d = size === 'lg' ? 40 : size === 'sm' ? 20 : 30;
+  const d = typeof size === 'number' ? size : size === 'lg' ? 40 : size === 'sm' ? 20 : 30;
+  const small = d <= 22;
   return (
-    <View accessible={false} style={{ width: d, height: d, borderRadius: d / 2, backgroundColor: color, alignItems: 'center', justifyContent: 'center', borderWidth: size === 'sm' ? 1.5 : 2, borderColor: c.paper }}>
-      <Text style={[size === 'lg' ? type.headline : type.label, { color: c['on-accent'], fontWeight: '700' }, size === 'sm' ? { fontSize: 10, lineHeight: 12 } : null]}>
+    <View accessible={false} style={{ width: d, height: d, borderRadius: d / 2, backgroundColor: color, alignItems: 'center', justifyContent: 'center', borderWidth: small ? 1.5 : 2, borderColor: border ?? c.paper }}>
+      <Text style={[d >= 40 ? type.headline : type.label, { color: c['on-accent'], fontWeight: '700' }, small ? { fontSize: 10, lineHeight: 12 } : null]}>
         {(name || '?').slice(0, 1).toUpperCase()}
       </Text>
     </View>
@@ -553,12 +599,30 @@ export function Avatar({ name, color, size }: { name: string; color: string; siz
 }
 
 /** Overlapping avatars of the household, you first. */
-export function AvatarPair({ people, size }: { people: { id: string; name: string; color: string }[]; size?: 'sm' | 'lg' }) {
+export function AvatarPair({ people, size, border, overlap = 8 }: {
+  people: { id: string; name: string; color: string }[]; size?: 'sm' | 'lg' | number; border?: string; overlap?: number;
+}) {
   return (
     <View style={{ flexDirection: 'row' }}>
-      {people.map((p, i) => <View key={p.id} style={i > 0 ? { marginLeft: -8 } : null}><Avatar name={p.name} color={p.color} size={size} /></View>)}
+      {people.map((p, i) => (
+        <View key={p.id} style={i > 0 ? { marginLeft: -overlap } : null}><Avatar name={p.name} color={p.color} size={size} border={border} /></View>
+      ))}
     </View>
   );
+}
+
+/**
+ * A full-screen page on paper, clear of the notch and the home indicator:
+ * `top` and `bottom` are added to the safe area (bottom: none, the content
+ * reaches the edge), `x` pads both sides.
+ */
+export function usePaperPage({ top = space(4), bottom, x }: { top?: number; bottom?: number; x?: number } = {}): ViewStyle {
+  const { c } = useTheme();
+  const insets = useSafeAreaInsets();
+  return {
+    flex: 1, backgroundColor: c.paper, paddingTop: insets.top + top,
+    paddingBottom: bottom == null ? undefined : insets.bottom + bottom, paddingHorizontal: x,
+  };
 }
 
 /** Goes back, or to `fallback` when there's nothing to go back to (opened from a link or a notification). */
@@ -691,6 +755,111 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 export function fitText(text: string, minChars = 1): TextStyle | null {
   if (Platform.OS !== 'web') return null;
   return { width: `${Math.max(minChars, text.length) + 0.5}ch` as unknown as number };
+}
+
+/**
+ * A number typed in place, its unit after it: tapping it opens the number pad
+ * (up to 4 digits), and it applies on blur or Done. `onCommit` gets the
+ * number, or null for an empty field; the caller clamps it.
+ */
+export function NumberField({ value, shown = String(value), onCommit, label, unit, v = 'headline', unitV = 'callout', minChars = 1 }: {
+  value: number;
+  /** The value as shown when not editing (formatted for the locale). */
+  shown?: string;
+  onCommit: (n: number | null) => void;
+  label: string;
+  unit: string;
+  v?: TypeName;
+  unitV?: TypeName;
+  /** The web width, in digits, it never shrinks below. */
+  minChars?: number;
+}) {
+  const { c } = useTheme();
+  const [draft, setDraft] = useState<string | null>(null);
+  const text = draft ?? shown;
+  const commit = () => {
+    if (draft === null) return;
+    const n = Number.parseInt(draft, 10);
+    onCommit(Number.isFinite(n) ? n : null);
+    setDraft(null);
+  };
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space(1) }}>
+      <TextInput accessibilityLabel={label} value={text} keyboardType="number-pad" returnKeyType="done" selectTextOnFocus
+        onFocus={() => setDraft(String(value))} onChangeText={(t) => setDraft(t.replace(/\D/g, '').slice(0, 4))}
+        onBlur={commit} onSubmitEditing={commit}
+        style={[type[v], { color: c.ink, fontVariant: ['tabular-nums'], padding: 0, minWidth: 12, textAlign: 'right' }, fitText(text, minChars)]} />
+      <T v={unitV} color="muted">{unit}</T>
+    </View>
+  );
+}
+
+/** A small round − or + on a sunken disc, dimmed when it can't go further. */
+export function RoundStep({ name, label, onPress, disabled, size = 32 }: {
+  name: IconName; label: string; onPress: () => void; disabled?: boolean; size?: number;
+}) {
+  const { c } = useTheme();
+  return (
+    <Press onPress={onPress} disabled={disabled} accessibilityLabel={label} hitSlop={size >= 32 ? 6 : 8}
+      style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: c.sunken, opacity: disabled ? 0.4 : 1 }}>
+      <Icon name={name} size={size >= 32 ? 18 : 16} color={c.ink} />
+    </Press>
+  );
+}
+
+/**
+ * − value +, in a row: two RoundSteps round the value (`children`: a number,
+ * or a field to type it). Labelled "<label> −" and "<label> +".
+ */
+export function InlineStepper({ label, onMinus, onPlus, minusDisabled, plusDisabled, size, children }: {
+  label: string; onMinus: () => void; onPlus: () => void; minusDisabled?: boolean; plusDisabled?: boolean; size?: number; children: ReactNode;
+}) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
+      <RoundStep name="minus" label={`${label} −`} onPress={onMinus} disabled={minusDisabled} size={size} />
+      {children}
+      <RoundStep name="plus" label={`${label} +`} onPress={onPlus} disabled={plusDisabled} size={size} />
+    </View>
+  );
+}
+
+/**
+ * A round button with one icon (most often +): `accent` filled (the main add),
+ * `soft` on the accent wash, `surface` a white card. Disabled, it greys out.
+ */
+export function RoundButton({ icon = 'plus', label, onPress, disabled, tone = 'accent', size = 44, iconSize, strokeWidth, hitSlop, style }: {
+  icon?: IconName; label: string; onPress: () => void; disabled?: boolean; tone?: 'accent' | 'soft' | 'surface';
+  size?: number; iconSize?: number; strokeWidth?: number; hitSlop?: number; style?: ViewStyle;
+}) {
+  const { c, shadow } = useTheme();
+  const look = {
+    accent: { bg: disabled ? c.line : c.accent, fg: disabled ? c.faint : c['on-accent'], shadow: disabled ? undefined : shadow.accent },
+    soft: { bg: c['accent-soft'], fg: c['accent-text'], shadow: undefined },
+    surface: { bg: disabled ? c.sunken : c.surface, fg: disabled ? c.faint : c['accent-text'], shadow: disabled ? undefined : shadow.card },
+  }[tone];
+  return (
+    <Press onPress={onPress} disabled={disabled} accessibilityLabel={label} hitSlop={hitSlop}
+      style={[{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: look.bg, boxShadow: look.shadow }, style]}>
+      <Icon name={icon} size={iconSize} strokeWidth={strokeWidth} color={look.fg} />
+    </Press>
+  );
+}
+
+/** Up and down arrows for a row in a list the person orders; dimmed (and inert) at the ends. */
+export function ReorderButtons({ index, count, onMove, upLabel, downLabel }: {
+  index: number; count: number; onMove: (by: -1 | 1) => void; upLabel: string; downLabel: string;
+}) {
+  const arrow = (name: 'up' | 'down', label: string, by: -1 | 1, end: boolean) => (
+    <View style={{ opacity: end ? 0.3 : 1 }} pointerEvents={end ? 'none' : 'auto'}>
+      <IconButton name={name} size={18} label={label} onPress={() => onMove(by)} />
+    </View>
+  );
+  return (
+    <>
+      {arrow('up', upLabel, -1, index === 0)}
+      {arrow('down', downLabel, 1, index === count - 1)}
+    </>
+  );
 }
 
 /** A text box on a white card. */
@@ -862,14 +1031,19 @@ export function Sheet({ open, onClose, onClosed, children, label, full }: {
 }
 
 /** The title of a sheet and an optional line under it. */
-export function SheetHeader({ title, subtitle, action }: { title: ReactNode; subtitle?: ReactNode; action?: ReactNode }) {
+export function SheetHeader({ title, subtitle, action, onDone }: {
+  title: ReactNode; subtitle?: ReactNode; action?: ReactNode;
+  /** A "Done" text button on the right, in place of `action`. */
+  onDone?: () => void;
+}) {
+  const { t } = useI18n();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: space(4), marginBottom: space(5) }}>
       <View style={{ flex: 1 }}>
         {typeof title === 'string' ? <T v="title-s" accessibilityRole="header">{title}</T> : title}
         {subtitle != null && (typeof subtitle === 'string' ? <T v="callout" color="muted" style={{ marginTop: space(2) }}>{subtitle}</T> : subtitle)}
       </View>
-      {action}
+      {onDone ? <Button small variant="text" onPress={onDone}>{t('app.done')}</Button> : action}
     </View>
   );
 }

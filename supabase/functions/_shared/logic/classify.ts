@@ -18,7 +18,7 @@ import { type CatalogEntry, type Catalog, estimateMacros, gramsOf, type Normalis
 import { type Flavour, flavoursOf, type IngredientFamily } from './flavours.ts';
 import { foldKey } from './text.ts';
 
-export const CLASSIFICATION_VERSION = 14;
+export const CLASSIFICATION_VERSION = 15;
 
 export const PROTEIN_GROUPS = [
   'poultry', 'beef', 'pork', 'lamb', 'veal', 'game', 'offal', 'fish', 'shellfish', 'eggs', 'legumes', 'soy', 'dairy',
@@ -130,10 +130,10 @@ export function plateParts(
   lines: { quantity: number | null; unit: string | null; catalog?: CatalogEntry | null }[],
   servings: number,
   dish = true,
-): PlateParts {
+): Record<PlatePart, PartMacros> & PlateParts {
   const s = servings > 0 ? servings : 1;
   const zero = (): PartMacros => ({ kcal: 0, protein_g: 0, carbs_g: 0, fat_g: 0, fiber_g: 0, grams: 0 });
-  const parts = { ...Object.fromEntries(PLATE_PARTS.map((p) => [p, zero()])), starch_is_dish: dish } as PlateParts;
+  const parts = { ...Object.fromEntries(PLATE_PARTS.map((p) => [p, zero()])), starch_is_dish: dish } as Record<PlatePart, PartMacros> & PlateParts;
   parts.protein.dairy_g = 0;
   for (const i of lines) {
     const e = i.catalog;
@@ -276,7 +276,8 @@ export interface PartMacros {
    */
   dairy_g?: number;
 }
-export type PlateParts = Record<PlatePart, PartMacros> & {
+/** Any part can be absent: none of its lines, or parts worked out before it was kept (fat was once in the rest). */
+export type PlateParts = Partial<Record<PlatePart, PartMacros>> & {
   /**
    * The starch is the dish (pasta, noodles, a risotto, a wrap…) rather than
    * served with it (rice with a curry, potatoes with a roast): portions.ts

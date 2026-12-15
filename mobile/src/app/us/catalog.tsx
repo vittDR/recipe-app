@@ -14,8 +14,11 @@ import { forgetSharedProducts } from '@shared/lib/products.ts';
 import type { Aisle } from '@shared/lib/types.ts';
 import { useRegion } from '@shared/lib/region.ts';
 import { useAmount } from '@shared/lib/units.ts';
-import { Button, Chip, Field, IconButton, Input, List, ListRow, Screen, SearchField, Section, Segmented, Sheet, SheetHeader, Spinner, T, toast } from '@/components/ui.tsx';
-import { ChipRow, ErrorText } from '@/features/onboarding/Step.tsx';
+import { toggledIn } from '@shared/lib/sets.ts';
+import {
+  Button, Chip, ChipRow, Field, IconButton, Input, List, ListRow, Screen, SearchField, Section, Segmented, Sheet, SheetHeader, Spinner, T, toast,
+} from '@/components/ui.tsx';
+import { ErrorText } from '@/features/onboarding/Step.tsx';
 import { space, useTheme } from '@/theme/index.tsx';
 
 type Scope = 'base' | 'yours';
@@ -125,7 +128,7 @@ function ProductEditor({ product, onClose, onSaved }: {
   }, [product]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const choices = [...new Set([...groceryUnitsFor(region), ...units, ...(unit ? [unit] : [])])];
-  const toggleUnit = (u: string) => setUnits((us) => (us.includes(u) ? us.filter((x) => x !== u) : [...us, u]));
+  const toggleUnit = (u: string) => setUnits((us) => toggledIn(us, u));
   const addCustom = () => {
     const u = customUnit.trim().toLowerCase();
     if (!u) return;

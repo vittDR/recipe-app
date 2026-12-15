@@ -7,16 +7,11 @@
 import { supabase } from '@platform/supabase';
 import type { MessageKey } from '@platform/i18n';
 import type { PushProblem, PushState } from './push.ts';
+import { isStandalone } from './install.ts';
 
 export type { PushProblem, PushState } from './push.ts';
 
 const VAPID_PUBLIC_KEY = process.env.EXPO_PUBLIC_VAPID_PUBLIC_KEY;
-
-/** Opened from the Home Screen (or as an installed app), not in a browser tab. */
-export function isStandalone(): boolean {
-  return window.matchMedia('(display-mode: standalone)').matches ||
-    (navigator as Navigator & { standalone?: boolean }).standalone === true;
-}
 
 export function pushSupported(): boolean {
   return typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window &&

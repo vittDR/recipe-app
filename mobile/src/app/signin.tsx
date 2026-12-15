@@ -10,20 +10,18 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useI18n } from '@platform/i18n';
 import { supabase } from '@platform/supabase';
 import { ACCOUNT_FAN } from '@shared/lib/onboardingArt.ts';
-import { Button, Field, Input, PasswordInput, T } from '@/components/ui.tsx';
+import { Button, Field, Input, PasswordInput, T, usePaperPage } from '@/components/ui.tsx';
 import { PROVIDERS, signInWithProvider, type Provider } from '@/features/onboarding/auth.ts';
 import { Fan } from '@/features/onboarding/Fan.tsx';
 import { ErrorText, Step, StepBar } from '@/features/onboarding/Step.tsx';
-import { space, useTheme } from '@/theme/index.tsx';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { space } from '@/theme/index.tsx';
 
 const MIN_PASSWORD = 8;
 
 export default function SignIn() {
   const { t, locale } = useI18n();
-  const { c } = useTheme();
   const router = useRouter();
-  const insets = useSafeAreaInsets();
+  const paperPage = usePaperPage({ bottom: space(7), x: space(7) });
   const params = useLocalSearchParams<{ mode?: string; with?: string }>();
   const signingIn = params.mode === 'signin';
   const withEmail = signingIn || params.with === 'email';
@@ -112,7 +110,7 @@ export default function SignIn() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.paper, paddingTop: insets.top + space(4), paddingHorizontal: space(7), paddingBottom: insets.bottom + space(7) }}>
+    <View style={paperPage}>
       <StepBar back />
       <Fan art={ACCOUNT_FAN} />
       <T v="title-l" center accessibilityRole="header" style={{ marginBottom: space(6) }}>{t('ob.account.title')}</T>

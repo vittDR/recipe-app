@@ -160,11 +160,20 @@ export interface RecipeMacros {
   fibreGPerServing?: number | null;
 }
 
-/** A serving's total of one macro over its parts; null when no ingredient could be read. */
-function partsSum(parts: PlateParts | null | undefined, key: keyof PartMacros): number | null {
+/**
+ * One macro over a serving's parts, each times its weight (a part absent counts 0);
+ * null when no ingredient could be read. The one sum behind partsSum, plateValue
+ * and the app's plateMacros (shared/lib/portion.ts).
+ */
+export function partsWeighted(parts: PlateParts | null | undefined, weight: (p: PlatePart) => number, key: keyof PartMacros): number | null {
   if (!parts || PLATE_PARTS.every((p) => (parts[p]?.kcal ?? 0) === 0)) return null;
-  return PLATE_PARTS.reduce((sum, p) => sum + (parts[p]?.[key] ?? 0), 0);
+  return weightedSum(parts, weight, key);
 }
+const weightedSum = (parts: PlateParts, weight: (p: PlatePart) => number, key: keyof PartMacros) =>
+  PLATE_PARTS.reduce((sum, p) => sum + (parts[p]?.[key] ?? 0) * weight(p), 0);
+
+/** A serving's total of one macro over its parts; null when no ingredient could be read. */
+const partsSum = (parts: PlateParts | null | undefined, key: keyof PartMacros) => partsWeighted(parts, () => 1, key);
 
 /**
  * A recipe's per-serving macros: calories and protein as stored, carbs, fat
@@ -229,12 +238,13 @@ const within = (miss: number, tolerance: number) =>
 const round = (x: number) => Math.round(Math.round(x / FACTOR_STEP + 1e-9) * FACTOR_STEP * 100) / 100;
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
 const ceilStep = (x: number) => Math.round(Math.ceil(x / FACTOR_STEP - 1e-9) * FACTOR_STEP * 100) / 100;
-const uniform = (servings: number): PartFactors => ({ protein: servings, starch: servings, veg: servings, fat: servings, rest: servings });
+/** Every part at the same factor: a plate scaled as a whole. */
+export const uniformFactors = (servings: number): PartFactors => ({ protein: servings, starch: servings, veg: servings, fat: servings, rest: servings });
 
 /** A plate's value of one macro: the stored per-serving value times servings, moved by each part's own factor. */
 function plateValue(perServing: number, parts: PlateParts | null | undefined, f: PartFactors, servings: number, key: keyof PartMacros): number {
   if (!parts) return perServing * servings;
-  return perServing * servings + PLATE_PARTS.reduce((sum, p) => sum + (parts[p]?.[key] ?? 0) * (f[p] - servings), 0);
+  return perServing * servings + weightedSum(parts, (p) => f[p] - servings, key);
 }
 
 /**
@@ -248,7 +258,7 @@ export function planPlate(recipe: RecipeMacros, e: EaterTargets, fat = 1): PartF
   // No protein goal: a standard dinner's share of protein for those calories.
   const proteinTarget = e.dinnerProteinG && e.dinnerProteinG > 0 ? e.dinnerProteinG : (DEFAULT_DINNER.proteinG * kcalTarget) / DEFAULT_DINNER.kcal;
   const parts = recipe.parts;
-  if (!parts) return { ...uniform(s), fat: s * fat };
+  if (!parts) return { ...uniformFactors(s), fat: s * fat };
   const m = (p: PlatePart, key: keyof PartMacros) => parts[p]?.[key] ?? 0;
   const f: PartFactors = { protein: s, starch: s, veg: Math.max(s, 1), fat: s * fat, rest: s };
   const lim = (p: PlatePart): [number, number] => {
@@ -372,7 +382,7 @@ export interface PlainPlate {
 }
 
 export function plainPlate(recipe: RecipeMacros, portion: number, fat = 1): PlainPlate {
-  const factors: PartFactors = { ...uniform(portion), fat: portion * fat };
+  const factors: PartFactors = { ...uniformFactors(portion), fat: portion * fat };
   const value = (perServing: number | null | undefined, key: keyof PartMacros) =>
     perServing == null ? null : plateValue(perServing, recipe.parts, factors, portion, key);
   return {

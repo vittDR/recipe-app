@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CEILING_MIN_SCORE, macrosOf, plateServings, PROTEIN_MAX_G, splitPot, STARCH_SIDE_MIN, targetsOf } from '../portions.ts';
+import { CEILING_MIN_SCORE, macrosOf, plateServings, PROTEIN_MAX_G, splitPot, STARCH_SIDE_MIN, targetsOf, type RecipeMacros } from '../portions.ts';
 
 test('without parts, plates are servings times the per-serving macros', () => {
   const s = splitPot({ kcalPerServing: 500, proteinGPerServing: 40 }, [
@@ -44,7 +44,7 @@ test('no macros -> no split', () => {
 test('carbs and fat are ceilings, fibre a floor; off or unknown never count', () => {
   const recipe = { kcalPerServing: 700, proteinGPerServing: 40, carbsGPerServing: 90, fatGPerServing: 25, fibreGPerServing: 6 };
   const eater = (over: Record<string, number | null>) => ({ userId: 'a', dinnerKcal: 700, dinnerProteinG: 40, ...over });
-  const fits = (over: Record<string, number | null>, r = recipe) => splitPot(r, [eater(over)])!.plates[0].fits;
+  const fits = (over: Record<string, number | null>, r: RecipeMacros = recipe) => splitPot(r, [eater(over)])!.plates[0].fits;
 
   assert.equal(fits({}), true, 'no carbs, fat or fibre targets');
   assert.equal(fits({ dinnerCarbsG: 85 }), true, '90 g carbs is within 10% over 85');

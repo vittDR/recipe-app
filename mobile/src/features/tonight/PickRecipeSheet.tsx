@@ -2,6 +2,7 @@
 // with no dinner logged gets one. Dishes the household has had come first,
 // then the rest of the library A to Z.
 import { useMemo, useState } from 'react';
+import { foldKey } from '@logic/text.ts';
 import { useLive } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
@@ -12,7 +13,6 @@ import { List, ListRow, RecipePhoto, SearchField, Sheet, SheetHeader, Spinner, T
 import { space } from '@/theme/index.tsx';
 
 type PickRow = Pick<Recipe, 'id' | 'title' | 'language' | 'translations' | 'image_path' | 'tags'>;
-const normalise = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 /** Rows shown at once: enough to scroll, few enough to stay quick. */
 const SHOWN = 60;
 
@@ -34,21 +34,23 @@ function PickList({ onPick }: { onPick: (recipeId: string) => void }) {
   const { t, locale } = useI18n();
   const { household } = useSession();
   const [query, setQuery] = useState('');
-  const { data } = useLive<{ recipes: PickRow[]; had: Map<string, number> }>(`pick-recipe:${household!.id}`, async () => {
+  const { data } = useLive<{ recipes: (PickRow & { hay: string })[]; had: Map<string, number> }>(`pick-recipe:${household!.id}`, async () => {
     const [recipes, meals] = await Promise.all([
       supabase.from('library_recipes').select('id, title, language, translations, image_path, tags'),
       supabase.from('meals').select('recipe_id').eq('household_id', household!.id).neq('status', 'skipped'),
     ]);
     const had = new Map<string, number>();
     for (const m of must(meals) as { recipe_id: string }[]) had.set(m.recipe_id, (had.get(m.recipe_id) ?? 0) + 1);
-    return { recipes: must(recipes) as PickRow[], had };
+    // Each row's titles in every language, folded once for the search.
+    const rows = (must(recipes) as PickRow[]).map((r) => ({ ...r, hay: foldKey(allTitles(r).join(' ')) }));
+    return { recipes: rows, had };
   });
 
   const shown = useMemo(() => {
     if (!data) return [];
-    const words = normalise(query).split(/\s+/).filter(Boolean);
+    const words = foldKey(query).split(' ').filter(Boolean);
     return data.recipes
-      .filter((r) => words.every((w) => normalise(allTitles(r).join(' ')).includes(w)))
+      .filter((r) => words.every((w) => r.hay.includes(w)))
       .sort((a, b) => (data.had.get(b.id) ?? 0) - (data.had.get(a.id) ?? 0)
         || recipeTitle(a, locale).localeCompare(recipeTitle(b, locale), locale))
       .slice(0, SHOWN);

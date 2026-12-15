@@ -2,6 +2,7 @@
 // ingredients would add to the list, and putting the ticked lines on it
 // through the list's queue. Used by AddToListSheet.
 
+import { DAY_MS } from '@logic/time.ts';
 import { AT_HOME_DAYS, mergeTarget, proposeListItems, type CombinedProposal, type ListProposal } from '@logic/groceries.ts';
 import type { PartFactors } from '@logic/portions.ts';
 import { isLiquid, sectionOf } from '@logic/products.ts';
@@ -10,7 +11,7 @@ import { measureSystemOf, type Region } from '@logic/region.ts';
 import { addAmounts, toShopAmount } from '@logic/units.ts';
 import { loadCatalog } from '@platform/hooks';
 import { must, supabase } from '@platform/supabase';
-import { listQueue, withQueue } from './listQueue.ts';
+import { listQueue, rowFromAdd, withQueue } from './listQueue.ts';
 import type { GroceryCatalog } from './products.ts';
 import type { GroceryRow, Recipe, RecipeIngredient } from './types.ts';
 
@@ -27,7 +28,7 @@ export async function loadProposalsMany(
   householdId: string,
   recipes: RecipeIngredient[][],
 ): Promise<ListProposal<RecipeIngredient>[][]> {
-  const since = new Date(Date.now() - AT_HOME_DAYS * 86_400_000).toISOString();
+  const since = new Date(Date.now() - AT_HOME_DAYS * DAY_MS).toISOString();
   const [items, staples, ingredientCatalog] = await Promise.all([
     supabase.from('grocery_items').select('*, product:products(ingredient)').eq('household_id', householdId)
       .or(`cleared_at.is.null,checked_at.gte.${since}`),
@@ -110,7 +111,7 @@ export async function putLinesOnList({ householdId, userId, catalog, meals, line
       quantity, unit, aisle: place.aisle, store_id: place.store_id, recipe_id: meals[line.meals[0]].recipe.id, added_by: userId, at,
     };
     queue.push(op);
-    rows.push({ ...op, household_id: householdId, checked_at: null, checked_by: null, cleared_at: null, sort_key: 0, created_at: at });
+    rows.push(rowFromAdd(op, householdId));
   }
   // These meals' groceries are done: Ce soir's card stops counting them.
   const mealIds = meals.flatMap((m) => (m.mealId ? [m.mealId] : []));

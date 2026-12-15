@@ -4,7 +4,7 @@
 import { type DeckFilters, FILTER_EFFORTS, type FilterEffort, normaliseFilters } from '@logic/deckFilters.ts';
 import { DEFAULT_EFFORT, MOODS, normaliseMinutes, type DeckSettings } from './deckOptions.ts';
 import { readLocalJson, writeLocalJson } from './storage.ts';
-import type { Mood } from './types.ts';
+import { oneOf } from './sets.ts';
 
 /** What a deck starts from: the time, mood and filters this person last picked. Who eats is not remembered. */
 export type LastSettings = Pick<DeckSettings, 'maxMinutes' | 'mood' | 'filters'> & { at: string };
@@ -18,7 +18,7 @@ export function loadLastSettings(userId: string): LastSettings | null {
   return {
     at: raw.at,
     maxMinutes: normaliseMinutes(raw.maxMinutes),
-    mood: MOODS.includes(raw.mood as Mood) ? raw.mood as Mood : 'any',
+    mood: oneOf(MOODS, raw.mood, 'any'),
     filters: normaliseFilters(raw.filters),
   };
 }
@@ -43,7 +43,7 @@ export function householdDefaults(household: { deck_defaults?: unknown } | null 
   const set = Object.keys(raw).length > 0;
   return {
     maxMinutes: !set ? normaliseMinutes(undefined) : 'maxMinutes' in raw ? normaliseMinutes(raw.maxMinutes, null) : null,
-    mood: MOODS.includes(raw.mood as Mood) ? raw.mood as Mood : 'any',
+    mood: oneOf(MOODS, raw.mood, 'any'),
     filters: !set ? { effort: DEFAULT_EFFORT } : withEffort(normaliseFilters(raw.filters), (raw as { effort?: unknown }).effort),
   };
 }

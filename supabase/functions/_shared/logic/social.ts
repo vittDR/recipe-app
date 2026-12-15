@@ -9,7 +9,7 @@
 //              carries the whole caption; the post page itself asks to sign in)
 //   TikTok     the video page's __UNIVERSAL_DATA_FOR_REHYDRATION__ JSON (`desc`)
 
-import { decodeEntities, type ExtractedRecipe } from './jsonld.ts';
+import { decodeEntities, totalMinutes, type ExtractedRecipe } from './jsonld.ts';
 import { parseIngredientLine } from './ingredients.ts';
 
 export type SocialPlatform = 'instagram' | 'tiktok';
@@ -280,7 +280,7 @@ export function recipeFromCaption(caption: string, imageUrl: string | null = nul
     ingredients: cleanIngredients,
     steps: cleanSteps,
     servings,
-    totalMin: totalMin ?? (prepMin || cookMin ? (prepMin ?? 0) + (cookMin ?? 0) : null),
+    totalMin: totalMinutes(totalMin, prepMin, cookMin),
     prepMin,
     cookMin,
     imageUrl,

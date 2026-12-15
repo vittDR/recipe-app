@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import Animated, {
-  Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming,
+  Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useI18n } from '@platform/i18n';
@@ -16,6 +16,7 @@ import {
   LOADER_BAR as BAR, LOADER_BAR_WAIT as BAR_WAIT, LOADER_REDUCED_TOTAL as REDUCED_TOTAL, LOADER_TICKS as TICKS, LOADER_TOTAL as TOTAL,
 } from '@shared/lib/loaderPace.ts';
 import { Button, Icon, T } from '@/components/ui.tsx';
+import { useStill } from '@/lib/motion.ts';
 import { space, useTheme } from '@/theme/index.tsx';
 import { ErrorText, StepFooter } from './Step.tsx';
 
@@ -78,7 +79,7 @@ export function ProfileLoader({ save, onDone }: { save: () => Promise<void>; onD
   const { t } = useI18n();
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const reduced = useReducedMotion();
+  const reduced = useStill();
   const [timed, setTimed] = useState(0);
   const [saved, setSaved] = useState<'pending' | 'done' | 'failed'>('pending');
   const [attempt, setAttempt] = useState(0);

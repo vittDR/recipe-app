@@ -20,13 +20,12 @@
 import { memo, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isoWeekday, todayIn, useLive } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
-import { addDays, isDate, monthDays, monthStart, noonUTC, weekOf } from '@shared/lib/dates.ts';
+import { addDays, dateFormats, isDate, monthDays, monthStart, noonUTC, weekOf } from '@shared/lib/dates.ts';
 import { cooksOn, eveningPath } from '@shared/lib/plan.ts';
 import type { Deck, HouseholdRecipe, PlanDate, PlanDay, Recipe } from '@shared/lib/types.ts';
 import { DayCell, type DayMeal, useWeekdayNames } from '@/components/Choice.tsx';
@@ -34,8 +33,9 @@ import { IconButton, Spinner, T, useBack } from '@/components/ui.tsx';
 import { HOUSEHOLD_RECIPE } from '@/features/recipes/Rating.tsx';
 import { space, touch, type, useTheme } from '@/theme/index.tsx';
 import { DayBadge } from './WeekStrip.tsx';
-import { type DayState, useBadgeLabel } from '@shared/lib/weekStrip.ts';
+import { eveningBadge, type DayState, useBadgeLabel } from '@shared/lib/weekStrip.ts';
 import { cap } from '@shared/lib/text.ts';
+import { useStill } from '@/lib/motion.ts';
 
 /** How far ahead the calendar goes, in months after this one. */
 const MONTHS_AHEAD = 3;
@@ -84,7 +84,7 @@ export function CalendarScreen() {
   const router = useRouter();
   const goBack = useBack('/');
   const insets = useSafeAreaInsets();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useStill();
   const params = useLocalSearchParams<{ from?: string }>();
   const today = todayIn(household!.timezone);
   const from = typeof params.from === 'string' && isDate(params.from) ? params.from : today;
@@ -138,15 +138,16 @@ export function CalendarScreen() {
   // Each date as the calendar shows it, by month.
   const cells = useMemo(() => {
     const meals = new Map((data?.meals ?? []).filter((m) => m.recipe).map((m) => [m.for_date, m]));
+    const marks = new Map((data?.marks ?? []).map((x) => [x.recipe_id, x]));
+    // Newest first: the first deck of a date is the one running.
+    const running = new Map<string, { started_by: string }>();
+    for (const d of data?.running ?? []) if (!running.has(d.for_date)) running.set(d.for_date, d);
     // The badge, as on the week strip: a running deck first, then the dish and its rating.
     const badgeOf = (date: string): Cell['badge'] => {
-      const deck = date >= today ? data?.running.find((d) => d.for_date === date) : undefined;
-      if (deck) return { state: 'deck', starter: { name: memberName(deck.started_by), color: memberColor(deck.started_by) } };
       const meal = meals.get(date);
-      if (!meal) return null;
-      if (date >= today && meal.status !== 'cooked') return { state: 'chosen' };
-      const mark = data?.marks.find((x) => x.recipe_id === meal.recipe_id);
-      return { state: mark?.favorite ? 'favourite' : mark?.stars ? 'rated' : 'toRate', stars: mark?.stars ?? undefined };
+      const badge = eveningBadge(date, today, { running: running.get(date), meal, mark: meal && marks.get(meal.recipe_id) });
+      if (badge?.state === 'deck') return { state: 'deck', starter: { name: memberName(badge.startedBy), color: memberColor(badge.startedBy) } };
+      return badge;
     };
     const ringedUntil = addDays(weekOf(today)[0], RINGED_DAYS);
     return new Map(months.map((m) => [m, monthDays(m).map((date): Cell => {
@@ -175,11 +176,8 @@ export function CalendarScreen() {
     listRef.current?.scrollToOffset({ offset: Math.max(0, y), animated: !reduceMotion });
   };
 
-  const monthName = new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC' });
-  const monthYear = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
-  const long = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const { long, month: monthLabel } = dateFormats(locale);
   const weekdays = useWeekdayNames();
-  const thisYear = today.slice(0, 4);
   const open = (date: string) => router.dismissTo(eveningPath(date, today) as never);
 
   return (
@@ -217,7 +215,7 @@ export function CalendarScreen() {
             <T color="muted" center style={{ marginTop: space(8), marginBottom: insets.bottom + space(9) }}>{t('calendar.earlier')}</T>
           ) : <View style={{ height: insets.bottom + space(9) }} />}
           renderItem={({ item: m }) => (
-            <Month label={cap((m.slice(0, 4) === thisYear ? monthName : monthYear).format(noonUTC(m)))}
+            <Month label={cap(monthLabel(m, today))}
               first={m} cells={cells.get(m) ?? []} from={from} long={long} onOpen={open} />
           )} />
       )}

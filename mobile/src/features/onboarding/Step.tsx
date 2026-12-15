@@ -8,7 +8,7 @@ import { CommonActions } from 'expo-router/react-navigation';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useI18n } from '@platform/i18n';
-import { Button, Icon, Items, Press, T } from '@/components/ui.tsx';
+import { Button, Icon, Press, T } from '@/components/ui.tsx';
 import { space, touch, useTheme } from '@/theme/index.tsx';
 
 export type StepBack = boolean | Href | (() => void);
@@ -190,11 +190,6 @@ export function StepGroup({ label, children, style }: { label: string; children:
       {children}
     </View>
   );
-}
-
-/** A row of chips that wraps. */
-export function ChipRow({ children }: { children: ReactNode }) {
-  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2) }}><Items>{children}</Items></View>;
 }
 
 /** An error line under a form. */

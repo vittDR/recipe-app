@@ -26,6 +26,8 @@ export interface SessionState {
   signOut: () => Promise<void>;
   memberName: (userId: string | null | undefined) => string;
   memberColor: (userId: string | null | undefined) => string;
+  /** A member as avatars draw them: id, first name and colour. */
+  memberPerson: (userId: string) => { id: string; name: string; color: string };
 }
 
 export const SessionContext = createContext<SessionState | null>(null);

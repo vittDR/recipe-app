@@ -8,8 +8,9 @@ import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
 import { loadDiet } from './diet.ts';
 import { loadProposalsMany } from './listProposals.ts';
-import { INGREDIENT_SELECT } from './products.ts';
+import { loadRecipeLines } from './products.ts';
 import type { Deck, DeckCard, Diet, DeckMemberProgress, MemberPortion, RecipeIngredient, Swipe } from './types.ts';
+import { groupBy } from './sets.ts';
 
 export interface DeckData {
   deck: Deck;
@@ -68,8 +69,9 @@ export interface CardDetails {
 /** Each card's ingredients and what's probably at home (the "6 of 9 at home" line). */
 export async function loadCardDetails(data: DeckData, householdId: string): Promise<CardDetails> {
   const ids = data.cards.map((c) => c.recipe_id);
-  const rows = must(await supabase.from('recipe_ingredients').select(INGREDIENT_SELECT).in('recipe_id', ids).order('position')) as RecipeIngredient[];
-  const per = ids.map((id) => rows.filter((r) => r.recipe_id === id));
+  const rows = await loadRecipeLines(ids);
+  const byRecipe = groupBy(rows, (r) => r.recipe_id);
+  const per = ids.map((id) => byRecipe.get(id) ?? []);
   const proposals = await loadProposalsMany(householdId, per);
   const home = (ps: ListProposal<RecipeIngredient>[]) => new Set(ps.filter((p) => !p.add).map((p) => p.ingredient.id));
   return {

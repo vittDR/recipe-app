@@ -6,7 +6,7 @@ import { parseIngredientLine, type ParsedIngredient } from '@logic/ingredients.t
 import { productName, type Product } from '@logic/products.ts';
 import { useI18n } from '@platform/i18n';
 import { searchProducts, type GroceryCatalog } from '@shared/lib/products.ts';
-import { CreateRow, Icon, Input, List, ListRow, Press } from '@/components/ui.tsx';
+import { CreateRow, Icon, Input, List, ListRow, RoundButton } from '@/components/ui.tsx';
 import { space, useTheme } from '@/theme/index.tsx';
 
 /**
@@ -34,7 +34,7 @@ export function ProductPicker({
   autoFocus?: boolean;
 }) {
   const { t, locale } = useI18n();
-  const { c, shadow } = useTheme();
+  const { c } = useTheme();
   const parsed = parseIngredientLine(value);
   const { results, exact } = searchProducts(catalog, parsed.name, { limit: 5 });
   const submit = () => {
@@ -47,10 +47,7 @@ export function ProductPicker({
         <Input value={value} placeholder={placeholder} accessibilityLabel={label} autoFocus={autoFocus}
           onChangeText={onChange} returnKeyType="done" autoComplete="off" autoCorrect={false} submitBehavior="submit"
           onSubmitEditing={submit} style={{ flex: 1 }} />
-        <Press onPress={submit} disabled={!parsed.name} accessibilityLabel={label}
-          style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: parsed.name ? c.surface : c.sunken, boxShadow: parsed.name ? shadow.card : undefined }}>
-          <Icon name="plus" color={parsed.name ? c['accent-text'] : c.faint} />
-        </Press>
+        <RoundButton tone="surface" onPress={submit} disabled={!parsed.name} label={label} />
       </View>
 
       {parsed.name !== '' && (results.length > 0 || !exact) && (

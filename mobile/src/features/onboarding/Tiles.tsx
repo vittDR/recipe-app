@@ -5,7 +5,7 @@ import { createContext, useContext, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Icon, Press, T } from '@/components/ui.tsx';
-import { radius, space, useTheme } from '@/theme/index.tsx';
+import { radius, space, selectable, useTheme } from '@/theme/index.tsx';
 
 const PER_ROW = 3;
 const GAP = space(2);
@@ -33,8 +33,7 @@ export function Tile({ on, onPress, path, name, hint }: { on: boolean; onPress: 
       style={{
         width: width ?? undefined, minHeight: 92, paddingVertical: space(3), paddingHorizontal: space(1), borderRadius: radius.md,
         alignItems: 'center', justifyContent: 'center', gap: space(2),
-        backgroundColor: on ? c['accent-soft'] : c.surface,
-        boxShadow: on ? `inset 0 0 0 1.5px ${c['accent-border']}` : shadow.card,
+        ...selectable({ c, shadow }, on),
       }}>
       {on && (
         <View style={{ position: 'absolute', top: 5, right: 5, width: 16, height: 16, borderRadius: 8, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>

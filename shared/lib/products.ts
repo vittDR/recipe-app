@@ -3,14 +3,26 @@
 import { storeKey } from '@logic/groceries.ts';
 import { forRegion, groupsFrom, ProductIndex, productName, type HouseholdProduct, type IngredientGroup, type Product } from '@logic/products.ts';
 import type { Region } from '@logic/region.ts';
-import { cachedCatalogue, forgetCatalogueVersions, peekCatalogue, readCache, writeCache } from './cache.ts';
+import { forgetCatalogueVersions, peekCatalogue, readCache, sharedCatalogue, writeCache } from './cache.ts';
 import { useLive } from '@platform/hooks';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
 import type { Aisle, RecipeIngredient, Store } from './types.ts';
+import { groupBy } from './sets.ts';
 
 /** Recipe ingredient columns plus its product's names, for display. */
 export const INGREDIENT_SELECT = '*, product:products(name_fr, name_en, default_unit)';
+
+/** A new household item (or the one it already has under that name), as the list and Tastes add one. */
+export function createHouseholdProduct(p: { id: string; name: string; aisle: Aisle; unit: string | null; store: string | null }) {
+  return supabase.rpc('create_household_product', { p_id: p.id, p_name: p.name, p_aisle: p.aisle, p_unit: p.unit, p_store: p.store });
+}
+
+/** The lines of a recipe (or of several), in order, with their products' names. */
+export async function loadRecipeLines(recipe: string | readonly string[]): Promise<RecipeIngredient[]> {
+  const q = supabase.from('recipe_ingredients').select(INGREDIENT_SELECT);
+  return must(await (typeof recipe === 'string' ? q.eq('recipe_id', recipe) : q.in('recipe_id', [...recipe])).order('position')) as RecipeIngredient[];
+}
 
 /** A recipe line's name in the shopping language: its product's, else as saved. */
 export function ingredientName(i: Pick<RecipeIngredient, 'name' | 'product'>, locale: string): string {
@@ -24,14 +36,7 @@ export function ingredientName(i: Pick<RecipeIngredient, 'name' | 'product'>, lo
  * apart so "Optional" still means something. Keeps the recipe's order.
  */
 export function groupIngredients<T extends Pick<RecipeIngredient, 'id' | 'name' | 'product_id' | 'optional'>>(lines: T[]): T[][] {
-  const groups = new Map<string, T[]>();
-  for (const l of lines) {
-    const key = `${l.product_id ?? l.name}|${l.optional}`;
-    const g = groups.get(key);
-    if (g) g.push(l);
-    else groups.set(key, [l]);
-  }
-  return [...groups.values()];
+  return [...groupBy(lines, (l) => `${l.product_id ?? l.name}|${l.optional}`).values()];
 }
 
 export interface GroceryCatalog {
@@ -43,24 +48,15 @@ export interface GroceryCatalog {
   sectionOrder: string[];
 }
 
-let sharedProducts: Promise<Product[]> | null = null;
-
 /** The shared catalogue: kept on the phone, downloaded again only when it changed. */
-function loadSharedProducts(): Promise<Product[]> {
-  sharedProducts ??= cachedCatalogue<Product[]>(
-    'products',
-    async () => must(await supabase.from('products').select('*').is('household_id', null)) as Product[],
-    (fresh) => { sharedProducts = Promise.resolve(fresh); },
-  ).catch((e) => {
-    sharedProducts = null;
-    throw e;
-  });
-  return sharedProducts;
-}
+const sharedProducts = sharedCatalogue<Product[]>(
+  'products',
+  async () => must(await supabase.from('products').select('*').is('household_id', null)) as Product[],
+);
 
 /** After editing the shared catalogue: the next load checks for the new version. */
 export function forgetSharedProducts(): void {
-  sharedProducts = null;
+  sharedProducts.forget();
   forgetCatalogueVersions();
 }
 
@@ -90,7 +86,7 @@ function buildCatalog(shared: Product[], h: HouseholdRows, region: Region): Groc
 
 async function loadGroceryCatalog(hid: string, region: Region): Promise<GroceryCatalog> {
   const [shared, own, prefs, stores, aisles] = await Promise.all([
-    loadSharedProducts(),
+    sharedProducts.load(),
     supabase.from('products').select('*').eq('household_id', hid),
     supabase.from('household_products').select('*').eq('household_id', hid),
     supabase.from('household_stores').select('id, name, position').eq('household_id', hid),
@@ -160,4 +156,27 @@ export function avoidsGarlic(rules: { kind: string; product_id: string | null; g
 /** A group's name in the app's language. */
 export function groupName(g: Pick<IngredientGroup, 'name_fr' | 'name_en'>, locale: string): string {
   return locale === 'en' ? g.name_en : g.name_fr;
+}
+
+/** A group's name by key, or the key while the groups aren't loaded. */
+export function groupLabel(key: string, groups: IngredientGroup[] | null | undefined, locale: string): string {
+  const g = groups?.find((x) => x.key === key);
+  return g ? groupName(g, locale) : key;
+}
+
+/** A catalogue item's name by id, '' when it isn't in the catalogue. */
+export function productLabel(id: string, catalog: GroceryCatalog | null | undefined, locale: string): string {
+  const p = catalog?.index.get(id);
+  return p ? productName(p, locale) : '';
+}
+
+/** What a taste rule is about: its group or catalogue item in the app's language, else the text it was saved with. */
+export function ruleLabel(
+  r: { group_key: string | null; product_id: string | null; value: string },
+  catalog: GroceryCatalog | null | undefined, groups: IngredientGroup[] | null | undefined, locale: string,
+): string {
+  const g = r.group_key ? groups?.find((x) => x.key === r.group_key) : undefined;
+  if (g) return groupName(g, locale);
+  const p = r.product_id ? catalog?.index.get(r.product_id) : undefined;
+  return p ? productName(p, locale) : r.value;
 }

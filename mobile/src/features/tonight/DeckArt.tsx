@@ -24,17 +24,17 @@ function ArtTint({ radius: r }: { radius: number }) {
   return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c['art-tint'], borderRadius: r }]} />;
 }
 
-function FanCard({ src, height, transform, style }: {
-  src: string; height: number; transform: NonNullable<ViewStyle['transform']>; style?: StyleProp<ViewStyle>;
+/** A card of the fan, centred in its panel; `width` defaults to the card's ratio. */
+function FanCard({ src, height, width = height * RATIO, corner = radius.xl, transform, style }: {
+  src: string; height: number; width?: number; corner?: number; transform: NonNullable<ViewStyle['transform']>; style?: StyleProp<ViewStyle>;
 }) {
-  const width = height * RATIO;
   return (
     <View style={[{
       position: 'absolute', left: '50%', top: '50%', width, height, marginLeft: -width / 2, marginTop: -height / 2,
-      borderRadius: radius.xl, boxShadow: '0 8px 20px rgba(0, 0, 0, 0.18)', transform,
+      borderRadius: corner, boxShadow: '0 8px 20px rgba(0, 0, 0, 0.18)', transform,
     }, style]}>
-      <Image source={src} style={{ width, height, borderRadius: radius.xl }} contentFit="cover" />
-      <ArtTint radius={radius.xl} />
+      <Image source={src} style={{ width, height, borderRadius: corner }} contentFit="cover" />
+      <ArtTint radius={corner} />
     </View>
   );
 }
@@ -94,16 +94,14 @@ export function JoinArt({ deckId, mood, diet, iris, artRef }: {
 export function NoMatchArt({ deckId, mood, diet }: { deckId: string; mood: Mood | null; diet: Diet }) {
   const { c, shadow } = useTheme();
   const [right, left] = pickDeckArt(deckId, 2, mood, diet);
+  // Centred 4 points above the panel's middle, the cross between them.
   const card = (src: string, transform: NonNullable<ViewStyle['transform']>) => (
-    <View style={{ position: 'absolute', top: 10, left: 100 - 52, width: 104, height: 132, borderRadius: 12, boxShadow: '0 8px 20px rgba(0, 0, 0, 0.18)', transform }}>
-      <Image source={src} style={{ width: 104, height: 132, borderRadius: 12 }} contentFit="cover" />
-      <ArtTint radius={12} />
-    </View>
+    <FanCard src={src} width={104} height={132} corner={12} transform={transform} />
   );
   return (
     <View accessible={false} style={{ width: 200, height: 160, marginBottom: space(4) }}>
-      {card(left, [{ translateX: -40 }, { translateY: 8 }, { rotate: '-10deg' }])}
-      {card(right, [{ translateX: 40 }, { rotate: '9deg' }])}
+      {card(left, [{ translateX: -40 }, { translateY: 4 }, { rotate: '-10deg' }])}
+      {card(right, [{ translateX: 40 }, { translateY: -4 }, { rotate: '9deg' }])}
       <View style={{
         position: 'absolute', left: 100 - 22, top: 52, width: 44, height: 44, borderRadius: 22,
         backgroundColor: c.surface, boxShadow: shadow.card, alignItems: 'center', justifyContent: 'center',

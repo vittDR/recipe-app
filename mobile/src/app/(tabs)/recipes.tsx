@@ -22,7 +22,7 @@ import { recipeTitle } from '@shared/lib/recipeText.ts';
 import { toggled } from '@shared/lib/sets.ts';
 import { useTags } from '@shared/lib/tags.ts';
 import {
-  Button, Chip, Icon, List, ListRow, Press, RecipePhoto, SearchField, Sheet, SheetHeader, Spinner, T, TabHeader, Tag,
+  Button, Chip, List, ListRow, Press, RecipePhoto, RoundButton, SearchField, Sheet, SheetHeader, Spinner, T, TabHeader, Tag,
 } from '@/components/ui.tsx';
 import { CopiedLink } from '@/features/recipes/CopiedLink.tsx';
 import { radius, space, touch, useTheme } from '@/theme/index.tsx';
@@ -32,7 +32,7 @@ import { radius, space, touch, useTheme } from '@/theme/index.tsx';
  * edges (over its padding), so a chip running off the screen reads as "more
  * this way" rather than clipped. Web: .chips--fade.
  */
-function ChipRow({ children, label }: { children: React.ReactNode; label?: string }) {
+function ScrollChipRow({ children, label }: { children: React.ReactNode; label?: string }) {
   const { c } = useTheme();
   const fade = (side: 'left' | 'right') => ({
     position: 'absolute' as const, top: 0, bottom: 0, [side]: 0, width: space(7),
@@ -98,19 +98,16 @@ export default function RecipesScreen() {
   const header = (
     <View>
       <TabHeader title={t('recipes.title')} right={(
-        <Press accessibilityLabel={t('recipes.add')} onPress={() => setAdding(true)}
-          style={{ width: touch, height: touch, borderRadius: touch / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: c.accent, boxShadow: shadow.accent }}>
-          <Icon name="plus" size={26} strokeWidth={2.4} color={c['on-accent']} />
-        </Press>
+        <RoundButton size={touch} iconSize={26} strokeWidth={2.4} label={t('recipes.add')} onPress={() => setAdding(true)} />
       )} />
       <View style={{ gap: space(5) }}>
         <SearchField value={query} onChange={setQuery} placeholder={t('recipes.search')} label={t('recipes.search')} />
-        <ChipRow>
+        <ScrollChipRow>
           {filters.map((f) => <Chip key={f} pressed={filter === f} onPress={() => setFilter(f)}>{t(f === 'all' ? 'recipes.all' : `collection.${f}`)}</Chip>)}
-        </ChipRow>
-        <ChipRow label={t('recipes.filters')}>
+        </ScrollChipRow>
+        <ScrollChipRow label={t('recipes.filters')}>
           {facetChoices.map((f) => <Chip key={f} pressed={facets.has(f)} onPress={() => toggle(f)}>{t(`recipes.${f}`)}</Chip>)}
-        </ChipRow>
+        </ScrollChipRow>
         {!ready && <Spinner />}
         {ready && (facets.size > 0 || filter !== 'all' || query.trim()) ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 36 }}>
@@ -174,11 +171,11 @@ export default function RecipesScreen() {
         <CopiedLink open={adding} onImport={(url) => { setAdding(false); router.push({ pathname: '/recipes/new', params: { url } }); }} />
         {/* The same menu card as on Nous: rows in one list, each with its icon tile. */}
         <List>
-          <ListRow tile="accent" icon={<Icon name="link" size={18} color={c['accent-text']} />} chevron
+          <ListRow tile="accent" icon="link" chevron
             onPress={() => { setAdding(false); router.push('/recipes/new?mode=link'); }}
             title={t('import.fromLink')} badge={<Tag tone="success">{t('import.fastest')}</Tag>}
             meta={t('import.fromLinkHint')} />
-          <ListRow tile="accent" icon={<Icon name="pencil" size={18} color={c['accent-text']} />} chevron
+          <ListRow tile="accent" icon="pencil" chevron
             onPress={() => { setAdding(false); router.push('/recipes/new?mode=type'); }}
             title={t('import.write')} meta={t('import.writeHint')} />
         </List>

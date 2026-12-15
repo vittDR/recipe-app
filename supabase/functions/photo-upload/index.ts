@@ -19,7 +19,6 @@ function kindOf(b: Uint8Array): { ext: string; type: string } | null {
 }
 
 serve(async (req) => {
-  if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
   const caller = await requireMember(req);
   if (caller instanceof Response) return caller;
   if (!r2Configured()) {
@@ -36,4 +35,4 @@ serve(async (req) => {
   const key = `u/${caller.householdId}/${crypto.randomUUID()}.${kind.ext}`;
   await putPhoto(key, body, kind.type);
   return json({ key });
-});
+}, { methods: ['POST'] });

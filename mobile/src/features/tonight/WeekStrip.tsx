@@ -15,20 +15,21 @@
 // The calendar between the arrows opens any evening (app/calendar.tsx).
 // The strip is one continuous row of weeks: it follows the finger and snaps to a Monday.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Animated, Easing, PanResponder, Pressable, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import { Animated, Easing, PanResponder, Pressable, Text, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
 import { Image } from 'expo-image';
 // Gesture handler's, so a sideways drag on the strip turns the week rather than the tab ((tabs)/_layout.tsx).
 import { ScrollView } from 'react-native-gesture-handler';
-import { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 import { isoWeekday } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
-import { addDays, noonUTC } from '@shared/lib/dates.ts';
+import { addDays, dateFormats, noonUTC } from '@shared/lib/dates.ts';
 import { useWeekdayNames } from '@/components/Choice.tsx';
 import { Checkbox, Icon, List, ListRow, PhotoDim, Press, PRESSED, Sheet, SheetHeader, T } from '@/components/ui.tsx';
+import { tick } from '@/lib/haptics.ts';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
+import { PillDivider, PillGroup, UndoLink } from './parts.tsx';
 import { type DayState, type SheetDay, type StripDay, useBadgeLabel, useWeekTitle } from '@shared/lib/weekStrip.ts';
+import { useStill } from '@/lib/motion.ts';
 
 const PICTURE: DayState[] = ['chosen', 'toRate', 'rated', 'favourite'];
 
@@ -68,7 +69,7 @@ export function WeekStrip({ week, dayOf, today, selected, onSelect, onWeek }: {
 
   const names = useWeekdayNames();
   const badgeLabel = useBadgeLabel();
-  const long = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const { long } = dateFormats(locale);
   const dayView = (d: StripDay) => {
     const isSelected = d.date === selected;
     const isToday = d.date === today;
@@ -178,6 +179,37 @@ const FLICK = 0.4;
  * selected evening's week; the arrows, or a swipe across the list, turn to the week before or
  * after without moving Ce soir or its strip. The calendar in between for the rest.
  */
+/**
+ * One evening of the week, switched on or off: the day and date as its icon, the
+ * day spelt out, Today or Tomorrow under it, and the checkbox (the This week
+ * sheet, and onboarding's week step with `tile` and a muted name when off).
+ */
+export function WeekDayRow({ date, today, name, short, on, label, onChange, disabled, waiting, tile }: {
+  date: string; today: string; name: string; short: string; on: boolean; label: string;
+  onChange: (on: boolean) => void; disabled?: boolean; waiting?: boolean; tile?: boolean;
+}) {
+  const { t } = useI18n();
+  const { c } = useTheme();
+  const isToday = date === today;
+  return (
+    <ListRow title={tile ? <T color={on ? 'ink' : 'muted'}>{name}</T> : name}
+      icon={(
+        <View accessible={false} style={tile
+          ? { width: 40, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: isToday ? c['accent-soft'] : c.sunken }
+          : { width: 34, alignItems: 'center' }}>
+          <T v="caption" color={isToday ? 'accent-text' : 'muted'}>{short}</T>
+          <Text style={[type.headline, { color: isToday ? c['accent-text'] : c.ink }]}>{Number(date.slice(8, 10))}</Text>
+        </View>
+      )}
+      meta={isToday ? t('week.today') : date === addDays(today, 1) ? t('week.tomorrow') : undefined}
+      trailing={(
+        <View style={waiting ? { opacity: 0.4 } : null}>
+          <Checkbox checked={on} label={label} disabled={disabled} onChange={onChange} color={tile ? undefined : c.accent} />
+        </View>
+      )} />
+  );
+}
+
 export function WeekSheet({ open, onClose, days, loading, today, onToggle, onWeek, onThisWeek, onUsual, onCalendar }: {
   open: boolean;
   onClose: () => void;
@@ -196,18 +228,18 @@ export function WeekSheet({ open, onClose, days, loading, today, onToggle, onWee
   onCalendar: () => void;
 }) {
   const { t, list, locale } = useI18n();
-  const { c, shadow } = useTheme();
+  const { c } = useTheme();
   const names = list('plan.daysLong');
   const short = list('plan.days');
-  const dayMonth = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const { dayMonth } = dateFormats(locale);
   const { title, range, away } = useWeekTitle(days, today);
 
   // The list slides out the way the week goes and the next one slides in from the other side.
   const [width, setWidth] = useState(0);
   const [x] = useState(() => new Animated.Value(0));
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useStill();
   const turn = (step: -1 | 1, go: () => void = () => onWeek(step)) => {
-    void Haptics.selectionAsync().catch(() => undefined);
+    tick();
     if (reduceMotion || !width) {
       x.setValue(0);
       go();
@@ -241,7 +273,6 @@ export function WeekSheet({ open, onClose, days, loading, today, onToggle, onWee
       <Icon name={step < 0 ? 'back' : 'chevron'} size={20} strokeWidth={2.4} color={c['ink-2']} />
     </Press>
   );
-  const rule = <View style={{ width: StyleSheet.hairlineWidth * 2, height: 20, backgroundColor: c.line }} />;
 
   return (
     <Sheet open={open} onClose={onClose} label={title}>
@@ -250,26 +281,23 @@ export function WeekSheet({ open, onClose, days, loading, today, onToggle, onWee
           <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: space(4), marginTop: space(2), minHeight: 22 }}>
             {range && <T v="callout" color="muted">{range}</T>}
             {away && (
-              <Press onPress={() => turn(days[0].date < today ? 1 : -1, onThisWeek)} accessibilityRole="button" hitSlop={8}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
-                <Icon name="undo" size={15} strokeWidth={2.4} color={c['accent-text']} />
-                <T v="callout" color="accent-text" weight="600">{t('week.back')}</T>
-              </Press>
+              <UndoLink label={t('week.back')} onPress={() => turn(days[0].date < today ? 1 : -1, onThisWeek)}
+                accessibilityRole="button" hitSlop={8} iconSize={15} />
             )}
           </View>
         )}
         action={(
           // The same grouped pill as Ce soir's calendar / Today button: week before, calendar, week after.
-          <View style={{ flexDirection: 'row', alignItems: 'center', height: 40, borderRadius: radius.full, backgroundColor: c.surface, boxShadow: shadow.card }}>
+          <PillGroup raised>
             {arrow(-1)}
-            {rule}
+            <PillDivider />
             <Press onPress={onCalendar} accessibilityRole="link" accessibilityLabel={t('calendar.open')}
               style={{ width: 44, height: 40, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name="calendar" size={19} color={c['accent-text']} />
             </Press>
-            {rule}
+            <PillDivider />
             {arrow(1)}
-          </View>
+          </PillGroup>
         )} />
       <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} {...swipe.panHandlers}>
         <Animated.View style={{ transform: [{ translateX: x }], opacity: width ? x.interpolate({ inputRange: [-width, 0, width], outputRange: [0.2, 1, 0.2] }) : 1 }}>
@@ -278,23 +306,11 @@ export function WeekSheet({ open, onClose, days, loading, today, onToggle, onWee
               const name = names[isoWeekday(d.date) - 1];
               // An evening gone by is what happened: shown, not switched.
               const past = d.date < today;
-              const isToday = d.date === today;
               return (
                 <View key={d.date} style={past ? { opacity: 0.5 } : null}>
-                  <ListRow title={name}
-                    icon={(
-                      <View style={{ width: 34, alignItems: 'center' }}>
-                        <T v="caption" color={isToday ? 'accent-text' : 'muted'}>{short[isoWeekday(d.date) - 1]}</T>
-                        <Text style={[type.headline, { color: isToday ? c['accent-text'] : c.ink }]}>{Number(d.date.slice(8))}</Text>
-                      </View>
-                    )}
-                    meta={isToday ? t('week.today') : d.date === addDays(today, 1) ? t('week.tomorrow') : undefined}
-                    trailing={(
-                      <View style={loading && !past ? { opacity: 0.4 } : null}>
-                        <Checkbox checked={d.together} label={`${name} ${dayMonth.format(noonUTC(d.date))}`}
-                          disabled={past || loading} onChange={(v) => onToggle(d.date, v)} color={c.accent} />
-                      </View>
-                    )} />
+                  <WeekDayRow date={d.date} today={today} name={name} short={short[isoWeekday(d.date) - 1]}
+                    on={d.together} label={`${name} ${dayMonth.format(noonUTC(d.date))}`} onChange={(v) => onToggle(d.date, v)}
+                    disabled={past || loading} waiting={loading && !past} />
                 </View>
               );
             })}
@@ -302,7 +318,7 @@ export function WeekSheet({ open, onClose, days, loading, today, onToggle, onWee
         </Animated.View>
       </View>
       <List style={{ marginTop: space(6) }}>
-        <ListRow onPress={onUsual} chevron tile="plain" icon={<Icon name="sync" size={18} color={c['ink-2']} />}
+        <ListRow onPress={onUsual} chevron tile="plain" icon="sync"
           title={t('week.usual')} meta={t('week.usualHint')} />
       </List>
     </Sheet>

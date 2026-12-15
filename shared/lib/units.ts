@@ -7,7 +7,7 @@
 
 import { combineAmounts, type CatalogEntry } from '@logic/ingredients.ts';
 import { amountIn, fractionText, renderMeasures, stepIngredients, usShopAmount } from '@logic/measures.ts';
-import { unitKey } from '@logic/units.ts';
+import { normUnit, unitKey } from '@logic/units.ts';
 import { useI18n } from '@platform/i18n';
 import { useMeasureSystem } from './region.ts';
 import type { RecipeIngredient } from './types.ts';
@@ -51,7 +51,7 @@ export function useAmount() {
   };
   /** On a recipe, whole items read as a bare count: "2", not "2 pcs". */
   const recipeAmount = (quantity: number | null, unit: string | null) =>
-    format(quantity, unit?.trim().toLowerCase() === 'piece' ? null : unit);
+    format(quantity, normUnit(unit) === 'piece' ? null : unit);
   /** An amount in the measure a cook uses (amountIn): "1,25 kg", "1 c. à s.", "1 pincée"; "1 cup", "8 oz" in the US; as typed when it's in the reader's system. */
   const kitchenText = (quantity: number | null, unit: string | null, entry?: CatalogEntry) => {
     const shown = amountIn(system, quantity, unit, entry?.name);

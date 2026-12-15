@@ -6,7 +6,7 @@
 // bar in the deal card shows who, time and mood and opens them. The settings,
 // choices and labels are shared (shared/lib/deckOptions.ts).
 import { useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import {
   type DeckFilters, FILTER_BASES, FILTER_CUISINES, FILTER_SPICES, filterCount, MAX_KCAL_LIMIT, MIN_PROTEIN_LIMIT, proteinsForDiet,
 } from '@logic/deckFilters.ts';
@@ -16,9 +16,13 @@ import {
 } from '@shared/lib/deckOptions.ts';
 import { usePortionTotal } from '@shared/lib/eaters.ts';
 import type { Diet } from '@shared/lib/types.ts';
+import { toggledIn } from '@shared/lib/sets.ts';
 import { AnyIcon, DeckFields, TimeIcon } from '@/components/Choice.tsx';
-import { Avatar, Button, Chip, fitText, Icon, List, ListRow, Press, Section, Sheet, SheetHeader, T, type IconName } from '@/components/ui.tsx';
-import { radius, space, touch, type, useTheme } from '@/theme/index.tsx';
+import {
+  Avatar, AvatarPair, Button, Chip, ChipRow, Icon, type IconName, List, ListRow, InlineStepper, NumberField, Press, Section, Sheet, SheetHeader, T,
+} from '@/components/ui.tsx';
+import { radius, space, touch, selectable, useTheme } from '@/theme/index.tsx';
+import { useDraft } from '@/lib/draft.ts';
 
 export {
   type DeckSettings, EFFORTS, everyone, hasOthers, MOODS, type Table, tablePortions, TIMES, useDeckLabels,
@@ -28,11 +32,6 @@ export {
 const BAR_FACES = 3;
 /** The bar's faces: 22px with 10px initials, in scale with "30 min". */
 const FACE = 22;
-
-/** A row of chips that wraps. */
-export function Chips({ children }: { children: React.ReactNode }) {
-  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(3) }}>{children}</View>;
-}
 
 /**
  * Tonight's settings as a bar: who eats (the members' faces, "+N" for the
@@ -84,16 +83,7 @@ export function DeckSettingsBar({ settings, table, onOpen, inCard }: {
       {shared && cell(t('tonight.whoShort'), (
         <>
           {faces.length <= BAR_FACES ? (
-            <View style={{ flexDirection: 'row' }}>
-              {faces.map((f, i) => (
-                <View key={f.id} style={[{
-                  width: FACE, height: FACE, borderRadius: FACE / 2, backgroundColor: f.color, alignItems: 'center', justifyContent: 'center',
-                  borderWidth: 1.5, borderColor: inCard ? c['surface-inset'] : c.surface,
-                }, i > 0 ? { marginLeft: -5 } : null]}>
-                  <T v="caption" color="on-accent" weight="700" style={{ fontSize: 10, lineHeight: 12 }}>{(f.name || '?').slice(0, 1).toUpperCase()}</T>
-                </View>
-              ))}
-            </View>
+            <AvatarPair people={faces} size={FACE} overlap={5} border={inCard ? c['surface-inset'] : c.surface} />
           ) : value(String(faces.length))}
           {others > 0 && value(`+${others}`)}
         </>
@@ -124,33 +114,6 @@ export function DeckSettingsBar({ settings, table, onOpen, inCard }: {
 }
 
 /**
- * The stepper's value, typed directly: tapping it opens the numeric keypad.
- * Only the number is typed (the unit stays after it); it applies on blur or
- * Done, capped at `max`, and an empty field or 0 lifts the limit.
- */
-function AmountValue({ label, unit, value, max, onChange }: {
-  label: string; unit: string; value: number; max: number; onChange: (v: number | undefined) => void;
-}) {
-  const { c } = useTheme();
-  const [draft, setDraft] = useState<string | null>(null);
-  const commit = () => {
-    if (draft === null) return;
-    const n = Number.parseInt(draft, 10);
-    onChange(Number.isFinite(n) && n > 0 ? Math.min(n, max) : undefined);
-    setDraft(null);
-  };
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space(1) }}>
-      <TextInput accessibilityLabel={label} value={draft ?? String(value)} keyboardType="number-pad" returnKeyType="done" selectTextOnFocus
-        onFocus={() => setDraft(String(value))} onChangeText={(v) => setDraft(v.replace(/\D/g, '').slice(0, 4))}
-        onBlur={commit} onSubmitEditing={commit}
-        style={[type.headline, { color: c.ink, fontVariant: ['tabular-nums'], padding: 0, minWidth: 12, textAlign: 'right' }, fitText(draft ?? String(value))]} />
-      <T v="callout" color="muted">{unit}</T>
-    </View>
-  );
-}
-
-/**
  * A nutrition limit as a settings row: icon tile, name, "per serving", then a
  * − value + stepper whose value can be typed. Unset, the stepper is a "No
  * limit" pill that starts it at `start`; stepping below `min` lifts the limit again.
@@ -161,24 +124,18 @@ function NutritionRow({ icon, label, unit, value, start, step, min, max, onChang
 }) {
   const { t } = useI18n();
   const { c } = useTheme();
-  const stepBtn = (name: IconName, a11y: string, onPress: () => void, disabled?: boolean) => (
-    <Press onPress={onPress} disabled={disabled} accessibilityLabel={a11y} hitSlop={6}
-      style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: c.sunken, opacity: disabled ? 0.4 : 1 }}>
-      <Icon name={name} size={18} color={c.ink} />
-    </Press>
-  );
   return (
-    <ListRow tile="plain" icon={<Icon name={icon} size={18} color={c['ink-2']} />} title={label} meta={t('recipe.perServing')}
+    <ListRow tile="plain" icon={icon} title={label} meta={t('recipe.perServing')}
       trailing={value == null ? (
         <Press onPress={() => onChange(start)} style={{ minHeight: 32, paddingHorizontal: space(4), borderRadius: radius.chip, backgroundColor: c.sunken, justifyContent: 'center' }}>
           <T v="callout" color="ink-2" weight="600">{t('tonight.filters.noLimit')}</T>
         </Press>
       ) : (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
-          {stepBtn('minus', `${label} −`, () => onChange(value - step < min ? undefined : value - step))}
-          <AmountValue label={label} unit={unit} value={value} max={max} onChange={onChange} />
-          {stepBtn('plus', `${label} +`, () => onChange(Math.min(max, value + step)), value >= max)}
-        </View>
+        <InlineStepper label={label} onMinus={() => onChange(value - step < min ? undefined : value - step)}
+          onPlus={() => onChange(Math.min(max, value + step))} plusDisabled={value >= max}>
+          {/* Typed: capped at max; empty or 0 lifts the limit. */}
+          <NumberField label={label} unit={unit} value={value} onCommit={(n) => onChange(n && n > 0 ? Math.min(n, max) : undefined)} />
+        </InlineStepper>
       )} />
   );
 }
@@ -206,15 +163,9 @@ export function DeckSettingsSheet({ open, onClose, title, settings, onApply, tab
   // Null until the person moves between views: the sheet shows `startOn`.
   const [moved, setView] = useState<'main' | 'filters' | null>(null);
   const view = moved ?? startOn;
-  // The changes made in the sheet, until Apply; null: as the deck stands.
-  const [draft, setDraft] = useState<DeckSettings | null>(null);
-  const current = draft ?? settings;
-  const onChange = (next: DeckSettings) => setDraft(next);
-  const close = () => {
-    setView(null);
-    setDraft(null);
-    onClose();
-  };
+  // The changes made in the sheet, until Apply; each opening starts from the deck as it stands.
+  const [current, onChange] = useDraft(open, settings, { onOpen: () => setView(null) });
+  const close = onClose;
   const apply = () => {
     onApply(current);
     close();
@@ -231,15 +182,15 @@ export function DeckSettingsSheet({ open, onClose, title, settings, onApply, tab
     return (
       <Sheet open={open} onClose={close} label={t('tonight.filters.heading')}>
         <SheetHeader title={t('tonight.filters.heading')}
-          action={<Button small variant="text" onPress={() => (startOn === 'filters' && !moved ? apply() : setView('main'))}>{t('app.done')}</Button>} />
+          onDone={() => (startOn === 'filters' && !moved ? apply() : setView('main'))} />
         <Section label={t('tonight.filters.protein')} flush>
-          <Chips>
+          <ChipRow gap={3}>
             {proteinsForDiet(diet).map((p) => (
               <Chip key={p} pressed={!!f.proteins?.includes(p)} onPress={() => setFilters({ ...f, proteins: toggle(f.proteins, p) })}>
                 {t(`tonight.filters.proteins.${p}`)}
               </Chip>
             ))}
-          </Chips>
+          </ChipRow>
         </Section>
         <Section label={t('tonight.filters.nutrition')}>
           <List>
@@ -250,31 +201,31 @@ export function DeckSettingsSheet({ open, onClose, title, settings, onApply, tab
           </List>
         </Section>
         <Section label={t('tonight.filters.cuisine')}>
-          <Chips>
+          <ChipRow gap={3}>
             {FILTER_CUISINES.map((x) => (
               <Chip key={x} pressed={!!f.cuisines?.includes(x)} onPress={() => setFilters({ ...f, cuisines: toggle(f.cuisines, x) })}>
                 {t(`tonight.filters.cuisines.${x}`)}
               </Chip>
             ))}
-          </Chips>
+          </ChipRow>
         </Section>
         <Section label={t('tonight.filters.base')}>
-          <Chips>
+          <ChipRow gap={3}>
             {FILTER_BASES.map((b) => (
               <Chip key={b} pressed={!!f.bases?.includes(b)} onPress={() => setFilters({ ...f, bases: toggle(f.bases, b) })}>
                 {t(`tonight.filters.bases.${b}`)}
               </Chip>
             ))}
-          </Chips>
+          </ChipRow>
         </Section>
         <Section label={t('tonight.filters.spice')}>
-          <Chips>
+          <ChipRow gap={3}>
             {FILTER_SPICES.map((s) => (
               <Chip key={s} pressed={(f.spice ?? 'any') === s} onPress={() => setFilters({ ...f, spice: s === 'any' ? undefined : s })}>
                 {t(`tonight.filters.spices.${s}`)}
               </Chip>
             ))}
-          </Chips>
+          </ChipRow>
         </Section>
         {count > 0 && (
           <Button style={{ marginTop: space(6) }} variant="text" onPress={() => setFilters({})}>{t('tonight.filters.clearAll')}</Button>
@@ -287,8 +238,7 @@ export function DeckSettingsSheet({ open, onClose, title, settings, onApply, tab
     <Press key={key} onPress={onPress} disabled={!onPress} accessibilityRole="checkbox" accessibilityLabel={name} accessibilityState={{ checked: on }}
       style={{
         flex: 1, minWidth: 0, height: 64, flexDirection: 'row', alignItems: 'center', gap: space(3), paddingHorizontal: space(4),
-        borderRadius: radius.lg, backgroundColor: on ? c['accent-wash'] : c.surface,
-        boxShadow: on ? `inset 0 0 0 1.5px ${c['accent-border']}` : shadow.control,
+        borderRadius: radius.lg, ...selectable({ c, shadow }, on, { wash: c['accent-wash'], rest: shadow.control }),
       }}>
       <View style={{ opacity: on ? 1 : 0.4 }}><Avatar name={name} color={color} /></View>
       <T v="headline" numberOfLines={1} style={{ flex: 1 }}>{name}</T>
@@ -300,12 +250,6 @@ export function DeckSettingsSheet({ open, onClose, title, settings, onApply, tab
       </View>
     </Press>
   );
-  const step = (name: IconName, a11y: string, n: number, disabled: boolean) => (
-    <Press onPress={() => setGuests(n)} disabled={disabled} accessibilityLabel={a11y} hitSlop={8}
-      style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: c.sunken, opacity: disabled ? 0.4 : 1 }}>
-      <Icon name={name} size={16} color={c.ink} />
-    </Press>
-  );
 
   // Members first (you deal, so you swipe: your card stays on; leaving the
   // others out makes a solo deck), then the extra eaters, who never swipe.
@@ -314,12 +258,12 @@ export function DeckSettingsSheet({ open, onClose, title, settings, onApply, tab
       const on = current.members.includes(m.id);
       const fixed = m.id === table.me;
       return { key: m.id, card: whoCard(m.id, on, fixed ? t('app.you') : m.name, m.color, fixed ? undefined
-        : () => onChange({ ...current, members: on ? current.members.filter((x) => x !== m.id) : [...current.members, m.id] })) };
+        : () => onChange({ ...current, members: toggledIn(current.members, m.id, !on) })) };
     }),
     ...table.eaters.map((e) => {
       const on = current.eaters.includes(e.id);
       return { key: e.id, card: whoCard(e.id, on, e.name, c.sage,
-        () => onChange({ ...current, eaters: on ? current.eaters.filter((x) => x !== e.id) : [...current.eaters, e.id] })) };
+        () => onChange({ ...current, eaters: toggledIn(current.eaters, e.id, !on) })) };
     }),
   ];
 
@@ -340,9 +284,10 @@ export function DeckSettingsSheet({ open, onClose, title, settings, onApply, tab
         <View accessibilityLabel={t('tonight.others')}
           style={{ flexDirection: 'row', alignItems: 'center', gap: space(3), minHeight: touch, marginTop: space(3), paddingHorizontal: space(1) }}>
           <T color="ink-2" style={{ flex: 1 }}>{t('tonight.others')}</T>
-          {step('minus', `${t('tonight.others')} −`, guests - 1, guests === 0)}
-          <T v="headline" center style={{ minWidth: 24, fontVariant: ['tabular-nums'] }}>{String(guests)}</T>
-          {step('plus', `${t('tonight.others')} +`, guests + 1, guests >= MAX_GUESTS)}
+          <InlineStepper label={t('tonight.others')} size={28} onMinus={() => setGuests(guests - 1)} minusDisabled={guests === 0}
+            onPlus={() => setGuests(guests + 1)} plusDisabled={guests >= MAX_GUESTS}>
+            <T v="headline" center style={{ minWidth: 24, fontVariant: ['tabular-nums'] }}>{String(guests)}</T>
+          </InlineStepper>
         </View>
       </Section>
       <View style={{ marginTop: space(6) }}>

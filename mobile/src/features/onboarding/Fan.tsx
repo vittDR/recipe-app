@@ -7,11 +7,13 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 import { Image } from 'expo-image';
 import Animated, {
-  Easing, Extrapolation, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming,
+  Easing, Extrapolation, FadeInDown, interpolate, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
 import type { Fan as FanArt } from '@shared/lib/onboardingArt.ts';
+import { T } from '@/components/ui.tsx';
 import { radius, space, useTheme } from '@/theme/index.tsx';
+import { useStill } from '@/lib/motion.ts';
 
 const W = 150;
 const H = 190;
@@ -53,7 +55,7 @@ function Card({ src, place, progress, bob }: {
 }
 
 export function Fan({ art, open, float }: { art: FanArt; open?: boolean; float?: boolean }) {
-  const still = useReducedMotion();
+  const still = useStill();
   const animate = open && !still;
   const front = useSharedValue(animate ? 0 : 1);
   const sides = useSharedValue(animate ? 0 : 1);
@@ -78,5 +80,20 @@ export function Fan({ art, open, float }: { art: FanArt; open?: boolean; float?:
       <Card src={right} place={PLACES[1]} progress={sides} bob={bob} />
       <Card src={middle} place={PLACES[2]} progress={front} bob={bob} />
     </View>
+  );
+}
+
+/** The fan opening, then a title and a line under it, each rising in as it lands (the quiz intro, the last setup step). */
+export function FanIntro({ art, title, text, float }: { art: FanArt; title: string; text: string; float?: boolean }) {
+  return (
+    <>
+      <Fan art={art} open float={float} />
+      <Animated.View entering={FadeInDown.delay(FAN_OPEN_MS - 120).duration(480)}>
+        <T v="title-m" center accessibilityRole="header">{title}</T>
+      </Animated.View>
+      <Animated.View entering={FadeInDown.delay(FAN_OPEN_MS + 40).duration(480)}>
+        <T color="ink-2" center style={{ marginTop: space(3) }}>{text}</T>
+      </Animated.View>
+    </>
   );
 }

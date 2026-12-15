@@ -3,18 +3,19 @@
 // stays while swiping; the match and no-match moments cover it.
 import { useEffect, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
-import { todayIn, useLive } from '@platform/hooks';
+import { useLive } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { loadDeck, type DeckData } from '@shared/lib/deckData.ts';
-import { eveningPath } from '@shared/lib/plan.ts';
+import { useEveningHome } from '@shared/lib/plan.ts';
 import { Screen, Spinner } from '@/components/ui.tsx';
 import { useTheme } from '@/theme/index.tsx';
 import { Notice } from './DeckSettings.tsx';
 import { MatchView, NoMatchView } from './Moments.tsx';
 import { SwipeView } from './Swipe.tsx';
+import { useStill } from '@/lib/motion.ts';
 
 /** How long the swipe screen takes to draw back before the match comes in. */
 const SWIPE_OUT_MS = 240;
@@ -24,7 +25,7 @@ const SWIPE_OUT_MS = 240;
  * draws back and fades, then `onGone`. Reduced motion: at once.
  */
 function SwipeOut({ leaving, onGone, children }: { leaving: boolean; onGone: () => void; children: ReactNode }) {
-  const still = useReducedMotion();
+  const still = useStill();
   const p = useSharedValue(0);
   useEffect(() => {
     if (!leaving) return;
@@ -39,7 +40,7 @@ function SwipeOut({ leaving, onGone, children }: { leaving: boolean; onGone: () 
 export function DeckScreen() {
   const params = useLocalSearchParams<{ id: string }>();
   const id = typeof params.id === 'string' ? params.id : null;
-  const { userId, household } = useSession();
+  const { userId } = useSession();
   const { t } = useI18n();
   const { c } = useTheme();
   const router = useRouter();
@@ -64,7 +65,7 @@ export function DeckScreen() {
   if (status !== shown && !swipedIntoMatch) setShown(status);
   const [showMatch] = useState(() => () => setShown('matched'));
   // Back to Ce soir on this deck's evening.
-  const home = deck ? eveningPath(deck.for_date, todayIn(household!.timezone)) : '/';
+  const home = useEveningHome(deck?.for_date);
   const mine = data?.progress.find((p) => p.user_id === userId);
   const swiping = !!deck && deck.who_eating.includes(userId!) && !mine?.finished_at && data!.mySwipes.length < data!.cards.length;
   // Closed, or done swiping (Ce soir shows the wait: who's still swiping, your yeses, the nudge).

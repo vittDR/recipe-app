@@ -12,12 +12,10 @@
 // "Building your profile" (ProfileLoader), then Done; from Us (`editing`) it
 // goes back.
 import { useEffect, useState } from 'react';
-import { Modal, View } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { GestureDetector } from 'react-native-gesture-handler';
-import Animated, { FadeInDown } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Animated from 'react-native-reanimated';
 import { QUIZ_CARDS, QUIZ_MIN } from '@logic/style.ts';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
@@ -26,13 +24,13 @@ import { myPlate } from '@shared/lib/portion.ts';
 import { type QuizDish, useTasteQuiz } from '@shared/lib/quizPool.ts';
 import { recipeTitle } from '@shared/lib/recipeText.ts';
 import type { Recipe, Verdict } from '@shared/lib/types.ts';
-import { Button, Icon, Press, RecipePhoto, Screen, Spinner, T } from '@/components/ui.tsx';
+import { Button, RecipePhoto, Screen, Spinner, T, usePaperPage } from '@/components/ui.tsx';
 import { RecipeFacts } from '@/features/recipes/RecipeBody.tsx';
-import { RecipeView } from '@/features/recipes/RecipeView.tsx';
-import { ACTIONS_H, Actions, SheetActions, Stamps } from '@/features/tonight/Swipe.tsx';
+import { Actions, ExpandedRecipe, SegmentBar, Stamps } from '@/features/tonight/Swipe.tsx';
 import { useSwipeCard } from '@/features/tonight/useSwipeCard.ts';
+import { tick } from '@/lib/haptics.ts';
 import { radius, space, useTheme } from '@/theme/index.tsx';
-import { FAN_OPEN_MS, Fan } from './Fan.tsx';
+import { FanIntro } from './Fan.tsx';
 import { ProfileLoader } from './ProfileLoader.tsx';
 import { useSetup } from './setup.ts';
 import { SkipButton, StepBar, StepFooter } from './Step.tsx';
@@ -40,9 +38,10 @@ import { SkipButton, StepBar, StepFooter } from './Step.tsx';
 const TOTAL = QUIZ_CARDS;
 
 export function TasteQuizScreen({ editing }: { editing?: boolean }) {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const { c } = useTheme();
-  const insets = useSafeAreaInsets();
+  const bare = usePaperPage();
+  const page = usePaperPage({ bottom: space(5), x: space(7) });
   const router = useRouter();
   const setup = useSetup('quiz');
   // In onboarding, "Building your profile" comes before Done.
@@ -52,8 +51,8 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
   const {
     pool, next, ended, step, started, setStarted, expanded, setExpanded, leaving, returning, answer, undo, canUndo, saveAll,
   } = useTasteQuiz({
-    onAnswer: () => void Haptics.selectionAsync().catch(() => undefined),
-    onUndo: () => void Haptics.selectionAsync().catch(() => undefined),
+    onAnswer: tick,
+    onUndo: tick,
   });
 
   // The last card answered: on to the next step (or back to the profile).
@@ -77,17 +76,11 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
 
   if (!started && step === 0) {
     return (
-      <View style={{ flex: 1, backgroundColor: c.paper, paddingTop: insets.top + space(4) }}>
+      <View style={bare}>
         <View style={{ flex: 1, paddingHorizontal: space(7) }}>
           <StepBar back={editing ? true : setup.back} right={!editing ? <SkipButton onPress={finish} /> : undefined} />
           <View style={{ flex: 1, justifyContent: 'center' }}>
-            <Fan art={QUIZ_FAN} open />
-            <Animated.View entering={FadeInDown.delay(FAN_OPEN_MS - 120).duration(480)}>
-              <T v="title-m" center accessibilityRole="header">{t('quiz.introTitle')}</T>
-            </Animated.View>
-            <Animated.View entering={FadeInDown.delay(FAN_OPEN_MS + 40).duration(480)}>
-              <T color="ink-2" center style={{ marginTop: space(3) }}>{t('quiz.introText')}</T>
-            </Animated.View>
+            <FanIntro art={QUIZ_FAN} title={t('quiz.introTitle')} text={t('quiz.introText')} />
           </View>
         </View>
         <StepFooter><Button block onPress={() => setStarted(true)}>{t('quiz.start')}</Button></StepFooter>
@@ -99,17 +92,13 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
   const decide = (verdict: Verdict) => void answer(verdict);
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.paper, paddingTop: insets.top + space(4), paddingHorizontal: space(7), paddingBottom: insets.bottom + space(5), gap: space(4) }}>
+    <View style={[page, { gap: space(4) }]}>
       {/* One line where the deck has its header: where it is in the test, and the way out. */}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <T v="callout" color="muted" weight="600">{t('quiz.progress', { n: Math.min(step + 1, TOTAL), total: TOTAL })}</T>
         <SkipButton onPress={finish} label={t(step >= QUIZ_MIN ? 'quiz.finish' : 'ob.skip')} />
       </View>
-      <View accessible={false} style={{ flexDirection: 'row', gap: 3 }}>
-        {Array.from({ length: TOTAL }, (_, k) => (
-          <View key={k} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: k < step ? c.accent : c.line }} />
-        ))}
-      </View>
+      <SegmentBar total={TOTAL} done={step} gap={3} />
       <View style={{ flex: 1, minHeight: 300 }}>
         {/* The next one, peeking behind. */}
         <View accessible={false} style={{ position: 'absolute', top: 10, left: space(3), right: space(3), bottom: -6, borderRadius: radius['2xl'], backgroundColor: c.stack }} />
@@ -120,21 +109,8 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
         <Actions onDecide={decide} onUndo={undo} canUndo={canUndo} />
       </View>
 
-      <Modal visible={expanded} animationType="slide" onRequestClose={() => setExpanded(false)} statusBarTranslucent navigationBarTranslucent>
-        <View style={{ flex: 1, backgroundColor: c.paper }} accessibilityLabel={recipeTitle(card.row, locale)}>
-          {/* The same recipe page as from the Recipes tab. */}
-          <RecipeView id={card.id} preview={card.row} bottomInset={ACTIONS_H}
-            leading={(
-              <Press onPress={() => setExpanded(false)} accessibilityLabel={t('swipe.collapse')}
-                style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: c.glass, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name="caret" color={c.ink} />
-              </Press>
-            )} />
-          <SheetActions>
-            <Actions onDecide={decide} onUndo={undo} canUndo={canUndo} />
-          </SheetActions>
-        </View>
-      </Modal>
+      <ExpandedRecipe open={expanded} onClose={() => setExpanded(false)} id={card.id} preview={card.row}
+        actions={<Actions onDecide={decide} onUndo={undo} canUndo={canUndo} />} />
     </View>
   );
 }
@@ -160,12 +136,12 @@ function QuizCard({ dish, leaving, returnFrom, onAnswer, onOpen }: {
   // As on a deck card: time, difficulty, and kcal and protein for this person's plate.
   const plate = myPlate(dish.row, goals);
   const { x, y, gesture, style } = useSwipeCard({ enabled: !leaving, leaving, returnFrom, onVerdict: onAnswer, onOpen });
-  const glow = leaving === 'must' ? `0 0 0 2px ${c.star}, 0 0 28px ${c.star}, ${shadow.raised}` : shadow.raised;
+  const glow = leaving === 'must' ? shadow.must : shadow.raised;
 
   return (
     <GestureDetector gesture={gesture}>
       <Animated.View accessible accessibilityRole="button" accessibilityLabel={recipeTitle(dish.row, locale)}
-        style={[{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: radius['2xl'], backgroundColor: c.surface, boxShadow: glow }, style]}>
+        style={[{ ...StyleSheet.absoluteFill, borderRadius: radius['2xl'], backgroundColor: c.surface, boxShadow: glow }, style]}>
         <View style={{ flex: 1, borderRadius: radius['2xl'], overflow: 'hidden' }}>
           <RecipePhoto recipe={{ title: dish.row.title, tags: dish.row.tags ?? [], image_path: dish.row.image_path }} emojiSize={72} style={{ flex: 1, minHeight: 120 }} />
           <View style={{ gap: space(4), padding: space(6) }}>

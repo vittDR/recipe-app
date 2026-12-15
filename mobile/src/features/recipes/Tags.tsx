@@ -4,9 +4,8 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { MAX_TAGS, newTagName, tagKey, type TagCatalog } from '@logic/tags.ts';
 import { useI18n } from '@platform/i18n';
-import { Chip, Input, T } from '@/components/ui.tsx';
+import { Chip, ChipRow, Input, T } from '@/components/ui.tsx';
 import { space } from '@/theme/index.tsx';
-import { ChipRow } from '@/features/onboarding/Step.tsx';
 
 /** Picks a recipe's tags: catalogue tags by their label in either language,
  *  or new words, which become the household's own tags on save. */
@@ -64,11 +63,11 @@ export function TagEditor({ value, onChange, tags }: {
           onBlur={() => { add([text]); setText(''); }} />
       )}
       {suggestions.length > 0 && (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2) }}>
+        <ChipRow>
           {suggestions.map((c) => (
             <Chip key={c.name} onPress={() => { add([c.name]); setText(''); }}>{c.label}</Chip>
           ))}
-        </View>
+        </ChipRow>
       )}
       {hint && <T v="footnote" color="muted">{hint}</T>}
     </View>

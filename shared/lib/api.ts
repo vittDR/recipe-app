@@ -23,6 +23,11 @@ export async function callFunction<T>(name: string, body: Record<string, unknown
 
 /** Throws on a Supabase error so callers can use try/catch. */
 export function must<T>(res: { data: T; error: { message: string } | null }): T {
+  return mustRes(res).data;
+}
+
+/** The same, returning the whole response (for chains like `.then(mustRes)`). */
+export function mustRes<R extends { error: { message: string } | null }>(res: R): R {
   if (res.error) throw new Error(res.error.message);
-  return res.data;
+  return res;
 }

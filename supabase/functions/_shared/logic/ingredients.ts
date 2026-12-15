@@ -3,8 +3,11 @@
 // Handles common English, French and Italian recipe phrasing.
 
 import { gramsPerCup } from './density.ts';
-import { UNITS, unitDef, unitFactor, type Unit } from './units.ts';
-import { foldKey } from './text.ts';
+import { gramsPerOne, normUnit, UNITS, unitDef, type Unit } from './units.ts';
+import { matchKey } from './text.ts';
+
+/** What a dish is for diets: meat beats fish beats vegetarian. */
+export type DietClass = 'veg' | 'fish' | 'meat';
 
 export type Aisle =
   | 'produce' | 'meat_fish' | 'dairy_eggs' | 'bakery' | 'pantry' | 'spices'
@@ -31,7 +34,7 @@ export interface CatalogEntry {
   /** Classification traits (protein:fish, starch:rice, sauce:coconut, heat:1.5, liquid): see classify.ts. */
   traits?: string[] | null;
   grams_per_unit?: number | null;
-  diet_class?: 'veg' | 'fish' | 'meat';
+  diet_class?: DietClass;
   /** Not sold in most French supermarkets. */
   exotic?: boolean;
   /** Seasons it's in season in France (spring, summer, autumn, winter); null or empty = all year. */
@@ -140,18 +143,8 @@ export function parseIngredientLine(line: string, { units = true } = {}): Parsed
   return { name, quantity, unit: unit ?? (quantity !== null ? 'piece' : null), raw_text };
 }
 
-function singular(word: string): string {
-  if (word.endsWith('ies')) return word.slice(0, -3) + 'y';
-  if (word.endsWith('oes')) return word.slice(0, -2);
-  if (word.endsWith('s') && !word.endsWith('ss')) return word.slice(0, -1);
-  if (word.endsWith('x') && word.length > 3) return word.slice(0, -1); // poireaux -> poireau
-  return word;
-}
-
-/** Names matched in memory against keys made here from the catalogue: folded (text.ts), each word singular. */
-function keyOf(s: string): string {
-  return foldKey(s).split(' ').map(singular).join(' ');
-}
+/** Names matched in memory against keys made here from the catalogue (text.ts matchKey). */
+const keyOf = matchKey;
 
 export class Catalog {
   private byKey = new Map<string, CatalogEntry>();
@@ -176,16 +169,24 @@ export class Catalog {
     this.keys = [...this.byKey.keys()].sort((a, b) => b.length - a.length);
   }
 
+  /** Names that matched no catalogue name exactly, and what the scan found in them (null: nothing). */
+  private contained = new Map<string, CatalogEntry | null>();
+
   /** Exact match on name/alias, else the longest catalogue name contained in the text. */
   find(name: string): CatalogEntry | undefined {
     const k = keyOf(name);
     const exact = this.byKey.get(k);
     if (exact) return exact;
-    const padded = ` ${k} `;
-    for (const key of this.keys) {
-      if (padded.includes(` ${key} `)) return this.byKey.get(key);
+    // The scan reads every catalogue name: done once per name, since screens
+    // and the deal ask again for the same recipe lines.
+    let hit = this.contained.get(k);
+    if (hit === undefined) {
+      const padded = ` ${k} `;
+      const key = this.keys.find((x) => padded.includes(` ${x} `));
+      hit = key ? this.byKey.get(key)! : null;
+      this.contained.set(k, hit);
     }
-    return undefined;
+    return hit ?? undefined;
   }
 
   normalise(p: ParsedIngredient): NormalisedIngredient {
@@ -208,15 +209,9 @@ export class Catalog {
 
 export function gramsOf(ing: { quantity: number | null; unit: string | null }, entry?: CatalogEntry): number | null {
   if (ing.quantity === null) return null;
-  const unit = ing.unit ?? 'piece';
-  // A cup of flour weighs half a cup of water: by the ingredient when known.
-  const perCup = unit === 'cup' ? gramsPerCup(entry?.name) : undefined;
-  if (perCup) return ing.quantity * perCup;
-  // Units of fixed size (units.ts); a volume weighs what water does.
-  const factor = unitFactor(unit);
-  if (factor) return ing.quantity * factor;
-  if (entry?.grams_per_unit) return ing.quantity * entry.grams_per_unit;
-  return null;
+  // A cup of flour weighs half a cup of water; a clove what the catalogue says (units.ts).
+  const size = gramsPerOne(ing.unit ?? 'piece', { name: entry?.name, gramsPerUnit: entry?.grams_per_unit });
+  return size ? ing.quantity * size : null;
 }
 
 /**
@@ -232,7 +227,7 @@ export function combineAmounts(
   entry?: CatalogEntry,
 ): { quantity: number; unit: string | null } | null {
   const counted = lines.filter((l) => l.quantity !== null && l.quantity > 0)
-    .map((l) => ({ quantity: l.quantity!, unit: l.unit?.trim().toLowerCase() || null }));
+    .map((l) => ({ quantity: l.quantity!, unit: normUnit(l.unit) }));
   if (counted.length === 0) return null;
   const units = new Set(counted.map((l) => l.unit));
   let quantity: number;
@@ -289,7 +284,7 @@ const TSP_PER_TBSP = 3;
  */
 export function roundQuantity(quantity: number, unit: string | null | undefined): number {
   if (!(quantity > 0)) return quantity;
-  const u = unit?.trim().toLowerCase() ?? '';
+  const u = normUnit(unit) ?? '';
   if ((u === 'tsp' && quantity < SMALLEST_TSP) || (u === 'tbsp' && quantity < SMALLEST_TBSP)) {
     return Math.max(0.001, Number(quantity.toFixed(3)));
   }
@@ -328,8 +323,6 @@ const LARGER_FROM = 1000;
 const SPOON_ML = 15;
 const ML_PER_TSP = 5;
 
-const unitKey = (unit: string | null | undefined) => unit?.trim().toLowerCase() ?? '';
-
 /**
  * An imperial amount in metric units, rounded like any other (8 oz → 225 g,
  * 1 cup of milk → 250 ml, 1 cup of flour → 125 g, 2.5 lb → 1.1 kg). Metric
@@ -340,7 +333,7 @@ export function toMetric(
   unit: string | null,
   entry?: Pick<CatalogEntry, 'name'> | null,
 ): { quantity: number | null; unit: string | null } {
-  const u = unitKey(unit);
+  const u = normUnit(unit) ?? '';
   const perCup = u === 'cup' ? gramsPerCup(entry?.name) : undefined;
   const m = perCup ? { unit: 'g', factor: perCup } : METRIC_OF[u];
   if (!m) return { quantity, unit };
@@ -366,7 +359,7 @@ export function kitchenAmount(
   const metric = toMetric(quantity, unit, entry);
   if (metric.quantity === null || !(metric.quantity > 0)) return metric;
   let q = metric.quantity;
-  let u = unitKey(metric.unit);
+  let u = normUnit(metric.unit) ?? '';
   const original = u;
   if (TO_LARGER[u] && q >= LARGER_FROM) { q /= LARGER_FROM; u = TO_LARGER[u]; }
   if (u === 'ml' && q < SPOON_ML) {
@@ -449,8 +442,8 @@ export function estimateMacros(
 }
 
 /** Meat beats fish beats veg: the diet class of a whole recipe. */
-export function dietClassOf(entries: (CatalogEntry | undefined)[]): 'veg' | 'fish' | 'meat' {
-  let cls: 'veg' | 'fish' | 'meat' = 'veg';
+export function dietClassOf(entries: (CatalogEntry | undefined)[]): DietClass {
+  let cls: DietClass = 'veg';
   for (const e of entries) {
     if (e?.diet_class === 'meat') return 'meat';
     if (e?.diet_class === 'fish') cls = 'fish';
