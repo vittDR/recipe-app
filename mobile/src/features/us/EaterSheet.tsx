@@ -173,7 +173,7 @@ export function EaterSheet({ open, eater, onClose }: {
                 <Press key={b} onPress={() => pickBand(b)} accessibilityRole="radio" accessibilityState={{ checked: on }}
                   style={{
                     flex: 1, alignItems: 'center', gap: 2, paddingVertical: space(4), paddingHorizontal: space(2), borderRadius: radius.lg,
-                    backgroundColor: on ? c['accent-soft'] : c.surface, boxShadow: on ? `inset 0 0 0 1.5px ${c.accent}` : shadow.card,
+                    backgroundColor: on ? c['accent-soft'] : c.surface, boxShadow: on ? `inset 0 0 0 1.5px ${c['accent-border']}` : shadow.card,
                   }}>
                   <T v="callout" weight="600" center color={on ? 'accent-strong' : 'ink'}>
                     {t(`eaters.bands.${b === '14+' ? 'adult' : b === '4-8' ? 'young' : 'older'}`)}

@@ -3,7 +3,7 @@
 // comes from the shared pickDeckArt() (web/src/lib/deckArt.ts), seeded so a
 // screen keeps the same cards across refreshes.
 import type { ComponentRef, Ref } from 'react';
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
 import { pickDeckArt } from '@web/lib/deckArt.ts';
 import type { Diet, Mood } from '@web/lib/types.ts';
@@ -12,6 +12,17 @@ import { radius, space, useTheme } from '@/theme/index.tsx';
 
 /** The cards' artwork, 150 × 190. */
 const RATIO = 150 / 190;
+
+/**
+ * Dark mode: a warm brown veil over the pastel cards, so they sit in the brown
+ * panel instead of glowing on it (the design's brightness .84, sepia .14 and
+ * saturate .92; iOS has no CSS filter). Better still: dark exports of the art.
+ */
+function ArtTint({ radius: r }: { radius: number }) {
+  const { c, scheme } = useTheme();
+  if (scheme !== 'dark') return null;
+  return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c['art-tint'], borderRadius: r }]} />;
+}
 
 function FanCard({ src, height, transform, style }: {
   src: string; height: number; transform: NonNullable<ViewStyle['transform']>; style?: StyleProp<ViewStyle>;
@@ -23,6 +34,7 @@ function FanCard({ src, height, transform, style }: {
       borderRadius: radius.xl, boxShadow: '0 8px 20px rgba(0, 0, 0, 0.18)', transform,
     }, style]}>
       <Image source={src} style={{ width, height, borderRadius: radius.xl }} contentFit="cover" />
+      <ArtTint radius={radius.xl} />
     </View>
   );
 }
@@ -37,7 +49,7 @@ export function DealArt({ seed, mood, diet, height = 250, artRef }: {
   const [mid, left, right] = pickDeckArt(seed, 3, mood, diet);
   const h = Math.min(190, height * 0.72);
   return (
-    <View ref={artRef} accessible={false} style={{ height, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: c['accent-soft'] }}>
+    <View ref={artRef} accessible={false} style={{ height, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: c['art-panel'] }}>
       <FanCard src={left} height={h} transform={[{ translateX: -h * 0.24 }, { rotate: '-12deg' }]} />
       <FanCard src={right} height={h} transform={[{ translateX: h * 0.24 }, { translateY: -h * 0.04 }, { rotate: '9deg' }]} />
       <FanCard src={mid} height={h} transform={[{ translateY: h * 0.03 }, { rotate: '-2deg' }]} style={{ boxShadow: '0 10px 24px rgba(0, 0, 0, 0.22)' }} />
@@ -50,7 +62,7 @@ export function JoinArt({ deckId, mood, diet, iris }: { deckId: string; mood: Mo
   const { c } = useTheme();
   const [front, back] = pickDeckArt(deckId, 2, mood, diet);
   return (
-    <View accessible={false} style={{ height: 240, backgroundColor: iris ? c['iris-soft'] : c['accent-soft'] }}>
+    <View accessible={false} style={{ height: 240, backgroundColor: iris ? c['iris-soft'] : c['art-panel'] }}>
       <FanCard src={back} height={168} transform={[{ translateX: -24 }, { rotate: '-9deg' }]} />
       <FanCard src={front} height={168} transform={[{ translateX: 24 }, { rotate: '4deg' }]} />
     </View>
@@ -64,6 +76,7 @@ export function NoMatchArt({ deckId, mood, diet }: { deckId: string; mood: Mood 
   const card = (src: string, transform: NonNullable<ViewStyle['transform']>) => (
     <View style={{ position: 'absolute', top: 10, left: 100 - 52, width: 104, height: 132, borderRadius: 12, boxShadow: '0 8px 20px rgba(0, 0, 0, 0.18)', transform }}>
       <Image source={src} style={{ width: 104, height: 132, borderRadius: 12 }} contentFit="cover" />
+      <ArtTint radius={12} />
     </View>
   );
   return (
