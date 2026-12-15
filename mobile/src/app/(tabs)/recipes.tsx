@@ -2,8 +2,10 @@
 // order each day, with search, the collection chips and the facet chips.
 // Web: web/src/screens/recipes/Recipes.tsx (order and search: @web/lib/library.ts).
 import { useMemo, useState } from 'react';
-import { FlatList, ScrollView, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 import { useRouter } from 'expo-router';
+// Gesture handler's, so a sideways drag on a chip row scrolls it rather than changing tab (_layout.tsx).
+import { ScrollView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fitsDiet } from '@logic/deck.ts';
 import { RECIPE_FILTERS, type RecipeFilter } from '@logic/facets.ts';

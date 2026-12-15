@@ -1,8 +1,12 @@
 // The four tabs, in a floating glass bar like the web app's: Ce soir,
 // Recipes, Groceries, Us. Swiping a deck keeps the bar (deck/[id] lives here).
+// A sideways swipe anywhere on a tab moves to the next or previous one.
 
+import { useEffect, useRef, type RefObject } from 'react';
+import { usePathname } from 'expo-router';
 import { Tabs, type BottomTabBarProps } from 'expo-router/tabs';
 import { Pressable, Text, View } from 'react-native';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useI18n } from '@platform/i18n';
 import { Icon, type IconName } from '@/components/Icon.tsx';
@@ -15,7 +19,13 @@ const TABS: { name: string; icon: IconName; label: 'tabs.tonight' | 'tabs.recipe
   { name: 'us', icon: 'people', label: 'tabs.us' },
 ];
 
-function TabBar({ state, navigateToTab }: BottomTabBarProps) {
+type TabNav = Pick<BottomTabBarProps, 'state' | 'navigateToTab'>;
+
+function TabBar({ state, navigateToTab, navRef }: BottomTabBarProps & { navRef: RefObject<TabNav | null> }) {
+  // For TabSwipe, which sits outside the navigator.
+  useEffect(() => {
+    navRef.current = { state, navigateToTab };
+  });
   const { c, shadow } = useTheme();
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
@@ -43,14 +53,60 @@ function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   );
 }
 
+/** How far (pt) a finger goes sideways before it's a tab swipe: past a grocery row's own swipe (10). */
+const SWIPE_START = 30;
+/** Let go past this (pt), or flicked faster than FLICK (pt/s), the tab changes. */
+const SWIPE_TURN = 80;
+const FLICK = 600;
+
+/**
+ * Sideways swipes between the tabs. Not on a deck, whose cards swipe. Things
+ * that scroll or swipe sideways inside a tab (chip rows, the week strip, a
+ * grocery row's swipe to remove) start sooner, so they keep their swipe.
+ */
+function TabSwipe({ navRef, children }: { navRef: RefObject<TabNav | null>; children: React.ReactNode }) {
+  const onDeck = usePathname().startsWith('/deck');
+  // Like tapping the tab: the same route, its params kept (Ce soir's ?day=).
+  const go = (step: number) => {
+    if (!navRef.current) return;
+    const { state, navigateToTab } = navRef.current;
+    const at = TABS.findIndex((tab) => tab.name === state.routes[state.index]?.name);
+    const next = at < 0 ? undefined : TABS[at + step];
+    const route = next && state.routes.find((r) => r.name === next.name);
+    if (route) navigateToTab(route.key);
+  };
+  const pan = usePanGesture({
+    enabled: !onDeck,
+    runOnJS: true,
+    activeOffsetX: [-SWIPE_START, SWIPE_START],
+    failOffsetY: [-20, 20],
+    onDeactivate: (e) => {
+      if (e.canceled) return;
+      const dx = e.translationX;
+      const v = e.velocityX;
+      if (dx < 0 && (dx < -SWIPE_TURN || v < -FLICK)) go(1);
+      else if (dx > 0 && (dx > SWIPE_TURN || v > FLICK)) go(-1);
+    },
+  });
+  return (
+    <GestureDetector gesture={pan} touchAction="pan-y">
+      <View style={{ flex: 1 }}>{children}</View>
+    </GestureDetector>
+  );
+}
+
 export default function TabsLayout() {
   const { c } = useTheme();
+  const navRef = useRef<TabNav>(null);
   return (
-    <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: c.paper } }}>
-      {TABS.map((tab) => <Tabs.Screen key={tab.name} name={tab.name} />)}
-      {/* Not href: null. Expo Router redirects away from a focused hidden tab,
-          which bounced every deck straight back to Ce soir. TabBar only draws TABS. */}
-      <Tabs.Screen name="deck/[id]" />
-    </Tabs>
+    <TabSwipe navRef={navRef}>
+      <Tabs tabBar={(props) => <TabBar {...props} navRef={navRef} />}
+        screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: c.paper }, animation: 'shift' }}>
+        {TABS.map((tab) => <Tabs.Screen key={tab.name} name={tab.name} />)}
+        {/* Not href: null. Expo Router redirects away from a focused hidden tab,
+            which bounced every deck straight back to Ce soir. TabBar only draws TABS. */}
+        <Tabs.Screen name="deck/[id]" options={{ animation: 'none' }} />
+      </Tabs>
+    </TabSwipe>
   );
 }
