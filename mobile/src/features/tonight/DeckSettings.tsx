@@ -22,6 +22,7 @@ import {
   Avatar, Button, Chip, ChipRow, Icon, type IconName, List, ListRow, NumberField, Press, RoundStep, Section, Sheet, SheetHeader, T,
 } from '@/components/ui.tsx';
 import { radius, space, touch, useTheme } from '@/theme/index.tsx';
+import { useDraft } from '@/lib/draft.ts';
 
 export {
   type DeckSettings, EFFORTS, everyone, hasOthers, MOODS, type Table, tablePortions, TIMES, useDeckLabels,
@@ -172,15 +173,9 @@ export function DeckSettingsSheet({ open, onClose, title, settings, onApply, tab
   // Null until the person moves between views: the sheet shows `startOn`.
   const [moved, setView] = useState<'main' | 'filters' | null>(null);
   const view = moved ?? startOn;
-  // The changes made in the sheet, until Apply; null: as the deck stands.
-  const [draft, setDraft] = useState<DeckSettings | null>(null);
-  const current = draft ?? settings;
-  const onChange = (next: DeckSettings) => setDraft(next);
-  const close = () => {
-    setView(null);
-    setDraft(null);
-    onClose();
-  };
+  // The changes made in the sheet, until Apply; each opening starts from the deck as it stands.
+  const [current, onChange] = useDraft(open, settings, { onOpen: () => setView(null) });
+  const close = onClose;
   const apply = () => {
     onApply(current);
     close();

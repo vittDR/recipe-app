@@ -21,6 +21,7 @@ import { StepGroup } from '@/features/onboarding/Step.tsx';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
 import { useAllergies } from './Allergies.tsx';
 import { PickResults } from './PickResults.tsx';
+import { useDraft } from '@/lib/draft.ts';
 
 type Draft = { name: string; age_band: AgeBand; portion: number; allergens: string[]; never_products: string[]; allergy_groups: string[] };
 
@@ -48,24 +49,15 @@ export function EaterSheet({ open, eater, onClose }: {
   const { data: catalog } = useGroceryCatalog(household!.id);
   const { data: allergies } = useAllergies();
   const { data: groups } = useIngredientGroups();
-  const [draft, setDraft] = useState<Draft>(blank);
   const [view, setView] = useState<'main' | 'exclusions'>('main');
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);
 
   // Each opening starts from the person being edited, or blank, on the first page.
-  const [openFor, setOpenFor] = useState<{ open: boolean; eater?: Eater | null }>({ open: false });
-  if (openFor.open !== open || (open && openFor.eater !== eater)) {
-    setOpenFor({ open, eater });
-    if (open) {
-      setDraft(eater ? {
-        name: eater.name, age_band: eater.age_band, portion: eater.portion, allergens: eater.allergens, never_products: eater.never_products,
-        allergy_groups: eater.allergy_groups ?? [],
-      } : blank);
-      setView('main');
-      setQuery('');
-    }
-  }
+  const [draft, setDraft] = useDraft<Draft>(open, eater ? {
+    name: eater.name, age_band: eater.age_band, portion: eater.portion, allergens: eater.allergens, never_products: eater.never_products,
+    allergy_groups: eater.allergy_groups ?? [],
+  } : blank, { key: eater, onOpen: () => { setView('main'); setQuery(''); } });
 
   const pickBand = (b: AgeBand) => setDraft((d) => ({ ...d, age_band: b, portion: DEFAULT_PORTION[b] }));
   const stepPortion = (dir: 1 | -1) => setDraft((d) => ({
