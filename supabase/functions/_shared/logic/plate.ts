@@ -101,10 +101,12 @@ export function platesOf(
  * A stored recipe's plates (platesOf), classified against the catalogue: its
  * classification as written (the stored one when fresh, or `classification`
  * when the caller already has it), and, when it has optional lines, the dish
- * without them, worked out here (that one is never stored).
+ * without them: stored alongside (without_optional), else worked out here.
  */
 export function rowPlates(row: ClassifiableRow, catalog: Catalog, classification?: RecipeClassification): Plate[] {
   const full = classification ?? classifyRow(row, catalog);
+  // Stored with the classification (classifyForStore), else worked out here.
+  if (full.without_optional !== undefined) return platesOf(full, full.without_optional);
   const required = row.recipe_ingredients.filter((i) => !i.optional);
   const without = required.length < row.recipe_ingredients.length && required.length > 0
     ? classifyRow({ ...row, recipe_ingredients: required, classification: null, classified_with: null }, catalog)

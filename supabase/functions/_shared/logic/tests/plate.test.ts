@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { type Plate, plateDistance, platesOf, plateVector, rowPlates } from '../plate.ts';
-import type { ClassifiableRow } from '../classify.ts';
+import { classifyForStore, completeClassification, type ClassifiableRow } from '../classify.ts';
 import { Catalog, type CatalogEntry } from '../ingredients.ts';
 import { LIBRARY } from './helpers.ts';
 
@@ -69,12 +69,13 @@ test('a stored recipe row: its plates as written and without its optional lines'
     name, default_aisle: 'other', is_staple: false, kcal_100g: 100, protein_100g: 0, fat_100g: 0, carbs_100g: 0, fiber_100g: 0,
     traits: [], ...over,
   });
-  const catalog = new Catalog([
+  const entries = [
     e('chicken breast', { kcal_100g: 120, protein_100g: 23, fat_100g: 1.5, traits: ['protein:poultry'], diet_class: 'meat' }),
     e('rice', { kcal_100g: 360, protein_100g: 7, fat_100g: 0.6, carbs_100g: 79, traits: ['starch:rice'] }),
     e('broccoli', { kcal_100g: 34, protein_100g: 2.8, fat_100g: 0.4, carbs_100g: 7, default_aisle: 'produce' }),
     e('cream', { kcal_100g: 340, protein_100g: 2, fat_100g: 36, traits: ['sauce:cream', 'liquid'] }),
-  ]);
+  ];
+  const catalog = new Catalog(entries);
   const row = (optionalCream: boolean): ClassifiableRow => ({
     title: 'Chicken, rice and broccoli', servings: 2, tags: [], steps: ['Cook the rice.', 'Pan-fry the chicken.'],
     recipe_ingredients: [
@@ -87,4 +88,16 @@ test('a stored recipe row: its plates as written and without its optional lines'
   assert.ok(full.rich > lean.rich + 0.1, JSON.stringify({ full, lean }));
   assert.ok(lean.protein > full.protein);
   assert.equal(rowPlates(row(false), catalog).length, 1);
+
+  // Stored with the dish without its optional lines, the plates need no text (deal-deck loads none).
+  const versioned = new Catalog(entries, 'v1');
+  const stored = classifyForStore(row(true), versioned);
+  assert.ok(stored.without_optional);
+  assert.equal(classifyForStore(row(false), versioned).without_optional, null);
+  const textless = { ...row(true), steps: [], title: '', classification: stored, classified_with: 'v1' };
+  assert.deepEqual(rowPlates(textless, versioned, completeClassification(textless, versioned)!), rowPlates(row(true), catalog));
+  // A classification stored before without_optional existed: classified again.
+  const older = { ...textless, classification: { ...stored, without_optional: undefined } };
+  assert.equal(completeClassification(older, versioned), null);
+  assert.ok(completeClassification({ ...row(false), classification: classifyForStore(row(false), versioned), classified_with: 'v1' }, versioned));
 });
