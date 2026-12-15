@@ -772,8 +772,6 @@ export const fr: Dictionary = {
     vegetables: 'Légumes et herbes',
     pantry: 'Épicerie et autres',
     doneCount: 'OK · {count}',
-    favourites_one: '{count} favori',
-    favourites_other: '{count} favoris',
     joined: 'A rejoint le foyer {when}',
     allergic: 'Allergie : {item}',
     quizAgain: 'Refaire le quiz des goûts',

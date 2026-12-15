@@ -21,7 +21,7 @@ export default function Us() {
   const { t, tn, locale } = useI18n();
   const { c, shadow, pref } = useTheme();
   const { userId, members, household, isCatalogAdmin } = useSession();
-  const { me, rules, reload: reloadPeople } = usePeople();
+  const { me, reload: reloadPeople } = usePeople();
   const { data: eaters } = useEaters();
   const [push, setPush] = useState<PushState | null>(null);
   // The person's choice (us/notifications saves it): read again each time the tab shows.
@@ -45,7 +45,7 @@ export default function Us() {
     <Screen tabs>
       <TabHeader title={household?.name || t('us.title')} />
       <View style={{ gap: space(5) }}>
-        {me && <YouCard person={me} favourites={rules.filter((r) => r.kind === 'love').length} />}
+        {me && <YouCard person={me} />}
         {members.length < 2 && (
           <List>
             <ListRow href="/us/invite" accent chevron={false} icon={<Icon name="plus" color={c['accent-text']} />} title={t('settings.invite')} />

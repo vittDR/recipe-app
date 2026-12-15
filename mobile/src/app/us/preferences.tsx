@@ -43,7 +43,7 @@ export default function UsPreferences() {
 
   return (
     <Screen back="/us" title={t('us.preferences')}>
-      <View style={{ gap: space(5) }}>
+      <View style={{ gap: space(5), marginTop: space(6) }}>
         <AllergiesCard />
 
         <Card style={{ gap: space(4) }}>
