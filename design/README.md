@@ -55,6 +55,9 @@ Every interaction answers the touch. Nothing changes on screen without a visible
   - Steps of one flow (onboarding up to the taste quiz) slide in from the right and back out to the right.
   - A new flow (the taste quiz, the end of onboarding) and landing screens (welcome, the app after onboarding) fade.
   - Back always looks like back: the screen leaves to the right, even when the step before wasn't in the history.
+  - The app's own screens slide in from the right, on phones and on the web alike.
+  - A selection moves or fades, never jumps: the tab bar's pill and a segmented control's thumb slide to the new choice, a chip's soft fill fades in, a checkbox fills from the middle (`useOn`, `useSlidingThumb`).
+  - An item added to a list or a row of chips fades in while the others make room; a removed one fades out while they close up (`List` does it for its rows, `ChipRow` for chips). Not when the screen first opens.
 - **When the right animation isn't obvious, ask** before picking one (slide, fade, rise from the bottom, none).
 
 ## Components

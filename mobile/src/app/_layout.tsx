@@ -41,7 +41,7 @@ const NEW_FLOW = ['onboarding/quiz', 'onboarding/done'];
 
 /**
  * The native stack draws no transitions on the web: there the JS stack does,
- * sliding onboarding and showing the app's own screens at once, as before.
+ * sliding screens in as on a phone.
  */
 const WEB = Platform.OS === 'web';
 const Stack = (WEB ? JSStack : NativeStack) as typeof NativeStack;
@@ -169,7 +169,8 @@ function Gate() {
         </Stack.Protected>
         <Stack.Protected guard={onboarded}>
           <Stack.Screen name="(tabs)" options={FADE} />
-          {ONBOARDED.map((name) => <Stack.Screen key={name} name={name} />)}
+          {/* On phones the platform's own push; on the web the same slide. */}
+          {ONBOARDED.map((name) => <Stack.Screen key={name} name={name} options={WEB ? SLIDE : undefined} />)}
         </Stack.Protected>
       </Stack>
       {(session.loading || (target && target !== pathname)) && (

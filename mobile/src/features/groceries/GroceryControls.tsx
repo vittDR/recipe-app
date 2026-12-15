@@ -204,7 +204,7 @@ export function AmountSheet({ open, title, value, units, allUnits, onClose, onDo
             accessibilityLabel={k === 'back' ? t('app.delete') : k === 'sep' ? sep : k}
             style={({ pressed }) => ({
               width: '32%', flexGrow: 1, height: 52, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center',
-              backgroundColor: k === 'back' || k === 'sep' ? undefined : pressed ? c.sunken : c.surface,
+              backgroundColor: pressed ? c.sunken : k === 'back' || k === 'sep' ? undefined : c.surface,
               boxShadow: k === 'back' || k === 'sep' ? undefined : shadow.card,
             })}>
             {k === 'back' ? <Icon name="backspace" color={c.ink} /> : <T v="title-s">{k === 'sep' ? sep : k}</T>}

@@ -9,7 +9,9 @@ import { Pressable, Text, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useI18n } from '@platform/i18n';
+import Reanimated from 'react-native-reanimated';
 import { Icon, type IconName } from '@/components/Icon.tsx';
+import { useSlidingThumb } from '@/components/ui.tsx';
 import { space, type, useTheme } from '@/theme/index.tsx';
 
 const TABS: { name: string; icon: IconName; label: 'tabs.tonight' | 'tabs.recipes' | 'tabs.groceries' | 'tabs.us' }[] = [
@@ -32,8 +34,11 @@ function TabBar({ state, navigateToTab, navRef }: BottomTabBarProps & { navRef: 
   const current = state.routes[state.index]?.name;
   // A deck belongs to Ce soir.
   const active = current?.startsWith('deck') ? 'index' : current;
+  const thumb = useSlidingThumb(Math.max(0, TABS.findIndex((tab) => tab.name === active)), TABS.length, 6);
   return (
-    <View style={{ position: 'absolute', left: space(7), right: space(7), bottom: insets.bottom + 18, flexDirection: 'row', padding: 6, borderRadius: 999, backgroundColor: c.glass, boxShadow: shadow.bar, borderWidth: 0.5, borderColor: c.line }}>
+    <View onLayout={thumb.onLayout} style={{ position: 'absolute', left: space(7), right: space(7), bottom: insets.bottom + 18, flexDirection: 'row', padding: 6, borderRadius: 999, backgroundColor: c.glass, boxShadow: shadow.bar, borderWidth: 0.5, borderColor: c.line }}>
+      {/* The soft pill slides to the open tab. */}
+      <Reanimated.View pointerEvents="none" style={[{ position: 'absolute', top: 6, left: 6, height: 50, borderRadius: 999, backgroundColor: c['accent-soft'] }, thumb.style]} />
       {TABS.map((tab) => {
         const on = tab.name === active;
         const color = on ? c['accent-text'] : c['ink-2'];
@@ -43,7 +48,7 @@ function TabBar({ state, navigateToTab, navRef }: BottomTabBarProps & { navRef: 
               const route = state.routes.find((r) => r.name === tab.name);
               if (route) navigateToTab(route.key);
             }}
-            style={({ pressed }) => ({ flex: 1, height: 50, borderRadius: 999, alignItems: 'center', justifyContent: 'center', gap: 3, backgroundColor: on ? c['accent-soft'] : pressed ? c.sunken : undefined, opacity: pressed && on ? 0.7 : 1 })}>
+            style={({ pressed }) => ({ flex: 1, height: 50, borderRadius: 999, alignItems: 'center', justifyContent: 'center', gap: 3, backgroundColor: pressed && !on ? c.sunken : undefined, opacity: pressed && on ? 0.7 : 1 })}>
             <Icon name={tab.icon} color={color} />
             <Text style={[type.tab, { color }]}>{t(tab.label)}</Text>
           </Pressable>
