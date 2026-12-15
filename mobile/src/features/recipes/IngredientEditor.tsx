@@ -10,7 +10,9 @@ import { searchProducts, type GroceryCatalog } from '@shared/lib/products.ts';
 import { useAmount } from '@shared/lib/units.ts';
 import { AmountControl, AmountSheet, Highlight, type Amount } from '@/features/groceries/GroceryControls.tsx';
 import { ProductPicker } from '@/features/groceries/ProductPicker.tsx';
-import { Button, Chip, CreateRow, Field, Input, List, ListRow, Press, SearchField, Section, Sheet, SheetHeader, T } from '@/components/ui.tsx';
+import {
+  Button, Chip, ChipRow, CreateRow, Field, Input, List, ListRow, Press, SearchField, Section, Sheet, SheetHeader, T,
+} from '@/components/ui.tsx';
 import { space, useTheme } from '@/theme/index.tsx';
 
 /**
@@ -193,12 +195,12 @@ function IngredientSheet({
             placeholder={t('ingredients.searchItem')} label={t('ingredients.searchItem')}
             onPick={(p) => { onUpdate({ product_id: p?.id ?? null, match: p ? 'chosen' : 'new', suggestion_id: null }); onClose(); }} />
         ) : (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2) }}>
+          <ChipRow>
             <Chip onPress={() => { setSearch(parseIngredientLine(item.text).name); setChanging(true); }}>{t('ingredients.change')}</Chip>
             {item.match !== 'new' && (
               <Chip onPress={() => { onUpdate({ product_id: null, match: 'new', suggestion_id: null }); onClose(); }}>{t('ingredients.makeNew')}</Chip>
             )}
-          </View>
+          </ChipRow>
         )}
       </Section>
 

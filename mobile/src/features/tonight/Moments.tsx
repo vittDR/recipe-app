@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Modal, ScrollView, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
-import * as Haptics from 'expo-haptics';
+import { success } from '@/lib/haptics.ts';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { todayIn, useLive, useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
@@ -145,7 +145,7 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
     entered.add(key);
     const timer = setTimeout(() => {
       setEntering(false);
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
+      success();
     }, CARD_LANDS);
     return () => clearTimeout(timer);
   }, [play, key]);

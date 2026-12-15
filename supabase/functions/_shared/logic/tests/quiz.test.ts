@@ -5,6 +5,7 @@ import type { RecipeClassification } from '../classify.ts';
 import { platesOf } from '../plate.ts';
 import { OFF_WEEKNIGHT, quizPrior, quizRelevance } from '../quiz.ts';
 import { fitStyle, nextQuizCard, quizBeliefs, type QuizCandidate, STYLE_REGIONS } from '../style.ts';
+import { mulberry32 as rng } from '../random.ts';
 
 interface Row {
   id: string; title: string; hasPhoto: boolean; features: string[]; facets: string[];
@@ -16,16 +17,6 @@ const library = (JSON.parse(readFileSync(new URL('./fixtures/library.json', impo
 const pool: QuizCandidate[] = library.map((r) => ({ id: r.id, plate: r.plates[0], features: r.features, facets: r.facets, hasPhoto: r.hasPhoto }));
 const byId = new Map(library.map((r) => [r.id, r]));
 
-function rng(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 // What the deck filters read of a classification.
 const cls = (heat: number) => ({

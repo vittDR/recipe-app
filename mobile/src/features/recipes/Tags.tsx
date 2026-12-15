@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { MAX_TAGS, newTagName, tagKey, type TagCatalog } from '@logic/tags.ts';
 import { useI18n } from '@platform/i18n';
-import { Chip, Input, T } from '@/components/ui.tsx';
+import { Chip, ChipRow, Input, T } from '@/components/ui.tsx';
 import { space } from '@/theme/index.tsx';
 
 /** Picks a recipe's tags: catalogue tags by their label in either language,
@@ -42,13 +42,13 @@ export function TagEditor({ value, onChange, tags }: {
   return (
     <View style={{ gap: space(4) }}>
       {value.length > 0 && (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2) }}>
+        <ChipRow>
           {value.map((name) => (
             <Chip key={name} onRemove={() => onChange(value.filter((x) => x !== name))} removeLabel={t('tags.remove', { tag: label(name) })}>
               {`${label(name)}${tags && !tags.find(name) ? ` · ${t('tags.new')}` : ''}`}
             </Chip>
           ))}
-        </View>
+        </ChipRow>
       )}
       {value.length < MAX_TAGS && (
         <Input value={text} placeholder={t('tags.add')} accessibilityLabel={t('tags.add')} returnKeyType="done" autoCapitalize="none"
@@ -63,11 +63,11 @@ export function TagEditor({ value, onChange, tags }: {
           onBlur={() => { add([text]); setText(''); }} />
       )}
       {suggestions.length > 0 && (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2) }}>
+        <ChipRow>
           {suggestions.map((c) => (
             <Chip key={c.name} onPress={() => { add([c.name]); setText(''); }}>{c.label}</Chip>
           ))}
-        </View>
+        </ChipRow>
       )}
       {hint && <T v="footnote" color="muted">{hint}</T>}
     </View>

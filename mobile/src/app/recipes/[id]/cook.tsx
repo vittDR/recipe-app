@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import * as Haptics from 'expo-haptics';
+import { tick } from '@/lib/haptics.ts';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCatalog, useLive, useWakeLock } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
@@ -42,7 +42,7 @@ export default function CookingScreen() {
   const steps = recipeSteps(recipe, locale);
   const total = steps.length;
   const go = (to: number) => {
-    void Haptics.selectionAsync().catch(() => undefined);
+    tick();
     setStep(to);
   };
 

@@ -32,7 +32,7 @@ import { radius, space, touch, useTheme } from '@/theme/index.tsx';
  * edges (over its padding), so a chip running off the screen reads as "more
  * this way" rather than clipped. Web: .chips--fade.
  */
-function ChipRow({ children, label }: { children: React.ReactNode; label?: string }) {
+function ScrollChipRow({ children, label }: { children: React.ReactNode; label?: string }) {
   const { c } = useTheme();
   const fade = (side: 'left' | 'right') => ({
     position: 'absolute' as const, top: 0, bottom: 0, [side]: 0, width: space(7),
@@ -105,12 +105,12 @@ export default function RecipesScreen() {
       )} />
       <View style={{ gap: space(5) }}>
         <SearchField value={query} onChange={setQuery} placeholder={t('recipes.search')} label={t('recipes.search')} />
-        <ChipRow>
+        <ScrollChipRow>
           {filters.map((f) => <Chip key={f} pressed={filter === f} onPress={() => setFilter(f)}>{t(f === 'all' ? 'recipes.all' : `collection.${f}`)}</Chip>)}
-        </ChipRow>
-        <ChipRow label={t('recipes.filters')}>
+        </ScrollChipRow>
+        <ScrollChipRow label={t('recipes.filters')}>
           {facetChoices.map((f) => <Chip key={f} pressed={facets.has(f)} onPress={() => toggle(f)}>{t(`recipes.${f}`)}</Chip>)}
-        </ChipRow>
+        </ScrollChipRow>
         {!ready && <Spinner />}
         {ready && (facets.size > 0 || filter !== 'all' || query.trim()) ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 36 }}>

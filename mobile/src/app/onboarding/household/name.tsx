@@ -6,9 +6,9 @@ import { useRouter } from 'expo-router';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
-import { Chip, Input } from '@/components/ui.tsx';
+import { Chip, ChipRow, Input } from '@/components/ui.tsx';
 import { useStepProgress } from '@/features/onboarding/setup.ts';
-import { ChipRow, ErrorText, Step } from '@/features/onboarding/Step.tsx';
+import { ErrorText, Step } from '@/features/onboarding/Step.tsx';
 import { space, type } from '@/theme/index.tsx';
 
 export default function HouseholdNameStep() {

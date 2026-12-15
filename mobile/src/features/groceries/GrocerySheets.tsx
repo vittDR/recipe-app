@@ -7,12 +7,13 @@ import { useRouter } from 'expo-router';
 import { DEFAULT_AISLE_ORDER, storeKey } from '@logic/groceries.ts';
 import { ProductIndex, productName, sectionOf, suggestAisle, unitsFor, type Product } from '@logic/products.ts';
 import { dueAgain, usuals, type Purchase, type Usual } from '@logic/usuals.ts';
+import { DAY_MS } from '@logic/time.ts';
 import { useI18n } from '@platform/i18n';
 import { must, supabase } from '@platform/supabase';
 import type { GroceryCatalog } from '@shared/lib/products.ts';
 import type { Aisle, GroceryRow } from '@shared/lib/types.ts';
 import { useAsync } from '@shared/lib/useAsync.ts';
-import { Button, Card, Chip, Field, Input, List, ListRow, SearchField, Section, Sheet, SheetHeader, T, Tag } from '@/components/ui.tsx';
+import { Button, Card, Chip, ChipRow, Field, Input, List, ListRow, SearchField, Section, Sheet, SheetHeader, T, Tag } from '@/components/ui.tsx';
 import { space } from '@/theme/index.tsx';
 import { AmountControl, type Amount } from './GroceryControls.tsx';
 
@@ -33,10 +34,6 @@ export function sectionKeyOf(catalog: GroceryCatalog | null, p: Product): string
 
 /** A list row with its display name. */
 export type ListItem = GroceryRow & { display: string };
-
-function Chips({ children }: { children: React.ReactNode }) {
-  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2) }}>{children}</View>;
-}
 
 /** Tap on a list item: its amount, where it goes, remove it. */
 export function ItemSheet({
@@ -89,11 +86,11 @@ export function ItemSheet({
           </View>
 
           <Section label={t('groceries.section')}>
-            <Chips>
+            <ChipRow>
               {sections.map((key) => (
                 <Chip key={key} pressed={key === current} onPress={() => void move(key)}>{title(key)}</Chip>
               ))}
-            </Chips>
+            </ChipRow>
           </Section>
 
           <Button block variant="danger" style={{ marginTop: space(8) }} onPress={() => { onRemove(item); onClose(); }}>
@@ -167,22 +164,22 @@ export function CreateItemSheet({
       )}
 
       <Section label={t('groceries.section')}>
-        <Chips>
+        <ChipRow>
           {sections.map((key) => (
             <Chip key={key} pressed={key === section} onPress={() => { setTouched(true); setSection(key); }}>{title(key)}</Chip>
           ))}
-        </Chips>
+        </ChipRow>
         {guess && section === guess && (
           <T v="footnote" color="muted" style={{ marginTop: space(3) }}>{title(guess)} · {t('groceries.suggestedAisle')}</T>
         )}
       </Section>
 
       <Section label={t('groceries.usualUnit')}>
-        <Chips>
+        <ChipRow>
           {CREATE_UNITS.map((u) => (
             <Chip key={u} pressed={u === unit} onPress={() => setUnit(u === unit ? null : u)}>{t(`groceries.units.${u as 'piece'}`)}</Chip>
           ))}
-        </Chips>
+        </ChipRow>
       </Section>
 
       <T v="footnote" color="muted" style={{ marginTop: space(6) }}>{t('groceries.createHelp')}</T>
@@ -238,7 +235,7 @@ export function UsualsSheet({
   }, [open]);
   // A year of purchases, loaded each time the sheet opens (none if that fails).
   const loaded = useAsync<Purchase[]>(open ? async () => {
-    const since = new Date(Date.now() - 365 * 86_400_000).toISOString();
+    const since = new Date(Date.now() - 365 * DAY_MS).toISOString();
     const rows = must(await supabase.from('grocery_items').select('product_id, quantity, unit, cleared_at')
       .eq('household_id', householdId).not('checked_at', 'is', null).not('product_id', 'is', null)
       .gte('cleared_at', since)) as { product_id: string; quantity: number | null; unit: string | null; cleared_at: string }[];
@@ -278,13 +275,13 @@ export function UsualsSheet({
       ) : (
         <>
           <SearchField value={query} onChange={setQuery} placeholder={t('groceries.usualsSearch')} label={t('groceries.usualsSearch')} />
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2), marginVertical: space(5) }}>
+          <ChipRow style={{ marginVertical: space(5) }}>
             {due.length > 0 && (
               <Chip pressed={current === 'due'} onPress={() => setFilter('due')}>{t('groceries.dueAgain', { n: due.length })}</Chip>
             )}
             <Chip pressed={current === 'all'} onPress={() => setFilter('all')}>{t('groceries.all')}</Chip>
             {sectionKeys.map((k) => <Chip key={k} pressed={current === k} onPress={() => setFilter(k)}>{title(k)}</Chip>)}
-          </View>
+          </ChipRow>
           {shown.length === 0 ? <T v="footnote" color="muted" center>{t('groceries.usualsNoMatch')}</T> : (
             <List>
               {shown.map(({ usual, product }) => {

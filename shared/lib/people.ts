@@ -4,25 +4,21 @@
 // allergies. Others' diet and "never" rules are
 // readable by the household (taste_rules_household_read), their allergies too
 // (member_allergies_select); what they love stays theirs.
-import { productName } from '@logic/products.ts';
+import { DAY_MS } from '@logic/time.ts';
 import { useLive } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
-import { groupName, useGroceryCatalog, useIngredientGroups } from './products.ts';
+import { allergyLabel, loadAllergens, type Allergen, type MemberAllergy } from './noEat.ts';
+import { ruleLabel, useGroceryCatalog, useIngredientGroups } from './products.ts';
 import type { Diet, TasteRule } from './types.ts';
 
-interface Allergy {
-  user_id: string;
-  allergen: string | null;
-  ingredient: string | null;
-  group_key: string | null;
-}
+type Allergy = Omit<MemberAllergy, 'id'>;
 
 interface PeopleData {
   rules: TasteRule[];
   allergies: Allergy[];
-  allergens: { key: string; name_fr: string; name_en: string }[];
+  allergens: Allergen[];
 }
 
 export interface Person {
@@ -44,17 +40,12 @@ export function useRuleName() {
   const { household } = useSession();
   const { data: catalog } = useGroceryCatalog(household!.id);
   const { data: groups } = useIngredientGroups();
-  return (r: Pick<TasteRule, 'group_key' | 'product_id' | 'value'>) => {
-    const g = r.group_key ? groups?.find((x) => x.key === r.group_key) : undefined;
-    if (g) return groupName(g, locale);
-    const p = r.product_id ? catalog?.index.get(r.product_id) : undefined;
-    return p ? productName(p, locale) : r.value;
-  };
+  return (r: Pick<TasteRule, 'group_key' | 'product_id' | 'value'>) => ruleLabel(r, catalog, groups, locale);
 }
 
 /** "3 weeks ago", "yesterday": when someone joined, roughly. */
 export function joinedAgo(iso: string, locale: string): string {
-  const days = Math.round((new Date(iso).getTime() - Date.now()) / 86_400_000);
+  const days = Math.round((new Date(iso).getTime() - Date.now()) / DAY_MS);
   const rel = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
   const ago = -days;
   if (ago < 7) return rel.format(days, 'day');
@@ -71,24 +62,15 @@ export function usePeople() {
   const nameOf = useRuleName();
   const ids = members.map((m) => m.user_id);
   const { data, reload } = useLive<PeopleData>(ids.length ? `people:${household!.id}:${ids.join(',')}` : null, async () => {
-    const [r, a, e] = await Promise.all([
+    const [r, a, allergens] = await Promise.all([
       supabase.from('taste_rules').select('*').in('user_id', ids).order('created_at'),
       supabase.from('member_allergies').select('user_id, allergen, ingredient, group_key').in('user_id', ids).order('created_at'),
-      supabase.from('allergens').select('key, name_fr, name_en').order('position'),
+      loadAllergens(),
     ]);
-    return { rules: must(r) as TasteRule[], allergies: must(a) as Allergy[], allergens: must(e) as PeopleData['allergens'] };
+    return { rules: must(r) as TasteRule[], allergies: must(a) as Allergy[], allergens };
   }, [{ table: 'member_allergies' }]);
 
-  const allergyName = (a: Allergy) => {
-    if (a.allergen) {
-      const x = data?.allergens.find((e) => e.key === a.allergen);
-      return x ? (locale === 'fr' ? x.name_fr : x.name_en) : a.allergen;
-    }
-    const g = a.group_key ? groups?.find((x) => x.key === a.group_key) : undefined;
-    if (g) return groupName(g, locale);
-    const p = a.ingredient ? catalog?.index.ofIngredient(a.ingredient) : undefined;
-    return p ? productName(p, locale) : a.ingredient ?? '';
-  };
+  const allergyName = (a: Allergy) => allergyLabel(a, { allergens: data?.allergens, groups, catalog }, locale);
 
   const person = (m: (typeof members)[number]): Person => {
     const rules = (data?.rules ?? []).filter((r) => r.user_id === m.user_id);

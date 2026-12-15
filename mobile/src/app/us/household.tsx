@@ -15,12 +15,12 @@ import { APPLIANCE_LABEL } from '@shared/lib/equipment.ts';
 import { searchProducts, useGroceryCatalog } from '@shared/lib/products.ts';
 import type { Aisle, Store } from '@shared/lib/types.ts';
 import {
-  Button, Chip, confirmSheet, Field, Icon, IconButton, Input, List, ListRow, Screen, SearchField, Section, Sheet, SheetHeader, Spinner, T,
+  Button, Chip, ChipRow, confirmSheet, Field, Icon, IconButton, Input, List, ListRow, Screen, SearchField, Section, Sheet, SheetHeader, Spinner, T,
 } from '@/components/ui.tsx';
-import { ChipRow } from '@/features/onboarding/Step.tsx';
 import { EaterList } from '@/features/us/EaterList.tsx';
 import { MemberList } from '@/features/us/Members.tsx';
 import { space, useTheme } from '@/theme/index.tsx';
+import { PickResults } from '@/features/us/PickResults.tsx';
 
 /** A row of the "Aisles and stores" order: an aisle or a store. */
 type ListSection = { kind: 'aisle'; aisle: Aisle } | { kind: 'store'; store: Store };
@@ -212,13 +212,7 @@ export default function UsHousehold() {
           </List>
           <SearchField value={stapleQuery} onChange={setStapleQuery} placeholder={t('tastes.addPlaceholder')} label={t('settings.staples')}
             onEnter={() => stapleResults[0] && void addStaple(stapleResults[0])} />
-          {stapleQuery.trim() !== '' && stapleResults.length > 0 && (
-            <List>
-              {stapleResults.map((p) => (
-                <ListRow key={p.id} title={productName(p, locale)} trailing={<Icon name="plus" size={20} />} onPress={() => void addStaple(p)} />
-              ))}
-            </List>
-          )}
+          {stapleQuery.trim() !== '' && <PickResults products={stapleResults} onProduct={(p) => void addStaple(p)} />}
           <ChipRow>
             {staples.map((x) => (
               <Chip key={x.id} onRemove={() => void removeStaple(x.id)} removeLabel={`${t('app.delete')} ${x.label}`}>{x.label}</Chip>

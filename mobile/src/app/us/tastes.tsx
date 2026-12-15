@@ -12,27 +12,14 @@ import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
 import { avoidsGarlic, groupName, searchProducts, useGroceryCatalog, useIngredientGroups, type GroceryCatalog } from '@shared/lib/products.ts';
 import { TASTE_SUGGESTED, TASTE_SUGGESTED_GROUPS } from '@shared/lib/tasteLists.ts';
+import { useRuleName } from '@shared/lib/people.ts';
 import type { Diet, TasteRule } from '@shared/lib/types.ts';
-import { Button, Chip, CreateRow, Icon, List, ListRow, Screen, SearchField, Section, T, toast } from '@/components/ui.tsx';
+import { Button, Chip, ChipRow, Icon, List, ListRow, Screen, SearchField, Section, T, toast } from '@/components/ui.tsx';
 import { CreateItemSheet } from '@/features/groceries/GrocerySheets.tsx';
-import { ChipRow } from '@/features/onboarding/Step.tsx';
+import { PickResults } from '@/features/us/PickResults.tsx';
 import { space, useTheme } from '@/theme/index.tsx';
 
 const RESULTS = 5;
-
-/** A rule's name: its group or catalogue item in the app's language, else the text it was saved with. */
-function useRuleName() {
-  const { locale } = useI18n();
-  const { household } = useSession();
-  const { data: catalog } = useGroceryCatalog(household!.id);
-  const { data: groups } = useIngredientGroups();
-  return (r: TasteRule) => {
-    const g = r.group_key ? groups?.find((x) => x.key === r.group_key) : undefined;
-    if (g) return groupName(g, locale);
-    const p = r.product_id ? catalog?.index.get(r.product_id) : undefined;
-    return p ? productName(p, locale) : r.value;
-  };
-}
 
 function RuleList({ kind, rules, catalog, groups, onAdd, onAddGroup, onCreate, onRemove }: {
   kind: 'never' | 'love';
@@ -90,19 +77,9 @@ function RuleList({ kind, rules, catalog, groups, onAdd, onAddGroup, onCreate, o
         {kind === 'never' && avoidsGarlic(mine, catalog) && <T v="footnote" color="muted">{t('tastes.garlicWarning')}</T>}
         <SearchField value={query} onChange={setQuery} placeholder={t('tastes.addPlaceholder')} label={label}
           onEnter={() => (groupResults[0] ? pickGroup(groupResults[0]) : results[0] ? pick(results[0]) : typed && !exact && create())} />
-        {typed !== '' && (groupResults.length > 0 || results.length > 0 || !exact) && (
-          <List>
-            {groupResults.map((g) => (
-              <ListRow key={g.key} title={groupName(g, locale)} meta={t('tastes.groupMeta', { n: g.ingredients.length })}
-                trailing={<Icon name="plus" size={20} />} onPress={() => pickGroup(g)} />
-            ))}
-            {results.map((p) => (
-              <ListRow key={p.id} title={productName(p, locale)} trailing={<Icon name="plus" size={20} />} onPress={() => pick(p)} />
-            ))}
-            {!exact && (
-              <CreateRow key="create" title={t('groceries.createRow', { name: typed })} meta={t('groceries.createRowHint')} onPress={create} />
-            )}
-          </List>
+        {typed !== '' && (
+          <PickResults groups={groupResults} products={results} onGroup={pickGroup} onProduct={pick}
+            create={exact ? undefined : { name: typed, onPress: create }} />
         )}
       </View>
     </Section>

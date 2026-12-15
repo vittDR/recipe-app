@@ -18,7 +18,8 @@ import {
   Avatar, Button, Checkbox, CreateRow, dismissToast, Icon, List, ListRow, Press, ProgressBar, SearchField, Segmented, Spinner,
   T, TabHeader, toast,
 } from '@/components/ui.tsx';
-import { AmountControl, AmountSheet, Highlight, SwipeRow, SyncIcon, tick } from '@/features/groceries/GroceryControls.tsx';
+import { AmountControl, AmountSheet, Highlight, SwipeRow, SyncIcon } from '@/features/groceries/GroceryControls.tsx';
+import { tick } from '@/lib/haptics.ts';
 import { CreateItemSheet, ItemSheet, sectionKeyOf, UsualsSheet, useSectionTitle, type ListItem } from '@/features/groceries/GrocerySheets.tsx';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 

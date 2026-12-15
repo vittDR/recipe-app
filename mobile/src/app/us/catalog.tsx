@@ -13,8 +13,10 @@ import { must, supabase } from '@platform/supabase';
 import { forgetSharedProducts } from '@shared/lib/products.ts';
 import type { Aisle } from '@shared/lib/types.ts';
 import { useAmount } from '@shared/lib/units.ts';
-import { Button, Chip, Field, IconButton, Input, List, ListRow, Screen, SearchField, Section, Segmented, Sheet, SheetHeader, Spinner, T, toast } from '@/components/ui.tsx';
-import { ChipRow, ErrorText } from '@/features/onboarding/Step.tsx';
+import {
+  Button, Chip, ChipRow, Field, IconButton, Input, List, ListRow, Screen, SearchField, Section, Segmented, Sheet, SheetHeader, Spinner, T, toast,
+} from '@/components/ui.tsx';
+import { ErrorText } from '@/features/onboarding/Step.tsx';
 import { space, useTheme } from '@/theme/index.tsx';
 
 type Scope = 'base' | 'yours';

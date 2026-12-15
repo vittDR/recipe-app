@@ -17,7 +17,9 @@ import {
 import { usePortionTotal } from '@shared/lib/eaters.ts';
 import type { Diet } from '@shared/lib/types.ts';
 import { AnyIcon, DeckFields, TimeIcon } from '@/components/Choice.tsx';
-import { Avatar, Button, Chip, fitText, Icon, List, ListRow, Press, Section, Sheet, SheetHeader, T, type IconName } from '@/components/ui.tsx';
+import {
+  Avatar, Button, Chip, ChipRow, fitText, Icon, type IconName, List, ListRow, Press, Section, Sheet, SheetHeader, T,
+} from '@/components/ui.tsx';
 import { radius, space, touch, type, useTheme } from '@/theme/index.tsx';
 
 export {
@@ -28,11 +30,6 @@ export {
 const BAR_FACES = 3;
 /** The bar's faces: 22px with 10px initials, in scale with "30 min". */
 const FACE = 22;
-
-/** A row of chips that wraps. */
-export function Chips({ children }: { children: React.ReactNode }) {
-  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(3) }}>{children}</View>;
-}
 
 /**
  * Tonight's settings as a bar: who eats (the members' faces, "+N" for the
@@ -233,13 +230,13 @@ export function DeckSettingsSheet({ open, onClose, title, settings, onApply, tab
         <SheetHeader title={t('tonight.filters.heading')}
           action={<Button small variant="text" onPress={() => (startOn === 'filters' && !moved ? apply() : setView('main'))}>{t('app.done')}</Button>} />
         <Section label={t('tonight.filters.protein')} flush>
-          <Chips>
+          <ChipRow gap={3}>
             {proteinsForDiet(diet).map((p) => (
               <Chip key={p} pressed={!!f.proteins?.includes(p)} onPress={() => setFilters({ ...f, proteins: toggle(f.proteins, p) })}>
                 {t(`tonight.filters.proteins.${p}`)}
               </Chip>
             ))}
-          </Chips>
+          </ChipRow>
         </Section>
         <Section label={t('tonight.filters.nutrition')}>
           <List>
@@ -250,31 +247,31 @@ export function DeckSettingsSheet({ open, onClose, title, settings, onApply, tab
           </List>
         </Section>
         <Section label={t('tonight.filters.cuisine')}>
-          <Chips>
+          <ChipRow gap={3}>
             {FILTER_CUISINES.map((x) => (
               <Chip key={x} pressed={!!f.cuisines?.includes(x)} onPress={() => setFilters({ ...f, cuisines: toggle(f.cuisines, x) })}>
                 {t(`tonight.filters.cuisines.${x}`)}
               </Chip>
             ))}
-          </Chips>
+          </ChipRow>
         </Section>
         <Section label={t('tonight.filters.base')}>
-          <Chips>
+          <ChipRow gap={3}>
             {FILTER_BASES.map((b) => (
               <Chip key={b} pressed={!!f.bases?.includes(b)} onPress={() => setFilters({ ...f, bases: toggle(f.bases, b) })}>
                 {t(`tonight.filters.bases.${b}`)}
               </Chip>
             ))}
-          </Chips>
+          </ChipRow>
         </Section>
         <Section label={t('tonight.filters.spice')}>
-          <Chips>
+          <ChipRow gap={3}>
             {FILTER_SPICES.map((s) => (
               <Chip key={s} pressed={(f.spice ?? 'any') === s} onPress={() => setFilters({ ...f, spice: s === 'any' ? undefined : s })}>
                 {t(`tonight.filters.spices.${s}`)}
               </Chip>
             ))}
-          </Chips>
+          </ChipRow>
         </Section>
         {count > 0 && (
           <Button style={{ marginTop: space(6) }} variant="text" onPress={() => setFilters({})}>{t('tonight.filters.clearAll')}</Button>

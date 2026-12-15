@@ -5,17 +5,16 @@
 // NoEatPicker is the "I don't eat…" step's picker, shared with Us.
 import { useState } from 'react';
 import { View } from 'react-native';
-import { productName, searchGroups, type IngredientGroup } from '@logic/products.ts';
+import { searchGroups, type IngredientGroup } from '@logic/products.ts';
 import { useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
-import { useAllergies, useNoEat, type MemberAllergy, type NoEatExtra } from '@shared/lib/noEat.ts';
+import { allergyLabel, useAllergies, useNoEat, type MemberAllergy, type NoEatExtra } from '@shared/lib/noEat.ts';
 import { groupName, searchProducts, useGroceryCatalog, useIngredientGroups } from '@shared/lib/products.ts';
-import {
-  Avatar, Button, Card, Chip, Icon, List, ListRow, Press, SearchField, Section, Sheet, SheetHeader, T, Tag, toast,
-} from '@/components/ui.tsx';
-import { ChipRow, StepGroup } from '@/features/onboarding/Step.tsx';
+import { Avatar, Button, Card, Chip, ChipRow, Icon, Press, SearchField, Section, Sheet, SheetHeader, T, Tag, toast } from '@/components/ui.tsx';
+import { StepGroup } from '@/features/onboarding/Step.tsx';
+import { PickResults } from './PickResults.tsx';
 import { space, useTheme } from '@/theme/index.tsx';
 
 export { useAllergies };
@@ -29,18 +28,7 @@ export function AllergiesCard() {
   const { data: groups } = useIngredientGroups();
   const [open, setOpen] = useState(false);
 
-  const label = (a: MemberAllergy) => {
-    if (a.allergen) {
-      const x = data?.allergens.find((e) => e.key === a.allergen);
-      return x ? (locale === 'fr' ? x.name_fr : x.name_en) : a.allergen;
-    }
-    if (a.group_key) {
-      const g = groups?.find((x) => x.key === a.group_key);
-      return g ? groupName(g, locale) : a.group_key;
-    }
-    const p = a.ingredient ? catalog?.index.ofIngredient(a.ingredient) : undefined;
-    return p ? productName(p, locale) : a.ingredient ?? '';
-  };
+  const label = (a: MemberAllergy) => allergyLabel(a, { allergens: data?.allergens, groups, catalog }, locale);
   // You first, then the others.
   const people = [...members].sort((a, b) => (a.user_id === userId ? -1 : b.user_id === userId ? 1 : 0));
   const any = (data?.mine.length ?? 0) > 0;
@@ -108,7 +96,7 @@ function AllergiesSheet({ open, onClose, label }: { open: boolean; onClose: () =
             const chosen = mine.find((m) => m.allergen === a.key);
             return (
               <Chip key={a.key} pressed={!!chosen} onPress={() => void (chosen ? remove(chosen) : add({ allergen: a.key }))}>
-                {locale === 'fr' ? a.name_fr : a.name_en}
+                {groupName(a, locale)}
               </Chip>
             );
           })}
@@ -126,17 +114,9 @@ function AllergiesSheet({ open, onClose, label }: { open: boolean; onClose: () =
           <SearchField value={query} onChange={setQuery} placeholder={t('allergies.search')} label={t('allergies.search')}
             onEnter={() => (groupResults[0] ? addGroup(groupResults[0])
               : results[0] && void add({ ingredient: results[0].ingredient! }).then(() => setQuery('')))} />
-          {query.trim() !== '' && results.length + groupResults.length > 0 && (
-            <List>
-              {groupResults.map((g) => (
-                <ListRow key={g.key} title={groupName(g, locale)} meta={t('tastes.groupMeta', { n: g.ingredients.length })}
-                  trailing={<Icon name="plus" size={20} />} onPress={() => addGroup(g)} />
-              ))}
-              {results.map((p) => (
-                <ListRow key={p.id} title={productName(p, locale)} trailing={<Icon name="plus" size={20} />}
-                  onPress={() => { void add({ ingredient: p.ingredient! }); setQuery(''); }} />
-              ))}
-            </List>
+          {query.trim() !== '' && (
+            <PickResults groups={groupResults} products={results} onGroup={addGroup}
+              onProduct={(p) => { void add({ ingredient: p.ingredient! }); setQuery(''); }} />
           )}
         </View>
       </Section>
@@ -168,18 +148,9 @@ export function NoEatPicker() {
         <SearchField value={query} onChange={setQuery} placeholder={t('allergies.searchAny')} label={t('allergies.searchAny')}
           onEnter={() => (groups[0] ? pick(noEat.addGroup(groups[0])) : products[0] && pick(noEat.addProduct(products[0])))} />
         {query.trim() !== '' && (
-          groups.length + products.length > 0 ? (
-            <List>
-              {groups.map((g) => (
-                <ListRow key={g.key} title={groupName(g, locale)} meta={t('tastes.groupMeta', { n: g.ingredients.length })}
-                  trailing={<Icon name="plus" size={20} />} onPress={() => pick(noEat.addGroup(g))} />
-              ))}
-              {products.map((p) => (
-                <ListRow key={p.id} title={productName(p, locale)} trailing={<Icon name="plus" size={20} />}
-                  onPress={() => pick(noEat.addProduct(p))} />
-              ))}
-            </List>
-          ) : <T v="callout" color="muted">{t('allergies.noResult')}</T>
+          groups.length + products.length > 0
+            ? <PickResults groups={groups} products={products} onGroup={(g) => pick(noEat.addGroup(g))} onProduct={(p) => pick(noEat.addProduct(p))} />
+            : <T v="callout" color="muted">{t('allergies.noResult')}</T>
         )}
       </View>
       <StepGroup label={t('allergies.title')}>

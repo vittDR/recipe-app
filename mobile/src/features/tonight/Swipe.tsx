@@ -9,7 +9,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Modal, Platform, View, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
-import * as Haptics from 'expo-haptics';
+import { impact, success, tick } from '@/lib/haptics.ts';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming, type SharedValue,
@@ -319,10 +319,10 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
     onDone,
     onError: () => toast(t('app.error')),
     onDecide: (verdict) => {
-      if (verdict === 'must') void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
-      else void Haptics.impactAsync(verdict === 'yes' ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
+      if (verdict === 'must') success();
+      else impact(verdict === 'yes' ? 'medium' : 'light');
     },
-    onUndo: () => void Haptics.selectionAsync().catch(() => undefined),
+    onUndo: tick,
   });
   const decide = (verdict: Verdict) => {
     if (send(verdict)) pull.set(0);

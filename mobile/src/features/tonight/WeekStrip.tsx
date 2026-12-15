@@ -16,7 +16,7 @@
 // The strip is one continuous row of weeks: it follows the finger and snaps to a Monday.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Animated, Easing, PanResponder, Pressable, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import { tick } from '@/lib/haptics.ts';
 import { Image } from 'expo-image';
 // Gesture handler's, so a sideways drag on the strip turns the week rather than the tab ((tabs)/_layout.tsx).
 import { ScrollView } from 'react-native-gesture-handler';
@@ -207,7 +207,7 @@ export function WeekSheet({ open, onClose, days, loading, today, onToggle, onWee
   const [x] = useState(() => new Animated.Value(0));
   const reduceMotion = useReducedMotion();
   const turn = (step: -1 | 1, go: () => void = () => onWeek(step)) => {
-    void Haptics.selectionAsync().catch(() => undefined);
+    tick();
     if (reduceMotion || !width) {
       x.setValue(0);
       go();

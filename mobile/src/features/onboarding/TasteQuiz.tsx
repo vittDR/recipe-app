@@ -13,7 +13,7 @@
 // goes back.
 import { useEffect, useState } from 'react';
 import { Modal, View } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import { tick } from '@/lib/haptics.ts';
 import { useRouter } from 'expo-router';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -52,8 +52,8 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
   const {
     pool, next, ended, step, started, setStarted, expanded, setExpanded, leaving, returning, answer, undo, canUndo, saveAll,
   } = useTasteQuiz({
-    onAnswer: () => void Haptics.selectionAsync().catch(() => undefined),
-    onUndo: () => void Haptics.selectionAsync().catch(() => undefined),
+    onAnswer: tick,
+    onUndo: tick,
   });
 
   // The last card answered: on to the next step (or back to the profile).

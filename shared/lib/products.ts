@@ -157,3 +157,26 @@ export function avoidsGarlic(rules: { kind: string; product_id: string | null; g
 export function groupName(g: Pick<IngredientGroup, 'name_fr' | 'name_en'>, locale: string): string {
   return locale === 'en' ? g.name_en : g.name_fr;
 }
+
+/** A group's name by key, or the key while the groups aren't loaded. */
+export function groupLabel(key: string, groups: IngredientGroup[] | null | undefined, locale: string): string {
+  const g = groups?.find((x) => x.key === key);
+  return g ? groupName(g, locale) : key;
+}
+
+/** A catalogue item's name by id, '' when it isn't in the catalogue. */
+export function productLabel(id: string, catalog: GroceryCatalog | null | undefined, locale: string): string {
+  const p = catalog?.index.get(id);
+  return p ? productName(p, locale) : '';
+}
+
+/** What a taste rule is about: its group or catalogue item in the app's language, else the text it was saved with. */
+export function ruleLabel(
+  r: { group_key: string | null; product_id: string | null; value: string },
+  catalog: GroceryCatalog | null | undefined, groups: IngredientGroup[] | null | undefined, locale: string,
+): string {
+  const g = r.group_key ? groups?.find((x) => x.key === r.group_key) : undefined;
+  if (g) return groupName(g, locale);
+  const p = r.product_id ? catalog?.index.get(r.product_id) : undefined;
+  return p ? productName(p, locale) : r.value;
+}

@@ -14,6 +14,7 @@ import steak from '../assets/deck/steak.webp';
 import stirFry from '../assets/deck/stir-fry.webp';
 import tacos from '../assets/deck/tacos.webp';
 import type { Diet, Mood } from './types.ts';
+import { seededFrom, shuffle } from '@logic/random.ts';
 
 /** Illustrated recipe cards for the deck fans (Tonight, no match), by the colour of the card. */
 const CARDS = {
@@ -71,27 +72,6 @@ const MOOD_ART: Record<Exclude<Mood, 'any'>, Card[]> = {
   fancy: ['steak', 'mushroomRisotto', 'scallops', 'roastChicken'],
 };
 
-/** A seeded PRNG: FNV-1a hash of the seed, then mulberry32. */
-function seeded(seed: string) {
-  let h = 2166136261;
-  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
-  return () => {
-    h = (h + 0x6d2b79f5) | 0;
-    let t = Math.imul(h ^ (h >>> 15), 1 | h);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function shuffle<T>(items: T[], random: () => number): T[] {
-  const out = [...items];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
-}
-
 /**
  * `n` different cards for a mood, most fitting first (put it in front), and
  * no two of one colour while another card can stand in. Only cards that suit
@@ -100,7 +80,7 @@ function shuffle<T>(items: T[], random: () => number): T[] {
  * when the seed or mood does (a new day, a new deck).
  */
 export function pickDeckArt(seed: string, n: number, mood: Mood | null = 'any', diet: Diet = 'everything'): string[] {
-  const random = seeded(seed);
+  const random = seededFrom(seed);
   const { ok, last } = dietCards(diet);
   const fits = !mood || mood === 'any' ? ok : MOOD_ART[mood].filter((c) => ok.includes(c));
   const order = [...shuffle(fits, random), ...shuffle(ok.filter((c) => !fits.includes(c)), random), ...shuffle(last, random)];

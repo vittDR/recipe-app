@@ -5,7 +5,7 @@
 // the recipe screen are the same value.
 import { useState } from 'react';
 import { View } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import { success, tick } from '@/lib/haptics.ts';
 import { useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
@@ -49,7 +49,7 @@ export function HeartButton({ on, onChange, glass }: { on: boolean; onChange: (o
     <Press accessibilityLabel={on ? t('rating.removeFavorite') : t('rating.addFavorite')} accessibilityState={{ selected: on }}
       hitSlop={glass ? 3 : 0}
       onPress={() => {
-        void Haptics.selectionAsync().catch(() => undefined);
+        tick();
         onChange(!on);
       }}
       style={{
@@ -108,7 +108,7 @@ function RateForm({ onClose, recipe, dateLabel, rating, initialStars }: {
     ));
     setSaving(false);
     if (ok) {
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
+      success();
       onClose();
     }
   };
@@ -130,7 +130,7 @@ function RateForm({ onClose, recipe, dateLabel, rating, initialStars }: {
               <Press key={n} accessibilityRole="radio" accessibilityState={{ checked: stars === n }}
                 accessibilityLabel={`${tn('rating.star', n)} · ${labels[n - 1]}`}
                 onPress={() => {
-                  void Haptics.selectionAsync().catch(() => undefined);
+                  tick();
                   setStars(n);
                 }}
                 style={{ padding: space(1) }}>

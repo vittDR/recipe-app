@@ -169,11 +169,6 @@ export function StepGroup({ label, children, style }: { label: string; children:
   );
 }
 
-/** A row of chips that wraps. */
-export function ChipRow({ children }: { children: ReactNode }) {
-  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2) }}>{children}</View>;
-}
-
 /** An error line under a form. */
 export function ErrorText({ children }: { children: ReactNode }) {
   return <T v="callout" color="danger" accessibilityRole="text">{children}</T>;

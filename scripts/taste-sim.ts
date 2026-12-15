@@ -24,6 +24,7 @@ import {
 import type { RecipeClassification } from '../supabase/functions/_shared/logic/classify.ts';
 import { dishFeature } from '../supabase/functions/_shared/logic/profile.ts';
 import { type PopulationAnswer, populationEffects, populationMean } from '../supabase/functions/_shared/logic/population.ts';
+import { mulberry32 as rng } from '../supabase/functions/_shared/logic/random.ts';
 
 const root = new URL('..', import.meta.url).pathname;
 interface Row {
@@ -42,16 +43,6 @@ const SEEDS = Number(args[args.indexOf('--seeds') + 1]) || 8;
 // Randomness, seeded
 // ---------------------------------------------------------------------------
 
-function rng(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 const gauss = (r: () => number) => Math.sqrt(-2 * Math.log(r() || 1e-9)) * Math.cos(2 * Math.PI * r());
 
 // ---------------------------------------------------------------------------

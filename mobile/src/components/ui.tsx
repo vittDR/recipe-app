@@ -308,6 +308,11 @@ export function CreateRow({ title, meta, onPress }: { title: string; meta?: stri
   );
 }
 
+/** A row of chips (or pills, tags) that wraps. */
+export function ChipRow({ children, gap = 2, style }: { children: ReactNode; gap?: number; style?: StyleProp<ViewStyle> }) {
+  return <View style={[{ flexDirection: 'row', flexWrap: 'wrap', gap: space(gap) }, style]}>{children}</View>;
+}
+
 /** A labelled part of a screen: the small label, an optional hint, then its content. */
 export function Section({ label, hint, action, children, flush, style }: {
   label: string; hint?: string; action?: ReactNode; children: ReactNode; flush?: boolean; style?: StyleProp<ViewStyle>;

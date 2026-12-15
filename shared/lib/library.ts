@@ -7,6 +7,8 @@ import type { TagCatalog } from '@logic/tags.ts';
 import { facetsOf } from './facets.ts';
 import { allTitles } from './recipeText.ts';
 import type { Recipe, RecipeCollection } from './types.ts';
+import { fnv1a } from '@logic/random.ts';
+import { DAY_MS } from '@logic/time.ts';
 
 /** 'social': recipes imported from an Instagram or TikTok post, whatever their collection. */
 export type LibraryFilter = 'all' | RecipeCollection | 'social';
@@ -25,14 +27,7 @@ export const LIBRARY_SELECT = '*, recipe_ingredients(name, quantity, unit, optio
 
 const normalise = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
-/** FNV-1a: a stable number for a string. */
-function hash(s: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
-  return h >>> 0;
-}
-
-const FRESH_MS = 2 * 86_400_000;
+const FRESH_MS = 2 * DAY_MS;
 
 /**
  * The library in a new order each day, so other recipes come up, but the same
@@ -44,7 +39,7 @@ export function dailyOrder<T extends Pick<Recipe, 'id' | 'household_id' | 'creat
   // Only the household's own: the shared library can be (re)seeded any day.
   const fresh = (r: T) => r.household_id !== null && now - Date.parse(r.created_at) < FRESH_MS;
   const newest = rows.filter(fresh);
-  const rest = rows.filter((r) => !fresh(r)).map((r) => [hash(`${day}:${r.id}`), r] as const);
+  const rest = rows.filter((r) => !fresh(r)).map((r) => [fnv1a(`${day}:${r.id}`), r] as const);
   return [...newest, ...rest.sort((a, b) => a[0] - b[0]).map(([, r]) => r)];
 }
 

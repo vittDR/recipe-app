@@ -5,21 +5,21 @@
 // household settings.
 import { useState } from 'react';
 import { View } from 'react-native';
-import { productName, searchGroups } from '@logic/products.ts';
+import { searchGroups } from '@logic/products.ts';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
 import {
   AGE_BANDS, DEFAULT_PORTION, type AgeBand, type Eater, PORTION_MAX, PORTION_MIN, PORTION_STEP, portionText,
 } from '@shared/lib/eaters.ts';
-import { groupName, searchProducts, useGroceryCatalog, useIngredientGroups } from '@shared/lib/products.ts';
+import { allergenName } from '@shared/lib/noEat.ts';
+import { groupLabel, productLabel, searchProducts, useGroceryCatalog, useIngredientGroups } from '@shared/lib/products.ts';
 import { ALLERGENS } from '@shared/lib/tasteLists.ts';
-import {
-  Button, Chip, confirmSheet, Icon, IconButton, Input, List, ListRow, Press, SearchField, Sheet, T, toast,
-} from '@/components/ui.tsx';
-import { ChipRow, StepGroup } from '@/features/onboarding/Step.tsx';
+import { Button, Chip, ChipRow, confirmSheet, IconButton, Input, List, ListRow, Press, SearchField, Sheet, T, toast } from '@/components/ui.tsx';
+import { StepGroup } from '@/features/onboarding/Step.tsx';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
 import { useAllergies } from './Allergies.tsx';
+import { PickResults } from './PickResults.tsx';
 
 type Draft = { name: string; age_band: AgeBand; portion: number; allergens: string[]; never_products: string[]; allergy_groups: string[] };
 
@@ -73,20 +73,11 @@ export function EaterSheet({ open, eater, onClose }: {
   const toggle = <K extends 'allergens' | 'never_products' | 'allergy_groups'>(key: K, v: string) =>
     setDraft((d) => ({ ...d, [key]: d[key].includes(v) ? d[key].filter((x) => x !== v) : [...d[key], v] }));
 
-  const allergenName = (key: string) => {
-    const a = allergies?.allergens.find((x) => x.key === key);
-    return a ? (locale === 'fr' ? a.name_fr : a.name_en) : key;
-  };
-  const productLabel = (id: string) => {
-    const p = catalog?.index.get(id);
-    return p ? productName(p, locale) : '';
-  };
-  const groupLabel = (key: string) => {
-    const g = groups?.find((x) => x.key === key);
-    return g ? groupName(g, locale) : key;
-  };
-  const excluded = [...draft.allergens.map(allergenName), ...draft.allergy_groups.map(groupLabel),
-    ...draft.never_products.map(productLabel).filter(Boolean)];
+  const allergen = (key: string) => allergenName(key, allergies?.allergens, locale);
+  const productOf = (id: string) => productLabel(id, catalog, locale);
+  const groupOf = (key: string) => groupLabel(key, groups, locale);
+  const excluded = [...draft.allergens.map(allergen), ...draft.allergy_groups.map(groupOf),
+    ...draft.never_products.map(productOf).filter(Boolean)];
 
   const save = async () => {
     setBusy(true);
@@ -118,22 +109,15 @@ export function EaterSheet({ open, eater, onClose }: {
           title={t('eaters.noEatOf', { name: draft.name.trim() || t('eaters.thisPerson') })} />
         <View style={{ gap: space(5) }}>
           <SearchField value={query} onChange={setQuery} placeholder={t('ob.noEat.search')} label={t('ob.noEat.search')} />
-          {query.trim() !== '' && results.length + groupResults.length > 0 && (
-            <List>
-              {groupResults.map((g) => (
-                <ListRow key={g.key} title={groupName(g, locale)} meta={t('tastes.groupMeta', { n: g.ingredients.length })}
-                  trailing={<Icon name="plus" size={20} />} onPress={() => { toggle('allergy_groups', g.key); setQuery(''); }} />
-              ))}
-              {results.map((p) => (
-                <ListRow key={p.id} title={productName(p, locale)} trailing={<Icon name="plus" size={20} />}
-                  onPress={() => { toggle('never_products', p.id); setQuery(''); }} />
-              ))}
-            </List>
+          {query.trim() !== '' && (
+            <PickResults groups={groupResults} products={results}
+              onGroup={(g) => { toggle('allergy_groups', g.key); setQuery(''); }}
+              onProduct={(p) => { toggle('never_products', p.id); setQuery(''); }} />
           )}
           <StepGroup label={t('ob.noEat.allergies')}>
             <ChipRow>
               {ALLERGENS.map((key) => (
-                <Chip key={key} pressed={draft.allergens.includes(key)} onPress={() => toggle('allergens', key)}>{allergenName(key)}</Chip>
+                <Chip key={key} pressed={draft.allergens.includes(key)} onPress={() => toggle('allergens', key)}>{allergen(key)}</Chip>
               ))}
             </ChipRow>
           </StepGroup>
@@ -141,13 +125,13 @@ export function EaterSheet({ open, eater, onClose }: {
             <StepGroup label={t('ob.noEat.also')}>
               <ChipRow>
                 {draft.allergy_groups.map((k) => (
-                  <Chip key={k} pressed onRemove={() => toggle('allergy_groups', k)} removeLabel={`${t('app.delete')} ${groupLabel(k)}`}>
-                    {groupLabel(k)}
+                  <Chip key={k} pressed onRemove={() => toggle('allergy_groups', k)} removeLabel={`${t('app.delete')} ${groupOf(k)}`}>
+                    {groupOf(k)}
                   </Chip>
                 ))}
                 {draft.never_products.map((id) => (
-                  <Chip key={id} pressed onRemove={() => toggle('never_products', id)} removeLabel={`${t('app.delete')} ${productLabel(id)}`}>
-                    {productLabel(id)}
+                  <Chip key={id} pressed onRemove={() => toggle('never_products', id)} removeLabel={`${t('app.delete')} ${productOf(id)}`}>
+                    {productOf(id)}
                   </Chip>
                 ))}
               </ChipRow>

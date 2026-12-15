@@ -2,6 +2,7 @@
 // ingredients would add to the list, and putting the ticked lines on it
 // through the list's queue. Used by AddToListSheet.
 
+import { DAY_MS } from '@logic/time.ts';
 import { AT_HOME_DAYS, mergeTarget, proposeListItems, type CombinedProposal, type ListProposal } from '@logic/groceries.ts';
 import type { PartFactors } from '@logic/portions.ts';
 import { isLiquid, sectionOf } from '@logic/products.ts';
@@ -25,7 +26,7 @@ export async function loadProposalsMany(
   householdId: string,
   recipes: RecipeIngredient[][],
 ): Promise<ListProposal<RecipeIngredient>[][]> {
-  const since = new Date(Date.now() - AT_HOME_DAYS * 86_400_000).toISOString();
+  const since = new Date(Date.now() - AT_HOME_DAYS * DAY_MS).toISOString();
   const [items, staples, ingredientCatalog] = await Promise.all([
     supabase.from('grocery_items').select('*, product:products(ingredient)').eq('household_id', householdId)
       .or(`cleared_at.is.null,checked_at.gte.${since}`),

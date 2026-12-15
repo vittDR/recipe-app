@@ -23,6 +23,7 @@ import { householdDefaults } from './deckSettings.ts';
 import { useGroceryCatalog, useIngredientGroups } from './products.ts';
 import { FAV_MS, LEAVE_MS } from './swipeQueue.ts';
 import type { Recipe, TasteRule, Verdict } from './types.ts';
+import { mulberry32 } from '@logic/random.ts';
 
 export type QuizRow = Omit<ClassifiableRow, 'recipe_ingredients' | 'steps'> & Pick<Recipe, 'id' | 'image_path' | 'language' | 'translations' | 'title' | 'tags' | 'steps' | 'kcal_per_serving' | 'protein_g_per_serving'> & {
   recipe_ingredients: (ClassifiableRow['recipe_ingredients'][number] & { product_id: string | null })[];
@@ -33,18 +34,6 @@ type SignalRow = { recipe_id: string | null; other_recipe_id: string | null; kin
 
 /** One answer this visit: the deck's verdicts (no "sometimes" any more). */
 type Decision = { dish: QuizDish; value: Verdict };
-
-/** Seeded, so the same answers pick the same next dish. */
-export function seeded(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 /** The library's dishes, this person's rules and their earlier quiz answers. */
 export async function loadQuiz(userId: string) {
@@ -152,7 +141,7 @@ export function useTasteQuiz({ onAnswer, onUndo }: QuizOptions = {}) {
   // What to ask next: a dish, or nothing left.
   const next = useMemo((): { kind: 'card'; dish: QuizDish } | null => {
     if (!pool) return null;
-    const random = seeded(seed + history.length);
+    const random = mulberry32(seed + history.length);
     const options = { prior: prior.prior, featureMean: prior.featureMean };
     if (history.length < QUIZ_CARDS) {
       // Dishes not answered before first; on a quiz retaken many times, earlier ones again.

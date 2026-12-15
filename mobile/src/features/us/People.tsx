@@ -5,7 +5,7 @@ import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useI18n } from '@platform/i18n';
 import { joinedAgo, type Person } from '@shared/lib/people.ts';
-import { Avatar, Card, Icon, Press, T } from '@/components/ui.tsx';
+import { Avatar, Card, ChipRow, Icon, Press, T } from '@/components/ui.tsx';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
 
 export function YouCard({ person }: { person: Person }) {
@@ -45,13 +45,13 @@ export function MemberCard({ person, style }: { person: Person; style?: StylePro
         </View>
       </View>
       {person.chips.length > 0 && (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2) }}>
+        <ChipRow>
           {person.chips.map((x) => (
             <View key={x.key} style={{ minHeight: 28, justifyContent: 'center', paddingHorizontal: space(3), borderRadius: radius.sm, backgroundColor: bg }}>
               <Text style={[type.footnote, { color: fg, fontWeight: '500' }]}>{x.label}</Text>
             </View>
           ))}
-        </View>
+        </ChipRow>
       )}
     </Card>
   );
