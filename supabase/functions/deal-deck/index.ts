@@ -87,7 +87,8 @@ serve(async (req) => {
   const requested = Array.isArray(body.who_eating) ? body.who_eating as unknown[] : householdUsers;
   const eaters = [...new Set([userId, ...requested])].filter((u): u is string => typeof u === 'string' && householdUsers.includes(u));
   // People who eat but don't choose: only this household's, and all of them when not said.
-  const { data: eaterRows, error: eatersErr } = await admin.from('household_eaters').select('id, allergens, never_products, allergy_groups').eq('household_id', householdId);
+  const { data: eaterRows, error: eatersErr } = await admin.from('household_eaters')
+    .select('id, member_allergies(allergen, group_key), taste_rules(kind, product_id)').eq('household_id', householdId);
   if (eatersErr) return failed('household_eaters', eatersErr);
   const extraEaters = (eaterRows ?? []).filter((e) => !Array.isArray(body.extra_eaters) || (body.extra_eaters as unknown[]).includes(e.id));
 
@@ -343,12 +344,12 @@ serve(async (req) => {
     // Recipes needing an appliance the household lacks are never dealt (null: never asked).
     appliances: (household?.equipment as string[] | null | undefined) ?? null,
     // What the extra eaters at the table don't eat rules recipes out, like a member's.
+    // Stored like a member's: allergies in member_allergies, "never" items in taste_rules.
     extraEaters: extraEaters.map((e) => ({
-      never: (e.never_products ?? []) as string[],
-      allergies: [
-        ...((e.allergens ?? []) as string[]).flatMap((allergen) => allergyIngredients({ allergen })),
-        ...((e.allergy_groups ?? []) as string[]).flatMap((group_key) => allergyIngredients({ group_key })),
-      ],
+      never: ((e.taste_rules ?? []) as { kind: string; product_id: string | null }[])
+        .flatMap((r) => (r.kind === 'never' && r.product_id ? [r.product_id] : [])),
+      allergies: ((e.member_allergies ?? []) as { allergen: string | null; group_key: string | null }[])
+        .flatMap((a) => allergyIngredients(a)),
     })),
     // Recipe lines are named by catalogue ingredient ("chicken breast"); list
     // lines by their French product name, so compare on the product's ingredient.

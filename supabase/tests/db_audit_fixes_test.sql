@@ -54,7 +54,8 @@ update households set timezone = 'Europe/Paris' where id = :'hd';
 -- ---------------------------------------------------------------------------
 create function pg_temp.live_versions() returns jsonb language sql as $$
   select jsonb_build_object(
-    'products', md5(coalesce((select string_agg(p::text, '|' order by p.id) from public.products p where p.household_id is null), '')),
+    'products', md5(coalesce((select string_agg(p::text, '|' order by p.id) from public.products p where p.household_id is null), '')
+                    || coalesce((select string_agg(r::text, '|' order by r.product_id, r.region) from public.product_regions r), '')),
     'ingredients', md5(coalesce((select string_agg(c::text, '|' order by c.name) from public.ingredient_catalog c), '')),
     'tags', md5(coalesce((select string_agg(t::text, '|' order by t.id) from public.tag_catalog t where t.household_id is null), '')))
 $$;

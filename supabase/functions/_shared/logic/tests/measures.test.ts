@@ -5,7 +5,7 @@ import {
   untokenise, usKitchenAmount, usShopAmount, type MeasureFormat,
 } from '../measures.ts';
 import { detectRegion, measureSystemOf, regionalAllergens } from '../region.ts';
-import { forRegion, packSizeColumns, unitsFor, unitsInRegion } from '../products.ts';
+import { forRegion, listedIn, packSizeColumns, unitsFor, unitsInRegion, type ProductRegion } from '../products.ts';
 import { addAmounts, measureKey, shopUnitsFor } from '../units.ts';
 import { toMetric } from '../ingredients.ts';
 
@@ -204,24 +204,35 @@ test('regionalAllergens: the region\'s major ones first, in its order and words,
 });
 
 test('forRegion: a region\'s own pack size, else the EU\'s in its measures', () => {
-  const milk = { default_unit: 'l', default_qty: 2, suggested_units: ['l', 'bottle'], region_defaults: { us: { unit: 'gal', qty: 0.5, units: ['gal', 'qt'] } } };
+  const us = (o: Partial<ProductRegion>): ProductRegion =>
+    ({ region: 'us', default_unit: null, default_qty: null, suggested_units: [], listed: true, ...o });
+  const milk = { default_unit: 'l', default_qty: 2, suggested_units: ['l', 'bottle'],
+    product_regions: [us({ default_unit: 'gal', default_qty: 0.5, suggested_units: ['gal', 'qt'] })] };
   assert.deepEqual(forRegion(milk, 'eu'), milk);
   assert.deepEqual(pick(forRegion(milk, 'us')), { default_unit: 'gal', default_qty: 0.5, suggested_units: ['gal', 'qt'] });
-  const mince = { default_unit: 'g', default_qty: 400, suggested_units: ['g', 'kg', 'pack'], region_defaults: {} };
+  const mince = { default_unit: 'g', default_qty: 400, suggested_units: ['g', 'kg', 'pack'], product_regions: [] };
   assert.deepEqual(pick(forRegion(mince, 'us')), { default_unit: 'oz', default_qty: 14, suggested_units: ['oz', 'lb', 'pack'] });
-  const herbs = { default_unit: 'bunch', default_qty: 1, suggested_units: [], region_defaults: {} };
+  // A row that only unlists it keeps the EU's, converted.
+  const unlisted = { ...mince, product_regions: [us({ listed: false })] };
+  assert.deepEqual(pick(forRegion(unlisted, 'us')), { default_unit: 'oz', default_qty: 14, suggested_units: ['oz', 'lb', 'pack'] });
+  assert.equal(listedIn(unlisted, 'us'), false);
+  assert.equal(listedIn(unlisted, 'eu'), true);
+  assert.equal(listedIn({}, 'us'), true, 'no rows: sold everywhere');
+  const herbs = { default_unit: 'bunch', default_qty: 1, suggested_units: [] };
   assert.deepEqual(pick(forRegion(herbs, 'us')), { default_unit: 'bunch', default_qty: 1, suggested_units: [] });
   assert.deepEqual(unitsFor({ default_aisle: 'meat_fish' }, 'us'), ['oz', 'lb', 'piece', 'pack']);
   assert.deepEqual(unitsInRegion(['l', 'bottle', 'ml'], 'us'), ['qt', 'gal', 'bottle', 'floz']);
 });
 
-test('packSizeColumns: the EU\'s in the columns, another region\'s in region_defaults', () => {
+test('packSizeColumns: the EU\'s in the columns, another region\'s in product_regions', () => {
   const d = { default_qty: 1, default_unit: 'lb', suggested_units: ['lb', 'oz'] };
-  assert.deepEqual(packSizeColumns({ household_id: null, region_defaults: {} }, 'eu', d), d);
-  assert.deepEqual(packSizeColumns({ household_id: null, region_defaults: { us: { unit: 'oz' } } }, 'us', d),
-    { region_defaults: { us: { unit: 'lb', qty: 1, units: ['lb', 'oz'] } } });
-  assert.deepEqual(packSizeColumns({ household_id: 'h', region_defaults: {} }, 'us', d), d, 'a household\'s own item');
-  assert.deepEqual(packSizeColumns(null, 'us', d), { region_defaults: { us: { unit: 'lb', qty: 1, units: ['lb', 'oz'] } } }, 'new shared item');
+  const row = { region: 'us', default_unit: 'lb', default_qty: 1, suggested_units: ['lb', 'oz'], listed: true };
+  assert.deepEqual(packSizeColumns({ household_id: null }, 'eu', d), { product: d, region: null });
+  assert.deepEqual(packSizeColumns({ household_id: null, product_regions: [{ ...row, default_unit: 'oz' }] }, 'us', d), { product: {}, region: row });
+  assert.deepEqual(packSizeColumns({ household_id: null, product_regions: [{ ...row, listed: false }] }, 'us', d),
+    { product: {}, region: { ...row, listed: false } }, 'keeps it unlisted');
+  assert.deepEqual(packSizeColumns({ household_id: 'h' }, 'us', d), { product: d, region: null }, 'a household\'s own item');
+  assert.deepEqual(packSizeColumns(null, 'us', d), { product: {}, region: row }, 'new shared item');
 });
 
 const pick = (p: { default_unit?: string | null; default_qty?: number | null; suggested_units?: string[] }) =>

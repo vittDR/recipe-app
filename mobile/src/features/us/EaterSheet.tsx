@@ -10,7 +10,7 @@ import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
 import {
-  AGE_BANDS, DEFAULT_PORTION, type AgeBand, type Eater, PORTION_MAX, PORTION_MIN, PORTION_STEP, portionText,
+  AGE_BANDS, DEFAULT_PORTION, type AgeBand, type Eater, PORTION_MAX, PORTION_MIN, PORTION_STEP, portionText, saveEater,
 } from '@shared/lib/eaters.ts';
 import { allergenName } from '@shared/lib/noEat.ts';
 import { groupLabel, productLabel, searchProducts, useGroceryCatalog, useIngredientGroups } from '@shared/lib/products.ts';
@@ -76,10 +76,7 @@ export function EaterSheet({ open, eater, onClose }: {
 
   const save = async () => {
     setBusy(true);
-    const row = { ...draft, name: draft.name.trim() };
-    const { error } = eater
-      ? await supabase.from('household_eaters').update(row).eq('id', eater.id)
-      : await supabase.from('household_eaters').insert(row);
+    const { error } = await saveEater(eater?.id ?? null, draft);
     setBusy(false);
     if (error) {
       toast(t('app.error'));
