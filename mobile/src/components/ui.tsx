@@ -564,6 +564,56 @@ export function fitText(text: string, minChars = 1): TextStyle | null {
   return { width: `${Math.max(minChars, text.length) + 0.5}ch` as unknown as number };
 }
 
+/**
+ * A number typed in place, its unit after it: tapping it opens the number pad
+ * (up to 4 digits), and it applies on blur or Done. `onCommit` gets the
+ * number, or null for an empty field; the caller clamps it.
+ */
+export function NumberField({ value, shown = String(value), onCommit, label, unit, v = 'headline', unitV = 'callout', minChars = 1 }: {
+  value: number;
+  /** The value as shown when not editing (formatted for the locale). */
+  shown?: string;
+  onCommit: (n: number | null) => void;
+  label: string;
+  unit: string;
+  v?: TypeName;
+  unitV?: TypeName;
+  /** The web width, in digits, it never shrinks below. */
+  minChars?: number;
+}) {
+  const { c } = useTheme();
+  const [draft, setDraft] = useState<string | null>(null);
+  const text = draft ?? shown;
+  const commit = () => {
+    if (draft === null) return;
+    const n = Number.parseInt(draft, 10);
+    onCommit(Number.isFinite(n) ? n : null);
+    setDraft(null);
+  };
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space(1) }}>
+      <TextInput accessibilityLabel={label} value={text} keyboardType="number-pad" returnKeyType="done" selectTextOnFocus
+        onFocus={() => setDraft(String(value))} onChangeText={(t) => setDraft(t.replace(/\D/g, '').slice(0, 4))}
+        onBlur={commit} onSubmitEditing={commit}
+        style={[type[v], { color: c.ink, fontVariant: ['tabular-nums'], padding: 0, minWidth: 12, textAlign: 'right' }, fitText(text, minChars)]} />
+      <T v={unitV} color="muted">{unit}</T>
+    </View>
+  );
+}
+
+/** A small round − or + on a sunken disc, dimmed when it can't go further. */
+export function RoundStep({ name, label, onPress, disabled, size = 32 }: {
+  name: IconName; label: string; onPress: () => void; disabled?: boolean; size?: number;
+}) {
+  const { c } = useTheme();
+  return (
+    <Press onPress={onPress} disabled={disabled} accessibilityLabel={label} hitSlop={size >= 32 ? 6 : 8}
+      style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: c.sunken, opacity: disabled ? 0.4 : 1 }}>
+      <Icon name={name} size={size >= 32 ? 18 : 16} color={c.ink} />
+    </Press>
+  );
+}
+
 /** A text box on a white card. */
 export function Input({ style, ...props }: TextInputProps) {
   const { c, shadow, scheme } = useTheme();

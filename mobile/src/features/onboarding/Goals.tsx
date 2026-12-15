@@ -9,46 +9,32 @@
 // fibre get its numbers but stay off unless they were on. The changed cards
 // flash, and a toast offers Undo.
 import { useEffect, useState } from 'react';
-import { BackHandler, TextInput, View } from 'react-native';
-import { Stack, useRouter } from 'expo-router';
+import { BackHandler, View } from 'react-native';
+import { Stack } from 'expo-router';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
 import { initialMacros, MACRO_COLUMN, MACRO_ICONS, MACROS, type MacroState, withEstimate } from '@shared/lib/goals.ts';
 import type { Goal } from '@shared/lib/types.ts';
-import { Card, fitText, Icon, Press, Stepper, Switch, T, toast } from '@/components/ui.tsx';
-import { radius, space, type, useTheme } from '@/theme/index.tsx';
+import { Card, Icon, NumberField, Press, Stepper, Switch, T, toast } from '@/components/ui.tsx';
+import { radius, space, useTheme } from '@/theme/index.tsx';
 import { MacroHelper } from './MacroHelper.tsx';
-import { useSetup } from './setup.ts';
+import { useStepFlow } from './setup.ts';
 import { Slider } from './Slider.tsx';
 import { ErrorText, Step } from './Step.tsx';
 
 /**
  * The target, typed: tap the number to edit it. Saved when you leave the
- * field or press Done; kept within the slider's range, and an empty or
- * unreadable entry puts the previous value back.
+ * field or press Done; kept within the slider's range, and an empty entry
+ * puts the previous value back.
  */
 function MacroValue({ value, min, max, unit, label, onValue }: {
   value: number; min: number; max: number; unit: string; label: string; onValue: (v: number) => void;
 }) {
   const { locale } = useI18n();
-  const { c } = useTheme();
-  const [draft, setDraft] = useState<string | null>(null);
-  const shown = draft ?? value.toLocaleString(locale);
-  const commit = () => {
-    if (draft === null) return;
-    const n = Number.parseInt(draft.replace(/\D/g, ''), 10);
-    if (Number.isFinite(n)) onValue(Math.min(max, Math.max(min, n)));
-    setDraft(null);
-  };
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
-      <TextInput value={shown} keyboardType="number-pad" returnKeyType="done" selectTextOnFocus accessibilityLabel={`${label} (${unit})`}
-        onFocus={() => setDraft(String(value))} onChangeText={(v) => setDraft(v.replace(/\D/g, '').slice(0, 4))}
-        onBlur={commit} onSubmitEditing={commit}
-        style={[type['title-s'], { color: c.ink, padding: 0, textAlign: 'right', fontVariant: ['tabular-nums'] }, fitText(shown, 2)]} />
-      <T v="footnote" color="muted">{unit}</T>
-    </View>
+    <NumberField value={value} shown={value.toLocaleString(locale)} label={`${label} (${unit})`} unit={unit} v="title-s" unitV="footnote" minChars={2}
+      onCommit={(n) => n !== null && onValue(Math.min(max, Math.max(min, n)))} />
   );
 }
 
@@ -84,8 +70,7 @@ export function GoalsScreen({ editing }: { editing?: boolean }) {
   const { t, locale } = useI18n();
   const { c } = useTheme();
   const { userId, goals, refresh } = useSession();
-  const router = useRouter();
-  const setup = useSetup('goals');
+  const flow = useStepFlow('goals', editing, { skip: false });
   const [state, setState] = useState<MacroState>(() => initialMacros(goals));
   const [servings, setServings] = useState(goals?.servings ?? 1);
   const [busy, setBusy] = useState(false);
@@ -123,8 +108,7 @@ export function GoalsScreen({ editing }: { editing?: boolean }) {
     }
     await refresh();
     setBusy(false);
-    if (editing) router.back();
-    else setup.next();
+    flow.done();
   };
 
   // While the calculator is open, the swipe back would leave Goals: its × closes it instead.
@@ -152,9 +136,9 @@ export function GoalsScreen({ editing }: { editing?: boolean }) {
   return (
     <>
       {gesture}
-      <Step back={editing ? true : setup.back} progress={editing ? undefined : setup}
+      <Step {...flow.stepProps}
         title={t('goals.title')}
-        action={{ label: editing ? t('app.save') : undefined, onPress: () => void save(), disabled: busy }}>
+        action={{ label: flow.actionLabel, onPress: () => void save(), disabled: busy }}>
         <View style={{ gap: space(3) }}>
           <Press onPress={() => setHelpPage(1)} accessibilityLabel={`${t('macroHelp.entryTitle')}, ${t('macroHelp.entryAction')}`}>
             <Card style={{ flexDirection: 'row', alignItems: 'center', gap: space(4) }}>

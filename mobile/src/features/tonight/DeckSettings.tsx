@@ -6,7 +6,7 @@
 // bar in the deal card shows who, time and mood and opens them. The settings,
 // choices and labels are shared (shared/lib/deckOptions.ts).
 import { useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import {
   type DeckFilters, FILTER_BASES, FILTER_CUISINES, FILTER_SPICES, filterCount, MAX_KCAL_LIMIT, MIN_PROTEIN_LIMIT, proteinsForDiet,
 } from '@logic/deckFilters.ts';
@@ -19,9 +19,9 @@ import type { Diet } from '@shared/lib/types.ts';
 import { toggledIn } from '@shared/lib/sets.ts';
 import { AnyIcon, DeckFields, TimeIcon } from '@/components/Choice.tsx';
 import {
-  Avatar, Button, Chip, ChipRow, fitText, Icon, type IconName, List, ListRow, Press, Section, Sheet, SheetHeader, T,
+  Avatar, Button, Chip, ChipRow, Icon, type IconName, List, ListRow, NumberField, Press, RoundStep, Section, Sheet, SheetHeader, T,
 } from '@/components/ui.tsx';
-import { radius, space, touch, type, useTheme } from '@/theme/index.tsx';
+import { radius, space, touch, useTheme } from '@/theme/index.tsx';
 
 export {
   type DeckSettings, EFFORTS, everyone, hasOthers, MOODS, type Table, tablePortions, TIMES, useDeckLabels,
@@ -122,33 +122,6 @@ export function DeckSettingsBar({ settings, table, onOpen, inCard }: {
 }
 
 /**
- * The stepper's value, typed directly: tapping it opens the numeric keypad.
- * Only the number is typed (the unit stays after it); it applies on blur or
- * Done, capped at `max`, and an empty field or 0 lifts the limit.
- */
-function AmountValue({ label, unit, value, max, onChange }: {
-  label: string; unit: string; value: number; max: number; onChange: (v: number | undefined) => void;
-}) {
-  const { c } = useTheme();
-  const [draft, setDraft] = useState<string | null>(null);
-  const commit = () => {
-    if (draft === null) return;
-    const n = Number.parseInt(draft, 10);
-    onChange(Number.isFinite(n) && n > 0 ? Math.min(n, max) : undefined);
-    setDraft(null);
-  };
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space(1) }}>
-      <TextInput accessibilityLabel={label} value={draft ?? String(value)} keyboardType="number-pad" returnKeyType="done" selectTextOnFocus
-        onFocus={() => setDraft(String(value))} onChangeText={(v) => setDraft(v.replace(/\D/g, '').slice(0, 4))}
-        onBlur={commit} onSubmitEditing={commit}
-        style={[type.headline, { color: c.ink, fontVariant: ['tabular-nums'], padding: 0, minWidth: 12, textAlign: 'right' }, fitText(draft ?? String(value))]} />
-      <T v="callout" color="muted">{unit}</T>
-    </View>
-  );
-}
-
-/**
  * A nutrition limit as a settings row: icon tile, name, "per serving", then a
  * − value + stepper whose value can be typed. Unset, the stepper is a "No
  * limit" pill that starts it at `start`; stepping below `min` lifts the limit again.
@@ -159,12 +132,6 @@ function NutritionRow({ icon, label, unit, value, start, step, min, max, onChang
 }) {
   const { t } = useI18n();
   const { c } = useTheme();
-  const stepBtn = (name: IconName, a11y: string, onPress: () => void, disabled?: boolean) => (
-    <Press onPress={onPress} disabled={disabled} accessibilityLabel={a11y} hitSlop={6}
-      style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: c.sunken, opacity: disabled ? 0.4 : 1 }}>
-      <Icon name={name} size={18} color={c.ink} />
-    </Press>
-  );
   return (
     <ListRow tile="plain" icon={icon} title={label} meta={t('recipe.perServing')}
       trailing={value == null ? (
@@ -173,9 +140,10 @@ function NutritionRow({ icon, label, unit, value, start, step, min, max, onChang
         </Press>
       ) : (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
-          {stepBtn('minus', `${label} −`, () => onChange(value - step < min ? undefined : value - step))}
-          <AmountValue label={label} unit={unit} value={value} max={max} onChange={onChange} />
-          {stepBtn('plus', `${label} +`, () => onChange(Math.min(max, value + step)), value >= max)}
+          <RoundStep name="minus" label={`${label} −`} onPress={() => onChange(value - step < min ? undefined : value - step)} />
+          {/* Typed: capped at max; empty or 0 lifts the limit. */}
+          <NumberField label={label} unit={unit} value={value} onCommit={(n) => onChange(n && n > 0 ? Math.min(n, max) : undefined)} />
+          <RoundStep name="plus" label={`${label} +`} onPress={() => onChange(Math.min(max, value + step))} disabled={value >= max} />
         </View>
       )} />
   );
@@ -299,10 +267,7 @@ export function DeckSettingsSheet({ open, onClose, title, settings, onApply, tab
     </Press>
   );
   const step = (name: IconName, a11y: string, n: number, disabled: boolean) => (
-    <Press onPress={() => setGuests(n)} disabled={disabled} accessibilityLabel={a11y} hitSlop={8}
-      style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: c.sunken, opacity: disabled ? 0.4 : 1 }}>
-      <Icon name={name} size={16} color={c.ink} />
-    </Press>
+    <RoundStep name={name} label={a11y} onPress={() => setGuests(n)} disabled={disabled} size={28} />
   );
 
   // Members first (you deal, so you swipe: your card stays on; leaving the

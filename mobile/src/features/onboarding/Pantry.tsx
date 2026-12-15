@@ -4,7 +4,6 @@
 // Only tiles whose state changed are written, so items added or learned one
 // by one (record_list_choices) stay.
 import { useEffect, useMemo, useState } from 'react';
-import { useRouter } from 'expo-router';
 import { useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
@@ -14,16 +13,15 @@ import { useGroceryCatalog } from '@shared/lib/products.ts';
 import { toggled } from '@shared/lib/sets.ts';
 import { useAsync } from '@shared/lib/useAsync.ts';
 import { toast } from '@/components/ui.tsx';
-import { useSetup } from './setup.ts';
+import { useStepFlow } from './setup.ts';
 import { Step } from './Step.tsx';
 import { Tile, TileGrid } from './Tiles.tsx';
 
 export function PantryScreen({ editing }: { editing?: boolean }) {
   const { t } = useI18n();
-  const router = useRouter();
   const { household } = useSession();
   const hid = household!.id;
-  const setup = useSetup('pantry');
+  const flow = useStepFlow('pantry', editing);
   const { data: catalog } = useGroceryCatalog(hid);
   const save = useSave();
   const [have, setHave] = useState<Set<PantryGroup> | null>(null);
@@ -68,14 +66,13 @@ export function PantryScreen({ editing }: { editing?: boolean }) {
     ]);
     setBusy(false);
     if (!saved.every(Boolean)) return;
-    if (editing) router.back();
-    else setup.next();
+    flow.done();
   };
 
   return (
-    <Step back={editing ? true : setup.back} progress={editing ? undefined : setup} onSkip={editing ? undefined : setup.next}
+    <Step {...flow.stepProps}
       title={t('ob.pantry.title')}
-      action={{ label: editing ? t('app.save') : undefined, onPress: () => void next(), disabled: busy || !have }}>
+      action={{ label: flow.actionLabel, onPress: () => void next(), disabled: busy || !have }}>
       <TileGrid>
         {PANTRY_GROUPS.map((g) => (
           <Tile key={g} on={!!have?.has(g)} onPress={() => toggle(g)} path={PANTRY_PATHS[g]}
