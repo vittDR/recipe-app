@@ -1,7 +1,7 @@
 // The household's grocery products, stores and section order, live on both phones.
 
 import { storeKey } from '@logic/groceries.ts';
-import { forRegion, groupsFrom, ProductIndex, productName, type HouseholdProduct, type IngredientGroup, type Product } from '@logic/products.ts';
+import { forRegion, groupsFrom, listedIn, PRODUCT_SELECT, ProductIndex, productName, type HouseholdProduct, type IngredientGroup, type Product } from '@logic/products.ts';
 import type { Region } from '@logic/region.ts';
 import { forgetCatalogueVersions, peekCatalogue, readCache, sharedCatalogue, writeCache } from './cache.ts';
 import { useLive } from '@platform/hooks';
@@ -51,7 +51,7 @@ export interface GroceryCatalog {
 /** The shared catalogue: kept on the phone, downloaded again only when it changed. */
 const sharedProducts = sharedCatalogue<Product[]>(
   'products',
-  async () => must(await supabase.from('products').select('*').is('household_id', null)) as Product[],
+  async () => must(await supabase.from('products').select(PRODUCT_SELECT).is('household_id', null)) as Product[],
 );
 
 /** After editing the shared catalogue: the next load checks for the new version. */
@@ -69,8 +69,8 @@ interface HouseholdRows {
 }
 
 function buildCatalog(shared: Product[], h: HouseholdRows, region: Region): GroceryCatalog {
-  // Pack sizes and units as the household's shops sell them (forRegion).
-  const products = [...h.own, ...shared].map((p) => forRegion(p, region));
+  // Only what the household's shops sell, in their pack sizes and units (forRegion).
+  const products = [...h.own, ...shared.filter((p) => listedIn(p, region))].map((p) => forRegion(p, region));
   const sections = [
     ...h.aisles.map((a) => ({ key: a.aisle as string, position: a.position })),
     ...h.stores.map((s) => ({ key: storeKey(s.id), position: s.position })),

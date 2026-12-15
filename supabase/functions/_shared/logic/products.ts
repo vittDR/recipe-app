@@ -24,17 +24,35 @@ export interface Product {
   /** Units that make sense for it, the default first. */
   suggested_units?: string[];
   /**
-   * Another region's defaults where its shops sell it differently (milk by
-   * the half gallon in the US); the columns above are the EU's. Use forRegion().
+   * What a region does differently, for the shared catalogue (milk by the
+   * half gallon in the US, or not sold there); the columns above are the
+   * global (EU) ones. Fetched as `select('*, product_regions(*)')`. Use forRegion().
    */
-  region_defaults?: Partial<Record<Region, RegionDefaults>>;
+  product_regions?: ProductRegion[];
 }
 
-/** A region's own pack size and units for a product (products.region_defaults). */
-export interface RegionDefaults {
-  unit?: string | null;
-  qty?: number | null;
-  units?: string[];
+/** A region's own pack size and units for a shared product (public.product_regions). */
+export interface ProductRegion {
+  product_id?: string;
+  region: Region;
+  default_unit: string | null;
+  default_qty: number | null;
+  suggested_units: string[];
+  /** False: not sold in that region. */
+  listed: boolean;
+}
+
+/** The select that brings a product's regional rows along. */
+export const PRODUCT_SELECT = '*, product_regions(region, default_unit, default_qty, suggested_units, listed)';
+
+/** Its row for a region, if that region does anything differently. */
+export function regionRow(p: Pick<Product, 'product_regions'>, region: Region | null | undefined): ProductRegion | undefined {
+  return region ? p.product_regions?.find((r) => r.region === region) : undefined;
+}
+
+/** Whether the region's shops sell it (a household's own item: always). */
+export function listedIn(p: Pick<Product, 'product_regions'>, region: Region | null | undefined): boolean {
+  return regionRow(p, region)?.listed !== false;
 }
 
 /** What a household remembers about a product. */
@@ -263,15 +281,17 @@ export function unitsInRegion(units: string[], region: Region | null | undefined
 
 /**
  * A product as a region's household sees it: its region's own pack size and
- * units where it has them (region_defaults), else the EU's, in the region's
+ * units where it has them (product_regions), else the EU's, in the region's
  * measures (500 g of minced beef reads 1 lb in the US). The EU's is the
  * product as stored.
  */
-export function forRegion<P extends Pick<Product, 'default_unit' | 'default_qty' | 'suggested_units' | 'region_defaults'>>(p: P, region: Region | null | undefined): P {
-  if (!region || region === 'eu') return p;
-  const own = p.region_defaults?.[region];
-  if (own) return { ...p, default_unit: own.unit ?? null, default_qty: own.qty ?? null, suggested_units: own.units ?? [] };
-  if (measureSystemOf(region) !== 'us') return p;
+export function forRegion<P extends Pick<Product, 'default_unit' | 'default_qty' | 'suggested_units' | 'product_regions'>>(p: P, region: Region | null | undefined): P {
+  const own = regionRow(p, region);
+  // A row that only says listed or not keeps the global amounts.
+  if (own && (own.default_unit || own.default_qty !== null || own.suggested_units.length)) {
+    return { ...p, default_unit: own.default_unit, default_qty: own.default_qty, suggested_units: own.suggested_units };
+  }
+  if (!region || measureSystemOf(region) !== 'us') return p;
   const amount = usShopAmount(p.default_qty ?? null, p.default_unit ?? null);
   // Without a quantity, still the US unit ("– oz" rather than "– g").
   const unit = amount.quantity === null && p.default_unit ? unitsInRegion([p.default_unit], region)[0] : amount.unit;
@@ -303,18 +323,19 @@ const AISLE_UNITS: Record<Aisle, string[]> = {
 };
 
 /**
- * The columns that save a product's pack size, as a region's household set
- * it: the EU's are the product's own columns; another region's go in
- * region_defaults on the shared catalogue, so each region keeps its own. A
- * household's own item is in its own region's measures already.
+ * Where a pack size edit is saved, as a region's household set it: the EU's
+ * in the product's own columns; another region's in its product_regions row
+ * on the shared catalogue, so each region keeps its own. A household's own
+ * item is in its own region's measures already.
  */
 export function packSizeColumns(
-  p: Pick<Product, 'household_id' | 'region_defaults'> | null,
+  p: Pick<Product, 'household_id' | 'product_regions'> | null,
   region: Region | null | undefined,
   d: { default_qty: number | null; default_unit: string | null; suggested_units: string[] },
-): Partial<Pick<Product, 'default_qty' | 'default_unit' | 'suggested_units' | 'region_defaults'>> {
-  if (!region || region === 'eu' || p?.household_id) return d;
-  return { region_defaults: { ...(p?.region_defaults ?? {}), [region]: { unit: d.default_unit, qty: d.default_qty, units: d.suggested_units } } };
+): { product: Partial<Pick<Product, 'default_qty' | 'default_unit' | 'suggested_units'>>; region: Omit<ProductRegion, 'product_id'> | null } {
+  if (!region || region === 'eu' || p?.household_id) return { product: d, region: null };
+  const listed = p ? listedIn(p, region) : true;
+  return { product: {}, region: { region, default_unit: d.default_unit, default_qty: d.default_qty, suggested_units: d.suggested_units, listed } };
 }
 
 /**

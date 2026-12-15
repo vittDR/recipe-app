@@ -60268,6 +60268,8 @@ from r, (values
   ('732d165b-d86f-4995-bd27-bcff74eff707'::uuid, 10, 'salt', null::real, null, 'spices'::public.aisle, true, false, 'salt', null, false, null::smallint)
 ) as v(id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional, component);
 
+analyze public.recipes, public.recipe_ingredients;
+
 -- Difficulty and equipment for seed recipes (and copies) loaded before those fields existed.
 update public.recipes x set difficulty = v.difficulty, equipment = v.equipment
 from (values
@@ -80368,7 +80370,8 @@ from (values
   ('ba4b92eb-6c1b-4e15-971d-63e8d6d016b6'::uuid, '02ab5835-390a-4a3c-880a-bb609689e6e3'::uuid, 9, 'cottage cheese', 'dairy_eggs'::public.aisle, false, false),
   ('732d165b-d86f-4995-bd27-bcff74eff707'::uuid, '02ab5835-390a-4a3c-880a-bb609689e6e3'::uuid, 10, 'salt', 'spices'::public.aisle, true, false)
 ) as v(id, recipe_id, position, name, aisle, is_staple, optional)
-where (i.id = v.id or (i.position = v.position and exists (select 1 from public.recipes x where x.id = i.recipe_id and x.copied_from = v.recipe_id))) and i.name is distinct from v.name;
+cross join lateral (select v.id union all select c.id from public.recipes x join public.recipe_ingredients c on c.recipe_id = x.id and c.position = v.position where x.copied_from = v.recipe_id) as t(id)
+where i.id = t.id and i.name is distinct from v.name;
 
 -- Optional lines for seed recipes (and copies).
 update public.recipe_ingredients i set optional = v.optional
@@ -97780,7 +97783,8 @@ from (values
   ('ba4b92eb-6c1b-4e15-971d-63e8d6d016b6'::uuid, '02ab5835-390a-4a3c-880a-bb609689e6e3'::uuid, 9, 'cottage cheese', 'dairy_eggs'::public.aisle, false, false),
   ('732d165b-d86f-4995-bd27-bcff74eff707'::uuid, '02ab5835-390a-4a3c-880a-bb609689e6e3'::uuid, 10, 'salt', 'spices'::public.aisle, true, false)
 ) as v(id, recipe_id, position, name, aisle, is_staple, optional)
-where (i.id = v.id or (i.position = v.position and exists (select 1 from public.recipes x where x.id = i.recipe_id and x.copied_from = v.recipe_id))) and i.optional is distinct from v.optional;
+cross join lateral (select v.id union all select c.id from public.recipes x join public.recipe_ingredients c on c.recipe_id = x.id and c.position = v.position where x.copied_from = v.recipe_id) as t(id)
+where i.id = t.id and i.optional is distinct from v.optional;
 
 -- Translations for seed recipes and copies of them.
 update public.recipes x set translations = v.translations
@@ -117881,7 +117885,8 @@ from (values
   ('ba4b92eb-6c1b-4e15-971d-63e8d6d016b6'::uuid, '02ab5835-390a-4a3c-880a-bb609689e6e3'::uuid, 9, 0::smallint),
   ('732d165b-d86f-4995-bd27-bcff74eff707'::uuid, '02ab5835-390a-4a3c-880a-bb609689e6e3'::uuid, 10, null::smallint)
 ) as v(id, recipe_id, position, component)
-where (i.id = v.id or (i.position = v.position and exists (select 1 from public.recipes x where x.id = i.recipe_id and x.copied_from = v.recipe_id))) and i.component is distinct from v.component
+cross join lateral (select v.id union all select c.id from public.recipes x join public.recipe_ingredients c on c.recipe_id = x.id and c.position = v.position where x.copied_from = v.recipe_id) as t(id)
+where i.id = t.id and i.component is distinct from v.component
   and (i.id = v.id or i.component is null);
 
 -- Photos for seed recipes and copies that still use the seed photo.
@@ -158365,7 +158370,8 @@ from (values
   ('ba4b92eb-6c1b-4e15-971d-63e8d6d016b6'::uuid, '02ab5835-390a-4a3c-880a-bb609689e6e3'::uuid, 9, 'main', 'confirmed'),
   ('732d165b-d86f-4995-bd27-bcff74eff707'::uuid, '02ab5835-390a-4a3c-880a-bb609689e6e3'::uuid, 10, 'flavour', 'confirmed')
 ) as v(id, recipe_id, position, role, source)
-where (i.id = v.id or (i.position = v.position and exists (select 1 from public.recipes x where x.id = i.recipe_id and x.copied_from = v.recipe_id))) and i.role_source is distinct from 'user'
+cross join lateral (select v.id union all select c.id from public.recipes x join public.recipe_ingredients c on c.recipe_id = x.id and c.position = v.position where x.copied_from = v.recipe_id) as t(id)
+where i.id = t.id and i.role_source is distinct from 'user'
   and (i.role, i.role_source) is distinct from (v.role, v.source);
 
 -- Staples are strict (migrations/20261210000001_learned_staples.sql).

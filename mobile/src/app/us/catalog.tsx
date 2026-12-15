@@ -5,7 +5,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { DEFAULT_AISLE_ORDER } from '@logic/groceries.ts';
-import { forRegion, groceryUnitsFor, packSizeColumns, ProductIndex, productName, unitsFor, type Product } from '@logic/products.ts';
+import {
+  forRegion, groceryUnitsFor, listedIn, packSizeColumns, PRODUCT_SELECT, ProductIndex, productName, regionRow, unitsFor, type Product,
+} from '@logic/products.ts';
 import { useLive } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
@@ -34,7 +36,7 @@ export default function UsCatalog() {
   const [query, setQuery] = useState(params.q ?? '');
   const [editing, setEditing] = useState<Product | 'new' | null>(null);
   const { data: products, reload } = useLive<Product[]>(isAdmin ? `catalog-admin:${household!.id}` : null, async () =>
-    must(await supabase.from('products').select('*')
+    must(await supabase.from('products').select(PRODUCT_SELECT)
       .or(`household_id.is.null,household_id.eq.${household!.id}`)) as Product[]);
   // Pack sizes as the household's region has them (forRegion); edits are saved for that region.
   const region = household?.region ?? 'eu';
@@ -111,6 +113,7 @@ function ProductEditor({ product, onClose, onSaved }: {
   const [qty, setQty] = useState('');
   const [unit, setUnit] = useState<string | null>(null);
   const [units, setUnits] = useState<string[]>([]);
+  const [listed, setListed] = useState(true);
   const [customUnit, setCustomUnit] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -123,6 +126,7 @@ function ProductEditor({ product, onClose, onSaved }: {
     setQty(p?.default_qty != null ? String(p.default_qty) : '');
     setUnit(p?.default_unit ?? null);
     setUnits(p ? unitsFor(p) : []);
+    setListed(p ? listedIn(p, region) : true);
     setCustomUnit('');
     setError(null);
   }, [product]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -145,16 +149,28 @@ function ProductEditor({ product, onClose, onSaved }: {
     setSaving(true);
     setError(null);
     const suggested = unit ? [unit, ...units.filter((u) => u !== unit)] : units;
+    const sizes = packSizeColumns(p, region, { default_qty: parseQty(qty), default_unit: unit, suggested_units: suggested });
     const row = {
       name_fr: nameFr.trim(),
       name_en: nameEn.trim() || null,
       aliases: aliases.split(',').map((a) => a.trim()).filter(Boolean),
       default_aisle: aisle,
-      ...packSizeColumns(p, region, { default_qty: parseQty(qty), default_unit: unit, suggested_units: suggested }),
+      ...sizes.product,
     };
-    const { error: e } = isNew
-      ? await supabase.from('products').insert(row)
-      : await supabase.from('products').update(row).eq('id', p!.id);
+    const saved = isNew
+      ? await supabase.from('products').insert(row).select('id').single()
+      : await supabase.from('products').update(row).eq('id', p!.id).select('id').single();
+    let e = saved.error;
+    // The shared catalogue: the region's own pack size, or whether it's sold there.
+    const shared = !p?.household_id;
+    const own = sizes.region ?? (p ? regionRow(p, region) : undefined);
+    if (!e && shared && (own || !listed)) {
+      const regional = {
+        region, default_unit: own?.default_unit ?? null, default_qty: own?.default_qty ?? null,
+        suggested_units: own?.suggested_units ?? [], listed,
+      };
+      ({ error: e } = await supabase.from('product_regions').upsert({ ...regional, product_id: saved.data!.id }));
+    }
     setSaving(false);
     if (e) {
       setError(e.message);
@@ -213,6 +229,15 @@ function ProductEditor({ product, onClose, onSaved }: {
           <IconButton name="plus" filled color={customUnit.trim() ? c['accent-text'] : c.faint} label={t('groceries.customUnit')} onPress={addCustom} />
         </View>
       </Section>
+
+      {!p?.household_id && (
+        <Section label={t('admin.listed')}>
+          <ChipRow>
+            <Chip pressed={listed} onPress={() => setListed(true)}>{t('admin.listedYes')}</Chip>
+            <Chip pressed={!listed} onPress={() => setListed(false)}>{t('admin.listedNo')}</Chip>
+          </ChipRow>
+        </Section>
+      )}
 
       <View style={{ gap: space(2), marginTop: space(7) }}>
         {error && <ErrorText>{error}</ErrorText>}

@@ -23,21 +23,54 @@ export interface Eater {
   name: string;
   age_band: AgeBand;
   portion: number;
-  /** Allergen keys (public.allergens). */
+  /** Allergen keys (public.allergens): their member_allergies rows. */
   allergens: string[];
-  /** Catalogue products they don't eat. */
+  /** Catalogue products they don't eat: their 'never' taste_rules. */
   never_products: string[];
   /** Ingredient groups they're allergic to (public.ingredient_groups). */
   allergy_groups: string[];
   created_at: string;
 }
 
+/**
+ * The columns of an extra eater, with what they don't eat: stored like a
+ * member's, in member_allergies and taste_rules (migrations/20270107000004).
+ */
+export const EATER_SELECT = 'id, household_id, name, age_band, portion, created_at, '
+  + 'member_allergies(allergen, group_key), taste_rules(kind, product_id)';
+
+interface EaterRow extends Omit<Eater, 'allergens' | 'allergy_groups' | 'never_products'> {
+  member_allergies?: { allergen: string | null; group_key: string | null }[];
+  taste_rules?: { kind: string; product_id: string | null }[];
+}
+
+/** An extra eater as the app uses one: their lists flattened. */
+export function eaterFrom(r: EaterRow): Eater {
+  const { member_allergies: a = [], taste_rules: rules = [], ...rest } = r;
+  return {
+    ...rest,
+    allergens: a.flatMap((x) => (x.allergen ? [x.allergen] : [])),
+    allergy_groups: a.flatMap((x) => (x.group_key ? [x.group_key] : [])),
+    never_products: rules.flatMap((x) => (x.kind === 'never' && x.product_id ? [x.product_id] : [])),
+  };
+}
+
 /** The household's extra eaters, oldest first, kept live. */
 export function useEaters() {
   const { household } = useSession();
   return useLive<Eater[]>(`eaters:${household!.id}`, async () =>
-    must(await supabase.from('household_eaters').select('*').eq('household_id', household!.id).order('created_at')) as Eater[],
+    (must(await supabase.from('household_eaters').select(EATER_SELECT).eq('household_id', household!.id).order('created_at')) as unknown as EaterRow[])
+      .map(eaterFrom),
+  // save_eater() writes the eater's row in the same transaction as their lists.
   [{ table: 'household_eaters', filter: `household_id=eq.${household!.id}` }]);
+}
+
+/** Saves someone and what they don't eat in one go; null id adds them. */
+export async function saveEater(id: string | null, d: Pick<Eater, 'name' | 'age_band' | 'portion' | 'allergens' | 'allergy_groups' | 'never_products'>) {
+  return supabase.rpc('save_eater', {
+    p_id: id, p_name: d.name.trim(), p_age_band: d.age_band, p_portion: d.portion,
+    p_allergens: d.allergens, p_groups: d.allergy_groups, p_products: d.never_products,
+  });
 }
 
 const FRACTIONS: Record<number, string> = { 0.25: '¼', 0.5: '½', 0.75: '¾' };

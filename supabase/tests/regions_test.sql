@@ -29,7 +29,7 @@ select pg_temp.check((select region = 'eu' from households where id = :'h1'), 'a
 do $$ begin
   update households set region = 'mars';
   raise exception 'should have failed';
-exception when check_violation then null;
+exception when foreign_key_violation then null; -- regions is a table (20270107000001_db_audit_fixes.sql)
 end $$;
 
 select pg_temp.act_as('00000000-0000-0000-0000-0000000001e2');
@@ -49,10 +49,41 @@ select pg_temp.check(exists (select 1 from allergen_ingredients where allergen =
 select pg_temp.check(not exists (select 1 from allergen_ingredients where allergen = 'wheat' and ingredient = 'barley'), 'but not barley');
 
 -- 3. Pack sizes by region
-select pg_temp.check((select region_defaults -> 'us' ->> 'unit' = 'gal' from products where household_id is null and search_key = 'lait'),
+select pg_temp.check((select r.default_unit = 'gal' from product_regions r join products p on p.id = r.product_id
+                      where p.household_id is null and p.search_key = 'lait' and r.region = 'us'),
                      'milk by the gallon in the US');
+select pg_temp.check(not exists (select 1 from information_schema.columns
+                                 where table_schema = 'public' and table_name = 'products' and column_name = 'region_defaults'),
+                     'region_defaults has moved to product_regions');
 select pg_temp.check((select default_unit = 'l' from products where household_id is null and search_key = 'lait'), 'and by the litre in the EU');
 select pg_temp.check((select apply_product_region_defaults() = 0), 'filling them again changes nothing');
+
+-- Regional rows: shared products only, a real region, and the catalogue version moves.
+do $$
+declare
+  v_before text := (select version from catalog_meta where name = 'products');
+  v_own uuid;
+begin
+  update product_regions set listed = false
+  where region = 'us' and product_id = (select id from products where household_id is null and search_key = 'lait');
+  perform pg_temp.check((select version from catalog_meta where name = 'products') <> v_before, 'unlisting moves the catalogue version');
+  update product_regions set listed = true
+  where region = 'us' and product_id = (select id from products where household_id is null and search_key = 'lait');
+  begin
+    insert into product_regions (product_id, region) select id, 'mars' from products where household_id is null limit 1;
+    perform pg_temp.check(false, 'an unknown region is refused');
+  exception when foreign_key_violation then perform pg_temp.check(true, 'an unknown region is refused');
+  end;
+  select id into v_own from products where household_id is not null limit 1;
+  if v_own is not null then
+    begin
+      insert into product_regions (product_id, region) values (v_own, 'us');
+      perform pg_temp.check(false, 'a household''s own item has no regional rows');
+    exception when check_violation then perform pg_temp.check(true, 'a household''s own item has no regional rows');
+    end;
+  end if;
+end;
+$$;
 
 -- 4. Measures in step text
 select pg_temp.check(tokenise_measures('Heat the oven to 200°C and add 1,5 l water') = 'Heat the oven to [[200 °C]] and add [[1.5 l]] water',

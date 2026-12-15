@@ -19,8 +19,9 @@ serve(async (req) => {
   const { userId } = user;
   const admin = serviceClient();
 
-  const { data: membership } = await admin.from('household_members').select('household_id').eq('user_id', userId).maybeSingle();
-  const householdId = (membership?.household_id as string | undefined) ?? null;
+  // Every household they're in (most people: one).
+  const { data: memberships } = await admin.from('household_members').select('household_id').eq('user_id', userId);
+  const householdIds = (memberships ?? []).map((m) => m.household_id as string);
 
   const { error: cleanup } = await admin.rpc('prepare_account_deletion', { p_user: userId });
   if (cleanup) {
@@ -33,16 +34,15 @@ serve(async (req) => {
     return json({ error: 'delete_failed' }, 500);
   }
   // The account is gone either way: a photo left behind is logged, not an error for the person.
-  if (householdId) {
+  for (const householdId of householdIds) {
     const { data: still } = await admin.from('households').select('id').eq('id', householdId).maybeSingle();
-    if (!still) {
-      if (!r2Configured()) console.error('delete-account: R2 secrets are not set, photos kept for', householdId);
-      else {
-        try {
-          console.log('delete-account: deleted photos', await deletePrefix(`u/${householdId}/`));
-        } catch (e) {
-          console.error('delete-account: photos', householdId, e instanceof Error ? e.message : e);
-        }
+    if (still) continue;
+    if (!r2Configured()) console.error('delete-account: R2 secrets are not set, photos kept for', householdId);
+    else {
+      try {
+        console.log('delete-account: deleted photos', await deletePrefix(`u/${householdId}/`));
+      } catch (e) {
+        console.error('delete-account: photos', householdId, e instanceof Error ? e.message : e);
       }
     }
   }
