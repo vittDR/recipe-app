@@ -15,9 +15,11 @@
 // The calendar between the arrows opens any evening (app/calendar.tsx).
 // The strip is one continuous row of weeks: it follows the finger and snaps to a Monday.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Animated, Easing, PanResponder, Pressable, ScrollView, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
+import { Animated, Easing, PanResponder, Pressable, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
+// Gesture handler's, so a sideways drag on the strip turns the week rather than the tab ((tabs)/_layout.tsx).
+import { ScrollView } from 'react-native-gesture-handler';
 import { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 import { isoWeekday } from '@platform/hooks';
