@@ -6,7 +6,7 @@ import { YouCard } from '../components/People.tsx';
 import { PushFixSheet } from '../components/PushFix.tsx';
 import { TasteSheet } from '../components/TasteSheet.tsx';
 import { Button, ListRow, Screen, TabHeader } from '../components/ui.tsx';
-import { LANGUAGE_NAMES, useI18n } from '../i18n/index.tsx';
+import { LOCALE_NAMES, useI18n } from '../i18n/index.tsx';
 import { useEaters } from '../lib/eaters.ts';
 import { useSave } from '../lib/hooks.ts';
 import { usePeople, useRuleName } from '../lib/people.ts';
@@ -27,7 +27,7 @@ export function UsScreen({ view = 'main' }: { view?: 'main' | 'preferences' }) {
 }
 
 function UsMain() {
-  const { t, tn, language } = useI18n();
+  const { t, tn, locale } = useI18n();
   const { members, household, isCatalogAdmin } = useSession();
   const { me, rules } = usePeople();
   const { data: eaters } = useEaters();
@@ -70,7 +70,7 @@ function UsMain() {
 
         <div className="list">
           <ListRow to="/us/profile" tile="plain" icon={<Icon name="gear" size={18} />} title={t('profile.title')}
-            meta={`${LANGUAGE_NAMES[language]} · ${t(`profile.themeSummary.${getTheme()}`)}`} />
+            meta={`${LOCALE_NAMES[locale]} · ${t(`profile.themeSummary.${getTheme()}`)}`} />
           {isCatalogAdmin && (
             <ListRow to="/us/catalog" tile="plain" icon={<Icon name="book" size={18} />} title={t('admin.entry')} meta={t('admin.entryHint')} />
           )}

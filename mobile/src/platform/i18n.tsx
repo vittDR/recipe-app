@@ -4,32 +4,32 @@
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { getLocales } from 'expo-localization';
-import { parseLanguage, pickLanguage, translator, type Language, type Translator } from '@web/i18n/core.ts';
+import { pickLocale, translator, type Locale, type Translator } from '@web/i18n/core.ts';
 import { readLocal, writeLocal } from '@web/lib/storage.ts';
 
 export * from '@web/i18n/core.ts';
 
 const STORAGE_KEY = 'dineamite.locale';
 
-export function detectLanguage(): Language {
-  const saved = parseLanguage(readLocal(STORAGE_KEY));
-  if (saved) return saved;
-  return pickLanguage(getLocales().map((l) => l.languageTag));
+export function detectLocale(): Locale {
+  const saved = readLocal(STORAGE_KEY);
+  if (saved === 'en' || saved === 'fr') return saved;
+  return pickLocale(getLocales().map((l) => l.languageTag));
 }
 
 interface I18n extends Translator {
-  setLanguage: (l: Language) => void;
+  setLocale: (l: Locale) => void;
 }
 
 const I18nContext = createContext<I18n | null>(null);
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguageState] = useState<Language>(detectLanguage);
-  const setLanguage = useCallback((l: Language) => {
-    setLanguageState(l);
+  const [locale, setLocaleState] = useState<Locale>(detectLocale);
+  const setLocale = useCallback((l: Locale) => {
+    setLocaleState(l);
     writeLocal(STORAGE_KEY, l);
   }, []);
-  const value = useMemo<I18n>(() => ({ ...translator(language), setLanguage }), [language, setLanguage]);
+  const value = useMemo<I18n>(() => ({ ...translator(locale), setLocale }), [locale, setLocale]);
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 
