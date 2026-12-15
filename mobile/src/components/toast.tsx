@@ -88,7 +88,7 @@ export function ToastHost() {
         }}>
         <Text style={[type.callout, { color: c.surface, fontWeight: '600', flexShrink: 1 }]}>{msg}</Text>
         {opts.action && (
-          <Pressable hitSlop={10} onPress={() => {
+          <Pressable hitSlop={10} style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })} onPress={() => {
             shown.current = null;
             setCurrent(null);
             opts.action!.onClick();

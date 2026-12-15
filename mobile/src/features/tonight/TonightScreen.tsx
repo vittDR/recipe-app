@@ -147,7 +147,8 @@ export function TonightScreen() {
 
   /** A dish's big photo, opening its recipe; the badge over it. */
   const bigPhoto = (r: MealRecipe, badge: React.ReactNode, height = 250) => (
-    <Pressable accessibilityRole="link" accessibilityLabel={recipeTitle(r, locale)} onPress={() => openRecipe(r.id)}>
+    <Pressable accessibilityRole="link" accessibilityLabel={recipeTitle(r, locale)} onPress={() => openRecipe(r.id)}
+      style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
       <RecipePhoto recipe={r} emojiSize={64} style={{ height }} />
       {badge}
     </Pressable>

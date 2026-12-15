@@ -26,7 +26,7 @@ import { isoWeekday } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { addDays, noonUTC } from '@web/lib/dates.ts';
 import { useWeekdayNames } from '@/components/Choice.tsx';
-import { Checkbox, Icon, List, ListRow, Press, Sheet, SheetHeader, T } from '@/components/ui.tsx';
+import { Checkbox, Icon, List, ListRow, Press, PRESSED, Sheet, SheetHeader, T } from '@/components/ui.tsx';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
 import { type DayState, type SheetDay, type StripDay, useBadgeLabel, useWeekTitle } from '@web/lib/weekStrip.ts';
 
@@ -77,7 +77,7 @@ export function WeekStrip({ week, dayOf, today, selected, onSelect, onWeek }: {
     return (
       <Pressable key={d.date} accessibilityRole="button" accessibilityState={{ selected: isSelected }}
         accessibilityLabel={[long.format(noonUTC(d.date)), badgeLabel(d)].filter(Boolean).join(', ')} onPress={() => onSelect(d.date)}
-        hitSlop={4} style={{ alignItems: 'center', gap: space(2) }}>
+        hitSlop={4} style={({ pressed }) => ({ alignItems: 'center', gap: space(2), ...(pressed ? PRESSED : null) })}>
         <Text style={{ fontSize: 11, lineHeight: 13, fontWeight: '600', color: isToday || isSelected ? c['accent-text'] : c.muted }}>
           {names[isoWeekday(d.date) - 1]}
         </Text>

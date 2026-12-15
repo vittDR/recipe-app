@@ -43,7 +43,7 @@ function TabBar({ state, navigateToTab, navRef }: BottomTabBarProps & { navRef: 
               const route = state.routes.find((r) => r.name === tab.name);
               if (route) navigateToTab(route.key);
             }}
-            style={{ flex: 1, height: 50, borderRadius: 999, alignItems: 'center', justifyContent: 'center', gap: 3, backgroundColor: on ? c['accent-soft'] : undefined }}>
+            style={({ pressed }) => ({ flex: 1, height: 50, borderRadius: 999, alignItems: 'center', justifyContent: 'center', gap: 3, backgroundColor: on ? c['accent-soft'] : pressed ? c.sunken : undefined, opacity: pressed && on ? 0.7 : 1 })}>
             <Icon name={tab.icon} color={color} />
             <Text style={[type.tab, { color }]}>{t(tab.label)}</Text>
           </Pressable>

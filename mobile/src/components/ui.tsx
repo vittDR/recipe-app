@@ -48,7 +48,10 @@ export function T({ v = 'body', color = 'ink', weight, center, style, numberOfLi
   );
 }
 
-/** Pressable that shrinks a little while held, like the web buttons' :active. */
+/** Pressable that dims and shrinks a little while held, like the web buttons' :active. Every tappable thing needs a pressed state. */
+/** The pressed look of `Press`, for a raw Pressable that can't use it. */
+export const PRESSED = { transform: [{ scale: 0.97 }], opacity: 0.7 } as const;
+
 export function Press({ onPress, disabled, style, children, accessibilityLabel, accessibilityRole = 'button', accessibilityState, hitSlop, onLongPress }: {
   onPress?: () => void;
   onLongPress?: () => void;
@@ -64,7 +67,7 @@ export function Press({ onPress, disabled, style, children, accessibilityLabel, 
     <Pressable onPress={onPress} onLongPress={onLongPress} disabled={disabled} hitSlop={hitSlop}
       accessibilityRole={accessibilityRole} accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled, ...accessibilityState }}
-      style={({ pressed }) => [typeof style === 'function' ? style(pressed) : style, pressed && !disabled ? { transform: [{ scale: 0.97 }], opacity: 0.92 } : null]}>
+      style={({ pressed }) => [typeof style === 'function' ? style(pressed) : style, pressed && !disabled ? PRESSED : null]}>
       {children}
     </Pressable>
   );
@@ -336,7 +339,7 @@ export function Segmented<T extends string>({ value, options, onChange, label, d
         const on = o.value === value;
         return (
           <Pressable key={o.value} accessibilityRole="tab" accessibilityState={{ selected: on, disabled }} disabled={disabled} onPress={() => onChange(o.value)}
-            style={{ flex: 1, minHeight: 36, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md - 3, backgroundColor: on ? c.surface : undefined, boxShadow: on ? shadow.control : undefined }}>
+            style={({ pressed }) => ({ flex: 1, minHeight: 36, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md - 3, backgroundColor: on ? c.surface : pressed ? c.sunken : undefined, boxShadow: on ? shadow.control : undefined, opacity: pressed && on ? 0.7 : 1 })}>
             <Text style={[type.callout, { fontWeight: '600', color: on ? c.ink : c['ink-2'] }]}>{o.label}</Text>
           </Pressable>
         );
@@ -356,7 +359,7 @@ export function Checkbox({ checked, onChange, label, color, disabled, ring }: {
   return (
     <Pressable accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked, disabled }} disabled={disabled}
       hitSlop={ring ? 10 : 9} onPress={() => onChange(!checked)}
-      style={{ width: d, height: d, borderRadius: d / 2, borderWidth: 2, borderColor: checked ? fill : ring ? c.muted : c['line-strong'], backgroundColor: checked ? fill : undefined, alignItems: 'center', justifyContent: 'center' }}>
+      style={({ pressed }) => ({ ...(pressed ? PRESSED : null), width: d, height: d, borderRadius: d / 2, borderWidth: 2, borderColor: checked ? fill : ring ? c.muted : c['line-strong'], backgroundColor: checked ? fill : undefined, alignItems: 'center', justifyContent: 'center' })}>
       {checked && <Icon name="check" size={ring ? 14 : 16} strokeWidth={ring ? 2.6 : 3} color={c['on-accent']} />}
     </Pressable>
   );
@@ -373,7 +376,7 @@ export function Switch({ checked, onChange, label, disabled }: {
   return (
     <Pressable accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked, disabled }} disabled={disabled}
       onPress={() => onChange(!checked)}
-      style={{ width: 51, height: 31, borderRadius: 999, backgroundColor: checked ? c.accent : c['line-strong'], opacity: disabled ? 0.5 : 1 }}>
+      style={({ pressed }) => ({ width: 51, height: 31, borderRadius: 999, backgroundColor: checked ? c.accent : c['line-strong'], opacity: disabled ? 0.5 : pressed ? 0.7 : 1 })}>
       <Animated.View style={{ position: 'absolute', top: 2, left: 2, width: 27, height: 27, borderRadius: 14, backgroundColor: c['on-accent'], boxShadow: shadow.knob, transform: [{ translateX: x }] }} />
     </Pressable>
   );
