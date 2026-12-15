@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  convertMeasure, fractionText, measuresIn, renderMeasures, shopAmountIn, toCelsius, toFahrenheit, tokeniseMeasures,
+  convertMeasure, fractionText, measuresIn, renderMeasures, shopAmountIn, stepIngredients, toCelsius, toFahrenheit, tokeniseMeasures,
   untokenise, usKitchenAmount, usShopAmount, type MeasureFormat,
 } from '../measures.ts';
 import { detectRegion, measureSystemOf, regionalAllergens } from '../region.ts';
@@ -55,8 +55,18 @@ test('usKitchenAmount: cups for what a US cook measures by the cup, ounces and p
   assert.deepEqual(usKitchenAmount(200, 'ml'), { quantity: 0.75, unit: 'cup' });
   assert.deepEqual(usKitchenAmount(30, 'ml'), { quantity: 2, unit: 'tbsp' });
   assert.deepEqual(usKitchenAmount(1, 'l'), { quantity: 1, unit: 'qt' });
-  // Under half an ounce, no kitchen scale reads it: grams stay.
-  assert.deepEqual(usKitchenAmount(5, 'g', 'ginger'), { quantity: 5, unit: 'g' });
+  // Under half an ounce, no kitchen scale reads it: spoons, by the ingredient's density.
+  assert.deepEqual(usKitchenAmount(10, 'g', 'ginger'), { quantity: 1.5, unit: 'tbsp' });
+  assert.deepEqual(usKitchenAmount(5, 'g', 'ginger'), { quantity: 2.5, unit: 'tsp' });
+  assert.deepEqual(usKitchenAmount(8, 'g', 'fresh mint'), { quantity: 2.5, unit: 'tbsp' });
+  assert.deepEqual(usKitchenAmount(2, 'g', 'thyme'), { quantity: 2, unit: 'tsp' });
+  assert.deepEqual(usKitchenAmount(6, 'g', 'salt'), { quantity: 1, unit: 'tsp' });
+  assert.deepEqual(usKitchenAmount(10, 'g', 'onion'), { quantity: 1, unit: 'tbsp' }, 'small, so spoons, though onions go by weight');
+  assert.deepEqual(usKitchenAmount(150, 'g', 'onion'), { quantity: 5, unit: 'oz' });
+  // No density known: ¼ oz steps, then teaspoons of something ground.
+  assert.deepEqual(usKitchenAmount(10, 'g', 'wood ear mushrooms'), { quantity: 0.25, unit: 'oz' });
+  assert.deepEqual(usKitchenAmount(2, 'g', 'mystery spice'), { quantity: 0.75, unit: 'tsp' });
+  assert.deepEqual(usKitchenAmount(0.2, 'g'), { quantity: 1, unit: 'pinch' });
   // Spoons, pieces, cloves, cans and typed units as they are.
   for (const [q, u] of [[2, 'tbsp'], [1, 'pinch'], [2, 'piece'], [3, 'clove'], [1, 'can'], [2, 'poignée']] as const) {
     assert.deepEqual(usKitchenAmount(q, u, 'x'), { quantity: q, unit: u });
@@ -127,6 +137,26 @@ test('renderMeasures: the reader\'s system', () => {
   assert.equal(untokenise(step), 'Heat the oven to 200 °C. Simmer the rice in 300 ml water, then roll the dough 2–3 mm thick and cut 12 cm rounds.');
   // Text without tokens is shown as it is.
   assert.equal(renderMeasures('Bake at 200 °C', fmt('us')), 'Bake at 200 °C');
+});
+
+test('renderMeasures: a weight read by the ingredient after it', () => {
+  const after = stepIngredients([
+    { name: 'butter', labels: ['butter', 'beurre'] },
+    { name: 'flour', labels: ['plain flour', 'farine'] },
+    { name: 'ginger', labels: ['ginger', 'gingembre'] },
+  ]);
+  const us = (text: string) => renderMeasures(tokeniseMeasures(text), fmt('us'), after);
+  assert.equal(us('Heat the oil and 10 g butter.'), 'Heat the oil and 2 tsp butter.');
+  assert.equal(us('Ajouter 10 g de beurre.'), 'Ajouter 2 tsp de beurre.');
+  assert.equal(us('Whisk in 250 g plain flour.'), 'Whisk in 2 cups plain flour.');
+  assert.equal(us('Add 10 g grated ginger.'), 'Add 1½ tbsp grated ginger.', 'one word before the name');
+  assert.equal(us('Add 10 g of the butter.'), 'Add 2 tsp of the butter.');
+  assert.equal(us('Add 200-250 g flour.'), 'Add 1⅔–2 cups flour.');
+  // Not an ingredient of the recipe: by weight, as before.
+  assert.equal(us('Add 200 g chicken.'), 'Add 7 oz chicken.');
+  assert.equal(us('Season with 2 g of it.'), 'Season with ¾ tsp of it.');
+  // Metric readers see the recipe's own weights.
+  assert.equal(renderMeasures(tokeniseMeasures('Heat 10 g butter.'), fmt('metric'), after), 'Heat 10 g butter.');
 });
 
 test('convertMeasure: a range in one unit', () => {

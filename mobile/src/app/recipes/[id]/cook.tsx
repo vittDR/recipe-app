@@ -21,7 +21,7 @@ export default function CookingScreen() {
   const { t, locale } = useI18n();
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const { linesAmount, stepText } = useAmount();
+  const { linesAmount, stepsText } = useAmount();
   const catalog = useCatalog();
   const close = useBack(`/recipes/${id}`);
   const [step, setStep] = useState(0);
@@ -41,7 +41,7 @@ export default function CookingScreen() {
   // What goes in the pot: everyone at the table, as on the recipe page.
   const ingredients = scaleLines(data.ingredients, recipe.servings, portion && { factors: portion.pot_factors, servings: portion.pot_servings }, catalog);
   // Temperatures, volumes and lengths in the household's measures ("[[200 °C]]" → 400 °F in the US).
-  const steps = recipeSteps(recipe, locale).map(stepText);
+  const steps = stepsText(recipeSteps(recipe, locale), ingredients);
   const total = steps.length;
   const go = (to: number) => {
     void Haptics.selectionAsync().catch(() => undefined);

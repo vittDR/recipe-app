@@ -2,13 +2,15 @@
 // "1 c. à s.". Known units (the list's and the ones recipes are read in) are
 // translated; others (typed by someone) show as typed. A US household reads
 // recipes in cups, spoons, ounces and pounds and metric list amounts in US
-// measures (logic/measures.ts), with fractions: "1½ cups".
+// measures (logic/measures.ts), with fractions: "1½ cups"; small weights in
+// spoons, by the ingredient ("10 g ginger" → "1½ tbsp").
 
 import { combineAmounts, kitchenAmount, type CatalogEntry } from '@logic/ingredients.ts';
-import { fractionText, renderMeasures, usKitchenAmount, usShopAmount } from '@logic/measures.ts';
+import { fractionText, renderMeasures, stepIngredients, usKitchenAmount, usShopAmount } from '@logic/measures.ts';
 import { unitKey } from '@logic/units.ts';
 import { useI18n } from '@platform/i18n';
 import { useMeasureSystem } from './region.ts';
+import type { RecipeIngredient } from './types.ts';
 
 /** Units only step text writes (logic/measures.ts): shown the same in every language, but inches. */
 const STEP_UNITS: Record<string, string> = { '°C': '°C', '°F': '°F', cm: 'cm', mm: 'mm' };
@@ -63,5 +65,15 @@ export function useAmount() {
   };
   /** A step's text with its measures ("[[200 °C]]") in the household's system: "200 °C", or "400 °F". */
   const stepText = (text: string) => renderMeasures(text, { system, number: quantityText, unitLabel });
-  return { system, number, unitLabel, amount, recipeAmount, kitchenText, linesAmount, stepText };
+  /**
+   * A recipe's steps with their measures in the household's system, weights
+   * read by the ingredient they're of: "[[10 g]] butter" → "2 tsp butter".
+   */
+  const stepsText = (steps: string[], ingredients: Pick<RecipeIngredient, 'name' | 'product'>[]) => {
+    const after = system === 'us'
+      ? stepIngredients(ingredients.map((i) => ({ name: i.name, labels: [i.product?.name_en, i.product?.name_fr] })))
+      : undefined;
+    return steps.map((text) => renderMeasures(text, { system, number: quantityText, unitLabel }, after));
+  };
+  return { system, number, unitLabel, amount, recipeAmount, kitchenText, linesAmount, stepText, stepsText };
 }

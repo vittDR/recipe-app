@@ -76,10 +76,16 @@ function usVolume(ml: number): Amount {
   return { quantity: nearest(ml / QT_ML, [1, 0.5, 0.25]), unit: 'qt' };
 }
 
-/** A weight in ounces under a pound, else pounds; under half an ounce stays in grams (no scale reads it). */
+// A teaspoon of ground spice, for small amounts of an ingredient we know no density for.
+const SPICE_TSP_G = 2.5;
+
+/** A weight in ounces under a pound, else pounds; ¼ oz steps under ½ oz, and spoons under ¼ oz (no scale reads it). */
+
 function usWeight(g: number): Amount {
   const oz = g / OZ_G;
-  if (oz < 0.5) return { quantity: g >= 5 ? Math.round(g) : clean(g), unit: 'g' };
+  // Under ¼ oz nobody weighs: a teaspoon of something ground.
+  if (oz < 0.2) return usVolume((g / SPICE_TSP_G) * TSP_ML);
+  if (oz < 0.5) return { quantity: nearest(oz, [0.25]), unit: 'oz' };
   if (oz < 15.5) return { quantity: nearest(oz, oz < 4 ? [1, 0.5] : [1]), unit: 'oz' };
   const lb = g / LB_G;
   return { quantity: nearest(lb, lb < 4 ? [1, 0.5, 0.25] : [1, 0.5]), unit: 'lb' };
@@ -96,7 +102,9 @@ function metricOf(quantity: number, unit: string | null): { value: number; kind:
  * A recipe amount as a US cook writes it: cups and spoons for liquids and for
  * solids measured by the cup (flour, rice, grated cheese, herbs...),
  * tablespoons of butter, ounces and pounds for the rest (meat, vegetables,
- * pasta). Spoons, pinches, pieces, cloves and cans stay as they are.
+ * pasta). Under ½ oz, spoons: by the ingredient's density when we know it
+ * (10 g grated ginger → 1½ tbsp), else ¼ oz, else teaspoons of a spice.
+ * Spoons, pinches, pieces, cloves and cans stay as they are.
  */
 export function usKitchenAmount(quantity: number | null, unit: string | null, name?: string | null): Amount {
   const u = unitKey(unit);
@@ -110,7 +118,9 @@ export function usKitchenAmount(quantity: number | null, unit: string | null, na
     if (tbsp >= 1) return { quantity: nearest(tbsp, [1, 0.5]), unit: 'tbsp' };
     return { quantity: nearest(tbsp * 3, [1, 0.5, 0.25], 0.15), unit: 'tsp' };
   }
-  const perCup = name && BY_CUP.has(name) ? gramsPerCup(name) : undefined;
+  // Cups for what a US cook measures by the cup; under ½ oz, spoons for anything we know the density of.
+  const density = gramsPerCup(name);
+  const perCup = density && (BY_CUP.has(name!) || m.value < OZ_G / 2) ? density : undefined;
   if (perCup) return usVolume((m.value / perCup) * CUP_ML);
   return usWeight(m.value);
 }
@@ -271,7 +281,12 @@ export interface MeasureFormat {
 }
 
 /** One measure in the reader's system, as numbers and a unit. */
-export function convertMeasure(m: { from: number; to?: number; unit: StepUnit }, system: MeasureSystem): { from: number; to?: number; unit: string } {
+export function convertMeasure(
+  m: { from: number; to?: number; unit: StepUnit },
+  system: MeasureSystem,
+  /** The catalogue ingredient the measure is of, when known ("[[10 g]] butter"): US weights then read like the ingredient list. */
+  name?: string | null,
+): { from: number; to?: number; unit: string } {
   const both = (f: (x: number) => number, unit: string) => ({ from: f(m.from), to: m.to !== undefined ? f(m.to) : undefined, unit });
   switch (m.unit) {
     case '°C': return system === 'us' ? both(toFahrenheit, '°F') : both((x) => x, '°C');
@@ -294,13 +309,12 @@ export function convertMeasure(m: { from: number; to?: number; unit: StepUnit },
       const top = metric(m.to ?? m.from);
       if (system === 'us') {
         if (['cup', 'fl oz', 'oz', 'lb'].includes(m.unit)) return { from: m.from, to: m.to, unit: m.unit === 'fl oz' ? 'floz' : m.unit };
-        const conv = (x: number) => (kind === 'volume' ? usVolume(metric(x)) : usWeight(metric(x)));
+        const conv = (x: number) => (kind === 'volume' ? usVolume(metric(x)) : usKitchenAmount(metric(x), 'g', name));
         const target = conv(m.to ?? m.from);
-        const per: Record<string, number> = { tbsp: TBSP_ML, tsp: TSP_ML, cup: CUP_ML, qt: QT_ML, pinch: 0.5, g: 1, oz: OZ_G, lb: LB_G };
         // The smaller end in the larger end's unit: "2–3 cups", not "1½ cups–3 qt".
         const inTarget = (x: number) => {
           const own = conv(x);
-          return own.unit === target.unit ? own.quantity! : nearest(metric(x) / per[target.unit!], [1, 0.5, 0.25, 0.125], 0.2);
+          return own.unit === target.unit ? own.quantity! : nearest((metric(x) / top) * target.quantity!, [1, 0.5, 0.25, 0.125], 0.2);
         };
         return { from: inTarget(m.from), to: m.to !== undefined ? inTarget(m.to) : undefined, unit: target.unit! };
       }
@@ -319,14 +333,36 @@ export function convertMeasure(m: { from: number; to?: number; unit: StepUnit },
  * °C]]" reads "200 °C", or "400 °F" for a US household; "[[150 ml]]" reads
  * "150 ml" or "⅔ cup". Untokenised measures are shown as they are.
  */
-export function renderMeasures(text: string, fmt: MeasureFormat): string {
-  return text.replace(TOKEN_RE, (_, body: string) => {
+export function renderMeasures(text: string, fmt: MeasureFormat, ingredientAfter?: (rest: string) => string | undefined): string {
+  return text.replace(TOKEN_RE, (whole: string, body: string, at: number) => {
     const m = parseToken(body);
     if (!m) return body;
-    const c = convertMeasure(m, fmt.system);
+    const name = ingredientAfter && (m.unit === 'g' || m.unit === 'kg') ? ingredientAfter(text.slice(at + whole.length)) : undefined;
+    const c = convertMeasure(m, fmt.system, name);
     const value = c.to !== undefined && c.to !== c.from ? `${fmt.number(c.from)}–${fmt.number(c.to)}` : fmt.number(c.from);
     return `${value} ${fmt.unitLabel(c.unit, c.to ?? c.from)}`;
   });
+}
+
+// "of", "de", "d'", "du", "des", "di" between a measure and what it measures.
+const OF_RE = /^\s*(?:of\s+|de\s+|d['’]\s*|du\s+|des\s+|di\s+|del\s+)?/i;
+
+/**
+ * Which of a recipe's ingredients a step's measure is of, from the words
+ * after it: "[[10 g]] butter", "[[10 g]] de beurre", "[[100 g]] plain flour"
+ * (one word allowed before the name). Each line gives its catalogue name and
+ * the names it is written with; the longest match wins.
+ */
+export function stepIngredients(lines: { name: string; labels: (string | null | undefined)[] }[]): (rest: string) => string | undefined {
+  const labels = lines
+    .flatMap((l) => [l.name, ...l.labels].flatMap((x) => (x ? [{ label: x.toLocaleLowerCase(), name: l.name }] : [])))
+    .sort((a, b) => b.label.length - a.label.length);
+  return (rest) => {
+    const words = rest.replace(OF_RE, '').toLocaleLowerCase();
+    const skip = words.match(/^[\p{L}-]+\s+/u)?.[0].length ?? 0;
+    const at = (start: number) => labels.find(({ label }) => words.startsWith(label, start) && !/[\p{L}\d]/u.test(words.charAt(start + label.length)))?.name;
+    return at(0) ?? (skip ? at(skip) : undefined);
+  };
 }
 
 /** Tokens back as plain text in their own units, for an editor or a search: "[[200 °C]]" → "200 °C". */

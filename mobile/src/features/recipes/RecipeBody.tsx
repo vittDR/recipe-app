@@ -56,7 +56,7 @@ export function RecipeBody({ recipe, ingredients, portions, onPortions, atHome, 
   const i18n = useI18n();
   const { t, tn, locale } = i18n;
   const { c } = useTheme();
-  const { linesAmount, stepText } = useAmount();
+  const { linesAmount, stepsText } = useAmount();
   const catalog = useCatalog();
   const exotic = new Set(catalog ? exoticIngredients(ingredients.map((i) => i.name), catalog) : []);
   // Only the gear the recipe uses; nothing it doesn't ("no oven").
@@ -82,7 +82,7 @@ export function RecipeBody({ recipe, ingredients, portions, onPortions, atHome, 
     );
   };
   // Temperatures, volumes and lengths in the household's measures ("[[200 °C]]" → 400 °F in the US).
-  const steps = recipeSteps(recipe, locale).map(stepText);
+  const steps = stepsText(recipeSteps(recipe, locale), ingredients);
   const anyHome = lines.some((g) => g.some((l) => atHome?.has(l.id)));
   const split = recipe.prep_min != null && recipe.cook_min ? t('recipe.split', { prep: recipe.prep_min, cook: recipe.cook_min }) : null;
   const metaText = [type.callout, { fontSize: 15, color: c['ink-2'] }];

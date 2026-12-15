@@ -4,6 +4,7 @@
 // they're sold cooked or canned (drained), cheese grated or crumbled,
 // vegetables and fruit chopped, meat cooked and diced or shredded, ground
 // meat raw. Liquids and anything not listed stay in millilitres.
+// Under half an ounce, any of these reads in spoons for a US cook.
 export const GRAMS_PER_CUP: Record<string, number> = {
   // Flours, starches, crumbs
   flour: 125, 'buckwheat flour': 120, 'gram flour': 90, cornstarch: 128, polenta: 160,
@@ -40,6 +41,17 @@ export const GRAMS_PER_CUP: Record<string, number> = {
   // Meat and fish: cooked and diced, ground raw
   chicken: 140, 'chicken breast': 140, 'chicken thigh': 140, 'turkey breast': 140, ham: 140, prawns: 145,
   'ground beef': 225, 'ground pork': 225, 'ground turkey': 225, 'ground chicken': 225,
+  // Small amounts, measured by the spoon in the US (48 tsp to the cup). Fresh
+  // herbs chopped, ginger grated, garlic minced, spices ground unless named as seeds.
+  'fresh mint': 48, dill: 48, chives: 48, tarragon: 48, thyme: 48, sage: 30, rosemary: 30, 'thai basil': 24,
+  ginger: 95, garlic: 135,
+  salt: 290, 'black pepper': 110, 'white pepper': 115, cumin: 95, paprika: 110, 'chili flakes': 85, 'chili powder': 130,
+  'kashmiri chili powder': 130, turmeric: 145, 'dried oregano': 48, 'dried mint': 48, 'herbes de provence': 48,
+  'garam masala': 95, 'ground coriander': 85, cinnamon: 125, 'curry powder': 95, allspice: 90, sumac: 120,
+  nutmeg: 105, 'mustard seeds': 160, 'caraway seeds': 100, 'fennel seeds': 95, 'coriander seeds': 85,
+  'ground ginger': 85, cardamom: 95, 'sichuan pepper': 70, 'five-spice': 95, 'ras el hanout': 95,
+  'cajun seasoning': 120, "za'atar": 70, gochugaru: 85, 'aleppo pepper': 85,
+  'baking powder': 190, 'baking soda': 220, dashi: 145,
 };
 
 /** Grams in a cup of this catalogue ingredient; undefined for liquids and anything not listed. */
