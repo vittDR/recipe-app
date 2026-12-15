@@ -79,7 +79,7 @@ export function DeckSettingsBar({ settings, table, onOpen, inCard }: {
   return (
     <View style={{
       flexDirection: 'row', alignItems: 'stretch', overflow: 'hidden',
-      backgroundColor: inCard ? c.paper : c.surface, borderRadius: inCard ? radius.lg : radius.xl, boxShadow: inCard ? undefined : shadow.card,
+      backgroundColor: inCard ? c['surface-inset'] : c.surface, borderRadius: inCard ? radius.lg : radius.xl, boxShadow: inCard ? undefined : shadow.card,
     }}>
       {shared && cell(t('tonight.whoShort'), (
         <>
@@ -88,7 +88,7 @@ export function DeckSettingsBar({ settings, table, onOpen, inCard }: {
               {faces.map((f, i) => (
                 <View key={f.id} style={[{
                   width: FACE, height: FACE, borderRadius: FACE / 2, backgroundColor: f.color, alignItems: 'center', justifyContent: 'center',
-                  borderWidth: 1.5, borderColor: inCard ? c.paper : c.surface,
+                  borderWidth: 1.5, borderColor: inCard ? c['surface-inset'] : c.surface,
                 }, i > 0 ? { marginLeft: -5 } : null]}>
                   <T v="caption" color="on-accent" weight="700" style={{ fontSize: 10, lineHeight: 12 }}>{(f.name || '?').slice(0, 1).toUpperCase()}</T>
                 </View>
@@ -288,7 +288,7 @@ export function DeckSettingsSheet({ open, onClose, title, settings, onApply, tab
       style={{
         flex: 1, minWidth: 0, height: 64, flexDirection: 'row', alignItems: 'center', gap: space(3), paddingHorizontal: space(4),
         borderRadius: radius.lg, backgroundColor: on ? c['accent-wash'] : c.surface,
-        boxShadow: on ? `inset 0 0 0 1.5px ${c.accent}` : shadow.control,
+        boxShadow: on ? `inset 0 0 0 1.5px ${c['accent-border']}` : shadow.control,
       }}>
       <View style={{ opacity: on ? 1 : 0.4 }}><Avatar name={name} color={color} /></View>
       <T v="headline" numberOfLines={1} style={{ flex: 1 }}>{name}</T>

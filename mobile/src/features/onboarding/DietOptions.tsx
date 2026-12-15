@@ -13,12 +13,12 @@ export function OptionCard({ on, onPress, icon, tile, title, meta }: {
   title: string; meta?: string;
 }) {
   const { c, shadow } = useTheme();
-  const tiles = { accent: [c['accent-soft'], c['accent-text']], sage: [c['sage-soft'], c['sage-strong']], iris: [c['iris-soft'], c['iris-strong']] } as const;
+  const tiles = { accent: [c['accent-tile'], c['accent-text']], sage: [c['sage-soft'], c['sage-strong']], iris: [c['iris-soft'], c['iris-strong']] } as const;
   return (
     <Press onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={meta ? `${title}, ${meta}` : title}
       style={{
         flexDirection: 'row', alignItems: 'center', gap: space(4), padding: space(5), borderRadius: radius.xl,
-        backgroundColor: on ? c['accent-soft'] : c.surface, boxShadow: on ? `inset 0 0 0 1.5px ${c.accent}` : shadow.card,
+        backgroundColor: on ? c['accent-soft'] : c.surface, boxShadow: on ? `inset 0 0 0 1.5px ${c['accent-border']}` : shadow.card,
       }}>
       {icon && tile && (
         <View style={{ width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: tiles[tile][0] }}>
