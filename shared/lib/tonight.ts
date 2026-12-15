@@ -26,7 +26,7 @@ import { cap } from './text.ts';
 import type {
   Deck, DeckMemberProgress, HouseholdRecipe, Meal, PlanDate, PlanDay, Recipe, RecipeIngredient, Verdict,
 } from './types.ts';
-import type { DayState, SheetDay, StripDay } from './weekStrip.ts';
+import { eveningBadge, type SheetDay, type StripDay } from './weekStrip.ts';
 import { groupBy } from './sets.ts';
 
 export type MealRecipe = Pick<Recipe, 'id' | 'title' | 'language' | 'translations' | 'image_path' | 'tags' | 'total_min' | 'difficulty'
@@ -300,6 +300,18 @@ export function useTonight(requested: string | null | undefined, actions: Tonigh
     .sort((a, b) => a.for_date.localeCompare(b.for_date)), [data?.meals, today]);
   // The groceries card only counts meals whose ingredients haven't gone to the list yet.
   const unlisted = useMemo(() => planned.filter((m) => !m.listed_at), [planned]);
+  // The week's dinners, running decks and ratings by date and recipe, read once per load:
+  // the strip, the rate prompt and the evening's card all look them up.
+  const lookups = useMemo(() => {
+    const meals = new Map<string, TonightData['meals'][number]>();
+    for (const m of data?.meals ?? []) if (m.status !== 'skipped' && m.recipe && !meals.has(m.for_date)) meals.set(m.for_date, m);
+    const running = new Map<string, TonightData['running'][number]>();
+    for (const d of data?.running ?? []) if (!running.has(d.for_date)) running.set(d.for_date, d);
+    return { meals, running, marks: new Map((data?.marks ?? []).map((x) => [x.recipe_id, x])) };
+  }, [data?.meals, data?.running, data?.marks]);
+  const mealOn = (date: string) => lookups.meals.get(date);
+  const runningOn = lookups.running;
+  const markOf = (recipeId: string) => lookups.marks.get(recipeId) ?? null;
   const unlistedKey = unlisted.map((m) => m.id).join(',');
   const shortDays = list('plan.days');
 
@@ -310,7 +322,7 @@ export function useTonight(requested: string | null | undefined, actions: Tonigh
 
   // My plate of the evening's dinner, as the recipe page works it out (my_portion(),
   // each part scaled to my goals), so the two show the same kcal and protein.
-  const selectedRecipe = (data?.meals ?? []).find((m) => m.for_date === selected && m.status !== 'skipped' && m.recipe)?.recipe as Recipe | undefined;
+  const selectedRecipe = mealOn(selected)?.recipe as Recipe | undefined;
   const goalsKey = goals ? `${goals.dinner_kcal ?? ''}:${goals.dinner_protein_g ?? ''}:${goals.servings ?? ''}` : '';
   const { data: selectedPortion } = useLive<{ recipeId: string; plate: { kcal: number; protein_g: number } | null }>(
     selectedRecipe ? `tonight-plate:${selectedRecipe.id}:${goalsKey}` : null,
@@ -445,9 +457,9 @@ export function useTonight(requested: string | null | undefined, actions: Tonigh
   useEffect(() => {
     if (!data || data.forDate !== selected || asked.current.has(selected)) return;
     if (data.deck?.status === 'open') return;
-    const meal = data.meals.find((m) => m.for_date === selected && m.status !== 'skipped' && m.recipe);
+    const meal = mealOn(selected);
     if (!meal || !(selected < today || meal.status === 'cooked')) return;
-    const mark = data.marks.find((x) => x.recipe_id === meal.recipe_id);
+    const mark = markOf(meal.recipe_id);
     if (mark?.stars || mark?.favorite) return;
     asked.current.add(selected);
     setRateOpen({ meal: { id: meal.id, recipe_id: meal.recipe_id, for_date: meal.for_date, recipe: meal.recipe } });
@@ -457,7 +469,7 @@ export function useTonight(requested: string | null | undefined, actions: Tonigh
   const dayLoading = !data || data.forDate !== selected;
   const deck = dayLoading ? null : data?.deck ?? null;
   const open = deck?.status === 'open';
-  const dayMeal = (data?.meals ?? []).find((m) => m.for_date === selected && m.status !== 'skipped' && m.recipe);
+  const dayMeal = mealOn(selected);
   // Everything else still to cook this week, today included when looking at another evening.
   const upcoming = planned.filter((m) => m.for_date !== selected);
   const myProgress = deck ? data?.progress.find((p) => p.user_id === userId) : undefined;
@@ -469,21 +481,16 @@ export function useTonight(requested: string | null | undefined, actions: Tonigh
   }, table);
   const progressOf = (u: string) => data?.progress.find((p) => p.user_id === u);
 
-  const markOf = (recipeId: string) => data?.marks.find((x) => x.recipe_id === recipeId) ?? null;
-
   // Each evening of the strip, as Ce soir would show it: a running deck first, then the dish.
   // Also the weeks either side while the strip is dragged (their dishes come with that week's data).
   const stripDay = (date: string): StripDay => {
-    const meal = data?.meals.find((m) => m.for_date === date && m.status !== 'skipped' && m.recipe);
-    const running = date >= today ? data?.running.find((d) => d.for_date === date) : undefined;
-    if (running) {
-      return { date, state: 'deck', starter: { name: memberName(running.started_by), color: memberColor(running.started_by) } };
+    const meal = mealOn(date);
+    const badge = eveningBadge(date, today, { running: runningOn.get(date), meal, mark: meal && markOf(meal.recipe_id) });
+    if (badge?.state === 'deck') {
+      return { date, state: 'deck', starter: { name: memberName(badge.startedBy), color: memberColor(badge.startedBy) } };
     }
-    if (meal) {
-      const mark = markOf(meal.recipe_id);
-      const eaten = date < today || meal.status === 'cooked';
-      const state: DayState = !eaten ? 'chosen' : mark?.favorite ? 'favourite' : mark?.stars ? 'rated' : 'toRate';
-      return { date, state, photo: thumbUrl(meal.recipe!.image_path), emoji: recipeEmoji(meal.recipe!.title, meal.recipe!.tags), stars: mark?.stars ?? undefined };
+    if (badge && meal) {
+      return { date, state: badge.state, photo: thumbUrl(meal.recipe!.image_path), emoji: recipeEmoji(meal.recipe!.title, meal.recipe!.tags), stars: badge.stars };
     }
     // A past evening is what happened: nothing logged reads as out.
     return { date, state: date >= today && cooksOn(date, data?.plan, data?.dates) ? 'open' : 'out' };

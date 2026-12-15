@@ -18,6 +18,29 @@ export interface StripDay {
   stars?: number;
 }
 
+/** An evening's badge, without its person: who launched a running deck, else the dish and how it was rated. */
+export type EveningBadge =
+  | { state: 'deck'; startedBy: string }
+  | { state: 'chosen' | 'toRate' | 'rated' | 'favourite'; stars?: number };
+
+/**
+ * The badge the strip and the calendar draw on an evening: a deck still
+ * running from today on comes first; then the dish, chosen until it's eaten
+ * (a past evening, or cooked), then a favourite, rated or still to rate.
+ * Null when the evening has neither.
+ */
+export function eveningBadge(date: string, today: string, { running, meal, mark }: {
+  running?: { started_by: string } | null;
+  meal?: { status: string } | null;
+  mark?: { favorite?: boolean | null; stars?: number | null } | null;
+}): EveningBadge | null {
+  if (running && date >= today) return { state: 'deck', startedBy: running.started_by };
+  if (!meal) return null;
+  const stars = mark?.stars ?? undefined;
+  if (date >= today && meal.status !== 'cooked') return { state: 'chosen', stars };
+  return { state: mark?.favorite ? 'favourite' : mark?.stars ? 'rated' : 'toRate', stars };
+}
+
 /** What an evening's badge says to a screen reader ("Cooked, rated 4"); null when it has none. */
 export function useBadgeLabel() {
   const { t } = useI18n();

@@ -34,7 +34,7 @@ import { IconButton, Spinner, T, useBack } from '@/components/ui.tsx';
 import { HOUSEHOLD_RECIPE } from '@/features/recipes/Rating.tsx';
 import { space, touch, type, useTheme } from '@/theme/index.tsx';
 import { DayBadge } from './WeekStrip.tsx';
-import { type DayState, useBadgeLabel } from '@shared/lib/weekStrip.ts';
+import { eveningBadge, type DayState, useBadgeLabel } from '@shared/lib/weekStrip.ts';
 import { cap } from '@shared/lib/text.ts';
 
 /** How far ahead the calendar goes, in months after this one. */
@@ -138,15 +138,16 @@ export function CalendarScreen() {
   // Each date as the calendar shows it, by month.
   const cells = useMemo(() => {
     const meals = new Map((data?.meals ?? []).filter((m) => m.recipe).map((m) => [m.for_date, m]));
+    const marks = new Map((data?.marks ?? []).map((x) => [x.recipe_id, x]));
+    // Newest first: the first deck of a date is the one running.
+    const running = new Map<string, { started_by: string }>();
+    for (const d of data?.running ?? []) if (!running.has(d.for_date)) running.set(d.for_date, d);
     // The badge, as on the week strip: a running deck first, then the dish and its rating.
     const badgeOf = (date: string): Cell['badge'] => {
-      const deck = date >= today ? data?.running.find((d) => d.for_date === date) : undefined;
-      if (deck) return { state: 'deck', starter: { name: memberName(deck.started_by), color: memberColor(deck.started_by) } };
       const meal = meals.get(date);
-      if (!meal) return null;
-      if (date >= today && meal.status !== 'cooked') return { state: 'chosen' };
-      const mark = data?.marks.find((x) => x.recipe_id === meal.recipe_id);
-      return { state: mark?.favorite ? 'favourite' : mark?.stars ? 'rated' : 'toRate', stars: mark?.stars ?? undefined };
+      const badge = eveningBadge(date, today, { running: running.get(date), meal, mark: meal && marks.get(meal.recipe_id) });
+      if (badge?.state === 'deck') return { state: 'deck', starter: { name: memberName(badge.startedBy), color: memberColor(badge.startedBy) } };
+      return badge;
     };
     const ringedUntil = addDays(weekOf(today)[0], RINGED_DAYS);
     return new Map(months.map((m) => [m, monthDays(m).map((date): Cell => {
