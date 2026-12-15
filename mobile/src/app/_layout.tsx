@@ -4,7 +4,8 @@ import '@/platform/intl.ts';
 import 'expo-sqlite/localStorage/install';
 import { useEffect, useRef } from 'react';
 import { Platform, View } from 'react-native';
-import { Stack, usePathname, useRouter } from 'expo-router';
+import { Stack as NativeStack, usePathname, useRouter } from 'expo-router';
+import { Stack as JSStack } from 'expo-router/js-stack';
 import * as Notifications from 'expo-notifications';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -30,6 +31,21 @@ const SIGNED_IN = ['onboarding/profile', 'onboarding/household/index', 'onboardi
 const MEMBER = ['onboarding/invite', 'onboarding/eaters', 'onboarding/diet', 'onboarding/no-eat', 'onboarding/weeknight', 'onboarding/goals',
   'onboarding/week', 'onboarding/notifications', 'onboarding/equipment', 'onboarding/pantry', 'onboarding/quiz',
   'onboarding/done'];
+/**
+ * Onboarding up to the taste quiz is one flow: each screen slides in from the
+ * right (and back out). The quiz starts a new one, so it and the last screen fade.
+ */
+const SLIDE = { animation: 'slide_from_right' } as const;
+const FADE = { animation: 'fade' } as const;
+const NEW_FLOW = ['onboarding/quiz', 'onboarding/done'];
+
+/**
+ * The native stack draws no transitions on the web: there the JS stack does,
+ * sliding onboarding and showing the app's own screens at once, as before.
+ */
+const WEB = Platform.OS === 'web';
+const Stack = (WEB ? JSStack : NativeStack) as typeof NativeStack;
+
 /** Need onboarding done: the app itself (plus the (tabs) group). */
 const ONBOARDED = ['recipes/new', 'recipes/[id]/index', 'recipes/[id]/cook', 'us/profile', 'us/account', 'us/household', 'us/member/[id]', 'us/invite', 'us/goals', 'us/diet',
   'us/preferences', 'us/tastes', 'us/quiz', 'us/equipment', 'us/pantry', 'us/plan', 'us/notifications', 'us/catalog',
@@ -137,20 +153,22 @@ function Gate() {
         redirect lands, and Stack.Protected does the same here. Where to go is
         still gateTarget's call (above).
       */}
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.paper } }}>
-        <Stack.Screen name="welcome" options={{ animation: 'fade' }} />
-        <Stack.Screen name="install" options={{ animation: 'fade' }} />
-        <Stack.Screen name="signin" />
-        <Stack.Screen name="join/index" />
-        <Stack.Screen name="join/[code]" />
+      <Stack screenOptions={WEB
+        ? { headerShown: false, animation: 'none', cardStyle: { backgroundColor: c.paper } } as object
+        : { headerShown: false, contentStyle: { backgroundColor: c.paper } }}>
+        <Stack.Screen name="welcome" options={FADE} />
+        <Stack.Screen name="install" options={SLIDE} />
+        <Stack.Screen name="signin" options={SLIDE} />
+        <Stack.Screen name="join/index" options={SLIDE} />
+        <Stack.Screen name="join/[code]" options={SLIDE} />
         <Stack.Protected guard={signedIn}>
-          {SIGNED_IN.map((name) => <Stack.Screen key={name} name={name} />)}
+          {SIGNED_IN.map((name) => <Stack.Screen key={name} name={name} options={SLIDE} />)}
         </Stack.Protected>
         <Stack.Protected guard={member}>
-          {MEMBER.map((name) => <Stack.Screen key={name} name={name} />)}
+          {MEMBER.map((name) => <Stack.Screen key={name} name={name} options={NEW_FLOW.includes(name) ? FADE : SLIDE} />)}
         </Stack.Protected>
         <Stack.Protected guard={onboarded}>
-          <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+          <Stack.Screen name="(tabs)" options={FADE} />
           {ONBOARDED.map((name) => <Stack.Screen key={name} name={name} />)}
         </Stack.Protected>
       </Stack>
