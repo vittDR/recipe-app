@@ -938,7 +938,7 @@ export const fr: Dictionary = {
     progress: 'Étape {n} sur {total}',
     skip: 'Passer',
     landing: {
-      title: 'Le dîner de ce soir, décidé en 1 minute',
+      title: 'Le dîner de ce soir,\ndécidé en 1 minute',
       subtitle: 'Swipez un catalogue de recettes fait pour vous et décidez ce que vous mangez ce soir, sans prise de tête !',
       start: 'Commencer',
       haveAccount: 'J’ai déjà un compte',
