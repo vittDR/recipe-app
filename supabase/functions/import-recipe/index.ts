@@ -13,7 +13,7 @@
 // to typing the recipe in. Every address fetched, share-link redirects included,
 // goes through the same checks (fetchFinal).
 
-import { json, readObject, requireMember, serve, serviceClient, type Caller } from '../_shared/http.ts';
+import { json, readObject, requireMember, rollback, serve, serviceClient, type Caller } from '../_shared/http.ts';
 import { classifyRecipe } from '../_shared/logic/classify.ts';
 import { rolesOfRecipe } from '../_shared/logic/roles.ts';
 import { extractJsonLdRecipe, totalMinutes, type ExtractedRecipe } from '../_shared/logic/jsonld.ts';
@@ -26,7 +26,6 @@ import { DIFFICULTIES, normaliseEquipment, type Difficulty, type Equipment } fro
 import {
   Catalog, estimateMacros, parseIngredientLine, toMetric, type CatalogEntry, type NormalisedIngredient,
 } from '../_shared/logic/ingredients.ts';
-import { productKey } from '../_shared/logic/products.ts';
 import { TagCatalog, type TagEntry } from '../_shared/logic/tags.ts';
 
 const FETCH_TIMEOUT_MS = 10_000;
@@ -263,12 +262,25 @@ function fetchFailure(e: unknown, where: string): Response {
   return json({ error: 'fetch_failed', detail }, 502);
 }
 
+/** A preview read before (ai_cache), as the app gets it; null when there is none or the cache can't be read. */
+async function fromCache(admin: ReturnType<typeof serviceClient>, hash: string): Promise<Response | null> {
+  const { data, error } = await admin.from('ai_cache').select('result').eq('input_hash', hash).maybeSingle();
+  if (error) console.warn('ai_cache', error.message); // just read the page again
+  return data ? json({ recipe: data.result, cached: true }) : null;
+}
+
+/** Keeps a preview for next time (a failed write only costs a second read) and answers with it. */
+async function toCache(admin: ReturnType<typeof serviceClient>, hash: string, kind: string, recipe: unknown): Promise<Response> {
+  const { error } = await admin.from('ai_cache').upsert({ input_hash: hash, kind, result: recipe });
+  if (error) console.warn('ai_cache upsert', error.message);
+  return json({ recipe, cached: false });
+}
+
 /** A post's recipe from its caption: the plain parser first, then Claude if it's set up. */
 async function previewSocial(platform: SocialPlatform, url: string, admin: ReturnType<typeof serviceClient>): Promise<Response> {
   const hash = await sha256(`social:${url}`);
-  const { data: cached, error: cacheErr } = await admin.from('ai_cache').select('result').eq('input_hash', hash).maybeSingle();
-  if (cacheErr) console.warn('ai_cache', cacheErr.message);
-  if (cached) return json({ recipe: cached.result, cached: true });
+  const cached = await fromCache(admin, hash);
+  if (cached) return cached;
 
   let read: Awaited<ReturnType<typeof readSocialPost>>;
   try {
@@ -302,21 +314,20 @@ async function previewSocial(platform: SocialPlatform, url: string, admin: Retur
   const recipe = {
     ...extracted, source_url: read.url, source_type: platform, source_name: post.author, read_by: readBy, check,
   };
-  const { error: storeErr } = await admin.from('ai_cache').upsert({ input_hash: hash, kind: readBy === 'ai' ? 'social_ai' : 'social', result: recipe });
-  if (storeErr) console.warn('ai_cache upsert', storeErr.message);
-  return json({ recipe, cached: false });
+  return toCache(admin, hash, readBy === 'ai' ? 'social_ai' : 'social', recipe);
 }
 
-/** A household item named after the line, or the one it already has with that name. */
+/**
+ * The item for a line the person marked as new: as the app adds one
+ * (create_household_product), so a name the catalogue or the household already
+ * has (any case or accents, or an alias) lands on that item instead of a copy.
+ */
 async function createItem(caller: Caller, name: string): Promise<string | null> {
-  const { data, error } = await caller.db.from('products')
-    .insert({ household_id: caller.householdId, name_fr: name, created_by: caller.userId })
-    .select('id').single();
-  if (!error) return data.id as string;
-  // Same name already (any case or accents): use it.
-  const { data: own, error: ownErr } = await caller.db.from('products').select('id, name_fr').eq('household_id', caller.householdId);
-  if (ownErr) throw ownErr;
-  return (own ?? []).find((p) => productKey(p.name_fr) === productKey(name))?.id ?? null;
+  const { data, error } = await caller.db.rpc('create_household_product', {
+    p_id: crypto.randomUUID(), p_name: name, p_aisle: 'other',
+  });
+  if (error) throw error;
+  return (data as string | null) ?? null;
 }
 
 /** The recipe's tags as catalogue names; words the catalogue doesn't know become
@@ -371,9 +382,8 @@ async function preview(body: Record<string, unknown>): Promise<Response> {
   const platform = socialPlatform(url);
   if (platform) return previewSocial(platform, url, admin);
   const hash = await sha256(`jsonld:${url}`);
-  const { data: cached, error: cacheErr } = await admin.from('ai_cache').select('result').eq('input_hash', hash).maybeSingle();
-  if (cacheErr) console.warn('ai_cache', cacheErr.message); // just read the page again
-  if (cached) return json({ recipe: cached.result, cached: true });
+  const cached = await fromCache(admin, hash);
+  if (cached) return cached;
 
   let html: string;
   try {
@@ -384,9 +394,7 @@ async function preview(body: Record<string, unknown>): Promise<Response> {
   const extracted = extractJsonLdRecipe(html, url);
   if (!extracted) return json({ error: 'no_recipe_data' }, 422);
   const recipe = { ...extracted, source_url: url, source_type: 'web' };
-  const { error: storeErr } = await admin.from('ai_cache').upsert({ input_hash: hash, kind: 'jsonld', result: recipe });
-  if (storeErr) console.warn('ai_cache upsert', storeErr.message);
-  return json({ recipe, cached: false });
+  return toCache(admin, hash, 'jsonld', recipe);
 }
 
 async function save(caller: Caller, r: SaveBody): Promise<Response> {
@@ -506,9 +514,7 @@ async function save(caller: Caller, r: SaveBody): Promise<Response> {
   })));
   if (ingErr) {
     console.error('recipe_ingredients insert', ingErr.message);
-    const { error: cleanupErr } = await caller.db.from('recipes').delete().eq('id', saved.id);
-    // Left behind with no ingredients: say so in the logs, someone has to remove it.
-    if (cleanupErr) console.error('recipes cleanup', saved.id, cleanupErr.message);
+    await rollback(caller.db, 'recipes', saved.id);
     return json({ error: 'save_failed' }, 500);
   }
   return json({
@@ -533,4 +539,4 @@ serve(async (req) => {
     return await save(caller, r);
   }
   return json({ error: 'unknown_action' }, 400);
-});
+}, { methods: ['POST'] });

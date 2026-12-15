@@ -111,6 +111,20 @@ export function measureKey(unit: string | null): string {
 const clean = (n: number) => Number(n.toFixed(6));
 
 /**
+ * Grams (or millilitres) in one `unit` of an item: a cup of a solid by what the
+ * ingredient weighs (density.ts), a unit of fixed size by its size (a volume
+ * weighs what water does), else the catalogue's weight of one (a clove, a
+ * piece). Undefined when none is known.
+ */
+export function gramsPerOne(
+  unit: string | null,
+  item: { name?: string | null; liquid?: boolean; gramsPerUnit?: number | null } = {},
+): number | undefined {
+  const perCup = unit === 'cup' && !item.liquid ? gramsPerCup(item.name) : undefined;
+  return perCup || unitFactor(unit) || item.gramsPerUnit || undefined;
+}
+
+/**
  * An amount as the grocery list writes it (a shop unit), as if typed on the
  * list, never rounded: spoons, pinches, cups and ounces as grams, or as
  * millilitres for a liquid (2 tbsp of olive oil is 30 ml, of curry paste
@@ -130,10 +144,9 @@ export function toShopAmount(
   const to = item.liquid ? 'ml' : 'g';
   if (!d) return { quantity, unit }; // a unit someone typed: as it is
   if (quantity === null || !(quantity > 0)) return { quantity, unit: to };
-  // A gram of a liquid is taken as a millilitre (a tablespoon is 15 of either);
-  // a cup of a solid weighs what the ingredient does.
-  const perCup = u === 'cup' && !item.liquid ? gramsPerCup(item.name) : undefined;
-  const size = perCup ?? d.factor ?? (d.kind === 'portion' ? item.gramsPerUnit ?? undefined : undefined);
+  // A gram of a liquid is taken as a millilitre (a tablespoon is 15 of either).
+  // Past the shop units, every unit has a size or is a portion (a clove, a slice).
+  const size = gramsPerOne(u, item);
   return size ? { quantity: clean(quantity * size), unit: to } : { quantity, unit };
 }
 

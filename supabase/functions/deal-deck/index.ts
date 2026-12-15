@@ -4,7 +4,7 @@
 // extra_eaters: household_eaters at the table (absent: all of them).
 // guests: people eating here exceptionally, one plain portion each (0 to portions.ts MAX_GUESTS; absent: none).
 
-import { json, readObject, requireMember, serve, serviceClient } from '../_shared/http.ts';
+import { json, readObject, requireMember, rollback, serve, serviceClient } from '../_shared/http.ts';
 import { buildDeck, OCCASIONAL_DAYS, ROTATION_DAYS, type CandidateRecipe, type DeckMember, type Diet, type Mood, type RecipeHistory } from '../_shared/logic/deck.ts';
 import { deckFacets, normaliseFilters } from '../_shared/logic/deckFilters.ts';
 import { normaliseEquipment } from '../_shared/logic/facets.ts';
@@ -385,22 +385,19 @@ serve(async (req) => {
   ]);
   const insertFailed = inserts.find((r) => r.error);
   if (insertFailed) {
-    const { error: cleanupErr } = await admin.from('decks').delete().eq('id', deck.id);
-    // Left open, it would block the evening (one open deck per evening): say so loudly.
-    if (cleanupErr) console.error('decks cleanup', deck.id, cleanupErr.message);
+    // Left open, it would block the evening (one open deck per evening).
+    await rollback(admin, 'decks', deck.id);
     return failed('deck rows insert', insertFailed.error!);
   }
 
   const others = eaters.filter((u) => u !== userId);
   if (others.length) {
-    // A nice-to-have: the deck is dealt whether or not the others are told.
-    const { data: me, error: meErr } = await admin.from('profiles').select('first_name').eq('id', userId).single();
-    if (meErr) console.warn('profiles', meErr.message);
-    // Through enqueue_push, which skips people who turned this kind off.
+    // A nice-to-have: the deck is dealt whether or not the others are told. Through
+    // enqueue_push, which skips people who turned this kind off and adds the dealer's name.
     const { error: pushErr } = await admin.rpc('enqueue_push', {
-      p_users: others, p_kind: 'deck_dealt', p_payload: { deck_id: deck.id, name: me?.first_name ?? '' },
+      p_users: others, p_kind: 'deck_dealt', p_payload: { deck_id: deck.id }, p_from: userId,
     });
     if (pushErr) console.warn('enqueue_push', pushErr.message);
   }
   return json({ deck_id: deck.id, existing: false, cards: cards.length });
-});
+}, { methods: ['POST'] });

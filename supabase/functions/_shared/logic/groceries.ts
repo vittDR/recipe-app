@@ -18,6 +18,12 @@ export const storeKey = (storeId: string): string => STORE_PREFIX + storeId;
 export const storeOf = (sectionKey: string): string | null =>
   sectionKey.startsWith(STORE_PREFIX) ? sectionKey.slice(STORE_PREFIX.length) : null;
 
+/** A section key as the database takes it: a store, or an aisle (null for a store). */
+export function parseSectionKey(sectionKey: string): { store: string | null; aisle: Aisle | null } {
+  const store = storeOf(sectionKey);
+  return { store, aisle: store ? null : (sectionKey as Aisle) };
+}
+
 export const AT_HOME_DAYS = 7;
 
 /**

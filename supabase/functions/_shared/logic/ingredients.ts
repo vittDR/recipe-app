@@ -3,8 +3,8 @@
 // Handles common English, French and Italian recipe phrasing.
 
 import { gramsPerCup } from './density.ts';
-import { normUnit, UNITS, unitDef, unitFactor, type Unit } from './units.ts';
-import { foldKey } from './text.ts';
+import { gramsPerOne, normUnit, UNITS, unitDef, type Unit } from './units.ts';
+import { matchKey } from './text.ts';
 
 /** What a dish is for diets: meat beats fish beats vegetarian. */
 export type DietClass = 'veg' | 'fish' | 'meat';
@@ -139,18 +139,8 @@ export function parseIngredientLine(line: string, { units = true } = {}): Parsed
   return { name, quantity, unit: unit ?? (quantity !== null ? 'piece' : null), raw_text };
 }
 
-function singular(word: string): string {
-  if (word.endsWith('ies')) return word.slice(0, -3) + 'y';
-  if (word.endsWith('oes')) return word.slice(0, -2);
-  if (word.endsWith('s') && !word.endsWith('ss')) return word.slice(0, -1);
-  if (word.endsWith('x') && word.length > 3) return word.slice(0, -1); // poireaux -> poireau
-  return word;
-}
-
-/** Names matched in memory against keys made here from the catalogue: folded (text.ts), each word singular. */
-function keyOf(s: string): string {
-  return foldKey(s).split(' ').map(singular).join(' ');
-}
+/** Names matched in memory against keys made here from the catalogue (text.ts matchKey). */
+const keyOf = matchKey;
 
 export class Catalog {
   private byKey = new Map<string, CatalogEntry>();
@@ -215,15 +205,9 @@ export class Catalog {
 
 export function gramsOf(ing: { quantity: number | null; unit: string | null }, entry?: CatalogEntry): number | null {
   if (ing.quantity === null) return null;
-  const unit = ing.unit ?? 'piece';
-  // A cup of flour weighs half a cup of water: by the ingredient when known.
-  const perCup = unit === 'cup' ? gramsPerCup(entry?.name) : undefined;
-  if (perCup) return ing.quantity * perCup;
-  // Units of fixed size (units.ts); a volume weighs what water does.
-  const factor = unitFactor(unit);
-  if (factor) return ing.quantity * factor;
-  if (entry?.grams_per_unit) return ing.quantity * entry.grams_per_unit;
-  return null;
+  // A cup of flour weighs half a cup of water; a clove what the catalogue says (units.ts).
+  const size = gramsPerOne(ing.unit ?? 'piece', { name: entry?.name, gramsPerUnit: entry?.grams_per_unit });
+  return size ? ing.quantity * size : null;
 }
 
 /**

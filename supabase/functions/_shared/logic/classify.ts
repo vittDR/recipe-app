@@ -17,7 +17,7 @@ import { type CatalogEntry, type Catalog, estimateMacros, gramsOf, type Normalis
 import { type Flavour, flavoursOf, type IngredientFamily } from './flavours.ts';
 import { foldKey } from './text.ts';
 
-export const CLASSIFICATION_VERSION = 14;
+export const CLASSIFICATION_VERSION = 15;
 
 export const PROTEIN_GROUPS = [
   'poultry', 'beef', 'pork', 'lamb', 'veal', 'game', 'offal', 'fish', 'shellfish', 'eggs', 'legumes', 'soy', 'dairy',

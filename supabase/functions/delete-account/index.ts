@@ -9,19 +9,15 @@
 // bucket (u/<household>/, the photo-upload function's).
 // Body: none. Answers { deleted: true }.
 
-import { json, serve, serviceClient } from '../_shared/http.ts';
+import { json, requireUser, serve, serviceClient } from '../_shared/http.ts';
 import { deletePrefix, r2Configured } from '../_shared/r2.ts';
 
 serve(async (req) => {
-  if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
+  // Whoever the token says, with or without a household.
+  const user = await requireUser(req);
+  if (user instanceof Response) return user;
+  const { userId } = user;
   const admin = serviceClient();
-
-  // Whoever the token says, checked by Auth (not only decoded), with or without a household.
-  const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
-  if (!token) return json({ error: 'not_authenticated' }, 401);
-  const { data: auth, error } = await admin.auth.getUser(token);
-  if (error || !auth.user) return json({ error: 'not_authenticated' }, 401);
-  const userId = auth.user.id;
 
   const { data: membership } = await admin.from('household_members').select('household_id').eq('user_id', userId).maybeSingle();
   const householdId = (membership?.household_id as string | undefined) ?? null;
@@ -51,4 +47,4 @@ serve(async (req) => {
     }
   }
   return json({ deleted: true });
-});
+}, { methods: ['POST'] });
