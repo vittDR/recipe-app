@@ -8,7 +8,9 @@ import { json, readObject, requireMember, rollback, serve, serviceClient } from 
 import { buildDeck, OCCASIONAL_DAYS, ROTATION_DAYS, type CandidateRecipe, type DeckMember, type Diet, type Mood, type RecipeHistory } from '../_shared/logic/deck.ts';
 import { deckFacets, normaliseFilters } from '../_shared/logic/deckFilters.ts';
 import { normaliseEquipment } from '../_shared/logic/facets.ts';
-import { classifyColumns, classifyRow, isHealthy, seasonOfMonth, storedClassification, type ClassifiableRow } from '../_shared/logic/classify.ts';
+import {
+  classifyColumns, classifyForStore, completeClassification, isHealthy, seasonOfMonth, TEXT_COLUMNS, type ClassifiableRow,
+} from '../_shared/logic/classify.ts';
 import { Catalog, type CatalogEntry, dietClassOf } from '../_shared/logic/ingredients.ts';
 import { recipeFeatures } from '../_shared/logic/preferences.ts';
 import { macrosOf, type RecipeMacros, splitPot, tableGuests, targetsOf } from '../_shared/logic/portions.ts';
@@ -24,8 +26,14 @@ import { addDays, DAY_MS, daysBetween, isIsoDate } from '../_shared/logic/time.t
 const MOODS: Mood[] = ['any', 'comfort', 'light', 'healthy', 'quick', 'fancy'];
 const RECENT_COOK_DAYS = 10;
 const PANTRY_DAYS = 7;
-/** Built from classify.ts's columns (the client can't type a built select: RecipeRow says what comes back). */
-const RECIPE_COLUMNS = `id, kcal_per_serving, protein_g_per_serving, household_id, copied_from, ${classifyColumns('product_id')}`;
+/**
+ * Built from classify.ts's columns (the client can't type a built select: RecipeRow says what comes back).
+ * Without the steps and translations, most of a row: only a recipe classified
+ * again needs them, and they are fetched for those alone (TEXT_COLUMNS).
+ */
+const RECIPE_COLUMNS = `id, kcal_per_serving, protein_g_per_serving, household_id, copied_from, ${classifyColumns('product_id', { text: false })}`;
+/** Rows of text fetched at a time for the recipes classified again. */
+const TEXT_BATCH = 200;
 type RecipeRow = Omit<ClassifiableRow, 'recipe_ingredients'> & {
   id: string; kcal_per_serving: number | null; protein_g_per_serving: number | null;
   household_id: string | null; copied_from: string | null;
@@ -160,6 +168,16 @@ serve(async (req) => {
   const { data: versions, error: versionErr } = await admin.rpc('catalog_version');
   if (versionErr) return failed('catalog_version', versionErr);
   const ingredientCatalog = new Catalog((catalog.data ?? []) as CatalogEntry[], (versions as { ingredients?: string } | null)?.ingredients ?? null);
+  // The recipes to classify again (rules or catalogue changed, never classified):
+  // their steps and translations, which the rest never needs.
+  const stale = (recipes.data ?? []).filter((r) => !completeClassification(r as unknown as ClassifiableRow, ingredientCatalog));
+  for (let i = 0; i < stale.length; i += TEXT_BATCH) {
+    const batch = stale.slice(i, i + TEXT_BATCH);
+    const { data: texts, error: textErr } = await admin.from('recipes').select(`id, ${TEXT_COLUMNS}`).in('id', batch.map((r) => r.id));
+    if (textErr) return failed('recipe text', textErr);
+    const byId = new Map((texts ?? []).map((t) => [t.id as string, t]));
+    for (const r of batch) Object.assign(r, { steps: byId.get(r.id)?.steps ?? [], translations: byId.get(r.id)?.translations ?? null });
+  }
   // Classifications worked out now, to store for next time.
   const fresh: { id: string; classification: unknown; classified_with: string }[] = [];
 
@@ -177,8 +195,8 @@ serve(async (req) => {
     const optional = ings.filter((i) => i.optional);
     // What the dish is, from its ingredients, steps and tags (logic/classify.ts).
     const row = r as unknown as ClassifiableRow;
-    const stored = storedClassification(row, ingredientCatalog);
-    const classification = stored ?? classifyRow(row, ingredientCatalog);
+    const stored = completeClassification(row, ingredientCatalog);
+    const classification = stored ?? classifyForStore(row, ingredientCatalog);
     if (ingredientCatalog.version && !stored) {
       fresh.push({ id: r.id, classification, classified_with: ingredientCatalog.version });
     }

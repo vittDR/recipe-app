@@ -294,6 +294,12 @@ export const starchIsDish = (families: readonly DishFamily[]) => families.some((
 
 export interface RecipeClassification {
   version: number;
+  /**
+   * The dish without its optional lines (logic/plate.ts rowPlates), stored
+   * with the classification so dealing needn't classify it again: null when
+   * the recipe has none to leave out, absent in classifications stored before.
+   */
+  without_optional?: RecipeClassification | null;
   cuisines: string[];
   protein_groups: ProteinGroup[] | null;
   /** The catalogue ingredients those proteins come from ("chicken thigh", "prawns"), by the same rule; null when unreadable. */
@@ -747,14 +753,42 @@ export interface ClassifiableRow {
  * The columns classifyRow reads, for a select(), with `extraIngredientColumns`
  * added to the recipe_ingredients embed: `recipes.select(\`id, ${classifyColumns('product_id')}\`)`.
  */
-export function classifyColumns(extraIngredientColumns = ''): string {
+export function classifyColumns(extraIngredientColumns = '', { text = true }: { text?: boolean } = {}): string {
   const lines = ['name', 'quantity', 'unit', 'optional', 'is_staple', 'guessed', ...extraIngredientColumns.split(',').map((c) => c.trim())]
     .filter((c, i, all) => c && all.indexOf(c) === i);
-  return 'title, servings, tags, cuisine, steps, prep_min, cook_min, total_min, difficulty, '
-    + `equipment, translations, classification, classified_with, recipe_ingredients(${lines.join(', ')})`;
+  // text: false leaves out the steps and translations, the bulk of a row, for
+  // rows whose stored classification is enough (TEXT_COLUMNS fetches them later).
+  return `title, servings, tags, cuisine, ${text ? 'steps, ' : ''}prep_min, cook_min, total_min, difficulty, `
+    + `equipment, ${text ? 'translations, ' : ''}classification, classified_with, recipe_ingredients(${lines.join(', ')})`;
 }
+/** What classifyColumns(…, { text: false }) leaves out. */
+export const TEXT_COLUMNS = 'steps, translations';
 /** classifyColumns() with nothing added. */
 export const CLASSIFY_COLUMNS = classifyColumns();
+
+/** Whether a recipe has optional lines to leave out, and lines left when they are. */
+export function hasOptionalPart(row: Pick<ClassifiableRow, 'recipe_ingredients'>): boolean {
+  const required = row.recipe_ingredients.filter((i) => !i.optional).length;
+  return required < row.recipe_ingredients.length && required > 0;
+}
+
+/**
+ * The stored classification, when it is fresh and complete: it holds the dish
+ * without its optional lines too, so nothing about the recipe needs its text.
+ */
+export function completeClassification(row: Pick<ClassifiableRow, 'classification' | 'classified_with' | 'recipe_ingredients'>, catalog: Catalog): RecipeClassification | null {
+  const c = storedClassification(row, catalog);
+  return c && (c.without_optional !== undefined || !hasOptionalPart(row)) ? c : null;
+}
+
+/** A classification to store: the recipe's, with the dish without its optional lines. */
+export function classifyForStore(row: ClassifiableRow, catalog: Catalog): RecipeClassification {
+  const full = { ...classifyRow({ ...row, classification: null, classified_with: null }, catalog) };
+  full.without_optional = hasOptionalPart(row)
+    ? classifyRow({ ...row, recipe_ingredients: row.recipe_ingredients.filter((i) => !i.optional), classification: null, classified_with: null }, catalog)
+    : null;
+  return full;
+}
 
 /** The recipe's stored classification, when it was worked out with this catalogue and these rules. */
 export function storedClassification(row: Pick<ClassifiableRow, 'classification' | 'classified_with'>, catalog: Catalog): RecipeClassification | null {
