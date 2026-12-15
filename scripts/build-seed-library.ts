@@ -14,15 +14,14 @@
 //     # --allow-exotic accepts specialty-shop ingredients (supabase/seed/specialty-jars.json)
 // Exits 1 when a line doesn't match the catalogue or a recipe is malformed.
 
-import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import {
-  Catalog, estimateMacros, gramsOf, parseIngredientLine, type CatalogEntry,
-} from '../supabase/functions/_shared/logic/ingredients.ts';
+  Catalog, estimateMacros, gramsOf, parseIngredientLine, } from '../supabase/functions/_shared/logic/ingredients.ts';
 import { DIFFICULTIES, SPECIAL_EQUIPMENT, normaliseEquipment, type Difficulty, type Equipment } from '../supabase/functions/_shared/logic/facets.ts';
 import { MAX_TAGS, TagCatalog, type TagEntry } from '../supabase/functions/_shared/logic/tags.ts';
 import { classifyRecipe, isHealthy, type RecipeClassification } from '../supabase/functions/_shared/logic/classify.ts';
 import { isRole, rolesOfRecipe, type Role, type RoleSource } from '../supabase/functions/_shared/logic/roles.ts';
+import { catalogEntries, DB, q } from './lib/db.ts';
 
 /**
  * The seed photos in the photo bucket: file name in supabase/seed/recipe-photos → content hash
@@ -101,14 +100,11 @@ const BATCH_RULES = twentyMin
   ? { maxMin: 24, minProteinG: 30, minProteinShare: 0.25, kcal: [450, 750], maxLines: 7, minVegG: 100, maxEffort: 2 } as const
   : { maxMin: 30, minProteinG: 30, minProteinShare: 0.25, kcal: [480, 750], maxLines: 8, minVegG: 100, maxEffort: 1 } as const;
 const rules: string[] = [];
-const db = process.env.PGDATABASE ?? 'dineamite_test';
 
-const entries = JSON.parse(execFileSync('psql', ['-At', '-d', db, '-c',
-  'select coalesce(json_agg(c), \'[]\') from public.ingredient_catalog c'], { encoding: 'utf8' })) as CatalogEntry[];
-if (entries.length === 0) throw new Error(`no catalogue in database ${db}: run npm run test:sql first`);
+const entries = catalogEntries();
+if (entries.length === 0) throw new Error(`no catalogue in database ${DB}: run npm run test:sql first`);
 const catalog = new Catalog(entries);
-const tagCatalog = new TagCatalog(JSON.parse(execFileSync('psql', ['-At', '-d', db, '-c',
-  'select coalesce(json_agg(t), \'[]\') from public.tag_catalog t where t.household_id is null'], { encoding: 'utf8' })) as TagEntry[]);
+const tagCatalog = new TagCatalog(q<TagEntry[]>("select coalesce(json_agg(t), '[]') from public.tag_catalog t where t.household_id is null"));
 const seenIdsLibrary = new Set<string>();
 const seenTitlesLibrary = new Set<string>();
 const recipes = JSON.parse(readFileSync(fileArg ?? `${root}supabase/seed/recipes.json`, 'utf8')) as SeedRecipe[];

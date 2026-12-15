@@ -7,23 +7,19 @@
 //   node scripts/export-recipes.ts recipes.json             # every recipe
 //   node scripts/export-recipes.ts recipes.json --original  # our own recipes only
 
-import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { classifyRow, isHealthy } from '../supabase/functions/_shared/logic/classify.ts';
-import { Catalog, type CatalogEntry } from '../supabase/functions/_shared/logic/ingredients.ts';
+import { DB, loadCatalog, loadRecipes } from './lib/db.ts';
 
 const root = new URL('..', import.meta.url).pathname;
 const out = process.argv[2];
 if (!out || out.startsWith('--')) throw new Error('usage: node scripts/export-recipes.ts <out.json> [--original]');
 const originalOnly = process.argv.includes('--original');
-const db = process.env.PGDATABASE ?? 'dineamite_test';
-const q = (sql: string) => JSON.parse(execFileSync('psql', ['-At', '-d', db, '-c', sql], { encoding: 'utf8', maxBuffer: 1 << 28 }));
 
-const catalog = new Catalog(q('select coalesce(json_agg(c), \'[]\') from public.ingredient_catalog c') as CatalogEntry[]);
-const rows = q(`select coalesce(json_agg(x), '[]') from (select r.id, r.title, r.collection, r.kcal_per_serving, r.protein_g_per_serving,
-  r.servings, r.tags, r.cuisine, r.steps, r.prep_min, r.cook_min, r.total_min, r.difficulty, r.equipment, r.translations,
-  (select json_agg(i) from public.recipe_ingredients i where i.recipe_id = r.id) recipe_ingredients
-  from public.recipes r where r.household_id is null) x`);
+const catalog = loadCatalog();
+const rows = loadRecipes(`r.id, r.title, r.collection, r.kcal_per_serving, r.protein_g_per_serving,
+  r.servings, r.tags, r.cuisine, r.steps, r.prep_min, r.cook_min, r.total_min, r.difficulty, r.equipment, r.translations`,
+  'r.household_id is null');
 const loaded = new Map(rows.map((r: { id: string }) => [r.id, r]));
 
 // The photo file name, as scripts/download_images.py makes it.
@@ -34,7 +30,7 @@ const slug = (title: string) => {
 
 const recipes = JSON.parse(readFileSync(`${root}supabase/seed/recipes.json`, 'utf8')).flatMap((r: Record<string, unknown> & { id: string; title: string; image_url?: string | null }) => {
   const row = loaded.get(r.id) as Record<string, any> | undefined;
-  if (!row) throw new Error(`${r.title} is not loaded in ${db}: run npm run test:sql`);
+  if (!row) throw new Error(`${r.title} is not loaded in ${DB}: run npm run test:sql`);
   if (originalOnly && row.collection !== 'original') return [];
   const c = classifyRow(row as never, catalog);
   const photo = r.image_url ?? null;

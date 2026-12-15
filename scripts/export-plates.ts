@@ -8,23 +8,20 @@
 //   node scripts/export-plates.ts
 // Writes supabase/functions/_shared/logic/tests/fixtures/library.json.
 
-import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { classifyRow, type ClassifiableRow, type RecipeClassification } from '../supabase/functions/_shared/logic/classify.ts';
-import { Catalog, dietClassOf, type CatalogEntry } from '../supabase/functions/_shared/logic/ingredients.ts';
+import { dietClassOf } from '../supabase/functions/_shared/logic/ingredients.ts';
 import { recipeFeatures } from '../supabase/functions/_shared/logic/preferences.ts';
 import { quizFacets } from '../supabase/functions/_shared/logic/profile.ts';
+import { DB, loadCatalog, loadRecipes } from './lib/db.ts';
 
 const root = new URL('..', import.meta.url).pathname;
-const db = process.env.PGDATABASE ?? 'dineamite_test';
-const q = (sql: string) => JSON.parse(execFileSync('psql', ['-At', '-d', db, '-c', sql], { encoding: 'utf8', maxBuffer: 1 << 28 }));
 
-const catalog = new Catalog(q('select coalesce(json_agg(c), \'[]\') from public.ingredient_catalog c') as CatalogEntry[]);
-const rows = q(`select coalesce(json_agg(x order by x.id), '[]') from (select r.id, r.title, r.image_path,
-  r.servings, r.tags, r.cuisine, r.steps, r.prep_min, r.cook_min, r.total_min, r.difficulty, r.equipment, r.translations,
-  (select json_agg(i order by i.position) from public.recipe_ingredients i where i.recipe_id = r.id) recipe_ingredients
-  from public.recipes r where r.household_id is null) x`) as (ClassifiableRow & { id: string; image_path: string | null })[];
-if (rows.length === 0) throw new Error(`no library in database ${db}: run npm run test:sql first`);
+const catalog = loadCatalog();
+const rows = loadRecipes<ClassifiableRow & { id: string; image_path: string | null }>(`r.id, r.title, r.image_path,
+  r.servings, r.tags, r.cuisine, r.steps, r.prep_min, r.cook_min, r.total_min, r.difficulty, r.equipment, r.translations`,
+  'r.household_id is null', 'x.id');
+if (rows.length === 0) throw new Error(`no library in database ${DB}: run npm run test:sql first`);
 
 // What plate.ts reads, so the fixture follows plate rule changes without a re-export.
 const plateFields = (c: RecipeClassification | null) => c && {
