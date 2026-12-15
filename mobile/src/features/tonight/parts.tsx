@@ -6,8 +6,8 @@ import { Icon, ProgressBar, T, type IconName } from '@/components/ui.tsx';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 
 /**
- * A frosted pill on a photo (the web's .glass-badge): a sage dot and the
- * reason by default, a check for a decided dish, a star (gold) for a partner's must-have.
+ * A frosted pill on a photo: a sage dot and the reason by default, a check for
+ * a decided dish, a star (gold) for a partner's must-have.
  */
 export function GlassBadge({ children, icon, star, style }: { children: ReactNode; icon?: IconName | 'dot'; star?: boolean; style?: StyleProp<ViewStyle> }) {
   const { c } = useTheme();

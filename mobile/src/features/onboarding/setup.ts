@@ -1,14 +1,14 @@
-// The native side of onboarding (the web app's lib/onboarding.ts): this
-// person's setup steps and how to move on, with Expo Router. The steps
-// themselves come from the shared web/src/lib/setup.ts. Notifications are
-// asked only where push works (a real phone, a build with an Expo project ID),
-// and there is no install screen: the app is installed.
+// The native side of onboarding: this person's setup steps and how to move on,
+// with Expo Router. The steps themselves come from the shared
+// shared/lib/setup.ts. Notifications are asked only where push works (a real
+// phone, a build with an Expo project ID), and there is no install screen: the
+// app is installed.
 import { useRouter, type Href } from 'expo-router';
 import { useSession } from '@platform/session';
-import { headerProgress, previousStep, setupSteps, stepPath, type HeaderStep, type SetupStep } from '@web/lib/setup.ts';
+import { headerProgress, previousStep, setupSteps, stepPath, type HeaderStep, type SetupStep } from '@shared/lib/setup.ts';
 import { pushSupported } from '@/lib/push';
 
-export { finishOnboarding, stepPath, type SetupStep } from '@web/lib/setup.ts';
+export { finishOnboarding, stepPath, type SetupStep } from '@shared/lib/setup.ts';
 
 /** Whether this phone can get pushes; the notifications step is left out otherwise. */
 export const CAN_PUSH = pushSupported();

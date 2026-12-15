@@ -1,4 +1,4 @@
-// One route for the whole deck (web/src/screens/deck/Deck.tsx): shows
+// One route for the whole deck: shows
 // whichever step the deck is at. It lives among the tabs, so the tab bar
 // stays while swiping; the match and no-match moments cover it.
 import { useEffect, useState, type ReactNode } from 'react';
@@ -8,15 +8,15 @@ import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { todayIn, useLive } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
-import { loadDeck, type DeckData } from '@web/lib/deckData.ts';
-import { eveningPath } from '@web/lib/plan.ts';
+import { loadDeck, type DeckData } from '@shared/lib/deckData.ts';
+import { eveningPath } from '@shared/lib/plan.ts';
 import { Screen, Spinner } from '@/components/ui.tsx';
 import { useTheme } from '@/theme/index.tsx';
 import { Notice } from './DeckSettings.tsx';
 import { MatchView, NoMatchView } from './Moments.tsx';
 import { SwipeView } from './Swipe.tsx';
 
-/** How long the swipe screen takes to draw back before the match comes in (web: app.css match-swipe-out). */
+/** How long the swipe screen takes to draw back before the match comes in. */
 const SWIPE_OUT_MS = 240;
 
 /**

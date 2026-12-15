@@ -1,6 +1,5 @@
-// The household's members, as listed in Household settings (the web app's
-// components/Members.tsx). Another member's row opens their page (us/member/[id]),
-// where the owner can remove them.
+// The household's members, as listed in Household settings. Another member's
+// row opens their page (us/member/[id]), where the owner can remove them.
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { Avatar, Icon, List, ListRow } from '@/components/ui.tsx';

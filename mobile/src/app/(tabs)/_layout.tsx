@@ -1,5 +1,5 @@
-// The four tabs, in a floating glass bar like the web app's: Ce soir,
-// Recipes, Groceries, Us. Swiping a deck keeps the bar (deck/[id] lives here).
+// The four tabs, in a floating glass bar: Ce soir, Recipes, Groceries, Us.
+// Swiping a deck keeps the bar (deck/[id] lives here).
 // A sideways swipe anywhere on a tab moves to the next or previous one.
 
 import { useEffect, useRef, type RefObject } from 'react';

@@ -1,6 +1,4 @@
-// Household Warm components for React Native: the same set and props as the
-// web app's web/src/components/ui.tsx where they translate (onClick → onPress,
-// `to` → an Expo Router href). Colours and sizes come from the tokens only.
+// Household Warm components for React Native. Colours and sizes come from the tokens only.
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import {
@@ -14,12 +12,12 @@ import { useI18n } from '@platform/i18n';
 import { radius, space, touch, type, useTheme, type Colors, type TypeName } from '@/theme/index.tsx';
 import { Icon, type IconName } from './Icon.tsx';
 import { useConfirmHost } from './toast.tsx';
-import { recipeEmoji } from '@web/lib/recipeText.ts';
-import { resolvePhoto, resolveThumb, type PhotoOrigins } from '@web/lib/photoUrl.ts';
+import { recipeEmoji } from '@shared/lib/recipeText.ts';
+import { resolvePhoto, resolveThumb, type PhotoOrigins } from '@shared/lib/photoUrl.ts';
 
 export { confirmSheet, dismissToast, toast, ToastHost } from './toast.tsx';
 export { Icon, type IconName };
-/** Emoji placeholder for recipes without a photo (shared: @web/lib/recipeText.ts). */
+/** Emoji placeholder for recipes without a photo (shared: @shared/lib/recipeText.ts). */
 export { recipeEmoji };
 
 type ColorName = keyof Colors;
@@ -48,7 +46,7 @@ export function T({ v = 'body', color = 'ink', weight, center, style, numberOfLi
   );
 }
 
-/** Pressable that shrinks a little while held, like the web buttons' :active. */
+/** Pressable that shrinks a little while held. */
 export function Press({ onPress, disabled, style, children, accessibilityLabel, accessibilityRole = 'button', accessibilityState, hitSlop, onLongPress }: {
   onPress?: () => void;
   onLongPress?: () => void;
@@ -75,7 +73,7 @@ export function Press({ onPress, disabled, style, children, accessibilityLabel, 
  * an action aimed at the partner, `sage` the compact action of a groceries
  * card, `text` a tertiary link and `danger` a destructive text button.
  */
-/** `inCard`: the secondary on a white card, where a white button would vanish (web: .card .btn--secondary). */
+/** `inCard`: the secondary on a white card, where a white button would vanish. */
 export type ButtonVariant = 'primary' | 'dark' | 'secondary' | 'inCard' | 'iris' | 'sage' | 'text' | 'danger';
 
 export function Button({ variant = 'primary', block, small, disabled, onPress, icon, strokeWidth, children, accessibilityLabel, style }: {
@@ -755,8 +753,8 @@ export function Empty({ icon, title, detail, action }: { icon?: IconName; title:
 
 
 // Photos: keys in the photo bucket (EXPO_PUBLIC_PHOTOS_URL), absolute URLs, or
-// the old "/recipe-photos/…" paths the web app served (EXPO_PUBLIC_WEB_ORIGIN),
-// as in web/src/lib/photoUrl.ts.
+// the old "/recipe-photos/…" paths the old web app served (EXPO_PUBLIC_WEB_ORIGIN),
+// as in shared/lib/photoUrl.ts.
 const PHOTOS: PhotoOrigins = {
   photos: (process.env.EXPO_PUBLIC_PHOTOS_URL ?? '').replace(/\/$/, ''),
   legacy: (process.env.EXPO_PUBLIC_WEB_ORIGIN ?? '').replace(/\/$/, ''),
@@ -764,7 +762,7 @@ const PHOTOS: PhotoOrigins = {
 
 /** The photo's URL when it can be shown. */
 export function photoUrl(path: string | null): string | null {
-  // The old paths need the web app's address; without one there's nothing to show.
+  // The old paths need the site's address; without one there's nothing to show.
   if (path?.startsWith('/') && !PHOTOS.legacy) return null;
   return resolvePhoto(path, PHOTOS);
 }

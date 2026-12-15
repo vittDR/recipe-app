@@ -5,7 +5,7 @@ vegetables and a condiment, and want almost no effort. They fill the
 library's gap: of 91 poultry, fish and prawn rice dishes with a sauce, only
 36 weren't Asian, and only 21 of 105 fish dishes came with rice.
 
-**Status: written and in the library** (`supabase/seed/recipes.json`, December 2026). Photos supplied (December 2026): `web/public/recipe-photos/`, names below. The shortlist below is the plan as approved; the reviewer replaced or reworked some dishes (final titles in the photo list).
+**Status: written and in the library** (`supabase/seed/recipes.json`, December 2026). Photos supplied (December 2026): `supabase/seed/recipe-photos/`, names below. The shortlist below is the plan as approved; the reviewer replaced or reworked some dishes (final titles in the photo list).
 
 ## Rules (every recipe)
 
@@ -191,7 +191,7 @@ Methods: AF = air fryer, 1P = one pan, TR = one tray (oven), PO = pan + rice pot
 
 ## Photos
 
-900×675 WebP in `web/public/recipe-photos/` (thumbnails in `thumb/`), each recipe's `image_url` pointing at it.
+900×675 WebP in `supabase/seed/recipe-photos/` (thumbnails in `thumb/`), each recipe's `image_url` pointing at it.
 
 | # | Title | File |
 | --- | --- | --- |

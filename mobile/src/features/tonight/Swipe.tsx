@@ -1,10 +1,10 @@
-// Swiping a deck (web/src/screens/deck/Swipe.tsx): one card on top, the next
+// Swiping a deck: one card on top, the next
 // peeking behind. Drag right for yes, left to pass, up for a must-have, or
 // use the buttons; undo takes back the last choice (undo_swipe()). Tapping a
 // card opens the full recipe, with the same buttons. Each choice saves in the
 // background, one at a time and in order; a failed save brings its card back.
-// The order, the save/undo queue, the card details and badges are shared with
-// the web app (@web/lib/swipeQueue.ts, @web/lib/deckData.ts); the card's
+// The order, the save/undo queue, the card details and badges are shared
+// (@shared/lib/swipeQueue.ts, @shared/lib/deckData.ts); the card's
 // physics are useSwipeCard.ts (also the taste quiz's).
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Modal, Platform, View, type ViewStyle } from 'react-native';
@@ -18,13 +18,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { todayIn } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
-import { type CardDetails, type DeckData, useCardBadge, useCardDetails } from '@web/lib/deckData.ts';
-import { DEAL, DECK_DROP, EASE, dealtDeck, dealtHero, freshlyDealt } from '@web/lib/dealLoader.ts';
-import { useEveningName } from '@web/lib/plan.ts';
-import { groupIngredients } from '@web/lib/products.ts';
-import { recipeTitle } from '@web/lib/recipeText.ts';
-import { type Leaving, SWIPE_UP, SWIPE_X, useSwipeDeck } from '@web/lib/swipeQueue.ts';
-import type { DeckCard, Verdict } from '@web/lib/types.ts';
+import { type CardDetails, type DeckData, useCardBadge, useCardDetails } from '@shared/lib/deckData.ts';
+import { DEAL, DECK_DROP, EASE, dealtDeck, dealtHero, freshlyDealt } from '@shared/lib/dealLoader.ts';
+import { useEveningName } from '@shared/lib/plan.ts';
+import { groupIngredients } from '@shared/lib/products.ts';
+import { recipeTitle } from '@shared/lib/recipeText.ts';
+import { type Leaving, SWIPE_UP, SWIPE_X, useSwipeDeck } from '@shared/lib/swipeQueue.ts';
+import type { DeckCard, Verdict } from '@shared/lib/types.ts';
 import { AvatarPair, Icon, Press, RecipePhoto, Screen, T, TabHeader, photoUrl, toast, type IconName } from '@/components/ui.tsx';
 import { RecipeFacts } from '@/features/recipes/RecipeBody.tsx';
 import { RecipeView } from '@/features/recipes/RecipeView.tsx';

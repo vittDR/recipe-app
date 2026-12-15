@@ -1,6 +1,6 @@
-// A grid of ticked tiles with a drawing each: kitchen equipment and "always
-// at home" (the web app's .appliances). Three per row, as on the web, with a
-// tile's hint ("sel, poivre, huile") under its name.
+// A grid of ticked tiles with a drawing each: kitchen equipment and "always at
+// home". Three per row, with a tile's hint ("sel, poivre, huile") under its
+// name.
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';

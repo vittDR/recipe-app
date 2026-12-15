@@ -1,7 +1,6 @@
-// Us > Your tastes (the web app's screens/onboarding/Tastes.tsx, `editing`):
-// diet and the taste quiz, then "Never show me" (catalogue items or whole
-// groups) and "I love". Something not in the catalogue yet becomes a
-// household item first (the groceries' New item sheet).
+// Us > Your tastes: diet and the taste quiz, then "Never show me" (catalogue
+// items or whole groups) and "I love". Something not in the catalogue yet
+// becomes a household item first (the groceries' New item sheet).
 import { useState } from 'react';
 import { View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
@@ -11,9 +10,9 @@ import { useLive, useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
-import { avoidsGarlic, groupName, searchProducts, useGroceryCatalog, useIngredientGroups, type GroceryCatalog } from '@web/lib/products.ts';
-import { TASTE_SUGGESTED, TASTE_SUGGESTED_GROUPS } from '@web/lib/tasteLists.ts';
-import type { Diet, TasteRule } from '@web/lib/types.ts';
+import { avoidsGarlic, groupName, searchProducts, useGroceryCatalog, useIngredientGroups, type GroceryCatalog } from '@shared/lib/products.ts';
+import { TASTE_SUGGESTED, TASTE_SUGGESTED_GROUPS } from '@shared/lib/tasteLists.ts';
+import type { Diet, TasteRule } from '@shared/lib/types.ts';
 import { Button, Chip, CreateRow, Icon, List, ListRow, Screen, SearchField, Section, T, toast } from '@/components/ui.tsx';
 import { CreateItemSheet } from '@/features/groceries/GrocerySheets.tsx';
 import { ChipRow } from '@/features/onboarding/Step.tsx';

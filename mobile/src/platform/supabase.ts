@@ -1,5 +1,5 @@
-// The Supabase client for the native app: the same project as the web app
-// (mobile/.env), with the session kept in the phone's storage.
+// The Supabase client for the native app: the project in mobile/.env, with the
+// session kept in the phone's storage.
 
 import 'expo-sqlite/localStorage/install';
 import { createClient } from '@supabase/supabase-js';
@@ -28,5 +28,5 @@ if (Platform.OS !== 'web') {
   });
 }
 
-// Shared with the other app; re-exported so callers import them from here.
-export { callFunction, must } from '@web/lib/api.ts';
+// From shared/lib/api.ts; re-exported so callers import them from here.
+export { callFunction, must } from '@shared/lib/api.ts';

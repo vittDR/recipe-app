@@ -1,9 +1,8 @@
-// Native push (push.web.ts, like the web app's lib/push.ts, does Web Push in
-// the web build; both have the same functions). The phone's Expo push
-// token is stored in public.push_devices; push-dispatch sends every queued
-// push there as well as to Web Push, so a household can mix both apps.
-// Needs a development or store build (not Expo Go) and an Expo project ID
-// (`eas init` writes it to app.json).
+// Native push (push.web.ts does Web Push in the web build; both have the same
+// functions). The phone's Expo push token is stored in public.push_devices;
+// push-dispatch sends every queued push there as well as to Web Push, so a
+// household can mix both apps. Needs a development or store build (not Expo Go)
+// and an Expo project ID (`eas init` writes it to app.json).
 
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
@@ -12,7 +11,7 @@ import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 import { supabase } from '@platform/supabase';
 import type { MessageKey } from '@platform/i18n';
-import { APP_NAME } from '@web/brand.ts';
+import { APP_NAME } from '@shared/brand.ts';
 
 export type PushState = 'unsupported' | 'denied' | 'off' | 'on';
 /** What stops notifications here, named with its fix: refused in the system settings, or (web) a tab that needs installing. */

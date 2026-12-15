@@ -1,11 +1,10 @@
-// People (the web app's components/People.tsx): your card at the top of Us,
-// which opens your account, and another member's card on their page
-// (Household > the member): their diet, no-eats and allergies in their own
-// colour. Nothing on it can be changed.
+// People: your card at the top of Us, which opens your account, and another
+// member's card on their page (Household > the member): their diet, no-eats and
+// allergies in their own colour. Nothing on it can be changed.
 import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useI18n } from '@platform/i18n';
-import { joinedAgo, type Person } from '@web/lib/people.ts';
+import { joinedAgo, type Person } from '@shared/lib/people.ts';
 import { Avatar, Card, Icon, Press, T } from '@/components/ui.tsx';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
 

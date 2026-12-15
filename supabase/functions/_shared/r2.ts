@@ -1,4 +1,4 @@
-// The photo bucket on Cloudflare R2, through its S3 API (web/src/lib/photoUrl.ts
+// The photo bucket on Cloudflare R2, through its S3 API (shared/lib/photoUrl.ts
 // has the key layout). Function secrets: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID and
 // R2_SECRET_ACCESS_KEY (an R2 API token with Object Read & Write on the bucket),
 // and R2_BUCKET (default dineamite-photos).

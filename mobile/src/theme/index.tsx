@@ -1,10 +1,10 @@
 // The theme in use: light, dark or following the phone, chosen per device
-// (Us > Profile settings), like the web app's lib/theme.ts.
+// (Us > Profile settings).
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { Appearance, Platform, useColorScheme } from 'react-native';
-import { readLocal, removeLocal, writeLocal } from '@web/lib/storage.ts';
-import { DARK_MODE_ENABLED } from '@web/lib/theme.ts';
+import { readLocal, removeLocal, writeLocal } from '@shared/lib/storage.ts';
+import { DARK_MODE_ENABLED } from '@shared/lib/theme.ts';
 import { colors, shadows, type Colors, type Scheme } from './tokens.ts';
 
 export * from './tokens.ts';
@@ -12,7 +12,7 @@ export * from './tokens.ts';
 export type ThemePref = 'system' | 'light' | 'dark';
 export const THEMES: ThemePref[] = ['system', 'light', 'dark'];
 const STORAGE_KEY = 'dineamite.theme';
-/** Dark mode is switched off for now (as on the web, lib/theme.ts): the app is
+/** Dark mode is switched off for now (shared/lib/theme.ts): the app is
  *  always light and the setting is greyed out. app.json's userInterfaceStyle
  *  is "light" to match, so native pickers, alerts and the keyboard are too. */
 export { DARK_MODE_ENABLED };

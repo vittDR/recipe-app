@@ -1,13 +1,13 @@
 // Us > Household > another member: their card (diet, no-eats, allergies), to
 // look at; it changes only from their own phone. The owner can remove them, at
 // the bottom. Someone who isn't (or is no longer) another member here sends you
-// back to Household. Web: web/src/screens/Member.tsx.
+// back to Household.
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
-import { usePeople } from '@web/lib/people.ts';
+import { usePeople } from '@shared/lib/people.ts';
 import { Button, confirmSheet, Screen } from '@/components/ui.tsx';
 import { MemberCard } from '@/features/us/People.tsx';
 import { space } from '@/theme/index.tsx';

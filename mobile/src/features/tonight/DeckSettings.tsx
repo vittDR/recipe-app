@@ -1,10 +1,10 @@
-// Tonight's deck settings (web/src/components/DeckSettings.tsx, design/
+// Tonight's deck settings (design/
 // HANDOFF-redesign §2.6): who eats (the members, then the household's extra
 // eaters, as main cards; guests as a stepper under them), DeckFields (time, effort, mood as tiles), and "more
 // filters" (protein, nutrition, cuisine, base, spice) in a second view of the
 // same sheet. Apply saves and closes; dealing stays on the hero. On Ce soir a
 // bar in the deal card shows who, time and mood and opens them. The settings,
-// choices and labels are shared with the web app (web/src/lib/deckOptions.ts).
+// choices and labels are shared (shared/lib/deckOptions.ts).
 import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import {
@@ -13,16 +13,16 @@ import {
 import { useI18n } from '@platform/i18n';
 import {
   type DeckSettings, hasOthers, MAX_GUESTS, MOOD_ICON, othersCount, type Table, tablePortions, timeLevel, toggle, useDeckLabels,
-} from '@web/lib/deckOptions.ts';
-import { usePortionTotal } from '@web/lib/eaters.ts';
-import type { Diet } from '@web/lib/types.ts';
+} from '@shared/lib/deckOptions.ts';
+import { usePortionTotal } from '@shared/lib/eaters.ts';
+import type { Diet } from '@shared/lib/types.ts';
 import { AnyIcon, DeckFields, TimeIcon } from '@/components/Choice.tsx';
 import { Avatar, Button, Chip, fitText, Icon, List, ListRow, Press, Section, Sheet, SheetHeader, T, type IconName } from '@/components/ui.tsx';
 import { radius, space, touch, type, useTheme } from '@/theme/index.tsx';
 
 export {
   type DeckSettings, EFFORTS, everyone, hasOthers, MOODS, type Table, tablePortions, TIMES, useDeckLabels,
-} from '@web/lib/deckOptions.ts';
+} from '@shared/lib/deckOptions.ts';
 
 /** Up to this many members eating, the bar's "who" cell shows their faces; more, just how many. */
 const BAR_FACES = 3;
@@ -331,7 +331,7 @@ export function DeckSettingsSheet({ open, onClose, title, settings, onApply, tab
           {rows(cards, 2).map((row) => (
             <View key={row[0].key} style={{ flexDirection: 'row', gap: space(3) }}>
               {row.map((x) => x.card)}
-              {/* A last card alone keeps half the row, as the web grid does. */}
+              {/* A last card alone keeps half the row. */}
               {row.length === 1 && <View style={{ flex: 1 }} />}
             </View>
           ))}
@@ -370,7 +370,7 @@ function rows<X>(list: X[], n: number): X[][] {
   return out;
 }
 
-/** A short message in the flow of a screen (the web's .notice): an error, mostly. */
+/** A short message in the flow of a screen: an error, mostly. */
 export function Notice({ children, style }: { children: string; style?: React.ComponentProps<typeof View>['style'] }) {
   const { c } = useTheme();
   return (

@@ -1,12 +1,12 @@
-// The illustrated deck cards fanned out (the web's .fan): the deal card on
-// Ce soir, a running deck's card, and the no-match moment. Which cards show
-// comes from the shared pickDeckArt() (web/src/lib/deckArt.ts), seeded so a
-// screen keeps the same cards across refreshes.
+// The illustrated deck cards fanned out: the deal card on Ce soir, a running
+// deck's card, and the no-match moment. Which cards show comes from the shared
+// pickDeckArt() (shared/lib/deckArt.ts), seeded so a screen keeps the same
+// cards across refreshes.
 import type { ComponentRef, Ref } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
-import { pickDeckArt } from '@web/lib/deckArt.ts';
-import type { Diet, Mood } from '@web/lib/types.ts';
+import { pickDeckArt } from '@shared/lib/deckArt.ts';
+import type { Diet, Mood } from '@shared/lib/types.ts';
 import { Icon } from '@/components/ui.tsx';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 

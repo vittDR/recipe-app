@@ -1,8 +1,8 @@
-// The app's icons, drawn from the same artwork as the web app
-// (web/src/components/iconPaths.ts). Colour defaults to the text around it: pass `color`.
+// The app's icons, drawn from the shared artwork (shared/iconPaths.ts). Colour
+// defaults to the text around it: pass `color`.
 
 import Svg, { Path } from 'react-native-svg';
-import { FILLED, PATHS, type IconName } from '@web/components/iconPaths.ts';
+import { FILLED, PATHS, type IconName } from '@shared/iconPaths.ts';
 import { useTheme } from '@/theme/index.tsx';
 
 export type { IconName };

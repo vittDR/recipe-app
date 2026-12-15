@@ -1,4 +1,4 @@
-# Cloudflare Pages: how long browsers keep each file (the web app's web/public/_headers).
+# Cloudflare Pages: how long browsers keep each file.
 # The worker and the manifest are checked every time, so a new version arrives at once.
 /sw.js
   Cache-Control: no-cache

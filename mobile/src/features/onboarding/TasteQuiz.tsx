@@ -1,6 +1,6 @@
-// Taste quiz (docs/taste-profiles.md §4; the web app's TasteQuiz.tsx): 26
-// dishes on the deck's cards and buttons (features/tonight/Swipe.tsx): no,
-// yes, a favourite, and undo; the same swipes.
+// Taste quiz (docs/taste-profiles.md §4): 26 dishes on the deck's cards and
+// buttons (features/tonight/Swipe.tsx): no, yes, a favourite, and undo; the
+// same swipes.
 // After each answer the model reads what it now believes, and the next dish is
 // the one that best confirms or overturns the beliefs still in doubt
 // (logic/style.ts nextQuizCard), starting from earlier answers when the quiz
@@ -21,11 +21,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { QUIZ_CARDS, QUIZ_MIN } from '@logic/style.ts';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
-import { QUIZ_FAN } from '@web/lib/onboardingArt.ts';
-import { myPlate } from '@web/lib/portion.ts';
-import { type QuizDish, useTasteQuiz } from '@web/lib/quizPool.ts';
-import { recipeTitle } from '@web/lib/recipeText.ts';
-import type { Recipe, Verdict } from '@web/lib/types.ts';
+import { QUIZ_FAN } from '@shared/lib/onboardingArt.ts';
+import { myPlate } from '@shared/lib/portion.ts';
+import { type QuizDish, useTasteQuiz } from '@shared/lib/quizPool.ts';
+import { recipeTitle } from '@shared/lib/recipeText.ts';
+import type { Recipe, Verdict } from '@shared/lib/types.ts';
 import { Button, Icon, Press, RecipePhoto, Screen, Spinner, T } from '@/components/ui.tsx';
 import { RecipeFacts } from '@/features/recipes/RecipeBody.tsx';
 import { RecipeView } from '@/features/recipes/RecipeView.tsx';
@@ -48,7 +48,7 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
   // In onboarding, "Building your profile" comes before Done.
   const [building, setBuilding] = useState(false);
   const finish = () => (editing ? router.back() : setBuilding(true));
-  // The dishes, the next one, this visit's answers and their saves: shared with the web app (@web/lib/quizPool.ts).
+  // The dishes, the next one, this visit's answers and their saves: shared (@shared/lib/quizPool.ts).
   const {
     pool, next, ended, step, started, setStarted, expanded, setExpanded, leaving, returning, answer, undo, canUndo, saveAll,
   } = useTasteQuiz({

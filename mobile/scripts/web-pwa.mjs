@@ -1,22 +1,21 @@
 // Run after `expo export --platform web` (npm run export:web), on dist/:
-// makes the web build installable and usable offline, like the web app's PWA.
-// - manifest.webmanifest (the web app's, from vite.config.ts) and its icons,
-//   taken from web/public so there is one copy;
+// makes the web build installable and usable offline (a PWA).
+// - manifest.webmanifest; its icons and the favicon are in public/, which
+//   expo export copies into dist/;
 // - sw.js: web/sw.ts bundled with esbuild, with the list of every exported
 //   file to precache (the page, every route's chunk, fonts and pictures).
 // public/index.html links both; src/lib/serviceWorker.web.ts registers sw.js.
 
 import { createHash } from 'node:crypto';
-import { cpSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
-import { APP_NAME } from '../../web/src/brand.ts';
+import { APP_NAME } from '../../shared/brand.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const app = join(here, '..');
 const dist = join(app, process.argv[2] ?? 'dist');
-const webPublic = join(app, '../web/public');
 
 const manifest = {
   name: APP_NAME,
@@ -38,8 +37,6 @@ const manifest = {
   ],
 };
 writeFileSync(join(dist, 'manifest.webmanifest'), JSON.stringify(manifest, null, 2));
-cpSync(join(webPublic, 'icons'), join(dist, 'icons'), { recursive: true });
-cpSync(join(webPublic, 'favicon.svg'), join(dist, 'favicon.svg'));
 
 // Everything exported, except the worker itself and Expo's build metadata.
 const files = [];
@@ -79,4 +76,4 @@ await build({
 });
 
 const kb = precache.reduce((sum, { url }) => sum + statSync(join(dist, url)).size, 0) / 1024;
-console.log(`sw.js precaches ${precache.length} files (${(kb / 1024).toFixed(1)} MB); manifest.webmanifest and icons written`);
+console.log(`sw.js precaches ${precache.length} files (${(kb / 1024).toFixed(1)} MB); manifest.webmanifest written`);

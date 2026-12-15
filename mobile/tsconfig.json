@@ -12,8 +12,8 @@
       "@logic/*": [
         "../supabase/functions/_shared/logic/*"
       ],
-      "@web/*": [
-        "../web/src/*"
+      "@shared/*": [
+        "../shared/*"
       ],
       "@design/*": [
         "../design/*"

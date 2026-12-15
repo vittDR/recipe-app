@@ -1,7 +1,7 @@
 // app.json is the app's configuration. This file changes it in three ways.
 //
-// The build number (scripts/build-number.cjs, as on the web) goes in
-// extra.build, shown at the bottom of Us › App settings.
+// The build number (scripts/build-number.cjs) goes in extra.build, shown at the
+// bottom of Us › App settings.
 //
 // For every build: Xcode's user script sandboxing is off
 // (ENABLE_USER_SCRIPT_SANDBOXING, which Expo's template turns on). With it on,

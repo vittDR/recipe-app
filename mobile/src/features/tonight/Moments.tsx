@@ -1,5 +1,5 @@
-// The deck's two endings, full screen over the tab bar (web/src/screens/deck/
-// Match.tsx and NoMatch.tsx): "It's decided!" with the dish, and "No match"
+// The deck's two endings, full screen over the tab bar:
+// "It's decided!" with the dish, and "No match"
 // with a new deck. They show in a Modal while the deck route is focused, so
 // opening the recipe or going back to Ce soir takes them away.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -12,12 +12,12 @@ import { todayIn, useLive, useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { callFunction, must, supabase } from '@platform/supabase';
-import type { DeckData } from '@web/lib/deckData.ts';
-import { eveningPath } from '@web/lib/plan.ts';
-import { deckTable, fetchPortion, type Portion } from '@web/lib/portion.ts';
-import { INGREDIENT_SELECT } from '@web/lib/products.ts';
-import { recipeTitle } from '@web/lib/recipeText.ts';
-import type { Recipe, RecipeIngredient } from '@web/lib/types.ts';
+import type { DeckData } from '@shared/lib/deckData.ts';
+import { eveningPath } from '@shared/lib/plan.ts';
+import { deckTable, fetchPortion, type Portion } from '@shared/lib/portion.ts';
+import { INGREDIENT_SELECT } from '@shared/lib/products.ts';
+import { recipeTitle } from '@shared/lib/recipeText.ts';
+import type { Recipe, RecipeIngredient } from '@shared/lib/types.ts';
 import { AvatarPair, Button, IconButton, RecipePhoto, T, toast } from '@/components/ui.tsx';
 import { AddToListSheet, loadProposals } from '@/features/groceries/AddToListSheet.tsx';
 import { RecipeFacts } from '@/features/recipes/RecipeBody.tsx';
@@ -28,11 +28,10 @@ import { NoMatchArt } from './DeckArt.tsx';
 const entered = new Set<string>();
 
 /**
- * The match coming in, the first time (web: app.css .moment--enter): the
- * people, then top to bottom, the title, the dish card
- * (the moment: it rises from below, lands with a little overshoot and settles
- * at its tilt) and the buttons. Times in ms from when the moment shows, after
- * the swipe screen has drawn back (DeckScreen.tsx).
+ * The match coming in, the first time: the people, then top to bottom, the
+ * title, the dish card (the moment: it rises from below, lands with a little
+ * overshoot and settles at its tilt) and the buttons. Times in ms from when the
+ * moment shows, after the swipe screen has drawn back (DeckScreen.tsx).
  */
 const AT = { head: 100, title: 200, card: 340, actions: 670, step: 60 };
 /** Lands with a small overshoot. */

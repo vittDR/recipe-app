@@ -38,7 +38,7 @@ const recipes = JSON.parse(readFileSync(`${root}supabase/seed/recipes.json`, 'ut
   if (originalOnly && row.collection !== 'original') return [];
   const c = classifyRow(row as never, catalog);
   const photo = r.image_url ?? null;
-  const has = !!photo && (photo.startsWith('https://') || existsSync(`${root}web/public${photo}`));
+  const has = !!photo && (photo.startsWith('https://') || existsSync(`${root}supabase/seed${photo}`));
   return [{
     has_illustration: has,
     illustration: has ? photo : null,

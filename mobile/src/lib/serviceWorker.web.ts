@@ -1,6 +1,5 @@
 // Registers the web build's service worker (web/sw.ts, written into dist/ by
-// scripts/web-pwa.mjs), as the web app's main.tsx does. Not in development:
-// `expo start --web` serves no sw.js.
+// scripts/web-pwa.mjs). Not in development: `expo start --web` serves no sw.js.
 //
 // A new version takes over by itself (skipWaiting), and its chunks replace the
 // old ones, so the page reloads into it. Reloading mid-use would throw away

@@ -1,34 +1,34 @@
 # DINEAMITE for iOS and Android
 
-The native app: Expo (SDK 58) with Expo Router, on the same Supabase project as the web app (`web/`). Accounts, households, decks and the grocery list are shared, so one person can use the PWA and their partner the native app.
+The app: Expo (SDK 58) with Expo Router, for iOS, Android and the web (the web export is what Cloudflare Pages serves, see "On the web" below).
 
 ## Shared code
 
-Nothing is copied from the web app: where both apps need the same logic, the native app's version is the reference and the shared copy lives under `web/src/lib`. Metro bundles these from where they live:
+Code that isn't tied to React Native lives outside `mobile/`, and Metro bundles it from where it is:
 
 | What | Alias | Where |
 | --- | --- | --- |
-| Deck, portions, products, groceries, classification, quiz… | `@logic/*` | `supabase/functions/_shared/logic` |
-| Translations (`en.ts` is the source of truth, `fr.ts` must match) and the i18n core | `@web/i18n/*` | `web/src/i18n` |
-| Platform-free libs: types, products, portion, plan, eaters, diet, tags, listQueue, units, facets, classes, dates, recipeText, invite, pantry, cache, deck options | `@web/lib/*` | `web/src/lib` |
-| Screen logic both apps draw (router, toasts, haptics and photos passed in): Ce soir (`tonight.ts`: `useTonight`), the deck's order and save/undo queue (`swipeQueue.ts`), card details and badges (`deckData.ts`), the taste quiz (`quizPool.ts`), the grocery list (`groceryList.ts`), recipe import (`recipeImport.ts`), the recipe page's data (`recipeView.ts`), the week strip's types (`weekStrip.ts`) | `@web/lib/*` | `web/src/lib` |
-| Shared infrastructure behind `@platform/*`: data hooks (`live.ts`: `useLive`, `useSave`, catalogue), the session (`sessionCore.tsx`, `sessionContext.ts`), the onboarding gate (`gate.ts`), `callFunction`/`must` (`api.ts`), safe storage (`storage.ts`), text helpers (`text.ts`) | `@web/lib/*` | `web/src/lib` |
-| Icon artwork | `@web/components/iconPaths.ts` | `web/src/components` |
+| Deck, portions, products, groceries, classification, quiz… (also used by the edge functions) | `@logic/*` | `supabase/functions/_shared/logic` |
+| Translations (`en.ts` is the source of truth, `fr.ts` must match) and the i18n core | `@shared/i18n/*` | `shared/i18n` |
+| Platform-free libs: types, products, portion, plan, eaters, diet, tags, listQueue, units, facets, classes, dates, recipeText, invite, pantry, cache, deck options | `@shared/lib/*` | `shared/lib` |
+| Screen logic (router, toasts, haptics and photos passed in): Ce soir (`tonight.ts`: `useTonight`), the deck's order and save/undo queue (`swipeQueue.ts`), card details and badges (`deckData.ts`), the taste quiz (`quizPool.ts`), the grocery list (`groceryList.ts`), recipe import (`recipeImport.ts`), the recipe page's data (`recipeView.ts`), the week strip's types (`weekStrip.ts`) | `@shared/lib/*` | `shared/lib` |
+| Shared infrastructure behind `@platform/*`: data hooks (`live.ts`: `useLive`, `useSave`, catalogue), the session (`sessionCore.tsx`, `sessionContext.ts`), the onboarding gate (`gate.ts`), `callFunction`/`must` (`api.ts`), safe storage (`storage.ts`), text helpers (`text.ts`) | `@shared/lib/*` | `shared/lib` |
+| Icon artwork, deck and onboarding art, the app's name | `@shared/iconPaths.ts`, `@shared/assets/*`, `@shared/brand.ts` | `shared/` |
 | Design tokens | `@design/*` | `design/tokens.json`, `design/tokens.app.json` |
 
-The shared libs take five things from the platform through `@platform/*`. Each app has its own versions of these:
+The shared libs take five things from the platform through `@platform/*` (`metro.config.js`, `tsconfig.json`):
 
-| Module | Web (`vite.config.ts`) | Native (`metro.config.js`) |
-| --- | --- | --- |
-| `@platform/supabase` | `web/src/lib/supabase.ts` | `src/platform/supabase.ts` (session in the phone's storage) |
-| `@platform/hooks` | `web/src/lib/hooks.ts` | `src/platform/hooks.ts` (re-exports `live.ts`; its own toast and keep-awake) |
-| `@platform/session` | `web/src/lib/session.tsx` | `src/platform/session.tsx` (wraps `sessionCore.tsx`: dev sign-in, colours, push off on sign-out) |
-| `@platform/i18n` | `web/src/i18n/index.tsx` | `src/platform/i18n.tsx` (phone language, expo-localization) |
-| `@platform/env` | `web/src/lib/env.ts` | `src/platform/env.ts` (online state via expo-network, foreground via AppState) |
+| Module | Where |
+| --- | --- |
+| `@platform/supabase` | `src/platform/supabase.ts` (session in the phone's storage) |
+| `@platform/hooks` | `src/platform/hooks.ts` (re-exports `live.ts`; its own toast and keep-awake) |
+| `@platform/session` | `src/platform/session.tsx` (wraps `sessionCore.tsx`: dev sign-in, colours, push off on sign-out) |
+| `@platform/i18n` | `src/platform/i18n.tsx` (phone language, expo-localization) |
+| `@platform/env` | `src/platform/env.ts` (online state via expo-network, foreground via AppState) |
 
-A web lib that needs something only the browser has stays web-only. To share it, move its pure part into a platform-free module and import platform things through `@platform/*`. Every package resolves from `mobile/node_modules`, so a shared file never picks up the web app's React.
+Keep `shared/` free of browser and React Native APIs: platform things come in through `@platform/*`. Every package resolves from `mobile/node_modules`, so a shared file never picks up another copy of React.
 
-The theme (`src/theme`) reads the same token files as the web app's `tokens.css`, so a new `design/tokens.json` restyles both apps. The UI kit (`src/components/ui.tsx`) follows `web/src/components/ui.tsx`: the same components and props, with `onPress` for `onClick` and an Expo Router `href` for `to`.
+The theme (`src/theme`) reads the token files directly, so a new `design/tokens.json` restyles the app.
 
 ## Layout
 
@@ -38,11 +38,13 @@ src/app/            routes (Expo Router): (tabs)/ Ce soir, Recipes, Groceries, U
 src/features/       screens' parts by area: tonight, recipes, groceries, onboarding, us
 src/components/     UI kit, Icon, toast and confirmation sheets
 src/platform/       the @platform/* modules
-src/lib/            gate.ts (re-exports the onboarding gate shared with the web router), push.ts (native push),
+src/lib/            gate.ts (re-exports the shared onboarding gate), push.ts (native push),
                     share.ts (a recipe shared from another app)
                     (the root layout also closes screens with Stack.Protected: signed in → member → onboarded)
 src/theme/          tokens → colours (light/dark), spacing, radii, type, shadows
-scripts/gen-icons.mjs  app icons from web/public/favicon.svg
+web/sw.ts          the web build's service worker
+public/             the web build's static files: index.html, favicon.svg, icons/, _headers
+scripts/gen-icons.mjs  app and web icons from public/favicon.svg (npm run icons)
 ```
 
 ## Running it
@@ -52,7 +54,7 @@ cd mobile && npm install
 npx expo start          # then press i (iOS simulator), a (Android) or scan the QR code with Expo Go
 ```
 
-`mobile/.env` has the project's public URL and publishable key, the same values as `web/.env`. It also sets `EXPO_PUBLIC_WEB_ORIGIN`, the web app's address, which serves the seed recipe photos (`/recipe-photos/…`). To open the app already signed in while developing, put the dev account from `scripts/dev-account.sh` in `mobile/.env.development.local` (git ignores it):
+`mobile/.env` has the project's public URL and publishable key. It also sets `EXPO_PUBLIC_WEB_ORIGIN`, the web address (invite links, and old `/recipe-photos/…` paths). To open the app already signed in while developing, run `scripts/dev-account.sh`: it writes the dev account to `mobile/.env.development.local` (git ignores it):
 
 ```
 EXPO_PUBLIC_DEV_EMAIL=...
@@ -64,9 +66,10 @@ Expo Go runs everything except push notifications and sharing a recipe to the ap
 Checks (CI runs them too):
 
 ```bash
-npx tsc --noEmit
+npm run typecheck
 npx expo lint
 npx expo export --platform android --platform ios --output-dir /tmp/mobile-export   # Metro resolves every shared import
+npm run export:web
 ```
 
 ## On your iPhone with a free Apple ID (a Mac with Xcode)
@@ -80,9 +83,9 @@ Without the Apple Developer account, Xcode can still install the app on your own
 
 `app.config.js` builds this as "Dineamite Dev" (`app.dineamite.dev`), without push notifications and without the share extension, which a free Apple ID can't sign. Apple makes it stop opening after 7 days; run `npm run ios:free` again to renew it. It loads its JavaScript from your Mac while `npx expo start` runs, so the Mac and the iPhone need the same Wi-Fi.
 
-## On the web (preview)
+## On the web
 
-The same app also builds for the browser, as a trial of replacing `web/` with it. It's deployed to EAS Hosting as preview URLs only (`*.expo.app`), never `--prod`, while the PWA on Cloudflare Pages stays the real web app:
+The same app builds for the browser: Cloudflare Pages runs `npm run export:web` and serves `dist/` (docs/SETUP.md, Step 6). Preview URLs (`*.expo.app`) can also go to EAS Hosting, never `--prod`:
 
 ```bash
 EXPO_TOKEN=proxy-injected npm run deploy:web-preview   # in a cloud session; locally, after `eas login`, just npm run deploy:web-preview
@@ -90,11 +93,11 @@ EXPO_TOKEN=proxy-injected npm run deploy:web-preview   # in a cloud session; loc
 
 `export:web` runs two scripts after the export:
 - `scripts/fix-web-chunks.mjs`: EAS Hosting doesn't serve the dynamic routes' chunks (`[id]-….js`) under the `%5Bid%5D` spelling that browsers request, so they're renamed without brackets;
-- `scripts/web-pwa.mjs`: makes it installable and usable offline, like the PWA. It writes `manifest.webmanifest` (the PWA's, with the Android share target into `/recipes/new`), copies the icons from `web/public`, and bundles the service worker `web/sw.ts` (the PWA's `web/src/sw.ts`, with recipe photos taken from the web app's address) with every exported file to precache. `public/index.html` is the page (Expo's template, plus the manifest and home-screen tags); `src/lib/serviceWorker.web.ts` registers the worker, and a new version reloads the app only while it's in the background.
+- `scripts/web-pwa.mjs`: makes it an installable PWA that works offline. It writes `manifest.webmanifest` (with the Android share target into `/recipes/new`) and bundles the service worker `web/sw.ts` with every exported file to precache. The icons and favicon come from `public/`, which the export copies as they are. `public/index.html` is the page (Expo's template, plus the manifest and home-screen tags); `src/lib/serviceWorker.web.ts` registers the worker, and a new version reloads the app only while it's in the background.
 
 What else differs on the web, through files with a `.web.ts(x)` twin that Metro picks for the web build (import them without the extension):
-- Push: `src/lib/push.web.ts` is Web Push (the PWA's `lib/push.ts`, with the same functions as `push.ts`), storing the browser's subscription in `push_subscriptions` for `push-dispatch`. It needs `EXPO_PUBLIC_VAPID_PUBLIC_KEY` in `.env` (the same public key as `web/.env`). Blocked in the browser, Us and Notifications say so with a "How to fix" sheet (`src/features/us/PushFix.web.tsx`); in a browser tab they say to install the app. The worker shows the push and opens its screen when tapped.
-- Install: on an iPhone, "Get started" first shows the add-to-Home-Screen step (`src/app/install.tsx`, the PWA's, one variant per browser from the shared `web/src/lib/install.ts`; `/install?v=safari18|chrome|other` previews one).
+- Push: `src/lib/push.web.ts` is Web Push (the same functions as `push.ts`), storing the browser's subscription in `push_subscriptions` for `push-dispatch`. It needs `EXPO_PUBLIC_VAPID_PUBLIC_KEY` in `.env`. Blocked in the browser, Us and Notifications say so with a "How to fix" sheet (`src/features/us/PushFix.web.tsx`); in a browser tab they say to install the app. The worker shows the push and opens its screen when tapped.
+- Install: on an iPhone, "Get started" first shows the add-to-Home-Screen step (`src/app/install.tsx`, one variant per browser from the shared `shared/lib/install.ts`; `/install?v=safari18|chrome|other` previews one).
 
 ## Builds (EAS)
 
@@ -140,4 +143,4 @@ Setting it up:
 
 ## Sharing a recipe to the app
 
-A link or text shared from another app (Safari, Chrome, Instagram, Messages…) opens the new-recipe screen with it filled in, like the web app's share target. `expo-share-intent` adds an iOS share extension (the `ShareExtension` target, sharing the `group.app.dineamite` App Group with the app) and an Android `SEND text/*` intent filter. `src/lib/share.ts` takes what was shared, and `src/app/+native-intent.tsx` keeps iOS's `dineamite://dataUrl=…` link off the router. On iOS, EAS asks for credentials for two bundle IDs: `app.dineamite` and `app.dineamite.share-extension` (listed under `extra.eas` in `app.json`).
+A link or text shared from another app (Safari, Chrome, Instagram, Messages…) opens the new-recipe screen with it filled in, like the web build's share target. `expo-share-intent` adds an iOS share extension (the `ShareExtension` target, sharing the `group.app.dineamite` App Group with the app) and an Android `SEND text/*` intent filter. `src/lib/share.ts` takes what was shared, and `src/app/+native-intent.tsx` keeps iOS's `dineamite://dataUrl=…` link off the router. On iOS, EAS asks for credentials for two bundle IDs: `app.dineamite` and `app.dineamite.share-extension` (listed under `extra.eas` in `app.json`).

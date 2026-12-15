@@ -1,6 +1,6 @@
-// 10 Notifications (the web app's screens/onboarding/Notify.tsx): asks for
-// permission and registers this phone. Left out of the steps where push can't
-// work (a simulator, a build without an Expo project ID): setup.ts CAN_PUSH.
+// 10 Notifications: asks for permission and registers this phone. Left out of
+// the steps where push can't work (a simulator, a build without an Expo project
+// ID): setup.ts CAN_PUSH.
 // The preview banners use the same copy as the real pushes.
 import { useState } from 'react';
 import { View } from 'react-native';

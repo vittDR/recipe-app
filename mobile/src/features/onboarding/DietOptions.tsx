@@ -1,9 +1,9 @@
-// The four diets as radio cards (the web app's Diet.tsx DietOptions), each
-// with its icon in a tile tinted by meaning; shared with Us > Diet.
+// The four diets as radio cards, each with its icon in a tile tinted by
+// meaning; shared with Us > Diet.
 import { View } from 'react-native';
 import { useI18n } from '@platform/i18n';
-import { DIET_ICONS } from '@web/lib/diet.ts';
-import { DIETS, type Diet } from '@web/lib/types.ts';
+import { DIET_ICONS } from '@shared/lib/diet.ts';
+import { DIETS, type Diet } from '@shared/lib/types.ts';
 import { Icon, Press, T } from '@/components/ui.tsx';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 

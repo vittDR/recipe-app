@@ -1,6 +1,5 @@
-// Us > Catalog, for catalogue admins (people in public.app_admins), as on the
-// web (web/src/screens/Catalog.tsx): the shared base items and the household's
-// own, with their aisle and usual amount. Reached from Us and from the New
+// Us > Catalog, for catalogue admins (people in public.app_admins): the
+// shared base items and the household's own, with their aisle and usual amount. Reached from Us and from the New
 // catalog item sheet; nobody else sees it.
 import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
@@ -11,9 +10,9 @@ import { useLive } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
-import { forgetSharedProducts } from '@web/lib/products.ts';
-import type { Aisle } from '@web/lib/types.ts';
-import { useAmount } from '@web/lib/units.ts';
+import { forgetSharedProducts } from '@shared/lib/products.ts';
+import type { Aisle } from '@shared/lib/types.ts';
+import { useAmount } from '@shared/lib/units.ts';
 import { Button, Chip, Field, IconButton, Input, List, ListRow, Screen, SearchField, Section, Segmented, Sheet, SheetHeader, Spinner, T, toast } from '@/components/ui.tsx';
 import { ChipRow, ErrorText } from '@/features/onboarding/Step.tsx';
 import { space, useTheme } from '@/theme/index.tsx';

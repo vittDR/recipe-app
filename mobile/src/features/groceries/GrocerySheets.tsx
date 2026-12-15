@@ -1,4 +1,4 @@
-// The Groceries tab's sheets, as on the web (web/src/components/GrocerySheets.tsx):
+// The Groceries tab's sheets:
 // an item on the list, a new catalogue item, and the household's usuals.
 
 import { useEffect, useMemo, useState } from 'react';
@@ -9,9 +9,9 @@ import { ProductIndex, productName, sectionOf, suggestAisle, unitsFor, type Prod
 import { dueAgain, usuals, type Purchase, type Usual } from '@logic/usuals.ts';
 import { useI18n } from '@platform/i18n';
 import { must, supabase } from '@platform/supabase';
-import type { GroceryCatalog } from '@web/lib/products.ts';
-import type { Aisle, GroceryRow } from '@web/lib/types.ts';
-import { useAsync } from '@web/lib/useAsync.ts';
+import type { GroceryCatalog } from '@shared/lib/products.ts';
+import type { Aisle, GroceryRow } from '@shared/lib/types.ts';
+import { useAsync } from '@shared/lib/useAsync.ts';
 import { Button, Card, Chip, Field, Input, List, ListRow, SearchField, Section, Sheet, SheetHeader, T, Tag } from '@/components/ui.tsx';
 import { space } from '@/theme/index.tsx';
 import { AmountControl, type Amount } from './GroceryControls.tsx';

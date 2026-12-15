@@ -1,13 +1,13 @@
-// The native app's @platform/hooks: the data hooks shared with the web app
-// (web/src/lib/live.ts) with this app's toast, plus keeping the screen awake.
+// The native app's @platform/hooks: the shared data hooks
+// (shared/lib/live.ts) with this app's toast, plus keeping the screen awake.
 
 import { useEffect } from 'react';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
-import { useSaveWith } from '@web/lib/live.ts';
+import { useSaveWith } from '@shared/lib/live.ts';
 import { toast } from '@/components/toast.tsx';
 
-export { isoWeekday, todayIn } from '@web/lib/dates.ts';
-export { clearLiveMemory, loadCatalog, rememberLive, useCatalog, useLive, type Loaded } from '@web/lib/live.ts';
+export { isoWeekday, todayIn } from '@shared/lib/dates.ts';
+export { clearLiveMemory, loadCatalog, rememberLive, useCatalog, useLive, type Loaded } from '@shared/lib/live.ts';
 
 /**
  * Runs a write (a supabase-js query or RPC) and tells the person when it

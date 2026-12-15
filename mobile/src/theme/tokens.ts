@@ -1,6 +1,6 @@
-// Household Warm v2 for React Native, read from the same files the web app's
-// tokens.css is generated from (design/tokens.json + design/tokens.app.json),
-// so a new tokens file from the design system restyles both apps.
+// Household Warm v2 for React Native, read from the design system's files
+// (design/tokens.json + design/tokens.app.json), so a new tokens file from the
+// design system restyles the app.
 
 import ds from '@design/tokens.json';
 import app from '@design/tokens.app.json';

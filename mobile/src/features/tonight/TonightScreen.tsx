@@ -1,20 +1,20 @@
-// Ce soir (web/src/screens/Tonight.tsx): one evening at a time, tonight by
+// Ce soir: one evening at a time, tonight by
 // default, another from the week strip or the calendar (?date=). No deck: deal
 // one, with its settings a bar away. A deck running: start
 // or continue swiping. Done swiping: who's still swiping, my yeses, the
 // nudge. Decided: the dish, with Change, Move and Remove; what's coming up,
 // and one groceries card for the planned meals not yet sent to the list. A
 // past evening: what we ate and its rating, or a way to log it. The logic is
-// shared with the web app (@web/lib/tonight.ts); this screen draws it.
+// shared (@shared/lib/tonight.ts); this screen draws it.
 import { useRef, useState, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, LinearTransition, useReducedMotion } from 'react-native-reanimated';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
-import { recipeTitle } from '@web/lib/recipeText.ts';
-import { fanPoses, useDealCopy, useDealPace, type FanPose } from '@web/lib/dealLoader.ts';
-import { type MealRecipe, useTonight } from '@web/lib/tonight.ts';
+import { recipeTitle } from '@shared/lib/recipeText.ts';
+import { fanPoses, useDealCopy, useDealPace, type FanPose } from '@shared/lib/dealLoader.ts';
+import { type MealRecipe, useTonight } from '@shared/lib/tonight.ts';
 import { DateSheet, DayCell, StatPills, useWeekdayNames } from '@/components/Choice.tsx';
 import {
   Avatar, AvatarPair, Button, Card, confirmSheet, Icon, List, ListRow, Press, RecipePhoto, Screen, Section, Spinner, T, TabHeader, Tag, thumbUrl,

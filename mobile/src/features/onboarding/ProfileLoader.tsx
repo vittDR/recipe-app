@@ -1,10 +1,10 @@
-// "Building your profile" (the web app's screens/onboarding/ProfileLoader.tsx):
-// between the taste quiz's last card and "All set!". Three lines tick one
-// after another (Your tastes, Your kitchen, Your recipes) and a bar fills in
-// uneven bursts while the answers are saved (@web/lib/loaderPace.ts); no deck
-// is dealt here. It moves on at 4 s or when the save is done, whichever is
-// later; with reduced motion, the three tick at once and it takes 0.6 s. No button, unless the save fails: then the standard error
-// and "Try again".
+// "Building your profile": between the taste quiz's last card and "All set!".
+// Three lines tick one after another (Your tastes, Your kitchen, Your recipes)
+// and a bar fills in uneven bursts while the answers are saved
+// (@shared/lib/loaderPace.ts); no deck is dealt here. It moves on at 4 s or
+// when the save is done, whichever is later; with reduced motion, the three
+// tick at once and it takes 0.6 s. No button, unless the save fails: then the
+// standard error and "Try again".
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import Animated, {
@@ -14,7 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useI18n } from '@platform/i18n';
 import {
   LOADER_BAR as BAR, LOADER_BAR_WAIT as BAR_WAIT, LOADER_REDUCED_TOTAL as REDUCED_TOTAL, LOADER_TICKS as TICKS, LOADER_TOTAL as TOTAL,
-} from '@web/lib/loaderPace.ts';
+} from '@shared/lib/loaderPace.ts';
 import { Button, Icon, T } from '@/components/ui.tsx';
 import { space, useTheme } from '@/theme/index.tsx';
 import { ErrorText, StepFooter } from './Step.tsx';

@@ -1,7 +1,6 @@
 // The fix for notifications blocked in the browser (Us, Notifications): a
-// sheet with the steps to allow them again, for the browser in use (the web
-// app's components/PushFix.tsx). PushFix.tsx is the phones'. The caller draws
-// the button.
+// sheet with the steps to allow them again, for the browser in use.
+// PushFix.tsx is the phones'. The caller draws the button.
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { Button, Sheet, SheetHeader, T } from '@/components/ui.tsx';

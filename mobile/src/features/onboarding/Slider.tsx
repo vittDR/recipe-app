@@ -1,6 +1,5 @@
-// A slider (the web app's input type=range .slider): a terracotta fill, a
-// white knob, dragged or tapped anywhere on the track; VoiceOver and
-// TalkBack step it with swipe up / down.
+// A slider: a terracotta fill, a white knob, dragged or tapped anywhere on the
+// track; VoiceOver and TalkBack step it with swipe up / down.
 import { useRef, useState } from 'react';
 import { PanResponder, View, type GestureResponderEvent } from 'react-native';
 import { useTheme } from '@/theme/index.tsx';
