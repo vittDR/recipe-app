@@ -172,16 +172,24 @@ export class Catalog {
     this.keys = [...this.byKey.keys()].sort((a, b) => b.length - a.length);
   }
 
+  /** Names that matched no catalogue name exactly, and what the scan found in them (null: nothing). */
+  private contained = new Map<string, CatalogEntry | null>();
+
   /** Exact match on name/alias, else the longest catalogue name contained in the text. */
   find(name: string): CatalogEntry | undefined {
     const k = keyOf(name);
     const exact = this.byKey.get(k);
     if (exact) return exact;
-    const padded = ` ${k} `;
-    for (const key of this.keys) {
-      if (padded.includes(` ${key} `)) return this.byKey.get(key);
+    // The scan reads every catalogue name: done once per name, since screens
+    // and the deal ask again for the same recipe lines.
+    let hit = this.contained.get(k);
+    if (hit === undefined) {
+      const padded = ` ${k} `;
+      const key = this.keys.find((x) => padded.includes(` ${x} `));
+      hit = key ? this.byKey.get(key)! : null;
+      this.contained.set(k, hit);
     }
-    return undefined;
+    return hit ?? undefined;
   }
 
   normalise(p: ParsedIngredient): NormalisedIngredient {

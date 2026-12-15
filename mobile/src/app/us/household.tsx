@@ -204,7 +204,7 @@ export default function UsHousehold() {
 
       <Sheet open={open === 'staples'} onClose={() => setOpen(null)} label={t('settings.staplesRow')} full>
         <SheetHeader title={t('settings.staplesRow')} subtitle={t('settings.staplesHint')}
-          action={<Button small variant="text" onPress={() => setOpen(null)}>{t('app.done')}</Button>} />
+          onDone={() => setOpen(null)} />
         <View style={{ gap: space(4) }}>
           <List>
             <ListRow key="pantry" title={t('settings.staplesByGroup')} chevron
@@ -215,7 +215,7 @@ export default function UsHousehold() {
           {stapleQuery.trim() !== '' && <PickResults products={stapleResults} onProduct={(p) => void addStaple(p)} />}
           <ChipRow>
             {staples.map((x) => (
-              <Chip key={x.id} onRemove={() => void removeStaple(x.id)} removeLabel={`${t('app.delete')} ${x.label}`}>{x.label}</Chip>
+              <Chip key={x.id} onRemove={() => void removeStaple(x.id)}>{x.label}</Chip>
             ))}
           </ChipRow>
         </View>
@@ -223,7 +223,7 @@ export default function UsHousehold() {
 
       <Sheet open={open === 'aisles'} onClose={() => setOpen(null)} label={t('settings.aisleOrder')}>
         <SheetHeader title={t('settings.aisleOrder')} subtitle={t('settings.aisleOrderHint')}
-          action={<Button small variant="text" onPress={() => setOpen(null)}>{t('app.done')}</Button>} />
+          onDone={() => setOpen(null)} />
         {!data ? <Spinner /> : (
           <List>
             {sections.map((x, i) => (
@@ -257,7 +257,7 @@ export default function UsHousehold() {
       </Sheet>
 
       <Sheet open={open === 'timezone'} onClose={() => setOpen(null)} label={t('settings.timezone')} full>
-        <SheetHeader title={t('settings.timezone')} action={<Button small variant="text" onPress={() => setOpen(null)}>{t('app.done')}</Button>} />
+        <SheetHeader title={t('settings.timezone')} onDone={() => setOpen(null)} />
         <View style={{ gap: space(4) }}>
           <SearchField value={zoneQuery} onChange={setZoneQuery} placeholder={t('settings.timezone')} label={t('settings.timezone')} />
           <List>

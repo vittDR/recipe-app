@@ -32,7 +32,7 @@ import { WeekSheet, WeekStrip } from './WeekStrip.tsx';
 export function TonightScreen() {
   const { t, tn, locale } = useI18n();
   const { c, scheme } = useTheme();
-  const { userId, partners, members, memberName, memberColor } = useSession();
+  const { userId, partners, members, memberName, memberColor, memberPerson } = useSession();
   const router = useRouter();
   const shared = partners.length > 0;
   const weekdayNames = useWeekdayNames();
@@ -105,7 +105,7 @@ export function TonightScreen() {
     if (!loaderUp) setDealFrom(null);
   }
   const dealPeople = [userId!, ...partners.map((p) => p.user_id)].filter((id) => settings.members.includes(id))
-    .map((id) => ({ id, name: memberName(id), color: memberColor(id) }));
+    .map(memberPerson);
   // A deal that fails fades the loader out (its exiting animation), back to Ce soir underneath.
   const loader = loaderUp && <DealLoader title={titleOf(selected)} people={dealPeople} lines={dealLines} onBegin={pace.begin} from={dealFrom} stopAt={pace.stopAt}
     firstDeck={!data?.lastDeck} />;
@@ -166,7 +166,7 @@ export function TonightScreen() {
     const portions = ate.length + (dayMeal.deck?.extra_eaters?.length ?? 0) + (dayMeal.deck?.guests ?? 0);
     const facts = [r.total_min && t('swipe.minutes', { n: r.total_min }), portions > 0 && tn('calendar.portions', portions)]
       .filter(Boolean).join(' · ');
-    const people = ate.map((id) => ({ id, name: memberName(id), color: memberColor(id) }));
+    const people = ate.map(memberPerson);
     const openRate = (stars?: number) => setRateOpen({ meal: { id: dayMeal.id, recipe_id: r.id, for_date: dayMeal.for_date, recipe: r }, stars });
     main = (
       <View style={gap}>

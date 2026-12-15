@@ -178,6 +178,15 @@ export function SessionCoreProvider({ options, children }: { options: SessionOpt
   const value = useMemo<SessionState>(() => {
     const { members } = data;
     const byId = new Map(members.map((m) => [m.user_id, m.profile]));
+    const memberName = (id: string | null | undefined) => (id ? byId.get(id)?.first_name ?? '' : '');
+    // Colour = meaning: you are always person-1, the first partner iris;
+    // anyone after that keeps the colour they picked.
+    const memberColor = (id: string | null | undefined) => {
+      if (!id) return muted;
+      if (id === userId) return me;
+      if (id === members.find((m) => m.user_id !== userId)?.user_id) return partner;
+      return byId.get(id)?.color ?? muted;
+    };
     return {
       loading,
       session,
@@ -199,15 +208,9 @@ export function SessionCoreProvider({ options, children }: { options: SessionOpt
           clearLiveMemory();
         }
       },
-      memberName: (id) => (id ? byId.get(id)?.first_name ?? '' : ''),
-      // Colour = meaning: you are always person-1, the first partner iris;
-      // anyone after that keeps the colour they picked.
-      memberColor: (id) => {
-        if (!id) return muted;
-        if (id === userId) return me;
-        if (id === members.find((m) => m.user_id !== userId)?.user_id) return partner;
-        return byId.get(id)?.color ?? muted;
-      },
+      memberName,
+      memberColor,
+      memberPerson: (id) => ({ id, name: memberName(id), color: memberColor(id) }),
     };
   }, [loading, session, userId, data, error, load, beforeSignOut, muted, me, partner]);
 

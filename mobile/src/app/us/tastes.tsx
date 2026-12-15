@@ -66,7 +66,7 @@ function RuleList({ kind, rules, catalog, groups, onAdd, onAddGroup, onCreate, o
       <View style={{ gap: space(4) }}>
         <ChipRow>
           {mine.map((r) => (
-            <Chip key={r.id} pressed onRemove={() => onRemove(r)} removeLabel={`${t('app.delete')} ${nameOf(r)}`}>{nameOf(r)}</Chip>
+            <Chip key={r.id} pressed onRemove={() => onRemove(r)}>{nameOf(r)}</Chip>
           ))}
           {groupSuggestions.map((g) => (
             <Chip key={g.key} onPress={() => onAddGroup(g)}>{`+ ${groupName(g, locale)}`}</Chip>

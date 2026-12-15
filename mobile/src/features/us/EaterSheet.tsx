@@ -126,12 +126,12 @@ export function EaterSheet({ open, eater, onClose }: {
             <StepGroup label={t('ob.noEat.also')}>
               <ChipRow>
                 {draft.allergy_groups.map((k) => (
-                  <Chip key={k} pressed onRemove={() => toggle('allergy_groups', k)} removeLabel={`${t('app.delete')} ${groupOf(k)}`}>
+                  <Chip key={k} pressed onRemove={() => toggle('allergy_groups', k)}>
                     {groupOf(k)}
                   </Chip>
                 ))}
                 {draft.never_products.map((id) => (
-                  <Chip key={id} pressed onRemove={() => toggle('never_products', id)} removeLabel={`${t('app.delete')} ${productOf(id)}`}>
+                  <Chip key={id} pressed onRemove={() => toggle('never_products', id)}>
                     {productOf(id)}
                   </Chip>
                 ))}

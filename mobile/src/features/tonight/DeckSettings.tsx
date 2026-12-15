@@ -197,7 +197,7 @@ export function DeckSettingsSheet({ open, onClose, title, settings, onApply, tab
     return (
       <Sheet open={open} onClose={close} label={t('tonight.filters.heading')}>
         <SheetHeader title={t('tonight.filters.heading')}
-          action={<Button small variant="text" onPress={() => (startOn === 'filters' && !moved ? apply() : setView('main'))}>{t('app.done')}</Button>} />
+          onDone={() => (startOn === 'filters' && !moved ? apply() : setView('main'))} />
         <Section label={t('tonight.filters.protein')} flush>
           <ChipRow gap={3}>
             {proteinsForDiet(diet).map((p) => (

@@ -356,7 +356,7 @@ function DealHero({ card, data, details, area }: { card: DeckCard; data: DeckDat
 
 export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Promise<void> }) {
   const { t } = useI18n();
-  const { userId, household, partners, memberName, memberColor } = useSession();
+  const { userId, household, partners, memberPerson } = useSession();
   const eveningName = useEveningName();
   const details = useCardDetails(data);
   const pull = useSharedValue(0);
@@ -420,7 +420,7 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
   }, [data.cards]);
 
   const people = [userId!, ...partners.map((p) => p.user_id)].filter((id) => data.deck.who_eating.includes(id))
-    .map((id) => ({ id, name: memberName(id), color: memberColor(id) }));
+    .map(memberPerson);
 
   // Drawn back to front: the one peeking, the top one, the one leaving over them.
   const shown: [DeckCard, Role][] = [

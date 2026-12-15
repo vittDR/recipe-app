@@ -12,7 +12,7 @@ import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
 import { allergyLabel, useAllergies, useNoEat, type MemberAllergy, type NoEatExtra } from '@shared/lib/noEat.ts';
 import { groupName, searchProducts, useGroceryCatalog, useIngredientGroups } from '@shared/lib/products.ts';
-import { Avatar, Button, Card, Chip, ChipRow, Icon, Press, SearchField, Section, Sheet, SheetHeader, T, Tag, toast } from '@/components/ui.tsx';
+import { Avatar, Card, Chip, ChipRow, Icon, Press, SearchField, Section, Sheet, SheetHeader, T, Tag, toast } from '@/components/ui.tsx';
 import { StepGroup } from '@/features/onboarding/Step.tsx';
 import { PickResults } from './PickResults.tsx';
 import { space, useTheme } from '@/theme/index.tsx';
@@ -89,7 +89,7 @@ function AllergiesSheet({ open, onClose, label }: { open: boolean; onClose: () =
 
   return (
     <Sheet open={open} onClose={onClose} label={t('allergies.yours')} full>
-      <SheetHeader title={t('allergies.yours')} action={<Button small variant="text" onPress={onClose}>{t('app.done')}</Button>} />
+      <SheetHeader title={t('allergies.yours')} onDone={onClose} />
       <Section label={t('allergies.common')} flush>
         <ChipRow>
           {(data?.allergens ?? []).map((a) => {
@@ -107,7 +107,7 @@ function AllergiesSheet({ open, onClose, label }: { open: boolean; onClose: () =
           {custom.length > 0 && (
             <ChipRow>
               {custom.map((a) => (
-                <Chip key={a.id} pressed onRemove={() => void remove(a)} removeLabel={`${t('app.delete')} ${label(a)}`}>{label(a)}</Chip>
+                <Chip key={a.id} pressed onRemove={() => void remove(a)}>{label(a)}</Chip>
               ))}
             </ChipRow>
           )}
@@ -139,7 +139,7 @@ export function NoEatPicker() {
   const pick = (run: Promise<void>) => { setQuery(''); void run; };
 
   const extraChip = (x: NoEatExtra) => (
-    <Chip key={x.id} pressed onRemove={() => void x.remove()} removeLabel={`${t('app.delete')} ${x.label}`}>{x.label}</Chip>
+    <Chip key={x.id} pressed onRemove={() => void x.remove()}>{x.label}</Chip>
   );
 
   return (

@@ -269,7 +269,7 @@ export function UsualsSheet({
 
   return (
     <Sheet open={open} onClose={onClose} label={t('groceries.usuals')} full>
-      <SheetHeader title={t('groceries.usuals')} action={<Button small variant="text" onPress={onClose}>{t('app.done')}</Button>} />
+      <SheetHeader title={t('groceries.usuals')} onDone={onClose} />
       {purchases && all.length === 0 ? (
         <T color="muted" center style={{ marginTop: space(9) }}>{t('groceries.usualsEmpty')}</T>
       ) : (

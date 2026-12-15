@@ -128,7 +128,7 @@ function Moment({ visible, onClose, entering = false, leaving = false, onLeft, c
 export function MatchView({ data, visible }: { data: DeckData; visible: boolean }) {
   const { t, locale } = useI18n();
   const { c, shadow } = useTheme();
-  const { userId, household, memberName, memberColor } = useSession();
+  const { userId, household, memberPerson } = useSession();
   const router = useRouter();
   const recipeId = data.deck.matched_recipe_id!;
   const home = eveningPath(data.deck.for_date, todayIn(household!.timezone));
@@ -208,7 +208,7 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
 
       <View style={{ alignItems: 'center', gap: space(2), marginTop: space(10) + 50 }}>
         <Enter play={play} at={AT.head} style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
-          <AvatarPair people={eaters.map((id) => ({ id, name: memberName(id), color: memberColor(id) }))} />
+          <AvatarPair people={eaters.map(memberPerson)} />
           <T v="callout" color="muted">{said}</T>
         </Enter>
         <Enter play={play} at={AT.title} kind="title">

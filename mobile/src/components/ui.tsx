@@ -150,12 +150,14 @@ export function Chip({ pressed, onPress, children, onRemove, removeLabel, varian
   onPress?: () => void;
   children: ReactNode;
   onRemove?: () => void;
+  /** The remove button's label; "Delete <the chip's text>" by default. */
   removeLabel?: string;
   variant?: 'dashed' | 'suggested' | 'fact';
   icon?: IconName;
   /** 18 for the line icons of "I don't eat…". */
   iconSize?: number;
 }) {
+  const { t } = useI18n();
   const { c, shadow } = useTheme();
   const fact = variant === 'fact';
   const on = pressed || variant === 'suggested';
@@ -180,7 +182,10 @@ export function Chip({ pressed, onPress, children, onRemove, removeLabel, varian
     return (
       <View style={[box, { paddingRight: space(2) }]}>
         {label}
-        <Press onPress={onRemove} accessibilityLabel={removeLabel} hitSlop={8}><Icon name="x" size={16} color={fg} /></Press>
+        <Press onPress={onRemove} hitSlop={8}
+          accessibilityLabel={removeLabel ?? (typeof children === 'string' ? `${t('app.delete')} ${children}` : undefined)}>
+          <Icon name="x" size={16} color={fg} />
+        </Press>
       </View>
     );
   }
@@ -783,14 +788,19 @@ export function Sheet({ open, onClose, onClosed, children, label, full }: {
 }
 
 /** The title of a sheet and an optional line under it. */
-export function SheetHeader({ title, subtitle, action }: { title: ReactNode; subtitle?: ReactNode; action?: ReactNode }) {
+export function SheetHeader({ title, subtitle, action, onDone }: {
+  title: ReactNode; subtitle?: ReactNode; action?: ReactNode;
+  /** A "Done" text button on the right, in place of `action`. */
+  onDone?: () => void;
+}) {
+  const { t } = useI18n();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: space(4), marginBottom: space(5) }}>
       <View style={{ flex: 1 }}>
         {typeof title === 'string' ? <T v="title-s" accessibilityRole="header">{title}</T> : title}
         {subtitle != null && (typeof subtitle === 'string' ? <T v="callout" color="muted" style={{ marginTop: space(2) }}>{subtitle}</T> : subtitle)}
       </View>
-      {action}
+      {onDone ? <Button small variant="text" onPress={onDone}>{t('app.done')}</Button> : action}
     </View>
   );
 }
