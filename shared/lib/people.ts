@@ -9,6 +9,7 @@ import { useLive } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
+import { useRegion } from './region.ts';
 import { allergyLabel, loadAllergens, type Allergen, type MemberAllergy } from './noEat.ts';
 import { ruleLabel, useGroceryCatalog, useIngredientGroups } from './products.ts';
 import type { Diet, TasteRule } from './types.ts';
@@ -61,12 +62,13 @@ export function usePeople() {
   const { data: catalog } = useGroceryCatalog(household!.id);
   const { data: groups } = useIngredientGroups();
   const nameOf = useRuleName();
+  const region = useRegion();
   const ids = members.map((m) => m.user_id);
-  const { data, reload } = useLive<PeopleData>(ids.length ? `people:${household!.id}:${ids.join(',')}` : null, async () => {
+  const { data, reload } = useLive<PeopleData>(ids.length ? `people:${household!.id}:${region}:${ids.join(',')}` : null, async () => {
     const [r, a, allergens] = await Promise.all([
       supabase.from('taste_rules').select('*').in('user_id', ids).order('created_at'),
       supabase.from('member_allergies').select('user_id, allergen, ingredient, group_key').in('user_id', ids).order('created_at'),
-      loadAllergens(),
+      loadAllergens(region),
     ]);
     return { rules: must(r) as TasteRule[], allergies: must(a) as Allergy[], allergens };
   }, [{ table: 'member_allergies' }]);

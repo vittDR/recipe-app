@@ -7,6 +7,7 @@ import { useRouter } from 'expo-router';
 import { APPLIANCES } from '@logic/facets.ts';
 import { storeKey } from '@logic/groceries.ts';
 import { productName, type Product } from '@logic/products.ts';
+import { REGIONS, type Region } from '@logic/region.ts';
 import { useLive, useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
@@ -15,7 +16,7 @@ import { APPLIANCE_LABEL } from '@shared/lib/equipment.ts';
 import { searchProducts, useGroceryCatalog } from '@shared/lib/products.ts';
 import type { Aisle, Store } from '@shared/lib/types.ts';
 import {
-  Button, Chip, ChipRow, confirmSheet, Field, Icon, IconButton, Input, List, ListRow, ReorderButtons, Screen, SearchField, Section, Sheet, SheetHeader, Spinner, T,
+  Button, Chip, ChipRow, confirmSheet, Field, Icon, IconButton, Input, List, ListRow, ReorderButtons, Screen, SearchField, Section, Segmented, Sheet, SheetHeader, Spinner, T,
 } from '@/components/ui.tsx';
 import { EaterList } from '@/features/us/EaterList.tsx';
 import { MemberList } from '@/features/us/Members.tsx';
@@ -196,6 +197,12 @@ export default function UsHousehold() {
             <List>
               <ListRow key="tz" title={household!.timezone.replace(/_/g, ' ')} chevron onPress={() => { setZoneQuery(''); setOpen('timezone'); }} />
             </List>
+          </Field>
+          {/* Measures (cups and °F in the US), allergens first, pack sizes: logic/region.ts. */}
+          <Field label={t('settings.region')} hint={t('settings.regionHint')}>
+            <Segmented<Region> label={t('settings.region')} value={household!.region ?? 'eu'}
+              onChange={(r) => { if (r !== (household!.region ?? 'eu')) void update({ region: r }); }}
+              options={REGIONS.map((r) => ({ value: r, label: t(`settings.regions.${r}`) }))} />
           </Field>
         </View>
       </Section>

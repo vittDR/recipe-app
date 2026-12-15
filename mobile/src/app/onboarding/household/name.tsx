@@ -7,6 +7,7 @@ import { useBusy, useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
+import { deviceRegion } from '@shared/lib/region.ts';
 import { Chip, ChipRow, Input } from '@/components/ui.tsx';
 import { useStepProgress } from '@/features/onboarding/setup.ts';
 import { Step } from '@/features/onboarding/Step.tsx';
@@ -25,7 +26,7 @@ export default function HouseholdNameStep() {
     const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Paris';
     if (!(await save(household
       ? supabase.from('households').update({ name: name.trim() }).eq('id', household.id)
-      : supabase.rpc('create_household', { p_name: name.trim(), p_timezone: timezone })))) return;
+      : supabase.rpc('create_household', { p_name: name.trim(), p_timezone: timezone, p_region: deviceRegion() })))) return;
     await refresh();
     router.replace('/onboarding/invite');
     return true;

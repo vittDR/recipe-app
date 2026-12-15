@@ -16,6 +16,7 @@ import { recipeTitle } from '@shared/lib/recipeText.ts';
 import { fanPoses, useDealCopy, useDealPace, type FanPose } from '@shared/lib/dealLoader.ts';
 import { type MealRecipe, useTonight } from '@shared/lib/tonight.ts';
 import { listFormat } from '@shared/lib/text.ts';
+import type { Mood } from '@shared/lib/types.ts';
 import { DateSheet, DayCell, StatPills, useWeekdayNames } from '@/components/Choice.tsx';
 import {
   Avatar, AvatarPair, Button, Card, confirmSheet, Icon, IconTile, List, ListRow, Press, RecipePhoto, Screen, Section, Spinner, T, TabHeader, Tag, thumbUrl,
@@ -24,7 +25,8 @@ import { AddToListSheet } from '@/features/groceries/AddToListSheet.tsx';
 import { RateSheet, Stars } from '@/features/recipes/Rating.tsx';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
 import { DealLoader, preloadPhoto } from './DealLoader.tsx';
-import { DealArt, JoinArt } from './DeckArt.tsx';
+import { DealArt, JoinArt, joinFront } from './DeckArt.tsx';
+import { DeckOpening, openFromCard, ZOOM, type ZoomCard } from './DeckZoom.tsx';
 import { DeckSettingsBar, DeckSettingsSheet, Notice } from './DeckSettings.tsx';
 import { GlassBadge, PersonProgress, PillDivider, PillGroup, UndoLink } from './parts.tsx';
 import { PickRecipeSheet, RowThumb } from './PickRecipeSheet.tsx';
@@ -95,6 +97,24 @@ export function TonightScreen() {
       void deal();
     });
   };
+  // A running deck opens out of its card: Ce soir fades to paper around the card's picture, then the deck grows it (DeckZoom.tsx).
+  const joinArt = useRef<ComponentRef<typeof View>>(null);
+  const [opening, setOpening] = useState<ZoomCard | null>(null);
+  const still = useStill();
+  const openDeck = (id: string, mood: Mood | null) => {
+    const go = () => router.push(`/deck/${id}`);
+    if (still || !joinArt.current || !diet) return go();
+    joinArt.current.measureInWindow((x, y, width, height) => {
+      const card = { ...joinFront(id, mood, diet, { x, y, width, height }) };
+      setOpening(card);
+      setTimeout(() => {
+        openFromCard(id, card);
+        go();
+        // The deck covers Ce soir by now: put it back as it was, for coming back.
+        setTimeout(() => setOpening(null), 120);
+      }, ZOOM.fade);
+    });
+  };
   const loaderUp = dealing || pace.holding;
   // Not carried over to a deal from elsewhere (changing a dinner): that deck rises in.
   const [wasUp, setWasUp] = useState(false);
@@ -146,7 +166,8 @@ export function TonightScreen() {
 
   /** A dish's big photo, opening its recipe; the badge over it. */
   const bigPhoto = (r: MealRecipe, badge: React.ReactNode, height = 250) => (
-    <Pressable accessibilityRole="link" accessibilityLabel={recipeTitle(r, locale)} onPress={() => openRecipe(r.id)}>
+    <Pressable accessibilityRole="link" accessibilityLabel={recipeTitle(r, locale)} onPress={() => openRecipe(r.id)}
+      style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
       <RecipePhoto recipe={r} emojiSize={64} style={{ height }} />
       {badge}
     </Pressable>
@@ -255,7 +276,7 @@ export function TonightScreen() {
     main = (
       <Card flush>
         {/* Same cards as this deck's no-match screen, should it come to that. */}
-        <JoinArt deckId={deck.id} mood={deck.mood} diet={diet} iris={starter} />
+        <JoinArt deckId={deck.id} mood={deck.mood} diet={diet} iris={starter} artRef={joinArt} />
         <View style={{ gap: space(5), padding: space(6) }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(4) }}>
             {starter
@@ -269,7 +290,7 @@ export function TonightScreen() {
           {others.map((u) => (
             <PersonProgress key={u} name={memberName(u)} n={progressOf(u)?.swiped_count ?? 0} total={total} />
           ))}
-          <Button block onPress={() => router.push(`/deck/${deck.id}`)}>
+          <Button block disabled={!!opening} onPress={() => openDeck(deck.id, deck.mood)}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
               <Icon name="heart" filled size={20} color={c['on-accent']} />
               <Text style={[type.body, { color: c['on-accent'], fontWeight: '600' }]}>
@@ -388,6 +409,7 @@ export function TonightScreen() {
         <AddToListSheet open={listOpen} onClose={() => setListOpen(false)} meals={groceries.meals} />
       )}
       {loader}
+      {opening && <DeckOpening card={opening} />}
     </>
   );
 }

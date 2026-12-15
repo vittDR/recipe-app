@@ -42,6 +42,8 @@ export function useSwipeCard({ enabled, leaving, returnFrom, onVerdict, onOpen, 
   // 1 while it can tilt with the drag; a must-have straightens as it lifts.
   const tilt = useSharedValue(1);
   const lift = useSharedValue(1);
+  // Held: a little smaller, like any button (Press), until the finger lifts or drags.
+  const held = useSharedValue(1);
   const ownPull = useSharedValue(0);
   const onTop = useSharedValue(1);
   const drag = pull ?? ownPull;
@@ -99,7 +101,10 @@ export function useSwipeCard({ enabled, leaving, returnFrom, onVerdict, onOpen, 
         y.set(withSpring(0, { damping: 14, stiffness: 160 }));
       }
     });
-  const tap = Gesture.Tap().enabled(enabled).onEnd(() => scheduleOnRN(onOpen));
+  const tap = Gesture.Tap().enabled(enabled)
+    .onBegin(() => held.set(withTiming(0.97, { duration: 100 })))
+    .onFinalize(() => held.set(withTiming(1, { duration: 160 })))
+    .onEnd(() => scheduleOnRN(onOpen));
   const gesture = Gesture.Exclusive(pan, tap);
 
   const style = useAnimatedStyle(() => {
@@ -113,7 +118,7 @@ export function useSwipeCard({ enabled, leaving, returnFrom, onVerdict, onOpen, 
         { translateX: x.get() },
         { translateY: y.get() + interpolate(r, [0, 1], [peekY, 0]) },
         { rotate: `${(x.get() / 20) * tilt.get()}deg` },
-        { scale: interpolate(r, [0, 1], [peekScale, 1]) * lift.get() },
+        { scale: interpolate(r, [0, 1], [peekScale, 1]) * lift.get() * held.get() },
       ],
     };
   });

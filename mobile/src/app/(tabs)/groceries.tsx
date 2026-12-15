@@ -41,6 +41,7 @@ const rows = StyleSheet.create({
   struck: { flexShrink: 1, textDecorationLine: 'line-through' },
   fill: { flex: 1, minWidth: 0 },
   open: { flex: 1, minWidth: 0, alignSelf: 'stretch', justifyContent: 'center' },
+  pressed: { opacity: 0.5 },
 });
 
 function usePresence(hid: string, userId: string) {
@@ -149,7 +150,7 @@ export default function GroceriesScreen() {
         <View style={[edge, rows.row]}>
           {/* Sage whoever ticked it: the avatar says who. */}
           <Checkbox ring checked label={item.display} onChange={(v) => toggle(item, v)} />
-          <Pressable style={rows.fill} accessibilityRole="button" accessibilityLabel={item.display} onPress={() => toggle(item, false)}>
+          <Pressable style={({ pressed }) => [rows.fill, pressed && rows.pressed]} accessibilityRole="button" accessibilityLabel={item.display} onPress={() => toggle(item, false)}>
             {name(true)}
           </Pressable>
           {item.quantity !== null && <T v="callout" color="muted">{amount(item.quantity, item.unit)}</T>}
@@ -166,7 +167,7 @@ export default function GroceriesScreen() {
         <SwipeRow label={item.display} onRemove={() => remove(item)}>
           <View style={rows.row}>
             <Checkbox ring checked={false} label={item.display} onChange={(v) => toggle(item, v)} />
-            <Pressable style={rows.open} accessibilityRole="button"
+            <Pressable style={({ pressed }) => [rows.open, pressed && rows.pressed]} accessibilityRole="button"
               accessibilityLabel={item.display} onPress={() => setOpenId(item.id)}>
               {name(false)}
             </Pressable>
@@ -297,7 +298,7 @@ export default function GroceriesScreen() {
         onMoved={() => void reloadAll()} />
       <AmountSheet open={!!amountItem} title={t('groceries.amountOf', { name: amountItem?.display ?? '' })}
         value={{ quantity: amountItem?.quantity ?? null, unit: amountItem?.unit ?? null }}
-        units={amountProduct ? unitsFor(amountProduct) : unitsFor({ default_aisle: amountItem?.aisle ?? 'other' })}
+        units={amountProduct ? unitsFor(amountProduct) : unitsFor({ default_aisle: amountItem?.aisle ?? 'other' }, household?.region)}
         onClose={() => setAmountId(null)} onDone={(a) => { if (amountItem) change(amountItem, a); setAmountId(null); }} />
     </View>
   );

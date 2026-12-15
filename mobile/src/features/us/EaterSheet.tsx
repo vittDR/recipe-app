@@ -14,7 +14,8 @@ import {
 } from '@shared/lib/eaters.ts';
 import { allergenName } from '@shared/lib/noEat.ts';
 import { groupLabel, productLabel, searchProducts, useGroceryCatalog, useIngredientGroups } from '@shared/lib/products.ts';
-import { ALLERGENS } from '@shared/lib/tasteLists.ts';
+import { useRegion } from '@shared/lib/region.ts';
+import { allergensFor } from '@shared/lib/tasteLists.ts';
 import { toggledIn } from '@shared/lib/sets.ts';
 import { Button, Chip, ChipRow, confirmSheet, InlineStepper, Input, List, ListRow, Press, SearchField, Sheet, T, toast } from '@/components/ui.tsx';
 import { StepGroup } from '@/features/onboarding/Step.tsx';
@@ -46,6 +47,7 @@ export function EaterSheet({ open, eater, onClose }: {
   const { t, locale } = useI18n();
   const { c, shadow } = useTheme();
   const { household } = useSession();
+  const region = useRegion();
   const { data: catalog } = useGroceryCatalog(household!.id);
   const { data: allergies } = useAllergies();
   const { data: groups } = useIngredientGroups();
@@ -109,7 +111,7 @@ export function EaterSheet({ open, eater, onClose }: {
           )}
           <StepGroup label={t('ob.noEat.allergies')}>
             <ChipRow>
-              {ALLERGENS.map((key) => (
+              {allergensFor(region).map((key) => (
                 <Chip key={key} pressed={draft.allergens.includes(key)} onPress={() => toggle('allergens', key)}>{allergen(key)}</Chip>
               ))}
             </ChipRow>

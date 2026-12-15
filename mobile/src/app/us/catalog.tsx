@@ -5,13 +5,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { DEFAULT_AISLE_ORDER } from '@logic/groceries.ts';
-import { GROCERY_UNITS, ProductIndex, productName, unitsFor, type Product } from '@logic/products.ts';
+import { forRegion, groceryUnitsFor, packSizeColumns, ProductIndex, productName, unitsFor, type Product } from '@logic/products.ts';
 import { useLive } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
 import { forgetSharedProducts } from '@shared/lib/products.ts';
 import type { Aisle } from '@shared/lib/types.ts';
+import { useRegion } from '@shared/lib/region.ts';
 import { useAmount } from '@shared/lib/units.ts';
 import { toggledIn } from '@shared/lib/sets.ts';
 import {
@@ -35,11 +36,13 @@ export default function UsCatalog() {
   const { data: products, reload } = useLive<Product[]>(isAdmin ? `catalog-admin:${household!.id}` : null, async () =>
     must(await supabase.from('products').select('*')
       .or(`household_id.is.null,household_id.eq.${household!.id}`)) as Product[]);
+  // Pack sizes as the household's region has them (forRegion); edits are saved for that region.
+  const region = household?.region ?? 'eu';
 
   // All of them A to Z; searching ranks matches the way every item search does.
-  const scoped = useMemo(() => (products ?? [])
+  const scoped = useMemo(() => (products ?? []).map((p) => forRegion(p, region))
     .filter((p) => (scope === 'base' ? !p.household_id : !!p.household_id))
-    .sort((a, b) => productName(a, locale).localeCompare(productName(b, locale), locale)), [products, scope, locale]);
+    .sort((a, b) => productName(a, locale).localeCompare(productName(b, locale), locale)), [products, scope, locale, region]);
   const index = useMemo(() => new ProductIndex(scoped), [scoped]);
   const list = query.trim() ? index.search(query, SHOWN) : scoped;
 
@@ -98,6 +101,7 @@ function ProductEditor({ product, onClose, onSaved }: {
   const { t } = useI18n();
   const { c } = useTheme();
   const { unitLabel } = useAmount();
+  const region = useRegion();
   const isNew = product === 'new';
   const p = product && product !== 'new' ? product : null;
   const [nameFr, setNameFr] = useState('');
@@ -123,7 +127,7 @@ function ProductEditor({ product, onClose, onSaved }: {
     setError(null);
   }, [product]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const choices = [...new Set([...GROCERY_UNITS, ...units, ...(unit ? [unit] : [])])];
+  const choices = [...new Set([...groceryUnitsFor(region), ...units, ...(unit ? [unit] : [])])];
   const toggleUnit = (u: string) => setUnits((us) => toggledIn(us, u));
   const addCustom = () => {
     const u = customUnit.trim().toLowerCase();
@@ -146,9 +150,7 @@ function ProductEditor({ product, onClose, onSaved }: {
       name_en: nameEn.trim() || null,
       aliases: aliases.split(',').map((a) => a.trim()).filter(Boolean),
       default_aisle: aisle,
-      default_qty: parseQty(qty),
-      default_unit: unit,
-      suggested_units: suggested,
+      ...packSizeColumns(p, region, { default_qty: parseQty(qty), default_unit: unit, suggested_units: suggested }),
     };
     const { error: e } = isNew
       ? await supabase.from('products').insert(row)

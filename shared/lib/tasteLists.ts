@@ -1,9 +1,14 @@
 // What the "I don't eat" step and Us > Tastes offer in one tap (platform-free,
 // shared with the native app).
+import type { Region } from '@logic/region.ts';
 import type { IconName } from '../iconPaths.ts';
 
 /** The allergens offered, in this order (the EU's 14 minus the rare ones). */
 export const ALLERGENS = ['nuts', 'peanuts', 'milk', 'gluten', 'eggs', 'fish', 'crustaceans', 'soy', 'sesame'];
+/** The US's nine major allergens, in the FDA's order (wheat, not gluten). */
+export const US_ALLERGENS = ['milk', 'eggs', 'fish', 'crustaceans', 'nuts', 'peanuts', 'wheat', 'soy', 'sesame'];
+/** The allergens a region's screens offer in one tap. */
+export const allergensFor = (region: Region | null | undefined) => (region === 'us' ? US_ALLERGENS : ALLERGENS);
 
 /**
  * A one-tap chip of "I don't eat" (and Us > Allergies), mapped onto what
@@ -13,7 +18,7 @@ export const ALLERGENS = ['nuts', 'peanuts', 'milk', 'gluten', 'eggs', 'fish', '
  */
 export interface NoEatChip {
   /** Its label: allergies.chips.<key>. */
-  key: 'gluten' | 'lactose' | 'eggs' | 'peanuts' | 'treeNuts' | 'fish' | 'shellfish' | 'soy' | 'sesame'
+  key: 'gluten' | 'wheat' | 'lactose' | 'milk' | 'eggs' | 'peanuts' | 'treeNuts' | 'fish' | 'shellfish' | 'soy' | 'sesame'
     | 'redMeat' | 'pork' | 'mushrooms' | 'chilli' | 'coriander' | 'offal';
   icon: IconName;
   /** Allergen keys; Shellfish answers both EU allergens, crustaceans and molluscs. */
@@ -36,6 +41,22 @@ export const NO_EAT_ALLERGIES: NoEatChip[] = [
   { key: 'soy', icon: 'soy', allergens: ['soy'] },
   { key: 'sesame', icon: 'seed', allergens: ['sesame'] },
 ];
+
+/** The US's nine, in the FDA's order and words: milk (not lactose), wheat (not gluten). */
+export const US_NO_EAT_ALLERGIES: NoEatChip[] = [
+  { key: 'milk', icon: 'milk', allergens: ['milk'] },
+  { key: 'eggs', icon: 'egg', allergens: ['eggs'] },
+  { key: 'fish', icon: 'fish', allergens: ['fish'] },
+  { key: 'shellfish', icon: 'shell', allergens: ['crustaceans', 'molluscs'] },
+  { key: 'treeNuts', icon: 'nut', allergens: ['nuts'] },
+  { key: 'peanuts', icon: 'peanut', allergens: ['peanuts'] },
+  { key: 'wheat', icon: 'wheat', allergens: ['wheat'] },
+  { key: 'soy', icon: 'soy', allergens: ['soy'] },
+  { key: 'sesame', icon: 'seed', allergens: ['sesame'] },
+];
+
+/** The allergy chips of a region's "I don't eat" step. */
+export const noEatAllergiesFor = (region: Region | null | undefined) => (region === 'us' ? US_NO_EAT_ALLERGIES : NO_EAT_ALLERGIES);
 
 /** What people most often skip without being allergic. */
 export const NO_EAT_OFTEN: NoEatChip[] = [

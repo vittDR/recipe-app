@@ -73,7 +73,7 @@ export function AddToListSheet({ open, onClose, onAdded, meals }: {
   // Through the list's queue, like every other list change (putLinesOnList).
   const add = async () => {
     setBusy(true);
-    const result = await putLinesOnList({ householdId: hid, userId: userId!, catalog, meals, lines: toAdd, newId: randomUUID });
+    const result = await putLinesOnList({ householdId: hid, userId: userId!, catalog, meals, lines: toAdd, region: household?.region, newId: randomUUID });
     setBusy(false);
     if (result !== 'unread') void learnStaples().catch(() => undefined);
     if (result !== 'ok') {

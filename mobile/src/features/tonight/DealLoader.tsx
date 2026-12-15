@@ -242,8 +242,9 @@ export function DealLoader({ title, people, lines, onBegin, from, stopAt, firstD
   // Picked as the loader opens; with reduced motion, a still deck.
   const [kind] = useState<LoaderKind>(() => (still ? 'cut' : pickLoader(firstDeck)));
   const spec = LOADERS[kind];
-  // The card trick has its own overline and lines, scripted to its motion.
-  const shown = kind === 'cardTrick' ? list('deal.cardTrick') : lines;
+  // The card trick has its own overline and lines, scripted to its motion; once it goes on into
+  // Cut & mix, "Still shuffling…".
+  const shown = kind === 'cardTrick' ? [...list('deal.cardTrick'), t('deal.still')] : lines;
   const times = copyTimes(kind);
   const gathering = !!from && !still;
   const [step, setStep] = useState(-1);

@@ -5,20 +5,18 @@
 // rule on a group ("Pork (all)") or an item. Both are this person's but
 // filter every deck they eat from.
 import { productName, searchGroups, type IngredientGroup, type Product } from '@logic/products.ts';
+import { regionalAllergens, type Allergen, type AllergenRegionRow, type Region } from '@logic/region.ts';
 import { useLive } from '@platform/hooks';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
 import {
   avoidsGarlic, groupLabel, groupName, ruleLabel, searchProducts, useGroceryCatalog, useIngredientGroups, type GroceryCatalog,
 } from './products.ts';
-import { NO_EAT_ALLERGIES, NO_EAT_OFTEN, type NoEatChip } from './tasteLists.ts';
+import { useRegion } from './region.ts';
+import { NO_EAT_OFTEN, noEatAllergiesFor, type NoEatChip } from './tasteLists.ts';
 import type { TasteRule } from './types.ts';
 
-export interface Allergen {
-  key: string;
-  name_fr: string;
-  name_en: string;
-}
+export type { Allergen };
 
 export interface MemberAllergy {
   id: string;
@@ -30,9 +28,16 @@ export interface MemberAllergy {
 
 const ALLERGY_COLUMNS = 'id, user_id, allergen, ingredient, group_key';
 
-/** The allergen list, in the order the screens show it. */
-export const loadAllergens = async () =>
-  must(await supabase.from('allergens').select('key, name_fr, name_en').order('position')) as Allergen[];
+/** The allergen list for a region, in the order the screens show it: its major allergens first. */
+export async function loadAllergens(region: Region): Promise<Allergen[]> {
+  const [a, r] = await Promise.all([
+    supabase.from('allergens').select('key, name_fr, name_en').order('position'),
+    supabase.from('allergen_regions').select('allergen, position, name_fr, name_en').eq('region', region),
+  ]);
+  // An older server has no allergen_regions: the list as it was.
+  const regional = r.error ? [] : (r.data ?? []) as AllergenRegionRow[];
+  return regionalAllergens(must(a) as Omit<Allergen, 'major'>[], regional);
+}
 
 /** An allergen's name in the app's language, or its key while the list isn't loaded. */
 export function allergenName(key: string, allergens: Allergen[] | null | undefined, locale: string): string {
@@ -52,12 +57,13 @@ export function allergyLabel(
   return p ? productName(p, locale) : a.ingredient ?? '';
 }
 
-/** Everyone's allergies in the household (they cook for each other), and the allergen list. */
+/** Everyone's allergies in the household (they cook for each other), and the allergen list for its region. */
 export function useAllergies() {
   const { household } = useSession();
-  return useLive<{ allergens: Allergen[]; mine: MemberAllergy[] }>(`allergies:${household!.id}`, async () => {
+  const region = useRegion();
+  return useLive<{ allergens: Allergen[]; mine: MemberAllergy[] }>(`allergies:${household!.id}:${region}`, async () => {
     const [allergens, m] = await Promise.all([
-      loadAllergens(),
+      loadAllergens(region),
       supabase.from('member_allergies').select(ALLERGY_COLUMNS).order('created_at'),
     ]);
     return { allergens, mine: must(m) as MemberAllergy[] };
@@ -82,6 +88,7 @@ export interface NoEatExtra {
  */
 export function useNoEat(query: string, onError: () => void) {
   const { userId, household } = useSession();
+  const chips = noEatAllergiesFor(useRegion());
   const { data: catalog } = useGroceryCatalog(household!.id);
   const { data: allergies, set: setAllergies } = useAllergies();
   const { data: groups } = useIngredientGroups();
@@ -124,7 +131,7 @@ export function useNoEat(query: string, onError: () => void) {
   const addProduct = (p: Product) => (never.some((r) => r.product_id === p.id) ? Promise.resolve() : addNever({ value: p.name_fr, product_id: p.id }));
   const addGroup = (g: IngredientGroup) => (never.some((r) => r.group_key === g.key) ? Promise.resolve() : addNever({ value: g.name_fr, group_key: g.key }));
 
-  const allergyChips: NoEatChipState[] = NO_EAT_ALLERGIES.map((chip) => ({
+  const allergyChips: NoEatChipState[] = chips.map((chip) => ({
     ...chip, on: mine.some((a) => !!a.allergen && chip.allergens!.includes(a.allergen)),
   }));
   // An item chip shows once the catalogue has the item.
@@ -158,7 +165,7 @@ export function useNoEat(query: string, onError: () => void) {
     addGroup,
     /** Picks that aren't chips, by locale. */
     extras(locale: string): { allergies: NoEatExtra[]; never: NoEatExtra[] } {
-      const chipAllergens = NO_EAT_ALLERGIES.flatMap((c) => c.allergens ?? []);
+      const chipAllergens = chips.flatMap((c) => c.allergens ?? []);
       const chipRules = new Set(NO_EAT_OFTEN.map((c) => ruleOf(c)?.id).filter(Boolean));
       return {
         allergies: mine.filter((a) => !a.allergen || !chipAllergens.includes(a.allergen))

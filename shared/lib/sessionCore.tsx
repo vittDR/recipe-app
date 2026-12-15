@@ -55,7 +55,7 @@ async function loadSessionData(uid: string): Promise<SessionData> {
   const householdId = m.data?.household_id as string | undefined;
   if (!householdId) return { ...base, household: null, members: [] };
   const [h, ms] = await Promise.all([
-    supabase.from('households').select('id, name, owner_id, timezone, prompt_time, reminder_time, deck_defaults, equipment')
+    supabase.from('households').select('id, name, owner_id, timezone, region, prompt_time, reminder_time, deck_defaults, equipment')
       .eq('id', householdId).single().then(check),
     supabase.from('household_members').select('user_id, joined_at, profile:profiles(id, first_name, color, locale)')
       .eq('household_id', householdId).order('joined_at').then(check),

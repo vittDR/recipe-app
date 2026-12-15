@@ -16,6 +16,7 @@ import { useAsync } from '@shared/lib/useAsync.ts';
 import { Button, Card, Chip, ChipRow, Field, Input, List, ListRow, SearchField, Section, Sheet, SheetHeader, T, Tag } from '@/components/ui.tsx';
 import { space } from '@/theme/index.tsx';
 import { AmountControl, type Amount } from './GroceryControls.tsx';
+import { useRegion } from '@shared/lib/region.ts';
 
 /** Section title: a store's name or the translated aisle. */
 export function useSectionTitle(catalog: GroceryCatalog | null) {
@@ -51,6 +52,7 @@ export function ItemSheet({
   onRemove: (item: ListItem) => void;
   onMoved: () => void;
 }) {
+  const region = useRegion();
   const { t } = useI18n();
   const title = useSectionTitle(catalog);
   const product = item?.product_id ? catalog?.index.get(item.product_id) : undefined;
@@ -79,7 +81,7 @@ export function ItemSheet({
           <SheetHeader title={item.display} subtitle={product?.household_id ? t('groceries.yourItem') : undefined} />
           <View style={{ flexDirection: 'row' }}>
             <AmountControl name={item.display} amount={{ quantity: item.quantity, unit: item.unit }}
-              units={product ? unitsFor(product) : unitsFor({ default_aisle: item.aisle })}
+              units={product ? unitsFor(product) : unitsFor({ default_aisle: item.aisle }, region)}
               onAdd={() => undefined} onChange={(a) => onChange(item, a)}
               onRemove={() => { onRemove(item); onClose(); }} />
           </View>

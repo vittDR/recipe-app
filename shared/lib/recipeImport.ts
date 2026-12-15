@@ -9,6 +9,7 @@ import { useCatalog } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { callFunction } from '@platform/supabase';
+import { untokenise } from '@logic/measures.ts';
 import { draftFromLine, type DraftIngredient } from './draftIngredient.ts';
 import { useGroceryCatalog } from './products.ts';
 import { useTags } from './tags.ts';
@@ -114,7 +115,7 @@ export function useRecipeImport<P>({ startTyping, startUrl, upload, onSaved, toa
         prep: recipe.prepMin ? String(recipe.prepMin) : '',
         cook: recipe.cookMin ? String(recipe.cookMin) : '',
         pendingLines: recipe.ingredients,
-        steps: recipe.steps,
+        steps: recipe.steps.map(untokenise),
         pendingTags: recipe.tags,
         source_url: recipe.source_url,
         source_type: recipe.source_type,

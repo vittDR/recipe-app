@@ -4,6 +4,7 @@ import type { Difficulty, Equipment } from '@logic/facets.ts';
 import { DIETS, type Diet, type Mood } from '@logic/deck.ts';
 import type { Aisle, DietClass } from '@logic/ingredients.ts';
 import type { Aim as Goal } from '@logic/macroEstimate.ts';
+import type { Region } from '@logic/region.ts';
 
 export { DIETS };
 export type { Aisle, Diet, DietClass, Goal, Mood };
@@ -24,6 +25,12 @@ export interface Household {
   name: string;
   owner_id: string;
   timezone: string;
+  /**
+   * Europe or the US (logic/region.ts): how the kitchen measures, which
+   * allergens come first, pack sizes. Missing in a session cached before
+   * regions: read it with useRegion().
+   */
+  region?: Region;
   prompt_time: string;
   reminder_time: string;
   /** Weeknight deck defaults from onboarding ({maxMinutes, mood, filters}); {} when never set. */

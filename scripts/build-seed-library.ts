@@ -21,6 +21,7 @@ import { DIFFICULTIES, SPECIAL_EQUIPMENT, normaliseEquipment, type Difficulty, t
 import { MAX_TAGS, TagCatalog, type TagEntry } from '../supabase/functions/_shared/logic/tags.ts';
 import { classifyRecipe, isHealthy, type RecipeClassification } from '../supabase/functions/_shared/logic/classify.ts';
 import { isRole, rolesOfRecipe, type Role, type RoleSource } from '../supabase/functions/_shared/logic/roles.ts';
+import { tokeniseMeasures } from '../supabase/functions/_shared/logic/measures.ts';
 import { catalogEntries, DB, q } from './lib/db.ts';
 
 /**
@@ -197,6 +198,10 @@ for (const r of recipes) {
   }
   const translations = Object.fromEntries(LANGUAGES.filter((l) => l !== r.language && r.translations?.[l])
     .map((l) => [l, { title: r.translations[l]!.title.trim(), steps: r.translations[l]!.steps.map((x) => x.trim()) }]));
+  // Stored with their measures as tokens ("[[200 °C]]", logic/measures.ts), read in either system.
+  const storedSteps = r.steps.map(tokeniseMeasures);
+  const storedTranslations = Object.fromEntries(Object.entries(translations)
+    .map(([l, x]) => [l, { title: x.title, steps: x.steps.map(tokeniseMeasures) }]));
   if (!DIFFICULTIES.includes(r.difficulty)) errors.push(`${where} difficulty ${r.difficulty}`);
   const equipment = normaliseEquipment(r.equipment);
   if (JSON.stringify(equipment) !== JSON.stringify(r.equipment)) {
@@ -319,10 +324,10 @@ for (const r of recipes) {
     '    servings, original_servings, total_min, prep_min, cook_min, steps, tags, cuisine, kcal_per_serving, protein_g_per_serving,',
     '    macros_estimated, language, difficulty, equipment, ai_generated_recipe, translations, components)',
     `  select ${lit(r.id)}::uuid, null, ${lit(r.title.trim().slice(0, 200))}, 'seed', ${lit(r.source_url)}, ${lit(r.source_name)}, ${lit(imagePath(r.image_url))}, ${lit(r.image_source_url ?? imagePath(r.image_url))},`,
-    `    ${r.servings}, ${lit(r.original_servings)}, ${lit(totalMin)}, ${lit(r.prep_min)}, ${lit(r.cook_min)}, ${lit(JSON.stringify(r.steps))}::jsonb,`,
+    `    ${r.servings}, ${lit(r.original_servings)}, ${lit(totalMin)}, ${lit(r.prep_min)}, ${lit(r.cook_min)}, ${lit(JSON.stringify(storedSteps))}::jsonb,`,
     `    array[${r.tags.map(lit).join(', ')}]::text[], ${lit(r.cuisine)}, ${lit(macros.kcalPerServing)}, ${lit(macros.proteinGPerServing)},`,
     `    ${lit(macros.estimated)}, ${lit(r.language)}, ${lit(r.difficulty)}, ${lit(JSON.stringify(equipment))}::jsonb, ${lit(!!r.ai_generated_recipe)},`,
-    `    ${lit(JSON.stringify(translations))}::jsonb, ${components ? `${lit(JSON.stringify(components))}::jsonb` : 'null'}`,
+    `    ${lit(JSON.stringify(storedTranslations))}::jsonb, ${components ? `${lit(JSON.stringify(components))}::jsonb` : 'null'}`,
     `  where not exists (select 1 from public.recipes x where x.id = ${lit(r.id)})`,
     '  returning id',
     ')',
@@ -332,7 +337,7 @@ for (const r of recipes) {
     ingredients.map((i) => `  (${lit(i.id)}::uuid, ${i.position}, ${lit(i.name)}, ${lit(i.quantity)}::real, ${lit(i.unit)}, ${lit(i.aisle)}::public.aisle, ${lit(i.is_staple)}, ${lit(i.guessed)}, ${lit(i.raw_text)}, ${lit(i.original_text)}, ${lit(i.optional)}, ${lit(i.component)}::smallint)`).join(',\n'),
     ') as v(id, position, name, quantity, unit, aisle, is_staple, guessed, raw_text, original_text, optional, component);');
   // Recipes loaded before difficulty and equipment existed, and households' copies of them, get them now.
-  translationRows.push(`  (${lit(r.id)}::uuid, ${lit(JSON.stringify(translations))}::jsonb)`);
+  translationRows.push(`  (${lit(r.id)}::uuid, ${lit(JSON.stringify(storedTranslations))}::jsonb)`);
   componentRows.push(`  (${lit(r.id)}::uuid, ${components ? `${lit(JSON.stringify(components))}::jsonb` : 'null::jsonb'})`);
   for (const i of ingredients) partLines.push(`  (${lit(i.id)}::uuid, ${lit(r.id)}::uuid, ${i.position}, ${lit(i.component)}::smallint)`);
   photoRows.push(`  (${lit(r.id)}::uuid, ${lit(imagePath(r.image_url))}, ${lit(r.image_source_url ?? imagePath(r.image_url))})`);
@@ -343,7 +348,7 @@ for (const r of recipes) {
   }
   macroRows.push(`  (${lit(r.id)}::uuid, ${lit(macros.kcalPerServing)}::real, ${lit(macros.proteinGPerServing)}::real, ${lit(macros.estimated)})`);
   contentRows.push(`  (${lit(r.id)}::uuid, ${lit(r.title.trim().slice(0, 200))}, ${r.servings}, ${lit(r.original_servings)}::int, ${lit(totalMin)}::int, `
-    + `${lit(r.prep_min)}::int, ${lit(r.cook_min)}::int, ${lit(JSON.stringify(r.steps))}::jsonb, array[${r.tags.map(lit).join(', ')}]::text[], `
+    + `${lit(r.prep_min)}::int, ${lit(r.cook_min)}::int, ${lit(JSON.stringify(storedSteps))}::jsonb, array[${r.tags.map(lit).join(', ')}]::text[], `
     + `${lit(r.cuisine)}, ${lit(r.difficulty)}, ${lit(JSON.stringify(equipment))}::jsonb, ${lit(r.source_name)}, ${lit(r.source_url)})`);
   lineRows.push([]);
   for (const i of ingredients) {

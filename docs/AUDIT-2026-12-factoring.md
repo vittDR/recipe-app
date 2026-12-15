@@ -53,7 +53,7 @@ The deck's art pick per seed is different now that it uses the shared PRNG. This
 | One plural rule | `singular()` / `matchKey()` in `@logic/text.ts` back ingredient and product keys (‑ies/‑ie → y; ≤3 letters kept; ‑oes → o; else a final s/x unless ‑ss). `CLASSIFICATION_VERSION` 15 | 0 library classifications differ |
 | Grams per unit | `gramsPerOne(unit, entry)` (`units.ts`) behind `gramsOf` and `toShopAmount` | Shopping amounts unchanged on the fixtures |
 | Import creates products through the RPC | `import-recipe` `createItem` calls `create_household_product` (aisle "other") | Imported names get the RPC's checks and normalising |
-| SQL `product_key` folds accents like `foldKey` | Migration `20270105000001_product_key_fold.sql`: a translate table generated from JS (U+00C0–024F, U+1E00–1EFF, œ/æ), combining marks stripped; stops with the clashing names if two products would share a key; rewrites `search_key` / `match_keys` | New SQL test `fold_keys_test.sql` checks every fixture against `foldKey` |
+| SQL `product_key` folds accents like `foldKey` | Migration `20270106000001_product_key_fold.sql`: a translate table generated from JS (U+00C0–024F, U+1E00–1EFF, œ/æ), combining marks stripped; stops with the clashing names if two products would share a key; rewrites `search_key` / `match_keys` | New SQL test `fold_keys_test.sql` checks every fixture against `foldKey` |
 | Push mutes | `usePushMuted()` (`shared/lib/pushMuted.ts`) for the notifications screen and `TimedNotifications` | Both read the stored list again before each change, so a switch flipped on another phone is kept; a failed save shows what is stored |
 | Proposed grocery lines | `listProposals` builds its rows with `rowFromAdd` | A proposed line sorts by when it was added (`sort_key` was 0) |
 | Edge functions reject other methods | `serve(handler, { methods: ['POST'] })` on deal-deck, import-recipe, delete-account, photo-upload | 405 instead of a body-parse error |
@@ -64,7 +64,7 @@ The deck's art pick per seed is different now that it uses the shared PRNG. This
 
 ### 3b. SQL helpers
 
-Migration `20270105000002_sql_helpers.sql`: `household_others`, `recipe_title`, `due_slot`, `lock_my_deck`, `product_with_id`, and `enqueue_push` with a sender. `create_household_product`, `choose_match`, `close_deck`, `enqueue_due_prompts`, `enqueue_grocery_pushes`, `notify_meal`, `nudge`, `on_swipe` and `redeem_invite` use them. `test:sql` passes with both migrations.
+Migration `20270106000002_sql_helpers.sql`: `household_others`, `recipe_title`, `due_slot`, `lock_my_deck`, `product_with_id`, and `enqueue_push` with a sender. `create_household_product`, `choose_match`, `close_deck`, `enqueue_due_prompts`, `enqueue_grocery_pushes`, `notify_meal`, `nudge`, `on_swipe` and `redeem_invite` use them. `test:sql` passes with both migrations.
 
 ### 3c. UI factoring
 

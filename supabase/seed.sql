@@ -1077,6 +1077,8 @@ where p.household_id is null and p.ingredient = v.ingredient and p.name_en is di
 -- What you usually buy of each product (2 lemons, 2 l of milk): fills
 -- products that have no default yet, never overwrites one.
 select public.apply_product_defaults();
+select public.apply_product_region_defaults();
+select public.apply_ingredient_densities();
 
 -- Fat, carbohydrate and fibre per 100 g (approximate, like kcal and protein
 -- above) and classification traits, read by logic/classify.ts to describe a
@@ -1860,6 +1862,13 @@ from (values
   ('milk', 'labneh'), ('nuts', 'dukkah'), ('sesame', 'dukkah'), ('sesame', 'shichimi')
 ) as v(allergen, ingredient)
 join public.ingredient_catalog c on c.name = v.ingredient
+on conflict do nothing;
+
+-- Wheat (the US's major allergen; migrations/20270105000001_regions.sql):
+-- gluten's links, less what holds only barley.
+insert into public.allergen_ingredients (allergen, ingredient)
+select 'wheat', ingredient from public.allergen_ingredients
+where allergen = 'gluten' and ingredient not in ('barley', 'beer', 'miso paste')
 on conflict do nothing;
 
 -- Ingredient groups (migrations/20261206000001_ingredient_groups.sql): the

@@ -28,10 +28,12 @@ interface UnitDef {
   shop?: boolean;
   /** Recipe lines write in it. Neither: only read, from imported recipes (cups, ounces, pounds). */
   cook?: boolean;
+  /** A US household's list writes in it (shop is the metric list's). */
+  usShop?: boolean;
 }
 
 export const UNITS = {
-  piece: { kind: 'count', shop: true, cook: true },
+  piece: { kind: 'count', shop: true, cook: true, usShop: true },
   g: { kind: 'mass', factor: 1, shop: true, cook: true },
   kg: { kind: 'mass', factor: 1000, shop: true, cook: true },
   ml: { kind: 'volume', factor: 1, shop: true, cook: true },
@@ -42,16 +44,22 @@ export const UNITS = {
   pinch: { kind: 'mass', factor: 0.5, cook: true },
   clove: { kind: 'portion', cook: true },
   slice: { kind: 'portion', cook: true },
-  pack: { kind: 'container', shop: true, cook: true },
-  jar: { kind: 'container', shop: true },
-  bottle: { kind: 'container', shop: true },
-  can: { kind: 'container', shop: true, cook: true },
-  bunch: { kind: 'container', shop: true, cook: true },
-  bag: { kind: 'container', shop: true },
-  stalk: { kind: 'container', shop: true },
+  pack: { kind: 'container', shop: true, usShop: true, cook: true },
+  jar: { kind: 'container', shop: true, usShop: true },
+  bottle: { kind: 'container', shop: true, usShop: true },
+  can: { kind: 'container', shop: true, usShop: true, cook: true },
+  bunch: { kind: 'container', shop: true, usShop: true, cook: true },
+  bag: { kind: 'container', shop: true, usShop: true },
+  stalk: { kind: 'container', shop: true, usShop: true },
+  // US customary: read from imports, and written for a US household
+  // (measures.ts); the metric list and recipes never write them.
   cup: { kind: 'volume', factor: 240 },
-  oz: { kind: 'mass', factor: 28.35 },
-  lb: { kind: 'mass', factor: 453.6 },
+  oz: { kind: 'mass', factor: 28.35, usShop: true },
+  lb: { kind: 'mass', factor: 453.6, usShop: true },
+  floz: { kind: 'volume', factor: 29.57, usShop: true },
+  pt: { kind: 'volume', factor: 473.2 },
+  qt: { kind: 'volume', factor: 946.4, usShop: true },
+  gal: { kind: 'volume', factor: 3785, usShop: true },
 } as const satisfies Record<string, UnitDef>;
 
 export type Unit = keyof typeof UNITS;
@@ -64,6 +72,10 @@ export const KNOWN_UNITS = Object.keys(UNITS) as Unit[];
 export const SHOP_UNITS = keysWhere((d) => d.shop);
 /** Units recipe lines write in. */
 export const COOK_UNITS = keysWhere((d) => d.cook);
+/** Units a US household's list writes in. */
+export const US_SHOP_UNITS = keysWhere((d) => d.usShop);
+/** Units the list writes in, for a household's measure system. */
+export const shopUnitsFor = (system: 'metric' | 'us'): Unit[] => (system === 'us' ? US_SHOP_UNITS : SHOP_UNITS);
 
 /** A unit as written, trimmed and lowercased ("G " → "g"), known or typed; null for none. Units compare on this. */
 export const normUnit = (unit: string | null | undefined): string | null => unit?.trim().toLowerCase() || null;
@@ -80,6 +92,8 @@ export const unitDef = (unit: string | null | undefined): UnitDef | undefined =>
 };
 
 export const isShopUnit = (unit: string | null | undefined) => !!unitDef(unit)?.shop;
+/** A list unit in either system (g or lb, a can...). */
+export const isAnyShopUnit = (unit: string | null | undefined) => { const d = unitDef(unit); return !!(d?.shop || d?.usShop); };
 
 /** Grams or millilitres in one of a unit of fixed size (g, kg, ml, l, tbsp, tsp, pinch, cup, oz, lb); undefined otherwise. */
 export const unitFactor = (unit: string | null | undefined): number | undefined => unitDef(unit)?.factor;
@@ -103,7 +117,7 @@ export const sameMeasure = (a: string | null, b: string | null) => convertAmount
 /** A key that's the same for units that add up (g and kg; ml, cl and l; else the unit itself). */
 export function measureKey(unit: string | null): string {
   const d = unitDef(unit);
-  if (d?.factor && d.shop) return d.kind;
+  if (d?.factor && (d.shop || d.usShop)) return d.kind;
   return normUnit(unit) ?? '';
 }
 

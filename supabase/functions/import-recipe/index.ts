@@ -24,7 +24,7 @@ import {
 import { aiEnabled, aiRecipeFromCaption } from './ai.ts';
 import { DIFFICULTIES, normaliseEquipment, type Difficulty, type Equipment } from '../_shared/logic/facets.ts';
 import {
-  Catalog, estimateMacros, parseIngredientLine, toMetric, type CatalogEntry, type NormalisedIngredient,
+  Catalog, estimateMacros, parseIngredientLine, type CatalogEntry, type NormalisedIngredient,
 } from '../_shared/logic/ingredients.ts';
 import { TagCatalog, type TagEntry } from '../_shared/logic/tags.ts';
 
@@ -440,9 +440,8 @@ async function save(caller: Caller, r: SaveBody): Promise<Response> {
     } else {
       norm = catalog.normalise(parsed); // the database links it to an item on insert
     }
-    // Stored in metric, once the ingredient is known: "8 oz" as 225 g, "1 cup flour" as 125 g,
-    // "1 cup milk" as 250 ml (the line as written stays in raw_text).
-    norm = { ...norm, ...toMetric(norm.quantity, norm.unit, norm.catalog ?? entry) };
+    // Stored as typed ("1½ cups", "8 oz", "200 g"): each reader sees it in their own system
+    // (amountIn in logic/measures.ts, public.amount_in() in the database).
     ingredients.push({ ...norm, guessed: !!i.guessed, optional: !!i.optional, original_text: i.original_text?.trim() || null, product_id: productId });
   }
   const macros = estimateMacros(ingredients, servings);
