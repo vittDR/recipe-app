@@ -3,8 +3,8 @@
 // checking off into the cart; usuals. Every change goes through the shared
 // list queue (@shared/lib/listQueue.ts): shown at once, saved in the background.
 
-import { useCallback, useState } from 'react';
-import { AppState, Keyboard, LayoutAnimation, Pressable, SectionList, View } from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
+import { AppState, Keyboard, LayoutAnimation, Pressable, SectionList, StyleSheet, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { randomUUID } from 'expo-crypto';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -29,6 +29,20 @@ import { radius, space, useTheme } from '@/theme/index.tsx';
  * server, so "added to the list" pushes skip this person; remember when they
  * last saw the list, for the dots on items others added since (@shared/lib/groceryList.ts).
  */
+// The list's row styles, made once.
+const rows = StyleSheet.create({
+  // Dense rows, about ten above the tab bar on a 390x844 phone.
+  row: { flexDirection: 'row', alignItems: 'center', gap: space(4), minHeight: 46, paddingVertical: space(1), paddingHorizontal: space(5) },
+  top: { borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, overflow: 'hidden' },
+  bottom: { borderBottomLeftRadius: radius.xl, borderBottomRightRadius: radius.xl, overflow: 'hidden' },
+  name: { flexDirection: 'row', alignItems: 'center', gap: space(2) },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  shrink: { flexShrink: 1 },
+  struck: { flexShrink: 1, textDecorationLine: 'line-through' },
+  fill: { flex: 1, minWidth: 0 },
+  open: { flex: 1, minWidth: 0, alignSelf: 'stretch', justifyContent: 'center' },
+});
+
 function usePresence(hid: string, userId: string) {
   const [seenBefore, setSeenBefore] = useState(() => seenAt(hid));
   useFocusEffect(useCallback(() => {
@@ -107,25 +121,23 @@ export default function GroceriesScreen() {
 
   // --- rows ----------------------------------------------------------------
 
-  const card = { backgroundColor: c.surface };
-  // Dense rows, about ten above the tab bar on a 390x844 phone.
-  const rowStyle = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: space(4), minHeight: 46, paddingVertical: space(1), paddingHorizontal: space(5) };
+  // A row's card edges, made once per theme rather than for every row on every render.
+  const edges = useMemo(() => ({
+    card: { backgroundColor: c.surface },
+    between: { borderTopWidth: 0.5, borderTopColor: c.line },
+  }), [c]);
 
   const renderItem = ({ item, section, index: i }: { item: ListItem; section: ListSection; index: number }) => {
     const last = i === section.data.length - 1;
-    const edge = [
-      card,
-      i > 0 ? { borderTopWidth: 0.5, borderTopColor: c.line } : { borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, overflow: 'hidden' as const },
-      last ? { borderBottomLeftRadius: radius.xl, borderBottomRightRadius: radius.xl, overflow: 'hidden' as const } : null,
-    ];
+    const edge = [edges.card, i > 0 ? edges.between : rows.top, last ? rows.bottom : null];
     const name = (struck: boolean) => (
       <>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
+        <View style={rows.name}>
           {!struck && isNew(item) && (
             <View accessibilityRole="image" accessibilityLabel={t('groceries.newFromOthers', { name: memberName(item.added_by) })}
-              style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: memberColor(item.added_by) }} />
+              style={[rows.dot, { backgroundColor: memberColor(item.added_by) }]} />
           )}
-          <T color={struck ? 'muted' : 'ink'} style={[{ flexShrink: 1 }, struck ? { textDecorationLine: 'line-through' } : null]}>{item.display}</T>
+          <T color={struck ? 'muted' : 'ink'} style={struck ? rows.struck : rows.shrink}>{item.display}</T>
         </View>
         {notSaved(item.id) && <T v="footnote" color="danger">{t('groceries.notSaved')}</T>}
       </>
@@ -134,10 +146,10 @@ export default function GroceriesScreen() {
     if (section.cart) {
       const by = members.find((m) => m.user_id === item.checked_by);
       return (
-        <View style={[edge, rowStyle]}>
+        <View style={[edge, rows.row]}>
           {/* Sage whoever ticked it: the avatar says who. */}
           <Checkbox ring checked label={item.display} onChange={(v) => toggle(item, v)} />
-          <Pressable style={{ flex: 1, minWidth: 0 }} accessibilityRole="button" accessibilityLabel={item.display} onPress={() => toggle(item, false)}>
+          <Pressable style={rows.fill} accessibilityRole="button" accessibilityLabel={item.display} onPress={() => toggle(item, false)}>
             {name(true)}
           </Pressable>
           {item.quantity !== null && <T v="callout" color="muted">{amount(item.quantity, item.unit)}</T>}
@@ -152,9 +164,9 @@ export default function GroceriesScreen() {
     return (
       <View style={edge}>
         <SwipeRow label={item.display} onRemove={() => remove(item)}>
-          <View style={rowStyle}>
+          <View style={rows.row}>
             <Checkbox ring checked={false} label={item.display} onChange={(v) => toggle(item, v)} />
-            <Pressable style={{ flex: 1, minWidth: 0, alignSelf: 'stretch', justifyContent: 'center' }} accessibilityRole="button"
+            <Pressable style={rows.open} accessibilityRole="button"
               accessibilityLabel={item.display} onPress={() => setOpenId(item.id)}>
               {name(false)}
             </Pressable>

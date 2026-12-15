@@ -10,7 +10,7 @@
 // (flex: 1). `leading` is placed top left over the photo and `badge` bottom
 // left; `bottomInset` leaves room under the content for the caller's pinned
 // action, which `bottom` draws over the scroll.
-import { useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import Animated, { interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import * as WebBrowser from 'expo-web-browser';
@@ -95,7 +95,31 @@ export function RecipeView({ id, preview, table, leading, badge, children, botto
     borderTopLeftRadius: radius['2xl'], borderTopRightRadius: radius['2xl'], backgroundColor: c.paper,
   } as const;
 
-  if (!data) {
+  // The pot, the plates' macros and the tags: worked out once per load, not on every sheet opened.
+  const worked = useMemo(() => {
+    if (!data) return null;
+    const { recipe, ingredients, portion } = data;
+    // What goes in the pot: everyone at the table, each plate scaled part by part.
+    const potLines = scaleLines(ingredients, recipe.servings, potOf(portion), catalog);
+    // Carbs, fat and fibre per serving, part by part, from the ingredients.
+    const parts = catalog
+      ? plateParts(ingredients.map((i) => ({ quantity: i.quantity, unit: i.unit, catalog: catalog.find(i.name) })), recipe.servings)
+      : null;
+    const fallback = portion ? null : myPlate(recipe, goals);
+    const plateServings = portion?.servings ?? (fallback && recipe.kcal_per_serving ? fallback.kcal / recipe.kcal_per_serving : 1);
+    // Worked out from the ingredients, steps and tags, like for every recipe (logic/classify.ts).
+    const classified = catalog
+      ? { c: classifyRow({ ...recipe, recipe_ingredients: ingredients }, catalog), diet: dietClassOf(ingredients.map((i) => catalog.find(i.name))) }
+      : null;
+    return {
+      potLines,
+      myMacros: plateMacros(recipe, parts, portion?.factors ?? null, plateServings, portion ?? fallback),
+      servingMacros: plateMacros(recipe, parts, null, 1),
+      classified,
+    };
+  }, [data, catalog, goals]);
+
+  if (!data || !worked) {
     return (
       <View style={{ flex: 1, backgroundColor: c.paper }}>
         {photo(preview)}
@@ -105,18 +129,7 @@ export function RecipeView({ id, preview, table, leading, badge, children, botto
     );
   }
   const { recipe, ingredients, portion } = data;
-  // What goes in the pot: everyone at the table, each plate scaled part by part.
-  const pot = potOf(portion);
-  const potLines = scaleLines(ingredients, recipe.servings, pot, catalog);
-
-  // Carbs, fat and fibre per serving, part by part, from the ingredients.
-  const parts = catalog
-    ? plateParts(ingredients.map((i) => ({ quantity: i.quantity, unit: i.unit, catalog: catalog.find(i.name) })), recipe.servings)
-    : null;
-  const fallback = portion ? null : myPlate(recipe, goals);
-  const plateServings = portion?.servings ?? (fallback && recipe.kcal_per_serving ? fallback.kcal / recipe.kcal_per_serving : 1);
-  const myMacros = plateMacros(recipe, parts, portion?.factors ?? null, plateServings, portion ?? fallback);
-  const servingMacros = plateMacros(recipe, parts, null, 1);
+  const { potLines, myMacros, servingMacros, classified } = worked;
 
   const favorite = !!data.mark?.favorite;
   const toggleFavorite = async (on: boolean) => {
@@ -127,10 +140,7 @@ export function RecipeView({ id, preview, table, leading, badge, children, botto
   // "Cooked 3 times · ★ 4", from the household's meals and rating.
   const overline = [data.cooked > 0 && tn('recipe.cookedTimes', data.cooked), data.mark?.stars && `★ ${data.mark.stars}`]
     .filter(Boolean).join(' · ');
-  // Worked out from the ingredients, steps and tags, like for every recipe (logic/classify.ts).
-  const about = catalog
-    ? visibleTags(classifyRow({ ...recipe, recipe_ingredients: ingredients }, catalog), dietClassOf(ingredients.map((i) => catalog.find(i.name))), t)
-    : [];
+  const about = classified ? visibleTags(classified.c, classified.diet, t) : [];
   const sourceUrl = recipe.source_url;
 
   return (

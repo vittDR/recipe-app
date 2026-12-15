@@ -1,6 +1,6 @@
 // Recipe ingredients when adding a recipe. The line logic (draftFromLine,
 // lineText, RECIPE_LINE_UNITS) is shared in @shared/lib/draftIngredient.ts.
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { parseIngredientLine } from '@logic/ingredients.ts';
 import { productName, unitsFor, type Product } from '@logic/products.ts';
@@ -39,13 +39,16 @@ export function IngredientEditor({
   const { recipeAmount } = useAmount();
   const toCheck = items.filter((i) => i.match === 'close' || i.suggestion_id).length;
 
+  // Each line read once per change of the lines, not on every use below.
+  const lines = useMemo(() => new Map(items.map((i) => [i.key, parseIngredientLine(i.text)])), [items]);
+  const lineParse = (i: DraftIngredient) => lines.get(i.key) ?? parseIngredientLine(i.text);
   const productOf = (i: DraftIngredient) => (i.product_id ? catalog?.index.get(i.product_id) : undefined);
   const titleOf = (i: DraftIngredient) => {
     const p = productOf(i);
-    return p ? productName(p, locale) : productName({ name_fr: parseIngredientLine(i.text).name || i.text, name_en: null });
+    return p ? productName(p, locale) : productName({ name_fr: lineParse(i).name || i.text, name_en: null });
   };
   const amountOf = (i: DraftIngredient): Amount => {
-    const p = parseIngredientLine(i.text);
+    const p = lineParse(i);
     return { quantity: p.quantity, unit: p.quantity === null ? null : p.unit };
   };
   const suggestionName = (i: DraftIngredient) => {
@@ -60,11 +63,11 @@ export function IngredientEditor({
   const update = (key: string, patch: Partial<DraftIngredient>) =>
     onChange(items.map((i) => (i.key === key ? { ...i, ...patch } : i)));
   const setAmount = (i: DraftIngredient, a: Amount) =>
-    update(i.key, { text: lineText(a.quantity, a.unit, parseIngredientLine(i.text).name || titleOf(i)), guessed: false });
+    update(i.key, { text: lineText(a.quantity, a.unit, lineParse(i).name || titleOf(i)), guessed: false });
   const remove = (key: string) => onChange(items.filter((i) => i.key !== key));
 
-  const parsed = parseIngredientLine(draft);
-  const { results, exact } = searchProducts(catalog, parsed.name, { limit: 6 });
+  const parsed = useMemo(() => parseIngredientLine(draft), [draft]);
+  const { results, exact } = useMemo(() => searchProducts(catalog, parsed.name, { limit: 6 }), [catalog, parsed.name]);
   const add = (product: Product | null) => {
     const name = product ? productName(product, locale).toLowerCase() : parsed.name;
     setDraft('');
@@ -83,7 +86,8 @@ export function IngredientEditor({
         <List>
           {items.map((i) => {
             const meta = metaOf(i);
-            const amount = recipeAmount(amountOf(i).quantity, amountOf(i).unit) || '–';
+            const a = amountOf(i);
+            const amount = recipeAmount(a.quantity, a.unit) || '–';
             return (
               <ListRow key={i.key} onPress={() => setOpenKey(i.key)}
                 title={titleOf(i)}

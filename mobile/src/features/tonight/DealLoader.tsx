@@ -11,7 +11,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentRef } from 'react';
 import { AccessibilityInfo, Platform, StyleSheet, Text, View } from 'react-native';
 import Animated, {
-  Easing, FadeIn, FadeOut, interpolateColor, useAnimatedStyle, useSharedValue, withRepeat, withTiming, type SharedValue,
+  Easing, FadeIn, FadeOut, interpolateColor, useAnimatedStyle, useDerivedValue, useSharedValue, withRepeat, withTiming, type SharedValue,
 } from 'react-native-reanimated';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -85,13 +85,18 @@ function DeckCard({ kind, index, clock, stop, gather, starts }: {
   gather: SharedValue<number>; starts: SharedValue<Start[] | null>;
 }) {
   const spec = LOADERS[kind];
+  const trickDish = kind === 'trick' && index === DISH;
+  // The card's pose this frame, worked out once for the styles below.
+  const pose = useDerivedValue(() => {
+    const held = stop.get();
+    return cardPose(kind, index, clock.get(), held < 0 ? null : held);
+  });
   const style = useAnimatedStyle(() => {
     const st = starts.get()?.[index];
     const g = gather.get();
     // Gathering, before the deck has been measured: not shown yet.
     if (g < 1 && !st) return { opacity: 0 };
-    const held = stop.get();
-    const p = cardPose(kind, index, clock.get(), held < 0 ? null : held);
+    const p = pose.get();
     if (st && g < 1) {
       return {
         zIndex: p.z,
@@ -119,20 +124,19 @@ function DeckCard({ kind, index, clock, stop, gather, starts }: {
   const turn = useAnimatedStyle(() => {
     const st = starts.get()?.[index];
     if (st && gather.get() < 1) return { transform: [{ perspective: 900 }, { rotateY: '0deg' }] };
-    const held = stop.get();
-    const ry = cardPose(kind, index, clock.get(), held < 0 ? null : held).ry;
+    const ry = pose.get().ry;
     return { transform: [{ perspective: 900 }, { rotateY: `${ry}deg` }] };
   });
   // Turned past halfway, the face shows (backface hiding isn't dependable on Android).
+  // Only the trick's dish card has a face: the others skip the work.
   const shows = (face: boolean) => () => {
     'worklet';
-    const held = stop.get();
-    const ry = cardPose(kind, index, clock.get(), held < 0 ? null : held).ry;
+    if (!trickDish) return {};
+    const ry = pose.get().ry;
     return { opacity: (Math.cos((ry * Math.PI) / 180) < 0) === face ? 1 : 0 };
   };
   const back = useAnimatedStyle(shows(false));
   const face = useAnimatedStyle(shows(true));
-  const trickDish = kind === 'trick' && index === DISH;
   return (
     <Animated.View style={[{
       position: 'absolute', left: -spec.width / 2, top: -spec.height / 2, width: spec.width, height: spec.height,
