@@ -777,8 +777,6 @@ export const en = {
     vegetables: 'Vegetables & herbs',
     pantry: 'Pantry & other',
     doneCount: 'Done · {count}',
-    favourites_one: '{count} favorite',
-    favourites_other: '{count} favorites',
     joined: 'Joined {when}',
     allergic: 'Allergic to {item}',
     quizAgain: 'Retake the taste quiz',
@@ -947,7 +945,7 @@ export const en = {
     progress: 'Step {n} of {total}',
     skip: 'Skip',
     landing: {
-      title: 'Tonight’s dinner, decided in 1 minute',
+      title: 'Tonight’s Dinner,\ndecided in 1 minute',
       subtitle: 'Swipe through recipes picked for you and decide what you’re eating tonight, no fuss!',
       start: 'Get started',
       haveAccount: 'I already have an account',

@@ -5337,6 +5337,7 @@ body:has(.moment) .tabbar {
   letter-spacing: -0.02em;
   line-height: 1.1;
   text-wrap: balance;
+  white-space: pre-line;
 }
 
 .landing__subtitle {

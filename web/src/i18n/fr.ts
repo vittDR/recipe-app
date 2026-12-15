@@ -772,8 +772,6 @@ export const fr: Dictionary = {
     vegetables: 'Légumes et herbes',
     pantry: 'Épicerie et autres',
     doneCount: 'OK · {count}',
-    favourites_one: '{count} favori',
-    favourites_other: '{count} favoris',
     joined: 'A rejoint le foyer {when}',
     allergic: 'Allergie : {item}',
     quizAgain: 'Refaire le quiz des goûts',
@@ -940,7 +938,7 @@ export const fr: Dictionary = {
     progress: 'Étape {n} sur {total}',
     skip: 'Passer',
     landing: {
-      title: 'Le dîner de ce soir, décidé en 1 minute',
+      title: 'Le dîner de ce soir,\ndécidé en 1 minute',
       subtitle: 'Swipez un catalogue de recettes fait pour vous et décidez ce que vous mangez ce soir, sans prise de tête !',
       start: 'Commencer',
       haveAccount: 'J’ai déjà un compte',

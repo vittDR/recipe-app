@@ -29,7 +29,7 @@ export function UsScreen({ view = 'main' }: { view?: 'main' | 'preferences' }) {
 function UsMain() {
   const { t, tn, locale } = useI18n();
   const { members, household, isCatalogAdmin } = useSession();
-  const { me, rules } = usePeople();
+  const { me } = usePeople();
   const { data: eaters } = useEaters();
   const [push, setPush] = useState<PushState | null>(null);
   const [fixing, setFixing] = useState(false);
@@ -45,7 +45,7 @@ function UsMain() {
     <Screen>
       <TabHeader title={household?.name || t('us.title')} />
       <div className="stack stack--blocks">
-        {me && <YouCard person={me} favourites={rules.filter((r) => r.kind === 'love').length} />}
+        {me && <YouCard person={me} />}
         {members.length < 2 && (
           <div className="list">
             <ListRow to="/us/invite" accent chevron={false} icon={<Icon name="plus" />} title={t('settings.invite')} />
