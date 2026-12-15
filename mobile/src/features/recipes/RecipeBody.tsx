@@ -14,8 +14,8 @@ import { recipeSteps, recipeTitle } from '@shared/lib/recipeText.ts';
 import type { Recipe, RecipeIngredient } from '@shared/lib/types.ts';
 import { useAmount } from '@shared/lib/units.ts';
 import { StatPills } from '@/components/Choice.tsx';
-import { Icon, List, Press, SectionHeading, T } from '@/components/ui.tsx';
-import { space, type, useTheme } from '@/theme/index.tsx';
+import { Icon, type IconName, List, Press, SectionHeading, T } from '@/components/ui.tsx';
+import { space, type Theme, type, useTheme } from '@/theme/index.tsx';
 
 export type { Plate };
 
@@ -35,6 +35,34 @@ export function RecipeFacts({ recipe, plate, max = 4 }: { recipe: FactsRecipe; p
     </ScrollView>
   );
 }
+
+/** An ingredient: its amount in a column, its name and notes, then anything after (the house). */
+export function IngredientRow({ amount, name, notes, children }: { amount: string; name: string; notes?: string; children?: ReactNode }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(4), minHeight: 44, paddingVertical: space(2), paddingHorizontal: space(6) }}>
+      <T weight="600" numberOfLines={1} style={{ width: 84, fontVariant: ['tabular-nums'] }}>{amount}</T>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <T>{name}</T>
+        {!!notes && <T v="footnote" color="muted">{notes}</T>}
+      </View>
+      {children}
+    </View>
+  );
+}
+
+/** One line under the title: an icon and a short text (servings, cookware, times), then any action. */
+function MetaLine({ icon, text, wrap, children }: { icon: IconName; text: string; wrap?: boolean; children?: ReactNode }) {
+  const { c } = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
+      <Icon name={icon} size={18} strokeWidth={2.5} color={c['ink-2']} />
+      <T style={[metaText(c), wrap && { flex: 1 }]}>{text}</T>
+      {children}
+    </View>
+  );
+}
+
+const metaText = (c: Theme['c']) => [type.callout, { fontSize: 15, color: c['ink-2'] }];
 
 export function RecipeBody({ recipe, ingredients, portions, onPortions, atHome, plate, overline, ingredientsAction, children }: {
   recipe: Recipe;
@@ -71,21 +99,17 @@ export function RecipeBody({ recipe, ingredients, portions, onPortions, atHome, 
       exotic.has(i.name) && t('recipe.exotic'),
     ].filter(Boolean);
     return (
-      <View key={i.id} style={{ flexDirection: 'row', alignItems: 'center', gap: space(4), minHeight: 44, paddingVertical: space(2), paddingHorizontal: space(6) }}>
-        <T weight="600" numberOfLines={1} style={{ width: 84, fontVariant: ['tabular-nums'] }}>{linesAmount(group, catalog?.find(i.name))}</T>
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <T>{ingredientName(i, locale)}</T>
-          {notes.length > 0 && <T v="footnote" color="muted">{notes.join(' · ')}</T>}
-        </View>
+      <IngredientRow key={i.id} amount={linesAmount(group, catalog?.find(i.name))} name={ingredientName(i, locale)}
+        notes={notes.join(' · ')}>
         {group.some((l) => atHome?.has(l.id)) && <Icon name="home" size={16} color={c['sage-strong']} label={t('recipe.probablyHome')} />}
-      </View>
+      </IngredientRow>
     );
   };
   // Temperatures, volumes and lengths in the household's measures ("[[200 °C]]" → 400 °F in the US).
   const steps = stepsText(recipeSteps(recipe, locale), ingredients);
   const anyHome = lines.some((g) => g.some((l) => atHome?.has(l.id)));
   const split = recipe.prep_min != null && recipe.cook_min ? t('recipe.split', { prep: recipe.prep_min, cook: recipe.cook_min }) : null;
-  const metaText = [type.callout, { fontSize: 15, color: c['ink-2'] }];
+  const meta = metaText(c);
 
   return (
     <View style={{ gap: space(4) }}>
@@ -95,28 +119,16 @@ export function RecipeBody({ recipe, ingredients, portions, onPortions, atHome, 
       {(portions != null || cookware.length > 0 || split) && (
         <View style={{ gap: space(2) }}>
           {portions != null && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
-              <Icon name="people" size={18} strokeWidth={2.5} color={c['ink-2']} />
-              <T style={metaText}>{tn('recipe.servings', portions)}</T>
+            <MetaLine icon="people" text={tn('recipe.servings', portions)}>
               {onPortions && (
                 <Press accessibilityRole="button" onPress={onPortions} hitSlop={10}>
-                  <T style={[metaText, { color: c['accent-text'], fontWeight: '600' }]}>{t('recipe.splitOpen')}</T>
+                  <T style={[meta, { color: c['accent-text'], fontWeight: '600' }]}>{t('recipe.splitOpen')}</T>
                 </Press>
               )}
-            </View>
+            </MetaLine>
           )}
-          {cookware.length > 0 && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
-              <Icon name="pot" size={18} strokeWidth={2.5} color={c['ink-2']} />
-              <T style={[metaText, { flex: 1 }]}>{cookware.join(' · ')}</T>
-            </View>
-          )}
-          {split && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
-              <Icon name="clock" size={18} strokeWidth={2.5} color={c['ink-2']} />
-              <T style={metaText}>{split}</T>
-            </View>
-          )}
+          {cookware.length > 0 && <MetaLine icon="pot" text={cookware.join(' · ')} wrap />}
+          {split && <MetaLine icon="clock" text={split} />}
         </View>
       )}
 

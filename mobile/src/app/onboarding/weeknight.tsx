@@ -3,7 +3,7 @@
 // 30 min, a little effort, any mood until changed. They prefill every deck's
 // settings (households.deck_defaults, shared/lib/deckSettings.ts).
 import { useState } from 'react';
-import { useSave } from '@platform/hooks';
+import { useBusy, useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
@@ -18,15 +18,13 @@ export default function WeeknightStep() {
   const setup = useSetup('weeknight');
   const [d, setD] = useState<HouseholdDefaults>(() => householdDefaults(household));
   const save = useSave();
-  const [busy, setBusy] = useState(false);
+  const { busy, run } = useBusy();
 
-  const next = async () => {
-    setBusy(true);
-    const ok = await save(supabase.from('households').update({ deck_defaults: toDeckDefaults(d) }).eq('id', household!.id));
-    if (ok) await refresh();
-    setBusy(false);
-    if (ok) setup.next();
-  };
+  const next = () => run(async () => {
+    if (!(await save(supabase.from('households').update({ deck_defaults: toDeckDefaults(d) }).eq('id', household!.id)))) return;
+    await refresh();
+    setup.next();
+  });
 
   return (
     <Step back={setup.back} progress={setup} title={t('ob.weeknight.title')} action={{ onPress: () => void next(), disabled: busy }}>

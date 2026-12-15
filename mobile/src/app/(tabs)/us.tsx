@@ -53,11 +53,11 @@ export default function Us() {
         )}
 
         <List>
-          <ListRow key="household" href="/us/household" tile="accent" icon={<Icon name="home" size={18} color={c['accent-text']} />}
+          <ListRow key="household" href="/us/household" tile="accent" icon="home"
             title={t('settings.household')} meta={`${tn('join.members', members.length)}${extra ? ` + ${extra}` : ''}`} />
-          <ListRow key="preferences" href="/us/preferences" tile="accent" icon={<Icon name="heart" size={18} color={c['accent-text']} />}
+          <ListRow key="preferences" href="/us/preferences" tile="accent" icon="heart"
             title={t('us.preferences')} meta={t('us.preferencesHint')} />
-          <ListRow key="notifications" href="/us/notifications" tile="accent" icon={<Icon name="bell" size={18} color={c['accent-text']} />}
+          <ListRow key="notifications" href="/us/notifications" tile="accent" icon="bell"
             title={t('notifications.title')} meta={pushMeta}
             trailing={problem === 'blocked' ? (
               <PushFix>{(label, onPress) => (
@@ -70,10 +70,10 @@ export default function Us() {
         </List>
 
         <List>
-          <ListRow key="app" href="/us/profile" tile="plain" icon={<Icon name="gear" size={18} color={c['ink-2']} />} title={t('profile.title')}
+          <ListRow key="app" href="/us/profile" tile="plain" icon="gear" title={t('profile.title')}
             meta={`${LOCALE_NAMES[locale]} · ${t(`profile.themeSummary.${pref}`)}`} />
           {isCatalogAdmin && (
-            <ListRow key="catalog" href="/us/catalog" tile="plain" icon={<Icon name="book" size={18} color={c['ink-2']} />} title={t('admin.entry')}
+            <ListRow key="catalog" href="/us/catalog" tile="plain" icon="book" title={t('admin.entry')}
               meta={t('admin.entryHint')} />
           )}
         </List>

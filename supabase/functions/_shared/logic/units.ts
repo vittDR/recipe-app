@@ -77,9 +77,12 @@ export const US_SHOP_UNITS = keysWhere((d) => d.usShop);
 /** Units the list writes in, for a household's measure system. */
 export const shopUnitsFor = (system: 'metric' | 'us'): Unit[] => (system === 'us' ? US_SHOP_UNITS : SHOP_UNITS);
 
+/** A unit as written, trimmed and lowercased ("G " → "g"), known or typed; null for none. Units compare on this. */
+export const normUnit = (unit: string | null | undefined): string | null => unit?.trim().toLowerCase() || null;
+
 /** A unit as the app keys it ("G " → "g"); null for none or one it doesn't know (as typed by someone). */
 export function unitKey(unit: string | null | undefined): Unit | null {
-  const u = unit?.trim().toLowerCase();
+  const u = normUnit(unit);
   return u && u in UNITS ? (u as Unit) : null;
 }
 
@@ -101,7 +104,7 @@ export const unitFactor = (unit: string | null | undefined): number | undefined 
  * grams): those take a weight that only the catalogue knows.
  */
 export function convertAmount(quantity: number, from: string | null, to: string | null): number | null {
-  if ((from?.trim().toLowerCase() || null) === (to?.trim().toLowerCase() || null)) return quantity;
+  if (normUnit(from) === normUnit(to)) return quantity;
   const a = unitDef(from);
   const b = unitDef(to);
   if (!a?.factor || !b?.factor || a.kind !== b.kind) return null;
@@ -115,11 +118,25 @@ export const sameMeasure = (a: string | null, b: string | null) => convertAmount
 export function measureKey(unit: string | null): string {
   const d = unitDef(unit);
   if (d?.factor && (d.shop || d.usShop)) return d.kind;
-  return unit?.trim().toLowerCase() ?? '';
+  return normUnit(unit) ?? '';
 }
 
 /** Binary noise out (0.30000000000000004), never a rounding. */
 const clean = (n: number) => Number(n.toFixed(6));
+
+/**
+ * Grams (or millilitres) in one `unit` of an item: a cup of a solid by what the
+ * ingredient weighs (density.ts), a unit of fixed size by its size (a volume
+ * weighs what water does), else the catalogue's weight of one (a clove, a
+ * piece). Undefined when none is known.
+ */
+export function gramsPerOne(
+  unit: string | null,
+  item: { name?: string | null; liquid?: boolean; gramsPerUnit?: number | null } = {},
+): number | undefined {
+  const perCup = unit === 'cup' && !item.liquid ? gramsPerCup(item.name) : undefined;
+  return perCup || unitFactor(unit) || item.gramsPerUnit || undefined;
+}
 
 /**
  * An amount as the grocery list writes it (a shop unit), as if typed on the
@@ -135,16 +152,15 @@ export function toShopAmount(
   unit: string | null,
   item: { liquid?: boolean; gramsPerUnit?: number | null; name?: string } = {},
 ): Amount {
-  const u = unit?.trim().toLowerCase() || null;
+  const u = normUnit(unit);
   const d = unitDef(u);
   if (u === null || d?.shop) return { quantity, unit: u };
   const to = item.liquid ? 'ml' : 'g';
   if (!d) return { quantity, unit }; // a unit someone typed: as it is
   if (quantity === null || !(quantity > 0)) return { quantity, unit: to };
-  // A gram of a liquid is taken as a millilitre (a tablespoon is 15 of either);
-  // a cup of a solid weighs what the ingredient does.
-  const perCup = u === 'cup' && !item.liquid ? gramsPerCup(item.name) : undefined;
-  const size = perCup ?? d.factor ?? (d.kind === 'portion' ? item.gramsPerUnit ?? undefined : undefined);
+  // A gram of a liquid is taken as a millilitre (a tablespoon is 15 of either).
+  // Past the shop units, every unit has a size or is a portion (a clove, a slice).
+  const size = gramsPerOne(u, item);
   return size ? { quantity: clean(quantity * size), unit: to } : { quantity, unit };
 }
 

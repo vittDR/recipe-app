@@ -2,7 +2,7 @@
 // six are in. A link /join/CODE fills them. Signed out, the code is kept for
 // after the account.
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Redirect, useRouter } from 'expo-router';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
@@ -57,7 +57,7 @@ export function JoinScreen({ initialCode }: { initialCode?: string }) {
             caretHidden contextMenuHidden={false} returnKeyType="join"
             onSubmitEditing={() => code.length === CODE_LENGTH && !busy && void join()}
             onChangeText={(v) => { setCode(cleanCode(v)); setError(null); }}
-            style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, opacity: 0.02, color: 'transparent' }} />
+            style={{ ...StyleSheet.absoluteFill, opacity: 0.02, color: 'transparent' }} />
         </Pressable>
         {error && <ErrorText>{error}</ErrorText>}
       </View>

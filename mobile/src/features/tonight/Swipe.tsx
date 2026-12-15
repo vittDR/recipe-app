@@ -6,15 +6,15 @@
 // The order, the save/undo queue, the card details and badges are shared
 // (@shared/lib/swipeQueue.ts, @shared/lib/deckData.ts); the card's
 // physics are useSwipeCard.ts (also the taste quiz's).
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Modal, Platform, View, type ViewStyle } from 'react-native';
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { Modal, Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
-import * as Haptics from 'expo-haptics';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
-  Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming, type SharedValue,
+  Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming, type SharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useIsFocused } from 'expo-router';
 import { todayIn } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
@@ -26,11 +26,15 @@ import { recipeTitle } from '@shared/lib/recipeText.ts';
 import { type Leaving, SWIPE_UP, SWIPE_X, useSwipeDeck } from '@shared/lib/swipeQueue.ts';
 import type { DeckCard, Verdict } from '@shared/lib/types.ts';
 import { AvatarPair, Icon, Press, RecipePhoto, Screen, T, TabHeader, photoUrl, toast, type IconName } from '@/components/ui.tsx';
+import { AnimateIn } from '@/components/AnimateIn.tsx';
+import { useStill } from '@/lib/motion.ts';
 import { RecipeFacts } from '@/features/recipes/RecipeBody.tsx';
 import { RecipeView } from '@/features/recipes/RecipeView.tsx';
+import { impact, success, tick } from '@/lib/haptics.ts';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 import { bezier, CardBack, DealRest, growEase } from './DealLoader.tsx';
 import { GlassBadge } from './parts.tsx';
+import { cardOf, crossfadeNext, pendingOpening, setDeckLeaver, takeOpening, ZOOM, type ZoomCard } from './DeckZoom.tsx';
 import { useSwipeCard } from './useSwipeCard.ts';
 
 /** The action row's height, kept clear under the expanded recipe (the buttons and the padding around them). */
@@ -146,13 +150,13 @@ function SwipeCard({ card, role, leaving, returnFrom, pull, data, details, onVer
   const face = useAnimatedStyle(() => ({ opacity: risen.get() }));
 
   const glow = wanted || verdict === 'must'
-    ? `0 0 0 2px ${c.star}, 0 0 28px ${c.star}, ${shadow.raised}`
+    ? shadow.must
     : role === 'peek' ? undefined : shadow.raised;
   return (
     <GestureDetector gesture={gesture}>
       <Animated.View accessibilityElementsHidden={!isTop} importantForAccessibility={isTop ? 'auto' : 'no-hide-descendants'}
         style={[{
-          position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: radius['2xl'],
+          ...StyleSheet.absoluteFill, borderRadius: radius['2xl'],
           backgroundColor: role === 'peek' ? c.stack : c.surface, boxShadow: glow,
         }, style]}>
         <Animated.View style={[{ flex: 1, borderRadius: radius['2xl'], overflow: 'hidden' }, face]}>
@@ -189,6 +193,52 @@ export function Actions({ onDecide, onUndo, canUndo }: { onDecide: (v: Verdict) 
  * quiz's): the recipe fades out under it rather than stopping at a hard edge,
  * and the faded part still scrolls.
  */
+/** How far through a deck or the quiz: one segment per card, the ones done in terracotta. */
+export function SegmentBar({ total, done, gap = space(1) }: { total: number; done: number; gap?: number }) {
+  const { c } = useTheme();
+  return (
+    <View accessible={false} style={{ flexDirection: 'row', gap }}>
+      {Array.from({ length: total }, (_, k) => (
+        <View key={k} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: k < done ? c.accent : c.line }} />
+      ))}
+    </View>
+  );
+}
+
+/**
+ * A card opened over the deck: the same recipe page as from the Recipes tab
+ * (for the deck's eaters when given), a round button to fold it away, and the
+ * deck's buttons pinned under it.
+ */
+export function ExpandedRecipe({ open, onClose, onDismiss, id, preview, table, badge, actions }: {
+  open: boolean;
+  onClose: () => void;
+  /** After the slide-down (iOS): what was waiting on the close. */
+  onDismiss?: () => void;
+  id: string;
+  preview: Parameters<typeof RecipeView>[0]['preview'] & Parameters<typeof recipeTitle>[0];
+  table?: Parameters<typeof RecipeView>[0]['table'];
+  badge?: ReactNode;
+  actions: ReactNode;
+}) {
+  const { t, locale } = useI18n();
+  const { c } = useTheme();
+  return (
+    <Modal visible={open} animationType="slide" onRequestClose={onClose} onDismiss={onDismiss} statusBarTranslucent navigationBarTranslucent>
+      <View style={{ flex: 1, backgroundColor: c.paper }} accessibilityLabel={recipeTitle(preview, locale)}>
+        <RecipeView id={id} preview={preview} table={table} bottomInset={ACTIONS_H} badge={badge}
+          leading={(
+            <Press onPress={onClose} accessibilityLabel={t('swipe.collapse')}
+              style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: c.glass, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="caret" color={c.ink} />
+            </Press>
+          )} />
+        <SheetActions>{actions}</SheetActions>
+      </View>
+    </Modal>
+  );
+}
+
 export function SheetActions({ children }: { children: ReactNode }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
@@ -228,21 +278,14 @@ function DealIn({ mode, delay = 0, duration, hidden = false, style, pointerEvent
   pointerEvents?: 'box-none';
   children: ReactNode;
 }) {
-  const p = useSharedValue(mode ? 0 : 1);
-  useEffect(() => {
-    if (mode) p.set(withDelay(delay, withTiming(1, { duration, easing: mode === 'enter' ? enterEase : Easing.out(Easing.quad) })));
-    // Runs once: the mode a card or row came in with.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // The mode a card or row came in with: it plays once.
   const [kind] = useState(mode);
-  const anim = useAnimatedStyle(() => {
-    const v = hidden ? 0 : p.get();
-    if (kind === 'tuck') return { opacity: v, transform: [{ scale: 0.6 + 0.4 * v }] };
-    if (kind === 'rise') return { opacity: v, transform: [{ translateY: 10 * (1 - v) }] };
-    if (kind === 'enter') return { opacity: Math.min(1, v * 2), transform: [{ translateY: 56 * (1 - v) }, { scale: 0.92 + 0.08 * v }] };
-    return { opacity: v };
-  });
-  return <Animated.View pointerEvents={pointerEvents} style={[style, anim]}>{children}</Animated.View>;
+  return (
+    <AnimateIn pose={kind ?? 'fade'} play={!!kind} delay={delay} hidden={hidden} style={style} pointerEvents={pointerEvents}
+      run={() => withTiming(1, { duration, easing: kind === 'enter' ? enterEase : Easing.out(Easing.quad) })}>
+      {children}
+    </AnimateIn>
+  );
 }
 
 /**
@@ -296,7 +339,7 @@ function DealHero({ card, data, details, area }: { card: DeckCard; data: DeckDat
         <Animated.View style={[fill, { backfaceVisibility: 'hidden' }, back]}><CardBack color={hero.color} shadow={false} /></Animated.View>
         <Animated.View style={[fill, {
           backfaceVisibility: 'hidden', transform: [{ rotateY: '180deg' }], borderRadius: radius['2xl'], backgroundColor: c.surface,
-          boxShadow: wanted ? `0 0 0 2px ${c.star}, 0 0 28px ${c.star}, ${shadow.raised}` : shadow.raised,
+          boxShadow: wanted ? shadow.must : shadow.raised,
         }, face]}>
           <View style={{ flex: 1, borderRadius: radius['2xl'], overflow: 'hidden' }}>
             <CardFace card={card} data={data} details={details} bodyStyle={body} />
@@ -308,10 +351,65 @@ function DealHero({ card, data, details, area }: { card: DeckCard; data: DeckDat
   );
 }
 
+/**
+ * Opening a running deck from Ce soir (DeckZoom.tsx): the deck card's
+ * picture grows from its place there to the top card's, straightening, and
+ * turns into the card as it does. `shrink` runs it back.
+ */
+function ZoomHero({ card, data, details, from, area, dir }: {
+  card: DeckCard; data: DeckData; details: CardDetails | null;
+  /** The picture, in the card area's points. */
+  from: ZoomCard;
+  area: { width: number; height: number };
+  dir: 'grow' | 'shrink';
+}) {
+  const { c, shadow } = useTheme();
+  const g = useSharedValue(dir === 'grow' ? 0 : 1);
+  useEffect(() => {
+    g.set(dir === 'grow'
+      ? withTiming(1, { duration: ZOOM.grow, easing: growEase })
+      : withTiming(0, { duration: ZOOM.shrink, easing: Easing.inOut(Easing.cubic) }));
+  }, [g, dir]);
+  const box = useAnimatedStyle(() => {
+    const v = g.get();
+    return {
+      left: from.x * (1 - v),
+      top: from.y * (1 - v),
+      width: from.width + (area.width - from.width) * v,
+      height: from.height + (area.height - from.height) * v,
+      borderRadius: radius.xl + (radius['2xl'] - radius.xl) * v,
+      transform: [{ rotate: `${from.rotate * (1 - v)}deg` }],
+    };
+  });
+  // The picture gives way to the card in the middle of the move.
+  const turn = (v: number) => Math.max(0, Math.min(1, (v - 0.25) / 0.45));
+  const art = useAnimatedStyle(() => ({ opacity: 1 - turn(g.get()) }));
+  const face = useAnimatedStyle(() => ({ opacity: turn(g.get()) }));
+  const wanted = data.partnerMusts.has(card.recipe_id);
+  const fill = { position: 'absolute' as const, top: 0, left: 0, right: 0, bottom: 0 };
+  return (
+    <Animated.View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+      style={[{ position: 'absolute', zIndex: 5, overflow: 'hidden', backgroundColor: c.surface,
+        boxShadow: wanted ? `0 0 0 2px ${c.star}, 0 0 28px ${c.star}, ${shadow.raised}` : shadow.raised }, box]}>
+      <Animated.View style={[fill, face]}>
+        <CardFace card={card} data={data} details={details} />
+      </Animated.View>
+      <Animated.View style={[fill, art]}>
+        <Image source={from.src} style={{ width: '100%', height: '100%' }} contentFit="cover" />
+      </Animated.View>
+    </Animated.View>
+  );
+}
+
+/** Wraps what fades out while the deck goes back into its card. */
+function Away({ away, style, children }: { away: SharedValue<number>; style?: ViewStyle; children: ReactNode }) {
+  const anim = useAnimatedStyle(() => ({ opacity: 1 - away.get() }));
+  return <Animated.View style={[style, anim]} pointerEvents="box-none">{children}</Animated.View>;
+}
+
 export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Promise<void> }) {
-  const { t, locale } = useI18n();
-  const { c } = useTheme();
-  const { userId, household, partners, memberName, memberColor } = useSession();
+  const { t } = useI18n();
+  const { userId, household, partners, memberPerson } = useSession();
   const eveningName = useEveningName();
   const details = useCardDetails(data);
   const pull = useSharedValue(0);
@@ -319,21 +417,50 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
     onDone,
     onError: () => toast(t('app.error')),
     onDecide: (verdict) => {
-      if (verdict === 'must') void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
-      else void Haptics.impactAsync(verdict === 'yes' ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
+      if (verdict === 'must') success();
+      else impact(verdict === 'yes' ? 'medium' : 'light');
     },
-    onUndo: () => void Haptics.selectionAsync().catch(() => undefined),
+    onUndo: tick,
   });
   const decide = (verdict: Verdict) => {
     if (send(verdict)) pull.set(0);
   };
 
   // Just dealt on Ce soir: the screen opens on the deal loader's reveal (DealLoader.tsx).
-  const still = useReducedMotion();
+  const still = useStill();
   const [dealt] = useState(() => freshlyDealt(data.deck.id));
   const [revealing, setRevealing] = useState(dealt);
-  const [tuckId] = useState(() => (dealt && !still ? stack[1]?.recipe_id ?? null : null));
+  // Opened from its card on Ce soir: the card grows into the top one (ZoomHero), on first open and on coming back.
+  const deckId = data.deck.id;
+  const [zoom, setZoom] = useState<{ card: ZoomCard; dir: 'grow' | 'shrink' } | null>(() => {
+    const card = !dealt && !still ? pendingOpening(deckId) : null;
+    return card ? { card, dir: 'grow' } : null;
+  });
+  // Each opening from the card: what rises in afterwards starts over (keys).
+  const [visit, setVisit] = useState(0);
+  const focused = useIsFocused();
+  const [wasFocused, setWasFocused] = useState(focused);
+  if (focused !== wasFocused) {
+    setWasFocused(focused);
+    const card = focused && !still ? pendingOpening(deckId) : null;
+    if (card) {
+      setZoom({ card, dir: 'grow' });
+      setVisit((v) => v + 1);
+    }
+  }
+  const growing = zoom?.dir === 'grow';
+  useEffect(() => {
+    if (!growing) return;
+    takeOpening(deckId);
+    const timer = setTimeout(() => setZoom(null), ZOOM.grow);
+    return () => clearTimeout(timer);
+  }, [growing, visit, deckId]);
+  const [tuckId] = useState(() => ((dealt || zoom) && !still ? stack[1]?.recipe_id ?? null : null));
   const [area, setArea] = useState<{ width: number; height: number } | null>(null);
+  // The card area's place in the window, against which the card on Ce soir was measured.
+  const areaRef = useRef<ComponentRef<typeof View>>(null);
+  const [areaAt, setAreaAt] = useState<{ x: number; y: number } | null>(null);
+  const away = useSharedValue(0);
   useEffect(() => {
     if (!revealing) return;
     const timer = setTimeout(() => setRevealing(false), still ? DEAL.calmFade : DEAL.reveal);
@@ -343,10 +470,36 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
   const hero = revealing && !still ? top : null;
   // What rises in after the turn (the progress bar, the buttons); with reduced motion, the card too, just fading.
   // Opened from Ce soir (Start / Continue swiping): the cards come up into place and the rest rises in after them.
-  const entering = !dealt && !still;
-  const rise = dealt ? (still ? 'fade' : 'rise') : entering ? 'rise' : null;
-  const riseAt = dealt ? (still ? 0 : DEAL.riseAt) : ENTER.riseAt;
-  const riseFor = dealt ? (still ? DEAL.calmFade : DEAL.rise) : ENTER.rise;
+  const entering = !dealt && !still && !zoom && visit === 0;
+  const rise = dealt && visit === 0 ? (still ? 'fade' : 'rise') : entering || growing ? 'rise' : null;
+  const riseAt = dealt && visit === 0 ? (still ? 0 : DEAL.riseAt) : growing ? ZOOM.riseAt : ENTER.riseAt;
+  const riseFor = dealt && visit === 0 ? (still ? DEAL.calmFade : DEAL.rise) : ENTER.rise;
+
+  // Ce soir in the tab bar: back into the card first, the rest fading, then Ce soir comes in around it.
+  const leaveState = useRef({ still, expanded, areaAt, top });
+  useEffect(() => {
+    leaveState.current = { still, expanded, areaAt, top };
+  });
+  useEffect(() => setDeckLeaver((go) => {
+    const card = cardOf(deckId);
+    const now = leaveState.current;
+    if (now.still || now.expanded || !card || !now.areaAt || !now.top) return go();
+    setZoom({ card, dir: 'shrink' });
+    away.set(withTiming(1, { duration: ZOOM.away }));
+    setTimeout(() => {
+      crossfadeNext();
+      go();
+      // Hidden by now: as it was, for next time.
+      setTimeout(() => {
+        setZoom(null);
+        away.set(0);
+      }, 400);
+    }, ZOOM.shrink);
+  }), [deckId, away]);
+  const zoomFrom = zoom && areaAt
+    ? { ...zoom.card, x: zoom.card.x - areaAt.x, y: zoom.card.y - areaAt.y }
+    : null;
+  const zoomHero = zoomFrom ? top : null;
 
   // A choice (or undo) made on the recipe sheet waits for the sheet to slide down, then the card goes.
   const afterClose = useRef<(() => void) | null>(null);
@@ -375,7 +528,7 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
   }, [data.cards]);
 
   const people = [userId!, ...partners.map((p) => p.user_id)].filter((id) => data.deck.who_eating.includes(id))
-    .map((id) => ({ id, name: memberName(id), color: memberColor(id) }));
+    .map(memberPerson);
 
   // Drawn back to front: the one peeking, the top one, the one leaving over them.
   const shown: [DeckCard, Role][] = [
@@ -389,55 +542,56 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
 
   return (
     <Screen tabs scroll={false} contentStyle={{ gap: space(5) }}>
-      <View style={{ marginBottom: -space(5) }}>
-        <TabHeader overline={hero ? <DealOverline progress={progress} /> : progress}
-          title={eveningName(data.deck.for_date, todayIn(household!.timezone))} right={<AvatarPair people={people} />} />
-      </View>
-      <DealIn mode={rise} delay={riseAt} duration={riseFor} style={{ flexDirection: 'row', gap: space(1) }}>
-        {data.cards.map((x, k) => (
-          <View key={x.recipe_id} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: k < done ? c.accent : c.line }} />
-        ))}
-      </DealIn>
+      <Away away={away} style={{ marginBottom: -space(5) }}>
+        <DealIn key={`head-${visit}`} mode={growing ? 'rise' : null} delay={riseAt} duration={riseFor}>
+          <TabHeader overline={hero ? <DealOverline progress={progress} /> : progress}
+            title={eveningName(data.deck.for_date, todayIn(household!.timezone))} right={<AvatarPair people={people} />} />
+        </DealIn>
+      </Away>
+      <Away away={away}>
+        <DealIn key={`bar-${visit}`} mode={rise} delay={riseAt} duration={riseFor}>
+          <SegmentBar total={data.cards.length} done={done} />
+        </DealIn>
+      </Away>
 
       <DealIn mode={still && dealt ? 'fade' : entering ? 'enter' : null} duration={entering ? ENTER.cards : DEAL.calmFade} style={{ flex: 1, minHeight: 300 }}>
-        <View style={{ flex: 1 }} onLayout={(e) => setArea({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}>
-          {shown.map(([card, role]) => (
-            // The revealed card stays hidden under the hero until it has turned over; the one behind tucks in.
-            <DealIn key={card.recipe_id} mode={card.recipe_id === tuckId ? 'tuck' : null} delay={DEAL.tuckDelay} duration={DEAL.tuck}
-              pointerEvents="box-none" hidden={hero?.recipe_id === card.recipe_id} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
-              <SwipeCard card={card} role={role} leaving={role === 'leaving' ? leaving : null}
-                returnFrom={role === 'top' && returning?.id === card.recipe_id ? returning.verdict : null}
-                pull={pull} data={data} details={details} onVerdict={decide} onOpen={() => !afterClose.current && setExpanded(true)} />
-            </DealIn>
-          ))}
+        <View ref={areaRef} style={{ flex: 1 }} onLayout={(e) => {
+          setArea({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height });
+          areaRef.current?.measureInWindow((x, y) => setAreaAt({ x, y }));
+        }}>
+          <Away away={away} style={StyleSheet.absoluteFill}>
+            {shown.map(([card, role]) => (
+              // The revealed card stays hidden under the hero until it has turned over; the one behind tucks in.
+              <DealIn key={role === 'peek' ? `${card.recipe_id}-${visit}` : card.recipe_id}
+                mode={card.recipe_id === tuckId || (growing && role === 'peek') ? 'tuck' : null}
+                delay={growing ? ZOOM.tuckAt : DEAL.tuckDelay} duration={DEAL.tuck}
+                pointerEvents="box-none" hidden={hero?.recipe_id === card.recipe_id || zoomHero?.recipe_id === card.recipe_id}
+                style={StyleSheet.absoluteFill}>
+                <SwipeCard card={card} role={role} leaving={role === 'leaving' ? leaving : null}
+                  returnFrom={role === 'top' && returning?.id === card.recipe_id ? returning.verdict : null}
+                  pull={pull} data={data} details={details} onVerdict={decide} onOpen={() => !afterClose.current && setExpanded(true)} />
+              </DealIn>
+            ))}
+          </Away>
           {hero && area && <DealHero card={hero} data={data} details={details} area={area} />}
+          {zoomHero && zoomFrom && area && (
+            <ZoomHero key={`${zoom!.dir}-${visit}`} card={zoomHero} data={data} details={details} from={zoomFrom} area={area} dir={zoom!.dir} />
+          )}
         </View>
       </DealIn>
 
-      <DealIn mode={rise} delay={riseAt} duration={riseFor}>
-        <Actions onDecide={decide} onUndo={() => void undo()} canUndo={canUndo} />
-      </DealIn>
+      <Away away={away}>
+        <DealIn key={`actions-${visit}`} mode={rise} delay={riseAt} duration={riseFor}>
+          <Actions onDecide={decide} onUndo={() => void undo()} canUndo={canUndo} />
+        </DealIn>
+      </Away>
 
-      <Modal visible={expanded && !!top} animationType="slide" onRequestClose={() => setExpanded(false)} onDismiss={flushClose}
-        statusBarTranslucent navigationBarTranslucent>
-        {top && (
-          <View style={{ flex: 1, backgroundColor: c.paper }} accessibilityLabel={recipeTitle(top.recipe, locale)}>
-            {/* The same recipe page as from the Recipes tab, for this deck's eaters. */}
-            <RecipeView id={top.recipe_id} preview={top.recipe} table={{ eaters: data.deck.who_eating, extra: data.deck.extra_eaters, guests: data.deck.guests }}
-              bottomInset={ACTIONS_H}
-              leading={(
-                <Press onPress={() => setExpanded(false)} accessibilityLabel={t('swipe.collapse')}
-                  style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: c.glass, alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon name="caret" color={c.ink} />
-                </Press>
-              )}
-              badge={<Badge card={top} data={data} inline />} />
-            <SheetActions>
-              <Actions onDecide={(v) => closeThen(() => decide(v))} onUndo={() => closeThen(() => void undo())} canUndo={canUndo} />
-            </SheetActions>
-          </View>
-        )}
-      </Modal>
+      {top && (
+        <ExpandedRecipe open={expanded} onClose={() => setExpanded(false)} onDismiss={flushClose}
+          id={top.recipe_id} preview={top.recipe} table={{ eaters: data.deck.who_eating, extra: data.deck.extra_eaters, guests: data.deck.guests }}
+          badge={<Badge card={top} data={data} inline />}
+          actions={<Actions onDecide={(v) => closeThen(() => decide(v))} onUndo={() => closeThen(() => void undo())} canUndo={canUndo} />} />
+      )}
     </Screen>
   );
 }

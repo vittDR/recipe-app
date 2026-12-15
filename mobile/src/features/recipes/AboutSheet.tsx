@@ -9,7 +9,7 @@ import { View } from 'react-native';
 import { useI18n } from '@platform/i18n';
 import type { Macros } from '@shared/lib/portion.ts';
 import type { MemberGoals } from '@shared/lib/types.ts';
-import { List, ProgressBar, Sheet, SheetHeader, T, Tag } from '@/components/ui.tsx';
+import { ChipRow, List, ProgressBar, Sheet, SheetHeader, T, Tag } from '@/components/ui.tsx';
 import { space } from '@/theme/index.tsx';
 
 const ROWS = [
@@ -82,9 +82,9 @@ export function AboutSheet({ open, onClose, title, plate, serving, goals, estima
         {tags.length > 0 && (
           <View>
             <Heading>{t('macros.tags')}</Heading>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2) }}>
+            <ChipRow>
               {tags.map((label) => <Tag key={label}>{label}</Tag>)}
-            </View>
+            </ChipRow>
           </View>
         )}
         {source != null && source !== false && (

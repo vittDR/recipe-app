@@ -8,32 +8,27 @@
 // Reads the database in PGDATABASE (default dineamite_test, which
 // npm run test:sql leaves behind); any Postgres with the schema will do.
 
-import { execFileSync } from 'node:child_process';
 import { CLASSIFICATION_VERSION, classifyRow, type ClassifiableRow, type RecipeClassification } from '../supabase/functions/_shared/logic/classify.ts';
 import { buildDeck, type CandidateRecipe, type DeckMember } from '../supabase/functions/_shared/logic/deck.ts';
-import { Catalog, type CatalogEntry } from '../supabase/functions/_shared/logic/ingredients.ts';
 import { type Plate, rowPlates } from '../supabase/functions/_shared/logic/plate.ts';
 import { recipeFeatures } from '../supabase/functions/_shared/logic/preferences.ts';
 import { buildProfile, type MealRow, signalsFor, type SwipeRow, type TasteSignalRow, weightsOf } from '../supabase/functions/_shared/logic/profile.ts';
 import { observationsFor, styleModelFor } from '../supabase/functions/_shared/logic/style.ts';
+import { DB, lit, loadCatalog, loadRecipes, q } from './lib/db.ts';
 
 const who = process.argv[2];
 if (!who) throw new Error('usage: node scripts/taste-profile.ts <user id or email>');
-const db = process.env.PGDATABASE ?? 'dineamite_test';
-const q = (sql: string) => JSON.parse(execFileSync('psql', ['-At', '-d', db, '-c', sql], { encoding: 'utf8', maxBuffer: 1 << 28 }) || 'null');
-const lit = (s: string) => `'${s.replace(/'/g, "''")}'`;
 
 const user = q(`select row_to_json(u) from (select u.id, m.household_id from auth.users u
   left join public.household_members m on m.user_id = u.id
   where u.id::text = ${lit(who)} or u.email = ${lit(who)} limit 1) u`) as { id: string; household_id: string | null } | null;
-if (!user) throw new Error(`no user ${who} in ${db}`);
+if (!user) throw new Error(`no user ${who} in ${DB}`);
 const hh = user.household_id ? lit(user.household_id) : 'null';
 
-const catalog = new Catalog(q("select coalesce(json_agg(c), '[]') from public.ingredient_catalog c") as CatalogEntry[]);
-const recipes = q(`select coalesce(json_agg(x), '[]') from (select r.id, r.title, r.servings, r.tags, r.cuisine, r.steps,
-  r.prep_min, r.cook_min, r.total_min, r.difficulty, r.equipment, r.translations, r.copied_from,
-  (select json_agg(i order by i.position) from public.recipe_ingredients i where i.recipe_id = r.id) recipe_ingredients
-  from public.recipes r where r.household_id is null or r.household_id = ${hh}) x`) as (ClassifiableRow & { id: string; copied_from: string | null })[];
+const catalog = loadCatalog();
+const recipes = loadRecipes<ClassifiableRow & { id: string; copied_from: string | null }>(`r.id, r.title, r.servings, r.tags, r.cuisine, r.steps,
+  r.prep_min, r.cook_min, r.total_min, r.difficulty, r.equipment, r.translations, r.copied_from`,
+  `r.household_id is null or r.household_id = ${hh}`);
 const swipes = q(`select coalesce(json_agg(x), '[]') from (select s.user_id, s.deck_id, s.recipe_id, s.verdict, s.created_at, d.mood, d.filters
   from public.swipes s join public.decks d on d.id = s.deck_id where s.user_id = ${lit(user.id)}) x`) as SwipeRow[];
 const tasteSignals = q(`select coalesce(json_agg(x), '[]') from (select user_id, recipe_id, other_recipe_id, kind, value, deck_id, meal_id, created_at

@@ -3,7 +3,8 @@
 // button pinned at the bottom.
 import { useEffect, useState, type ReactNode } from 'react';
 import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
-import { useRouter, type Href } from 'expo-router';
+import { useNavigation, useRouter, type Href } from 'expo-router';
+import { CommonActions } from 'expo-router/react-navigation';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useI18n } from '@platform/i18n';
@@ -49,6 +50,27 @@ export function Progress({ index, count }: { index: number; count: number }) {
   );
 }
 
+/**
+ * Back to an earlier step with the backward slide. The step isn't always in
+ * the history (the app reopened mid-onboarding, a step that replaced the one
+ * before), and dismissTo would then replace this screen with it, sliding in
+ * as if forward: so it goes in under this screen first, then this one pops.
+ */
+export function useBackTo() {
+  const router = useRouter();
+  const navigation = useNavigation();
+  return (href: Href) => {
+    const state = navigation.getState();
+    const path = typeof href === 'string' ? href.split('?')[0].replace(/^\//, '') : null;
+    const name = path === null ? undefined : [path, `${path}/index`].find((n) => state?.routeNames.includes(n));
+    if (!state || !name || state.routes.some((r) => r.name === name)) return router.dismissTo(href);
+    const routes = [...state.routes.slice(0, state.index), { key: `${name}-${Date.now()}`, name, params: {} }, state.routes[state.index]];
+    navigation.dispatch(CommonActions.reset({ ...state, routes, index: routes.length - 1 }));
+    // A frame later: in the same render the two read as a replace, which slides forward.
+    requestAnimationFrame(() => navigation.goBack());
+  };
+}
+
 /** Back (a 44px circle), the progress bar and an action on the right ("Skip"). */
 export function StepBar({ back = true, progress, right }: {
   back?: StepBack;
@@ -58,9 +80,10 @@ export function StepBar({ back = true, progress, right }: {
   const { c, shadow } = useTheme();
   const { t } = useI18n();
   const router = useRouter();
+  const backTo = useBackTo();
   const goBack = () => {
     if (typeof back === 'function') back();
-    else if (typeof back === 'string' || typeof back === 'object') router.dismissTo(back as Href);
+    else if (typeof back === 'string' || typeof back === 'object') backTo(back as Href);
     else if (router.canGoBack()) router.back();
   };
   return (
@@ -167,11 +190,6 @@ export function StepGroup({ label, children, style }: { label: string; children:
       {children}
     </View>
   );
-}
-
-/** A row of chips that wraps. */
-export function ChipRow({ children }: { children: ReactNode }) {
-  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2) }}>{children}</View>;
 }
 
 /** An error line under a form. */

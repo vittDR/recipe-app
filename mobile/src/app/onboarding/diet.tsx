@@ -1,7 +1,7 @@
 // 05 Diet: one of five, each with an icon. Saved as the taste rule 'diet'
 // (no rule = eats everything); filters every deck this person eats from.
 import { useState } from 'react';
-import { useSave } from '@platform/hooks';
+import { useBusy, useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { loadDiet, saveDiet } from '@shared/lib/diet.ts';
@@ -20,14 +20,11 @@ export default function DietStep() {
   const saved = useAsync(() => loadDiet(userId!), [userId]);
   const [picked, setPicked] = useState<Diet | null>(null);
   const diet = picked ?? saved.data ?? 'everything';
-  const [busy, setBusy] = useState(false);
+  const { busy, run } = useBusy();
 
-  const next = async () => {
-    setBusy(true);
-    const ok = await save(saveDiet(userId!, diet));
-    setBusy(false);
-    if (ok) setup.next();
-  };
+  const next = () => run(async () => {
+    if (await save(saveDiet(userId!, diet))) setup.next();
+  });
 
   return (
     // Saving before the saved diet loads would replace it with the default.

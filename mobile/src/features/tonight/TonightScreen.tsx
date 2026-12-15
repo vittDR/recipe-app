@@ -8,36 +8,40 @@
 // shared (@shared/lib/tonight.ts); this screen draws it.
 import { useRef, useState, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeIn, FadeOut, LinearTransition, useReducedMotion } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { recipeTitle } from '@shared/lib/recipeText.ts';
 import { fanPoses, useDealCopy, useDealPace, type FanPose } from '@shared/lib/dealLoader.ts';
 import { type MealRecipe, useTonight } from '@shared/lib/tonight.ts';
+import { listFormat } from '@shared/lib/text.ts';
+import type { Mood } from '@shared/lib/types.ts';
 import { DateSheet, DayCell, StatPills, useWeekdayNames } from '@/components/Choice.tsx';
 import {
-  Avatar, AvatarPair, Button, Card, confirmSheet, Icon, List, ListRow, Press, RecipePhoto, Screen, Section, Spinner, T, TabHeader, Tag, thumbUrl,
+  Avatar, AvatarPair, Button, Card, confirmSheet, Icon, IconTile, List, ListRow, Press, RecipePhoto, Screen, Section, Spinner, T, TabHeader, Tag, thumbUrl,
 } from '@/components/ui.tsx';
 import { AddToListSheet } from '@/features/groceries/AddToListSheet.tsx';
 import { RateSheet, Stars } from '@/features/recipes/Rating.tsx';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
 import { DealLoader, preloadPhoto } from './DealLoader.tsx';
-import { DealArt, JoinArt } from './DeckArt.tsx';
+import { DealArt, JoinArt, joinFront } from './DeckArt.tsx';
+import { DeckOpening, openFromCard, ZOOM, type ZoomCard } from './DeckZoom.tsx';
 import { DeckSettingsBar, DeckSettingsSheet, Notice } from './DeckSettings.tsx';
-import { GlassBadge, IconTile, PersonProgress } from './parts.tsx';
+import { GlassBadge, PersonProgress, PillDivider, PillGroup, UndoLink } from './parts.tsx';
 import { PickRecipeSheet, RowThumb } from './PickRecipeSheet.tsx';
 import { WeekSheet, WeekStrip } from './WeekStrip.tsx';
+import { useStill } from '@/lib/motion.ts';
 
 export function TonightScreen() {
   const { t, tn, locale } = useI18n();
   const { c, scheme } = useTheme();
-  const { userId, partners, members, memberName, memberColor } = useSession();
+  const { userId, partners, members, memberName, memberColor, memberPerson } = useSession();
   const router = useRouter();
   const shared = partners.length > 0;
   const weekdayNames = useWeekdayNames();
   // Deal the deck: a deck shuffles while deal-deck works, then turns into the first Swipe card.
-  const pace = useDealPace(preloadPhoto, useReducedMotion());
+  const pace = useDealPace(preloadPhoto, useStill());
 
   // Any evening, from the strip, the calendar or a link (/?date=; links from before read /?day=).
   const params = useLocalSearchParams<{ date?: string; day?: string }>();
@@ -63,22 +67,18 @@ export function TonightScreen() {
       right={(
         // The calendar button; on another evening than tonight it extends into "Today".
         // It grows and shrinks round "Today" (LinearTransition) instead of jumping; Reduce Motion skips it.
-        <Animated.View layout={LinearTransition.duration(260)}
-          style={{ flexDirection: 'row', alignItems: 'center', height: 40, borderRadius: 20, backgroundColor: c.surface, overflow: 'hidden' }}>
+        <PillGroup layout={LinearTransition.duration(260)}>
           <Press onPress={() => setWeekOpen(true)} accessibilityLabel={t('week.open')}
             style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="calendar" size={20} color={c['ink-2']} />
           </Press>
           {!isToday && (
             <Animated.View entering={FadeIn.duration(200).delay(80)} exiting={FadeOut.duration(120)} style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <View style={{ width: 1, height: 20, backgroundColor: c.line }} />
-              <Press onPress={backToTonight} style={{ flexDirection: 'row', alignItems: 'center', gap: space(2), height: 40, paddingLeft: space(3), paddingRight: space(4) }}>
-                <Icon name="undo" size={16} strokeWidth={2.4} color={c['accent-text']} />
-                <T v="callout" color="accent-text" weight="600">{t('calendar.today')}</T>
-              </Press>
+              <PillDivider />
+              <UndoLink label={t('calendar.today')} onPress={backToTonight} style={{ height: 40, paddingLeft: space(3), paddingRight: space(4) }} />
             </Animated.View>
           )}
-        </Animated.View>
+        </PillGroup>
       )} />
   );
 
@@ -97,6 +97,24 @@ export function TonightScreen() {
       void deal();
     });
   };
+  // A running deck opens out of its card: Ce soir fades to paper around the card's picture, then the deck grows it (DeckZoom.tsx).
+  const joinArt = useRef<ComponentRef<typeof View>>(null);
+  const [opening, setOpening] = useState<ZoomCard | null>(null);
+  const still = useStill();
+  const openDeck = (id: string, mood: Mood | null) => {
+    const go = () => router.push(`/deck/${id}`);
+    if (still || !joinArt.current || !diet) return go();
+    joinArt.current.measureInWindow((x, y, width, height) => {
+      const card = { ...joinFront(id, mood, diet, { x, y, width, height }) };
+      setOpening(card);
+      setTimeout(() => {
+        openFromCard(id, card);
+        go();
+        // The deck covers Ce soir by now: put it back as it was, for coming back.
+        setTimeout(() => setOpening(null), 120);
+      }, ZOOM.fade);
+    });
+  };
   const loaderUp = dealing || pace.holding;
   // Not carried over to a deal from elsewhere (changing a dinner): that deck rises in.
   const [wasUp, setWasUp] = useState(false);
@@ -105,7 +123,7 @@ export function TonightScreen() {
     if (!loaderUp) setDealFrom(null);
   }
   const dealPeople = [userId!, ...partners.map((p) => p.user_id)].filter((id) => settings.members.includes(id))
-    .map((id) => ({ id, name: memberName(id), color: memberColor(id) }));
+    .map(memberPerson);
   // A deal that fails fades the loader out (its exiting animation), back to Ce soir underneath.
   const loader = loaderUp && <DealLoader title={titleOf(selected)} people={dealPeople} lines={dealLines} onBegin={pace.begin} from={dealFrom} stopAt={pace.stopAt}
     firstDeck={!data?.lastDeck} />;
@@ -148,7 +166,8 @@ export function TonightScreen() {
 
   /** A dish's big photo, opening its recipe; the badge over it. */
   const bigPhoto = (r: MealRecipe, badge: React.ReactNode, height = 250) => (
-    <Pressable accessibilityRole="link" accessibilityLabel={recipeTitle(r, locale)} onPress={() => openRecipe(r.id)}>
+    <Pressable accessibilityRole="link" accessibilityLabel={recipeTitle(r, locale)} onPress={() => openRecipe(r.id)}
+      style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
       <RecipePhoto recipe={r} emojiSize={64} style={{ height }} />
       {badge}
     </Pressable>
@@ -166,7 +185,7 @@ export function TonightScreen() {
     const portions = ate.length + (dayMeal.deck?.extra_eaters?.length ?? 0) + (dayMeal.deck?.guests ?? 0);
     const facts = [r.total_min && t('swipe.minutes', { n: r.total_min }), portions > 0 && tn('calendar.portions', portions)]
       .filter(Boolean).join(' · ');
-    const people = ate.map((id) => ({ id, name: memberName(id), color: memberColor(id) }));
+    const people = ate.map(memberPerson);
     const openRate = (stars?: number) => setRateOpen({ meal: { id: dayMeal.id, recipe_id: r.id, for_date: dayMeal.for_date, recipe: r }, stars });
     main = (
       <View style={gap}>
@@ -257,7 +276,7 @@ export function TonightScreen() {
     main = (
       <Card flush>
         {/* Same cards as this deck's no-match screen, should it come to that. */}
-        <JoinArt deckId={deck.id} mood={deck.mood} diet={diet} iris={starter} />
+        <JoinArt deckId={deck.id} mood={deck.mood} diet={diet} iris={starter} artRef={joinArt} />
         <View style={{ gap: space(5), padding: space(6) }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(4) }}>
             {starter
@@ -271,7 +290,7 @@ export function TonightScreen() {
           {others.map((u) => (
             <PersonProgress key={u} name={memberName(u)} n={progressOf(u)?.swiped_count ?? 0} total={total} />
           ))}
-          <Button block onPress={() => router.push(`/deck/${deck.id}`)}>
+          <Button block disabled={!!opening} onPress={() => openDeck(deck.id, deck.mood)}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
               <Icon name="heart" filled size={20} color={c['on-accent']} />
               <Text style={[type.body, { color: c['on-accent'], fontWeight: '600' }]}>
@@ -285,7 +304,7 @@ export function TonightScreen() {
   } else if (deck && open) {
     // I'm done (or not eating): waiting for the others.
     const waitingFor = deck.who_eating.filter((u) => u !== userId && !progressOf(u)?.finished_at);
-    const names = waitingFor.map(memberName).join(', ');
+    const names = listFormat(waitingFor.map(memberName), locale);
     main = (
       <View style={gap}>
         {waitingFor.map((u) => {
@@ -344,7 +363,7 @@ export function TonightScreen() {
         {error && !settingsOpen && <Notice>{error}</Notice>}
         {!shared && (
           <List>
-            <ListRow href="/us/invite" tile="accent" icon={<Icon name="people" size={18} color={c['accent-text']} />} title={t('tonight.noPartner')} />
+            <ListRow href="/us/invite" tile="accent" icon="people" title={t('tonight.noPartner')} />
           </List>
         )}
         {upcomingSection}
@@ -390,6 +409,7 @@ export function TonightScreen() {
         <AddToListSheet open={listOpen} onClose={() => setListOpen(false)} meals={groceries.meals} />
       )}
       {loader}
+      {opening && <DeckOpening card={opening} />}
     </>
   );
 }

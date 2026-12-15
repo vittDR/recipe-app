@@ -22,10 +22,16 @@ function savedPref(): ThemePref {
   return saved === 'light' || saved === 'dark' ? saved : 'system';
 }
 
-interface Theme {
+/**
+ * The scheme's shadows, plus two drawn in its colours: `chosen`, the accent
+ * ring of a picked chip or card, and `must`, the star glow of a "must" card.
+ */
+type Shadows = (typeof shadows)[Scheme] & { chosen: string; must: string };
+
+export interface Theme {
   scheme: Scheme;
   c: Colors;
-  shadow: (typeof shadows)[Scheme];
+  shadow: Shadows;
   pref: ThemePref;
   setPref: (p: ThemePref) => void;
 }
@@ -52,6 +58,29 @@ function paintPage(pref: ThemePref, scheme: Scheme): void {
   });
 }
 
+const themeShadows: Record<Scheme, Shadows> = {
+  light: withDrawn('light'),
+  dark: withDrawn('dark'),
+};
+
+function withDrawn(scheme: Scheme): Shadows {
+  const c = colors[scheme];
+  const s = shadows[scheme];
+  return { ...s, chosen: `inset 0 0 0 1.5px ${c['accent-border']}`, must: `0 0 0 2px ${c.star}, 0 0 28px ${c.star}, ${s.raised}` };
+}
+
+/**
+ * The picked / not picked look of a chip, tile or card: the accent tint and
+ * ring when on; off, the surface on its card shadow. `wash` replaces the tint,
+ * `rest` the shadow when off (`null`: none), `off` the background when off.
+ */
+export function selectable({ c, shadow }: { c: Colors; shadow: Shadows }, on: boolean, o: { wash?: string; rest?: string | null; off?: string } = {}) {
+  return {
+    backgroundColor: on ? (o.wash ?? c['accent-soft']) : (o.off ?? c.surface),
+    boxShadow: on ? shadow.chosen : o.rest === null ? undefined : (o.rest ?? shadow.card),
+  };
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [pref, setPrefState] = useState<ThemePref>(() => {
     const p = savedPref();
@@ -68,7 +97,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     else writeLocal(STORAGE_KEY, p);
   }, []);
   useEffect(() => paintPage(pref, scheme), [pref, scheme]);
-  const value = useMemo(() => ({ scheme, c: colors[scheme], shadow: shadows[scheme], pref, setPref }), [scheme, pref, setPref]);
+  const value = useMemo(() => ({ scheme, c: colors[scheme], shadow: themeShadows[scheme], pref, setPref }), [scheme, pref, setPref]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 

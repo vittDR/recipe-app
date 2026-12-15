@@ -6,7 +6,8 @@
 //   C · cascade   Cascade: the cards arc over from one pile to the other, a pass each way.
 //   D · trick     Magic trick: the top card shows a dish, then three cards trade places (shell game).
 //   E · fail      Thrown too hard: Cut & mix, one card overthrown ("Oops."), then clean shuffles.
-//   F · cardTrick Card trick: a smug fan, a spinning launch that misses, "Nailed it."
+//   F · cardTrick Card trick: a smug fan, a spinning launch that misses, "Nailed it.",
+//                 then Cut & mix with the same cards until the deck is ready.
 // They play by LOADER_ODDS: Cut & mix half the time, the magic trick and the card trick
 // 22.5 % each, thrown too hard 5 % (never on someone's first deck); deal &
 // spin and cascade are off. The magic trick's card always shows the same
@@ -21,6 +22,7 @@
 // draws it (mobile/src/features/tonight/DealLoader.tsx).
 import { useCallback, useRef, useState } from 'react';
 import { DECK_SIZE } from '@logic/deck.ts';
+import { wait } from '@logic/time.ts';
 import { rememberLive } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
@@ -84,8 +86,9 @@ export const LOADERS: Record<LoaderKind, { count: number; width: number; height:
   trick: { count: 3, ...SIZE, colors: ['#5E8B6A', '#6F7FD6', '#C24E33'], origin: 'centre' },
   // Cut & mix's deck.
   fail: { count: 6, ...SIZE, colors: DECK_COLORS, origin: 'bottom' },
-  // Sage, blue, the star's yellow (⚠ design sign-off), and terracotta on top.
-  cardTrick: { count: 4, ...SIZE, colors: ['#5E8B6A', '#6F7FD6', '#E0A526', '#C24E33'], origin: 'centre' },
+  // Cut & mix's six colours, so it can go on into Cut & mix: the trick plays with the top four (sage, blue,
+  // saffron, terracotta on top); deep red and light sage wait under them, hidden.
+  cardTrick: { count: 6, ...SIZE, colors: ['#A23F28', '#8FB59A', '#5E8B6A', '#6F7FD6', '#D99A1E', '#C24E33'], origin: 'centre' },
 };
 
 /** The trick's dish card (it shows the first dish, and is the one revealed). */
@@ -263,12 +266,20 @@ function failPose(i: number, t: number): Pose {
 // card wobbles, squashes, launches in a big spin … and misses: it drops behind
 // the deck (changing layer high up, clear of it), the yellow card bobs up as
 // if nothing happened, a 💨 puff and three ✦ sparkles. Scripted to its
-// captions: about 4.9 s at least; if the deck is late, it breathes (2 %) and
-// the reveal waits for the next whole second.
-export const CARD_TRICK = { rest: 4890, breathe: 5000 };
+// captions: about 4.9 s at least. If the deck is late, the six cards settle
+// into one even stack and go on as Cut & mix, the reveal at a shuffle's end.
+// The two bottom cards (0 and 1) sit hidden under the trick's four till then.
+export const CARD_TRICK = { rest: 4890, settle: 300 };
+/** When the Cut & mix shuffles start, once the trick has settled. */
+const CARD_TRICK_LOOP = CARD_TRICK.rest + CARD_TRICK.settle;
+/** The stack as the trick ends, bottom first: the terracotta card, having missed, lies under the saffron one. */
+const CARD_TRICK_ORDER = [0, 1, 2, 3, 5, 4];
+const HIDDEN = [[0, 0, 0, 0, 1, 1]];
 const LAUNCH = [0.2, 0.7, 0.4, 1];
 /** Keyframes per card: ms after the tap, x, y, rotation, scale across, scale up and down, and the easing to the next (linear when none). */
 const CARD_TRICK_FRAMES: (readonly number[])[][] = [
+  HIDDEN,
+  HIDDEN,
   [[0, 0, 0, 0, 1, 1]],
   [[0, 0, 0, 0, 1, 1], [600, 0, 0, 0, 1, 1], [950, -38, 6, -12, 1, 1], [1250, -38, 6, -12, 1, 1], [1550, 0, -1, 0, 1, 1]],
   [[0, 0, -2.2, 0, 1, 1], [600, 0, -2.2, 0, 1, 1], [950, 38, 6, 12, 1, 1], [1250, 38, 6, 12, 1, 1], [1550, 0, -2.2, 0, 1, 1],
@@ -277,13 +288,14 @@ const CARD_TRICK_FRAMES: (readonly number[])[][] = [
     [2150, 0, -18, -2, 1.04, 1.04], [2350, 0, 8, 0, 1.02, 0.94, ...LAUNCH], [2750, 0, -215, 540, 1, 1, 0.5, 0, 0.9, 0.5],
     [3050, 0, -178, 1080, 1, 1], [3060, 0, -178, 1080, 1, 1, 0.4, 0.4, 0.6, 1], [3250, 0, -2.2, 1080, 1, 1]],
 ];
-/** Layers: the yellow card over the rest; the terracotta one on top, then (out of the deck's way, up high) under the yellow one. */
-const CARD_TRICK_Z = [10, 11, 14];
+/** Layers: the hidden two at the bottom, the saffron card over the rest; the terracotta one on top, then (out of the deck's way, up high) under the saffron one. */
+const CARD_TRICK_Z = [8, 9, 10, 11, 14];
 
-function cardTrickPose(i: number, t: number): Pose {
+/** The trick itself (to CARD_TRICK.rest; still after its last keyframe). */
+function cardTrickScript(i: number, t: number): Pose {
   'worklet';
   const frames = CARD_TRICK_FRAMES[i];
-  const z = i === 3 ? (t < 3060 ? 16 : 12) : CARD_TRICK_Z[i];
+  const z = i === 5 ? (t < 3060 ? 16 : 12) : CARD_TRICK_Z[i];
   let k = 0;
   while (k < frames.length - 1 && t >= frames[k + 1][0]) k++;
   const a = frames[k];
@@ -293,13 +305,19 @@ function cardTrickPose(i: number, t: number): Pose {
     const u = (t - a[0]) / (b[0] - a[0]);
     p = mix(p, pose(b[1], b[2], b[3], z, b[4], 0, b[5]), a.length > 6 ? cubic(a.slice(6), u) : u, z);
   }
-  if (t > CARD_TRICK.breathe) {
-    // Waiting for the deck: a slow 2 % breath, back to rest each whole second.
-    const b = Math.sin((Math.PI * (t - CARD_TRICK.breathe)) / 1000);
-    p.s *= 1 + 0.02 * b * b;
-    p.sy *= 1 + 0.02 * b * b;
-  }
   return p;
+}
+
+function cardTrickPose(i: number, t: number): Pose {
+  'worklet';
+  if (t <= CARD_TRICK.rest) return cardTrickScript(i, t);
+  // Then Cut & mix: the cards settle from where the trick left them into its even stack (the spun card's
+  // 1080° kept off, a whole number of turns), and shuffle on from there.
+  if (t >= CARD_TRICK_LOOP) return cutFrom(CARD_TRICK_LOOP, CARD_TRICK_ORDER, i, t);
+  const at = CARD_TRICK_ORDER.indexOf(i);
+  const end = cardTrickScript(i, CARD_TRICK.rest);
+  end.r = ((end.r % 360) + 540) % 360 - 180;
+  return move(end, pose(0, -STEP * at, 0, 10 + at), (t - CARD_TRICK.rest) / CARD_TRICK.settle, 10 + at);
 }
 
 // ── B · Deal & spin (board v10) ──
@@ -437,7 +455,7 @@ export const MARKS: Record<LoaderKind, Mark[]> = {
   cut: [], spin: [], cascade: [],
   trick: [SPARK, SPARK, SPARK, SPARK, SPARK],
   fail: [{ text: 'oops', size: 17, color: '#B4432A', bold: true, foot: true }],
-  cardTrick: [{ text: '💨', size: 24, color: '#C24E33' }, SPARK, { text: '✦', size: 14, color: '#E0A526' }, { text: '✦', size: 14, color: '#6F7FD6' }],
+  cardTrick: [{ text: '💨', size: 24, color: '#C24E33' }, SPARK, { text: '✦', size: 14, color: '#D99A1E' }, { text: '✦', size: 14, color: '#6F7FD6' }],
 };
 
 /** Thrown too hard's and the card trick's marks: top left (from the deck's centre), then when each starts, pops, settles, starts going and is gone (ms after the tap). */
@@ -499,7 +517,8 @@ export function cardPose(kind: LoaderKind, i: number, t: number, stop: number | 
  * When the reveal may start, the deck being ready `elapsed` ms after the tap:
  * the loader's next natural break, never mid-move, and not before its
  * minimum. Cut & mix: a shuffle's end (one shuffle at least); thrown too
- * hard: a clean shuffle's end. The card trick: its script's end. Deal & spin: a
+ * hard: a clean shuffle's end. The card trick: its script's end, else the
+ * settled stack, else a Cut & mix shuffle's end. Deal & spin: a
  * landing. Cascade: a pass's end. The trick: the sparkle beat after its last
  * swap, four at least, one more each 0.58 s late (decided before the next
  * swap would start).
@@ -507,8 +526,11 @@ export function cardPose(kind: LoaderKind, i: number, t: number, stop: number | 
 export function revealAt(kind: LoaderKind, elapsed: number): number {
   // Thrown too hard: the end of a clean shuffle, after the one that goes wrong.
   if (kind === 'fail') return FAIL.clean + Math.max(1, Math.ceil((elapsed - FAIL.clean) / CUT.period)) * CUT.period;
-  // The card trick: its script's end, or the next whole second after it.
-  if (kind === 'cardTrick') return elapsed <= CARD_TRICK.rest ? CARD_TRICK.rest : Math.ceil(elapsed / 1000) * 1000;
+  // The card trick: its script's end, or once settled into a stack, or the end of a Cut & mix shuffle.
+  if (kind === 'cardTrick') {
+    if (elapsed <= CARD_TRICK.rest) return CARD_TRICK.rest;
+    return CARD_TRICK_LOOP + Math.max(0, Math.ceil((elapsed - CARD_TRICK_LOOP) / CUT.period)) * CUT.period;
+  }
   if (kind === 'cut') return CUT.start + Math.max(1, Math.ceil((elapsed - CUT.start) / CUT.period)) * CUT.period;
   if (kind === 'cascade') {
     const end = CASCADE.start + PASS - CASCADE.pause;
@@ -613,11 +635,14 @@ export function gatherStart(kind: LoaderKind, fan: FanPose[], deck: { x: number;
 }
 
 /** Which copy line shows `elapsed` ms after the tap: -1 none yet, then 0, 1, 2. */
-/** When each copy line shows (ms after the tap): the card trick's four are scripted to its motion (and the last one holds). */
+/**
+ * When each copy line shows (ms after the tap): the card trick's four are scripted to its motion, then
+ * "Still shuffling…" as it goes on into Cut & mix (and holds).
+ */
 export function copyTimes(kind: LoaderKind): readonly number[] {
   return kind === 'cardTrick' ? CARD_TRICK_COPY : DEAL.copyAt;
 }
-const CARD_TRICK_COPY = [300, 1600, 3200, 4000] as const;
+const CARD_TRICK_COPY = [300, 1600, 3200, 4000, CARD_TRICK_LOOP] as const;
 
 /** Which copy line shows `elapsed` ms after the tap: -1 none yet, then 0, 1, … */
 export function copyStep(elapsed: number, times: readonly number[] = DEAL.copyAt): number {
@@ -683,7 +708,6 @@ export function firstCard(data: DeckData) {
 }
 
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
-const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, Math.max(0, ms)));
 
 export interface DealPace {
   /** Shown while dealing, and for a moment after, while the Swipe screen takes over. */

@@ -14,6 +14,7 @@ import type { Recipe, RecipeIngredient } from '@shared/lib/types.ts';
 import { useAmount } from '@shared/lib/units.ts';
 import { Avatar, List, Sheet, SheetHeader, T } from '@/components/ui.tsx';
 import { space, useTheme } from '@/theme/index.tsx';
+import { IngredientRow } from './RecipeBody.tsx';
 
 const row = { flexDirection: 'row', alignItems: 'center', gap: space(4), minHeight: 44, paddingVertical: space(2), paddingHorizontal: space(6) } as const;
 
@@ -83,12 +84,7 @@ export function PortionSplit({ open, onClose, plates, recipe, ingredients }: {
                   {groups.map((g) => {
                     const plate = { factors: p.factors, servings: p.servings };
                     const lines = g.map((l) => ({ ...l, quantity: potQuantity(l, recipeServings, plate, catalog) }));
-                    return (
-                      <View key={g[0].id} style={row}>
-                        <T weight="600" numberOfLines={1} style={{ width: 84, fontVariant: ['tabular-nums'] }}>{linesAmount(lines, catalog?.find(g[0].name))}</T>
-                        <T style={{ flex: 1 }}>{ingredientName(g[0], locale)}</T>
-                      </View>
-                    );
+                    return <IngredientRow key={g[0].id} amount={linesAmount(lines, catalog?.find(g[0].name))} name={ingredientName(g[0], locale)} />;
                   })}
                 </List>
               )}

@@ -16,12 +16,12 @@ import { APPLIANCE_LABEL } from '@shared/lib/equipment.ts';
 import { searchProducts, useGroceryCatalog } from '@shared/lib/products.ts';
 import type { Aisle, Store } from '@shared/lib/types.ts';
 import {
-  Button, Chip, confirmSheet, Field, Icon, IconButton, Input, List, ListRow, Screen, SearchField, Section, Segmented, Sheet, SheetHeader, Spinner, T,
+  Button, Chip, ChipRow, confirmSheet, Field, Icon, IconButton, Input, List, ListRow, ReorderButtons, Screen, SearchField, Section, Segmented, Sheet, SheetHeader, Spinner, T,
 } from '@/components/ui.tsx';
-import { ChipRow } from '@/features/onboarding/Step.tsx';
 import { EaterList } from '@/features/us/EaterList.tsx';
 import { MemberList } from '@/features/us/Members.tsx';
 import { space, useTheme } from '@/theme/index.tsx';
+import { PickResults } from '@/features/us/PickResults.tsx';
 
 /** A row of the "Aisles and stores" order: an aisle or a store. */
 type ListSection = { kind: 'aisle'; aisle: Aisle } | { kind: 'store'; store: Store };
@@ -167,23 +167,23 @@ export default function UsHousehold() {
       {/* The kitchen belongs to the household, not to one person (it was under Preferences). */}
       <Section label={t('settings.kitchen')}>
         <List>
-          <ListRow key="equipment" href="/us/equipment" tile="sage" icon={<Icon name="pot" size={18} color={c['sage-strong']} />}
+          <ListRow key="equipment" href="/us/equipment" tile="sage" icon="pot"
             title={t('us.equipment')} meta={equipmentMeta} />
-          <ListRow key="staples" tile="sage" icon={<Icon name="home" size={18} color={c['sage-strong']} />} title={t('settings.staplesRow')}
+          <ListRow key="staples" tile="sage" icon="home" title={t('settings.staplesRow')}
             value={tn('settings.items', staples.length)} chevron onPress={() => setOpen('staples')} />
         </List>
       </Section>
 
       <Section label={t('settings.groceries')}>
         <List>
-          <ListRow key="aisles" tile="sage" icon={<Icon name="basket" size={18} color={c['sage-strong']} />} title={t('settings.aisleOrder')}
+          <ListRow key="aisles" tile="sage" icon="basket" title={t('settings.aisleOrder')}
             value={sections.length || undefined} chevron onPress={() => setOpen('aisles')} />
         </List>
       </Section>
 
       <Section label={t('settings.programme')}>
         <List>
-          <ListRow key="plan" href="/us/plan" tile="accent" icon={<Icon name="calendar" size={18} color={c['accent-text']} />} title={t('plan.title')} />
+          <ListRow key="plan" href="/us/plan" tile="accent" icon="calendar" title={t('plan.title')} />
         </List>
       </Section>
 
@@ -211,7 +211,7 @@ export default function UsHousehold() {
 
       <Sheet open={open === 'staples'} onClose={() => setOpen(null)} label={t('settings.staplesRow')} full>
         <SheetHeader title={t('settings.staplesRow')} subtitle={t('settings.staplesHint')}
-          action={<Button small variant="text" onPress={() => setOpen(null)}>{t('app.done')}</Button>} />
+          onDone={() => setOpen(null)} />
         <View style={{ gap: space(4) }}>
           <List>
             <ListRow key="pantry" title={t('settings.staplesByGroup')} chevron
@@ -219,16 +219,10 @@ export default function UsHousehold() {
           </List>
           <SearchField value={stapleQuery} onChange={setStapleQuery} placeholder={t('tastes.addPlaceholder')} label={t('settings.staples')}
             onEnter={() => stapleResults[0] && void addStaple(stapleResults[0])} />
-          {stapleQuery.trim() !== '' && stapleResults.length > 0 && (
-            <List>
-              {stapleResults.map((p) => (
-                <ListRow key={p.id} title={productName(p, locale)} trailing={<Icon name="plus" size={20} />} onPress={() => void addStaple(p)} />
-              ))}
-            </List>
-          )}
+          {stapleQuery.trim() !== '' && <PickResults products={stapleResults} onProduct={(p) => void addStaple(p)} />}
           <ChipRow>
             {staples.map((x) => (
-              <Chip key={x.id} onRemove={() => void removeStaple(x.id)} removeLabel={`${t('app.delete')} ${x.label}`}>{x.label}</Chip>
+              <Chip key={x.id} onRemove={() => void removeStaple(x.id)}>{x.label}</Chip>
             ))}
           </ChipRow>
         </View>
@@ -236,7 +230,7 @@ export default function UsHousehold() {
 
       <Sheet open={open === 'aisles'} onClose={() => setOpen(null)} label={t('settings.aisleOrder')}>
         <SheetHeader title={t('settings.aisleOrder')} subtitle={t('settings.aisleOrderHint')}
-          action={<Button small variant="text" onPress={() => setOpen(null)}>{t('app.done')}</Button>} />
+          onDone={() => setOpen(null)} />
         {!data ? <Spinner /> : (
           <List>
             {sections.map((x, i) => (
@@ -249,12 +243,8 @@ export default function UsHousehold() {
                     {x.kind === 'store' && (
                       <IconButton name="trash" size={18} label={`${t('app.delete')} ${x.store.name}`} onPress={() => void removeStore(x.store)} />
                     )}
-                    <View style={{ opacity: i === 0 ? 0.3 : 1 }}>
-                      <IconButton name="up" size={18} label={`${t('settings.moveUp')} ${sectionName(x)}`} onPress={() => void move(i, -1)} />
-                    </View>
-                    <View style={{ opacity: i === sections.length - 1 ? 0.3 : 1 }}>
-                      <IconButton name="down" size={18} label={`${t('settings.moveDown')} ${sectionName(x)}`} onPress={() => void move(i, 1)} />
-                    </View>
+                    <ReorderButtons index={i} count={sections.length} onMove={(by) => void move(i, by)}
+                      upLabel={`${t('settings.moveUp')} ${sectionName(x)}`} downLabel={`${t('settings.moveDown')} ${sectionName(x)}`} />
                   </View>
                 )} />
             ))}
@@ -270,7 +260,7 @@ export default function UsHousehold() {
       </Sheet>
 
       <Sheet open={open === 'timezone'} onClose={() => setOpen(null)} label={t('settings.timezone')} full>
-        <SheetHeader title={t('settings.timezone')} action={<Button small variant="text" onPress={() => setOpen(null)}>{t('app.done')}</Button>} />
+        <SheetHeader title={t('settings.timezone')} onDone={() => setOpen(null)} />
         <View style={{ gap: space(4) }}>
           <SearchField value={zoneQuery} onChange={setZoneQuery} placeholder={t('settings.timezone')} label={t('settings.timezone')} />
           <List>

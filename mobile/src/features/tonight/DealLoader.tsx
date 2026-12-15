@@ -9,9 +9,9 @@
 // button row), so the deck sits where the Swipe card grows from in the
 // reveal (Swipe.tsx).
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentRef } from 'react';
-import { AccessibilityInfo, Platform, Text, View } from 'react-native';
+import { AccessibilityInfo, Platform, StyleSheet, Text, View } from 'react-native';
 import Animated, {
-  Easing, FadeIn, FadeOut, interpolateColor, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming, type SharedValue,
+  Easing, FadeIn, FadeOut, interpolateColor, useAnimatedStyle, useDerivedValue, useSharedValue, withRepeat, withTiming, type SharedValue,
 } from 'react-native-reanimated';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,6 +22,7 @@ import {
 } from '@shared/lib/dealLoader.ts';
 import { TRICK_DISH } from '@shared/lib/deckArt.ts';
 import { AvatarPair, Icon, T, TabHeader, photoUrl } from '@/components/ui.tsx';
+import { useStill } from '@/lib/motion.ts';
 import { space, useTheme } from '@/theme/index.tsx';
 
 /** A cubic-bezier easing that runs on the UI thread (CSS's cubic-bezier(x1, y1, x2, y2)). */
@@ -84,13 +85,18 @@ function DeckCard({ kind, index, clock, stop, gather, starts }: {
   gather: SharedValue<number>; starts: SharedValue<Start[] | null>;
 }) {
   const spec = LOADERS[kind];
+  const trickDish = kind === 'trick' && index === DISH;
+  // The card's pose this frame, worked out once for the styles below.
+  const pose = useDerivedValue(() => {
+    const held = stop.get();
+    return cardPose(kind, index, clock.get(), held < 0 ? null : held);
+  });
   const style = useAnimatedStyle(() => {
     const st = starts.get()?.[index];
     const g = gather.get();
     // Gathering, before the deck has been measured: not shown yet.
     if (g < 1 && !st) return { opacity: 0 };
-    const held = stop.get();
-    const p = cardPose(kind, index, clock.get(), held < 0 ? null : held);
+    const p = pose.get();
     if (st && g < 1) {
       return {
         zIndex: p.z,
@@ -118,20 +124,19 @@ function DeckCard({ kind, index, clock, stop, gather, starts }: {
   const turn = useAnimatedStyle(() => {
     const st = starts.get()?.[index];
     if (st && gather.get() < 1) return { transform: [{ perspective: 900 }, { rotateY: '0deg' }] };
-    const held = stop.get();
-    const ry = cardPose(kind, index, clock.get(), held < 0 ? null : held).ry;
+    const ry = pose.get().ry;
     return { transform: [{ perspective: 900 }, { rotateY: `${ry}deg` }] };
   });
   // Turned past halfway, the face shows (backface hiding isn't dependable on Android).
+  // Only the trick's dish card has a face: the others skip the work.
   const shows = (face: boolean) => () => {
     'worklet';
-    const held = stop.get();
-    const ry = cardPose(kind, index, clock.get(), held < 0 ? null : held).ry;
+    if (!trickDish) return {};
+    const ry = pose.get().ry;
     return { opacity: (Math.cos((ry * Math.PI) / 180) < 0) === face ? 1 : 0 };
   };
   const back = useAnimatedStyle(shows(false));
   const face = useAnimatedStyle(shows(true));
-  const trickDish = kind === 'trick' && index === DISH;
   return (
     <Animated.View style={[{
       position: 'absolute', left: -spec.width / 2, top: -spec.height / 2, width: spec.width, height: spec.height,
@@ -143,7 +148,7 @@ function DeckCard({ kind, index, clock, stop, gather, starts }: {
         </Animated.View>
         {trickDish && (
           <Animated.View style={[{
-            position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, transform: [{ rotateY: '180deg' }],
+            ...StyleSheet.absoluteFill, transform: [{ rotateY: '180deg' }],
             borderRadius: spec.radius, borderWidth: 4, borderColor: '#fff', backgroundColor: '#fff', overflow: 'hidden',
             boxShadow: '0 1px 1px rgba(90,25,10,0.2), 0 10px 24px rgba(90,25,10,0.16)',
           }, face]}>
@@ -233,12 +238,13 @@ export function DealLoader({ title, people, lines, onBegin, from, stopAt, firstD
   const { t, list } = useI18n();
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const still = useReducedMotion();
+  const still = useStill();
   // Picked as the loader opens; with reduced motion, a still deck.
   const [kind] = useState<LoaderKind>(() => (still ? 'cut' : pickLoader(firstDeck)));
   const spec = LOADERS[kind];
-  // The card trick has its own overline and lines, scripted to its motion.
-  const shown = kind === 'cardTrick' ? list('deal.cardTrick') : lines;
+  // The card trick has its own overline and lines, scripted to its motion; once it goes on into
+  // Cut & mix, "Still shuffling…".
+  const shown = kind === 'cardTrick' ? [...list('deal.cardTrick'), t('deal.still')] : lines;
   const times = copyTimes(kind);
   const gathering = !!from && !still;
   const [step, setStep] = useState(-1);
@@ -296,8 +302,8 @@ export function DealLoader({ title, people, lines, onBegin, from, stopAt, firstD
   // Over Ce soir, laid out like the Swipe screen (Screen with tabs, not scrolling). The title
   // shows at once, right over Ce soir's; its overline, the avatars and the paper fade in.
   return (
-    <Animated.View exiting={FadeOut.duration(GATHER.out)} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
-      <Animated.View entering={fade} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: c.paper }} />
+    <Animated.View exiting={FadeOut.duration(GATHER.out)} style={StyleSheet.absoluteFill}>
+      <Animated.View entering={fade} style={{ ...StyleSheet.absoluteFill, backgroundColor: c.paper }} />
       <View style={{
         flex: 1, gap: space(5), paddingTop: insets.top + space(4), paddingHorizontal: space(7), paddingBottom: insets.bottom + space(7) + 110,
       }}>

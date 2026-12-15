@@ -13,6 +13,7 @@ import { learnStaples as recordChoices, loadProposalsMany, putLinesOnList, type 
 import { potQuantity } from '@shared/lib/portion.ts';
 import { ingredientName, useGroceryCatalog } from '@shared/lib/products.ts';
 import { toggled } from '@shared/lib/sets.ts';
+import { listFormat } from '@shared/lib/text.ts';
 import type { RecipeIngredient } from '@shared/lib/types.ts';
 import { useAmount } from '@shared/lib/units.ts';
 import { useAsync } from '@shared/lib/useAsync.ts';
@@ -20,12 +21,6 @@ import { Button, Checkbox, List, ListRow, Sheet, SheetHeader, Spinner, toast } f
 import { space } from '@/theme/index.tsx';
 
 export { loadProposals, loadProposalsMany, type MealForList } from '@shared/lib/listProposals.ts';
-
-/** "a, b and c" in the app's language, where the engine knows how. */
-export function listFormat(items: string[], locale: string): string {
-  const LF = (Intl as { ListFormat?: new (l: string) => { format: (x: string[]) => string } }).ListFormat;
-  return LF ? new LF(locale).format(items) : items.join(', ');
-}
 
 /**
  * Every ingredient of the meals, one line per product and unit however many

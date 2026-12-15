@@ -4,8 +4,7 @@ import { View } from 'react-native';
 import { useI18n } from '@platform/i18n';
 import { useTasteSheet, type TasteItem, type TasteVerdict } from '@shared/lib/tasteSheet.ts';
 import type { TasteRule } from '@shared/lib/types.ts';
-import { Button, Chip, SearchField, Sheet, SheetHeader, T } from '@/components/ui.tsx';
-import { ChipRow } from '@/features/onboarding/Step.tsx';
+import { Button, Chip, ChipRow, SearchField, Sheet, SheetHeader, T } from '@/components/ui.tsx';
 import { space } from '@/theme/index.tsx';
 
 export function TasteSheet({ kind, rules, onClose, onSaved }: {

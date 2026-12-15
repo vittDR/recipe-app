@@ -4,30 +4,21 @@
 // one. Rules live in @logic/tags.ts.
 import { useMemo } from 'react';
 import { TagCatalog, type TagEntry } from '@logic/tags.ts';
-import { cachedCatalogue, peekCatalogue, readCache, writeCache } from './cache.ts';
+import { peekCatalogue, readCache, sharedCatalogue, writeCache } from './cache.ts';
 import { useLive } from '@platform/hooks';
 import { must, supabase } from '@platform/supabase';
 
 const ownKey = (hid: string) => `household:${hid}:tags`;
 
-let sharedTags: Promise<TagEntry[]> | null = null;
-
-function loadSharedTags(): Promise<TagEntry[]> {
-  sharedTags ??= cachedCatalogue<TagEntry[]>(
-    'tags',
-    async () => must(await supabase.from('tag_catalog').select('*').is('household_id', null)) as TagEntry[],
-    (fresh) => { sharedTags = Promise.resolve(fresh); },
-  ).catch((e) => {
-    sharedTags = null;
-    throw e;
-  });
-  return sharedTags;
-}
+const sharedTags = sharedCatalogue<TagEntry[]>(
+  'tags',
+  async () => must(await supabase.from('tag_catalog').select('*').is('household_id', null)) as TagEntry[],
+);
 
 export function useTags(hid: string): { tags: TagCatalog | null; reload: () => Promise<void> } {
   const { data, reload } = useLive<TagEntry[]>(`tags:${hid}`, async () => {
     const [shared, own] = await Promise.all([
-      loadSharedTags(),
+      sharedTags.load(),
       supabase.from('tag_catalog').select('*').eq('household_id', hid),
     ]);
     const mine = must(own) as TagEntry[];

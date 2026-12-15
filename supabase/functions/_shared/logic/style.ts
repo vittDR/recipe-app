@@ -34,6 +34,7 @@ import { PLATE_AXES, type Plate, plateDistance } from './plate.ts';
 import { dishFeature, PROFILE_HALF_LIFE_DAYS, type Signal, type StyleLevel } from './profile.ts';
 import { DAY_MS, decay } from './time.ts';
 import { clampFrequency, MAX_FREQUENCY } from './frequency.ts';
+import { shuffle } from './random.ts';
 
 /** A quiz answer's frequency: not for me, now and then, regularly, a favourite. */
 export const FREQUENCY = { pass: 0, sometimes: 1, yes: 3, must: 4 } as const;
@@ -596,13 +597,7 @@ function sampleWeighted(items: QuizCandidate[], n: number, random: () => number)
 
 /** Up to n items, at random. */
 function sample<T>(items: T[], n: number, random: () => number): T[] {
-  if (items.length <= n) return items;
-  const copy = [...items];
-  for (let i = 0; i < n; i++) {
-    const j = i + Math.floor(random() * (copy.length - i));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy.slice(0, n);
+  return items.length <= n ? items : shuffle(items, random, n);
 }
 
 /** Two dishes make a pair when they share a protein and differ in plate at least this much. */

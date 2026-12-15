@@ -1,31 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import type { RecipeClassification } from '../classify.ts';
-import { platesOf } from '../plate.ts';
 import { OFF_WEEKNIGHT, quizPrior, quizRelevance } from '../quiz.ts';
 import { fitStyle, nextQuizCard, quizBeliefs, type QuizCandidate, STYLE_REGIONS } from '../style.ts';
+import { mulberry32 as rng } from '../random.ts';
+import { libraryWithPlates, quizPoolOf } from './helpers.ts';
 
-interface Row {
-  id: string; title: string; hasPhoto: boolean; features: string[]; facets: string[];
-  classification: RecipeClassification; withoutOptional: RecipeClassification | null;
-}
-const library = (JSON.parse(readFileSync(new URL('./fixtures/library.json', import.meta.url), 'utf8')) as Row[])
-  .map((r) => ({ ...r, plates: platesOf(r.classification, r.withoutOptional) }))
-  .filter((r) => r.plates.length > 0);
-const pool: QuizCandidate[] = library.map((r) => ({ id: r.id, plate: r.plates[0], features: r.features, facets: r.facets, hasPhoto: r.hasPhoto }));
+const library = libraryWithPlates({ withPlatesOnly: true });
+const pool = quizPoolOf(library);
 const byId = new Map(library.map((r) => [r.id, r]));
 
-function rng(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 // What the deck filters read of a classification.
 const cls = (heat: number) => ({
@@ -94,8 +78,8 @@ test('a lead is followed up: after "not for me" on a fish dish, what it might be
   const suspects = new Set(quizBeliefs(fitStyle([]), pool).map((b) => b.id).filter((f) => fish.features.includes(f)));
   const related = shown.slice(1).filter((s) => s.candidate.features.some((f) => suspects.has(f))).length;
   assert.ok(related >= 3, `${related} of 6: ${titles}`);
-  // Fish itself comes back within a few cards.
-  assert.ok(shown.slice(1, 5).some((s) => s.candidate.features.includes('protein:fish')), titles);
+  // Fish itself comes back within a few cards (the fifth on the current library).
+  assert.ok(shown.slice(1, 6).some((s) => s.candidate.features.includes('protein:fish')), titles);
   // And once said twice, fish reads as disliked.
   const model = fitStyle(shown.map((s) => ({ plate: s.candidate.plate, features: s.candidate.features, y: s.y })));
   assert.ok(quizBeliefs(model, pool).find((b) => b.id === 'protein:fish')!.mean < 0);

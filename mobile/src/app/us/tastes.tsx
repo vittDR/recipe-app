@@ -5,34 +5,23 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
 import { useRouter } from 'expo-router';
+import { parseSectionKey } from '@logic/groceries.ts';
 import { productName, searchGroups, type IngredientGroup, type Product } from '@logic/products.ts';
 import { useLive, useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
-import { avoidsGarlic, groupName, searchProducts, useGroceryCatalog, useIngredientGroups, type GroceryCatalog } from '@shared/lib/products.ts';
+import { avoidsGarlic, createHouseholdProduct, groupName, searchProducts, useGroceryCatalog, useIngredientGroups, type GroceryCatalog } from '@shared/lib/products.ts';
 import { TASTE_SUGGESTED, TASTE_SUGGESTED_GROUPS } from '@shared/lib/tasteLists.ts';
-import type { Diet, TasteRule } from '@shared/lib/types.ts';
-import { Button, Chip, CreateRow, Icon, List, ListRow, Screen, SearchField, Section, T, toast } from '@/components/ui.tsx';
+import { useRuleName } from '@shared/lib/people.ts';
+import type { TasteRule } from '@shared/lib/types.ts';
+import { dietOf } from '@shared/lib/diet.ts';
+import { Button, Chip, ChipRow, List, ListRow, Screen, SearchField, Section, T, toast } from '@/components/ui.tsx';
 import { CreateItemSheet } from '@/features/groceries/GrocerySheets.tsx';
-import { ChipRow } from '@/features/onboarding/Step.tsx';
-import { space, useTheme } from '@/theme/index.tsx';
+import { PickResults } from '@/features/us/PickResults.tsx';
+import { space } from '@/theme/index.tsx';
 
 const RESULTS = 5;
-
-/** A rule's name: its group or catalogue item in the app's language, else the text it was saved with. */
-function useRuleName() {
-  const { locale } = useI18n();
-  const { household } = useSession();
-  const { data: catalog } = useGroceryCatalog(household!.id);
-  const { data: groups } = useIngredientGroups();
-  return (r: TasteRule) => {
-    const g = r.group_key ? groups?.find((x) => x.key === r.group_key) : undefined;
-    if (g) return groupName(g, locale);
-    const p = r.product_id ? catalog?.index.get(r.product_id) : undefined;
-    return p ? productName(p, locale) : r.value;
-  };
-}
 
 function RuleList({ kind, rules, catalog, groups, onAdd, onAddGroup, onCreate, onRemove }: {
   kind: 'never' | 'love';
@@ -78,7 +67,7 @@ function RuleList({ kind, rules, catalog, groups, onAdd, onAddGroup, onCreate, o
       <View style={{ gap: space(4) }}>
         <ChipRow>
           {mine.map((r) => (
-            <Chip key={r.id} pressed onRemove={() => onRemove(r)} removeLabel={`${t('app.delete')} ${nameOf(r)}`}>{nameOf(r)}</Chip>
+            <Chip key={r.id} pressed onRemove={() => onRemove(r)}>{nameOf(r)}</Chip>
           ))}
           {groupSuggestions.map((g) => (
             <Chip key={g.key} onPress={() => onAddGroup(g)}>{`+ ${groupName(g, locale)}`}</Chip>
@@ -90,19 +79,9 @@ function RuleList({ kind, rules, catalog, groups, onAdd, onAddGroup, onCreate, o
         {kind === 'never' && avoidsGarlic(mine, catalog) && <T v="footnote" color="muted">{t('tastes.garlicWarning')}</T>}
         <SearchField value={query} onChange={setQuery} placeholder={t('tastes.addPlaceholder')} label={label}
           onEnter={() => (groupResults[0] ? pickGroup(groupResults[0]) : results[0] ? pick(results[0]) : typed && !exact && create())} />
-        {typed !== '' && (groupResults.length > 0 || results.length > 0 || !exact) && (
-          <List>
-            {groupResults.map((g) => (
-              <ListRow key={g.key} title={groupName(g, locale)} meta={t('tastes.groupMeta', { n: g.ingredients.length })}
-                trailing={<Icon name="plus" size={20} />} onPress={() => pickGroup(g)} />
-            ))}
-            {results.map((p) => (
-              <ListRow key={p.id} title={productName(p, locale)} trailing={<Icon name="plus" size={20} />} onPress={() => pick(p)} />
-            ))}
-            {!exact && (
-              <CreateRow key="create" title={t('groceries.createRow', { name: typed })} meta={t('groceries.createRowHint')} onPress={create} />
-            )}
-          </List>
+        {typed !== '' && (
+          <PickResults groups={groupResults} products={results} onGroup={pickGroup} onProduct={pick}
+            create={exact ? undefined : { name: typed, onPress: create }} />
         )}
       </View>
     </Section>
@@ -111,7 +90,6 @@ function RuleList({ kind, rules, catalog, groups, onAdd, onAddGroup, onCreate, o
 
 export default function UsTastes() {
   const { t } = useI18n();
-  const { c } = useTheme();
   const { userId, household, isCatalogAdmin } = useSession();
   const router = useRouter();
   const save = useSave();
@@ -122,7 +100,7 @@ export default function UsTastes() {
     must(await supabase.from('taste_rules').select('*').eq('user_id', userId!).order('created_at')) as TasteRule[]);
   const rules = data ?? [];
 
-  const diet = (rules.find((r) => r.kind === 'diet')?.value ?? 'everything') as Diet;
+  const diet = dietOf(rules);
   const addRule = async (kind: 'never' | 'love', value: string, productId: string) => {
     await save(supabase.from('taste_rules').upsert({ user_id: userId, kind, value, product_id: productId }, { onConflict: 'user_id,kind,value' }));
     await reload();
@@ -136,10 +114,8 @@ export default function UsTastes() {
   // A new household item, as from the groceries search, then the rule on it.
   const create = async (kind: 'never' | 'love', { name, section, unit }: { name: string; section: string; unit: string | null }) => {
     setCreating(null);
-    const store = section.startsWith('store:') ? section.slice('store:'.length) : null;
-    const { data: id, error } = await supabase.rpc('create_household_product', {
-      p_id: randomUUID(), p_name: name, p_aisle: store ? 'other' : section, p_unit: unit, p_store: store,
-    });
+    const { store, aisle } = parseSectionKey(section);
+    const { data: id, error } = await createHouseholdProduct({ id: randomUUID(), name, aisle: aisle ?? 'other', unit, store });
     if (error || !id) {
       toast(t('app.error'));
       return;
@@ -155,9 +131,9 @@ export default function UsTastes() {
     <Screen back="/us" title={t('tastes.title')} subtitle={t('tastes.subtitle')}
       footer={<Button block onPress={() => router.back()}>{t('app.done')}</Button>}>
       <List style={{ marginTop: space(7) }}>
-        <ListRow key="diet" href="/us/diet" tile="sage" icon={<Icon name="leaf" size={18} color={c['sage-strong']} />} title={t('tastes.diet')}
+        <ListRow key="diet" href="/us/diet" tile="sage" icon="leaf" title={t('tastes.diet')}
           meta={t(`tastes.diets.${diet}`)} />
-        <ListRow key="quiz" href="/us/quiz" tile="accent" icon={<Icon name="star" size={18} color={c['accent-text']} />} title={t('us.quizAgain')}
+        <ListRow key="quiz" href="/us/quiz" tile="accent" icon="star" title={t('us.quizAgain')}
           meta={t('us.quizMeta')} />
       </List>
       <RuleList kind="never" rules={rules} catalog={catalog} groups={groups ?? []}

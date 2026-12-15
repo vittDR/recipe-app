@@ -2,12 +2,12 @@
 // the steps where push can't work (a simulator, a build without an Expo project
 // ID): setup.ts CAN_PUSH.
 // The preview banners use the same copy as the real pushes.
-import { useState } from 'react';
 import { View } from 'react-native';
 import { Button, Icon, T } from '@/components/ui.tsx';
 import { useSetup } from '@/features/onboarding/setup.ts';
 import { Step } from '@/features/onboarding/Step.tsx';
 import { enablePush } from '@/lib/push';
+import { useBusy } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { radius, space, useTheme } from '@/theme/index.tsx';
@@ -37,15 +37,13 @@ export default function NotifyStep() {
   const { t } = useI18n();
   const { partners } = useSession();
   const setup = useSetup('notifications');
-  const [busy, setBusy] = useState(false);
+  const { busy, run } = useBusy();
   const partner = partners[0]?.profile.first_name || t('ob.notify.partner');
 
-  const enable = async () => {
-    setBusy(true);
+  const enable = () => run(async () => {
     await enablePush().catch(() => 'off');
-    setBusy(false);
     setup.next();
-  };
+  });
 
   return (
     <Step back={setup.back} progress={setup} onSkip={setup.next} title={t('ob.notify.title')} subtitle={t('ob.notify.subtitle')}

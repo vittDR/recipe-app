@@ -9,24 +9,17 @@
 //   scripts/supabase-sql.sh < roles-backfill.sql     # on the Supabase project
 // Running it again only fills what is still empty.
 
-import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { classifyRow } from '../supabase/functions/_shared/logic/classify.ts';
-import { Catalog, type CatalogEntry } from '../supabase/functions/_shared/logic/ingredients.ts';
 import { rolesOfRecipe } from '../supabase/functions/_shared/logic/roles.ts';
+import { loadCatalog, loadRecipes, lit } from './lib/db.ts';
 
 const out = process.argv[2];
 if (!out || out.startsWith('--')) throw new Error('usage: node scripts/backfill-roles.ts <out.sql>');
-const db = process.env.PGDATABASE ?? 'dineamite_test';
-const q = (sql: string) => JSON.parse(execFileSync('psql', ['-At', '-d', db, '-c', sql], { encoding: 'utf8', maxBuffer: 1 << 28 }));
+const catalog = loadCatalog();
+const rows = loadRecipes('r.*', `r.household_id is not null
+    and (r.whole is null or exists (select 1 from public.recipe_ingredients i where i.recipe_id = r.id and i.role is null))`);
 
-const catalog = new Catalog(q('select coalesce(json_agg(c), \'[]\') from public.ingredient_catalog c') as CatalogEntry[]);
-const rows = q(`select coalesce(json_agg(x), '[]') from (select r.*,
-  (select json_agg(i order by i.position) from public.recipe_ingredients i where i.recipe_id = r.id) recipe_ingredients
-  from public.recipes r where r.household_id is not null
-    and (r.whole is null or exists (select 1 from public.recipe_ingredients i where i.recipe_id = r.id and i.role is null))) x`);
-
-const lit = (v: string) => `'${v.replace(/'/g, "''")}'`;
 const wholeRows: string[] = [];
 const lineRows: string[] = [];
 for (const r of rows) {

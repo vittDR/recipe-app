@@ -4,12 +4,12 @@
 // extra_eaters: household_eaters at the table (absent: all of them).
 // guests: people eating here exceptionally, one plain portion each (0 to portions.ts MAX_GUESTS; absent: none).
 
-import { json, requireMember, serve, serviceClient } from '../_shared/http.ts';
+import { json, readObject, requireMember, rollback, serve, serviceClient } from '../_shared/http.ts';
 import { buildDeck, OCCASIONAL_DAYS, ROTATION_DAYS, type CandidateRecipe, type DeckMember, type Diet, type Mood, type RecipeHistory } from '../_shared/logic/deck.ts';
 import { deckFacets, normaliseFilters } from '../_shared/logic/deckFilters.ts';
 import { normaliseEquipment } from '../_shared/logic/facets.ts';
 import { classifyColumns, classifyRow, isHealthy, seasonOfMonth, storedClassification, type ClassifiableRow } from '../_shared/logic/classify.ts';
-import { Catalog, type CatalogEntry } from '../_shared/logic/ingredients.ts';
+import { Catalog, type CatalogEntry, dietClassOf } from '../_shared/logic/ingredients.ts';
 import { recipeFeatures } from '../_shared/logic/preferences.ts';
 import { macrosOf, type RecipeMacros, splitPot, tableGuests, targetsOf } from '../_shared/logic/portions.ts';
 import {
@@ -57,8 +57,7 @@ serve(async (req) => {
   const { userId, householdId } = caller;
   const admin = serviceClient();
 
-  const raw = await req.json().catch(() => null);
-  const body = (raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}) as Record<string, unknown>;
+  const body = (await readObject(req)) ?? {};
   const mood: Mood = MOODS.includes(body.mood as Mood) ? body.mood as Mood : 'any';
   const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
   const maxMinutes = (num(body.max_minutes) ?? 0) > 0 ? Math.round(num(body.max_minutes)!) : null;
@@ -157,7 +156,6 @@ serve(async (req) => {
   const productIdsOf = (rs: { product_id: string | null; group_key: string | null }[]) =>
     ruleProductIds(rs, groups, (i) => productOfIngredient.get(i));
 
-  const dietOf = new Map((catalog.data ?? []).map((c) => [c.name as string, c.diet_class as 'veg' | 'fish' | 'meat']));
   const { data: versions, error: versionErr } = await admin.rpc('catalog_version');
   if (versionErr) return failed('catalog_version', versionErr);
   const ingredientCatalog = new Catalog((catalog.data ?? []) as CatalogEntry[], (versions as { ingredients?: string } | null)?.ingredients ?? null);
@@ -192,7 +190,6 @@ serve(async (req) => {
       featuresById.set(r.copied_from as string, features);
       platesById.set(r.copied_from as string, plates);
     }
-    const classes = ings.map((i) => dietOf.get(i.name));
     return {
       allIngredients: ings.map((i) => i.name.toLowerCase()),
       id: r.id,
@@ -201,7 +198,8 @@ serve(async (req) => {
       ingredientNames: names,
       productIds: ings.flatMap((i) => (i.product_id ? [i.product_id] : [])),
       optionalProductIds: optional.flatMap((i) => (i.product_id && !required.some((x) => x.product_id === i.product_id) ? [i.product_id] : [])),
-      dietClass: classes.includes('meat') ? 'meat' : classes.includes('fish') ? 'fish' : 'veg',
+      // As the app reads it (plurals, accents, contained names), not by exact catalogue name.
+      dietClass: dietClassOf(ings.map((i) => ingredientCatalog.find(i.name))),
       totalMin: r.total_min ?? null,
       equipment: normaliseEquipment(r.equipment),
       ...macrosOf(r, classification.nutrition, classification.parts),
@@ -239,7 +237,11 @@ serve(async (req) => {
   // An allergy stands for catalogue ingredients: an allergen for every ingredient and preparation
   // linked to it, a group for its ingredients, an ingredient for itself. Members and extra eaters alike.
   const linkedTo = new Map<string, string[]>();
-  for (const l of allergenLinks.data ?? []) linkedTo.set(l.allergen, [...(linkedTo.get(l.allergen) ?? []), l.ingredient as string]);
+  for (const l of allergenLinks.data ?? []) {
+    const list = linkedTo.get(l.allergen);
+    if (list) list.push(l.ingredient as string);
+    else linkedTo.set(l.allergen, [l.ingredient as string]);
+  }
   const allergyIngredients = (a: { allergen?: string | null; ingredient?: string | null; group_key?: string | null }): string[] =>
     a.ingredient ? [a.ingredient]
       : a.group_key ? groups.find((x) => x.key === a.group_key)?.ingredients ?? []
@@ -383,22 +385,19 @@ serve(async (req) => {
   ]);
   const insertFailed = inserts.find((r) => r.error);
   if (insertFailed) {
-    const { error: cleanupErr } = await admin.from('decks').delete().eq('id', deck.id);
-    // Left open, it would block the evening (one open deck per evening): say so loudly.
-    if (cleanupErr) console.error('decks cleanup', deck.id, cleanupErr.message);
+    // Left open, it would block the evening (one open deck per evening).
+    await rollback(admin, 'decks', deck.id);
     return failed('deck rows insert', insertFailed.error!);
   }
 
   const others = eaters.filter((u) => u !== userId);
   if (others.length) {
-    // A nice-to-have: the deck is dealt whether or not the others are told.
-    const { data: me, error: meErr } = await admin.from('profiles').select('first_name').eq('id', userId).single();
-    if (meErr) console.warn('profiles', meErr.message);
-    // Through enqueue_push, which skips people who turned this kind off.
+    // A nice-to-have: the deck is dealt whether or not the others are told. Through
+    // enqueue_push, which skips people who turned this kind off and adds the dealer's name.
     const { error: pushErr } = await admin.rpc('enqueue_push', {
-      p_users: others, p_kind: 'deck_dealt', p_payload: { deck_id: deck.id, name: me?.first_name ?? '' },
+      p_users: others, p_kind: 'deck_dealt', p_payload: { deck_id: deck.id }, p_from: userId,
     });
     if (pushErr) console.warn('enqueue_push', pushErr.message);
   }
   return json({ deck_id: deck.id, existing: false, cards: cards.length });
-});
+}, { methods: ['POST'] });

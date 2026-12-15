@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { buildDeck, type CandidateRecipe, type DeckMember } from '../deck.ts';
 import { buildProfile, type Signal } from '../profile.ts';
 import { diversePick, dietAdherence, fitWeight, similarity, tasteScore, uncertainty } from '../recommend.ts';
+import { candidate, isoDaysAgo } from './helpers.ts';
 
 const now = Date.UTC(2026, 10, 1);
-const at = (daysAgo = 0) => new Date(now - daysAgo * 86_400_000).toISOString();
+const at = (daysAgo = 0) => isoDaysAgo(now, daysAgo);
 
 const cheesyPasta = ['dish:pasta_dish', 'sauce:cheese', 'starch:pasta', 'protein:dairy', 'intent:comfort', 'intent:indulgent'];
 const leanFish = ['dish:plated', 'protein:fish', 'sauce:citrus', 'goal:lean', 'goal:high_protein', 'intent:light'];
@@ -86,10 +87,8 @@ test('diverse picks: a near-copy of a picked dish waits its turn', () => {
   assert.deepEqual(diversePick(items, 2, (x) => x.s, (x) => x.f).map((x) => x.id), ['stew 1', 'curry']);
 });
 
-const recipe = (id: string, features: string[], kcal: number, over: Partial<CandidateRecipe> = {}): CandidateRecipe => ({
-  id, title: id, tags: [], ingredientNames: [], dietClass: 'veg', totalMin: 30, kcalPerServing: kcal, proteinGPerServing: 40,
-  features, ...over,
-});
+const recipe = (id: string, features: string[], kcal: number, over: Partial<CandidateRecipe> = {}) =>
+  candidate(id, { kcalPerServing: kcal, features, ...over });
 
 test('a deck for someone who minds their diet still has a treat they would love', () => {
   const signals = dieter([{ kind: 'rating', rating: 'loved', features: cheesyPasta, at: at(5) }]);

@@ -8,8 +8,8 @@
 // The targets (calories, protein, and carbs, fat and fibre to switch on) and
 // the aim go back to Goals, on "Set my goals".
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, TextInput, View } from 'react-native';
-import Animated, { FadeIn, FadeInUp, ReduceMotion, SlideInLeft, SlideInRight, useReducedMotion } from 'react-native-reanimated';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import Animated, { FadeIn, FadeInUp, ReduceMotion, SlideInLeft, SlideInRight } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getLocales } from 'expo-localization';
@@ -20,6 +20,7 @@ import {
   CALC_DOTS, CALC_STEPS, dotIndex, isNumberStep, isOptionalStep, useMacroCalc, type CalcChoice, type CalcPart, type CalcStep,
 } from '@shared/lib/macroCalc.ts';
 import { Button, fitText, Icon, IconButton, Press, Segmented, T } from '@/components/ui.tsx';
+import { useStill } from '@/lib/motion.ts';
 import { radius, space, touch, useTheme, type Colors } from '@/theme/index.tsx';
 import { SkipButton, useKeyboardShown } from './Step.tsx';
 
@@ -144,7 +145,7 @@ function useCountUp(still: boolean): number {
 function Ring({ share, kcal, format }: { share: number; kcal: number; format: (n: number) => string }) {
   const { c } = useTheme();
   const { t } = useI18n();
-  const p = useCountUp(useReducedMotion());
+  const p = useCountUp(useStill());
   const r = 89;
   const around = 2 * Math.PI * r;
   return (
@@ -156,7 +157,7 @@ function Ring({ share, kcal, format }: { share: number; kcal: number; format: (n
             strokeDasharray={`${share * p * around} ${around}`} transform="rotate(-90 98 98)" />
         )}
       </Svg>
-      <View style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name="bolt" size={22} strokeWidth={2.2} color={c.accent} />
         <T style={{ marginTop: 2, fontSize: 46, lineHeight: 50, fontWeight: '700', letterSpacing: -1.4, fontVariant: ['tabular-nums'] }}>{format(Math.round(kcal * p))}</T>
         <T color="muted" weight="600" style={{ fontSize: 13.5, lineHeight: 18 }}>{t('macroHelp.perDinner')}</T>
@@ -213,7 +214,7 @@ export function MacroHelper({ page, onPage, onClose, onUse }: {
   const { t } = useI18n();
   const { c, shadow } = useTheme();
   const insets = useSafeAreaInsets();
-  const still = useReducedMotion();
+  const still = useStill();
   const [imperial] = useState(usesImperial);
   const calc = useMacroCalc({ imperial });
   const keeper = useRef<ComponentRef<typeof TextInput>>(null);

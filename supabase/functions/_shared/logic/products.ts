@@ -7,7 +7,7 @@ import type { Aisle, CatalogEntry } from './ingredients.ts';
 import { SHOP_UNITS, shopUnitsFor, unitDef, unitKey } from './units.ts';
 import { usShopAmount } from './measures.ts';
 import { measureSystemOf, type Region } from './region.ts';
-import { foldKey } from './text.ts';
+import { matchKey } from './text.ts';
 
 export interface Product {
   id: string;
@@ -48,20 +48,12 @@ export interface HouseholdProduct {
   hidden: boolean;
 }
 
-function singular(word: string): string {
-  if (word.length > 3 && /[sx]$/.test(word) && !word.endsWith('ss')) return word.slice(0, -1);
-  return word;
-}
-
 /**
- * Lowercase, no accents, punctuation as spaces, no plural s/x. Same as
- * public.product_key() in SQL, plus the plural folding.
+ * Lowercase, no accents, punctuation as spaces, no plurals (text.ts matchKey).
+ * Same as public.product_key() in SQL, plus the plural folding.
  */
 export function productKey(s: string): string {
-  return foldKey(s)
-    .split(' ')
-    .map(singular)
-    .join(' ');
+  return matchKey(s);
 }
 
 /** Display name: French first, English when asked and known; capitalised. */

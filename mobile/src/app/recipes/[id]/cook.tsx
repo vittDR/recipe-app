@@ -2,17 +2,17 @@
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCatalog, useLive, useWakeLock } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { must, supabase } from '@platform/supabase';
-import { fetchPortion, scaleLines, type Portion } from '@shared/lib/portion.ts';
-import { groupIngredients, INGREDIENT_SELECT, ingredientName } from '@shared/lib/products.ts';
+import { fetchPortion, potOf, scaleLines, type Portion } from '@shared/lib/portion.ts';
+import { groupIngredients, ingredientName, loadRecipeLines } from '@shared/lib/products.ts';
 import { recipeSteps, recipeTitle } from '@shared/lib/recipeText.ts';
 import type { Recipe, RecipeIngredient } from '@shared/lib/types.ts';
 import { useAmount } from '@shared/lib/units.ts';
 import { Button, ModeBar, ProgressBar, Spinner, T, useBack } from '@/components/ui.tsx';
+import { tick } from '@/lib/haptics.ts';
 import { space, type, useTheme } from '@/theme/index.tsx';
 
 export default function CookingScreen() {
@@ -26,24 +26,23 @@ export default function CookingScreen() {
   const [step, setStep] = useState(0);
   useWakeLock(true);
   const { data } = useLive<{ recipe: Recipe; ingredients: RecipeIngredient[]; portion: Portion | null }>(`cooking:${id}`, async () => {
-    const [r, i] = await Promise.all([
+    const [r, lines] = await Promise.all([
       supabase.from('recipes').select('*').eq('id', id).single(),
-      supabase.from('recipe_ingredients').select(INGREDIENT_SELECT).eq('recipe_id', id).order('position'),
+      loadRecipeLines(id),
     ]);
     const recipe = must(r) as Recipe;
-    const lines = must(i) as RecipeIngredient[];
     return { recipe, ingredients: lines, portion: await fetchPortion(recipe, lines) };
   });
 
   if (!data) return <Spinner full />;
   const { recipe, portion } = data;
   // What goes in the pot: everyone at the table, as on the recipe page.
-  const ingredients = scaleLines(data.ingredients, recipe.servings, portion && { factors: portion.pot_factors, servings: portion.pot_servings }, catalog);
+  const ingredients = scaleLines(data.ingredients, recipe.servings, potOf(portion), catalog);
   // Temperatures, volumes and lengths in the household's measures ("[[200 °C]]" → 400 °F in the US).
   const steps = stepsText(recipeSteps(recipe, locale), ingredients);
   const total = steps.length;
   const go = (to: number) => {
-    void Haptics.selectionAsync().catch(() => undefined);
+    tick();
     setStep(to);
   };
 

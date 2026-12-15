@@ -3,21 +3,20 @@
 import { useState } from 'react';
 import { Linking, ScrollView, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
-import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DIFFICULTIES, SPECIAL_EQUIPMENT } from '@logic/facets.ts';
 import { useI18n } from '@platform/i18n';
 import { type Draft as ImportDraft, useRecipeImport } from '@shared/lib/recipeImport.ts';
 import {
-  Button, Card, Chip, Field, fitText, Icon, Input, List, ListRow, ModeBar, Press, RecipePhoto, SectionHeading, Segmented, Sheet, SheetHeader,
-  Spinner, Switch, T, toast, useBack,
+  Button, Card, Chip, ChipRow, Field, fitText, Icon, Input, List, ListRow, ModeBar, Press, RecipePhoto, SectionHeading, Segmented, Sheet, SheetHeader, Spinner, Switch, T, toast, useBack,
 } from '@/components/ui.tsx';
 import { IngredientEditor } from '@/features/recipes/IngredientEditor.tsx';
 import { CameraDenied, pickPhoto, uploadPhoto, type PhotoSource, type PickedPhoto } from '@/features/recipes/photo.ts';
 import { hostOf } from '@/features/recipes/RecipeView.tsx';
 import { StepEditor } from '@/features/recipes/StepEditor.tsx';
 import { TagEditor } from '@/features/recipes/Tags.tsx';
+import { success, tick } from '@/lib/haptics.ts';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
 
 type Draft = ImportDraft<PickedPhoto>;
@@ -47,7 +46,7 @@ export default function ImportScreen() {
     startTyping: params.mode === 'type',
     startUrl: params.url ?? params.text ?? '',
     upload: uploadPhoto,
-    onSaved: () => void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined),
+    onSaved: success,
     toast,
   });
   const [sheet, setSheet] = useState<'time' | 'servings' | 'difficulty' | 'details' | null>(null);
@@ -74,7 +73,6 @@ export default function ImportScreen() {
     );
   }
 
-  const chips = { flexDirection: 'row', flexWrap: 'wrap', gap: space(2) } as const;
 
   return (
     <View style={{ flex: 1, backgroundColor: c.paper, paddingTop: insets.top + space(2) }}>
@@ -116,20 +114,20 @@ export default function ImportScreen() {
               </View>
               <View style={{ padding: space(5), gap: space(3) }}>
                 <T v="title-s" accessibilityRole="header">{form.title}</T>
-                <View style={chips}>
+                <ChipRow>
                   {total > 0 && <Chip variant="fact" icon="clock">{t('swipe.minutes', { n: total })}</Chip>}
                   <Chip variant="fact">{tn('import.ingredientsCount', form.pendingLines?.length ?? form.ingredients.length)}</Chip>
                   <Chip variant="fact">{tn('import.stepsCount', form.steps.length)}</Chip>
-                </View>
+                </ChipRow>
                 {form.tags.length > 0 && (
-                  <View style={chips}>
+                  <ChipRow>
                     {form.tags.map((name) => (
                       <Chip key={name} variant="suggested" icon="sparkle" onRemove={() => update({ tags: form.tags.filter((x) => x !== name) })}
                         removeLabel={t('tags.remove', { tag: tagCatalog?.label(name, locale) ?? name })}>
                         {tagCatalog?.label(name, locale) ?? name}
                       </Chip>
                     ))}
-                  </View>
+                  </ChipRow>
                 )}
               </View>
             </Card>
@@ -151,7 +149,7 @@ export default function ImportScreen() {
             <TextInput value={form.title} placeholder={t('import.namePlaceholder')} accessibilityLabel={t('import.titleField')}
               placeholderTextColor={c.faint} onChangeText={(title) => update({ title })} returnKeyType="done"
               style={[type['title-m'], { color: c.ink, paddingVertical: space(3), marginTop: space(5) }]} />
-            <View style={[chips, { marginTop: space(3) }]}>
+            <ChipRow style={{ marginTop: space(3) }}>
               <Chip variant={total ? undefined : 'dashed'} icon="clock" onPress={() => setSheet('time')}>
                 {total ? t('swipe.minutes', { n: total }) : t('import.time')}
               </Chip>
@@ -159,7 +157,7 @@ export default function ImportScreen() {
               <Chip variant={form.difficulty ? undefined : 'dashed'} icon="chart" onPress={() => setSheet('difficulty')}>
                 {form.difficulty ? t(`recipe.${form.difficulty}`) : t('import.difficultyField')}
               </Chip>
-            </View>
+            </ChipRow>
 
             <SectionHeading count={form.ingredients.length || undefined}>{t('import.ingredientsField')}</SectionHeading>
             {form.pendingLines ? <Spinner /> : (
@@ -169,7 +167,7 @@ export default function ImportScreen() {
             <StepEditor steps={form.steps} onChange={(steps) => update({ steps })} />
 
             <List style={{ marginTop: space(8) }}>
-              <ListRow tile="accent" icon={<Icon name="gear" size={18} color={c['accent-text']} />} title={t('import.details')} meta={t('import.detailsHint')}
+              <ListRow tile="accent" icon="gear" title={t('import.details')} meta={t('import.detailsHint')}
                 onPress={() => setSheet('details')} chevron />
             </List>
           </View>
@@ -202,11 +200,11 @@ export default function ImportScreen() {
           </Sheet>
           <Sheet open={sheet === 'difficulty'} onClose={() => setSheet(null)} label={t('import.difficultyField')}>
             <SheetHeader title={t('import.difficultyField')} />
-            <View style={chips}>
+            <ChipRow>
               {DIFFICULTIES.map((d) => (
                 <Chip key={d} pressed={form.difficulty === d} onPress={() => { update({ difficulty: d }); setSheet(null); }}>{t(`recipe.${d}`)}</Chip>
               ))}
-            </View>
+            </ChipRow>
           </Sheet>
           <Sheet open={sheet === 'details'} onClose={() => setSheet(null)} label={t('import.details')}>
             <SheetHeader title={t('import.details')} subtitle={t('import.detailsSub')} />
@@ -225,11 +223,11 @@ export default function ImportScreen() {
                   trailing={<Switch checked={form.oven} label={t('import.ovenField')} onChange={(oven) => update({ oven })} />} />
               </List>
               <Field label={t('import.specialField')}>
-                <View style={chips}>
+                <ChipRow>
                   {SPECIAL_EQUIPMENT.map((item) => (
                     <Chip key={item} pressed={form.special.includes(item)} onPress={() => toggleSpecial(item)}>{t(`equipment.${item}`)}</Chip>
                   ))}
-                </View>
+                </ChipRow>
               </Field>
             </View>
             <Button block style={{ marginTop: space(7) }} onPress={() => setSheet(null)}>{t('import.done')}</Button>
@@ -246,7 +244,7 @@ function BigStepper({ value, onChange, min, max, step, unit }: {
 }) {
   const { c, shadow, scheme } = useTheme();
   const round = (name: 'minus' | 'plus', label: string, onPress: () => void) => (
-    <Press accessibilityLabel={label} onPress={() => { void Haptics.selectionAsync().catch(() => undefined); onPress(); }}
+    <Press accessibilityLabel={label} onPress={() => { tick(); onPress(); }}
       style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: c.surface, boxShadow: shadow.card }}>
       <Icon name={name} size={20} color={c.ink} />
     </Press>
@@ -294,8 +292,8 @@ function PhotoPicker({ image, onPick }: { image: string | null; onPick: (photo: 
     <Sheet open={asking} onClose={() => setAsking(false)} label={t('import.addPhoto')}>
       <SheetHeader title={t('import.addPhoto')} />
       <List>
-        <ListRow onPress={() => void take('camera')} tile="accent" icon={<Icon name="camera" size={18} color={c['accent-text']} />} title={t('import.takePhoto')} />
-        <ListRow onPress={() => void take('library')} tile="plain" icon={<Icon name="book" size={18} color={c['ink-2']} />} title={t('import.choosePhoto')} />
+        <ListRow onPress={() => void take('camera')} tile="accent" icon="camera" title={t('import.takePhoto')} />
+        <ListRow onPress={() => void take('library')} tile="plain" icon="book" title={t('import.choosePhoto')} />
       </List>
     </Sheet>
   );
@@ -352,11 +350,11 @@ function TimeSheet({ form, update, onDone }: { form: Draft; update: (p: Partial<
       ) : (
         <>
           <BigStepper value={total || 30} min={5} max={600} step={5} unit="min" onChange={(v) => update({ minutes: String(v) })} />
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space(2) }}>
+          <ChipRow style={{ justifyContent: 'center' }}>
             {PRESETS.map((m) => (
               <Chip key={m} pressed={total === m} onPress={() => update({ minutes: String(m) })}>{m >= 120 ? '2 h +' : label(m)}</Chip>
             ))}
-          </View>
+          </ChipRow>
         </>
       )}
       <List style={{ marginTop: space(8) }}>

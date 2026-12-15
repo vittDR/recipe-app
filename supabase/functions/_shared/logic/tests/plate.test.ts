@@ -1,12 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { type Plate, plateDistance, platesOf, plateVector, rowPlates } from '../plate.ts';
-import type { ClassifiableRow, RecipeClassification } from '../classify.ts';
+import type { ClassifiableRow } from '../classify.ts';
 import { Catalog, type CatalogEntry } from '../ingredients.ts';
+import { LIBRARY } from './helpers.ts';
 
-interface Row { title: string; classification: RecipeClassification; withoutOptional: RecipeClassification | null }
-const library = JSON.parse(readFileSync(new URL('./fixtures/library.json', import.meta.url), 'utf8')) as Row[];
+const library = LIBRARY;
 const plate = (title: string) => {
   const r = library.find((x) => x.title === title);
   assert.ok(r, title);

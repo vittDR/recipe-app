@@ -3,9 +3,9 @@
 // (seeded, so the same answers pick the same one), and this visit's answers
 // with undo, saved one after another. The screens draw the cards and route.
 // Platform-free.
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { classifyColumns, classifyRow, type ClassifiableRow, type RecipeClassification } from '@logic/classify.ts';
-import { fitsDiet, type Diet } from '@logic/deck.ts';
+import { fitsDiet } from '@logic/deck.ts';
 import { missingAppliances, normaliseEquipment } from '@logic/facets.ts';
 import { dietClassOf } from '@logic/ingredients.ts';
 import { rowPlates } from '@logic/plate.ts';
@@ -21,8 +21,10 @@ import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
 import { householdDefaults } from './deckSettings.ts';
 import { useGroceryCatalog, useIngredientGroups } from './products.ts';
-import { FAV_MS, LEAVE_MS } from './swipeQueue.ts';
+import { useCardFlight, useSerial } from './swipeQueue.ts';
 import type { Recipe, TasteRule, Verdict } from './types.ts';
+import { dietOf } from './diet.ts';
+import { mulberry32 } from '@logic/random.ts';
 
 export type QuizRow = Omit<ClassifiableRow, 'recipe_ingredients' | 'steps'> & Pick<Recipe, 'id' | 'image_path' | 'language' | 'translations' | 'title' | 'tags' | 'steps' | 'kcal_per_serving' | 'protein_g_per_serving'> & {
   recipe_ingredients: (ClassifiableRow['recipe_ingredients'][number] & { product_id: string | null })[];
@@ -33,18 +35,6 @@ type SignalRow = { recipe_id: string | null; other_recipe_id: string | null; kin
 
 /** One answer this visit: the deck's verdicts (no "sometimes" any more). */
 type Decision = { dish: QuizDish; value: Verdict };
-
-/** Seeded, so the same answers pick the same next dish. */
-export function seeded(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 /** The library's dishes, this person's rules and their earlier quiz answers. */
 export async function loadQuiz(userId: string) {
@@ -83,7 +73,7 @@ export function useTasteQuiz({ onAnswer, onUndo }: QuizOptions = {}) {
   const equipment = household?.equipment;
   const pool = useMemo(() => {
     if (!data || !catalog) return null;
-    const diet = (data.rules.find((x) => x.kind === 'diet')?.value ?? 'everything') as Diet;
+    const diet = dietOf(data.rules);
     // A rule on a group ("Pork (all)") rules out every item of it.
     const never = new Set(ruleProductIds(data.rules.filter((x) => x.kind === 'never'), groups ?? [],
       (i) => grocery?.index.ofIngredient(i)?.id));
@@ -109,13 +99,11 @@ export function useTasteQuiz({ onAnswer, onUndo }: QuizOptions = {}) {
   const [seed] = useState(() => Math.floor(Math.random() * 1e9));
   // The intro shows first.
   const [started, setStarted] = useState(false);
-  // The card flying out after a choice, as on a deck.
-  const [leaving, setLeaving] = useState<{ id: string; verdict: Verdict } | null>(null);
-  // A card undo is bringing back, flying in from where its verdict sent it.
-  const [returning, setReturning] = useState<{ id: string; verdict: Verdict } | null>(null);
+  // The card flying out after a choice, or back in on undo, as on a deck.
+  const { leaving, returning, setReturning, send, landed } = useCardFlight();
   const [history, setHistory] = useState<Decision[]>([]);
   // Answer writes, one after another, so an undo lands after the answer it takes back.
-  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const serial = useSerial();
   // The card opened into its recipe page.
   const [expanded, setExpanded] = useState(false);
 
@@ -152,7 +140,7 @@ export function useTasteQuiz({ onAnswer, onUndo }: QuizOptions = {}) {
   // What to ask next: a dish, or nothing left.
   const next = useMemo((): { kind: 'card'; dish: QuizDish } | null => {
     if (!pool) return null;
-    const random = seeded(seed + history.length);
+    const random = mulberry32(seed + history.length);
     const options = { prior: prior.prior, featureMean: prior.featureMean };
     if (history.length < QUIZ_CARDS) {
       // Dishes not answered before first; on a quiz retaken many times, earlier ones again.
@@ -170,7 +158,7 @@ export function useTasteQuiz({ onAnswer, onUndo }: QuizOptions = {}) {
 
   // Saves this visit's answers in one go (each was also saved as it was given): what the loader waits for.
   const saveAll = async () => {
-    await queue.current;
+    await serial.idle();
     if (!history.length) return;
     const { error } = await supabase.from('taste_signals').upsert(
       history.map((d) => ({ user_id: userId, recipe_id: d.dish.id, kind: 'starter', value: d.value })),
@@ -179,9 +167,7 @@ export function useTasteQuiz({ onAnswer, onUndo }: QuizOptions = {}) {
     if (error) throw error;
   };
 
-  const write = (run: () => PromiseLike<unknown>) => {
-    queue.current = queue.current.then(run, run);
-  };
+  const write = (run: () => PromiseLike<unknown>) => void serial.run(run);
   const keep = (dish: QuizDish, value: Verdict) => {
     setExpanded(false);
     onAnswer?.();
@@ -205,12 +191,7 @@ export function useTasteQuiz({ onAnswer, onUndo }: QuizOptions = {}) {
       keep(card, verdict);
       return true;
     }
-    setReturning(null);
-    setLeaving({ id: card.id, verdict });
-    setTimeout(() => {
-      setLeaving(null);
-      keep(card, verdict);
-    }, verdict === 'must' ? FAV_MS : LEAVE_MS);
+    send({ id: card.id, verdict }, () => keep(card, verdict));
     return true;
   };
   // The deck's undo: the last answer comes back, flying in from where it went, and is taken back.
@@ -227,8 +208,6 @@ export function useTasteQuiz({ onAnswer, onUndo }: QuizOptions = {}) {
       : supabase.from('taste_signals').delete().eq('user_id', userId!).eq('kind', 'starter').eq('recipe_id', last.dish.id)));
   };
   const canUndo = history.length > 0 && !leaving;
-  /** The returning card has landed (or is being dragged again). */
-  const landed = () => setReturning(null);
 
   return { pool, next, ended, step, started, setStarted, expanded, setExpanded, leaving, returning, landed, answer, undo, canUndo, saveAll };
 }

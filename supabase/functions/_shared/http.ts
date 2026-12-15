@@ -16,13 +16,17 @@ export function json(body: unknown, status = 200): Response {
 
 /**
  * Deno.serve with the plumbing every function needs: answers the CORS
- * preflight, and turns anything the handler throws into a JSON 500 that still
+ * preflight, refuses other methods than `methods` (when given), and turns anything the handler throws into a JSON 500 that still
  * carries the CORS headers (without them the browser reports a CORS error and
  * the app never sees the status).
  */
-export function serve(handler: (req: Request) => Response | Promise<Response>): void {
+export function serve(
+  handler: (req: Request) => Response | Promise<Response>,
+  { methods }: { methods?: string[] } = {},
+): void {
   Deno.serve(async (req) => {
     if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+    if (methods && !methods.includes(req.method)) return json({ error: 'method_not_allowed' }, 405);
     try {
       return await handler(req);
     } catch (e) {
@@ -30,6 +34,12 @@ export function serve(handler: (req: Request) => Response | Promise<Response>): 
       return json({ error: 'internal' }, 500);
     }
   });
+}
+
+/** The request's JSON body when it is an object (not an array, not a value), else null. */
+export async function readObject(req: Request): Promise<Record<string, unknown> | null> {
+  const raw: unknown = await req.json().catch(() => null);
+  return raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : null;
 }
 
 // Projects on the newer API keys may not expose the legacy anon / service_role
@@ -57,15 +67,33 @@ export interface Caller {
   db: SupabaseClient; // as the caller
 }
 
-export async function requireMember(req: Request): Promise<Caller | Response> {
+/** Whoever the request's token says, checked by Auth (not only decoded), household or not. */
+export async function requireUser(req: Request): Promise<{ userId: string; db: SupabaseClient } | Response> {
   const db = userClient(req);
   const { data: auth, error } = await db.auth.getUser();
   if (error || !auth.user) return json({ error: 'not_authenticated' }, 401);
+  return { userId: auth.user.id, db };
+}
+
+/** The caller and their household: 401 signed out, 403 without a household. */
+export async function requireMember(req: Request): Promise<Caller | Response> {
+  const user = await requireUser(req);
+  if (user instanceof Response) return user;
+  const { db } = user;
   const { data: householdId, error: hhError } = await db.rpc('my_household_id');
   if (hhError) {
     console.error('my_household_id', hhError.message);
     return json({ error: 'unavailable' }, 503);
   }
   if (!householdId) return json({ error: 'no_household' }, 403);
-  return { userId: auth.user.id, householdId: householdId as string, db };
+  return { userId: user.userId, householdId: householdId as string, db };
+}
+
+/**
+ * Removes a row whose child rows failed to save, so nothing half-made is left.
+ * A failed removal is logged loudly: someone has to remove it by hand.
+ */
+export async function rollback(db: SupabaseClient, table: string, id: string): Promise<void> {
+  const { error } = await db.from(table).delete().eq('id', id);
+  if (error) console.error(`${table} cleanup`, id, error.message);
 }

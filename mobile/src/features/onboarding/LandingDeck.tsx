@@ -3,11 +3,12 @@
 // 12 s on a loop. One Animated clock drives every part. Reduced motion shows
 // the match, still.
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, Easing, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { useI18n } from '@platform/i18n';
 import { LANDING_CARDS as CARDS } from '@shared/lib/onboardingArt.ts';
 import { AvatarPair } from '@/components/ui.tsx';
+import { useStill } from '@/lib/motion.ts';
 import { colors, radius, space, useTheme } from '@/theme/index.tsx';
 
 const LOOP_MS = 12_000;
@@ -42,18 +43,8 @@ export function LandingDeck({ you, partner }: { you: string; partner: string }) 
   const { width } = useWindowDimensions();
   // The room the screen leaves it (it takes what the title and buttons don't).
   const [room, setRoom] = useState(0);
-  const [still, setStill] = useState(false);
+  const still = useStill();
   const clock = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    let alive = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then((on) => alive && setStill(on));
-    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setStill);
-    return () => {
-      alive = false;
-      sub.remove();
-    };
-  }, []);
 
   useEffect(() => {
     if (still) {

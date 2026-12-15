@@ -62,7 +62,7 @@ export function peekCatalogue<T>(name: Catalogue): T | null {
  * A shared catalogue: the stored copy right away when there is one (checked
  * in the background; `onFresh` gets a newer one), else downloaded and stored.
  */
-export function cachedCatalogue<T>(name: Catalogue, download: () => Promise<T>, onFresh: (data: T) => void): Promise<T> {
+function cachedCatalogue<T>(name: Catalogue, download: () => Promise<T>, onFresh: (data: T) => void): Promise<T> {
   const stored = readCache<Versioned<T>>(name);
   const refresh = async (): Promise<T> => {
     // Offline or an older server: keep the copy, or download without a version.
@@ -75,4 +75,29 @@ export function cachedCatalogue<T>(name: Catalogue, download: () => Promise<T>, 
   if (!stored) return refresh();
   void refresh().then((data) => data !== stored.data && onFresh(data)).catch(() => undefined);
   return Promise.resolve(stored.data);
+}
+
+/**
+ * One shared catalogue for the session: the phone's copy at once when there is
+ * one (swapped for the server's when that changed), downloaded otherwise, and
+ * tried again on next use after a failure. `wrap` turns the rows into what
+ * screens read.
+ */
+export function sharedCatalogue<Raw, T = Raw>(name: Catalogue, download: () => Promise<Raw>, wrap: (rows: Raw) => T = (rows) => rows as unknown as T) {
+  let loaded: Promise<T> | null = null;
+  return {
+    load(): Promise<T> {
+      loaded ??= cachedCatalogue(name, download, (fresh) => { loaded = Promise.resolve(wrap(fresh)); })
+        .then(wrap)
+        .catch((e) => {
+          loaded = null;
+          throw e;
+        });
+      return loaded;
+    },
+    /** Loads it again on next use, e.g. after editing it. */
+    forget(): void {
+      loaded = null;
+    },
+  };
 }
