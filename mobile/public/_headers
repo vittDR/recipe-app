@@ -1,4 +1,4 @@
-# Cloudflare Pages: how long browsers keep each file (the web app's web/public/_headers).
+# Cloudflare Pages: how long browsers keep each file.
 # The worker and the manifest are checked every time, so a new version arrives at once.
 /sw.js
   Cache-Control: no-cache
@@ -11,3 +11,7 @@
   Cache-Control: public, max-age=31536000, immutable
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+# Invite links open the app (app.config.js, LINK_DOMAINS): iOS wants the
+# association file as JSON, though it has no extension.
+/.well-known/apple-app-site-association
+  Content-Type: application/json

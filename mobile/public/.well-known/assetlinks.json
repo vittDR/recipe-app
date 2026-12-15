@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.dineamite",
+      "sha256_cert_fingerprints": [
+        "54:4D:24:EA:E1:76:B7:3A:7C:FF:CD:04:42:2D:B3:BC:94:40:90:20:34:F6:0D:C8:D9:B3:A5:31:E1:7B:24:31"
+      ]
+    }
+  }
+]

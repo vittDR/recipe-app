@@ -1,4 +1,4 @@
-// Calendar (web/src/screens/Calendar.tsx, design/calendar/HANDOFF.md §3,
+// Calendar (design/calendar/HANDOFF.md §3,
 // design/HANDOFF-redesign §8): every evening, month by month. Starts on this
 // month (or the month of ?from=); earlier months are above, back to the household's first logged
 // dinner. Tapping any date opens Ce soir on that evening (?date=); Today
@@ -26,16 +26,16 @@ import { isoWeekday, todayIn, useLive } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
-import { addDays, isDate, monthDays, monthStart, noonUTC, weekOf } from '@web/lib/dates.ts';
-import { cooksOn, eveningPath } from '@web/lib/plan.ts';
-import type { Deck, HouseholdRecipe, PlanDate, PlanDay, Recipe } from '@web/lib/types.ts';
+import { addDays, isDate, monthDays, monthStart, noonUTC, weekOf } from '@shared/lib/dates.ts';
+import { cooksOn, eveningPath } from '@shared/lib/plan.ts';
+import type { Deck, HouseholdRecipe, PlanDate, PlanDay, Recipe } from '@shared/lib/types.ts';
 import { DayCell, type DayMeal, useWeekdayNames } from '@/components/Choice.tsx';
 import { IconButton, Spinner, T, useBack } from '@/components/ui.tsx';
 import { HOUSEHOLD_RECIPE } from '@/features/recipes/Rating.tsx';
 import { space, touch, type, useTheme } from '@/theme/index.tsx';
 import { DayBadge } from './WeekStrip.tsx';
-import { type DayState, useBadgeLabel } from '@web/lib/weekStrip.ts';
-import { cap } from '@web/lib/text.ts';
+import { type DayState, useBadgeLabel } from '@shared/lib/weekStrip.ts';
+import { cap } from '@shared/lib/text.ts';
 
 /** How far ahead the calendar goes, in months after this one. */
 const MONTHS_AHEAD = 3;

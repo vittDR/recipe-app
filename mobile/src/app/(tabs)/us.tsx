@@ -1,7 +1,7 @@
-// The Us tab (the web app's screens/Us.tsx): your card first, which opens your
-// account, then the settings behind: the household (where the other members
-// are), Preferences (us/preferences: allergies, tastes, goals), notifications,
-// app settings and, for catalogue admins, the catalogue.
+// The Us tab: your card first, which opens your account, then the settings
+// behind: the household (where the other members are), Preferences
+// (us/preferences: allergies, tastes, goals), notifications, app settings and,
+// for catalogue admins, the catalogue.
 import { useCallback, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
@@ -9,8 +9,8 @@ import { useLive } from '@platform/hooks';
 import { LOCALE_NAMES, useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
-import { useEaters } from '@web/lib/eaters.ts';
-import { usePeople } from '@web/lib/people.ts';
+import { useEaters } from '@shared/lib/eaters.ts';
+import { usePeople } from '@shared/lib/people.ts';
 import { Icon, List, ListRow, Press, Screen, TabHeader, T } from '@/components/ui.tsx';
 import { PUSH_BLOCKED, pushProblem, pushState, type PushState } from '@/lib/push';
 import { PushFix } from '@/features/us/PushFix';

@@ -1,11 +1,11 @@
-// Regular schedule (the web app's screens/Plan.tsx): the evenings eaten at
-// home by default each week. Notification times live in Us › Notifications.
+// Regular schedule: the evenings eaten at home by default each week.
+// Notification times live in Us › Notifications.
 import { T, Checkbox, List, ListRow, Screen } from '@/components/ui.tsx';
 import { useLive, useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
-import type { PlanDay } from '@web/lib/types.ts';
+import type { PlanDay } from '@shared/lib/types.ts';
 import { useTheme } from '@/theme/index.tsx';
 
 export default function PlanScreen() {

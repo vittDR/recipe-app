@@ -1,5 +1,4 @@
 // Step-by-step, large type, screen kept awake. Step 0 lists ingredients.
-// Web: web/src/screens/recipes/Cooking.tsx.
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
@@ -8,11 +7,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCatalog, useLive, useWakeLock } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { must, supabase } from '@platform/supabase';
-import { fetchPortion, scaleLines, type Portion } from '@web/lib/portion.ts';
-import { groupIngredients, INGREDIENT_SELECT, ingredientName } from '@web/lib/products.ts';
-import { recipeSteps, recipeTitle } from '@web/lib/recipeText.ts';
-import type { Recipe, RecipeIngredient } from '@web/lib/types.ts';
-import { useAmount } from '@web/lib/units.ts';
+import { fetchPortion, scaleLines, type Portion } from '@shared/lib/portion.ts';
+import { groupIngredients, INGREDIENT_SELECT, ingredientName } from '@shared/lib/products.ts';
+import { recipeSteps, recipeTitle } from '@shared/lib/recipeText.ts';
+import type { Recipe, RecipeIngredient } from '@shared/lib/types.ts';
+import { useAmount } from '@shared/lib/units.ts';
 import { Button, ModeBar, ProgressBar, Spinner, T, useBack } from '@/components/ui.tsx';
 import { space, type, useTheme } from '@/theme/index.tsx';
 

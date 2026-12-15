@@ -119,7 +119,7 @@ export const PLAUSIBLE_BMI = { min: 12, max: 70 } as const;
 /** The share of dinner kept for a dessert or a starter. */
 export const EXTRAS_SHARE = 0.2;
 
-/** The sliders' ranges and steps (web/src/lib/goals.ts MACROS). */
+/** The sliders' ranges and steps (shared/lib/goals.ts MACROS). */
 const KCAL = { min: 300, max: 2000, step: 25 };
 const PROTEIN = { min: 10, max: 150, step: 5 };
 const CARBS = { min: 5, max: 250, step: 5 };

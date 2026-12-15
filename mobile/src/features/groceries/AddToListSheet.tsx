@@ -1,6 +1,6 @@
 // "What do you need to buy?" after a match, from a recipe or for the week's
-// meals (web/src/components/AddToListSheet.tsx). The loading and the writes
-// are shared with the web app (@web/lib/listProposals.ts).
+// meals. The loading and the writes
+// are shared (@shared/lib/listProposals.ts).
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { randomUUID } from 'expo-crypto';
@@ -9,17 +9,17 @@ import { productName } from '@logic/products.ts';
 import { useCatalog } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
-import { learnStaples as recordChoices, loadProposalsMany, putLinesOnList, type MealForList } from '@web/lib/listProposals.ts';
-import { potQuantity } from '@web/lib/portion.ts';
-import { ingredientName, useGroceryCatalog } from '@web/lib/products.ts';
-import { toggled } from '@web/lib/sets.ts';
-import type { RecipeIngredient } from '@web/lib/types.ts';
-import { useAmount } from '@web/lib/units.ts';
-import { useAsync } from '@web/lib/useAsync.ts';
+import { learnStaples as recordChoices, loadProposalsMany, putLinesOnList, type MealForList } from '@shared/lib/listProposals.ts';
+import { potQuantity } from '@shared/lib/portion.ts';
+import { ingredientName, useGroceryCatalog } from '@shared/lib/products.ts';
+import { toggled } from '@shared/lib/sets.ts';
+import type { RecipeIngredient } from '@shared/lib/types.ts';
+import { useAmount } from '@shared/lib/units.ts';
+import { useAsync } from '@shared/lib/useAsync.ts';
 import { Button, Checkbox, List, ListRow, Sheet, SheetHeader, Spinner, toast } from '@/components/ui.tsx';
 import { space } from '@/theme/index.tsx';
 
-export { loadProposals, loadProposalsMany, type MealForList } from '@web/lib/listProposals.ts';
+export { loadProposals, loadProposalsMany, type MealForList } from '@shared/lib/listProposals.ts';
 
 /** "a, b and c" in the app's language, where the engine knows how. */
 export function listFormat(items: string[], locale: string): string {

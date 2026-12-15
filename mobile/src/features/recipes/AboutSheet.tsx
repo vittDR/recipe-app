@@ -1,5 +1,5 @@
 // About this dish, from the "i" on the recipe photo (or the kcal and protein
-// chips), as on the web (web/src/components/AboutSheet.tsx): the full macros,
+// chips): the full macros,
 // what's on your plate (scaled part by part, like the ingredients) against
 // your dinner targets, then one serving; then its tags and where it comes
 // from. Calories and protein are the recipe's stored numbers, as on the facts
@@ -7,8 +7,8 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { useI18n } from '@platform/i18n';
-import type { Macros } from '@web/lib/portion.ts';
-import type { MemberGoals } from '@web/lib/types.ts';
+import type { Macros } from '@shared/lib/portion.ts';
+import type { MemberGoals } from '@shared/lib/types.ts';
 import { List, ProgressBar, Sheet, SheetHeader, T, Tag } from '@/components/ui.tsx';
 import { space } from '@/theme/index.tsx';
 

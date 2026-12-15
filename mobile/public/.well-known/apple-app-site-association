@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["JJS55ARG75.app.dineamite"],
+        "components": [{ "/": "/join/*", "comment": "Invite links open the app" }]
+      }
+    ]
+  }
+}

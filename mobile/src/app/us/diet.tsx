@@ -4,8 +4,8 @@ import { useRouter } from 'expo-router';
 import { useLive, useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
-import { loadDiet, saveDiet } from '@web/lib/diet.ts';
-import type { Diet } from '@web/lib/types.ts';
+import { loadDiet, saveDiet } from '@shared/lib/diet.ts';
+import type { Diet } from '@shared/lib/types.ts';
 import { Button, Screen } from '@/components/ui.tsx';
 import { DietOptions } from '@/features/onboarding/DietOptions.tsx';
 

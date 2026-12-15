@@ -1,5 +1,5 @@
 // A recipe from the Recipes tab (RecipeView, as in a deck); Cook and Plan for
-// a day at the bottom. Web: web/src/screens/recipes/Recipe.tsx.
+// a day at the bottom.
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -8,7 +8,7 @@ import { useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
-import type { Recipe } from '@web/lib/types.ts';
+import type { Recipe } from '@shared/lib/types.ts';
 import { Button, confirmSheet, IconButton, useBack } from '@/components/ui.tsx';
 import { PlanSheet } from '@/features/recipes/PlanSheet.tsx';
 import { RecipeView } from '@/features/recipes/RecipeView.tsx';

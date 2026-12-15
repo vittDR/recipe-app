@@ -1,5 +1,5 @@
-// A recipe as one vertical run: title, facts, cookware, ingredients, steps,
-// as on the web (web/src/components/RecipeBody.tsx). Shared by the recipe page
+// A recipe as one vertical run: title, facts, cookware, ingredients, steps.
+// Shared by the recipe page
 // and the expanded swipe card. No tabs, nothing folded away: every ingredient
 // and every step is on the page. It doesn't scroll by itself: the caller's
 // ScrollView (RecipeView, a card) does.
@@ -7,12 +7,12 @@ import type { ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useCatalog } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
-import { equipmentLabels, exoticIngredients } from '@web/lib/facets.ts';
-import type { Plate } from '@web/lib/portion.ts';
-import { groupIngredients, ingredientName } from '@web/lib/products.ts';
-import { recipeSteps, recipeTitle } from '@web/lib/recipeText.ts';
-import type { Recipe, RecipeIngredient } from '@web/lib/types.ts';
-import { useAmount } from '@web/lib/units.ts';
+import { equipmentLabels, exoticIngredients } from '@shared/lib/facets.ts';
+import type { Plate } from '@shared/lib/portion.ts';
+import { groupIngredients, ingredientName } from '@shared/lib/products.ts';
+import { recipeSteps, recipeTitle } from '@shared/lib/recipeText.ts';
+import type { Recipe, RecipeIngredient } from '@shared/lib/types.ts';
+import { useAmount } from '@shared/lib/units.ts';
 import { StatPills } from '@/components/Choice.tsx';
 import { Icon, List, Press, SectionHeading, T } from '@/components/ui.tsx';
 import { space, type, useTheme } from '@/theme/index.tsx';

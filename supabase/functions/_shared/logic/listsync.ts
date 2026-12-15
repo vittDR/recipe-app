@@ -1,7 +1,7 @@
 // Changes to the grocery list made on the phone, waiting to reach the server.
 // The list on screen is the server's rows with these applied on top, so every
 // tap shows at once; the app sends them in order and retries
-// (web/src/lib/listQueue.ts). Ids are made on the phone, so a change sent twice
+// (shared/lib/listQueue.ts). Ids are made on the phone, so a change sent twice
 // lands once.
 
 import type { Aisle } from './ingredients.ts';

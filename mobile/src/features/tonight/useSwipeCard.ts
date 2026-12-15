@@ -3,7 +3,7 @@
 // (a pan; a tap opens it), is thrown off the way it went (a must-have lifts,
 // straightens, glows and flies up), springs back when let go short of a
 // verdict, and flies back in from where it went on undo. The thresholds are
-// shared with the web app (@web/lib/swipeQueue.ts).
+// shared (@shared/lib/swipeQueue.ts).
 import { useEffect } from 'react';
 import { useWindowDimensions } from 'react-native';
 import { Gesture } from 'react-native-gesture-handler';
@@ -11,8 +11,8 @@ import {
   Easing, interpolate, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming, type SharedValue,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { SWIPE_UP, SWIPE_X } from '@web/lib/swipeQueue.ts';
-import type { Verdict } from '@web/lib/types.ts';
+import { SWIPE_UP, SWIPE_X } from '@shared/lib/swipeQueue.ts';
+import type { Verdict } from '@shared/lib/types.ts';
 
 /** Where a card went for a verdict, for undo to bring it back from. */
 export function offFor(verdict: Verdict, width: number, height: number) {

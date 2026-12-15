@@ -1,7 +1,7 @@
-// Allergies on Nous (the web app's components/Allergies.tsx): everyone's, as
-// tags by person, and a sheet to edit your own: the EU's 14 allergens, an
-// ingredient group ("Cheese (all)") or any catalogue item. Each allergen
-// stands for its linked ingredients and preparations; the screens never explain that.
+// Allergies on Nous: everyone's, as tags by person, and a sheet to edit your
+// own: the EU's 14 allergens, an ingredient group ("Cheese (all)") or any
+// catalogue item. Each allergen stands for its linked ingredients and
+// preparations; the screens never explain that.
 // NoEatPicker is the "I don't eat…" step's picker, shared with Us.
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -10,8 +10,8 @@ import { useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
-import { useAllergies, useNoEat, type MemberAllergy, type NoEatExtra } from '@web/lib/noEat.ts';
-import { groupName, searchProducts, useGroceryCatalog, useIngredientGroups } from '@web/lib/products.ts';
+import { useAllergies, useNoEat, type MemberAllergy, type NoEatExtra } from '@shared/lib/noEat.ts';
+import { groupName, searchProducts, useGroceryCatalog, useIngredientGroups } from '@shared/lib/products.ts';
 import {
   Avatar, Button, Card, Chip, Icon, List, ListRow, Press, SearchField, Section, Sheet, SheetHeader, T, Tag, toast,
 } from '@/components/ui.tsx';

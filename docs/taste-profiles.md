@@ -226,7 +226,7 @@ model's style at each, as *regularly* (≥ 2), *now and then* (≥ 0.5) or
 ## 4. The quiz
 
 Code: `nextQuizCard`, `nextQuizPair` in `logic/style.ts`; the screen is
-`web/src/screens/onboarding/TasteQuiz.tsx`.
+`mobile/src/features/onboarding/TasteQuiz.tsx`.
 
 **The screen (built).** Each card has a photo, a title and up to 3
 classification tags. Below it are the question and four answers, two by two:

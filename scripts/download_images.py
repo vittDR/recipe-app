@@ -6,7 +6,7 @@ under 100 KB (200 KB max).
 
 Usage:
     pip install requests pillow
-    python3 download_images.py recipes.json web/public/recipe-photos/
+    python3 download_images.py recipes.json supabase/seed/recipe-photos/
 
 Writes <out_dir>/<slug>.webp for every recipe with an image_url, and
 <out_dir>/report.csv. The app serves the photos itself (/recipe-photos/<slug>.webp);

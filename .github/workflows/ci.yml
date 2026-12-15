@@ -35,14 +35,9 @@ jobs:
         run: npm run test:sql
       - name: Seed library is up to date with recipes.json
         run: node scripts/build-seed-library.ts && git diff --exit-code supabase/seed_library.sql
-      - name: Web app typecheck and build
-        working-directory: web
-        run: |
-          npm ci
-          npm run build
 
-  # The native app (mobile/) bundles the shared logic and the web app's shared
-  # libs and translations, so a change to either is checked here too.
+  # The app (mobile/) bundles the shared logic and shared/ (libs and
+  # translations), so a change to either is checked here too.
   mobile:
     runs-on: ubuntu-latest
     defaults:

@@ -1,6 +1,6 @@
 // Recipe facets: the equipment vocabulary, difficulty, and the Recipes tab's
 // filters (healthy, comfort, high protein, diet, veggie…). Pure, shared by the
-// web app, the import function and the seed build script.
+// app, the import function and the seed build script.
 
 import { isHealthy, QUICK_MAX_MIN, type RecipeClassification } from './classify.ts';
 import { MOOD_TAGS } from './deck.ts';

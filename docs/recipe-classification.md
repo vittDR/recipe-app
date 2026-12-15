@@ -33,7 +33,7 @@ it out otherwise. `deal-deck` stores what it had to work out
 a change, the app and the next decks read it instead of recomputing.
 
 On a recipe, only diet, health (`nutrition_goals`) and mood (`meal_intents`)
-are shown as tags (`visibleTags()` in `web/src/lib/classes.ts`); the rest is
+are shown as tags (`visibleTags()` in `shared/lib/classes.ts`); the rest is
 for the deck and learning.
 
 ## Four layers, kept apart
@@ -182,7 +182,7 @@ every recipe is reseasoned on the next deal with no backfill.
 - **Coarse on purpose.** Salt to taste doesn't produce a saltiness score;
   spoons are converted with water density except for chilli spices. These
   are estimates, recomputed as the rules improve.
-- **One vocabulary.** Display labels live in `web/src/i18n` (`classes.*`), in
+- **One vocabulary.** Display labels live in `shared/i18n` (`classes.*`), in
   English and French; the values never change with the language.
 
 ## Learning

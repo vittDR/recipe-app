@@ -1,6 +1,6 @@
-// Household Warm v2 for React Native, read from the same files the web app's
-// tokens.css is generated from (design/tokens.json + design/tokens.app.json),
-// so a new tokens file from the design system restyles both apps.
+// Household Warm v2 for React Native, read from the design system's files
+// (design/tokens.json + design/tokens.app.json), so a new tokens file from the
+// design system restyles the app.
 
 import ds from '@design/tokens.json';
 import app from '@design/tokens.app.json';
@@ -65,6 +65,8 @@ export const type = Object.fromEntries(
   }),
 ) as Record<TypeName, TextStyle>;
 
+const NO_SHADOW = '0 0 0 transparent';
+
 /** CSS box shadows (React Native's boxShadow takes the same syntax). */
 export const shadows: Record<Scheme, Record<'card' | 'raised' | 'accent' | 'bar' | 'control' | 'knob', string>> = {
   light: {
@@ -75,13 +77,15 @@ export const shadows: Record<Scheme, Record<'card' | 'raised' | 'accent' | 'bar'
     control: app.shadow['shadow-control'].light,
     knob: app.shadow['shadow-knob'].light,
   },
-  // Brown-tinted shadows vanish on a dark ground: neutral ones there (as in gen-theme.mjs).
+  // Dark is flat: layers part by colour alone, so cards, buttons and controls
+  // cast nothing (an invisible shadow, so the ones built into longer strings
+  // still parse). The floating tab bar keeps its shadow.
   dark: {
-    card: '0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25)',
-    raised: '0 1px 2px rgba(0,0,0,.3), 0 14px 34px rgba(0,0,0,.4)',
-    accent: '0 8px 20px rgba(0,0,0,.35)',
+    card: NO_SHADOW,
+    raised: NO_SHADOW,
+    accent: NO_SHADOW,
+    control: NO_SHADOW,
     bar: app.shadow['shadow-bar'].dark,
-    control: app.shadow['shadow-control'].dark,
     knob: app.shadow['shadow-knob'].dark,
   },
 };

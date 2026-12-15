@@ -1,11 +1,11 @@
 // Type "2 citrons": suggestions from the household's items as you type, or
-// add it as a new item (web/src/components/ProductPicker.tsx).
+// add it as a new item.
 
 import { View } from 'react-native';
 import { parseIngredientLine, type ParsedIngredient } from '@logic/ingredients.ts';
 import { productName, type Product } from '@logic/products.ts';
 import { useI18n } from '@platform/i18n';
-import { searchProducts, type GroceryCatalog } from '@web/lib/products.ts';
+import { searchProducts, type GroceryCatalog } from '@shared/lib/products.ts';
 import { CreateRow, Icon, Input, List, ListRow, Press } from '@/components/ui.tsx';
 import { space, useTheme } from '@/theme/index.tsx';
 

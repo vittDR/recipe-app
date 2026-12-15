@@ -1,7 +1,7 @@
-// The two scheduled notifications, the evening question and the follow-up
-// (the web app's components/TimedNotifications.tsx): a switch each (this
-// person's choice, stored in push_muted) and the household's time, shown
-// only while the switch is on. The time opens a small hour / minute sheet.
+// The two scheduled notifications, the evening question and the follow-up: a
+// switch each (this person's choice, stored in push_muted) and the household's
+// time, shown only while the switch is on. The time opens a small hour / minute
+// sheet.
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useLive, useSave } from '@platform/hooks';

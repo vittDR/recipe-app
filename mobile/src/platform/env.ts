@@ -1,6 +1,5 @@
-// What shared code (web/src/lib/listQueue.ts) asks of the device, natively:
+// What shared code (shared/lib/listQueue.ts) asks of the device, natively:
 // whether it is online, and a call when it is back online or in the foreground.
-// The web app's version is web/src/lib/env.ts.
 
 import * as Network from 'expo-network';
 import { AppState } from 'react-native';

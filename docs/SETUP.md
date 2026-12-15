@@ -84,28 +84,20 @@ All commands in this guide run from the `recipe-app` folder unless they say othe
 
 ## Step 2: Point the code at your project
 
-Four files in the repository name the original project. Change them to yours.
+Three files in the repository name the original project. Change them to yours.
 
-1. **`web/.env`**: the web app's settings. Replace the first two values with yours and leave the last one for Step 5:
-   ```
-   VITE_SUPABASE_URL=https://<project-ref>.supabase.co
-   VITE_SUPABASE_PUBLISHABLE_KEY=<publishable-key>
-   VITE_VAPID_PUBLIC_KEY=
-   ```
+1. **`mobile/.env`**: the app's settings, for the phone apps and for the web build that Cloudflare serves (Step 6). Set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to your `<project-ref>` URL (`https://<project-ref>.supabase.co`) and `<publishable-key>`, `EXPO_PUBLIC_WEB_ORIGIN` to your Pages address once you have it, and leave `EXPO_PUBLIC_VAPID_PUBLIC_KEY` for Step 5. `EXPO_PUBLIC_PHOTOS_URL` is the photo bucket's public address (see [Recipe photos](#recipe-photos-cloudflare-r2) below).
+
    Everything in this file is public by design: it ends up in the app that every visitor downloads. **Never put the secret key here.**
 
-   The file is listed in `.gitignore` but is already tracked, so git still picks up your changes. That's on purpose.
+2. **`.github/workflows/keep-alive.yml`**: replace the project URL and the `apikey` value with your `<project-ref>` and `<publishable-key>`.
 
-2. **`mobile/.env`**: the same settings for the Expo app, which is also what Cloudflare builds for the web (Step 6). Set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the same two values, `EXPO_PUBLIC_WEB_ORIGIN` to your Pages address once you have it, and leave `EXPO_PUBLIC_VAPID_PUBLIC_KEY` for Step 5. `EXPO_PUBLIC_PHOTOS_URL` is the photo bucket's public address (see [Recipe photos](#recipe-photos-cloudflare-r2) below).
-
-3. **`.github/workflows/keep-alive.yml`**: replace the project URL and the `apikey` value with your `<project-ref>` and `<publishable-key>`.
-
-4. **`supabase/config.toml`**: set `project_id = "<project-ref>"`. (This is only a label for the Supabase CLI; `supabase link` in Step 3 is what actually connects the folder.)
+3. **`supabase/config.toml`**: set `project_id = "<project-ref>"`. (This is only a label for the Supabase CLI; `supabase link` in Step 3 is what actually connects the folder.)
 
 Commit and push:
 
 ```bash
-git add web/.env mobile/.env .github/workflows/keep-alive.yml supabase/config.toml
+git add mobile/.env .github/workflows/keep-alive.yml supabase/config.toml
 git commit -m "Point the app at my Supabase project"
 git push
 ```
@@ -176,17 +168,17 @@ DINEAMITE signs people in with an email and a password. Supabase never sends any
    - **Confirm email**: **off**. This is the important one: with it on, Supabase would try to send a confirmation email and sign-up would stall.
    - **Minimum password length**: `8`, if the field is there.
 4. Click **Save**.
-5. *Optional: Apple and Google.* The account screen of onboarding also offers "Continuer avec Apple" and "Continuer avec Google". They only show once you set them up: turn on the **Apple** and/or **Google** provider here (each needs credentials from Apple's or Google's developer console, as the provider page explains), add your site's address (`https://<your-project>.pages.dev`) under **Authentication → URL Configuration → Redirect URLs**, then add the line `VITE_AUTH_PROVIDERS=apple,google` (or just one of them) to `web/.env` and redeploy. People who sign in this way and whose name doesn't come with the account are asked for a first name.
+5. *Optional: Apple and Google.* The account screen of onboarding also offers "Continuer avec Apple" and "Continuer avec Google". They only show once you set them up: turn on the **Apple** and/or **Google** provider here (each needs credentials from Apple's or Google's developer console, as the provider page explains), add your site's address (`https://<your-project>.pages.dev`) under **Authentication → URL Configuration → Redirect URLs**, then list them in `PROVIDERS` in `mobile/src/features/onboarding/auth.ts` (and fill in `signInWithProvider` there) and redeploy. People who sign in this way and whose name doesn't come with the account are asked for a first name.
 
 **Test it locally:**
 
 ```bash
-cd web
+cd mobile
 npm install
-npm run dev
+npx expo start --web
 ```
 
-1. Open http://localhost:5173.
+1. Open the address it prints (http://localhost:8081).
 2. Click **Get started**, then enter an email and a password of 8 or more characters.
 3. You should land straight on the "About you" screen. **Authentication → Users** now lists the account.
 4. Press `Ctrl+C` in the terminal to stop, and `cd ..` back to the repository folder.
@@ -288,15 +280,14 @@ Use the same `<cron-secret>` as in 5b. To change one of these later, delete it u
 
 ### 5e. Put the public notification key in the app
 
-1. Put the **public** key from 5a in both `web/.env` and `mobile/.env`:
+1. Put the **public** key from 5a in `mobile/.env`:
    ```
-   VITE_VAPID_PUBLIC_KEY=<public key>
    EXPO_PUBLIC_VAPID_PUBLIC_KEY=<public key>
    ```
    Only the public key goes here. It's safe to commit.
 2. Commit and push:
    ```bash
-   git add web/.env mobile/.env
+   git add mobile/.env
    git commit -m "Set Web Push public key"
    git push
    ```
@@ -333,7 +324,7 @@ Use the same `<cron-secret>` as in 5b. To change one of these later, delete it u
 
 ### Recipe photos (Cloudflare R2)
 
-1. In Cloudflare open **R2 Object Storage**, create a bucket (for example `dineamite-photos`), and under its **Settings** turn on **Public Development URL** (`https://pub-….r2.dev`). Under **CORS policy** allow `GET` and `HEAD` from your site. Put that address in `EXPO_PUBLIC_PHOTOS_URL` (`mobile/.env`) and `VITE_PHOTOS_URL` (`web/.env`).
+1. In Cloudflare open **R2 Object Storage**, create a bucket (for example `dineamite-photos`), and under its **Settings** turn on **Public Development URL** (`https://pub-….r2.dev`). Under **CORS policy** allow `GET` and `HEAD` from your site. Put that address in `EXPO_PUBLIC_PHOTOS_URL` (`mobile/.env`).
 2. Upload the catalogue photos with a Cloudflare API token that has **Workers R2 Storage: Edit**:
    ```bash
    CLOUDFLARE_API_TOKEN=<token> CLOUDFLARE_ACCOUNT_ID=<account-id> node scripts/upload-photos.ts
@@ -537,7 +528,7 @@ each time a deck is dealt.
 | `my_portion(recipe, eaters)` | The caller's plate and whether it fits their goals |
 | `member_fits(deck)` | Per card, whether each person fits, without revealing their numbers |
 | `deck_matches(deck)`, `tiebreak_options(deck)`, `choose_match(deck, recipe)`, `close_deck(deck)`, `nudge(deck)` | The Tonight flow |
-| `put_grocery_item(id, item)`, `create_household_product(id, name, aisle, unit, store)` | The list, with ids made on the phone so a retried save lands once. Items are `{product_id}` or `{name}` (any language or alias; unknown names become a household item). Every list change goes through the app's queue (`web/src/lib/listQueue.ts`); adding a recipe adds to a line of the same item and unit (`mergeTarget()`). |
+| `put_grocery_item(id, item)`, `create_household_product(id, name, aisle, unit, store)` | The list, with ids made on the phone so a retried save lands once. Items are `{product_id}` or `{name}` (any language or alias; unknown names become a household item). Every list change goes through the app's queue (`shared/lib/listQueue.ts`); adding a recipe adds to a line of the same item and unit (`mergeTarget()`). |
 | `set_product_section(product, aisle, store)`, `add_store(name)` | Where a product goes for the household (remembered), a new store. |
 | `is_catalog_admin()` | Whether the caller is in `app_admins`. |
 
@@ -548,7 +539,7 @@ each time a deck is dealt.
 - **Row-level security** is on for every table. The rule of thumb: household data is readable by its members (policies compare with `my_household_id()`), personal data only by its owner, the catalogue and seed library by everyone signed in, the shared catalogue is written only by `app_admins`, and server tables by nobody but the functions.
 - **On the phone**, the app keeps a copy of the shared catalogues (`ingredient_catalog`, shared `products` and shared tags) and of the household's grocery setup (own items, stores, aisle order, frequents) in local storage. Each launch it asks `catalog_version()` for a fingerprint of the shared catalogues and downloads one again only when it changed, e.g. after a `seed.sql` run. The household's copy is shown while the live one loads and is cleared on sign-out.
 - **Realtime** is enabled for `grocery_items`, `household_products`, `household_stores`, `products`, `tag_catalog`, `decks`, `deck_members`, `tiebreak_picks` and `meals`, so both phones update live.
-- **Photos** live in a Cloudflare R2 bucket. `recipes.image_path` stores a key (`seed/…` for the catalogue, `u/<household>/…` for uploads), and the apps add the bucket's address (`web/src/lib/photoUrl.ts`). Uploads go through the `photo-upload` function; deleting the last account of a household removes its photos.
+- **Photos** live in a Cloudflare R2 bucket. `recipes.image_path` stores a key (`seed/…` for the catalogue, `u/<household>/…` for uploads), and the apps add the bucket's address (`shared/lib/photoUrl.ts`). Uploads go through the `photo-upload` function; deleting the last account of a household removes its photos.
 - **pg_cron jobs**: `dineamite-prompts` (every 5 minutes, queues the evening prompt and reminder), `dineamite-grocery-pushes` (every minute, "<name> added N items"), `dineamite-push-dispatch` (every minute, only does anything when `push_outbox` has unsent rows), `dineamite-purge-invites` (nightly), `dineamite-purge-list-history` (weekly).
 
 ### Test accounts (going through onboarding again)
@@ -627,7 +618,7 @@ generated from it.
    }
    ```
    Give each seed recipe a unique `source_url`: it's how reloading the file skips recipes that are already in.
-2. Optional photo: put a 4:3 WebP (900 × 675, under 200 KB) in `web/public/recipe-photos/`, run `python3 scripts/make_thumbnails.py web/public/recipe-photos`, then upload it to the bucket with `scripts/upload-photos.ts` (see [Recipe photos](#recipe-photos-cloudflare-r2)). That records its key in `supabase/seed/photos.json`; regenerating the SQL fails for a photo that isn't uploaded yet.
+2. Optional photo: put a 4:3 WebP (900 × 675, under 200 KB) in `supabase/seed/recipe-photos/`, run `python3 scripts/make_thumbnails.py supabase/seed/recipe-photos`, then upload it to the bucket with `scripts/upload-photos.ts` (see [Recipe photos](#recipe-photos-cloudflare-r2)). That records its key in `supabase/seed/photos.json`; regenerating the SQL fails for a photo that isn't uploaded yet.
 3. Regenerate the SQL. This needs a local Postgres (see [Local development](#local-development-and-tests)):
    ```bash
    npm run test:sql
@@ -746,10 +737,10 @@ null and no `ingredient`; add them to a new migration.
 ## Local development and tests
 
 ```bash
-cd web && npm install && npm run dev
+cd mobile && npm install && npx expo start
 ```
 
-That starts the app on http://localhost:5173, talking to the Supabase project in `web/.env`.
+That starts the app (press `w` for the browser, `i` or `a` for a simulator), talking to the Supabase project in `mobile/.env`. [mobile/README.md](../mobile/README.md) has the rest.
 
 From the repository folder:
 
@@ -763,7 +754,7 @@ npm run test:sql
 - `test:logic` runs the shared TypeScript logic tests (deck dealing, portions, ingredient parsing, groceries…) with Node 22.
 - `test:sql` applies every migration plus both seed files to a throwaway local database called `dineamite_test`, then runs the SQL tests. It needs a local Postgres 16 and `psql`; set `PGHOST`, `PGUSER` and `PGPASSWORD` if yours isn't the default. It leaves `dineamite_test` behind for `build-seed-library.ts`.
 
-GitHub Actions (`.github/workflows/ci.yml`) runs both, checks that `seed_library.sql` is up to date, and builds the web app on every push.
+GitHub Actions (`.github/workflows/ci.yml`) runs both, checks that `seed_library.sql` is up to date, and typechecks, lints and builds the app on every push.
 
 ---
 

@@ -1,6 +1,6 @@
-// The frame of an onboarding screen (the web app's screens/onboarding/Step.tsx):
-// back, the progress bar and "Skip" in the top bar, a question as the
-// title, one optional subtitle, and one terracotta button pinned at the bottom.
+// The frame of an onboarding screen: back, the progress bar and "Skip" in the
+// top bar, a question as the title, one optional subtitle, and one terracotta
+// button pinned at the bottom.
 import { useEffect, useState, type ReactNode } from 'react';
 import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useNavigation, useRouter, type Href } from 'expo-router';

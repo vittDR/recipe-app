@@ -1,5 +1,5 @@
 // Add a recipe from a link (the import-recipe edge function reads the page's
-// structured data) or by typing it. Web: web/src/screens/recipes/Import.tsx.
+// structured data) or by typing it.
 import { useState } from 'react';
 import { Linking, ScrollView, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -8,7 +8,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DIFFICULTIES, SPECIAL_EQUIPMENT } from '@logic/facets.ts';
 import { useI18n } from '@platform/i18n';
-import { type Draft as ImportDraft, useRecipeImport } from '@web/lib/recipeImport.ts';
+import { type Draft as ImportDraft, useRecipeImport } from '@shared/lib/recipeImport.ts';
 import {
   Button, Card, Chip, Field, fitText, Icon, Input, List, ListRow, ModeBar, Press, RecipePhoto, SectionHeading, Segmented, Sheet, SheetHeader,
   Spinner, Switch, T, toast, useBack,
@@ -22,7 +22,7 @@ import { radius, space, type, useTheme } from '@/theme/index.tsx';
 
 type Draft = ImportDraft<PickedPhoto>;
 
-/** A bit of text on a photo, like the web's glass badge. */
+/** A bit of text on a photo, on a frosted glass pill. */
 function GlassBadge({ children }: { children: React.ReactNode }) {
   const { c, shadow } = useTheme();
   return (
@@ -39,7 +39,7 @@ export default function ImportScreen() {
   const router = useRouter();
   const close = useBack('/recipes');
   const params = useLocalSearchParams<{ mode?: string; url?: string; text?: string }>();
-  // The draft, reading the link and saving: shared with the web app (@web/lib/recipeImport.ts).
+  // The draft, reading the link and saving: shared (@shared/lib/recipeImport.ts).
   const {
     catalog, tagCatalog, mode, setReviewing, saved, url, setUrl, draft, busy, notice,
     read, save, form, update, toggleSpecial, write, another, total, canSave, toCheck, summary,
@@ -289,7 +289,7 @@ function PhotoPicker({ image, onPick }: { image: string | null; onPick: (photo: 
     }
   };
   const choose = () => setAsking(true);
-  // Camera or library, as the web's file input offers on a phone.
+  // Camera or library.
   const sheet = (
     <Sheet open={asking} onClose={() => setAsking(false)} label={t('import.addPhoto')}>
       <SheetHeader title={t('import.addPhoto')} />
