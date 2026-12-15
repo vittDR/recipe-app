@@ -43,6 +43,13 @@ export function draftFromLine(
 
 /** Units a recipe line can be written in and read back from (parseIngredientLine): units.ts COOK_UNITS. */
 export const RECIPE_LINE_UNITS = COOK_UNITS;
+/**
+ * The same for a US cook: cups, spoons, ounces and pounds. The server stores
+ * a saved line in metric (toMetric in import-recipe), like an imported one.
+ */
+export const US_RECIPE_LINE_UNITS = ['piece', 'cup', 'tbsp', 'tsp', 'oz', 'lb', 'floz', 'pinch', 'clove', 'slice', 'pack', 'can', 'bunch'];
+/** Units a recipe line offers in a measure system. */
+export const recipeLineUnitsFor = (system: 'metric' | 'us'): string[] => (system === 'us' ? US_RECIPE_LINE_UNITS : RECIPE_LINE_UNITS);
 
 /** The line again from an amount and a name: "200 g framboises"; whole items as a bare count. */
 export function lineText(quantity: number | null, unit: string | null, name: string): string {

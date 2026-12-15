@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, Pressable, ScrollView, Text, View, type ScrollViewInstance, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
-import { GROCERY_UNITS } from '@logic/products.ts';
+import { shopUnitsFor } from '@logic/units.ts';
 import { useI18n } from '@platform/i18n';
 import type { SyncStatus } from '@web/lib/listQueue.ts';
 import { readLocalJson, writeLocalJson } from '@web/lib/storage.ts';
@@ -114,7 +114,7 @@ export function AmountSheet({ open, title, value, units, allUnits, onClose, onDo
 }) {
   const { t, locale } = useI18n();
   const { c, shadow } = useTheme();
-  const { unitLabel } = useAmount();
+  const { unitLabel, system } = useAmount();
   const sep = locale === 'fr' ? ',' : '.';
   const [text, setText] = useState('');
   const [unit, setUnit] = useState<string | null>(null);
@@ -146,7 +146,7 @@ export function AmountSheet({ open, title, value, units, allUnits, onClose, onDo
 
   const pills = allUnits
     ? [...new Set([...units.filter((u) => allUnits.includes(u)), ...allUnits, ...(unit ? [unit] : [])])]
-    : [...new Set([...units, ...GROCERY_UNITS, ...custom, ...(unit ? [unit] : [])])];
+    : [...new Set([...units, ...shopUnitsFor(system), ...custom, ...(unit ? [unit] : [])])];
 
   const press = (k: (typeof KEYS)[number]) => {
     tick();

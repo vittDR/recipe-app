@@ -15,7 +15,7 @@ import { useAmount } from '../../lib/units.ts';
 export function CookingScreen() {
   const { id } = useParams();
   const { t, locale } = useI18n();
-  const { linesAmount } = useAmount();
+  const { linesAmount, stepText } = useAmount();
   const catalog = useCatalog();
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
@@ -34,7 +34,8 @@ export function CookingScreen() {
   const { recipe, portion } = data;
   // What goes in the pot: everyone at the table, as on the recipe page.
   const ingredients = scaleLines(data.ingredients, recipe.servings, portion && { factors: portion.pot_factors, servings: portion.pot_servings }, catalog);
-  const steps = recipeSteps(recipe, locale);
+  // Temperatures, volumes and lengths in the household's measures ("[[200 °C]]" → 400 °F in the US).
+  const steps = recipeSteps(recipe, locale).map(stepText);
   const total = steps.length;
 
   return (

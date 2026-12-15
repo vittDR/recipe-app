@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { parseIngredientLine } from '@logic/ingredients.ts';
 import { productName, unitsFor, type Product } from '@logic/products.ts';
-import { lineText, newDraftKey as newKey, RECIPE_LINE_UNITS, type DraftIngredient } from '../lib/draftIngredient.ts';
+import { lineText, newDraftKey as newKey, recipeLineUnitsFor, type DraftIngredient } from '../lib/draftIngredient.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { searchProducts, type GroceryCatalog } from '../lib/products.ts';
 import { AmountControl, AmountSheet, Highlight, type Amount } from './GroceryControls.tsx';
@@ -29,7 +29,8 @@ export function IngredientEditor({
   const [amountKey, setAmountKey] = useState<string | null>(null);
   const open = items.find((i) => i.key === openKey) ?? null;
   const amountItem = items.find((i) => i.key === amountKey) ?? null;
-  const { recipeAmount } = useAmount();
+  const { recipeAmount, system } = useAmount();
+  const lineUnits = recipeLineUnitsFor(system);
   const toCheck = items.filter((i) => i.match === 'close' || i.suggestion_id).length;
 
   const productOf = (i: DraftIngredient) => (i.product_id ? catalog?.index.get(i.product_id) : undefined);
@@ -99,7 +100,7 @@ export function IngredientEditor({
               <ListRow key={p.id} role="listitem" className="grocery-pick"
                 title={<span className="grocery-pick__name"><Highlight text={name} query={parsed.name} /></span>}
                 trailing={(
-                  <AmountControl name={name} amount={line ? amountOf(line) : null} units={unitsFor(p)} allUnits={RECIPE_LINE_UNITS}
+                  <AmountControl name={name} amount={line ? amountOf(line) : null} units={unitsFor(p)} allUnits={lineUnits}
                     onAdd={() => add(p)} onChange={(a) => line && setAmount(line, a)} onRemove={() => line && remove(line.key)} />
                 )} />
             );
@@ -112,7 +113,7 @@ export function IngredientEditor({
 
       <AmountSheet open={!!amountItem} title={amountItem ? t('groceries.amountOf', { name: titleOf(amountItem) }) : ''}
         value={amountItem ? amountOf(amountItem) : { quantity: null, unit: null }}
-        units={amountItem && productOf(amountItem) ? unitsFor(productOf(amountItem)!) : []} allUnits={RECIPE_LINE_UNITS}
+        units={amountItem && productOf(amountItem) ? unitsFor(productOf(amountItem)!) : []} allUnits={lineUnits}
         onClose={() => setAmountKey(null)} onDone={(a) => { if (amountItem) setAmount(amountItem, a); setAmountKey(null); }} />
 
       <Sheet open={!!open} onClose={() => setOpenKey(null)} label={open ? titleOf(open) : ''}>

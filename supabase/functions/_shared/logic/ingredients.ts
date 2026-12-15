@@ -68,6 +68,10 @@ const UNIT_SPELLINGS: Partial<Record<Unit, string[]>> = {
   cup: ['cup', 'cups', 'tasse', 'tasses'],
   oz: ['oz', 'ounce', 'ounces'],
   lb: ['lb', 'lbs', 'pound', 'pounds'],
+  floz: ['fl oz', 'fl. oz', 'fl.oz', 'floz', 'fluid ounce', 'fluid ounces'],
+  pt: ['pt', 'pint', 'pints'],
+  qt: ['qt', 'quart', 'quarts'],
+  gal: ['gal', 'gallon', 'gallons'],
   clove: ['clove', 'cloves', 'gousse', 'gousses', 'spicchio', 'spicchi'],
   pinch: ['pinch', 'pinches', 'pincée', 'pincées', 'pizzico', 'pizzichi'],
   can: ['can', 'cans', 'tin', 'tins', 'boîte', 'boîtes', 'conserve', 'scatola', 'scatole'],
@@ -310,7 +314,7 @@ export function roundQuantity(quantity: number, unit: string | null | undefined)
 // Imperial units as metric: the units only read from imports (units.ts: cups,
 // ounces, pounds), weights in grams, cups (and French "tasses", read as cups)
 // in millilitres, or in grams for a solid whose weight per cup is known
-// (density.ts). Fluid ounces aren't told apart from ounces.
+// (density.ts). Fluid ounces, pints, quarts and gallons in millilitres or litres.
 const METRIC_OF: Record<string, { unit: string; factor: number }> = Object.fromEntries(
   Object.entries(UNITS).flatMap(([u, d]) => {
     const def = unitDef(u)!;

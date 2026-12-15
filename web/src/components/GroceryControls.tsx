@@ -3,7 +3,7 @@
 // icon and the bold match in search results.
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { GROCERY_UNITS } from '@logic/products.ts';
+import { shopUnitsFor } from '@logic/units.ts';
 import { useI18n } from '../i18n/index.tsx';
 import type { SyncStatus } from '../lib/listQueue.ts';
 import { readLocalJson, writeLocalJson } from '../lib/storage.ts';
@@ -96,7 +96,7 @@ export function AmountSheet({ open, title, value, units, allUnits, onClose, onDo
   onDone: (a: Amount) => void;
 }) {
   const { t, locale } = useI18n();
-  const { unitLabel } = useAmount();
+  const { unitLabel, system } = useAmount();
   const sep = locale === 'fr' ? ',' : '.';
   const [text, setText] = useState('');
   const [unit, setUnit] = useState<string | null>(null);
@@ -126,7 +126,7 @@ export function AmountSheet({ open, title, value, units, allUnits, onClose, onDo
 
   const pills = allUnits
     ? [...new Set([...units.filter((u) => allUnits.includes(u)), ...allUnits, ...(unit ? [unit] : [])])]
-    : [...new Set([...units, ...GROCERY_UNITS, ...custom, ...(unit ? [unit] : [])])];
+    : [...new Set([...units, ...shopUnitsFor(system), ...custom, ...(unit ? [unit] : [])])];
 
   const press = (k: (typeof KEYS)[number]) => {
     navigator.vibrate?.(5);

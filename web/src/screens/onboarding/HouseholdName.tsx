@@ -7,6 +7,7 @@ import { useI18n } from '../../i18n/index.tsx';
 import { useStepProgress } from '../../lib/onboarding.ts';
 import { useSession } from '../../lib/session.tsx';
 import { supabase } from '../../lib/supabase.ts';
+import { deviceRegion } from '../../lib/region.ts';
 import { Step } from './Step.tsx';
 
 export function HouseholdNameScreen() {
@@ -24,7 +25,7 @@ export function HouseholdNameScreen() {
     const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Paris';
     const { error: err } = household
       ? await supabase.from('households').update({ name: name.trim() }).eq('id', household.id)
-      : await supabase.rpc('create_household', { p_name: name.trim(), p_timezone: timezone });
+      : await supabase.rpc('create_household', { p_name: name.trim(), p_timezone: timezone, p_region: deviceRegion() });
     if (err) {
       setError(t('app.error'));
       setBusy(false);

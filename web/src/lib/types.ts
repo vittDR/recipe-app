@@ -2,6 +2,7 @@
 import type { DeckFilters } from '@logic/deckFilters.ts';
 import type { Difficulty, Equipment } from '@logic/facets.ts';
 import type { Aisle } from '@logic/ingredients.ts';
+import type { Region } from '@logic/region.ts';
 
 export type { Aisle };
 export type Verdict = 'pass' | 'yes' | 'must';
@@ -25,6 +26,12 @@ export interface Household {
   name: string;
   owner_id: string;
   timezone: string;
+  /**
+   * Europe or the US (logic/region.ts): how the kitchen measures, which
+   * allergens come first, pack sizes. Missing in a session cached before
+   * regions: read it with useRegion().
+   */
+  region?: Region;
   prompt_time: string;
   reminder_time: string;
   /** Weeknight deck defaults from onboarding ({maxMinutes, mood, filters}); {} when never set. */

@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { APPLIANCES } from '@logic/facets.ts';
 import { storeKey } from '@logic/groceries.ts';
 import { productName, type Product } from '@logic/products.ts';
+import { REGIONS, type Region } from '@logic/region.ts';
 import { useNavigate } from 'react-router';
 import { Icon } from '../components/Icon.tsx';
 import { EaterList } from '../components/EaterList.tsx';
 import { MemberList } from '../components/Members.tsx';
-import { Button, Chip, confirmSheet, Field, ListRow, Screen, SearchField, Section, Sheet, SheetHeader, Spinner } from '../components/ui.tsx';
+import { Button, Chip, confirmSheet, Field, ListRow, Screen, SearchField, Section, Segmented, Sheet, SheetHeader, Spinner } from '../components/ui.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import { APPLIANCE_LABEL } from '../lib/equipment.ts';
 import { useLive, useSave } from '../lib/hooks.ts';
@@ -179,6 +180,14 @@ export function SettingsScreen() {
               <ListRow title={household!.timezone.replace(/_/g, ' ')} chevron onClick={() => { setZoneQuery(''); setOpen('timezone'); }} />
             </div>
           </Field>
+          {/* Measures (cups and °F in the US), allergens first, pack sizes: logic/region.ts. Not a <label>: it holds buttons. */}
+          <div className="field">
+            <span className="field__label">{t('settings.region')}</span>
+            <Segmented<Region> label={t('settings.region')} value={household!.region ?? 'eu'}
+              onChange={(r) => { if (r !== (household!.region ?? 'eu')) void update({ region: r }); }}
+              options={REGIONS.map((r) => ({ value: r, label: t(`settings.regions.${r}`) }))} />
+            <span className="small muted">{t('settings.regionHint')}</span>
+          </div>
         </div>
       </Section>
 

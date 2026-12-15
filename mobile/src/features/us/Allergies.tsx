@@ -1,5 +1,5 @@
 // Allergies on Nous (the web app's components/Allergies.tsx): everyone's, as
-// tags by person, and a sheet to edit your own: the EU's 14 allergens, an
+// tags by person, and a sheet to edit your own: the region's major allergens (the EU's 14, the US's 9) then the rest, an
 // ingredient group ("Cheese (all)") or any catalogue item. Each allergen
 // stands for its linked ingredients and preparations; the screens never explain that.
 // NoEatPicker is the "I don't eat…" step's picker, shared with Us.
@@ -102,18 +102,24 @@ function AllergiesSheet({ open, onClose, label }: { open: boolean; onClose: () =
   return (
     <Sheet open={open} onClose={onClose} label={t('allergies.yours')} full>
       <SheetHeader title={t('allergies.yours')} action={<Button small variant="text" onPress={onClose}>{t('app.done')}</Button>} />
-      <Section label={t('allergies.common')} flush>
-        <ChipRow>
-          {(data?.allergens ?? []).map((a) => {
-            const chosen = mine.find((m) => m.allergen === a.key);
-            return (
-              <Chip key={a.key} pressed={!!chosen} onPress={() => void (chosen ? remove(chosen) : add({ allergen: a.key }))}>
-                {locale === 'fr' ? a.name_fr : a.name_en}
-              </Chip>
-            );
-          })}
-        </ChipRow>
-      </Section>
+      {/* The region's major allergens (the EU's 14, the US's 9), then the rest. */}
+      {([true, false] as const).map((major) => {
+        const shown = (data?.allergens ?? []).filter((a) => a.major === major);
+        return shown.length > 0 && (
+          <Section key={String(major)} label={t(major ? 'allergies.common' : 'allergies.otherAllergens')} flush={major}>
+            <ChipRow>
+              {shown.map((a) => {
+                const chosen = mine.find((m) => m.allergen === a.key);
+                return (
+                  <Chip key={a.key} pressed={!!chosen} onPress={() => void (chosen ? remove(chosen) : add({ allergen: a.key }))}>
+                    {locale === 'fr' ? a.name_fr : a.name_en}
+                  </Chip>
+                );
+              })}
+            </ChipRow>
+          </Section>
+        );
+      })}
       <Section label={t('allergies.others')}>
         <View style={{ gap: space(4) }}>
           {custom.length > 0 && (

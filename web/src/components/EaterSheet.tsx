@@ -11,7 +11,8 @@ import {
 import { groupName, searchProducts, useGroceryCatalog, useIngredientGroups } from '../lib/products.ts';
 import { useSession } from '../lib/session.tsx';
 import { supabase } from '../lib/supabase.ts';
-import { ALLERGENS } from '../lib/tasteLists.ts';
+import { useRegion } from '../lib/region.ts';
+import { allergensFor } from '../lib/tasteLists.ts';
 import { useAllergies } from './Allergies.tsx';
 import { Icon } from './Icon.tsx';
 import { Button, Chip, confirmSheet, ListRow, SearchField, Sheet, toast } from './ui.tsx';
@@ -28,6 +29,7 @@ export function EaterSheet({ open, eater, onClose }: {
 }) {
   const { t, locale } = useI18n();
   const { household } = useSession();
+  const region = useRegion();
   const { data: catalog } = useGroceryCatalog(household!.id);
   const { data: allergies } = useAllergies();
   const { data: groups } = useIngredientGroups();
@@ -121,7 +123,7 @@ export function EaterSheet({ open, eater, onClose }: {
           <section className="ob-group">
             <h3 className="ob-group__label">{t('ob.noEat.allergies')}</h3>
             <div className="chips">
-              {ALLERGENS.map((key) => (
+              {allergensFor(region).map((key) => (
                 <Chip key={key} pressed={draft.allergens.includes(key)} onClick={() => toggle('allergens', key)}>{allergenName(key)}</Chip>
               ))}
             </div>

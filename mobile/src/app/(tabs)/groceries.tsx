@@ -289,7 +289,7 @@ export default function GroceriesScreen() {
         onMoved={() => void reloadAll()} />
       <AmountSheet open={!!amountItem} title={t('groceries.amountOf', { name: amountItem?.display ?? '' })}
         value={{ quantity: amountItem?.quantity ?? null, unit: amountItem?.unit ?? null }}
-        units={amountProduct ? unitsFor(amountProduct) : unitsFor({ default_aisle: amountItem?.aisle ?? 'other' })}
+        units={amountProduct ? unitsFor(amountProduct) : unitsFor({ default_aisle: amountItem?.aisle ?? 'other' }, household?.region)}
         onClose={() => setAmountId(null)} onDone={(a) => { if (amountItem) change(amountItem, a); setAmountId(null); }} />
     </View>
   );
