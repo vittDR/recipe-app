@@ -69,6 +69,7 @@ Field rules:
 - `title`: short card title in the recipe's language (the dish name; may tidy the source title).
 - `language`: `it` for Italian sites, `fr` for French sites, `en` for English sites. Write title, ingredient lines and steps in that language.
 - Translations read as written by a native cook, not word for word. English "boil the kettle" is "Faire bouillir de l'eau à la bouilloire" in French and "Far bollire l'acqua nel bollitore" in Italian (not "faire bouillir la bouilloire" / "far bollire il bollitore", which boil the kettle itself).
+- Other French calques seen in past batches: "pour les 3 dernières minutes" (write "pendant les 3 dernières minutes"), "juste cuit" ("tout juste cuit", eggs "tout juste pris"), "juste jusqu'à ce que" ("jusqu'à ce que"), "oignon vert" ("oignon nouveau").
 - `servings`: always 2. `original_servings`: the source's number (if the source gives a range like 4-6, use the lower bound).
 - `prep_min`: whole minutes of hands-on preparation (chopping, mixing, shaping). `cook_min`: whole minutes on the hob, in the oven or on the grill; `0` for no-cook dishes. Take them from the page's prep and cooking times; if the page lacks them, estimate from the steps.
 - `total_min`: leave it out unless the recipe also waits (marinating, soaking, rising, resting). Then give whole minutes start to plate, waiting included, and add tag "make ahead" for long waits. Without it the total is prep + cook.
