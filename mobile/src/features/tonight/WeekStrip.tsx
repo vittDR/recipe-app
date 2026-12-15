@@ -26,7 +26,7 @@ import { isoWeekday } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { addDays, noonUTC } from '@shared/lib/dates.ts';
 import { useWeekdayNames } from '@/components/Choice.tsx';
-import { Checkbox, Icon, List, ListRow, Press, Sheet, SheetHeader, T } from '@/components/ui.tsx';
+import { Checkbox, Icon, List, ListRow, PhotoDim, Press, Sheet, SheetHeader, T } from '@/components/ui.tsx';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
 import { type DayState, type SheetDay, type StripDay, useBadgeLabel, useWeekTitle } from '@shared/lib/weekStrip.ts';
 
@@ -73,7 +73,7 @@ export function WeekStrip({ week, dayOf, today, selected, onSelect, onWeek }: {
     const isSelected = d.date === selected;
     const isToday = d.date === today;
     const picture = PICTURE.includes(d.state);
-    const numberColor = isSelected ? c['on-accent'] : isToday || d.state === 'open' || d.state === 'deck' ? c['accent-strong'] : c.faint;
+    const numberColor = isSelected ? c['on-accent'] : isToday || d.state === 'open' || d.state === 'deck' ? c['accent-strong'] : c['date-number'];
     return (
       <Pressable key={d.date} accessibilityRole="button" accessibilityState={{ selected: isSelected }}
         accessibilityLabel={[long.format(noonUTC(d.date)), badgeLabel(d)].filter(Boolean).join(', ')} onPress={() => onSelect(d.date)}
@@ -87,7 +87,10 @@ export function WeekStrip({ week, dayOf, today, selected, onSelect, onWeek }: {
           boxShadow: isSelected && picture ? `0 0 0 2.5px ${c.accent}` : undefined,
         }}>
           {picture && d.photo ? (
-            <Image source={d.photo} style={{ width: CIRCLE, height: CIRCLE, borderRadius: CIRCLE / 2 }} contentFit="cover" cachePolicy="disk" />
+            <View style={{ width: CIRCLE, height: CIRCLE, borderRadius: CIRCLE / 2, overflow: 'hidden' }}>
+              <Image source={d.photo} style={{ width: CIRCLE, height: CIRCLE }} contentFit="cover" cachePolicy="disk" />
+              <PhotoDim />
+            </View>
           ) : picture ? (
             <View style={{ width: CIRCLE, height: CIRCLE, borderRadius: CIRCLE / 2, backgroundColor: c['accent-soft'], alignItems: 'center', justifyContent: 'center' }}>
               <Text style={{ fontSize: 18 }}>{d.emoji}</Text>
@@ -157,8 +160,8 @@ export function DayBadge({ state, starter, cut }: { state: DayState; starter?: {
     case 'toRate':
       return box(c.muted, <Icon name="star" size={10} strokeWidth={2.4} color={c.surface} />);
     case 'rated':
-      // A filled gold star on its soft tint.
-      return box(c['star-soft'], <Icon name="star" filled size={10} color={c.star} />);
+      // A filled gold star on its soft tint (dark: a solid gold disc, the star in brown).
+      return box(c['star-badge'], <Icon name="star" filled size={10} color={c['star-badge-icon']} />);
     case 'favourite':
       return box(c.accent, <Icon name="heart" filled size={10} color={c['on-accent']} />);
     default:

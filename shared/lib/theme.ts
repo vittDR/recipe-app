@@ -3,12 +3,12 @@
 import { readLocal, removeLocal, writeLocal } from './storage.ts';
 
 export type Theme = 'system' | 'light' | 'dark';
-/** Dark mode is switched off for now: the app is always light and the setting is greyed out. */
-export const DARK_MODE_ENABLED = false;
+/** Light, dark or following the phone (Us > App settings). */
+export const DARK_MODE_ENABLED = true;
 export const THEMES: Theme[] = ['system', 'light', 'dark'];
 const STORAGE_KEY = 'dineamite.theme';
 // Keep in sync with the paper token in design/tokens.json.
-const PAPER = { light: '#F8F5F0', dark: '#181614' } as const;
+const PAPER = { light: '#F8F5F0', dark: '#150E0B' } as const;
 
 export function getTheme(): Theme {
   if (!DARK_MODE_ENABLED) return 'light';

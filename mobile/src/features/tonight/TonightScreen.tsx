@@ -31,7 +31,7 @@ import { WeekSheet, WeekStrip } from './WeekStrip.tsx';
 
 export function TonightScreen() {
   const { t, tn, locale } = useI18n();
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
   const { userId, partners, members, memberName, memberColor } = useSession();
   const router = useRouter();
   const shared = partners.length > 0;
@@ -132,12 +132,13 @@ export function TonightScreen() {
     </Section>
   );
 
+  // Dark: a plain card (green is for icons there, never a fill), its line muted.
   const groceriesCard = showGroceries && (
-    <Card tone="sage" style={{ flexDirection: 'row', alignItems: 'center', gap: space(4), paddingVertical: space(6), paddingHorizontal: space(5) }}>
+    <Card tone={scheme === 'dark' ? undefined : 'sage'} style={{ flexDirection: 'row', alignItems: 'center', gap: space(4), paddingVertical: space(6), paddingHorizontal: space(5) }}>
       <IconTile name="basket" tone="sage" solid />
       <View style={{ flex: 1 }}>
         <T v="headline">{t('tonight.groceries')}</T>
-        <T v="callout" color="sage-strong">{groceriesLine() ?? ''}</T>
+        <T v="callout" color={scheme === 'dark' ? 'muted' : 'sage-strong'}>{groceriesLine() ?? ''}</T>
       </View>
       {canAddGroceries && (
         <Button small variant="sage" onPress={() => setListOpen(true)}>{t('tonight.groceriesAdd')}</Button>

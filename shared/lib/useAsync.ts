@@ -1,6 +1,5 @@
-// Loads something once per `deps` for a screen or sheet, platform-free (the
-// native app imports it as @web/lib/useAsync.ts). A load that lands after the
-// deps changed or the component unmounted is dropped, and a failure ends the
+// Loads something once per `deps` for a screen or sheet, platform-free. A load
+// that lands after the deps changed or the component unmounted is dropped, and a failure ends the
 // loading state with `error` set instead of spinning forever.
 import { useEffect, useState, type DependencyList } from 'react';
 

@@ -1,7 +1,7 @@
 // The theme in use: light, dark or following the phone, chosen per device
 // (Us > Profile settings).
 
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Appearance, Platform, useColorScheme } from 'react-native';
 import { readLocal, removeLocal, writeLocal } from '@shared/lib/storage.ts';
 import { DARK_MODE_ENABLED } from '@shared/lib/theme.ts';
@@ -12,9 +12,8 @@ export * from './tokens.ts';
 export type ThemePref = 'system' | 'light' | 'dark';
 export const THEMES: ThemePref[] = ['system', 'light', 'dark'];
 const STORAGE_KEY = 'dineamite.theme';
-/** Dark mode is switched off for now (shared/lib/theme.ts): the app is
- *  always light and the setting is greyed out. app.json's userInterfaceStyle
- *  is "light" to match, so native pickers, alerts and the keyboard are too. */
+/** On (shared/lib/theme.ts). app.json's userInterfaceStyle is "automatic", so
+ *  native pickers, alerts and the keyboard follow the theme too. */
 export { DARK_MODE_ENABLED };
 
 function savedPref(): ThemePref {
@@ -38,6 +37,21 @@ function setNativeScheme(p: ThemePref): void {
   if (Platform.OS !== 'web') Appearance.setColorScheme(p === 'system' ? 'unspecified' : p);
 }
 
+/**
+ * The web build: the page behind the app (what an installed app shows under
+ * the iPhone status bar) and the browser bars, paper in the theme in use.
+ * public/index.html sets both by prefers-color-scheme; a chosen theme pins them.
+ */
+function paintPage(pref: ThemePref, scheme: Scheme): void {
+  if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+  document.body.style.backgroundColor = colors[scheme].paper;
+  document.documentElement.style.colorScheme = scheme;
+  document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => {
+    const own: Scheme = m.media.includes('dark') ? 'dark' : 'light';
+    m.content = colors[pref === 'system' ? own : scheme].paper;
+  });
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [pref, setPrefState] = useState<ThemePref>(() => {
     const p = savedPref();
@@ -53,6 +67,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     if (p === 'system') removeLocal(STORAGE_KEY);
     else writeLocal(STORAGE_KEY, p);
   }, []);
+  useEffect(() => paintPage(pref, scheme), [pref, scheme]);
   const value = useMemo(() => ({ scheme, c: colors[scheme], shadow: shadows[scheme], pref, setPref }), [scheme, pref, setPref]);
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
