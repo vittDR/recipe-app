@@ -94,14 +94,15 @@ All four run with `verify_jwt = false` and check callers themselves.
 - [ ] 🔴 **App Review demo account** in production (a test account that resets on sign-in fits well).
 - [ ] 🟠 **EAS Update** configured (`runtimeVersion` policy, channels) to fix JavaScript bugs without a store release.
 - [ ] 🟠 Crash and error reporting: none today. Sentry, or `expo-observe` since the app is on EAS.
-- [ ] 🟠 **Universal links / app links** (verification files on the web domain) so invite links like `/join/[code]` open the app; today only the `dineamite://` scheme works.
+- [x] **Universal links / app links** on `dineamite.pages.dev`: invite links (`/join/CODE`) open the app from the first build made after Dec 15, 2026 (`LINK_DOMAINS` in `mobile/app.config.js`, files in `mobile/public/.well-known/`).
+- [ ] 🟠 **Android on the Play Store:** Google re-signs the app there. Add Play Console's *app signing key* SHA-256 (Setup → App signing) to `mobile/public/.well-known/assetlinks.json`, next to the EAS key already listed, or App Links stop opening the Play Store version.
 - [ ] 🟠 Store listings in FR and EN: screenshots, description, keywords, age rating, support URL.
 - [ ] 🟡 Internal testing first (TestFlight, Play internal track), then a closed beta.
 
 ## 8. Web (Cloudflare Pages)
 
 - [ ] 🟠 Security headers in `mobile/public/_headers`: `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors 'none'`.
-- [ ] 🟠 **Custom domain** instead of `dineamite.pages.dev`: needed for universal links, email links and branding. Update `EXPO_PUBLIC_WEB_ORIGIN` with it.
+- [ ] 🟠 **Custom domain** instead of `dineamite.pages.dev`, for email links and branding. Steps in [PRODUCTION.md](PRODUCTION.md), "Move the app to the domain".
 - [ ] 🟡 Check the service worker's update path (`sw.js` is already `no-cache`).
 
 ## 9. Legal and GDPR

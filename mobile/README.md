@@ -141,6 +141,12 @@ Setting it up:
 3. Run `eas init` (above) so the app has a project ID, and create the push credentials with `npx eas-cli@latest credentials`: an APNs key for iOS, an FCM V1 service account for Android.
 4. Only if you turn on "enhanced push security" for the Expo project: set `EXPO_ACCESS_TOKEN` as a function secret.
 
+## Invite links
+
+`https://dineamite.pages.dev/join/CODE` opens the app on the Join screen with the code filled in, or the web build on a phone without the app. The domains are in `LINK_DOMAINS` (`app.config.js`: iOS `associatedDomains`, an Android `autoVerify` intent filter), and the site proves the app is ours with `public/.well-known/apple-app-site-association` (team `JJS55ARG75`, `app.dineamite`) and `public/.well-known/assetlinks.json` (the SHA-256 of EAS's Android signing key). That list is native: changing it needs a new build. The domain written into new invite links is `EXPO_PUBLIC_WEB_ORIGIN`, which an EAS Update can change (docs/PRODUCTION.md, "Move the app to the domain"). Builds made with a free Apple ID (`npm run ios:free`) have no universal links.
+
+Apple's CDN caches the association file; after changing it, a reinstall can take a while to pick it up. To check Android: `adb shell pm get-app-links app.dineamite` should say `verified`.
+
 ## Sharing a recipe to the app
 
 A link or text shared from another app (Safari, Chrome, Instagram, Messages…) opens the new-recipe screen with it filled in, like the web build's share target. `expo-share-intent` adds an iOS share extension (the `ShareExtension` target, sharing the `group.app.dineamite` App Group with the app) and an Android `SEND text/*` intent filter. `src/lib/share.ts` takes what was shared, and `src/app/+native-intent.tsx` keeps iOS's `dineamite://dataUrl=…` link off the router. On iOS, EAS asks for credentials for two bundle IDs: `app.dineamite` and `app.dineamite.share-extension` (listed under `extra.eas` in `app.json`).

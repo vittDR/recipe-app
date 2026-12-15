@@ -13,10 +13,21 @@ items off here as they're done.
   - set the CORS rule's allowed origins to the app's addresses instead of `*`, if you want to keep other sites
     from using the photos.
   Nothing in the database changes: recipes store keys (`seed/…`, `u/…`), not addresses (shared/lib/photoUrl.ts).
-- [ ] **Move the app to the domain**: the Pages project's custom domain (`<domain>` or `app.<domain>`), then
-  `APP_HOST` (shared/lib/setup.ts) and `EXPO_PUBLIC_WEB_ORIGIN` (mobile/.env), which invite links use.
-  Installed home-screen apps and Web Push subscriptions belong to an address: people who installed it from
-  `dineamite.pages.dev` need to install it again from the new one, so do this before many people have.
+- [ ] **Move the app to the domain** (`<domain>` or `app.<domain>`). Invite links open the app only on the
+  domains the installed build lists, and that list is native, so in this order:
+  1. Add the domain to the Pages project (Custom domains). The same `.well-known/` files then serve on both
+     addresses, nothing to change in them.
+  2. Add it to `LINK_DOMAINS` in `mobile/app.config.js`, keeping `dineamite.pages.dev`, and make a new
+     build of each app (EAS Build, then TestFlight / the stores).
+  3. Once most phones run that build: set `EXPO_PUBLIC_WEB_ORIGIN` (mobile/.env) to the new address and send
+     it with `eas update --channel production`. New invite links use the new domain from then on; links
+     already sent on `pages.dev` keep opening the app. Also change `APP_HOST` (shared/lib/setup.ts), the
+     fallback and the address shown to people. Phones still on an older build open new links in the browser,
+     where the code still works.
+  4. Supabase: Authentication → URL Configuration, the new Site URL and redirect URL.
+  Installed home-screen apps (the web build) and Web Push subscriptions belong to an address: people who
+  installed it from `dineamite.pages.dev` need to install it again from the new one, so do this before many
+  people have. Keep `dineamite.pages.dev` up afterwards, for the links already sent.
 - [ ] **Take the seed photos out of git** (`supabase/seed/recipe-photos`, 150 MB, most of the repository). They're
   in the bucket, and `supabase/seed/photos.json` records them. Keep the originals somewhere else (a second
   bucket, or a drive), so `scripts/upload-photos.ts` can read them, and stop checking for them in

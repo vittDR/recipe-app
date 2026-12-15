@@ -38,7 +38,7 @@ const manifest = {
 };
 writeFileSync(join(dist, 'manifest.webmanifest'), JSON.stringify(manifest, null, 2));
 
-// Everything exported, except the worker itself and Expo's build metadata.
+// Everything exported, except the worker itself, Expo's build metadata and .well-known/.
 const files = [];
 const walk = (dir) => {
   for (const name of readdirSync(dir)) {
@@ -51,6 +51,8 @@ walk(dist);
 const precache = files
   .map((path) => '/' + relative(dist, path).split('\\').join('/'))
   .filter((url) => !['/sw.js', '/metadata.json', '/manifest.webmanifest', '/_headers'].includes(url))
+  // The app-link files are for iOS and Android, read from the site, never from the worker.
+  .filter((url) => !url.startsWith('/.well-known/'))
   .sort()
   .map((url) => ({ url, revision: createHash('md5').update(readFileSync(join(dist, url))).digest('hex') }));
 
