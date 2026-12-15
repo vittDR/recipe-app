@@ -16,6 +16,7 @@ import { Button, ConfirmHost, Spinner, T, ToastHost } from '@/components/ui.tsx'
 import { gateTarget, sessionUnavailable } from '@/lib/gate.ts';
 import { refreshPushToken, watchPushToken } from '@/lib/push';
 import { registerServiceWorker } from '@/lib/serviceWorker';
+import '@/lib/webStyles';
 import { useSharedRecipe } from '@/lib/share.ts';
 import { space, ThemeProvider, useTheme } from '@/theme/index.tsx';
 
