@@ -54,7 +54,7 @@ The deck's art pick per seed is different now that it uses the shared PRNG. This
 | Grams per unit | `gramsPerOne(unit, entry)` (`units.ts`) behind `gramsOf` and `toShopAmount` | Shopping amounts unchanged on the fixtures |
 | Import creates products through the RPC | `import-recipe` `createItem` calls `create_household_product` (aisle "other") | Imported names get the RPC's checks and normalising |
 | SQL `product_key` folds accents like `foldKey` | Migration `20270105000001_product_key_fold.sql`: a translate table generated from JS (U+00C0–024F, U+1E00–1EFF, œ/æ), combining marks stripped; stops with the clashing names if two products would share a key; rewrites `search_key` / `match_keys` | New SQL test `fold_keys_test.sql` checks every fixture against `foldKey` |
-| Push mutes | `usePushMuted()` (`shared/lib/pushMuted.ts`) for the notifications screen and `TimedNotifications` | The last tap wins |
+| Push mutes | `usePushMuted()` (`shared/lib/pushMuted.ts`) for the notifications screen and `TimedNotifications` | Both read the stored list again before each change, so a switch flipped on another phone is kept; a failed save shows what is stored |
 | Proposed grocery lines | `listProposals` builds its rows with `rowFromAdd` | A proposed line sorts by when it was added (`sort_key` was 0) |
 | Edge functions reject other methods | `serve(handler, { methods: ['POST'] })` on deal-deck, import-recipe, delete-account, photo-upload | 405 instead of a body-parse error |
 | Push sender name | `enqueue_push(…, p_from)` adds the sender's first name in SQL | `deal-deck` no longer fetches it |
@@ -71,7 +71,7 @@ Migration `20270105000002_sql_helpers.sql`: `household_others`, `recipe_title`, 
 - **Motion.** `AnimateIn` (poses fade, rise, lift, title, tuck, enter, card) behind `DealIn` and `Enter`. `useCardFlight` and `useSerial` (`swipeQueue.ts`) for the deck and the quiz. `useStill()` (`lib/motion.ts`) is the only reduce-motion read. DealLoader works a card's pose out once a frame (`useDerivedValue`), and only the trick's dish card computes its face.
 - **Recipe view.** `MetaLine`, `IngredientRow` (also in PortionSplit), `loadRecipeLines` (6 sites), `potOf`. `RecipeView` works out the pot, macros and tags once per load; `IngredientEditor` parses each line once per change.
 - **Small components.** `RoundButton`, `ReorderButtons`, `InlineStepper`, `WeekDayRow`, `FanIntro`, `PillGroup` / `PillDivider` / `UndoLink`, `Avatar` with a numeric size and ring colour, `FanCard` with a width and corner (NoMatchArt), `usePaperPage`, `selectable()` (Chip, Choice, Tiles, DietOptions, eater sheet, the deck's who cards), `StyleSheet.absoluteFill`.
-- **Hooks.** `useBusy()` (8 onboarding steps), `useDraft()` (deck settings, eater sheet), `useEveningHome`, `settingsOfDeck` / `dealDeck`, `createHouseholdProduct`.
+- **Hooks.** `useBusy()` (10 onboarding steps), `useDraft()` (deck settings, eater sheet), `useEveningHome`, `settingsOfDeck` / `dealDeck`, `createHouseholdProduct`.
 - **Formatting.** `dateFormats(locale)`, cached per locale (6 sites); `listFormat` and `parseSectionKey` shared.
 - **Tonight.** One `TableAt` (recipeView's `Table` is gone); tonight's groceries use `deckTable`.
 - **Perf.** The groceries rows' styles are made once (`StyleSheet` + one memo per theme).
