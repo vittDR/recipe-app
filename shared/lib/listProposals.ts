@@ -9,7 +9,7 @@ import { isLiquid, sectionOf } from '@logic/products.ts';
 import { addAmounts, toShopAmount } from '@logic/units.ts';
 import { loadCatalog } from '@platform/hooks';
 import { must, supabase } from '@platform/supabase';
-import { listQueue, withQueue } from './listQueue.ts';
+import { listQueue, rowFromAdd, withQueue } from './listQueue.ts';
 import type { GroceryCatalog } from './products.ts';
 import type { GroceryRow, Recipe, RecipeIngredient } from './types.ts';
 
@@ -106,7 +106,7 @@ export async function putLinesOnList({ householdId, userId, catalog, meals, line
       quantity, unit, aisle: place.aisle, store_id: place.store_id, recipe_id: meals[line.meals[0]].recipe.id, added_by: userId, at,
     };
     queue.push(op);
-    rows.push({ ...op, household_id: householdId, checked_at: null, checked_by: null, cleared_at: null, sort_key: 0, created_at: at });
+    rows.push(rowFromAdd(op, householdId));
   }
   // These meals' groceries are done: Ce soir's card stops counting them.
   const mealIds = meals.flatMap((m) => (m.mealId ? [m.mealId] : []));

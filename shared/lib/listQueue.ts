@@ -11,6 +11,7 @@ import { isOnline, onForeground, onOnline } from '@platform/env';
 import { supabase } from '@platform/supabase';
 import { readLocalJson, removeLocal, removeLocalPrefix, writeLocalJson } from './storage.ts';
 import type { GroceryRow } from './types.ts';
+import { createHouseholdProduct } from './products.ts';
 
 export type SyncStatus = 'idle' | 'syncing' | 'error';
 
@@ -28,9 +29,7 @@ const RECENT_MS = 30_000;
 async function send(op: ListOp): Promise<void> {
   let error: { message: string } | null = null;
   if (op.kind === 'product') {
-    ({ error } = await supabase.rpc('create_household_product', {
-      p_id: op.id, p_name: op.name, p_aisle: op.aisle, p_unit: op.unit, p_store: op.store_id,
-    }));
+    ({ error } = await createHouseholdProduct({ id: op.id, name: op.name, aisle: op.aisle, unit: op.unit, store: op.store_id }));
   } else if (op.kind === 'add') {
     ({ error } = await supabase.rpc('put_grocery_item', {
       p_id: op.id,
@@ -205,7 +204,7 @@ export function clearListQueues(): void {
 }
 
 /** A list row for an item the server doesn't have yet. */
-function rowFromAdd(op: Extract<ListOp, { kind: 'add' }>, householdId: string): GroceryRow {
+export function rowFromAdd(op: Extract<ListOp, { kind: 'add' }>, householdId: string): GroceryRow {
   return {
     id: op.id,
     household_id: householdId,

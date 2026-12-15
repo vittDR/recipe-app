@@ -89,6 +89,10 @@ export function potQuantity(
   return scaleQuantity(i.quantity, recipeServings, factor, i.unit);
 }
 
+/** What scales a pot: the portion's factors per part, or its servings. */
+export const potOf = (p: Pick<Portion, 'pot_factors' | 'pot_servings'> | null | undefined) =>
+  p ? { factors: p.pot_factors, servings: p.pot_servings } : null;
+
 /** The lines with their quantities scaled by part. */
 export function scaleLines(
   ingredients: RecipeIngredient[],

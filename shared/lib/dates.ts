@@ -39,3 +39,42 @@ export function monthDays(first: string): string[] {
   const next = monthStart(first, 1);
   return Array.from({ length: daysBetween(first, next) }, (_, i) => addDays(first, i));
 }
+
+/** The ways the app writes a date, each made once per language (Intl formatters are slow to build). */
+export interface DateFormats {
+  /** "Saturday 12 December" / "samedi 12 décembre". */
+  long: Intl.DateTimeFormat;
+  /** "12 December". */
+  dayMonth: Intl.DateTimeFormat;
+  /** "12 Dec". */
+  dayMonthShort: Intl.DateTimeFormat;
+  /** "Saturday": the weekday as the language writes it mid-sentence. */
+  weekday: (date: string) => string;
+  /** "Saturday 12", built by hand (Intl writes "12 Saturday" in some English locales). */
+  dayNum: (date: string) => string;
+  /** "December", or "December 2027" outside this year (`month` is any date in it). */
+  month: (month: string, today: string) => string;
+}
+
+const formats = new Map<string, DateFormats>();
+
+export function dateFormats(locale: string): DateFormats {
+  let f = formats.get(locale);
+  if (!f) {
+    const make = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...o, timeZone: 'UTC' });
+    const weekdayFormat = make({ weekday: 'long' });
+    const monthName = make({ month: 'long' });
+    const monthYear = make({ month: 'long', year: 'numeric' });
+    const weekday = (date: string) => weekdayFormat.format(noonUTC(date));
+    f = {
+      long: make({ weekday: 'long', day: 'numeric', month: 'long' }),
+      dayMonth: make({ day: 'numeric', month: 'long' }),
+      dayMonthShort: make({ day: 'numeric', month: 'short' }),
+      weekday,
+      dayNum: (date) => `${weekday(date)} ${Number(date.slice(8, 10))}`,
+      month: (month, today) => (month.slice(0, 4) === today.slice(0, 4) ? monthName : monthYear).format(noonUTC(month)),
+    };
+    formats.set(locale, f);
+  }
+  return f;
+}

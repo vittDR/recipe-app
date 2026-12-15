@@ -3,12 +3,12 @@ import type { DeckFilters } from '@logic/deckFilters.ts';
 import type { Difficulty, Equipment } from '@logic/facets.ts';
 import { DIETS, type Diet, type Mood } from '@logic/deck.ts';
 import type { Aisle, DietClass } from '@logic/ingredients.ts';
+import type { Aim as Goal } from '@logic/macroEstimate.ts';
 
 export { DIETS };
-export type { Aisle, Diet, DietClass, Mood };
+export type { Aisle, Diet, DietClass, Goal, Mood };
 export type Verdict = 'pass' | 'yes' | 'must';
 export type DeckStatus = 'open' | 'matched' | 'no_match' | 'closed';
-export type Goal = 'lean' | 'maintain' | 'build';
 
 export interface Profile {
   id: string;

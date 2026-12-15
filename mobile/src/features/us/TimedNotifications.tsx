@@ -4,16 +4,13 @@
 // sheet.
 import { useState } from 'react';
 import { View } from 'react-native';
-import { useLive, useSave } from '@platform/hooks';
+import { useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
-import { must, supabase } from '@platform/supabase';
+import { supabase } from '@platform/supabase';
+import { usePushMuted } from '@shared/lib/pushMuted.ts';
 import { Button, Chip, List, ListRow, Sheet, SheetHeader, Stepper, Switch } from '@/components/ui.tsx';
 import { space } from '@/theme/index.tsx';
-
-interface Prefs {
-  push_muted: string[];
-}
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -42,22 +39,10 @@ function TimeSheet({ open, title, value, onClose, onDone }: {
 
 export function TimedNotifications() {
   const { t } = useI18n();
-  const { userId, household, refresh } = useSession();
+  const { household, refresh } = useSession();
   const save = useSave();
   const [editing, setEditing] = useState<'prompt_time' | 'reminder_time' | null>(null);
-  const { data: prefs, set, reload } = useLive<Prefs>(`push-muted:${userId}`, async () =>
-    must(await supabase.from('profiles').select('push_muted').eq('id', userId!).single()) as Prefs);
-
-  const toggle = async (kind: 'prompt' | 'reminder', on: boolean) => {
-    if (!prefs) return;
-    // Read again: the other switches on Notifications save push_muted too.
-    const { data: now } = await supabase.from('profiles').select('push_muted').eq('id', userId!).single();
-    const muted = new Set((now?.push_muted as string[] | undefined) ?? prefs.push_muted);
-    if (on) muted.delete(kind);
-    else muted.add(kind);
-    set(() => ({ push_muted: [...muted] }));
-    if (!(await save(supabase.from('profiles').update({ push_muted: [...muted] }).eq('id', userId!)))) await reload();
-  };
+  const { muted, setMuted } = usePushMuted();
   const setTime = async (field: 'prompt_time' | 'reminder_time', value: string) => {
     setEditing(null);
     if (await save(supabase.from('households').update({ [field]: value }).eq('id', household!.id))) await refresh();
@@ -72,12 +57,12 @@ export function TimedNotifications() {
     <>
       <List>
         {rows.map((r) => {
-          const on = !!prefs && !prefs.push_muted.includes(r.kind);
+          const on = !!muted && !muted.includes(r.kind);
           return (
             <ListRow key={r.kind} tile="accent" icon={r.icon} title={r.title} trailing={(
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
                 {on && <Chip onPress={() => setEditing(r.field)}>{r.time}</Chip>}
-                <Switch checked={on} disabled={!prefs} label={r.title} onChange={(v) => void toggle(r.kind, v)} />
+                <Switch checked={on} disabled={!muted} label={r.title} onChange={(v) => void setMuted([r.kind], v)} />
               </View>
             )} />
           );

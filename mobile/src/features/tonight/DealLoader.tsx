@@ -9,9 +9,9 @@
 // button row), so the deck sits where the Swipe card grows from in the
 // reveal (Swipe.tsx).
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentRef } from 'react';
-import { AccessibilityInfo, Platform, Text, View } from 'react-native';
+import { AccessibilityInfo, Platform, StyleSheet, Text, View } from 'react-native';
 import Animated, {
-  Easing, FadeIn, FadeOut, interpolateColor, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming, type SharedValue,
+  Easing, FadeIn, FadeOut, interpolateColor, useAnimatedStyle, useSharedValue, withRepeat, withTiming, type SharedValue,
 } from 'react-native-reanimated';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,6 +22,7 @@ import {
 } from '@shared/lib/dealLoader.ts';
 import { TRICK_DISH } from '@shared/lib/deckArt.ts';
 import { AvatarPair, Icon, T, TabHeader, photoUrl } from '@/components/ui.tsx';
+import { useStill } from '@/lib/motion.ts';
 import { space, useTheme } from '@/theme/index.tsx';
 
 /** A cubic-bezier easing that runs on the UI thread (CSS's cubic-bezier(x1, y1, x2, y2)). */
@@ -143,7 +144,7 @@ function DeckCard({ kind, index, clock, stop, gather, starts }: {
         </Animated.View>
         {trickDish && (
           <Animated.View style={[{
-            position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, transform: [{ rotateY: '180deg' }],
+            ...StyleSheet.absoluteFill, transform: [{ rotateY: '180deg' }],
             borderRadius: spec.radius, borderWidth: 4, borderColor: '#fff', backgroundColor: '#fff', overflow: 'hidden',
             boxShadow: '0 1px 1px rgba(90,25,10,0.2), 0 10px 24px rgba(90,25,10,0.16)',
           }, face]}>
@@ -233,7 +234,7 @@ export function DealLoader({ title, people, lines, onBegin, from, stopAt, firstD
   const { t, list } = useI18n();
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const still = useReducedMotion();
+  const still = useStill();
   // Picked as the loader opens; with reduced motion, a still deck.
   const [kind] = useState<LoaderKind>(() => (still ? 'cut' : pickLoader(firstDeck)));
   const spec = LOADERS[kind];
@@ -296,8 +297,8 @@ export function DealLoader({ title, people, lines, onBegin, from, stopAt, firstD
   // Over Ce soir, laid out like the Swipe screen (Screen with tabs, not scrolling). The title
   // shows at once, right over Ce soir's; its overline, the avatars and the paper fade in.
   return (
-    <Animated.View exiting={FadeOut.duration(GATHER.out)} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
-      <Animated.View entering={fade} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: c.paper }} />
+    <Animated.View exiting={FadeOut.duration(GATHER.out)} style={StyleSheet.absoluteFill}>
+      <Animated.View entering={fade} style={{ ...StyleSheet.absoluteFill, backgroundColor: c.paper }} />
       <View style={{
         flex: 1, gap: space(5), paddingTop: insets.top + space(4), paddingHorizontal: space(7), paddingBottom: insets.bottom + space(7) + 110,
       }}>

@@ -9,10 +9,11 @@ import { Platform, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useI18n, type MessageKey } from '@platform/i18n';
 import { Icon, type IconName } from '@/components/Icon.tsx';
+import { useStill } from '@/lib/motion.ts';
 import { Button, Card, T, toast } from '@/components/ui.tsx';
 import { INSTALL_VARIANTS, installVariant, type InstallVariant } from '@/lib/install.ts';
 import { radius, space, useTheme } from '@/theme/index.tsx';
@@ -63,7 +64,7 @@ function Pointer({ variant }: { variant: Exclude<InstallVariant, 'other'> }) {
   const { t } = useI18n();
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const still = useReducedMotion();
+  const still = useStill();
   const y = useSharedValue(0);
   useEffect(() => {
     if (!still) y.value = withRepeat(withTiming(-5, { duration: 600, easing: Easing.inOut(Easing.ease) }), -1, true);

@@ -619,6 +619,45 @@ export function RoundStep({ name, label, onPress, disabled, size = 32 }: {
   );
 }
 
+/**
+ * A round button with one icon (most often +): `accent` filled (the main add),
+ * `soft` on the accent wash, `surface` a white card. Disabled, it greys out.
+ */
+export function RoundButton({ icon = 'plus', label, onPress, disabled, tone = 'accent', size = 44, iconSize, strokeWidth, hitSlop, style }: {
+  icon?: IconName; label: string; onPress: () => void; disabled?: boolean; tone?: 'accent' | 'soft' | 'surface';
+  size?: number; iconSize?: number; strokeWidth?: number; hitSlop?: number; style?: ViewStyle;
+}) {
+  const { c, shadow } = useTheme();
+  const look = {
+    accent: { bg: disabled ? c.line : c.accent, fg: disabled ? c.faint : c['on-accent'], shadow: disabled ? undefined : shadow.accent },
+    soft: { bg: c['accent-soft'], fg: c['accent-text'], shadow: undefined },
+    surface: { bg: disabled ? c.sunken : c.surface, fg: disabled ? c.faint : c['accent-text'], shadow: disabled ? undefined : shadow.card },
+  }[tone];
+  return (
+    <Press onPress={onPress} disabled={disabled} accessibilityLabel={label} hitSlop={hitSlop}
+      style={[{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: look.bg, boxShadow: look.shadow }, style]}>
+      <Icon name={icon} size={iconSize} strokeWidth={strokeWidth} color={look.fg} />
+    </Press>
+  );
+}
+
+/** Up and down arrows for a row in a list the person orders; dimmed (and inert) at the ends. */
+export function ReorderButtons({ index, count, onMove, upLabel, downLabel }: {
+  index: number; count: number; onMove: (by: -1 | 1) => void; upLabel: string; downLabel: string;
+}) {
+  const arrow = (name: 'up' | 'down', label: string, by: -1 | 1, end: boolean) => (
+    <View style={{ opacity: end ? 0.3 : 1 }} pointerEvents={end ? 'none' : 'auto'}>
+      <IconButton name={name} size={18} label={label} onPress={() => onMove(by)} />
+    </View>
+  );
+  return (
+    <>
+      {arrow('up', upLabel, -1, index === 0)}
+      {arrow('down', downLabel, 1, index === count - 1)}
+    </>
+  );
+}
+
 /** A text box on a white card. */
 export function Input({ style, ...props }: TextInputProps) {
   const { c, shadow, scheme } = useTheme();

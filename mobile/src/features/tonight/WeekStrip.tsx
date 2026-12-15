@@ -23,7 +23,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 import { isoWeekday } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
-import { addDays, noonUTC } from '@shared/lib/dates.ts';
+import { addDays, dateFormats, noonUTC } from '@shared/lib/dates.ts';
 import { useWeekdayNames } from '@/components/Choice.tsx';
 import { Checkbox, Icon, List, ListRow, PhotoDim, Press, Sheet, SheetHeader, T } from '@/components/ui.tsx';
 import { tick } from '@/lib/haptics.ts';
@@ -68,7 +68,7 @@ export function WeekStrip({ week, dayOf, today, selected, onSelect, onWeek }: {
 
   const names = useWeekdayNames();
   const badgeLabel = useBadgeLabel();
-  const long = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const { long } = dateFormats(locale);
   const dayView = (d: StripDay) => {
     const isSelected = d.date === selected;
     const isToday = d.date === today;
@@ -178,6 +178,37 @@ const FLICK = 0.4;
  * selected evening's week; the arrows, or a swipe across the list, turn to the week before or
  * after without moving Ce soir or its strip. The calendar in between for the rest.
  */
+/**
+ * One evening of the week, switched on or off: the day and date as its icon, the
+ * day spelt out, Today or Tomorrow under it, and the checkbox (the This week
+ * sheet, and onboarding's week step with `tile` and a muted name when off).
+ */
+export function WeekDayRow({ date, today, name, short, on, label, onChange, disabled, waiting, tile }: {
+  date: string; today: string; name: string; short: string; on: boolean; label: string;
+  onChange: (on: boolean) => void; disabled?: boolean; waiting?: boolean; tile?: boolean;
+}) {
+  const { t } = useI18n();
+  const { c } = useTheme();
+  const isToday = date === today;
+  return (
+    <ListRow title={tile ? <T color={on ? 'ink' : 'muted'}>{name}</T> : name}
+      icon={(
+        <View accessible={false} style={tile
+          ? { width: 40, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: isToday ? c['accent-soft'] : c.sunken }
+          : { width: 34, alignItems: 'center' }}>
+          <T v="caption" color={isToday ? 'accent-text' : 'muted'}>{short}</T>
+          <Text style={[type.headline, { color: isToday ? c['accent-text'] : c.ink }]}>{Number(date.slice(8, 10))}</Text>
+        </View>
+      )}
+      meta={isToday ? t('week.today') : date === addDays(today, 1) ? t('week.tomorrow') : undefined}
+      trailing={(
+        <View style={waiting ? { opacity: 0.4 } : null}>
+          <Checkbox checked={on} label={label} disabled={disabled} onChange={onChange} color={tile ? undefined : c.accent} />
+        </View>
+      )} />
+  );
+}
+
 export function WeekSheet({ open, onClose, days, loading, today, onToggle, onWeek, onThisWeek, onUsual, onCalendar }: {
   open: boolean;
   onClose: () => void;
@@ -199,7 +230,7 @@ export function WeekSheet({ open, onClose, days, loading, today, onToggle, onWee
   const { c, shadow } = useTheme();
   const names = list('plan.daysLong');
   const short = list('plan.days');
-  const dayMonth = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const { dayMonth } = dateFormats(locale);
   const { title, range, away } = useWeekTitle(days, today);
 
   // The list slides out the way the week goes and the next one slides in from the other side.
@@ -278,23 +309,11 @@ export function WeekSheet({ open, onClose, days, loading, today, onToggle, onWee
               const name = names[isoWeekday(d.date) - 1];
               // An evening gone by is what happened: shown, not switched.
               const past = d.date < today;
-              const isToday = d.date === today;
               return (
                 <View key={d.date} style={past ? { opacity: 0.5 } : null}>
-                  <ListRow title={name}
-                    icon={(
-                      <View style={{ width: 34, alignItems: 'center' }}>
-                        <T v="caption" color={isToday ? 'accent-text' : 'muted'}>{short[isoWeekday(d.date) - 1]}</T>
-                        <Text style={[type.headline, { color: isToday ? c['accent-text'] : c.ink }]}>{Number(d.date.slice(8))}</Text>
-                      </View>
-                    )}
-                    meta={isToday ? t('week.today') : d.date === addDays(today, 1) ? t('week.tomorrow') : undefined}
-                    trailing={(
-                      <View style={loading && !past ? { opacity: 0.4 } : null}>
-                        <Checkbox checked={d.together} label={`${name} ${dayMonth.format(noonUTC(d.date))}`}
-                          disabled={past || loading} onChange={(v) => onToggle(d.date, v)} color={c.accent} />
-                      </View>
-                    )} />
+                  <WeekDayRow date={d.date} today={today} name={name} short={short[isoWeekday(d.date) - 1]}
+                    on={d.together} label={`${name} ${dayMonth.format(noonUTC(d.date))}`} onChange={(v) => onToggle(d.date, v)}
+                    disabled={past || loading} waiting={loading && !past} />
                 </View>
               );
             })}

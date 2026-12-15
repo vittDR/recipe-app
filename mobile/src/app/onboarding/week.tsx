@@ -9,14 +9,14 @@ import { must, supabase } from '@platform/supabase';
 import { comingDays, cooksOn } from '@shared/lib/plan.ts';
 import type { PlanDate, PlanDay } from '@shared/lib/types.ts';
 import { useAsync } from '@shared/lib/useAsync.ts';
-import { Checkbox, List, ListRow, Switch, T, toast } from '@/components/ui.tsx';
+import { List, ListRow, Switch, toast } from '@/components/ui.tsx';
 import { useSetup } from '@/features/onboarding/setup.ts';
 import { Step } from '@/features/onboarding/Step.tsx';
-import { radius, space, useTheme } from '@/theme/index.tsx';
+import { WeekDayRow } from '@/features/tonight/WeekStrip.tsx';
+import { space } from '@/theme/index.tsx';
 
 export default function WeekStep() {
   const { t, list } = useI18n();
-  const { c } = useTheme();
   const { household } = useSession();
   const setup = useSetup('week');
   const hid = household!.id;
@@ -55,21 +55,13 @@ export default function WeekStep() {
     <Step back={setup.back} progress={setup} title={t('ob.week.title')} action={{ onPress: () => void next(), disabled: busy || prefill.loading }}>
       <View style={{ gap: space(5) }}>
         <List>
-          {days.map((day, i) => {
+          {days.map((day) => {
             const on = cook[day] ?? true;
             const name = names[isoWeekday(day) - 1];
-            const today = i === 0;
-            // As in the "Cette semaine" sheet: day and date as the icon, the day spelt out.
+            // As in the "Cette semaine" sheet, on a tile.
             return (
-              <ListRow key={day} title={<T color={on ? 'ink' : 'muted'}>{name}</T>}
-                icon={(
-                  <View accessible={false} style={{ width: 40, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: today ? c['accent-soft'] : c.sunken }}>
-                    <T v="caption" color={today ? 'accent-text' : 'muted'}>{short[isoWeekday(day) - 1]}</T>
-                    <T v="headline" color={today ? 'accent-text' : 'ink'}>{Number(day.slice(8, 10))}</T>
-                  </View>
-                )}
-                meta={i === 0 ? t('week.today') : i === 1 ? t('week.tomorrow') : undefined}
-                trailing={<Checkbox checked={on} label={`${name} ${Number(day.slice(8, 10))}`} onChange={(v) => setEdits({ ...edits, [day]: v })} />} />
+              <WeekDayRow key={day} date={day} today={days[0]} name={name} short={short[isoWeekday(day) - 1]} tile
+                on={on} label={`${name} ${Number(day.slice(8, 10))}`} onChange={(v) => setEdits({ ...edits, [day]: v })} />
             );
           })}
         </List>

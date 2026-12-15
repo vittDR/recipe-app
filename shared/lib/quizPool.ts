@@ -5,7 +5,7 @@
 // Platform-free.
 import { useMemo, useState } from 'react';
 import { classifyColumns, classifyRow, type ClassifiableRow, type RecipeClassification } from '@logic/classify.ts';
-import { fitsDiet, type Diet } from '@logic/deck.ts';
+import { fitsDiet } from '@logic/deck.ts';
 import { missingAppliances, normaliseEquipment } from '@logic/facets.ts';
 import { dietClassOf } from '@logic/ingredients.ts';
 import { rowPlates } from '@logic/plate.ts';
@@ -23,6 +23,7 @@ import { householdDefaults } from './deckSettings.ts';
 import { useGroceryCatalog, useIngredientGroups } from './products.ts';
 import { useCardFlight, useSerial } from './swipeQueue.ts';
 import type { Recipe, TasteRule, Verdict } from './types.ts';
+import { dietOf } from './diet.ts';
 import { mulberry32 } from '@logic/random.ts';
 
 export type QuizRow = Omit<ClassifiableRow, 'recipe_ingredients' | 'steps'> & Pick<Recipe, 'id' | 'image_path' | 'language' | 'translations' | 'title' | 'tags' | 'steps' | 'kcal_per_serving' | 'protein_g_per_serving'> & {
@@ -72,7 +73,7 @@ export function useTasteQuiz({ onAnswer, onUndo }: QuizOptions = {}) {
   const equipment = household?.equipment;
   const pool = useMemo(() => {
     if (!data || !catalog) return null;
-    const diet = (data.rules.find((x) => x.kind === 'diet')?.value ?? 'everything') as Diet;
+    const diet = dietOf(data.rules);
     // A rule on a group ("Pork (all)") rules out every item of it.
     const never = new Set(ruleProductIds(data.rules.filter((x) => x.kind === 'never'), groups ?? [],
       (i) => grocery?.index.ofIngredient(i)?.id));

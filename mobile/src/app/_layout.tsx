@@ -3,7 +3,7 @@ import '@/platform/intl.ts';
 
 import 'expo-sqlite/localStorage/install';
 import { useEffect, useRef } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { Stack, usePathname, useRouter } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import * as SplashScreen from 'expo-splash-screen';
@@ -154,10 +154,10 @@ function Gate() {
         </Stack.Protected>
       </Stack>
       {(session.loading || (target && target !== pathname)) && (
-        <View style={{ position: 'absolute', inset: 0 }}><Spinner full /></View>
+        <View style={StyleSheet.absoluteFill}><Spinner full /></View>
       )}
       {unavailable && (
-        <View style={{ position: 'absolute', inset: 0, backgroundColor: c.paper, alignItems: 'center', justifyContent: 'center', gap: space(4), padding: space(6) }}>
+        <View style={{ ...StyleSheet.absoluteFill, backgroundColor: c.paper, alignItems: 'center', justifyContent: 'center', gap: space(4), padding: space(6) }}>
           <T center color="muted">{t('app.error')}</T>
           <Button onPress={() => void session.refresh()}>{t('app.retry')}</Button>
         </View>

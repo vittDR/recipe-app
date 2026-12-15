@@ -9,7 +9,7 @@ import { Image } from 'expo-image';
 import type { FilterEffort } from '@logic/deckFilters.ts';
 import { useI18n } from '@platform/i18n';
 import { isoWeekday } from '@platform/hooks';
-import { monthDays, monthStart, noonUTC } from '@shared/lib/dates.ts';
+import { dateFormats, monthDays, monthStart, noonUTC } from '@shared/lib/dates.ts';
 import {
   effortLevel, EFFORTS, type Level, MOOD_CHOICES, MOOD_ICON, TIMES, timeLevel, useDeckLabels, WEEKDAY_FORMAT,
 } from '@shared/lib/deckOptions.ts';
@@ -292,9 +292,8 @@ export function DateSheet({ open, onClose, title, subtitle, today, meals, initia
   }
   const names = useWeekdayNames();
   const days = monthDays(month);
-  const monthName = new Intl.DateTimeFormat(locale, { month: 'long', ...(month.slice(0, 4) !== today.slice(0, 4) ? { year: 'numeric' } : {}), timeZone: 'UTC' })
-    .format(noonUTC(month));
-  const long = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const { long, month: monthLabel } = dateFormats(locale);
+  const monthName = monthLabel(month, today);
   const canBack = month > monthStart(today);
   const message = picked && note ? note(picked) : null;
   // Leading blanks so the 1st sits under its weekday.

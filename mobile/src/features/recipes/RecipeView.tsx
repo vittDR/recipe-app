@@ -21,7 +21,7 @@ import { useCatalog, useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { visibleTags } from '@shared/lib/classes.ts';
-import { myPlate, plateMacros, scaleLines } from '@shared/lib/portion.ts';
+import { myPlate, plateMacros, potOf, scaleLines } from '@shared/lib/portion.ts';
 import { type Table, useRecipeData } from '@shared/lib/recipeView.ts';
 import { recipeTitle } from '@shared/lib/recipeText.ts';
 import type { Recipe } from '@shared/lib/types.ts';
@@ -106,7 +106,7 @@ export function RecipeView({ id, preview, table, leading, badge, children, botto
   }
   const { recipe, ingredients, portion } = data;
   // What goes in the pot: everyone at the table, each plate scaled part by part.
-  const pot = portion && { factors: portion.pot_factors, servings: portion.pot_servings };
+  const pot = potOf(portion);
   const potLines = scaleLines(ingredients, recipe.servings, pot, catalog);
 
   // Carbs, fat and fibre per serving, part by part, from the ingredients.

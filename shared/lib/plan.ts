@@ -2,6 +2,7 @@
 // usual week's weekday, otherwise yes. Mirrors is_cook_day() on the server.
 
 import { useI18n } from '@platform/i18n';
+import { useSession } from '@platform/session';
 import { addDays, isoWeekday, todayIn } from './dates.ts';
 import type { PlanDate, PlanDay } from './types.ts';
 
@@ -20,6 +21,12 @@ export function cooksOn(date: string, usual: PlanDay[] | null | undefined, dates
 /** Ce soir for one evening of the week: today is plain "/", another day "/?date=…" (Ce soir still reads the older "/?day=…"). */
 export function eveningPath(date: string, today: string): string {
   return date === today ? '/' : `/?date=${date}`;
+}
+
+/** Ce soir for an evening in the household's time zone (no evening: plain Ce soir). */
+export function useEveningHome(date: string | null | undefined): string {
+  const { household } = useSession();
+  return date ? eveningPath(date, todayIn(household!.timezone)) : '/';
 }
 
 /** "Tonight", "Tomorrow" or the weekday's name, for an evening of the week. */

@@ -10,7 +10,7 @@ import { useI18n } from '@platform/i18n';
 import type { SyncStatus } from '@shared/lib/listQueue.ts';
 import { readLocalJson, writeLocalJson } from '@shared/lib/storage.ts';
 import { useAmount } from '@shared/lib/units.ts';
-import { Button, Chip, ChipRow, Icon, IconButton, Input, Press, Sheet, SheetHeader, T } from '@/components/ui.tsx';
+import { Button, Chip, ChipRow, Icon, IconButton, Input, Press, RoundButton, Sheet, SheetHeader, T } from '@/components/ui.tsx';
 import { tick } from '@/lib/haptics.ts';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
 
@@ -52,10 +52,7 @@ export function AmountControl({
 
   if (!amount) {
     return (
-      <Press onPress={onAdd} accessibilityLabel={t('groceries.addNamed', { name })} hitSlop={4}
-        style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: c['accent-soft'] }}>
-        <Icon name="plus" size={20} color={c['accent-text']} />
-      </Press>
+      <RoundButton tone="soft" size={40} iconSize={20} hitSlop={4} onPress={onAdd} label={t('groceries.addNamed', { name })} />
     );
   }
   const box: ViewStyle = { minHeight: 34, paddingHorizontal: space(3), borderRadius: radius.sm, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' };

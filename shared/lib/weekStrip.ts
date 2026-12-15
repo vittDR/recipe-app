@@ -1,7 +1,7 @@
 // What the Ce soir week strip shows for each evening, and how a screen reader
 // reads its badge. Platform-free: used by WeekStrip and the calendar.
 import { useI18n } from '@platform/i18n';
-import { daysBetween, noonUTC, weekOf } from './dates.ts';
+import { dateFormats, daysBetween, noonUTC, weekOf } from './dates.ts';
 
 /** What an evening shows in the strip. */
 export type DayState = 'out' | 'open' | 'deck' | 'chosen' | 'toRate' | 'rated' | 'favourite';
@@ -70,7 +70,7 @@ export interface SheetDay {
 export function useWeekTitle(days: SheetDay[], today: string) {
   const { t, locale } = useI18n();
   if (!days.length) return { title: t('us.thisWeek'), range: undefined, away: false };
-  const short = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const short = dateFormats(locale).dayMonthShort;
   const first = noonUTC(days[0].date);
   const last = noonUTC(days[days.length - 1].date);
   const range = typeof short.formatRange === 'function' ? short.formatRange(first, last) : `${short.format(first)} – ${short.format(last)}`;

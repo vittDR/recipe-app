@@ -7,11 +7,11 @@
 // (@shared/lib/swipeQueue.ts, @shared/lib/deckData.ts); the card's
 // physics are useSwipeCard.ts (also the taste quiz's).
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Modal, Platform, View, type ViewStyle } from 'react-native';
+import { Modal, Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
-  Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming, type SharedValue,
+  Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming, type SharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { todayIn } from '@platform/hooks';
@@ -25,6 +25,8 @@ import { recipeTitle } from '@shared/lib/recipeText.ts';
 import { type Leaving, SWIPE_UP, SWIPE_X, useSwipeDeck } from '@shared/lib/swipeQueue.ts';
 import type { DeckCard, Verdict } from '@shared/lib/types.ts';
 import { AvatarPair, Icon, Press, RecipePhoto, Screen, T, TabHeader, photoUrl, toast, type IconName } from '@/components/ui.tsx';
+import { AnimateIn } from '@/components/AnimateIn.tsx';
+import { useStill } from '@/lib/motion.ts';
 import { RecipeFacts } from '@/features/recipes/RecipeBody.tsx';
 import { RecipeView } from '@/features/recipes/RecipeView.tsx';
 import { impact, success, tick } from '@/lib/haptics.ts';
@@ -152,7 +154,7 @@ function SwipeCard({ card, role, leaving, returnFrom, pull, data, details, onVer
     <GestureDetector gesture={gesture}>
       <Animated.View accessibilityElementsHidden={!isTop} importantForAccessibility={isTop ? 'auto' : 'no-hide-descendants'}
         style={[{
-          position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: radius['2xl'],
+          ...StyleSheet.absoluteFill, borderRadius: radius['2xl'],
           backgroundColor: role === 'peek' ? c.stack : c.surface, boxShadow: glow,
         }, style]}>
         <Animated.View style={[{ flex: 1, borderRadius: radius['2xl'], overflow: 'hidden' }, face]}>
@@ -274,21 +276,14 @@ function DealIn({ mode, delay = 0, duration, hidden = false, style, pointerEvent
   pointerEvents?: 'box-none';
   children: ReactNode;
 }) {
-  const p = useSharedValue(mode ? 0 : 1);
-  useEffect(() => {
-    if (mode) p.set(withDelay(delay, withTiming(1, { duration, easing: mode === 'enter' ? enterEase : Easing.out(Easing.quad) })));
-    // Runs once: the mode a card or row came in with.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // The mode a card or row came in with: it plays once.
   const [kind] = useState(mode);
-  const anim = useAnimatedStyle(() => {
-    const v = hidden ? 0 : p.get();
-    if (kind === 'tuck') return { opacity: v, transform: [{ scale: 0.6 + 0.4 * v }] };
-    if (kind === 'rise') return { opacity: v, transform: [{ translateY: 10 * (1 - v) }] };
-    if (kind === 'enter') return { opacity: Math.min(1, v * 2), transform: [{ translateY: 56 * (1 - v) }, { scale: 0.92 + 0.08 * v }] };
-    return { opacity: v };
-  });
-  return <Animated.View pointerEvents={pointerEvents} style={[style, anim]}>{children}</Animated.View>;
+  return (
+    <AnimateIn pose={kind ?? 'fade'} play={!!kind} delay={delay} hidden={hidden} style={style} pointerEvents={pointerEvents}
+      run={() => withTiming(1, { duration, easing: kind === 'enter' ? enterEase : Easing.out(Easing.quad) })}>
+      {children}
+    </AnimateIn>
+  );
 }
 
 /**
@@ -374,7 +369,7 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
   };
 
   // Just dealt on Ce soir: the screen opens on the deal loader's reveal (DealLoader.tsx).
-  const still = useReducedMotion();
+  const still = useStill();
   const [dealt] = useState(() => freshlyDealt(data.deck.id));
   const [revealing, setRevealing] = useState(dealt);
   const [tuckId] = useState(() => (dealt && !still ? stack[1]?.recipe_id ?? null : null));
@@ -447,7 +442,7 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
           {shown.map(([card, role]) => (
             // The revealed card stays hidden under the hero until it has turned over; the one behind tucks in.
             <DealIn key={card.recipe_id} mode={card.recipe_id === tuckId ? 'tuck' : null} delay={DEAL.tuckDelay} duration={DEAL.tuck}
-              pointerEvents="box-none" hidden={hero?.recipe_id === card.recipe_id} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
+              pointerEvents="box-none" hidden={hero?.recipe_id === card.recipe_id} style={StyleSheet.absoluteFill}>
               <SwipeCard card={card} role={role} leaving={role === 'leaving' ? leaving : null}
                 returnFrom={role === 'top' && returning?.id === card.recipe_id ? returning.verdict : null}
                 pull={pull} data={data} details={details} onVerdict={decide} onOpen={() => !afterClose.current && setExpanded(true)} />

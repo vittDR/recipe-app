@@ -12,10 +12,10 @@
 // "Building your profile" (ProfileLoader), then Done; from Us (`editing`) it
 // goes back.
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { GestureDetector } from 'react-native-gesture-handler';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { QUIZ_CARDS, QUIZ_MIN } from '@logic/style.ts';
 import { useI18n } from '@platform/i18n';
@@ -31,7 +31,7 @@ import { Actions, ExpandedRecipe, SegmentBar, Stamps } from '@/features/tonight/
 import { useSwipeCard } from '@/features/tonight/useSwipeCard.ts';
 import { tick } from '@/lib/haptics.ts';
 import { radius, space, useTheme } from '@/theme/index.tsx';
-import { FAN_OPEN_MS, Fan } from './Fan.tsx';
+import { FanIntro } from './Fan.tsx';
 import { ProfileLoader } from './ProfileLoader.tsx';
 import { useSetup } from './setup.ts';
 import { SkipButton, StepBar, StepFooter } from './Step.tsx';
@@ -80,13 +80,7 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
         <View style={{ flex: 1, paddingHorizontal: space(7) }}>
           <StepBar back={editing ? true : setup.back} right={!editing ? <SkipButton onPress={finish} /> : undefined} />
           <View style={{ flex: 1, justifyContent: 'center' }}>
-            <Fan art={QUIZ_FAN} open />
-            <Animated.View entering={FadeInDown.delay(FAN_OPEN_MS - 120).duration(480)}>
-              <T v="title-m" center accessibilityRole="header">{t('quiz.introTitle')}</T>
-            </Animated.View>
-            <Animated.View entering={FadeInDown.delay(FAN_OPEN_MS + 40).duration(480)}>
-              <T color="ink-2" center style={{ marginTop: space(3) }}>{t('quiz.introText')}</T>
-            </Animated.View>
+            <FanIntro art={QUIZ_FAN} title={t('quiz.introTitle')} text={t('quiz.introText')} />
           </View>
         </View>
         <StepFooter><Button block onPress={() => setStarted(true)}>{t('quiz.start')}</Button></StepFooter>
@@ -147,7 +141,7 @@ function QuizCard({ dish, leaving, returnFrom, onAnswer, onOpen }: {
   return (
     <GestureDetector gesture={gesture}>
       <Animated.View accessible accessibilityRole="button" accessibilityLabel={recipeTitle(dish.row, locale)}
-        style={[{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: radius['2xl'], backgroundColor: c.surface, boxShadow: glow }, style]}>
+        style={[{ ...StyleSheet.absoluteFill, borderRadius: radius['2xl'], backgroundColor: c.surface, boxShadow: glow }, style]}>
         <View style={{ flex: 1, borderRadius: radius['2xl'], overflow: 'hidden' }}>
           <RecipePhoto recipe={{ title: dish.row.title, tags: dish.row.tags ?? [], image_path: dish.row.image_path }} emojiSize={72} style={{ flex: 1, minHeight: 120 }} />
           <View style={{ gap: space(4), padding: space(6) }}>

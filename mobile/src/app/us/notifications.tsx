@@ -19,6 +19,7 @@ import { useI18n, type MessageKey } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
 import { useWaitingLabel } from '@shared/lib/people.ts';
+import { usePushMuted } from '@shared/lib/pushMuted.ts';
 
 /** What people switch, and the outbox kinds each switch covers. */
 const KINDS: { key: 'deck' | 'waiting' | 'result' | 'plans' | 'joined' | 'groceries'; kinds: string[] }[] = [
@@ -32,7 +33,6 @@ const KINDS: { key: 'deck' | 'waiting' | 'result' | 'plans' | 'joined' | 'grocer
 
 interface Prefs {
   push_enabled: boolean;
-  push_muted: string[];
 }
 
 export default function NotificationsScreen() {
@@ -41,17 +41,13 @@ export default function NotificationsScreen() {
   const write = useSave();
   const [push, setPush] = useState<PushState | null>(null);
   const waiting = useWaitingLabel();
+  const { muted, setMuted } = usePushMuted();
   const { data: prefs, set: setPrefs, reload } = useLive<Prefs>(`notifications:${userId}`, async () =>
-    must(await supabase.from('profiles').select('push_enabled, push_muted').eq('id', userId!).single()) as Prefs);
+    must(await supabase.from('profiles').select('push_enabled').eq('id', userId!).single()) as Prefs);
 
   useEffect(() => {
     void pushState().then(setPush).catch(() => setPush('unsupported'));
   }, []);
-
-  const save = async (next: Prefs) => {
-    setPrefs(() => next);
-    if (!(await write(supabase.from('profiles').update(next).eq('id', userId!)))) await reload();
-  };
 
   /** Registers this phone; false when the person refused the permission. */
   const register = async () => {
@@ -67,17 +63,6 @@ export default function NotificationsScreen() {
     if (!(await write(supabase.from('profiles').update({ push_enabled: on }).eq('id', userId!)))) await reload();
   };
 
-  const setKind = async (kinds: string[], on: boolean) => {
-    if (!prefs) return;
-    // Read again: the evening switches above save push_muted on their own.
-    const { data: now } = await supabase.from('profiles').select('push_muted').eq('id', userId!).single();
-    const muted = new Set((now?.push_muted as string[] | undefined) ?? prefs.push_muted);
-    for (const k of kinds) {
-      if (on) muted.delete(k);
-      else muted.add(k);
-    }
-    void save({ ...prefs, push_muted: [...muted] });
-  };
 
   const allowed = push !== 'denied' && !!prefs?.push_enabled;
   /** On, but nothing reaches this phone (or browser) yet. */
@@ -91,7 +76,7 @@ export default function NotificationsScreen() {
 
   return (
     <Screen back="/us" title={t('notifications.title')}>
-      {push === null || prefs === null ? <Spinner /> : (
+      {push === null || prefs === null || !muted ? <Spinner /> : (
         <>
           <List style={{ marginTop: 24 }}>
             <ListRow title={t('notifications.allow')}
@@ -113,11 +98,11 @@ export default function NotificationsScreen() {
             <Section label={t('notifications.kinds')}>
               <List>
                 {KINDS.map(({ key, kinds }) => {
-                  const on = !kinds.some((k) => prefs.push_muted.includes(k));
+                  const on = !kinds.some((k) => muted.includes(k));
                   const label = key === 'waiting' ? waiting : t(`notifications.${key}` as MessageKey);
                   return (
                     <ListRow key={key} title={label} meta={t(`notifications.${key}Hint` as MessageKey)}
-                      trailing={<Switch checked={on} label={label} onChange={(v) => void setKind(kinds, v)} />} />
+                      trailing={<Switch checked={on} label={label} onChange={(v) => void setMuted(kinds, v)} />} />
                   );
                 })}
               </List>

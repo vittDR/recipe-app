@@ -3,8 +3,8 @@
 // checking off into the cart; usuals. Every change goes through the shared
 // list queue (@shared/lib/listQueue.ts): shown at once, saved in the background.
 
-import { useCallback, useEffect, useState } from 'react';
-import { AccessibilityInfo, AppState, Keyboard, LayoutAnimation, Pressable, SectionList, View } from 'react-native';
+import { useCallback, useState } from 'react';
+import { AppState, Keyboard, LayoutAnimation, Pressable, SectionList, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { randomUUID } from 'expo-crypto';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,6 +19,7 @@ import {
   T, TabHeader, toast,
 } from '@/components/ui.tsx';
 import { AmountControl, AmountSheet, Highlight, SwipeRow, SyncIcon } from '@/features/groceries/GroceryControls.tsx';
+import { useStill } from '@/lib/motion.ts';
 import { CreateItemSheet, ItemSheet, sectionKeyOf, UsualsSheet, useSectionTitle, type ListItem } from '@/features/groceries/GrocerySheets.tsx';
 import { tick } from '@/lib/haptics.ts';
 import { radius, space, useTheme } from '@/theme/index.tsx';
@@ -60,13 +61,7 @@ export default function GroceriesScreen() {
   const { amount } = useAmount();
   const hid = household!.id;
   const seenBefore = usePresence(hid, userId!);
-  // Reduce Motion, followed while the app is open.
-  const [still, setStill] = useState(false);
-  useEffect(() => {
-    void AccessibilityInfo.isReduceMotionEnabled().then(setStill);
-    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setStill);
-    return () => sub.remove();
-  }, []);
+  const still = useStill();
   // The list, its changes and search: shared (@shared/lib/groceryList.ts).
   const {
     queue, status, reloadAll, catalog, data, loading, mode, setMode, query, setQuery, creating, setCreating,

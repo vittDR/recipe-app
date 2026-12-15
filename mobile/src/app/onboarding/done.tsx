@@ -1,9 +1,9 @@
 // 12 Done: onboarding is over; "Lancer mon premier deck" opens Ce soir (a
 // joiner whose partner already launched a deck lands on that deck's state there).
 import { useEffect, useState } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
-  Easing, FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming,
+  Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming,
 } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,8 +13,9 @@ import { useSave } from '@platform/hooks';
 import { loadDiet } from '@shared/lib/diet.ts';
 import { DONE_FAN } from '@shared/lib/onboardingArt.ts';
 import { useAsync } from '@shared/lib/useAsync.ts';
-import { Button, T } from '@/components/ui.tsx';
-import { FAN_OPEN_MS, Fan } from '@/features/onboarding/Fan.tsx';
+import { Button } from '@/components/ui.tsx';
+import { useStill } from '@/lib/motion.ts';
+import { FanIntro } from '@/features/onboarding/Fan.tsx';
 import { finishOnboarding } from '@/features/onboarding/setup.ts';
 import { StepFooter } from '@/features/onboarding/Step.tsx';
 import { space, useTheme, type Colors } from '@/theme/index.tsx';
@@ -58,7 +59,7 @@ export default function DoneStep() {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
-  const still = useReducedMotion();
+  const still = useStill();
   const { userId, refresh } = useSession();
   const router = useRouter();
   const save = useSave();
@@ -77,18 +78,12 @@ export default function DoneStep() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.paper }}>
-      <View accessible={false} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} pointerEvents="none">
+      <View accessible={false} style={StyleSheet.absoluteFill} pointerEvents="none">
         {!still && FALLING.map((p, i) => <Falling key={i} piece={p} height={height} />)}
       </View>
       {/* Same top as the quiz intro: its inset, then room for its back/skip bar (StepBar is 56 tall). */}
       <View style={{ flex: 1, justifyContent: 'center', marginTop: insets.top + space(4) + 56, paddingHorizontal: space(7) }}>
-        <Fan art={DONE_FAN[diet]} open float />
-        <Animated.View entering={FadeInDown.delay(FAN_OPEN_MS - 120).duration(480)}>
-          <T v="title-m" center accessibilityRole="header" style={{ marginBottom: space(3) }}>{t('ob.done.title')}</T>
-        </Animated.View>
-        <Animated.View entering={FadeInDown.delay(FAN_OPEN_MS + 40).duration(480)}>
-          <T color="ink-2" center>{t('ob.done.subtitle')}</T>
-        </Animated.View>
+        <FanIntro art={DONE_FAN[diet]} title={t('ob.done.title')} text={t('ob.done.subtitle')} float />
       </View>
       <StepFooter>
         <Button block disabled={busy} onPress={() => void start()}>{t('ob.done.start')}</Button>

@@ -25,3 +25,8 @@ export function groupBy<T, K>(items: Iterable<T>, key: (item: T) => K): Map<K, T
   }
   return out;
 }
+
+/** `v` when it is one of `list`, else `fallback`: a stored value read back safely. */
+export function oneOf<T extends string, F = T>(list: readonly T[], v: unknown, fallback: F): T | F {
+  return list.includes(v as T) ? (v as T) : fallback;
+}

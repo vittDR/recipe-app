@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useI18n } from '@platform/i18n';
 import { supabase } from '@platform/supabase';
 import { wait } from '@logic/time.ts';
+import { mustRes as check } from './api.ts';
 import { clearHouseholdCache, readCache, writeCache } from './cache.ts';
 import { clearListQueues } from './listQueue.ts';
 import { clearLiveMemory } from './live.ts';
@@ -36,11 +37,6 @@ interface CachedSession { uid: string; data: SessionData }
 function cachedSessionFor(uid: string): SessionData | null {
   const c = readCache<CachedSession>(SESSION_CACHE);
   return c && c.uid === uid && c.data ? c.data : null;
-}
-
-function check<T extends { error: { message: string } | null }>(res: T): T {
-  if (res.error) throw new Error(res.error.message);
-  return res;
 }
 
 /** Loads everything the session holds for `uid`. Throws if any query fails. */

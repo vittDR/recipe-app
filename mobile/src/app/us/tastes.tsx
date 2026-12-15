@@ -5,16 +5,17 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
 import { useRouter } from 'expo-router';
-import { storeOf } from '@logic/groceries.ts';
+import { parseSectionKey } from '@logic/groceries.ts';
 import { productName, searchGroups, type IngredientGroup, type Product } from '@logic/products.ts';
 import { useLive, useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
-import { avoidsGarlic, groupName, searchProducts, useGroceryCatalog, useIngredientGroups, type GroceryCatalog } from '@shared/lib/products.ts';
+import { avoidsGarlic, createHouseholdProduct, groupName, searchProducts, useGroceryCatalog, useIngredientGroups, type GroceryCatalog } from '@shared/lib/products.ts';
 import { TASTE_SUGGESTED, TASTE_SUGGESTED_GROUPS } from '@shared/lib/tasteLists.ts';
 import { useRuleName } from '@shared/lib/people.ts';
-import type { Diet, TasteRule } from '@shared/lib/types.ts';
+import type { TasteRule } from '@shared/lib/types.ts';
+import { dietOf } from '@shared/lib/diet.ts';
 import { Button, Chip, ChipRow, List, ListRow, Screen, SearchField, Section, T, toast } from '@/components/ui.tsx';
 import { CreateItemSheet } from '@/features/groceries/GrocerySheets.tsx';
 import { PickResults } from '@/features/us/PickResults.tsx';
@@ -99,7 +100,7 @@ export default function UsTastes() {
     must(await supabase.from('taste_rules').select('*').eq('user_id', userId!).order('created_at')) as TasteRule[]);
   const rules = data ?? [];
 
-  const diet = (rules.find((r) => r.kind === 'diet')?.value ?? 'everything') as Diet;
+  const diet = dietOf(rules);
   const addRule = async (kind: 'never' | 'love', value: string, productId: string) => {
     await save(supabase.from('taste_rules').upsert({ user_id: userId, kind, value, product_id: productId }, { onConflict: 'user_id,kind,value' }));
     await reload();
@@ -113,10 +114,8 @@ export default function UsTastes() {
   // A new household item, as from the groceries search, then the rule on it.
   const create = async (kind: 'never' | 'love', { name, section, unit }: { name: string; section: string; unit: string | null }) => {
     setCreating(null);
-    const store = storeOf(section);
-    const { data: id, error } = await supabase.rpc('create_household_product', {
-      p_id: randomUUID(), p_name: name, p_aisle: store ? 'other' : section, p_unit: unit, p_store: store,
-    });
+    const { store, aisle } = parseSectionKey(section);
+    const { data: id, error } = await createHouseholdProduct({ id: randomUUID(), name, aisle: aisle ?? 'other', unit, store });
     if (error || !id) {
       toast(t('app.error'));
       return;

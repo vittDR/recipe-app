@@ -15,7 +15,7 @@ import { APPLIANCE_LABEL } from '@shared/lib/equipment.ts';
 import { searchProducts, useGroceryCatalog } from '@shared/lib/products.ts';
 import type { Aisle, Store } from '@shared/lib/types.ts';
 import {
-  Button, Chip, ChipRow, confirmSheet, Field, Icon, IconButton, Input, List, ListRow, Screen, SearchField, Section, Sheet, SheetHeader, Spinner, T,
+  Button, Chip, ChipRow, confirmSheet, Field, Icon, IconButton, Input, List, ListRow, ReorderButtons, Screen, SearchField, Section, Sheet, SheetHeader, Spinner, T,
 } from '@/components/ui.tsx';
 import { EaterList } from '@/features/us/EaterList.tsx';
 import { MemberList } from '@/features/us/Members.tsx';
@@ -236,12 +236,8 @@ export default function UsHousehold() {
                     {x.kind === 'store' && (
                       <IconButton name="trash" size={18} label={`${t('app.delete')} ${x.store.name}`} onPress={() => void removeStore(x.store)} />
                     )}
-                    <View style={{ opacity: i === 0 ? 0.3 : 1 }}>
-                      <IconButton name="up" size={18} label={`${t('settings.moveUp')} ${sectionName(x)}`} onPress={() => void move(i, -1)} />
-                    </View>
-                    <View style={{ opacity: i === sections.length - 1 ? 0.3 : 1 }}>
-                      <IconButton name="down" size={18} label={`${t('settings.moveDown')} ${sectionName(x)}`} onPress={() => void move(i, 1)} />
-                    </View>
+                    <ReorderButtons index={i} count={sections.length} onMove={(by) => void move(i, by)}
+                      upLabel={`${t('settings.moveUp')} ${sectionName(x)}`} downLabel={`${t('settings.moveDown')} ${sectionName(x)}`} />
                   </View>
                 )} />
             ))}

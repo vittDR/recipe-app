@@ -22,7 +22,7 @@ import { recipeTitle } from '@shared/lib/recipeText.ts';
 import { toggled } from '@shared/lib/sets.ts';
 import { useTags } from '@shared/lib/tags.ts';
 import {
-  Button, Chip, Icon, List, ListRow, Press, RecipePhoto, SearchField, Sheet, SheetHeader, Spinner, T, TabHeader, Tag,
+  Button, Chip, List, ListRow, Press, RecipePhoto, RoundButton, SearchField, Sheet, SheetHeader, Spinner, T, TabHeader, Tag,
 } from '@/components/ui.tsx';
 import { CopiedLink } from '@/features/recipes/CopiedLink.tsx';
 import { radius, space, touch, useTheme } from '@/theme/index.tsx';
@@ -98,10 +98,7 @@ export default function RecipesScreen() {
   const header = (
     <View>
       <TabHeader title={t('recipes.title')} right={(
-        <Press accessibilityLabel={t('recipes.add')} onPress={() => setAdding(true)}
-          style={{ width: touch, height: touch, borderRadius: touch / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: c.accent, boxShadow: shadow.accent }}>
-          <Icon name="plus" size={26} strokeWidth={2.4} color={c['on-accent']} />
-        </Press>
+        <RoundButton size={touch} iconSize={26} strokeWidth={2.4} label={t('recipes.add')} onPress={() => setAdding(true)} />
       )} />
       <View style={{ gap: space(5) }}>
         <SearchField value={query} onChange={setQuery} placeholder={t('recipes.search')} label={t('recipes.search')} />

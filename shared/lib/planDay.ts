@@ -7,7 +7,7 @@ import { todayIn, useLive, useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
-import { addDays, monthStart, noonUTC } from './dates.ts';
+import { addDays, dateFormats, monthStart } from './dates.ts';
 import { recipeTitle } from './recipeText.ts';
 import type { Recipe } from './types.ts';
 
@@ -51,9 +51,7 @@ export function usePlanDay(recipe: PlanRecipe, open: boolean, confirm: (question
 
   // "Saturday 12" / "samedi 12": the weekday as the language writes it mid-sentence.
   const words = useMemo(() => {
-    const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
-    const day = (d: string) => weekday.format(noonUTC(d));
-    const dayNum = (d: string) => `${day(d)} ${Number(d.slice(8))}`;
+    const { weekday: day, dayNum } = dateFormats(locale);
     return {
       dayNum,
       // Tonight, tomorrow, a weekday this week; further on, the weekday and its number.

@@ -6,7 +6,7 @@
 // queue. The screens bring the rows, the ids, the haptics and the toasts.
 // Platform-free.
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { groupGroceries, splitCart, storeOf, type GroupMode } from '@logic/groceries.ts';
+import { groupGroceries, parseSectionKey, splitCart, type GroupMode } from '@logic/groceries.ts';
 import { parseIngredientLine } from '@logic/ingredients.ts';
 import type { ListOp } from '@logic/listsync.ts';
 import { defaultAmount, ProductIndex, productName, sectionOf, type Product } from '@logic/products.ts';
@@ -205,8 +205,8 @@ export function useGroceryList({ newId, tick, toast, dismissToast, animateToggle
     });
   };
   const create = ({ name, section, unit }: { name: string; section: string; unit: string | null }) => {
-    const store = storeOf(section);
-    const aisle: Aisle = store ? 'other' : (section as Aisle);
+    const { store, aisle: at } = parseSectionKey(section);
+    const aisle: Aisle = at ?? 'other';
     const id = newId();
     queue.push({ kind: 'product', id, name, aisle, unit, store_id: store });
     queue.push({

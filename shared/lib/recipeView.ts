@@ -8,7 +8,7 @@ import { must, supabase } from '@platform/supabase';
 import { HOUSEHOLD_RECIPE } from './library.ts';
 import { loadProposals } from './listProposals.ts';
 import { fetchPortion, fetchTablePlates, type Portion, type TablePlate } from './portion.ts';
-import { INGREDIENT_SELECT } from './products.ts';
+import { loadRecipeLines } from './products.ts';
 import type { HouseholdRecipe, Recipe, RecipeIngredient } from './types.ts';
 
 /** Who's at the table: a deck's eaters. Left out, everyone in the household. */
@@ -40,7 +40,7 @@ export function useRecipeData(id: string, table: Table | undefined) {
   const live = useLive<RecipeData>(`recipe:${id}${tableKey}`, async () => {
     const [r, ings, cooked, mark] = await Promise.all([
       supabase.from('recipes').select('*').eq('id', id).single(),
-      supabase.from('recipe_ingredients').select(INGREDIENT_SELECT).eq('recipe_id', id).order('position'),
+      loadRecipeLines(id),
       // Cooked, or planned for an evening that's past: eaten all the same.
       supabase.from('meals').select('id', { count: 'exact', head: true })
         .eq('household_id', household!.id).eq('recipe_id', id).neq('status', 'skipped')
@@ -48,7 +48,7 @@ export function useRecipeData(id: string, table: Table | undefined) {
       supabase.from('household_recipes').select(HOUSEHOLD_RECIPE).eq('household_id', household!.id).eq('recipe_id', id).maybeSingle(),
     ]);
     const recipe = must(r) as Recipe;
-    const ingredients = must(ings) as RecipeIngredient[];
+    const ingredients = ings;
     // Everyone at the table, each plate scaled part by part.
     const at = table && { eaters: table.eaters, extra: table.extra ?? [], guests: table.guests ?? 0 };
     const [proposals, portion, plates] = await Promise.all([

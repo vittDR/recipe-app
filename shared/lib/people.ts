@@ -12,6 +12,7 @@ import { must, supabase } from '@platform/supabase';
 import { allergyLabel, loadAllergens, type Allergen, type MemberAllergy } from './noEat.ts';
 import { ruleLabel, useGroceryCatalog, useIngredientGroups } from './products.ts';
 import type { Diet, TasteRule } from './types.ts';
+import { dietOf } from './diet.ts';
 
 type Allergy = Omit<MemberAllergy, 'id'>;
 
@@ -74,7 +75,7 @@ export function usePeople() {
 
   const person = (m: (typeof members)[number]): Person => {
     const rules = (data?.rules ?? []).filter((r) => r.user_id === m.user_id);
-    const diet = (rules.find((r) => r.kind === 'diet')?.value ?? null) as Diet | null;
+    const diet = dietOf(rules, null);
     return {
       userId: m.user_id,
       name: m.profile.first_name,

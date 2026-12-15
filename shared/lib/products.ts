@@ -11,6 +11,17 @@ import { groupBy } from './sets.ts';
 /** Recipe ingredient columns plus its product's names, for display. */
 export const INGREDIENT_SELECT = '*, product:products(name_fr, name_en, default_unit)';
 
+/** A new household item (or the one it already has under that name), as the list and Tastes add one. */
+export function createHouseholdProduct(p: { id: string; name: string; aisle: Aisle; unit: string | null; store: string | null }) {
+  return supabase.rpc('create_household_product', { p_id: p.id, p_name: p.name, p_aisle: p.aisle, p_unit: p.unit, p_store: p.store });
+}
+
+/** The lines of a recipe (or of several), in order, with their products' names. */
+export async function loadRecipeLines(recipe: string | readonly string[]): Promise<RecipeIngredient[]> {
+  const q = supabase.from('recipe_ingredients').select(INGREDIENT_SELECT);
+  return must(await (typeof recipe === 'string' ? q.eq('recipe_id', recipe) : q.in('recipe_id', [...recipe])).order('position')) as RecipeIngredient[];
+}
+
 /** A recipe line's name in the shopping language: its product's, else as saved. */
 export function ingredientName(i: Pick<RecipeIngredient, 'name' | 'product'>, locale: string): string {
   return i.product ? productName(i.product, locale) : i.name;
