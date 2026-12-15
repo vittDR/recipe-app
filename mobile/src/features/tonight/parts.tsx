@@ -1,8 +1,9 @@
 // Small pieces Ce soir and the deck share: the glass badge on a photo, an
-// icon tile, and a person's swiping progress.
-import type { ReactNode } from 'react';
-import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { Icon, ProgressBar, T, type IconName } from '@/components/ui.tsx';
+// icon tile, a person's swiping progress, and the grouped header pill.
+import type { ComponentProps, ReactNode } from 'react';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import Animated from 'react-native-reanimated';
+import { Icon, Press, ProgressBar, T, type IconName } from '@/components/ui.tsx';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 
 /**
@@ -36,5 +37,42 @@ export function PersonProgress({ name, n, total }: { name?: string; n: number; t
       <View style={{ flex: 1 }}><ProgressBar value={n} max={total} color={c.iris} /></View>
       <T v="callout" color={name == null ? 'iris' : 'ink'} style={{ fontVariant: ['tabular-nums'] }}>{`${n} / ${total}`}</T>
     </View>
+  );
+}
+
+/**
+ * Buttons grouped in one round pill (Ce soir's calendar / Today, the week
+ * sheet's week before / calendar / week after), split by PillDivider.
+ * `layout` animates its width as buttons come and go; `raised` adds the card shadow.
+ */
+export function PillGroup({ children, raised, layout }: { children: ReactNode; raised?: boolean; layout?: ComponentProps<typeof Animated.View>['layout'] }) {
+  const { c, shadow } = useTheme();
+  return (
+    <Animated.View layout={layout} style={{
+      flexDirection: 'row', alignItems: 'center', height: 40, borderRadius: radius.full, backgroundColor: c.surface,
+      overflow: raised ? undefined : 'hidden', boxShadow: raised ? shadow.card : undefined,
+    }}>
+      {children}
+    </Animated.View>
+  );
+}
+
+/** The rule between two buttons of a PillGroup. */
+export function PillDivider() {
+  const { c } = useTheme();
+  return <View style={{ width: StyleSheet.hairlineWidth * 2, height: 20, backgroundColor: c.line }} />;
+}
+
+/** "↶ Today", "↶ Back to this week": back to where the person started, in accent text. */
+export function UndoLink({ label, onPress, iconSize = 16, style, ...a11y }: {
+  label: string; onPress: () => void; iconSize?: number; style?: StyleProp<ViewStyle>;
+  accessibilityRole?: 'button' | 'link'; hitSlop?: number;
+}) {
+  const { c } = useTheme();
+  return (
+    <Press onPress={onPress} {...a11y} style={[{ flexDirection: 'row', alignItems: 'center', gap: space(2) }, style]}>
+      <Icon name="undo" size={iconSize} strokeWidth={2.4} color={c['accent-text']} />
+      <T v="callout" color="accent-text" weight="600">{label}</T>
+    </Press>
   );
 }

@@ -3,7 +3,7 @@
 // stays while swiping; the match and no-match moments cover it.
 import { useEffect, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { useLive } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
@@ -15,6 +15,7 @@ import { useTheme } from '@/theme/index.tsx';
 import { Notice } from './DeckSettings.tsx';
 import { MatchView, NoMatchView } from './Moments.tsx';
 import { SwipeView } from './Swipe.tsx';
+import { useStill } from '@/lib/motion.ts';
 
 /** How long the swipe screen takes to draw back before the match comes in. */
 const SWIPE_OUT_MS = 240;
@@ -24,7 +25,7 @@ const SWIPE_OUT_MS = 240;
  * draws back and fades, then `onGone`. Reduced motion: at once.
  */
 function SwipeOut({ leaving, onGone, children }: { leaving: boolean; onGone: () => void; children: ReactNode }) {
-  const still = useReducedMotion();
+  const still = useStill();
   const p = useSharedValue(0);
   useEffect(() => {
     if (!leaving) return;

@@ -19,7 +19,7 @@ import type { Diet } from '@shared/lib/types.ts';
 import { toggledIn } from '@shared/lib/sets.ts';
 import { AnyIcon, DeckFields, TimeIcon } from '@/components/Choice.tsx';
 import {
-  Avatar, Button, Chip, ChipRow, Icon, type IconName, List, ListRow, NumberField, Press, RoundStep, Section, Sheet, SheetHeader, T,
+  Avatar, AvatarPair, Button, Chip, ChipRow, Icon, type IconName, List, ListRow, NumberField, Press, RoundStep, Section, Sheet, SheetHeader, T,
 } from '@/components/ui.tsx';
 import { radius, space, touch, useTheme } from '@/theme/index.tsx';
 import { useDraft } from '@/lib/draft.ts';
@@ -83,16 +83,7 @@ export function DeckSettingsBar({ settings, table, onOpen, inCard }: {
       {shared && cell(t('tonight.whoShort'), (
         <>
           {faces.length <= BAR_FACES ? (
-            <View style={{ flexDirection: 'row' }}>
-              {faces.map((f, i) => (
-                <View key={f.id} style={[{
-                  width: FACE, height: FACE, borderRadius: FACE / 2, backgroundColor: f.color, alignItems: 'center', justifyContent: 'center',
-                  borderWidth: 1.5, borderColor: inCard ? c['surface-inset'] : c.surface,
-                }, i > 0 ? { marginLeft: -5 } : null]}>
-                  <T v="caption" color="on-accent" weight="700" style={{ fontSize: 10, lineHeight: 12 }}>{(f.name || '?').slice(0, 1).toUpperCase()}</T>
-                </View>
-              ))}
-            </View>
+            <AvatarPair people={faces} size={FACE} overlap={5} border={inCard ? c['surface-inset'] : c.surface} />
           ) : value(String(faces.length))}
           {others > 0 && value(`+${others}`)}
         </>

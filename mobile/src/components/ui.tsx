@@ -416,12 +416,18 @@ export function Switch({ checked, onChange, label, disabled }: {
   );
 }
 
-export function Avatar({ name, color, size }: { name: string; color: string; size?: 'sm' | 'lg' }) {
+/**
+ * A person's initial on their colour. `size` is sm (20), lg (40), the default
+ * 30, or any diameter; `border` is the ring's colour, the paper by default
+ * (the surface it sits on, so overlapping avatars stay apart).
+ */
+export function Avatar({ name, color, size, border }: { name: string; color: string; size?: 'sm' | 'lg' | number; border?: string }) {
   const { c } = useTheme();
-  const d = size === 'lg' ? 40 : size === 'sm' ? 20 : 30;
+  const d = typeof size === 'number' ? size : size === 'lg' ? 40 : size === 'sm' ? 20 : 30;
+  const small = d <= 22;
   return (
-    <View accessible={false} style={{ width: d, height: d, borderRadius: d / 2, backgroundColor: color, alignItems: 'center', justifyContent: 'center', borderWidth: size === 'sm' ? 1.5 : 2, borderColor: c.paper }}>
-      <Text style={[size === 'lg' ? type.headline : type.label, { color: c['on-accent'], fontWeight: '700' }, size === 'sm' ? { fontSize: 10, lineHeight: 12 } : null]}>
+    <View accessible={false} style={{ width: d, height: d, borderRadius: d / 2, backgroundColor: color, alignItems: 'center', justifyContent: 'center', borderWidth: small ? 1.5 : 2, borderColor: border ?? c.paper }}>
+      <Text style={[d >= 40 ? type.headline : type.label, { color: c['on-accent'], fontWeight: '700' }, small ? { fontSize: 10, lineHeight: 12 } : null]}>
         {(name || '?').slice(0, 1).toUpperCase()}
       </Text>
     </View>
@@ -429,10 +435,14 @@ export function Avatar({ name, color, size }: { name: string; color: string; siz
 }
 
 /** Overlapping avatars of the household, you first. */
-export function AvatarPair({ people, size }: { people: { id: string; name: string; color: string }[]; size?: 'sm' | 'lg' }) {
+export function AvatarPair({ people, size, border, overlap = 8 }: {
+  people: { id: string; name: string; color: string }[]; size?: 'sm' | 'lg' | number; border?: string; overlap?: number;
+}) {
   return (
     <View style={{ flexDirection: 'row' }}>
-      {people.map((p, i) => <View key={p.id} style={i > 0 ? { marginLeft: -8 } : null}><Avatar name={p.name} color={p.color} size={size} /></View>)}
+      {people.map((p, i) => (
+        <View key={p.id} style={i > 0 ? { marginLeft: -overlap } : null}><Avatar name={p.name} color={p.color} size={size} border={border} /></View>
+      ))}
     </View>
   );
 }

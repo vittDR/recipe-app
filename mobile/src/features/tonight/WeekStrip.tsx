@@ -15,11 +15,10 @@
 // The calendar between the arrows opens any evening (app/calendar.tsx).
 // The strip is one continuous row of weeks: it follows the finger and snaps to a Monday.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Animated, Easing, PanResponder, Pressable, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
+import { Animated, Easing, PanResponder, Pressable, Text, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
 import { Image } from 'expo-image';
 // Gesture handler's, so a sideways drag on the strip turns the week rather than the tab ((tabs)/_layout.tsx).
 import { ScrollView } from 'react-native-gesture-handler';
-import { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 import { isoWeekday } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
@@ -28,7 +27,9 @@ import { useWeekdayNames } from '@/components/Choice.tsx';
 import { Checkbox, Icon, List, ListRow, PhotoDim, Press, Sheet, SheetHeader, T } from '@/components/ui.tsx';
 import { tick } from '@/lib/haptics.ts';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
+import { PillDivider, PillGroup, UndoLink } from './parts.tsx';
 import { type DayState, type SheetDay, type StripDay, useBadgeLabel, useWeekTitle } from '@shared/lib/weekStrip.ts';
+import { useStill } from '@/lib/motion.ts';
 
 const PICTURE: DayState[] = ['chosen', 'toRate', 'rated', 'favourite'];
 
@@ -227,7 +228,7 @@ export function WeekSheet({ open, onClose, days, loading, today, onToggle, onWee
   onCalendar: () => void;
 }) {
   const { t, list, locale } = useI18n();
-  const { c, shadow } = useTheme();
+  const { c } = useTheme();
   const names = list('plan.daysLong');
   const short = list('plan.days');
   const { dayMonth } = dateFormats(locale);
@@ -236,7 +237,7 @@ export function WeekSheet({ open, onClose, days, loading, today, onToggle, onWee
   // The list slides out the way the week goes and the next one slides in from the other side.
   const [width, setWidth] = useState(0);
   const [x] = useState(() => new Animated.Value(0));
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useStill();
   const turn = (step: -1 | 1, go: () => void = () => onWeek(step)) => {
     tick();
     if (reduceMotion || !width) {
@@ -272,7 +273,6 @@ export function WeekSheet({ open, onClose, days, loading, today, onToggle, onWee
       <Icon name={step < 0 ? 'back' : 'chevron'} size={20} strokeWidth={2.4} color={c['ink-2']} />
     </Press>
   );
-  const rule = <View style={{ width: StyleSheet.hairlineWidth * 2, height: 20, backgroundColor: c.line }} />;
 
   return (
     <Sheet open={open} onClose={onClose} label={title}>
@@ -281,26 +281,23 @@ export function WeekSheet({ open, onClose, days, loading, today, onToggle, onWee
           <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: space(4), marginTop: space(2), minHeight: 22 }}>
             {range && <T v="callout" color="muted">{range}</T>}
             {away && (
-              <Press onPress={() => turn(days[0].date < today ? 1 : -1, onThisWeek)} accessibilityRole="button" hitSlop={8}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
-                <Icon name="undo" size={15} strokeWidth={2.4} color={c['accent-text']} />
-                <T v="callout" color="accent-text" weight="600">{t('week.back')}</T>
-              </Press>
+              <UndoLink label={t('week.back')} onPress={() => turn(days[0].date < today ? 1 : -1, onThisWeek)}
+                accessibilityRole="button" hitSlop={8} iconSize={15} />
             )}
           </View>
         )}
         action={(
           // The same grouped pill as Ce soir's calendar / Today button: week before, calendar, week after.
-          <View style={{ flexDirection: 'row', alignItems: 'center', height: 40, borderRadius: radius.full, backgroundColor: c.surface, boxShadow: shadow.card }}>
+          <PillGroup raised>
             {arrow(-1)}
-            {rule}
+            <PillDivider />
             <Press onPress={onCalendar} accessibilityRole="link" accessibilityLabel={t('calendar.open')}
               style={{ width: 44, height: 40, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name="calendar" size={19} color={c['accent-text']} />
             </Press>
-            {rule}
+            <PillDivider />
             {arrow(1)}
-          </View>
+          </PillGroup>
         )} />
       <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} {...swipe.panHandlers}>
         <Animated.View style={{ transform: [{ translateX: x }], opacity: width ? x.interpolate({ inputRange: [-width, 0, width], outputRange: [0.2, 1, 0.2] }) : 1 }}>

@@ -20,7 +20,6 @@
 import { memo, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isoWeekday, todayIn, useLive } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
@@ -36,6 +35,7 @@ import { space, touch, type, useTheme } from '@/theme/index.tsx';
 import { DayBadge } from './WeekStrip.tsx';
 import { eveningBadge, type DayState, useBadgeLabel } from '@shared/lib/weekStrip.ts';
 import { cap } from '@shared/lib/text.ts';
+import { useStill } from '@/lib/motion.ts';
 
 /** How far ahead the calendar goes, in months after this one. */
 const MONTHS_AHEAD = 3;
@@ -84,7 +84,7 @@ export function CalendarScreen() {
   const router = useRouter();
   const goBack = useBack('/');
   const insets = useSafeAreaInsets();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useStill();
   const params = useLocalSearchParams<{ from?: string }>();
   const today = todayIn(household!.timezone);
   const from = typeof params.from === 'string' && isDate(params.from) ? params.from : today;

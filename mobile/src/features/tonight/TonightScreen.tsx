@@ -8,7 +8,7 @@
 // shared (@shared/lib/tonight.ts); this screen draws it.
 import { useRef, useState, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeIn, FadeOut, LinearTransition, useReducedMotion } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
@@ -26,9 +26,10 @@ import { radius, space, type, useTheme } from '@/theme/index.tsx';
 import { DealLoader, preloadPhoto } from './DealLoader.tsx';
 import { DealArt, JoinArt } from './DeckArt.tsx';
 import { DeckSettingsBar, DeckSettingsSheet, Notice } from './DeckSettings.tsx';
-import { GlassBadge, PersonProgress } from './parts.tsx';
+import { GlassBadge, PersonProgress, PillDivider, PillGroup, UndoLink } from './parts.tsx';
 import { PickRecipeSheet, RowThumb } from './PickRecipeSheet.tsx';
 import { WeekSheet, WeekStrip } from './WeekStrip.tsx';
+import { useStill } from '@/lib/motion.ts';
 
 export function TonightScreen() {
   const { t, tn, locale } = useI18n();
@@ -38,7 +39,7 @@ export function TonightScreen() {
   const shared = partners.length > 0;
   const weekdayNames = useWeekdayNames();
   // Deal the deck: a deck shuffles while deal-deck works, then turns into the first Swipe card.
-  const pace = useDealPace(preloadPhoto, useReducedMotion());
+  const pace = useDealPace(preloadPhoto, useStill());
 
   // Any evening, from the strip, the calendar or a link (/?date=; links from before read /?day=).
   const params = useLocalSearchParams<{ date?: string; day?: string }>();
@@ -64,22 +65,18 @@ export function TonightScreen() {
       right={(
         // The calendar button; on another evening than tonight it extends into "Today".
         // It grows and shrinks round "Today" (LinearTransition) instead of jumping; Reduce Motion skips it.
-        <Animated.View layout={LinearTransition.duration(260)}
-          style={{ flexDirection: 'row', alignItems: 'center', height: 40, borderRadius: 20, backgroundColor: c.surface, overflow: 'hidden' }}>
+        <PillGroup layout={LinearTransition.duration(260)}>
           <Press onPress={() => setWeekOpen(true)} accessibilityLabel={t('week.open')}
             style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="calendar" size={20} color={c['ink-2']} />
           </Press>
           {!isToday && (
             <Animated.View entering={FadeIn.duration(200).delay(80)} exiting={FadeOut.duration(120)} style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <View style={{ width: 1, height: 20, backgroundColor: c.line }} />
-              <Press onPress={backToTonight} style={{ flexDirection: 'row', alignItems: 'center', gap: space(2), height: 40, paddingLeft: space(3), paddingRight: space(4) }}>
-                <Icon name="undo" size={16} strokeWidth={2.4} color={c['accent-text']} />
-                <T v="callout" color="accent-text" weight="600">{t('calendar.today')}</T>
-              </Press>
+              <PillDivider />
+              <UndoLink label={t('calendar.today')} onPress={backToTonight} style={{ height: 40, paddingLeft: space(3), paddingRight: space(4) }} />
             </Animated.View>
           )}
-        </Animated.View>
+        </PillGroup>
       )} />
   );
 

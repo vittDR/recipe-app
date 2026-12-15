@@ -4,7 +4,7 @@
 // opening the recipe or going back to Ce soir takes them away.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Modal, ScrollView, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLive, useSave } from '@platform/hooks';
@@ -74,7 +74,7 @@ function Moment({ visible, onClose, entering = false, leaving = false, onLeft, c
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const still = useReducedMotion();
+  const still = useStill();
   const p = useSharedValue(0);
   /** Slid away: it goes without a fade. */
   const [slid, setSlid] = useState(false);
