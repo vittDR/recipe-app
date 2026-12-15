@@ -6,6 +6,7 @@ import { useRouter } from 'expo-router';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
+import { deviceRegion } from '@shared/lib/region.ts';
 import { Chip, Input } from '@/components/ui.tsx';
 import { useStepProgress } from '@/features/onboarding/setup.ts';
 import { ChipRow, ErrorText, Step } from '@/features/onboarding/Step.tsx';
@@ -26,7 +27,7 @@ export default function HouseholdNameStep() {
     const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Paris';
     const { error: err } = household
       ? await supabase.from('households').update({ name: name.trim() }).eq('id', household.id)
-      : await supabase.rpc('create_household', { p_name: name.trim(), p_timezone: timezone });
+      : await supabase.rpc('create_household', { p_name: name.trim(), p_timezone: timezone, p_region: deviceRegion() });
     if (err) {
       setError(t('app.error'));
       setBusy(false);

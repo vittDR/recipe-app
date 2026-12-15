@@ -19,7 +19,8 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000000c2', 'al2@example.com', '{"first_name":"Ben"}'),
   ('00000000-0000-0000-0000-0000000000c3', 'al3@example.com', '{"first_name":"Cy"}');
 
-select pg_temp.check((select count(*) = 14 from allergens), 'the EU 14 allergens');
+select pg_temp.check((select count(*) = 14 from allergen_regions where region = 'eu'), 'the EU 14 allergens');
+select pg_temp.check((select count(*) = 15 from allergens), 'and wheat, one of the US 9');
 select pg_temp.check(exists (select 1 from allergen_ingredients where allergen = 'milk' and ingredient = 'parmesan'), 'lactose covers parmesan');
 select pg_temp.check(exists (select 1 from allergen_ingredients where allergen = 'nuts' and ingredient = 'pesto'), 'nuts cover pesto');
 

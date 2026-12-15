@@ -5,6 +5,8 @@
 import { AT_HOME_DAYS, mergeTarget, proposeListItems, type CombinedProposal, type ListProposal } from '@logic/groceries.ts';
 import type { PartFactors } from '@logic/portions.ts';
 import { isLiquid, sectionOf } from '@logic/products.ts';
+import { shopAmountIn } from '@logic/measures.ts';
+import { measureSystemOf, type Region } from '@logic/region.ts';
 import { addAmounts, toShopAmount } from '@logic/units.ts';
 import { loadCatalog } from '@platform/hooks';
 import { must, supabase } from '@platform/supabase';
@@ -67,9 +69,12 @@ export interface MealForList {
  * gets the amount added to it instead of a second line. Then marks the meals as listed. `newId` makes the new
  * rows' ids on this device. 'unread' when the list couldn't be read (nothing
  * was added); 'unlisted' when, with nothing to add, the meals couldn't be marked.
+ * A US household's lines go on in US measures, rounded as a shopper writes
+ * them (450 g of chicken is 1 lb): shopAmountIn() in logic/measures.ts.
  */
-export async function putLinesOnList({ householdId, userId, catalog, meals, lines, newId }: {
+export async function putLinesOnList({ householdId, userId, catalog, meals, lines, newId, region }: {
   householdId: string;
+  region?: Region | null;
   userId: string;
   catalog: GroceryCatalog | null;
   meals: MealForList[];
@@ -87,7 +92,7 @@ export async function putLinesOnList({ householdId, userId, catalog, meals, line
   const at = new Date().toISOString();
   for (const line of lines) {
     const i = line.ingredient;
-    const { quantity, unit } = line;
+    const { quantity, unit } = shopAmountIn(measureSystemOf(region), line.quantity, line.unit);
     const same = mergeTarget(rows, i.product_id, unit);
     if (same) {
       // Added in the line's own unit: 300 g into "1 kg" makes it 1.3 kg.

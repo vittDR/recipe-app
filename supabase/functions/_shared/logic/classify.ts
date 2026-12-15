@@ -12,6 +12,7 @@
 // - Tags people chose (comfort, spicy, curry…) are sourced and win over rules.
 // - Estimates, not measurements: thresholds are coarse on purpose.
 
+import { untokenise } from './measures.ts';
 import { type Difficulty, type Equipment } from './facets.ts';
 import { type CatalogEntry, type Catalog, estimateMacros, gramsOf, type NormalisedIngredient } from './ingredients.ts';
 import { type Flavour, flavoursOf, type IngredientFamily } from './flavours.ts';
@@ -538,7 +539,8 @@ export function classifyRecipe(input: ClassifyInput): RecipeClassification {
   for (const [f, { grams, min }] of sauceGrams) if (grams >= min) sauces.add(f);
 
   // How it's cooked: steps, then tags and equipment.
-  const steps = textKey(input.steps.join(' . '));
+  // Measures as written, not as tokens (measures.ts): "200 °C", not "[[200 °C]]".
+  const steps = textKey(untokenise(input.steps.join(' . ')));
   const methods = new Set<CookingMethod>();
   // A deep frying pan and an air fryer (une friteuse à air) are not deep-frying.
   let rest = steps.replace(AIR_AND_PANS, ' ');

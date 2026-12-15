@@ -1,9 +1,11 @@
 // The household's grocery products, stores and section order, live on both phones.
 
 import { storeKey } from '@logic/groceries.ts';
-import { groupsFrom, ProductIndex, productName, type HouseholdProduct, type IngredientGroup, type Product } from '@logic/products.ts';
+import { forRegion, groupsFrom, ProductIndex, productName, type HouseholdProduct, type IngredientGroup, type Product } from '@logic/products.ts';
+import type { Region } from '@logic/region.ts';
 import { cachedCatalogue, forgetCatalogueVersions, peekCatalogue, readCache, writeCache } from './cache.ts';
 import { useLive } from '@platform/hooks';
+import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
 import type { Aisle, RecipeIngredient, Store } from './types.ts';
 
@@ -70,8 +72,9 @@ interface HouseholdRows {
   aisles: { aisle: Aisle; position: number }[];
 }
 
-function buildCatalog(shared: Product[], h: HouseholdRows): GroceryCatalog {
-  const products = [...h.own, ...shared];
+function buildCatalog(shared: Product[], h: HouseholdRows, region: Region): GroceryCatalog {
+  // Pack sizes and units as the household's shops sell them (forRegion).
+  const products = [...h.own, ...shared].map((p) => forRegion(p, region));
   const sections = [
     ...h.aisles.map((a) => ({ key: a.aisle as string, position: a.position })),
     ...h.stores.map((s) => ({ key: storeKey(s.id), position: s.position })),
@@ -85,7 +88,7 @@ function buildCatalog(shared: Product[], h: HouseholdRows): GroceryCatalog {
   };
 }
 
-async function loadGroceryCatalog(hid: string): Promise<GroceryCatalog> {
+async function loadGroceryCatalog(hid: string, region: Region): Promise<GroceryCatalog> {
   const [shared, own, prefs, stores, aisles] = await Promise.all([
     loadSharedProducts(),
     supabase.from('products').select('*').eq('household_id', hid),
@@ -100,14 +103,14 @@ async function loadGroceryCatalog(hid: string): Promise<GroceryCatalog> {
     aisles: must(aisles) as HouseholdRows['aisles'],
   };
   writeCache(`household:${hid}`, rows);
-  return buildCatalog(shared, rows);
+  return buildCatalog(shared, rows, region);
 }
 
 /** Last session's catalogue, to show while the live one loads. */
-function storedGroceryCatalog(hid: string): GroceryCatalog | null {
+function storedGroceryCatalog(hid: string, region: Region): GroceryCatalog | null {
   const shared = peekCatalogue<Product[]>('products');
   const rows = readCache<HouseholdRows>(`household:${hid}`);
-  return shared && rows ? buildCatalog(shared, rows) : null;
+  return shared && rows ? buildCatalog(shared, rows, region) : null;
 }
 
 /**
@@ -127,10 +130,11 @@ export function searchProducts(
 }
 
 export function useGroceryCatalog(hid: string) {
-  return useLive<GroceryCatalog>(`grocery-catalog:${hid}`, () => loadGroceryCatalog(hid), [
+  const region = useSession().household?.region ?? 'eu';
+  return useLive<GroceryCatalog>(`grocery-catalog:${hid}:${region}`, () => loadGroceryCatalog(hid, region), [
     { table: 'household_products', filter: `household_id=eq.${hid}` },
     { table: 'household_stores', filter: `household_id=eq.${hid}` },
-  ], () => storedGroceryCatalog(hid));
+  ], () => storedGroceryCatalog(hid, region));
 }
 
 /** Ingredient groups ("Pork (all)", "Cow's milk and dairy"), for never rules. */

@@ -13,7 +13,8 @@ import {
   AGE_BANDS, DEFAULT_PORTION, type AgeBand, type Eater, PORTION_MAX, PORTION_MIN, PORTION_STEP, portionText,
 } from '@shared/lib/eaters.ts';
 import { groupName, searchProducts, useGroceryCatalog, useIngredientGroups } from '@shared/lib/products.ts';
-import { ALLERGENS } from '@shared/lib/tasteLists.ts';
+import { useRegion } from '@shared/lib/region.ts';
+import { allergensFor } from '@shared/lib/tasteLists.ts';
 import {
   Button, Chip, confirmSheet, Icon, IconButton, Input, List, ListRow, Press, SearchField, Sheet, T, toast,
 } from '@/components/ui.tsx';
@@ -44,6 +45,7 @@ export function EaterSheet({ open, eater, onClose }: {
   const { t, locale } = useI18n();
   const { c, shadow } = useTheme();
   const { household } = useSession();
+  const region = useRegion();
   const { data: catalog } = useGroceryCatalog(household!.id);
   const { data: allergies } = useAllergies();
   const { data: groups } = useIngredientGroups();
@@ -132,7 +134,7 @@ export function EaterSheet({ open, eater, onClose }: {
           )}
           <StepGroup label={t('ob.noEat.allergies')}>
             <ChipRow>
-              {ALLERGENS.map((key) => (
+              {allergensFor(region).map((key) => (
                 <Chip key={key} pressed={draft.allergens.includes(key)} onPress={() => toggle('allergens', key)}>{allergenName(key)}</Chip>
               ))}
             </ChipRow>

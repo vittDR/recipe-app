@@ -4,7 +4,9 @@
 // line lands on the list: mergeTarget() in groceries.ts.
 
 import type { Aisle, CatalogEntry } from './ingredients.ts';
-import { SHOP_UNITS, unitDef, unitKey } from './units.ts';
+import { SHOP_UNITS, shopUnitsFor, unitDef, unitKey } from './units.ts';
+import { usShopAmount } from './measures.ts';
+import { measureSystemOf, type Region } from './region.ts';
 import { foldKey } from './text.ts';
 
 export interface Product {
@@ -21,6 +23,18 @@ export interface Product {
   default_qty?: number | null;
   /** Units that make sense for it, the default first. */
   suggested_units?: string[];
+  /**
+   * Another region's defaults where its shops sell it differently (milk by
+   * the half gallon in the US); the columns above are the EU's. Use forRegion().
+   */
+  region_defaults?: Partial<Record<Region, RegionDefaults>>;
+}
+
+/** A region's own pack size and units for a product (products.region_defaults). */
+export interface RegionDefaults {
+  unit?: string | null;
+  qty?: number | null;
+  units?: string[];
 }
 
 /** What a household remembers about a product. */
@@ -242,6 +256,35 @@ export function sectionOf(product: Product, hp?: HouseholdProduct): { aisle: Ais
 
 /** Shopping units (units.ts), named in both languages; anything else shows as typed. */
 export const GROCERY_UNITS = SHOP_UNITS;
+/** The shopping units a region's list writes in. */
+export const groceryUnitsFor = (region: Region | null | undefined) => shopUnitsFor(measureSystemOf(region));
+
+// A metric unit's US counterpart on a list: grams and kilos in ounces and
+// pounds, millilitres and litres in fluid ounces, quarts and gallons.
+const US_UNIT_OF: Record<string, string[]> = { g: ['oz'], kg: ['lb'], ml: ['floz'], cl: ['floz'], l: ['qt', 'gal'] };
+
+/** A list of units in a region's measures, in the same order, without repeats. */
+export function unitsInRegion(units: string[], region: Region | null | undefined): string[] {
+  if (measureSystemOf(region) !== 'us') return units;
+  return [...new Set(units.flatMap((u) => US_UNIT_OF[unitKey(u) ?? ''] ?? [u]))];
+}
+
+/**
+ * A product as a region's household sees it: its region's own pack size and
+ * units where it has them (region_defaults), else the EU's, in the region's
+ * measures (500 g of minced beef reads 1 lb in the US). The EU's is the
+ * product as stored.
+ */
+export function forRegion<P extends Pick<Product, 'default_unit' | 'default_qty' | 'suggested_units' | 'region_defaults'>>(p: P, region: Region | null | undefined): P {
+  if (!region || region === 'eu') return p;
+  const own = p.region_defaults?.[region];
+  if (own) return { ...p, default_unit: own.unit ?? null, default_qty: own.qty ?? null, suggested_units: own.units ?? [] };
+  if (measureSystemOf(region) !== 'us') return p;
+  const amount = usShopAmount(p.default_qty ?? null, p.default_unit ?? null);
+  // Without a quantity, still the US unit ("– oz" rather than "– g").
+  const unit = amount.quantity === null && p.default_unit ? unitsInRegion([p.default_unit], region)[0] : amount.unit;
+  return { ...p, default_unit: unit, default_qty: amount.quantity, suggested_units: unitsInRegion(p.suggested_units ?? [], region) };
+}
 
 /**
  * Whether a recipe's spoons of it read as millilitres on the list: a liquid
@@ -267,16 +310,34 @@ const AISLE_UNITS: Record<Aisle, string[]> = {
   other: ['piece', 'pack', 'g', 'kg'],
 };
 
-/** Units to offer first for a product: its own, else its aisle's. */
-export function unitsFor(p: Pick<Product, 'default_aisle' | 'default_unit' | 'suggested_units'>): string[] {
-  const own = p.suggested_units?.length ? p.suggested_units : AISLE_UNITS[p.default_aisle];
+/**
+ * The columns that save a product's pack size, as a region's household set
+ * it: the EU's are the product's own columns; another region's go in
+ * region_defaults on the shared catalogue, so each region keeps its own. A
+ * household's own item is in its own region's measures already.
+ */
+export function packSizeColumns(
+  p: Pick<Product, 'household_id' | 'region_defaults'> | null,
+  region: Region | null | undefined,
+  d: { default_qty: number | null; default_unit: string | null; suggested_units: string[] },
+): Partial<Pick<Product, 'default_qty' | 'default_unit' | 'suggested_units' | 'region_defaults'>> {
+  if (!region || region === 'eu' || p?.household_id) return d;
+  return { region_defaults: { ...(p?.region_defaults ?? {}), [region]: { unit: d.default_unit, qty: d.default_qty, units: d.suggested_units } } };
+}
+
+/**
+ * Units to offer first for a product: its own, else its aisle's (in the
+ * region's measures; a product from the catalogue is already: forRegion).
+ */
+export function unitsFor(p: Pick<Product, 'default_aisle' | 'default_unit' | 'suggested_units'>, region?: Region | null): string[] {
+  const own = p.suggested_units?.length ? p.suggested_units : unitsInRegion(AISLE_UNITS[p.default_aisle], region);
   return p.default_unit && !own.includes(p.default_unit) ? [p.default_unit, ...own] : own;
 }
 
 /** What + adds: the product's usual amount, else no quantity in its first unit. */
-export function defaultAmount(p: Pick<Product, 'default_aisle' | 'default_unit' | 'default_qty' | 'suggested_units'>):
+export function defaultAmount(p: Pick<Product, 'default_aisle' | 'default_unit' | 'default_qty' | 'suggested_units'>, region?: Region | null):
   { quantity: number | null; unit: string | null } {
-  return { quantity: p.default_qty ?? null, unit: p.default_unit ?? unitsFor(p)[0] ?? null };
+  return { quantity: p.default_qty ?? null, unit: p.default_unit ?? unitsFor(p, region)[0] ?? null };
 }
 
 /**
