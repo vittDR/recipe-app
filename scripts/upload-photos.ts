@@ -1,4 +1,4 @@
-// Uploads the seed photos (web/public/recipe-photos and their thumb/ copies)
+// Uploads the seed photos (supabase/seed/recipe-photos and their thumb/ copies)
 // to the photo bucket on Cloudflare R2, under keys that carry a hash of the
 // photo: seed/<name>.<hash>.webp and seed/thumb/<name>.<hash>.webp. A changed
 // photo gets a new key, so every copy can be cached for good (Cache-Control:
@@ -16,7 +16,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 
 const root = new URL('..', import.meta.url).pathname;
-const dir = `${root}web/public/recipe-photos`;
+const dir = `${root}supabase/seed/recipe-photos`;
 const manifestFile = `${root}supabase/seed/photos.json`;
 const token = process.env.CLOUDFLARE_API_TOKEN;
 const account = process.env.CLOUDFLARE_ACCOUNT_ID;
@@ -66,7 +66,7 @@ const worker = async () => {
     const stem = job.name.replace(/\.webp$/, '');
     const thumbFile = `${dir}/thumb/${job.name}`;
     try {
-      if (!existsSync(thumbFile)) throw new Error(`no thumbnail: run python3 scripts/make_thumbnails.py web/public/recipe-photos`);
+      if (!existsSync(thumbFile)) throw new Error(`no thumbnail: run python3 scripts/make_thumbnails.py supabase/seed/recipe-photos`);
       await put(`seed/${stem}.${job.hash}.webp`, job.full);
       await put(`seed/thumb/${stem}.${job.hash}.webp`, readFileSync(thumbFile));
       manifest[job.name] = job.hash;

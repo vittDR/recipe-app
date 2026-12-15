@@ -1,10 +1,10 @@
 // "Mangent aussi": the household's extra eaters, each with age band and
-// portion, and "Ajouter une personne" (the web app's components/EaterList.tsx).
+// portion, and "Ajouter une personne".
 // A row opens the sheet to edit it. In onboarding (04e) and household settings.
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useI18n } from '@platform/i18n';
-import { type Eater, portionText, useEaters } from '@web/lib/eaters.ts';
+import { type Eater, portionText, useEaters } from '@shared/lib/eaters.ts';
 import { Avatar, Icon, List, ListRow, T } from '@/components/ui.tsx';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 import { EaterSheet } from './EaterSheet.tsx';

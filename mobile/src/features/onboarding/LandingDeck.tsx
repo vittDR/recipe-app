@@ -1,13 +1,12 @@
 // 01 Landing's deck, swiped by itself (design/onboarding/HANDOFF.md §4): four
 // cards go left or right under a NON / OUI stamp, then the fifth is a match,
-// 12 s on a loop. The web app does it in CSS keyframes (app.css "Landing");
-// here one Animated clock drives every part with the same timings. Reduced
-// motion shows the match, still.
+// 12 s on a loop. One Animated clock drives every part. Reduced motion shows
+// the match, still.
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { useI18n } from '@platform/i18n';
-import { LANDING_CARDS as CARDS } from '@web/lib/onboardingArt.ts';
+import { LANDING_CARDS as CARDS } from '@shared/lib/onboardingArt.ts';
 import { AvatarPair } from '@/components/ui.tsx';
 import { colors, radius, space, useTheme } from '@/theme/index.tsx';
 

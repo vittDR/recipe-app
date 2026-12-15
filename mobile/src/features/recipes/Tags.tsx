@@ -1,4 +1,4 @@
-// Recipe tags in the app's language, as on the web (web/src/components/Tags.tsx):
+// Recipe tags in the app's language:
 // picked when adding a recipe. Rules live in @logic/tags.ts.
 import { useState } from 'react';
 import { View } from 'react-native';

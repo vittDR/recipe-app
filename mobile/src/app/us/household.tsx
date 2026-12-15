@@ -1,6 +1,6 @@
-// Us > Household settings (the web app's screens/Settings.tsx): the members,
-// who else eats, the kitchen (equipment, always at home), the groceries'
-// aisle order, the usual week, the household's name and time zone, and leaving.
+// Us > Household settings: the members, who else eats, the kitchen (equipment,
+// always at home), the groceries' aisle order, the usual week, the household's
+// name and time zone, and leaving.
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -12,9 +12,9 @@ import { useLive, useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
-import { APPLIANCE_LABEL } from '@web/lib/equipment.ts';
-import { searchProducts, useGroceryCatalog } from '@web/lib/products.ts';
-import type { Aisle, Store } from '@web/lib/types.ts';
+import { APPLIANCE_LABEL } from '@shared/lib/equipment.ts';
+import { searchProducts, useGroceryCatalog } from '@shared/lib/products.ts';
+import type { Aisle, Store } from '@shared/lib/types.ts';
 import {
   Button, Chip, confirmSheet, Field, Icon, IconButton, Input, List, ListRow, Screen, SearchField, Section, Segmented, Sheet, SheetHeader, Spinner, T,
 } from '@/components/ui.tsx';

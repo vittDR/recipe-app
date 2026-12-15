@@ -1,20 +1,20 @@
-// Ce soir (web/src/screens/Tonight.tsx): one evening at a time, tonight by
+// Ce soir: one evening at a time, tonight by
 // default, another from the week strip or the calendar (?date=). No deck: deal
 // one, with its settings a bar away. A deck running: start
 // or continue swiping. Done swiping: who's still swiping, my yeses, the
 // nudge. Decided: the dish, with Change, Move and Remove; what's coming up,
 // and one groceries card for the planned meals not yet sent to the list. A
 // past evening: what we ate and its rating, or a way to log it. The logic is
-// shared with the web app (@web/lib/tonight.ts); this screen draws it.
+// shared (@shared/lib/tonight.ts); this screen draws it.
 import { useRef, useState, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, LinearTransition, useReducedMotion } from 'react-native-reanimated';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
-import { recipeTitle } from '@web/lib/recipeText.ts';
-import { fanPoses, useDealCopy, useDealPace, type FanPose } from '@web/lib/dealLoader.ts';
-import { type MealRecipe, useTonight } from '@web/lib/tonight.ts';
+import { recipeTitle } from '@shared/lib/recipeText.ts';
+import { fanPoses, useDealCopy, useDealPace, type FanPose } from '@shared/lib/dealLoader.ts';
+import { type MealRecipe, useTonight } from '@shared/lib/tonight.ts';
 import { DateSheet, DayCell, StatPills, useWeekdayNames } from '@/components/Choice.tsx';
 import {
   Avatar, AvatarPair, Button, Card, confirmSheet, Icon, List, ListRow, Press, RecipePhoto, Screen, Section, Spinner, T, TabHeader, Tag, thumbUrl,
@@ -31,7 +31,7 @@ import { WeekSheet, WeekStrip } from './WeekStrip.tsx';
 
 export function TonightScreen() {
   const { t, tn, locale } = useI18n();
-  const { c } = useTheme();
+  const { c, scheme } = useTheme();
   const { userId, partners, members, memberName, memberColor } = useSession();
   const router = useRouter();
   const shared = partners.length > 0;
@@ -132,12 +132,13 @@ export function TonightScreen() {
     </Section>
   );
 
+  // Dark: a plain card (green is for icons there, never a fill), its line muted.
   const groceriesCard = showGroceries && (
-    <Card tone="sage" style={{ flexDirection: 'row', alignItems: 'center', gap: space(4), paddingVertical: space(6), paddingHorizontal: space(5) }}>
+    <Card tone={scheme === 'dark' ? undefined : 'sage'} style={{ flexDirection: 'row', alignItems: 'center', gap: space(4), paddingVertical: space(6), paddingHorizontal: space(5) }}>
       <IconTile name="basket" tone="sage" solid />
       <View style={{ flex: 1 }}>
         <T v="headline">{t('tonight.groceries')}</T>
-        <T v="callout" color="sage-strong">{groceriesLine() ?? ''}</T>
+        <T v="callout" color={scheme === 'dark' ? 'muted' : 'sage-strong'}>{groceriesLine() ?? ''}</T>
       </View>
       {canAddGroceries && (
         <Button small variant="sage" onPress={() => setListOpen(true)}>{t('tonight.groceriesAdd')}</Button>

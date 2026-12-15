@@ -1,11 +1,10 @@
-// Us > Account (the web app's screens/AccountSettings.tsx): the email
-// (read-only), a new password in a sheet, signing out, and deleting the
-// account (the delete-account function).
+// Us > Account: the email (read-only), a new password in a sheet, signing out,
+// and deleting the account (the delete-account function).
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
-import { changePassword, deleteAccount, PASSWORD_MIN } from '@web/lib/account.ts';
+import { changePassword, deleteAccount, PASSWORD_MIN } from '@shared/lib/account.ts';
 import { Button, confirmSheet, Field, Icon, List, ListRow, PasswordInput, Screen, Sheet, SheetHeader, T, toast } from '@/components/ui.tsx';
 import { ErrorText } from '@/features/onboarding/Step.tsx';
 import { space, useTheme } from '@/theme/index.tsx';

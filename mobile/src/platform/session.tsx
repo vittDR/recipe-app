@@ -1,18 +1,18 @@
-// The native app's @platform/session: the session shared with the web app
-// (web/src/lib/sessionCore.tsx) with this app's dev sign-in, colours and push.
+// The native app's @platform/session: the shared session
+// (shared/lib/sessionCore.tsx) with this app's dev sign-in, colours and push.
 
 import type { Session } from '@supabase/supabase-js';
 import { useMemo, type ReactNode } from 'react';
-import { SessionCoreProvider, type SessionOptions } from '@web/lib/sessionCore.tsx';
+import { SessionCoreProvider, type SessionOptions } from '@shared/lib/sessionCore.tsx';
 import { disablePush } from '@/lib/push';
 import { useTheme } from '@/theme/index.tsx';
 import { supabase } from './supabase.ts';
 
-export { useSession, type SessionState } from '@web/lib/sessionContext.ts';
+export { useSession, type SessionState } from '@shared/lib/sessionContext.ts';
 
 /**
  * In development builds only: signs in with the dev account from
- * scripts/dev-account.sh (copied to mobile/.env.development.local as
+ * scripts/dev-account.sh (mobile/.env.development.local:
  * EXPO_PUBLIC_DEV_EMAIL / EXPO_PUBLIC_DEV_PASSWORD), so the app opens
  * straight past sign-in. Signing out leaves you signed out until a reload.
  */

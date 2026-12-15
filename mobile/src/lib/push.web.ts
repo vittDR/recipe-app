@@ -1,9 +1,8 @@
-// Web Push for the web build (push.ts is the phones'): the web app's
-// web/src/lib/push.ts, with the same functions as push.ts so the screens and
-// onboarding work unchanged. The subscription is stored in
-// public.push_subscriptions, which push-dispatch sends to; the service worker
-// (web/sw.ts) shows the push and opens its screen when tapped. On iOS this
-// works only once the app is added to the Home Screen.
+// Web Push for the web build (push.ts is the phones'), with the same functions
+// as push.ts so the screens and onboarding work unchanged. The subscription is
+// stored in public.push_subscriptions, which push-dispatch sends to; the
+// service worker (web/sw.ts) shows the push and opens its screen when tapped.
+// On iOS this works only once the app is added to the Home Screen.
 
 import { supabase } from '@platform/supabase';
 import type { MessageKey } from '@platform/i18n';

@@ -1,14 +1,13 @@
-// Recipe ingredients when adding a recipe, as on the web
-// (web/src/components/IngredientEditor.tsx). The line logic (draftFromLine,
-// lineText, RECIPE_LINE_UNITS) is shared in @web/lib/draftIngredient.ts.
+// Recipe ingredients when adding a recipe. The line logic (draftFromLine,
+// lineText, RECIPE_LINE_UNITS) is shared in @shared/lib/draftIngredient.ts.
 import { useState } from 'react';
 import { View } from 'react-native';
 import { parseIngredientLine } from '@logic/ingredients.ts';
 import { productName, unitsFor, type Product } from '@logic/products.ts';
 import { useI18n } from '@platform/i18n';
-import { lineText, newDraftKey, recipeLineUnitsFor, type DraftIngredient } from '@web/lib/draftIngredient.ts';
-import { searchProducts, type GroceryCatalog } from '@web/lib/products.ts';
-import { useAmount } from '@web/lib/units.ts';
+import { lineText, newDraftKey, recipeLineUnitsFor, type DraftIngredient } from '@shared/lib/draftIngredient.ts';
+import { searchProducts, type GroceryCatalog } from '@shared/lib/products.ts';
+import { useAmount } from '@shared/lib/units.ts';
 import { AmountControl, AmountSheet, Highlight, type Amount } from '@/features/groceries/GroceryControls.tsx';
 import { ProductPicker } from '@/features/groceries/ProductPicker.tsx';
 import { Button, Chip, CreateRow, Field, Input, List, ListRow, Press, SearchField, Section, Sheet, SheetHeader, T } from '@/components/ui.tsx';

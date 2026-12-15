@@ -1,13 +1,12 @@
 // The native app's i18n provider. Strings, plurals and formatting come from
-// the web app's shared core (web/src/i18n/core.ts, en.ts, fr.ts): one set of
-// translations for both apps.
+// the shared core (shared/i18n/core.ts, en.ts, fr.ts).
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { getLocales } from 'expo-localization';
-import { pickLocale, translator, type Locale, type Translator } from '@web/i18n/core.ts';
-import { readLocal, writeLocal } from '@web/lib/storage.ts';
+import { pickLocale, translator, type Locale, type Translator } from '@shared/i18n/core.ts';
+import { readLocal, writeLocal } from '@shared/lib/storage.ts';
 
-export * from '@web/i18n/core.ts';
+export * from '@shared/i18n/core.ts';
 
 const STORAGE_KEY = 'dineamite.locale';
 

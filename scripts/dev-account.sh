@@ -1,26 +1,26 @@
 #!/usr/bin/env bash
-# Sets up a dev account on the project in web/.env so `npm run dev` opens the
-# app already signed in (see devSignIn in web/src/lib/session.tsx). The account
+# Sets up a dev account on the project in mobile/.env so a development build
+# opens already signed in (see devSignIn in mobile/src/platform/session.tsx). The account
 # has its own household, profile and goals, so it skips onboarding and sees
 # nothing of anyone else's data. Safe to run again: it reuses the saved
 # credentials and only fills in what's missing.
 #
-# Credentials go to web/.env.development.local (git-ignored, read by `vite`
-# in dev only, never by `vite build`). Needs curl and jq.
+# Credentials go to mobile/.env.development.local (git-ignored; devSignIn only
+# uses them in development builds). Needs curl and jq.
 # Usage: scripts/dev-account.sh [email]
 set -euo pipefail
 cd "$(dirname "$0")/.."
-ENV_LOCAL=web/.env.development.local
+ENV_LOCAL=mobile/.env.development.local
 
-URL=$(grep '^VITE_SUPABASE_URL=' web/.env | cut -d= -f2-)
-KEY=$(grep '^VITE_SUPABASE_PUBLISHABLE_KEY=' web/.env | cut -d= -f2-)
+URL=$(grep '^EXPO_PUBLIC_SUPABASE_URL=' mobile/.env | cut -d= -f2-)
+KEY=$(grep '^EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=' mobile/.env | cut -d= -f2-)
 
-EMAIL=$(grep -s '^VITE_DEV_EMAIL=' "$ENV_LOCAL" | cut -d= -f2- || true)
-PASSWORD=$(grep -s '^VITE_DEV_PASSWORD=' "$ENV_LOCAL" | cut -d= -f2- || true)
+EMAIL=$(grep -s '^EXPO_PUBLIC_DEV_EMAIL=' "$ENV_LOCAL" | cut -d= -f2- || true)
+PASSWORD=$(grep -s '^EXPO_PUBLIC_DEV_PASSWORD=' "$ENV_LOCAL" | cut -d= -f2- || true)
 if [ -z "$EMAIL" ] || [ -z "$PASSWORD" ]; then
   EMAIL=${1:-dev+$(head -c4 /dev/urandom | od -An -tx1 | tr -d ' \n')@dineamite.test}
   PASSWORD=$(head -c18 /dev/urandom | base64 | tr -d '/+=')
-  printf '# Dev account from scripts/dev-account.sh: `npm run dev` signs in with it.\nVITE_DEV_EMAIL=%s\nVITE_DEV_PASSWORD=%s\n' \
+  printf '# Dev account from scripts/dev-account.sh: development builds sign in with it.\nEXPO_PUBLIC_DEV_EMAIL=%s\nEXPO_PUBLIC_DEV_PASSWORD=%s\n' \
     "$EMAIL" "$PASSWORD" > "$ENV_LOCAL"
 fi
 
@@ -46,4 +46,4 @@ if [ "$(rest GET "household_members?user_id=eq.$USER_ID&select=household_id" | j
 fi
 rest POST member_goals "{\"user_id\":\"$USER_ID\"}" 'Prefer: resolution=ignore-duplicates' >/dev/null
 
-echo "Dev account ready: $EMAIL (saved in $ENV_LOCAL). Run: cd web && npm run dev"
+echo "Dev account ready: $EMAIL (saved in $ENV_LOCAL). Run: cd mobile && npm start"

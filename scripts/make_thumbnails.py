@@ -6,7 +6,7 @@ recipe page; a grid of 100 of them is ~14 MB. Thumbnails are 480x360, ~20 KB.
 
 Usage:
     pip install pillow
-    python3 make_thumbnails.py web/public/recipe-photos
+    python3 make_thumbnails.py supabase/seed/recipe-photos
 
 Writes <dir>/thumb/<name>.webp for every <dir>/<name>.webp. Re-run after adding photos.
 """
@@ -30,4 +30,4 @@ def main(src: Path) -> None:
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1] if len(sys.argv) > 1 else "web/public/recipe-photos"))
+    main(Path(sys.argv[1] if len(sys.argv) > 1 else "supabase/seed/recipe-photos"))

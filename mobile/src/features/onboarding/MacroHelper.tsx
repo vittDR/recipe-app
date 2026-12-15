@@ -1,10 +1,10 @@
-// Goals > "Not sure what you need?" (the web app's MacroHelper.tsx): the macro
-// calculator, one question per screen (design/HANDOFF-redesign.md 1.5): Sex →
-// Age → Height → Weight → Activity → Goal → Dinner size and Dessert or starter
-// (both optional) → the dinner target. Every question says that nothing leaves
-// the device. The answers and their words live in @web/lib/macroCalc.ts,
-// the maths in logic/macroEstimate.ts. Nothing typed here is saved or sent:
-// it lives in this component's state and is gone when the calculator closes.
+// Goals > "Not sure what you need?": the macro calculator, one question per
+// screen (design/HANDOFF-redesign.md 1.5): Sex → Age → Height → Weight →
+// Activity → Goal → Dinner size and Dessert or starter (both optional) → the
+// dinner target. Every question says that nothing leaves the device. The
+// answers and their words live in @shared/lib/macroCalc.ts, the maths in
+// logic/macroEstimate.ts. Nothing typed here is saved or sent: it lives in this
+// component's state and is gone when the calculator closes.
 // The targets (calories, protein, and carbs, fat and fibre to switch on) and
 // the aim go back to Goals, on "Set my goals".
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
@@ -15,10 +15,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getLocales } from 'expo-localization';
 import type { Aim, DinnerEstimate } from '@logic/macroEstimate.ts';
 import { useI18n } from '@platform/i18n';
-import { MACRO_ICONS } from '@web/lib/goals.ts';
+import { MACRO_ICONS } from '@shared/lib/goals.ts';
 import {
   CALC_DOTS, CALC_STEPS, dotIndex, isNumberStep, isOptionalStep, useMacroCalc, type CalcChoice, type CalcPart, type CalcStep,
-} from '@web/lib/macroCalc.ts';
+} from '@shared/lib/macroCalc.ts';
 import { Button, fitText, Icon, IconButton, Press, Segmented, T } from '@/components/ui.tsx';
 import { radius, space, touch, useTheme, type Colors } from '@/theme/index.tsx';
 import { SkipButton, useKeyboardShown } from './Step.tsx';

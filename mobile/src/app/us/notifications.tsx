@@ -1,11 +1,11 @@
-// Notifications (the web app's screens/Notifications.tsx): one switch for all
-// of them (the person's choice, which the server checks for every push), then
-// one switch per kind. Muted kinds are stored on the profile; enqueue_push
-// skips them. Turning it on also registers this phone; where it can't be (the
-// simulator, a build without push), the choice is still saved and the row says
-// this phone can't receive them yet. Only a refused permission blocks the switch:
-// the row then names the place ("Off in iPhone Settings") with a "Turn on" chip
-// (on the web: "Blocked in this browser" and the steps to allow them again).
+// Notifications: one switch for all of them (the person's choice, which the
+// server checks for every push), then one switch per kind. Muted kinds are
+// stored on the profile; enqueue_push skips them. Turning it on also registers
+// this phone; where it can't be (the simulator, a build without push), the
+// choice is still saved and the row says this phone can't receive them yet.
+// Only a refused permission blocks the switch: the row then names the place
+// ("Off in iPhone Settings") with a "Turn on" chip (on the web: "Blocked in
+// this browser" and the steps to allow them again).
 // In a browser tab, the row says to install the app first.
 // The two evening notifications and their times live here only.
 import { useEffect, useState } from 'react';
@@ -18,9 +18,9 @@ import { useLive, useSave } from '@platform/hooks';
 import { useI18n, type MessageKey } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
-import { useWaitingLabel } from '@web/lib/people.ts';
+import { useWaitingLabel } from '@shared/lib/people.ts';
 
-/** What people switch, and the outbox kinds each switch covers (as on the web). */
+/** What people switch, and the outbox kinds each switch covers. */
 const KINDS: { key: 'deck' | 'waiting' | 'result' | 'plans' | 'joined' | 'groceries'; kinds: string[] }[] = [
   { key: 'deck', kinds: ['deck_dealt'] },
   { key: 'waiting', kinds: ['partner_finished', 'nudge'] },

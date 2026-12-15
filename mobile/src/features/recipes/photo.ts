@@ -1,8 +1,8 @@
-// Photos people add to a recipe, as on the web (web/src/lib/photo.ts): taken
-// with the camera or picked from the phone's library, cropped and shrunk on the phone to the seed
-// photos' size (900x675, cropped to fill), then sent to the photo-upload
-// function, which stores it in the photo bucket under the household. Returns
-// the key to save as the recipe's image (web/src/lib/photoUrl.ts).
+// Photos people add to a recipe: taken with the camera or picked from the
+// phone's library, cropped and shrunk on the phone to the seed photos' size
+// (900x675, cropped to fill), then sent to the photo-upload function, which
+// stores it in the photo bucket under the household. Returns the key to save as
+// the recipe's image (shared/lib/photoUrl.ts).
 import * as ImagePicker from 'expo-image-picker';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { supabase } from '@platform/supabase';

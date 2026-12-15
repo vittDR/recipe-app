@@ -1,23 +1,23 @@
-// Shared pieces from the Dec 2026 redesign (design/HANDOFF-redesign: section 0),
-// the native twins of web/src/components/Choice.tsx: the Any icon, the time
+// Shared pieces from the Dec 2026 redesign (design/HANDOFF-redesign: section 0):
+// the Any icon, the time
 // and effort level icons, ChoiceTiles, DeckFields, StatPills, the day cell
 // and the DateSheet.
 import { useMemo, useState, type ReactNode } from 'react';
-import { View, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type ViewStyle } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { Image } from 'expo-image';
 import type { FilterEffort } from '@logic/deckFilters.ts';
 import { useI18n } from '@platform/i18n';
 import { isoWeekday } from '@platform/hooks';
-import { monthDays, monthStart, noonUTC } from '@web/lib/dates.ts';
+import { monthDays, monthStart, noonUTC } from '@shared/lib/dates.ts';
 import {
   effortLevel, EFFORTS, type Level, MOOD_CHOICES, MOOD_ICON, TIMES, timeLevel, useDeckLabels, WEEKDAY_FORMAT,
-} from '@web/lib/deckOptions.ts';
-import { cap } from '@web/lib/text.ts';
-import type { Mood } from '@web/lib/types.ts';
+} from '@shared/lib/deckOptions.ts';
+import { cap } from '@shared/lib/text.ts';
+import type { Mood } from '@shared/lib/types.ts';
 import { space, useTheme, type Colors } from '@/theme/index.tsx';
 import { Icon } from './Icon.tsx';
-import { Button, Press, Sheet, SheetHeader, T, thumbUrl } from './ui.tsx';
+import { Button, PhotoDim, Press, Sheet, SheetHeader, T, thumbUrl } from './ui.tsx';
 
 /** The colour of each level: sage-strong, amber, accent. */
 export const levelColor = (c: Colors, level: Level) => (level === 1 ? c['sage-strong'] : level === 2 ? c.amber : c.accent);
@@ -87,7 +87,7 @@ export function ChoiceTiles<T>({ label, choices, value, onChange }: {
             style={{
               flex: 1, height: 66, borderRadius: 12, alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 2,
               backgroundColor: on ? c['accent-wash'] : 'transparent',
-              boxShadow: on ? `inset 0 0 0 1.5px ${c.accent}` : undefined,
+              boxShadow: on ? `inset 0 0 0 1.5px ${c['accent-border']}` : undefined,
             }}>
             <View style={{ width: 24, height: 24 }}>{ch.icon}</View>
             <T v="caption" color={on ? 'ink' : 'ink-2'} numberOfLines={1} style={{ fontSize: 12.5, lineHeight: 16, fontWeight: '600' }}>{ch.label}</T>
@@ -232,7 +232,10 @@ export function DayCell({ date, meal, size = 40, today, past, selected, open, ch
   return (
     <View style={box} accessible={false}>
       {src ? (
-        <Image source={{ uri: src }} style={{ width: ringed ? size - 8 : size, height: ringed ? size - 8 : size, borderRadius: size / 2 }} contentFit="cover" />
+        <View style={{ width: ringed ? size - 8 : size, height: ringed ? size - 8 : size, borderRadius: size / 2, overflow: 'hidden' }}>
+          <Image source={{ uri: src }} style={StyleSheet.absoluteFill} contentFit="cover" />
+          <PhotoDim />
+        </View>
       ) : (
         <T v="headline" style={{ color, fontSize: 16, fontVariant: ['tabular-nums'] }}>{String(Number(date.slice(8)))}</T>
       )}

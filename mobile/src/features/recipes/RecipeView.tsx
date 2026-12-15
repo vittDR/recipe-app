@@ -1,5 +1,4 @@
-// A recipe, the same wherever it opens, as on the web
-// (web/src/components/RecipeView.tsx): from the Recipes tab (the recipe
+// A recipe, the same wherever it opens: from the Recipes tab (the recipe
 // route) or from a card in a deck (the expanded card in Swipe, the taste
 // quiz). Photo with its buttons (back or close on the left; the macros chart
 // and the heart on the right; the deck's badge at the bottom), then the body:
@@ -21,11 +20,11 @@ import { dietClassOf } from '@logic/ingredients.ts';
 import { useCatalog, useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
-import { visibleTags } from '@web/lib/classes.ts';
-import { myPlate, plateMacros, scaleLines } from '@web/lib/portion.ts';
-import { type Table, useRecipeData } from '@web/lib/recipeView.ts';
-import { recipeTitle } from '@web/lib/recipeText.ts';
-import type { Recipe } from '@web/lib/types.ts';
+import { visibleTags } from '@shared/lib/classes.ts';
+import { myPlate, plateMacros, scaleLines } from '@shared/lib/portion.ts';
+import { type Table, useRecipeData } from '@shared/lib/recipeView.ts';
+import { recipeTitle } from '@shared/lib/recipeText.ts';
+import type { Recipe } from '@shared/lib/types.ts';
 import { AddToListSheet } from '@/features/groceries/AddToListSheet.tsx';
 import { Icon, IconButton, Press, RecipePhoto, Spinner, T } from '@/components/ui.tsx';
 import { radius, space, touch, useTheme } from '@/theme/index.tsx';
@@ -34,7 +33,7 @@ import { PortionSplit } from './PortionSplit.tsx';
 import { HeartButton, saveFavorite } from './Rating.tsx';
 import { RecipeBody } from './RecipeBody.tsx';
 
-export type { Table } from '@web/lib/recipeView.ts';
+export type { Table } from '@shared/lib/recipeView.ts';
 
 
 const PHOTO_HEIGHT = 300;

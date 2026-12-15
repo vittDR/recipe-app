@@ -26,9 +26,9 @@ import { isRole, rolesOfRecipe, type Role, type RoleSource } from '../supabase/f
 import { tokeniseMeasures } from '../supabase/functions/_shared/logic/measures.ts';
 
 /**
- * The seed photos in the photo bucket: file name in web/public/recipe-photos → content hash
+ * The seed photos in the photo bucket: file name in supabase/seed/recipe-photos → content hash
  * (scripts/upload-photos.ts writes it). A recipe stores the photo's key, "seed/<name>.<hash>.webp"
- * (web/src/lib/photoUrl.ts), so a changed photo gets a new address and caches never go stale.
+ * (shared/lib/photoUrl.ts), so a changed photo gets a new address and caches never go stale.
  */
 const PHOTOS_FILE = new URL('../supabase/seed/photos.json', import.meta.url);
 const photoHashes: Record<string, string> = existsSync(PHOTOS_FILE) ? JSON.parse(readFileSync(PHOTOS_FILE, 'utf8')) : {};
@@ -217,12 +217,12 @@ for (const r of recipes) {
   }
   if (r.image_url?.startsWith('/recipe-photos/')) {
     // Our photos go to the photo bucket (scripts/upload-photos.ts, which records each in
-    // supabase/seed/photos.json); before that they live in web/public, with the small copy
+    // supabase/seed/photos.json); before that they live in supabase/seed/recipe-photos, with the small copy
     // lists and grids show (scripts/make_thumbnails.py).
     if (!photoKey(r.image_url)) {
-      if (!existsSync(`${root}web/public${r.image_url}`)) errors.push(`${where} photo ${r.image_url} not found in web/public`);
+      if (!existsSync(`${root}supabase/seed${r.image_url}`)) errors.push(`${where} photo ${r.image_url} not found in supabase/seed/recipe-photos`);
       const thumb = r.image_url.replace('/recipe-photos/', '/recipe-photos/thumb/');
-      if (!existsSync(`${root}web/public${thumb}`)) errors.push(`${where} thumbnail ${thumb} not found: run python3 scripts/make_thumbnails.py web/public/recipe-photos`);
+      if (!existsSync(`${root}supabase/seed${thumb}`)) errors.push(`${where} thumbnail ${thumb} not found: run python3 scripts/make_thumbnails.py supabase/seed/recipe-photos`);
       errors.push(`${where} photo ${r.image_url} isn't in the photo bucket yet: run node scripts/upload-photos.ts`);
     }
   } else if (r.image_url && !r.image_url.startsWith('https://')) errors.push(`${where} image_url must be https:// or /recipe-photos/…`);

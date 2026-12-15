@@ -6,7 +6,7 @@ import { useRouter } from 'expo-router';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
-import { deviceRegion } from '@web/lib/region.ts';
+import { deviceRegion } from '@shared/lib/region.ts';
 import { Chip, Input } from '@/components/ui.tsx';
 import { useStepProgress } from '@/features/onboarding/setup.ts';
 import { ChipRow, ErrorText, Step } from '@/features/onboarding/Step.tsx';

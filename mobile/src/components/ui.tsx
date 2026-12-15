@@ -1,6 +1,4 @@
-// Household Warm components for React Native: the same set and props as the
-// web app's web/src/components/ui.tsx where they translate (onClick → onPress,
-// `to` → an Expo Router href). Colours and sizes come from the tokens only.
+// Household Warm components for React Native. Colours and sizes come from the tokens only.
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import {
@@ -14,12 +12,12 @@ import { useI18n } from '@platform/i18n';
 import { radius, space, touch, type, useTheme, type Colors, type TypeName } from '@/theme/index.tsx';
 import { Icon, type IconName } from './Icon.tsx';
 import { useConfirmHost } from './toast.tsx';
-import { recipeEmoji } from '@web/lib/recipeText.ts';
-import { resolvePhoto, resolveThumb, type PhotoOrigins } from '@web/lib/photoUrl.ts';
+import { recipeEmoji } from '@shared/lib/recipeText.ts';
+import { resolvePhoto, resolveThumb, type PhotoOrigins } from '@shared/lib/photoUrl.ts';
 
 export { confirmSheet, dismissToast, toast, ToastHost } from './toast.tsx';
 export { Icon, type IconName };
-/** Emoji placeholder for recipes without a photo (shared: @web/lib/recipeText.ts). */
+/** Emoji placeholder for recipes without a photo (shared: @shared/lib/recipeText.ts). */
 export { recipeEmoji };
 
 type ColorName = keyof Colors;
@@ -48,7 +46,7 @@ export function T({ v = 'body', color = 'ink', weight, center, style, numberOfLi
   );
 }
 
-/** Pressable that shrinks a little while held, like the web buttons' :active. */
+/** Pressable that shrinks a little while held. */
 export function Press({ onPress, disabled, style, children, accessibilityLabel, accessibilityRole = 'button', accessibilityState, hitSlop, onLongPress }: {
   onPress?: () => void;
   onLongPress?: () => void;
@@ -75,7 +73,7 @@ export function Press({ onPress, disabled, style, children, accessibilityLabel, 
  * an action aimed at the partner, `sage` the compact action of a groceries
  * card, `text` a tertiary link and `danger` a destructive text button.
  */
-/** `inCard`: the secondary on a white card, where a white button would vanish (web: .card .btn--secondary). */
+/** `inCard`: the secondary on a white card, where a white button would vanish. */
 export type ButtonVariant = 'primary' | 'dark' | 'secondary' | 'inCard' | 'iris' | 'sage' | 'text' | 'danger';
 
 export function Button({ variant = 'primary', block, small, disabled, onPress, icon, strokeWidth, children, accessibilityLabel, style }: {
@@ -93,12 +91,12 @@ export function Button({ variant = 'primary', block, small, disabled, onPress, i
 }) {
   const { c, shadow } = useTheme();
   const look: Record<ButtonVariant, { bg?: string; fg: string; shadow?: string; border?: string }> = {
-    primary: { bg: c.accent, fg: c['on-accent'], shadow: shadow.accent },
+    primary: { bg: c['accent-button'], fg: c['on-accent'], shadow: shadow.accent },
     dark: { bg: c.surface, fg: c.ink, shadow: shadow.card },
     secondary: { bg: c.surface, fg: c.ink, shadow: shadow.card },
     inCard: { bg: c.sunken, fg: c.ink, border: c['line-strong'] },
     iris: { bg: c.iris, fg: c['on-accent'] },
-    sage: { bg: c['sage-strong'], fg: c['on-accent'] },
+    sage: { bg: c['sage-fill'], fg: c['on-accent'] },
     text: { fg: c['accent-text'] },
     danger: { fg: c.danger },
   };
@@ -166,7 +164,7 @@ export function Chip({ pressed, onPress, children, onRemove, removeLabel, varian
     flexDirection: 'row', alignItems: 'center', gap: space(2),
     minHeight: fact ? 34 : 38, paddingHorizontal: fact ? space(4) : space(5), borderRadius: radius.chip,
     backgroundColor: fact ? c.sunken : variant === 'dashed' ? undefined : on ? c['accent-soft'] : c.surface,
-    boxShadow: fact || variant === 'dashed' ? undefined : on ? `inset 0 0 0 1.5px ${c.accent}` : shadow.card,
+    boxShadow: fact || variant === 'dashed' ? undefined : on ? `inset 0 0 0 1.5px ${c['accent-border']}` : shadow.card,
     borderWidth: variant === 'dashed' ? 1.5 : 0, borderStyle: 'dashed', borderColor: c['line-strong'],
   };
   const label = (
@@ -265,7 +263,7 @@ export function ListRow({ icon, title, badge, meta, href, onPress, trailing, che
   // A row with a meta line is a card heading: its title is bold, the meta muted under it.
   const { c } = useTheme();
   const router = useRouter();
-  const tiles = { accent: [c['accent-soft'], c['accent-text']], sage: [c['sage-soft'], c['sage-strong']], iris: [c['iris-soft'], c['iris-strong']], plain: [c.sunken, c['ink-2']] } as const;
+  const tiles = { accent: [c['accent-tile'], c['accent-text']], sage: [c['sage-soft'], c['sage-strong']], iris: [c['iris-soft'], c['iris-strong']], plain: [c.sunken, c['ink-2']] } as const;
   const body = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(4), minHeight: 48, paddingVertical: space(3), paddingHorizontal: space(6) }}>
       {icon && (tile
@@ -336,7 +334,7 @@ export function Segmented<T extends string>({ value, options, onChange, label, d
         const on = o.value === value;
         return (
           <Pressable key={o.value} accessibilityRole="tab" accessibilityState={{ selected: on, disabled }} disabled={disabled} onPress={() => onChange(o.value)}
-            style={{ flex: 1, minHeight: 36, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md - 3, backgroundColor: on ? c.surface : undefined, boxShadow: on ? shadow.control : undefined }}>
+            style={{ flex: 1, minHeight: 36, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md - 3, backgroundColor: on ? c['segment-on'] : undefined, boxShadow: on ? shadow.control : undefined }}>
             <Text style={[type.callout, { fontWeight: '600', color: on ? c.ink : c['ink-2'] }]}>{o.label}</Text>
           </Pressable>
         );
@@ -356,7 +354,7 @@ export function Checkbox({ checked, onChange, label, color, disabled, ring }: {
   return (
     <Pressable accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked, disabled }} disabled={disabled}
       hitSlop={ring ? 10 : 9} onPress={() => onChange(!checked)}
-      style={{ width: d, height: d, borderRadius: d / 2, borderWidth: 2, borderColor: checked ? fill : ring ? c.muted : c['line-strong'], backgroundColor: checked ? fill : undefined, alignItems: 'center', justifyContent: 'center' }}>
+      style={{ width: d, height: d, borderRadius: d / 2, borderWidth: 2, borderColor: checked ? fill : ring ? c['check-ring'] : c['line-strong'], backgroundColor: checked ? fill : undefined, alignItems: 'center', justifyContent: 'center' }}>
       {checked && <Icon name="check" size={ring ? 14 : 16} strokeWidth={ring ? 2.6 : 3} color={c['on-accent']} />}
     </Pressable>
   );
@@ -755,8 +753,8 @@ export function Empty({ icon, title, detail, action }: { icon?: IconName; title:
 
 
 // Photos: keys in the photo bucket (EXPO_PUBLIC_PHOTOS_URL), absolute URLs, or
-// the old "/recipe-photos/…" paths the web app served (EXPO_PUBLIC_WEB_ORIGIN),
-// as in web/src/lib/photoUrl.ts.
+// the old "/recipe-photos/…" paths the old web app served (EXPO_PUBLIC_WEB_ORIGIN),
+// as in shared/lib/photoUrl.ts.
 const PHOTOS: PhotoOrigins = {
   photos: (process.env.EXPO_PUBLIC_PHOTOS_URL ?? '').replace(/\/$/, ''),
   legacy: (process.env.EXPO_PUBLIC_WEB_ORIGIN ?? '').replace(/\/$/, ''),
@@ -764,7 +762,7 @@ const PHOTOS: PhotoOrigins = {
 
 /** The photo's URL when it can be shown. */
 export function photoUrl(path: string | null): string | null {
-  // The old paths need the web app's address; without one there's nothing to show.
+  // The old paths need the site's address; without one there's nothing to show.
   if (path?.startsWith('/') && !PHOTOS.legacy) return null;
   return resolvePhoto(path, PHOTOS);
 }
@@ -773,6 +771,17 @@ export function photoUrl(path: string | null): string | null {
 export function thumbUrl(path: string | null): string | null {
   if (path?.startsWith('/') && !PHOTOS.legacy) return null;
   return resolveThumb(path, PHOTOS);
+}
+
+/**
+ * Over a food photo in dark mode: a 10% black veil that takes the glare off
+ * white plates and marble (a View, as iOS has no CSS filter). Nothing in light.
+ * Inside the photo's box, which clips it to the photo's shape.
+ */
+export function PhotoDim({ radius: r }: { radius?: number }) {
+  const { c, scheme } = useTheme();
+  if (scheme !== 'dark') return null;
+  return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c['photo-dim'], borderRadius: r }]} />;
 }
 
 /** A recipe's photo, or its emoji on a warm ground. `thumb` for lists and grids. */
@@ -784,7 +793,7 @@ export function RecipePhoto({ recipe, thumb, style, emojiSize = 40 }: {
   return (
     <View style={[{ backgroundColor: c.sunken, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }, style]}>
       {src
-        ? <Image source={src} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} cachePolicy="disk" recyclingKey={src} />
+        ? <><Image source={src} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} cachePolicy="disk" recyclingKey={src} /><PhotoDim /></>
         : <Text style={{ fontSize: emojiSize }}>{recipeEmoji(recipe.title, recipe.tags)}</Text>}
     </View>
   );

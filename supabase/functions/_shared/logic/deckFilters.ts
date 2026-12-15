@@ -2,7 +2,7 @@
 // protein per serving, picked in tonight's deck settings. Hard filters, like time: within a row any choice matches,
 // across rows all must. Worked out from the recipe's classification
 // (classify.ts), so seed, imported and typed recipes are filtered alike.
-// Pure, shared by deal-deck, the web app and the learning (profile.ts).
+// Pure, shared by deal-deck, the app and the learning (profile.ts).
 
 import { CUISINE_PARENTS, type RecipeClassification } from './classify.ts';
 import type { Diet } from './deck.ts';

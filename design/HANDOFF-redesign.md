@@ -2,7 +2,7 @@
 
 Boards (PNG) were delivered with this brief in Dineamite-redesign.zip. Source: the "Dineamite Design Review" canvas (Redesign section) and both rounds of comment threads on it. Every item below was agreed in those threads. This file is the build brief: what to change, where, and how to check it.
 
-Both apps change unless a line says otherwise: the web PWA (`web/src`) and the Expo app (`mobile/src`). Copy lives in `web/src/i18n/en.ts` and `fr.ts` (shared by mobile). Push copy lives in `supabase/functions/_shared/push-messages.ts`. Tokens come from `design/tokens.json` + `design/tokens.app.json` via `scripts/gen-theme.mjs`. Never hand-edit `web/src/styles/tokens.css`.
+Both apps change unless a line says otherwise: the web PWA (`web/src`) and the Expo app (`mobile/src`). Copy lives in `shared/i18n/en.ts` and `fr.ts` (shared by mobile). Push copy lives in `supabase/functions/_shared/push-messages.ts`. Tokens come from `design/tokens.json` + `design/tokens.app.json` via `scripts/gen-theme.mjs`. Never hand-edit `web/src/styles/tokens.css`.
 
 Work in this order. Each part can ship on its own.
 
@@ -14,7 +14,7 @@ Work in this order. Each part can ship on its own.
 | --- | --- |
 | `faint` #a39a8e → **#7a7166** (it fails 3:1 as text). | `design/tokens.json`, then regenerate |
 | `member-0` / `person-1` #e07a5f → **#c4603f**, so white initials pass 4.5:1. Avatars that use iris switch to `iris-strong` #5563c8. | tokens + Avatar (`design/components/Avatar.md`) |
-| **Use the production icons** (`web/src/components/iconPaths.ts`) wherever one exists: flexi, fish, leaf, sprout, bolt, flame, dumbbell, wheat, drop. New icons, line style (24 grid, 2px; 2.2px on the recipe page, round caps, optically centred in their box): wheat, milk, egg, peanut, nut, fish, **shell** (scallop, for shellfish), **soybean pod** (soy: three bumps on a diagonal), seed, **steak** (red meat and "I eat everything"), pig, mushroom, chilli, herb, organ, sprout, wine glass, repeat, target, chart, swap, key, mail, sofa, walk, run, ban (circle with a slash, for "avoid"). Copy the paths from the canvas boards. | web `components/Icon`, mobile icon set |
+| **Use the production icons** (`shared/iconPaths.ts`) wherever one exists: flexi, fish, leaf, sprout, bolt, flame, dumbbell, wheat, drop. New icons, line style (24 grid, 2px; 2.2px on the recipe page, round caps, optically centred in their box): wheat, milk, egg, peanut, nut, fish, **shell** (scallop, for shellfish), **soybean pod** (soy: three bumps on a diagonal), seed, **steak** (red meat and "I eat everything"), pig, mushroom, chilli, herb, organ, sprout, wine glass, repeat, target, chart, swap, key, mail, sofa, walk, run, ban (circle with a slash, for "avoid"). Copy the paths from the canvas boards. | web `components/Icon`, mobile icon set |
 | **One "Any" icon**: a dashed circle in `muted`, the same everywhere a setting can be "Any". | icon set |
 | **Level icons**: a timer that fills 1/3, 2/3, full (time) and 1, 2, 3 bars (effort), coloured by level: `sage-strong` #2e6b47, amber #b7812a, `accent`. Reused wherever time or difficulty appears (deck settings, hero, recipe stats, cards). | icon set |
 | **ChoiceTiles**: one white group (radius 16, control shadow, 4px padding) holding four equal cells (66px tall, radius 12, 24px icon above a 12.5px semibold label). Only the selected cell is drawn: `accent-wash` fill with a 1.5px inset `accent` outline. Settings use tiles, never chips. | new shared component |
@@ -34,7 +34,7 @@ Canvas boards: *One header + Diet*, *I don't eat…*, *Weeknight dinner*, *Macro
    - "Skip" appears only on steps that have a default: I don't eat, Equipment, Pantry, Notifications.
    - The length of the flow doesn't change.
    - Files: web `screens/onboarding/Step.tsx`, mobile `features/onboarding/Step.tsx`, and each step's route.
-2. **Diet**: add **Vegan** ("No animal products"). It filters on the existing `vegan` tag (224 library recipes) the way vegetarian filters today. Diet is a text value in `taste_rules` (see `20261203000001_onboarding_v2.sql`), so no enum migration: extend `DIETS` in `web/src/lib/types.ts`, then `lib/deckArt.ts`, `lib/classes.ts` and the deck filter in `supabase/functions/_shared/logic/deck.ts`.
+2. **Diet**: add **Vegan** ("No animal products"). It filters on the existing `vegan` tag (224 library recipes) the way vegetarian filters today. Diet is a text value in `taste_rules` (see `20261203000001_onboarding_v2.sql`), so no enum migration: extend `DIETS` in `shared/lib/types.ts`, then `lib/deckArt.ts`, `lib/classes.ts` and the deck filter in `supabase/functions/_shared/logic/deck.ts`.
    - Keep today's coloured tiles and production icons (flexitarian keeps its production icon), with two changes: "I eat everything" gets the **steak** icon (on `accent-soft`), and Vegan gets a **sprout** on `sage-soft`.
 3. **I don't eat…**
    - Two groups: **Allergies** (Gluten, Lactose, Eggs, Peanuts, Tree nuts, Fish, Shellfish, Soy, Sesame) and **Often skipped** (Red meat, Pork, Mushrooms, Chilli, Coriander, Offal). Search finds the rest.

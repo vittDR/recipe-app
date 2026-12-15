@@ -1,6 +1,5 @@
-// 04c Invite (creator; the web app's screens/onboarding/Invite.tsx): a
-// 6-character code, valid 48 h, single use, shared with the share sheet or
-// copied. Also Us > Invite someone (`editing`).
+// 04c Invite (creator): a 6-character code, valid 48 h, single use, shared with
+// the share sheet or copied. Also Us > Invite someone (`editing`).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Share, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
@@ -8,14 +7,14 @@ import { useRouter } from 'expo-router';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
-import { APP_HOST } from '@web/lib/setup.ts';
+import { APP_HOST } from '@shared/lib/setup.ts';
 import { Avatar, Button, Card, T, toast } from '@/components/ui.tsx';
 import { space } from '@/theme/index.tsx';
 import { CodeBoxes } from './CodeBoxes.tsx';
 import { useStepProgress } from './setup.ts';
 import { ErrorText, Step } from './Step.tsx';
 
-/** Where invite links point: the web app, whose /join/CODE opens the app or the site. */
+/** Where invite links point: the site, whose /join/CODE opens the app or the site. */
 const ORIGIN = (process.env.EXPO_PUBLIC_WEB_ORIGIN ?? `https://${APP_HOST}`).replace(/\/$/, '');
 
 export function InviteScreen({ editing }: { editing?: boolean }) {

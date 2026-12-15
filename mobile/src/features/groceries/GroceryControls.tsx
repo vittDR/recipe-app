@@ -1,4 +1,4 @@
-// Small pieces of the Groceries tab, as on the web (web/src/components/GroceryControls.tsx):
+// Small pieces of the Groceries tab:
 // the + / [quantity unit ▾] [trash] module, the amount sheet (unit pills over
 // a keypad), swipe to remove, the sync icon and the bold match in search results.
 
@@ -8,9 +8,9 @@ import * as Haptics from 'expo-haptics';
 import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { shopUnitsFor } from '@logic/units.ts';
 import { useI18n } from '@platform/i18n';
-import type { SyncStatus } from '@web/lib/listQueue.ts';
-import { readLocalJson, writeLocalJson } from '@web/lib/storage.ts';
-import { useAmount } from '@web/lib/units.ts';
+import type { SyncStatus } from '@shared/lib/listQueue.ts';
+import { readLocalJson, writeLocalJson } from '@shared/lib/storage.ts';
+import { useAmount } from '@shared/lib/units.ts';
 import { Button, Chip, Icon, IconButton, Input, Press, Sheet, SheetHeader, T } from '@/components/ui.tsx';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
 
@@ -20,7 +20,7 @@ export interface Amount {
   unit: string | null;
 }
 
-/** A light tap, like navigator.vibrate on the web. */
+/** A light tap. */
 export function tick() {
   void Haptics.selectionAsync().catch(() => undefined);
 }

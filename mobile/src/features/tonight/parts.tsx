@@ -6,8 +6,8 @@ import { Icon, ProgressBar, T, type IconName } from '@/components/ui.tsx';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 
 /**
- * A frosted pill on a photo (the web's .glass-badge): a sage dot and the
- * reason by default, a check for a decided dish, a star (gold) for a partner's must-have.
+ * A frosted pill on a photo: a sage dot and the reason by default, a check for
+ * a decided dish, a star (gold) for a partner's must-have.
  */
 export function GlassBadge({ children, icon, star, style }: { children: ReactNode; icon?: IconName | 'dot'; star?: boolean; style?: StyleProp<ViewStyle> }) {
   const { c } = useTheme();
@@ -34,8 +34,8 @@ export function IconTile({ name, tone = 'accent', size = 40, filled, solid }: {
   solid?: boolean;
 }) {
   const { c } = useTheme();
-  const tiles = { accent: [c['accent-soft'], c['accent-text']], sage: [c['sage-soft'], c['sage-strong']], iris: [c['iris-soft'], c['iris-strong']], plain: [c.sunken, c['ink-2']] } as const;
-  const [bg, fg] = solid ? [tiles[tone][1], c['on-accent']] : tiles[tone];
+  const tiles = { accent: [c['accent-tile'], c['accent-text']], sage: [c['sage-soft'], c['sage-strong']], iris: [c['iris-soft'], c['iris-strong']], plain: [c.sunken, c['ink-2']] } as const;
+  const [bg, fg] = solid ? [tone === 'sage' ? c['sage-fill'] : tiles[tone][1], c['on-accent']] : tiles[tone];
   return (
     <View style={{ width: size, height: size, borderRadius: size >= 40 ? 12 : 10, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
       <Icon name={name} size={size >= 40 ? 20 : 18} filled={filled} color={fg} />

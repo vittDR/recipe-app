@@ -1,8 +1,8 @@
-// 02 Install (the web build only; the web app's screens/onboarding/Install.tsx):
-// add the app to the Home Screen before creating the account (on iOS the Home
-// Screen app doesn't share Safari's storage, so a session made in Safari would
-// be lost). One variant per browser (web/src/lib/install.ts); a pointer "Here"
-// bobs at the edge of the page, next to the browser's own button to tap.
+// 02 Install (the web build only): add the app to the Home Screen before
+// creating the account (on iOS the Home Screen app doesn't share Safari's
+// storage, so a session made in Safari would be lost). One variant per browser
+// (shared/lib/install.ts); a pointer "Here" bobs at the edge of the page, next
+// to the browser's own button to tap.
 // "Continue in the browser" skips it. ?v= previews a variant on any device.
 import { useEffect } from 'react';
 import { Platform, View } from 'react-native';
