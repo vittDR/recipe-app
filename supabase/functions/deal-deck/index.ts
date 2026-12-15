@@ -395,7 +395,7 @@ serve(async (req) => {
     // A nice-to-have: the deck is dealt whether or not the others are told. Through
     // enqueue_push, which skips people who turned this kind off and adds the dealer's name.
     const { error: pushErr } = await admin.rpc('enqueue_push', {
-      p_users: others, p_kind: 'deck_dealt', p_payload: { deck_id: deck.id }, p_from: userId,
+      p_users: others, p_kind: 'deck_dealt', p_payload: { deck_id: deck.id }, p_from: userId, p_household: householdId,
     });
     if (pushErr) console.warn('enqueue_push', pushErr.message);
   }
