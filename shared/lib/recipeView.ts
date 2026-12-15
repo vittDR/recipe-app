@@ -7,17 +7,10 @@ import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
 import { HOUSEHOLD_RECIPE } from './library.ts';
 import { loadProposals } from './listProposals.ts';
-import { fetchPortion, fetchTablePlates, type Portion, type TablePlate } from './portion.ts';
+import { fetchPortion, fetchTablePlates, type Portion, type TableAt, type TablePlate } from './portion.ts';
 import { loadRecipeLines } from './products.ts';
 import type { HouseholdRecipe, Recipe, RecipeIngredient } from './types.ts';
 
-/** Who's at the table: a deck's eaters. Left out, everyone in the household. */
-export interface Table {
-  eaters: string[];
-  extra?: string[] | null;
-  /** Guests at the table: a plain portion each. */
-  guests?: number | null;
-}
 
 export interface RecipeData {
   recipe: Recipe;
@@ -33,10 +26,10 @@ export interface RecipeData {
 }
 
 /** The recipe page's data (live on the household's ratings), and the one meal its Add to list sheet takes. */
-export function useRecipeData(id: string, table: Table | undefined) {
+export function useRecipeData(id: string, table: TableAt | undefined) {
   const { household, members, userId } = useSession();
   const today = todayIn(household!.timezone);
-  const tableKey = table ? `:${[...table.eaters].sort().join(',')}+${[...(table.extra ?? [])].sort().join(',')}+${table.guests ?? 0}` : '';
+  const tableKey = table ? `:${[...(table.eaters ?? [])].sort().join(',')}+${[...(table.extra ?? [])].sort().join(',')}+${table.guests ?? 0}` : '';
   const live = useLive<RecipeData>(`recipe:${id}${tableKey}`, async () => {
     const [r, ings, cooked, mark] = await Promise.all([
       supabase.from('recipes').select('*').eq('id', id).single(),

@@ -1,10 +1,10 @@
 // Your plate and the pot, part by part (logic/portions.ts planPlate, mirrored
 // by my_portion() in SQL). The parts are worked out here from the recipe's
 // lines, so a stale stored classification never decides a plate.
-import { classifyRow, type Nutrition, PLATE_PARTS, plateParts, platePartOf, starchIsDish, traitsOf, type PartMacros, type PlatePart, type PlateParts } from '@logic/classify.ts';
+import { classifyRow, type Nutrition, plateParts, platePartOf, starchIsDish, traitsOf, type PartMacros, type PlatePart, type PlateParts } from '@logic/classify.ts';
 import { scaleQuantity } from '@logic/groceries.ts';
 import { gramsOf, type Catalog, type CatalogEntry } from '@logic/ingredients.ts';
-import { macrosOf as recipeMacros, plainPlate, plateServings, splitPot, tableGuests, targetsOf, type PartFactors } from '@logic/portions.ts';
+import { macrosOf as recipeMacros, partsWeighted, plainPlate, plateServings, splitPot, tableGuests, targetsOf, uniformFactors, type PartFactors } from '@logic/portions.ts';
 import { loadCatalog } from '@platform/hooks';
 import { supabase } from '@platform/supabase';
 import type { Member, MemberGoals, Recipe, RecipeIngredient } from './types.ts';
@@ -323,13 +323,9 @@ export interface Macros {
 }
 
 /** Each part of a serving times its factor, summed; null when no ingredient could be read. */
-function partsTotal(parts: PlateParts | null, factors: PartFactors, key: keyof PartMacros): number | null {
-  if (!parts || PLATE_PARTS.every((p) => (parts[p]?.kcal ?? 0) === 0)) return null;
+const partsTotal = (parts: PlateParts | null, factors: PartFactors, key: keyof PartMacros) =>
   // Factors from before fat was its own part: it was in the rest.
-  return PLATE_PARTS.reduce((sum, p) => sum + (parts[p]?.[key] ?? 0) * (factors[p] ?? factors.rest), 0);
-}
-
-const uniform = (n: number): PartFactors => ({ protein: n, starch: n, veg: n, fat: n, rest: n });
+  partsWeighted(parts, (p) => factors[p] ?? factors.rest, key);
 
 /** Macros for a plate made of these factors of each part of a serving. */
 export function plateMacros(
@@ -340,7 +336,7 @@ export function plateMacros(
   /** Known kcal and protein for this plate (my_portion()), else the stored per-serving ones times servings. */
   plate?: { kcal: number; protein_g: number } | null,
 ): Macros {
-  const f = factors ?? uniform(servings);
+  const f = factors ?? uniformFactors(servings);
   return {
     kcal: plate?.kcal ?? (recipe.kcal_per_serving != null ? recipe.kcal_per_serving * servings : null),
     protein_g: plate?.protein_g ?? (recipe.protein_g_per_serving != null ? recipe.protein_g_per_serving * servings : null),

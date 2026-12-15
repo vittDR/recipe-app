@@ -22,7 +22,8 @@ import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { visibleTags } from '@shared/lib/classes.ts';
 import { myPlate, plateMacros, potOf, scaleLines } from '@shared/lib/portion.ts';
-import { type Table, useRecipeData } from '@shared/lib/recipeView.ts';
+import { useRecipeData } from '@shared/lib/recipeView.ts';
+import type { TableAt } from '@shared/lib/portion.ts';
 import { recipeTitle } from '@shared/lib/recipeText.ts';
 import type { Recipe } from '@shared/lib/types.ts';
 import { AddToListSheet } from '@/features/groceries/AddToListSheet.tsx';
@@ -33,7 +34,6 @@ import { PortionSplit } from './PortionSplit.tsx';
 import { HeartButton, saveFavorite } from './Rating.tsx';
 import { RecipeBody } from './RecipeBody.tsx';
 
-export type { Table } from '@shared/lib/recipeView.ts';
 
 
 const PHOTO_HEIGHT = 300;
@@ -49,7 +49,7 @@ export function RecipeView({ id, preview, table, leading, badge, children, botto
   id: string;
   /** The recipe as already known (a deck card), for the photo while the rest loads. */
   preview?: Pick<Recipe, 'title' | 'tags' | 'image_path'>;
-  table?: Table;
+  table?: TableAt;
   /** Top left of the photo: back, or close. */
   leading: ReactNode;
   /** On the photo, bottom left: the deck's reason for the card. */

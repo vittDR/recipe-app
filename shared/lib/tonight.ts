@@ -20,7 +20,7 @@ import { HOUSEHOLD_RECIPE } from './library.ts';
 import { loadProposalsMany, type MealForList } from './listProposals.ts';
 import { comingDays, cooksOn, useEveningName } from './plan.ts';
 import { loadDinnersFrom, type PlannedDay } from './planDay.ts';
-import { fetchPortion, myPlate, potQuantity } from './portion.ts';
+import { deckTable, fetchPortion, myPlate, potQuantity } from './portion.ts';
 import { loadRecipeLines } from './products.ts';
 import { recipeEmoji } from './recipeText.ts';
 import { cap } from './text.ts';
@@ -115,9 +115,8 @@ export async function loadTonightGroceries(householdId: string, unlisted: Planne
   const byRecipe = groupBy(ingredients, (i) => i.recipe_id);
   const linesOf = (m: PlannedMeal) => byRecipe.get(m.recipe_id) ?? [];
   const [pots, catalog] = await Promise.all([
-    Promise.all(unlisted.map((m) => fetchPortion(m.recipe as Recipe, linesOf(m), {
-      eaters: m.deck?.who_eating ?? members, extra: m.deck?.extra_eaters ?? null, guests: m.deck?.guests ?? 0,
-    }))),
+    Promise.all(unlisted.map((m) => fetchPortion(m.recipe as Recipe, linesOf(m),
+      m.deck ? deckTable(m.deck) : { eaters: members, extra: null, guests: 0 }))),
     loadCatalog().catch(() => null),
   ]);
   const lists: MealForList[] = unlisted.map((m, k) => ({
