@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { DEFAULT_AISLE_ORDER, storeKey } from '@logic/groceries.ts';
+import { DEFAULT_AISLE_ORDER, storeKey, storeOf } from '@logic/groceries.ts';
 import { ProductIndex, productName, sectionOf, suggestAisle, unitsFor, type Product } from '@logic/products.ts';
 import { dueAgain, usuals, type Purchase, type Usual } from '@logic/usuals.ts';
 import { DAY_MS } from '@logic/time.ts';
@@ -21,7 +21,7 @@ import { AmountControl, type Amount } from './GroceryControls.tsx';
 export function useSectionTitle(catalog: GroceryCatalog | null) {
   const { t } = useI18n();
   return (key: string) =>
-    key.startsWith('store:')
+    storeOf(key) !== null
       ? catalog?.stores.find((s) => storeKey(s.id) === key)?.name ?? ''
       : t(`groceries.aisles.${key as Aisle}`);
 }
@@ -64,7 +64,7 @@ export function ItemSheet({
   const move = async (key: string) => {
     if (!item || key === current) return;
     setPicked({ from: at, key });
-    const store = key.startsWith('store:') ? key.slice('store:'.length) : null;
+    const store = storeOf(key);
     const aisle = store ? null : (key as Aisle);
     const { error } = product
       ? await supabase.rpc('set_product_section', { p_product: product.id, p_aisle: aisle, p_store: store })

@@ -3,7 +3,7 @@
 // Handles common English, French and Italian recipe phrasing.
 
 import { gramsPerCup } from './density.ts';
-import { UNITS, unitDef, unitFactor, type Unit } from './units.ts';
+import { normUnit, UNITS, unitDef, unitFactor, type Unit } from './units.ts';
 import { foldKey } from './text.ts';
 
 export type Aisle =
@@ -228,7 +228,7 @@ export function combineAmounts(
   entry?: CatalogEntry,
 ): { quantity: number; unit: string | null } | null {
   const counted = lines.filter((l) => l.quantity !== null && l.quantity > 0)
-    .map((l) => ({ quantity: l.quantity!, unit: l.unit?.trim().toLowerCase() || null }));
+    .map((l) => ({ quantity: l.quantity!, unit: normUnit(l.unit) }));
   if (counted.length === 0) return null;
   const units = new Set(counted.map((l) => l.unit));
   let quantity: number;
@@ -285,7 +285,7 @@ const TSP_PER_TBSP = 3;
  */
 export function roundQuantity(quantity: number, unit: string | null | undefined): number {
   if (!(quantity > 0)) return quantity;
-  const u = unit?.trim().toLowerCase() ?? '';
+  const u = normUnit(unit) ?? '';
   if ((u === 'tsp' && quantity < SMALLEST_TSP) || (u === 'tbsp' && quantity < SMALLEST_TBSP)) {
     return Math.max(0.001, Number(quantity.toFixed(3)));
   }
@@ -324,8 +324,6 @@ const LARGER_FROM = 1000;
 const SPOON_ML = 15;
 const ML_PER_TSP = 5;
 
-const unitKey = (unit: string | null | undefined) => unit?.trim().toLowerCase() ?? '';
-
 /**
  * An imperial amount in metric units, rounded like any other (8 oz → 225 g,
  * 1 cup of milk → 250 ml, 1 cup of flour → 125 g, 2.5 lb → 1.1 kg). Metric
@@ -336,7 +334,7 @@ export function toMetric(
   unit: string | null,
   entry?: Pick<CatalogEntry, 'name'> | null,
 ): { quantity: number | null; unit: string | null } {
-  const u = unitKey(unit);
+  const u = normUnit(unit) ?? '';
   const perCup = u === 'cup' ? gramsPerCup(entry?.name) : undefined;
   const m = perCup ? { unit: 'g', factor: perCup } : METRIC_OF[u];
   if (!m) return { quantity, unit };
@@ -362,7 +360,7 @@ export function kitchenAmount(
   const metric = toMetric(quantity, unit, entry);
   if (metric.quantity === null || !(metric.quantity > 0)) return metric;
   let q = metric.quantity;
-  let u = unitKey(metric.unit);
+  let u = normUnit(metric.unit) ?? '';
   const original = u;
   if (TO_LARGER[u] && q >= LARGER_FROM) { q /= LARGER_FROM; u = TO_LARGER[u]; }
   if (u === 'ml' && q < SPOON_ML) {

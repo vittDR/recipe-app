@@ -3,7 +3,7 @@
 // translated; others (typed by someone) show as typed.
 
 import { combineAmounts, kitchenAmount, type CatalogEntry } from '@logic/ingredients.ts';
-import { unitKey } from '@logic/units.ts';
+import { normUnit, unitKey } from '@logic/units.ts';
 import { useI18n } from '@platform/i18n';
 
 export function useAmount() {
@@ -25,7 +25,7 @@ export function useAmount() {
     quantity === null ? '' : unit ? `${quantityText(quantity)} ${unitLabel(unit, quantity)}` : quantityText(quantity);
   /** On a recipe, whole items read as a bare count: "2", not "2 pcs". */
   const recipeAmount = (quantity: number | null, unit: string | null) =>
-    amount(quantity, unit?.trim().toLowerCase() === 'piece' ? null : unit);
+    amount(quantity, normUnit(unit) === 'piece' ? null : unit);
   /** An amount in the measure a cook uses (kitchenAmount): "1,25 kg", "1 c. à s.", "1 pincée". */
   const kitchenText = (quantity: number | null, unit: string | null, entry?: CatalogEntry) => {
     const shown = kitchenAmount(quantity, unit, entry);

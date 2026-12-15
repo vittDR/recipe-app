@@ -1,13 +1,14 @@
 // The Recipes tab's library, platform-free (web and native): the daily order
 // and the search with the collection and facet filters.
 import type { ClassifiableRow } from '@logic/classify.ts';
-import { matchesFilters, type RecipeFilter } from '@logic/facets.ts';
+import { matchesFilters, type FacetRecipe, type RecipeFilter } from '@logic/facets.ts';
 import type { Catalog } from '@logic/ingredients.ts';
 import type { TagCatalog } from '@logic/tags.ts';
 import { facetsOf } from './facets.ts';
 import { allTitles } from './recipeText.ts';
 import type { Recipe, RecipeCollection } from './types.ts';
 import { fnv1a } from '@logic/random.ts';
+import { foldKey } from '@logic/text.ts';
 import { DAY_MS } from '@logic/time.ts';
 
 /** 'social': recipes imported from an Instagram or TikTok post, whatever their collection. */
@@ -25,7 +26,6 @@ export const HOUSEHOLD_RECIPE = 'recipe_id, stars, rated_by, rated_at, favorite'
 /** What the library list selects: the recipe and the ingredient columns search and facets read. */
 export const LIBRARY_SELECT = '*, recipe_ingredients(name, quantity, unit, optional, is_staple, guessed)';
 
-const normalise = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 const FRESH_MS = 2 * DAY_MS;
 
@@ -55,15 +55,34 @@ export function searchLibrary<T extends LibraryRow>(rows: T[], { query, filter, 
   catalog: Catalog;
   tags: TagCatalog | null;
 }): T[] {
-  const words = normalise(query).split(/\s+/).filter(Boolean);
+  const words = foldKey(query).split(' ').filter(Boolean);
   return rows.filter((r) => {
     if (filter === 'social' ? !fromSocial(r) : filter !== 'all' && r.collection !== filter) return false;
-    if (facets.size && !matchesFilters(facetsOf(r, r.recipe_ingredients, catalog), facets)) return false;
-    const hay = normalise([
+    const read = readRow(r, catalog, tags);
+    if (facets.size && !matchesFilters(read.facets, facets)) return false;
+    return words.every((w) => read.hay.includes(w));
+  });
+}
+
+/**
+ * What the search reads of a row (its facets, and its titles, tags and
+ * ingredients as one folded text), worked out once per row and catalogue
+ * rather than on every keystroke.
+ */
+const rowCache = new WeakMap<LibraryRow, { catalog: Catalog; tags: TagCatalog | null; facets: FacetRecipe; hay: string }>();
+
+function readRow(r: LibraryRow, catalog: Catalog, tags: TagCatalog | null) {
+  const hit = rowCache.get(r);
+  if (hit && hit.catalog === catalog && hit.tags === tags) return hit;
+  const read = {
+    catalog, tags,
+    facets: facetsOf(r, r.recipe_ingredients, catalog),
+    hay: foldKey([
       ...allTitles(r),
       ...r.tags.flatMap((tag) => [tag, tags?.label(tag, 'en') ?? '', tags?.label(tag, 'fr') ?? '']),
       ...r.recipe_ingredients.flatMap((i) => [i.name, catalog.find(i.name)?.name_fr ?? '']),
-    ].join(' '));
-    return words.every((w) => hay.includes(w));
-  });
+    ].join(' ')),
+  };
+  rowCache.set(r, read);
+  return read;
 }

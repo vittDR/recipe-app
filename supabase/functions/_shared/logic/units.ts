@@ -65,9 +65,12 @@ export const SHOP_UNITS = keysWhere((d) => d.shop);
 /** Units recipe lines write in. */
 export const COOK_UNITS = keysWhere((d) => d.cook);
 
+/** A unit as written, trimmed and lowercased ("G " → "g"), known or typed; null for none. Units compare on this. */
+export const normUnit = (unit: string | null | undefined): string | null => unit?.trim().toLowerCase() || null;
+
 /** A unit as the app keys it ("G " → "g"); null for none or one it doesn't know (as typed by someone). */
 export function unitKey(unit: string | null | undefined): Unit | null {
-  const u = unit?.trim().toLowerCase();
+  const u = normUnit(unit);
   return u && u in UNITS ? (u as Unit) : null;
 }
 
@@ -87,7 +90,7 @@ export const unitFactor = (unit: string | null | undefined): number | undefined 
  * grams): those take a weight that only the catalogue knows.
  */
 export function convertAmount(quantity: number, from: string | null, to: string | null): number | null {
-  if ((from?.trim().toLowerCase() || null) === (to?.trim().toLowerCase() || null)) return quantity;
+  if (normUnit(from) === normUnit(to)) return quantity;
   const a = unitDef(from);
   const b = unitDef(to);
   if (!a?.factor || !b?.factor || a.kind !== b.kind) return null;
@@ -101,7 +104,7 @@ export const sameMeasure = (a: string | null, b: string | null) => convertAmount
 export function measureKey(unit: string | null): string {
   const d = unitDef(unit);
   if (d?.factor && d.shop) return d.kind;
-  return unit?.trim().toLowerCase() ?? '';
+  return normUnit(unit) ?? '';
 }
 
 /** Binary noise out (0.30000000000000004), never a rounding. */
@@ -121,7 +124,7 @@ export function toShopAmount(
   unit: string | null,
   item: { liquid?: boolean; gramsPerUnit?: number | null; name?: string } = {},
 ): Amount {
-  const u = unit?.trim().toLowerCase() || null;
+  const u = normUnit(unit);
   const d = unitDef(u);
   if (u === null || d?.shop) return { quantity, unit: u };
   const to = item.liquid ? 'ml' : 'g';

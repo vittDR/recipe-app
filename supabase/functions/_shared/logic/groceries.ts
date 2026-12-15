@@ -3,14 +3,20 @@
 
 import { roundQuantity, type Aisle } from './ingredients.ts';
 import { DAY_MS } from './time.ts';
-import { addAmounts, measureKey, sameMeasure } from './units.ts';
+import { addAmounts, measureKey, normUnit, sameMeasure } from './units.ts';
 
 export const DEFAULT_AISLE_ORDER: Aisle[] = [
   'produce', 'meat_fish', 'dairy_eggs', 'bakery', 'pantry', 'spices', 'frozen', 'drinks', 'hygiene', 'household', 'other',
 ];
 
+const STORE_PREFIX = 'store:';
+
 /** Section key of a store, next to aisle keys in the list and its order. */
-export const storeKey = (storeId: string): string => `store:${storeId}`;
+export const storeKey = (storeId: string): string => STORE_PREFIX + storeId;
+
+/** The store a section key names, or null for an aisle key. */
+export const storeOf = (sectionKey: string): string | null =>
+  sectionKey.startsWith(STORE_PREFIX) ? sectionKey.slice(STORE_PREFIX.length) : null;
 
 export const AT_HOME_DAYS = 7;
 
@@ -26,9 +32,9 @@ export function mergeTarget<T extends { product_id: string | null; unit: string 
   unit: string | null,
 ): T | undefined {
   if (!productId) return undefined;
-  const u = unit?.trim().toLowerCase() || null;
+  const u = normUnit(unit);
   const open = lines.filter((l) => l.product_id === productId && !l.checked_at && !l.cleared_at);
-  return open.find((l) => (l.unit?.trim().toLowerCase() || null) === u) ?? open.find((l) => sameMeasure(unit, l.unit));
+  return open.find((l) => normUnit(l.unit) === u) ?? open.find((l) => sameMeasure(unit, l.unit));
 }
 
 export interface GroceryItem {
@@ -191,7 +197,7 @@ export function combineProposals<T extends RecipeIngredientLike>(
   perMeal.forEach((proposals, meal) => {
     for (const p of proposals) {
       const i = p.ingredient;
-      const unit = i.unit?.trim().toLowerCase() || null;
+      const unit = normUnit(i.unit);
       const key = `${i.product_id ?? `name:${i.name.trim().toLowerCase()}`}|${measureKey(unit)}`;
       const q = quantityOf(meal, i);
       const line = lines.get(key);

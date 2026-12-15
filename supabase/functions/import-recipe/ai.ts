@@ -6,7 +6,7 @@
 // recipe (one that is spoken in the video) still gives nothing.
 
 import Anthropic from 'npm:@anthropic-ai/sdk@^1.18.0';
-import type { ExtractedRecipe } from '../_shared/logic/jsonld.ts';
+import { totalMinutes, type ExtractedRecipe } from '../_shared/logic/jsonld.ts';
 
 export const aiEnabled = () => !!Deno.env.get('ANTHROPIC_API_KEY');
 
@@ -78,7 +78,7 @@ export async function aiRecipeFromCaption(caption: string, imageUrl: string | nu
       servings: positive(r.servings),
       prepMin: positive(r.prep_min),
       cookMin: positive(r.cook_min),
-      totalMin: positive(r.total_min) ?? (positive(r.prep_min) || positive(r.cook_min) ? (r.prep_min ?? 0) + (r.cook_min ?? 0) : null),
+      totalMin: totalMinutes(positive(r.total_min), positive(r.prep_min), positive(r.cook_min)),
       imageUrl,
       tags,
       language: r.language,

@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
 import { useRouter } from 'expo-router';
+import { storeOf } from '@logic/groceries.ts';
 import { productName, searchGroups, type IngredientGroup, type Product } from '@logic/products.ts';
 import { useLive, useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
@@ -112,7 +113,7 @@ export default function UsTastes() {
   // A new household item, as from the groceries search, then the rule on it.
   const create = async (kind: 'never' | 'love', { name, section, unit }: { name: string; section: string; unit: string | null }) => {
     setCreating(null);
-    const store = section.startsWith('store:') ? section.slice('store:'.length) : null;
+    const store = storeOf(section);
     const { data: id, error } = await supabase.rpc('create_household_product', {
       p_id: randomUUID(), p_name: name, p_aisle: store ? 'other' : section, p_unit: unit, p_store: store,
     });
