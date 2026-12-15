@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { Linking, ScrollView, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
-import { success, tick } from '@/lib/haptics.ts';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DIFFICULTIES, SPECIAL_EQUIPMENT } from '@logic/facets.ts';
@@ -17,6 +16,7 @@ import { CameraDenied, pickPhoto, uploadPhoto, type PhotoSource, type PickedPhot
 import { hostOf } from '@/features/recipes/RecipeView.tsx';
 import { StepEditor } from '@/features/recipes/StepEditor.tsx';
 import { TagEditor } from '@/features/recipes/Tags.tsx';
+import { success, tick } from '@/lib/haptics.ts';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
 
 type Draft = ImportDraft<PickedPhoto>;

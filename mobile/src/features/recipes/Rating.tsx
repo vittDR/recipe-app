@@ -5,7 +5,6 @@
 // the recipe screen are the same value.
 import { useState } from 'react';
 import { View } from 'react-native';
-import { success, tick } from '@/lib/haptics.ts';
 import { useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
@@ -13,6 +12,7 @@ import { supabase } from '@platform/supabase';
 import { recipeTitle } from '@shared/lib/recipeText.ts';
 import type { HouseholdRecipe, Recipe } from '@shared/lib/types.ts';
 import { Avatar, Button, Card, Icon, Press, RecipePhoto, Sheet, T } from '@/components/ui.tsx';
+import { success, tick } from '@/lib/haptics.ts';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 
 export { HOUSEHOLD_RECIPE } from '@shared/lib/library.ts';

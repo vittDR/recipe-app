@@ -9,7 +9,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Modal, Platform, View, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
-import { impact, success, tick } from '@/lib/haptics.ts';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming, type SharedValue,
@@ -28,6 +27,7 @@ import type { DeckCard, Verdict } from '@shared/lib/types.ts';
 import { AvatarPair, Icon, Press, RecipePhoto, Screen, T, TabHeader, photoUrl, toast, type IconName } from '@/components/ui.tsx';
 import { RecipeFacts } from '@/features/recipes/RecipeBody.tsx';
 import { RecipeView } from '@/features/recipes/RecipeView.tsx';
+import { impact, success, tick } from '@/lib/haptics.ts';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 import { bezier, CardBack, DealRest, growEase } from './DealLoader.tsx';
 import { GlassBadge } from './parts.tsx';
@@ -189,6 +189,52 @@ export function Actions({ onDecide, onUndo, canUndo }: { onDecide: (v: Verdict) 
  * quiz's): the recipe fades out under it rather than stopping at a hard edge,
  * and the faded part still scrolls.
  */
+/** How far through a deck or the quiz: one segment per card, the ones done in terracotta. */
+export function SegmentBar({ total, done, gap = space(1) }: { total: number; done: number; gap?: number }) {
+  const { c } = useTheme();
+  return (
+    <View accessible={false} style={{ flexDirection: 'row', gap }}>
+      {Array.from({ length: total }, (_, k) => (
+        <View key={k} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: k < done ? c.accent : c.line }} />
+      ))}
+    </View>
+  );
+}
+
+/**
+ * A card opened over the deck: the same recipe page as from the Recipes tab
+ * (for the deck's eaters when given), a round button to fold it away, and the
+ * deck's buttons pinned under it.
+ */
+export function ExpandedRecipe({ open, onClose, onDismiss, id, preview, table, badge, actions }: {
+  open: boolean;
+  onClose: () => void;
+  /** After the slide-down (iOS): what was waiting on the close. */
+  onDismiss?: () => void;
+  id: string;
+  preview: Parameters<typeof RecipeView>[0]['preview'] & Parameters<typeof recipeTitle>[0];
+  table?: Parameters<typeof RecipeView>[0]['table'];
+  badge?: ReactNode;
+  actions: ReactNode;
+}) {
+  const { t, locale } = useI18n();
+  const { c } = useTheme();
+  return (
+    <Modal visible={open} animationType="slide" onRequestClose={onClose} onDismiss={onDismiss} statusBarTranslucent navigationBarTranslucent>
+      <View style={{ flex: 1, backgroundColor: c.paper }} accessibilityLabel={recipeTitle(preview, locale)}>
+        <RecipeView id={id} preview={preview} table={table} bottomInset={ACTIONS_H} badge={badge}
+          leading={(
+            <Press onPress={onClose} accessibilityLabel={t('swipe.collapse')}
+              style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: c.glass, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="caret" color={c.ink} />
+            </Press>
+          )} />
+        <SheetActions>{actions}</SheetActions>
+      </View>
+    </Modal>
+  );
+}
+
 export function SheetActions({ children }: { children: ReactNode }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
@@ -309,8 +355,7 @@ function DealHero({ card, data, details, area }: { card: DeckCard; data: DeckDat
 }
 
 export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Promise<void> }) {
-  const { t, locale } = useI18n();
-  const { c } = useTheme();
+  const { t } = useI18n();
   const { userId, household, partners, memberName, memberColor } = useSession();
   const eveningName = useEveningName();
   const details = useCardDetails(data);
@@ -393,10 +438,8 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
         <TabHeader overline={hero ? <DealOverline progress={progress} /> : progress}
           title={eveningName(data.deck.for_date, todayIn(household!.timezone))} right={<AvatarPair people={people} />} />
       </View>
-      <DealIn mode={rise} delay={riseAt} duration={riseFor} style={{ flexDirection: 'row', gap: space(1) }}>
-        {data.cards.map((x, k) => (
-          <View key={x.recipe_id} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: k < done ? c.accent : c.line }} />
-        ))}
+      <DealIn mode={rise} delay={riseAt} duration={riseFor}>
+        <SegmentBar total={data.cards.length} done={done} />
       </DealIn>
 
       <DealIn mode={still && dealt ? 'fade' : entering ? 'enter' : null} duration={entering ? ENTER.cards : DEAL.calmFade} style={{ flex: 1, minHeight: 300 }}>
@@ -418,26 +461,12 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
         <Actions onDecide={decide} onUndo={() => void undo()} canUndo={canUndo} />
       </DealIn>
 
-      <Modal visible={expanded && !!top} animationType="slide" onRequestClose={() => setExpanded(false)} onDismiss={flushClose}
-        statusBarTranslucent navigationBarTranslucent>
-        {top && (
-          <View style={{ flex: 1, backgroundColor: c.paper }} accessibilityLabel={recipeTitle(top.recipe, locale)}>
-            {/* The same recipe page as from the Recipes tab, for this deck's eaters. */}
-            <RecipeView id={top.recipe_id} preview={top.recipe} table={{ eaters: data.deck.who_eating, extra: data.deck.extra_eaters, guests: data.deck.guests }}
-              bottomInset={ACTIONS_H}
-              leading={(
-                <Press onPress={() => setExpanded(false)} accessibilityLabel={t('swipe.collapse')}
-                  style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: c.glass, alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon name="caret" color={c.ink} />
-                </Press>
-              )}
-              badge={<Badge card={top} data={data} inline />} />
-            <SheetActions>
-              <Actions onDecide={(v) => closeThen(() => decide(v))} onUndo={() => closeThen(() => void undo())} canUndo={canUndo} />
-            </SheetActions>
-          </View>
-        )}
-      </Modal>
+      {top && (
+        <ExpandedRecipe open={expanded} onClose={() => setExpanded(false)} onDismiss={flushClose}
+          id={top.recipe_id} preview={top.recipe} table={{ eaters: data.deck.who_eating, extra: data.deck.extra_eaters, guests: data.deck.guests }}
+          badge={<Badge card={top} data={data} inline />}
+          actions={<Actions onDecide={(v) => closeThen(() => decide(v))} onUndo={() => closeThen(() => void undo())} canUndo={canUndo} />} />
+      )}
     </Screen>
   );
 }

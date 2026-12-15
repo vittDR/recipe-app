@@ -12,8 +12,7 @@
 // "Building your profile" (ProfileLoader), then Done; from Us (`editing`) it
 // goes back.
 import { useEffect, useState } from 'react';
-import { Modal, View } from 'react-native';
-import { tick } from '@/lib/haptics.ts';
+import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -26,11 +25,11 @@ import { myPlate } from '@shared/lib/portion.ts';
 import { type QuizDish, useTasteQuiz } from '@shared/lib/quizPool.ts';
 import { recipeTitle } from '@shared/lib/recipeText.ts';
 import type { Recipe, Verdict } from '@shared/lib/types.ts';
-import { Button, Icon, Press, RecipePhoto, Screen, Spinner, T } from '@/components/ui.tsx';
+import { Button, RecipePhoto, Screen, Spinner, T } from '@/components/ui.tsx';
 import { RecipeFacts } from '@/features/recipes/RecipeBody.tsx';
-import { RecipeView } from '@/features/recipes/RecipeView.tsx';
-import { ACTIONS_H, Actions, SheetActions, Stamps } from '@/features/tonight/Swipe.tsx';
+import { Actions, ExpandedRecipe, SegmentBar, Stamps } from '@/features/tonight/Swipe.tsx';
 import { useSwipeCard } from '@/features/tonight/useSwipeCard.ts';
+import { tick } from '@/lib/haptics.ts';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 import { FAN_OPEN_MS, Fan } from './Fan.tsx';
 import { ProfileLoader } from './ProfileLoader.tsx';
@@ -40,7 +39,7 @@ import { SkipButton, StepBar, StepFooter } from './Step.tsx';
 const TOTAL = QUIZ_CARDS;
 
 export function TasteQuizScreen({ editing }: { editing?: boolean }) {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -105,11 +104,7 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
         <T v="callout" color="muted" weight="600">{t('quiz.progress', { n: Math.min(step + 1, TOTAL), total: TOTAL })}</T>
         <SkipButton onPress={finish} label={t(step >= QUIZ_MIN ? 'quiz.finish' : 'ob.skip')} />
       </View>
-      <View accessible={false} style={{ flexDirection: 'row', gap: 3 }}>
-        {Array.from({ length: TOTAL }, (_, k) => (
-          <View key={k} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: k < step ? c.accent : c.line }} />
-        ))}
-      </View>
+      <SegmentBar total={TOTAL} done={step} gap={3} />
       <View style={{ flex: 1, minHeight: 300 }}>
         {/* The next one, peeking behind. */}
         <View accessible={false} style={{ position: 'absolute', top: 10, left: space(3), right: space(3), bottom: -6, borderRadius: radius['2xl'], backgroundColor: c.stack }} />
@@ -120,21 +115,8 @@ export function TasteQuizScreen({ editing }: { editing?: boolean }) {
         <Actions onDecide={decide} onUndo={undo} canUndo={canUndo} />
       </View>
 
-      <Modal visible={expanded} animationType="slide" onRequestClose={() => setExpanded(false)} statusBarTranslucent navigationBarTranslucent>
-        <View style={{ flex: 1, backgroundColor: c.paper }} accessibilityLabel={recipeTitle(card.row, locale)}>
-          {/* The same recipe page as from the Recipes tab. */}
-          <RecipeView id={card.id} preview={card.row} bottomInset={ACTIONS_H}
-            leading={(
-              <Press onPress={() => setExpanded(false)} accessibilityLabel={t('swipe.collapse')}
-                style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: c.glass, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name="caret" color={c.ink} />
-              </Press>
-            )} />
-          <SheetActions>
-            <Actions onDecide={decide} onUndo={undo} canUndo={canUndo} />
-          </SheetActions>
-        </View>
-      </Modal>
+      <ExpandedRecipe open={expanded} onClose={() => setExpanded(false)} id={card.id} preview={card.row}
+        actions={<Actions onDecide={decide} onUndo={undo} canUndo={canUndo} />} />
     </View>
   );
 }

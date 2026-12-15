@@ -2,7 +2,6 @@
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { tick } from '@/lib/haptics.ts';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCatalog, useLive, useWakeLock } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
@@ -13,6 +12,7 @@ import { recipeSteps, recipeTitle } from '@shared/lib/recipeText.ts';
 import type { Recipe, RecipeIngredient } from '@shared/lib/types.ts';
 import { useAmount } from '@shared/lib/units.ts';
 import { Button, ModeBar, ProgressBar, Spinner, T, useBack } from '@/components/ui.tsx';
+import { tick } from '@/lib/haptics.ts';
 import { space, type, useTheme } from '@/theme/index.tsx';
 
 export default function CookingScreen() {

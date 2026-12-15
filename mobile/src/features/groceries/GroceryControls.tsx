@@ -4,7 +4,6 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, Pressable, ScrollView, Text, View, type ScrollViewInstance, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
-import { tick } from '@/lib/haptics.ts';
 import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { GROCERY_UNITS } from '@logic/products.ts';
 import { useI18n } from '@platform/i18n';
@@ -12,6 +11,7 @@ import type { SyncStatus } from '@shared/lib/listQueue.ts';
 import { readLocalJson, writeLocalJson } from '@shared/lib/storage.ts';
 import { useAmount } from '@shared/lib/units.ts';
 import { Button, Chip, ChipRow, Icon, IconButton, Input, Press, Sheet, SheetHeader, T } from '@/components/ui.tsx';
+import { tick } from '@/lib/haptics.ts';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
 
 /** The amount of an item on the list, edited in place. */

@@ -6,7 +6,6 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Modal, ScrollView, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
-import { success } from '@/lib/haptics.ts';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { todayIn, useLive, useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
@@ -21,6 +20,7 @@ import type { Recipe, RecipeIngredient } from '@shared/lib/types.ts';
 import { AvatarPair, Button, IconButton, RecipePhoto, T, toast } from '@/components/ui.tsx';
 import { AddToListSheet, loadProposals } from '@/features/groceries/AddToListSheet.tsx';
 import { RecipeFacts } from '@/features/recipes/RecipeBody.tsx';
+import { success } from '@/lib/haptics.ts';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 import { NoMatchArt } from './DeckArt.tsx';
 
