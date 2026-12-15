@@ -1,4 +1,5 @@
-// English strings: the source of truth for keys. fr.ts must match this shape
+// English (US) strings: the source of truth for keys. en-gb.ts overrides what
+// British English spells differently. fr.ts must match this shape
 // (TypeScript enforces it). Plurals use `_one` / `_other` suffixes. {app} is
 // the app's name (src/brand.ts) in every string.
 

@@ -6,7 +6,7 @@ import { useCallback, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { useLive } from '@platform/hooks';
-import { LOCALE_NAMES, useI18n } from '@platform/i18n';
+import { LANGUAGE_NAMES, useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
 import { useEaters } from '@web/lib/eaters.ts';
@@ -18,7 +18,7 @@ import { YouCard } from '@/features/us/People.tsx';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 
 export default function Us() {
-  const { t, tn, locale } = useI18n();
+  const { t, tn, language } = useI18n();
   const { c, shadow, pref } = useTheme();
   const { userId, members, household, isCatalogAdmin } = useSession();
   const { me, rules, reload: reloadPeople } = usePeople();
@@ -71,7 +71,7 @@ export default function Us() {
 
         <List>
           <ListRow key="app" href="/us/profile" tile="plain" icon={<Icon name="gear" size={18} color={c['ink-2']} />} title={t('profile.title')}
-            meta={`${LOCALE_NAMES[locale]} · ${t(`profile.themeSummary.${pref}`)}`} />
+            meta={`${LANGUAGE_NAMES[language]} · ${t(`profile.themeSummary.${pref}`)}`} />
           {isCatalogAdmin && (
             <ListRow key="catalog" href="/us/catalog" tile="plain" icon={<Icon name="book" size={18} color={c['ink-2']} />} title={t('admin.entry')}
               meta={t('admin.entryHint')} />
