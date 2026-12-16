@@ -14,6 +14,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { I18nProvider, useI18n } from '@platform/i18n';
 import { SessionProvider, useSession } from '@platform/session';
 import { Button, ConfirmHost, Spinner, T, ToastHost } from '@/components/ui.tsx';
+import { ServerBanner, useServerDown } from '@/components/ServerBanner.tsx';
 import { gateTarget, sessionUnavailable } from '@/lib/gate.ts';
 import { refreshPushToken, watchPushToken } from '@/lib/push';
 import { registerServiceWorker } from '@/lib/serviceWorker';
@@ -83,6 +84,8 @@ function Gate() {
   const { t } = useI18n();
   const session = useSession();
   const unavailable = sessionUnavailable(session);
+  const serverDown = useServerDown();
+  const [bannerHeight, setBannerHeight] = useState(0);
   const pathname = usePathname();
   const router = useRouter();
   const target = gateTarget(session, pathname);
@@ -205,11 +208,13 @@ function Gate() {
       )}
       {unavailable && (
         <View style={{ ...StyleSheet.absoluteFill, backgroundColor: c.paper, alignItems: 'center', justifyContent: 'center', gap: space(4), padding: space(6) }}>
-          <T center color="muted">{t('app.error')}</T>
+          <T center color="muted">{t(serverDown ? 'app.serverDownStart' : 'app.error')}</T>
           <Button onPress={() => void session.refresh()}>{t('app.retry')}</Button>
         </View>
       )}
-      <ToastHost />
+      {/* Not over the retry screen above, which says the same. */}
+      {!unavailable && <ServerBanner onHeight={setBannerHeight} />}
+      <ToastHost offset={unavailable ? 0 : bannerHeight} />
       <ConfirmHost />
     </View>
   );

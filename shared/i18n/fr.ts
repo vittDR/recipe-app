@@ -7,6 +7,8 @@ export const fr: Dictionary = {
     error: 'Un problème est survenu. Réessayez.',
     saveFailed: 'Échec de l’enregistrement. Vos changements sont gardés ; réessayez.',
     retry: 'Réessayer',
+    serverDown: 'Notre serveur ne répond pas. Vous pouvez parcourir l’app, mais vos changements risquent de ne pas être enregistrés avant son retour.',
+    serverDownStart: 'Notre serveur ne répond pas pour le moment. Réessayez dans un instant.',
     back: 'Retour',
     cancel: 'Annuler',
     save: 'Enregistrer',
