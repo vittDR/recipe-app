@@ -2,8 +2,8 @@
 // route) or from a card in a deck (the expanded card in Swipe, the taste
 // quiz). Photo with its buttons (back or close on the left; the macros chart
 // and the heart on the right; the deck's badge at the bottom), then the body:
-// stats, portions and who eats what, cookware, ingredients for everyone at the
-// table, steps. Macros, tags and source are in the chart's sheet. What happens
+// info grid (time, difficulty, pans and pots, energy, protein, price per
+// portion), portions and the split, ingredients for everyone at the table, steps. Macros, tags and source are in the chart's sheet. What happens
 // at the bottom (cook and plan, or swipe) is the caller's.
 //
 // Native: RecipeView is its own vertical ScrollView filling its parent
@@ -160,7 +160,7 @@ export function RecipeView({ id, preview, table, leading, badge, children, botto
         ))}
         <View style={sheetStyle}>
           <RecipeBody recipe={recipe} ingredients={potLines} portions={portions}
-            cost={cost && prices ? t('prices.perServing', { range: prices.format(cost.perServing) }) : null}
+            cost={cost && prices ? t('prices.total', { range: prices.format(cost.perServing) }) : null}
             onPortions={data.plates && data.plates.length > 1 ? () => setSplitOpen(true) : undefined} atHome={data.atHome}
             plate={portion && { kcal: portion.kcal, protein_g: portion.protein_g }}
             overline={overline || undefined}

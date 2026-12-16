@@ -1031,19 +1031,28 @@ export function Sheet({ open, onClose, onClosed, children, label, full }: {
 }
 
 /** The title of a sheet and an optional line under it. */
-export function SheetHeader({ title, subtitle, action, onDone }: {
+export function SheetHeader({ title, subtitle, action, onDone, onClose }: {
   title: ReactNode; subtitle?: ReactNode; action?: ReactNode;
   /** A "Done" text button on the right, in place of `action`. */
   onDone?: () => void;
+  /** A round ✕ on the right, for a sheet with nothing to confirm (read-only), in place of `action`. */
+  onClose?: () => void;
 }) {
   const { t } = useI18n();
+  const { c } = useTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: space(4), marginBottom: space(5) }}>
       <View style={{ flex: 1 }}>
         {typeof title === 'string' ? <T v="title-s" accessibilityRole="header">{title}</T> : title}
         {subtitle != null && (typeof subtitle === 'string' ? <T v="callout" color="muted" style={{ marginTop: space(2) }}>{subtitle}</T> : subtitle)}
       </View>
-      {onDone ? <Button small variant="text" onPress={onDone}>{t('app.done')}</Button> : action}
+      {onDone ? <Button small variant="text" onPress={onDone}>{t('app.done')}</Button>
+        : onClose ? (
+          <Press onPress={onClose} accessibilityLabel={t('app.close')} hitSlop={7}
+            style={{ width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: c.sunken }}>
+            <Icon name="x" size={15} strokeWidth={2.4} color={c['ink-2']} />
+          </Press>
+        ) : action}
     </View>
   );
 }

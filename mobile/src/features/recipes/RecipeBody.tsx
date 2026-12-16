@@ -1,13 +1,15 @@
-// A recipe as one vertical run: title, facts, cookware, ingredients, steps.
-// Shared by the recipe page
-// and the expanded swipe card. No tabs, nothing folded away: every ingredient
-// and every step is on the page. It doesn't scroll by itself: the caller's
-// ScrollView (RecipeView, a card) does.
+// A recipe as one vertical run: title, the info grid (time, difficulty, pans
+// and pots, energy, protein, price per portion), portions, ingredients, steps.
+// The recipe page's, wherever it opens (the Recipes tab, a deck's card). No
+// tabs, nothing folded away: every ingredient and every step is on the page.
+// It doesn't scroll by itself: the caller's ScrollView (RecipeView) does.
+// Recipe cards keep their fact pills (RecipeFacts).
 import type { ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import Reanimated, { LayoutAnimationConfig } from 'react-native-reanimated';
 import { useCatalog } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
+import { effortLevel } from '@shared/lib/deckOptions.ts';
 import { equipmentLabels, exoticIngredients } from '@shared/lib/facets.ts';
 import type { Plate } from '@shared/lib/portion.ts';
 import { groupIngredients, ingredientName } from '@shared/lib/products.ts';
@@ -65,15 +67,33 @@ function MetaLine({ icon, text, wrap, children }: { icon: IconName; text: string
 
 const metaText = (c: Theme['c']) => [type.callout, { fontSize: 15, color: c['ink-2'] }];
 
+/** One cell of the info grid: the value over its label. */
+function Info({ value, label, fill }: { value: string; label: string; fill?: boolean }) {
+  return (
+    <View accessible accessibilityLabel={`${value}, ${label}`} style={fill ? grid.fill : grid.cell}>
+      <T weight="700" style={grid.value}>{value}</T>
+      <T v="footnote" color="muted" numberOfLines={1}>{label}</T>
+    </View>
+  );
+}
+
+const grid = StyleSheet.create({
+  // Three across, no card: the cells line up in columns.
+  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 14, marginTop: space(1), paddingBottom: space(1) },
+  cell: { width: '33.33%', gap: 3, paddingRight: space(2) },
+  fill: { gap: 3 },
+  value: { fontSize: 16, lineHeight: 21, fontVariant: ['tabular-nums'] },
+});
+
 export function RecipeBody({ recipe, ingredients, portions, onPortions, cost, atHome, plate, overline, ingredientsAction, children }: {
   recipe: Recipe;
   /** Quantities for everyone at the table. */
   ingredients: RecipeIngredient[];
-  /** Portions the ingredients make (everyone at the table), shown with the cookware. */
+  /** Portions the ingredients make (everyone at the table), on the row under the grid. */
   portions?: number | null;
-  /** Opens who eats what; without it the portions are plain text. */
+  /** Opens the split; without it the portions are plain text. */
   onPortions?: () => void;
-  /** What a serving of the pot costs ("€2.80–3.50 per serving"); null where prices don't show. */
+  /** What a portion of the pot costs ("≈ €2.80–3.50"); null where prices don't show. */
   cost?: string | null;
   /** Ingredient ids probably at home: a small sage house on the row. */
   atHome?: Set<string>;
@@ -90,8 +110,9 @@ export function RecipeBody({ recipe, ingredients, portions, onPortions, cost, at
   const { linesAmount, stepsText } = useAmount();
   const catalog = useCatalog();
   const exotic = new Set(catalog ? exoticIngredients(ingredients.map((i) => i.name), catalog) : []);
-  // Only the gear the recipe uses; nothing it doesn't ("no oven").
-  const cookware = equipmentLabels(recipe.equipment, i18n).map((e) => e.label);
+  // The pans and pots have their cell; the rest of the gear (oven, blender…) its line under the grid.
+  const pots = recipe.equipment?.pots ?? 0;
+  const cookware = equipmentLabels(recipe.equipment, i18n).slice(pots > 0 ? 1 : 0).map((e) => e.label);
   const lines = groupIngredients(ingredients);
   // One row per item: quantity in its column, name, notes; the house when it's probably at home.
   const ingredientRow = (group: RecipeIngredient[]) => {
@@ -111,35 +132,48 @@ export function RecipeBody({ recipe, ingredients, portions, onPortions, cost, at
   // Temperatures, volumes and lengths in the household's measures ("[[200 °C]]" → 400 °F in the US).
   const steps = stepsText(recipeSteps(recipe, locale), ingredients);
   const anyHome = lines.some((g) => g.some((l) => atHome?.has(l.id)));
-  const split = recipe.prep_min != null && recipe.cook_min ? t('recipe.split', { prep: recipe.prep_min, cook: recipe.cook_min }) : null;
-  const meta = metaText(c);
+  // The time's label: prep + cooking when both are known.
+  const timeLabel = recipe.prep_min != null && recipe.cook_min ? t('recipe.prepCook', { prep: recipe.prep_min, cook: recipe.cook_min })
+    : recipe.cook_min === 0 ? t('recipe.noCook') : t('recipe.time');
+  const effort = effortLevel(recipe.difficulty);
+  const levels = { 1: t('recipe.easy'), 2: t('recipe.medium'), 3: t('recipe.hard') } as const;
+  // The plate's numbers when known, as on the cards.
+  const kcal = plate?.kcal ?? recipe.kcal_per_serving;
+  const protein = plate?.protein_g ?? recipe.protein_g_per_serving;
 
   return (
     <View style={{ gap: space(4) }}>
       {overline != null && (typeof overline === 'string' ? <T v="label" color="muted">{overline}</T> : overline)}
       <T v="title-m" accessibilityRole="header">{recipeTitle(recipe, locale)}</T>
-      <RecipeFacts recipe={recipe} plate={plate} />
-      {(portions != null || cookware.length > 0 || split || !!cost) && (
-        <View style={{ gap: space(2) }}>
-          {portions != null && (
-            <MetaLine icon="people" text={tn('recipe.servings', portions)}>
-              {onPortions && (
-                <Press accessibilityRole="button" onPress={onPortions} hitSlop={10}>
-                  <T style={[meta, { color: c['accent-text'], fontWeight: '600' }]}>{t('recipe.splitOpen')}</T>
-                </Press>
-              )}
-            </MetaLine>
+      {/* What's unknown for a recipe is left out, never guessed. */}
+      <View style={grid.grid}>
+        {!!recipe.total_min && <Info value={t('tonight.minutes', { n: recipe.total_min })} label={timeLabel} />}
+        {effort && <Info value={levels[effort]} label={t('recipe.difficulty')} />}
+        {pots > 0 && <Info value={String(pots)} label={t('recipe.pots')} />}
+        {!!kcal && <Info value={t('recipe.kcal', { n: Math.round(kcal) })} label={t('recipe.energy')} />}
+        {!!protein && <Info value={t('recipe.grams', { n: Math.round(protein) })} label={t('recipe.proteinLabel')} />}
+        {/* Prices load after the page: the cell fades in, not there when the page opens with them. */}
+        <LayoutAnimationConfig skipEntering>
+          {!!cost && (
+            <Reanimated.View entering={ITEM.entering} exiting={ITEM.exiting} style={grid.cell}>
+              <Info fill value={cost} label={t('prices.perPortion')} />
+            </Reanimated.View>
           )}
-          {/* Prices load after the page: the line fades in, not there when the page opens with them. */}
-          <LayoutAnimationConfig skipEntering>
-            {!!cost && (
-              <Reanimated.View entering={ITEM.entering} exiting={ITEM.exiting}>
-                <MetaLine icon="basket" text={cost} />
-              </Reanimated.View>
-            )}
-          </LayoutAnimationConfig>
-          {cookware.length > 0 && <MetaLine icon="pot" text={cookware.join(' · ')} wrap />}
-          {split && <MetaLine icon="clock" text={split} />}
+        </LayoutAnimationConfig>
+      </View>
+      {cookware.length > 0 && <MetaLine icon="pot" text={cookware.join(' · ')} wrap />}
+      {portions != null && (
+        <View style={{
+          flexDirection: 'row', alignItems: 'center', gap: space(3), minHeight: 46,
+          borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: c['line-strong'],
+        }}>
+          <Icon name="people" size={18} strokeWidth={2.2} color={c['ink-2']} />
+          <T weight="600" style={{ flex: 1, fontSize: 15.5 }}>{tn('recipe.servings', portions)}</T>
+          {onPortions && (
+            <Press accessibilityRole="button" onPress={onPortions} hitSlop={10}>
+              <T weight="600" color="accent-strong" style={{ fontSize: 15 }}>{t('recipe.splitOpen')}</T>
+            </Press>
+          )}
         </View>
       )}
 

@@ -24,7 +24,8 @@ import {
 import { AmountControl, AmountSheet, Highlight, SwipeRow, SyncIcon } from '@/features/groceries/GroceryControls.tsx';
 import { useStill } from '@/lib/motion.ts';
 import { CreateItemSheet, ItemSheet, sectionKeyOf, UsualsSheet, useSectionTitle, type ListItem } from '@/features/groceries/GrocerySheets.tsx';
-import { PriceSheet, useCostText } from '@/features/groceries/PriceSheet.tsx';
+import { PILL_H, PricePill, PriceSheet } from '@/features/groceries/PriceSheet.tsx';
+import { TAB_BAR } from '@/components/Frosted.tsx';
 import { tick } from '@/lib/haptics.ts';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 
@@ -136,7 +137,8 @@ export default function GroceriesScreen() {
   const ingredients = useCatalog();
   const cost = prices && items.length ? groceryListCost(items, productOf, ingredients, prices) : null;
   const costShown = !!prices && !!cost?.shown;
-  const costText = useCostText();
+  // The pill floats this high: 12 pt above the tab bar.
+  const pillBottom = insets.bottom + TAB_BAR.bottom + TAB_BAR.height + space(4);
 
   const closeSearch = () => {
     setSearching(false);
@@ -292,10 +294,6 @@ export default function GroceriesScreen() {
               </T>
               {/* Sage on the list only here: the bar, the usuals tile and ticked boxes. */}
               <ProgressBar value={cart.length} max={total} color={c.sage} track={c['sage-soft']} />
-              {/* Prices come in after the list: the line fades in, not there when the screen opens with them. */}
-              <LayoutAnimationConfig skipEntering>
-                {costShown && <CostLine text={costText(cost!, prices!)} onPress={() => setPricesOpen(true)} />}
-              </LayoutAnimationConfig>
             </View>
           )}
           <View style={{ marginTop: space(4) }}>
@@ -334,9 +332,23 @@ export default function GroceriesScreen() {
         ListEmptyComponent={empty}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        contentContainerStyle={{ paddingTop: insets.top + space(4), paddingHorizontal: space(7), paddingBottom: insets.bottom + space(7) + 110 }}
+        // Clear of the tab bar, and of the price pill when it floats over the list.
+        contentContainerStyle={{
+          paddingTop: insets.top + space(4), paddingHorizontal: space(7),
+          paddingBottom: costShown && sections.length > 0 ? pillBottom + PILL_H + space(5) : insets.bottom + space(7) + 110,
+        }}
       />
       </Moving.Provider>
+
+      {/* Prices come in after the list: the pill fades in, not there when the screen opens with them. */}
+      <LayoutAnimationConfig skipEntering>
+        {costShown && sections.length > 0 && (
+          <Reanimated.View entering={ITEM.entering} exiting={ITEM.exiting} pointerEvents="box-none"
+            style={{ position: 'absolute', left: 0, right: 0, bottom: pillBottom, alignItems: 'center' }}>
+            <PricePill total={cost!.total} prices={prices!} onPress={() => setPricesOpen(true)} />
+          </Reanimated.View>
+        )}
+      </LayoutAnimationConfig>
 
       <UsualsSheet open={usualsOpen} onClose={() => setUsualsOpen(false)} householdId={hid} catalog={catalog}
         onListByProduct={onListByProduct} onAdd={add} onChange={change} onRemove={remove} />
@@ -353,21 +365,5 @@ export default function GroceriesScreen() {
         units={amountProduct ? unitsFor(amountProduct) : unitsFor({ default_aisle: amountItem?.aisle ?? 'other' }, household?.region)}
         onClose={() => setAmountId(null)} onDone={(a) => { if (amountItem) change(amountItem, a); setAmountId(null); }} />
     </View>
-  );
-}
-
-/** The list's estimated cost under the progress bar: "≈ €42–52 · 3 items without a price", opening the details. */
-function CostLine({ text, onPress }: { text: { total: string; unpriced: string | null }; onPress: () => void }) {
-  const { t } = useI18n();
-  const { c } = useTheme();
-  return (
-    <Reanimated.View entering={ITEM.entering} exiting={ITEM.exiting}>
-      <Press onPress={onPress} accessibilityLabel={[t('prices.title'), text.total, text.unpriced].filter(Boolean).join(', ')}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: space(1), alignSelf: 'flex-start', paddingVertical: space(1) }}>
-        <T v="footnote" color="ink-2" weight="600" style={{ fontVariant: ['tabular-nums'] }}>{text.total}</T>
-        {text.unpriced && <T v="footnote" color="muted">· {text.unpriced}</T>}
-        <Icon name="chevron" size={14} color={c.faint} />
-      </Press>
-    </Reanimated.View>
   );
 }
