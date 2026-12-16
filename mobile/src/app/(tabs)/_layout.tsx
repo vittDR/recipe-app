@@ -1,4 +1,4 @@
-// The four tabs, in a floating glass bar: Ce soir, Recipes, Groceries, Us.
+// The four tabs, in a floating bar a shade off the cards: Ce soir, Recipes, Groceries, Us.
 // Swiping a deck keeps the bar (deck/[id] lives here).
 // A sideways swipe anywhere on a tab moves to the next or previous one.
 
@@ -37,7 +37,7 @@ function TabBar({ state, navigateToTab, navRef }: BottomTabBarProps & { navRef: 
   const active = current?.startsWith('deck') ? 'index' : current;
   const thumb = useSlidingThumb(Math.max(0, TABS.findIndex((tab) => tab.name === active)), TABS.length, 6);
   return (
-    <View onLayout={thumb.onLayout} style={{ position: 'absolute', left: space(7), right: space(7), bottom: insets.bottom + 18, flexDirection: 'row', padding: 6, borderRadius: 999, backgroundColor: c.glass, boxShadow: shadow.bar, borderWidth: 0.5, borderColor: c.line }}>
+    <View onLayout={thumb.onLayout} style={{ position: 'absolute', left: space(7), right: space(7), bottom: insets.bottom + 18, flexDirection: 'row', padding: 6, borderRadius: 999, backgroundColor: c['tab-bar'], boxShadow: shadow.bar, borderWidth: 0.5, borderColor: c.line }}>
       {/* The soft pill slides to the open tab. */}
       <Reanimated.View pointerEvents="none" style={[{ position: 'absolute', top: 6, left: 6, height: 50, borderRadius: 999, backgroundColor: c['accent-soft'] }, thumb.style]} />
       {TABS.map((tab) => {
@@ -52,7 +52,7 @@ function TabBar({ state, navigateToTab, navRef }: BottomTabBarProps & { navRef: 
               if (tab.name === 'index' && current?.startsWith('deck')) backToTonight(() => navigateToTab(route.key));
               else navigateToTab(route.key);
             }}
-            style={({ pressed }) => ({ flex: 1, height: 50, borderRadius: 999, alignItems: 'center', justifyContent: 'center', gap: 3, backgroundColor: pressed && !on ? c.sunken : undefined, opacity: pressed && on ? 0.7 : 1 })}>
+            style={({ pressed }) => ({ flex: 1, height: 50, borderRadius: 999, alignItems: 'center', justifyContent: 'center', gap: 3, backgroundColor: pressed && !on ? c['tab-bar-pressed'] : undefined, opacity: pressed && on ? 0.7 : 1 })}>
             <Icon name={tab.icon} color={color} />
             <Text style={[type.tab, { color }]}>{t(tab.label)}</Text>
           </Pressable>
