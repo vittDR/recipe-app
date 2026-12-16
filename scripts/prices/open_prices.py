@@ -74,8 +74,14 @@ def connect():
         return psycopg.connect(url, row_factory=dict_row, autocommit=True)
     except psycopg.Error as e:
         # psycopg's message can quote the URL, password included (a stray @ in the
-        # password makes it read the rest as the host): say what failed, not why.
-        sys.exit(f'Could not connect with PRICES_DATABASE_URL ({type(e).__name__}). '
+        # password makes it read the rest as the host): drop the login part and
+        # every piece of it before showing the reason.
+        login = url.split('://', 1)[-1].rsplit('@', 1)[0]
+        reason = str(e).replace(url, '<url>')
+        for piece in sorted({login, *re.split(r'[:@]', login)}, key=len, reverse=True):
+            if len(piece) >= 4:
+                reason = reason.replace(piece, '***')
+        sys.exit(f'Could not connect with PRICES_DATABASE_URL: {reason.strip()}\n'
                  'Check the password has only letters and digits, and the session pooler '
                  'host and port 5432 (docs/PRICES.md).')
 
