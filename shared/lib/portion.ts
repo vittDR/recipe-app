@@ -6,7 +6,7 @@
 // calls it any more.)
 import { classifyRow, linePart, type Nutrition, plateParts, starchIsDish, traitsOf, type PartMacros, type PlatePart, type PlateParts } from '@logic/classify.ts';
 import { scaleQuantity } from '@logic/groceries.ts';
-import { gramsOf, type Catalog, type CatalogEntry } from '@logic/ingredients.ts';
+import { gramsOf, type Catalog } from '@logic/ingredients.ts';
 import { macrosOf as recipeMacros, partsWeighted, plainPlate, plateFor, plateServings, splitPot, tableGuests, tablePot, targetsOf, uniformFactors, type PartFactors } from '@logic/portions.ts';
 import { loadCatalog } from '@platform/hooks';
 import { supabase } from '@platform/supabase';
@@ -273,47 +273,18 @@ export function coreLines(ingredients: RecipeIngredient[], recipeServings: numbe
   });
 }
 
-/**
- * Weight once cooked per gram as bought, roughly: dry starches and pulses take
- * up water, meat and fish, mushrooms and leaves lose some, liquids (stock, milk, coconut milk) reduce;
- * everything else is taken as it is.
- */
-const COOKED_YIELD: Record<string, number> = {
-  rice: 2.6, pasta: 2.2, couscous: 2.3, bulgur: 2.5, quinoa: 2.7, barley: 2.8, farro: 2.5, polenta: 4,
-  'green lentils': 2.4, 'red lentils': 2.2, 'moong dal': 2.5, 'dried chickpeas': 2.3,
-  noodles: 2, 'soba noodles': 2.2, 'glass noodles': 2.5,
-  // Leaves wilt and mushrooms give up their water.
-  spinach: 0.3, kale: 0.5, mushrooms: 0.6,
-};
-const SHRINKS = new Set(['beef', 'veal', 'pork', 'lamb', 'game', 'offal', 'poultry', 'fish', 'shellfish']);
-/** Meat and fish weigh about this much once cooked. */
-const MEAT_YIELD = 0.75;
-/** What's left of a liquid once it has simmered. */
-const LIQUID_YIELD = 0.6;
-
-function cookedYield(entry: CatalogEntry | undefined): number {
-  if (!entry) return 1;
-  if (COOKED_YIELD[entry.name]) return COOKED_YIELD[entry.name];
-  const traits = traitsOf(entry);
-  if (traits.some((t) => t.kind === 'protein' && SHRINKS.has(t.value))) return MEAT_YIELD;
-  return traits.some((t) => t.kind === 'liquid') ? LIQUID_YIELD : 1;
-}
-
 /** One person's share of one part of the dish. */
 export interface PartShare {
   /** Index into Recipe.components. */
   index: number;
-  /** 0..1 of the part as cooked. */
+  /** 0..1 of the part. */
   share: number;
-  /** About how many grams that is, once cooked; null when the part can't be weighed. */
-  grams: number | null;
 }
 
 /**
  * Each person's share of each part of the dish as served: their lines of the
- * part (sized to their plate, as the pot is) over everyone's, by weight. The
- * part's cooked weight is its lines' weight times their COOKED_YIELD. Parts
- * nobody's lines can be weighed in go by servings. Null when the recipe has
+ * part (sized to their plate, as the pot is) over everyone's, by weight as
+ * bought. Parts nobody's lines can be weighed in go by servings. Null when the recipe has
  * no parts.
  */
 export function componentShares(
@@ -324,28 +295,24 @@ export function componentShares(
 ): Map<string, PartShare[]> | null {
   const parts = recipe.components ?? [];
   if (!parts.length || !ingredients.some((i) => i.component != null && i.component < parts.length)) return null;
-  // Grams as bought and once cooked, per plate and part.
+  // Grams as bought, per plate and part.
   const weigh = (p: TablePlate, k: number) => {
-    let raw = 0;
-    let cooked = 0;
+    let grams = 0;
     for (const i of ingredients) {
       if (i.component !== k) continue;
-      const entry = catalog?.find(i.name);
-      const g = gramsOf({ quantity: potQuantity(i, recipe.servings, { factors: p.factors, servings: p.servings }, catalog), unit: i.unit }, entry);
-      if (g === null) continue;
-      raw += g;
-      cooked += g * cookedYield(entry);
+      const g = gramsOf({ quantity: potQuantity(i, recipe.servings, { factors: p.factors, servings: p.servings }, catalog), unit: i.unit }, catalog?.find(i.name));
+      if (g !== null) grams += g;
     }
-    return { raw, cooked };
+    return grams;
   };
   const totalServings = plates.reduce((n, p) => n + p.servings, 0) || 1;
   const weights = plates.map((p) => parts.map((_, k) => weigh(p, k)));
   const result = new Map<string, PartShare[]>();
   plates.forEach((p, n) => {
     result.set(p.id, parts.map((_, k) => {
-      const total = weights.reduce((sum, w) => sum + w[k].raw, 0);
-      if (total <= 0) return { index: k, share: p.servings / totalServings, grams: null };
-      return { index: k, share: weights[n][k].raw / total, grams: weights[n][k].cooked };
+      const total = weights.reduce((sum, w) => sum + w[k], 0);
+      if (total <= 0) return { index: k, share: p.servings / totalServings };
+      return { index: k, share: weights[n][k] / total };
     }));
   });
   return result;
