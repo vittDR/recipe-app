@@ -1,11 +1,14 @@
-// The four tabs, in a floating bar a shade off the cards: Ce soir, Recipes, Groceries, Us.
+// The four tabs, in a floating bar: Ce soir, Recipes, Groceries, Us.
+// On iOS 26+ the bar is Liquid Glass, so it follows the user's glass settings
+// (Clear / Tinted, Reduce Transparency); elsewhere it's a shade off the cards.
 // Swiping a deck keeps the bar (deck/[id] lives here).
 // A sideways swipe anywhere on a tab moves to the next or previous one.
 
 import { useEffect, useRef, type RefObject } from 'react';
 import { usePathname } from 'expo-router';
 import { Tabs, type BottomTabBarProps } from 'expo-router/tabs';
-import { Pressable, Text, View } from 'react-native';
+import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from 'expo-glass-effect';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useI18n } from '@platform/i18n';
@@ -22,6 +25,9 @@ const TABS: { name: string; icon: IconName; label: 'tabs.tonight' | 'tabs.recipe
   { name: 'us', icon: 'people', label: 'tabs.us' },
 ];
 
+/** Real Liquid Glass: iOS 26+, and not the betas that lack the API (expo/expo#40911). */
+const GLASS = Platform.OS === 'ios' && isLiquidGlassAvailable() && isGlassEffectAPIAvailable();
+
 type TabNav = Pick<BottomTabBarProps, 'state' | 'navigateToTab'>;
 
 function TabBar({ state, navigateToTab, navRef }: BottomTabBarProps & { navRef: RefObject<TabNav | null> }) {
@@ -29,7 +35,7 @@ function TabBar({ state, navigateToTab, navRef }: BottomTabBarProps & { navRef: 
   useEffect(() => {
     navRef.current = { state, navigateToTab };
   });
-  const { c, shadow } = useTheme();
+  const { c, shadow, scheme } = useTheme();
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
   const current = state.routes[state.index]?.name;
@@ -37,7 +43,9 @@ function TabBar({ state, navigateToTab, navRef }: BottomTabBarProps & { navRef: 
   const active = current?.startsWith('deck') ? 'index' : current;
   const thumb = useSlidingThumb(Math.max(0, TABS.findIndex((tab) => tab.name === active)), TABS.length, 6);
   return (
-    <View onLayout={thumb.onLayout} style={{ position: 'absolute', left: space(7), right: space(7), bottom: insets.bottom + 18, flexDirection: 'row', padding: 6, borderRadius: 999, backgroundColor: c['tab-bar'], boxShadow: shadow.bar, borderWidth: 0.5, borderColor: c.line }}>
+    <View onLayout={thumb.onLayout} style={{ position: 'absolute', left: space(7), right: space(7), bottom: insets.bottom + 18, flexDirection: 'row', padding: 6, borderRadius: 999, boxShadow: shadow.bar, ...(GLASS ? null : { backgroundColor: c['tab-bar'], borderWidth: 0.5, borderColor: c.line }) }}>
+      {/* The app's own theme, not the phone's, picks light or dark glass. */}
+      {GLASS && <GlassView pointerEvents="none" colorScheme={scheme} style={[StyleSheet.absoluteFill, { borderRadius: 999 }]} />}
       {/* The soft pill slides to the open tab. */}
       <Reanimated.View pointerEvents="none" style={[{ position: 'absolute', top: 6, left: 6, height: 50, borderRadius: 999, backgroundColor: c['accent-soft'] }, thumb.style]} />
       {TABS.map((tab) => {
