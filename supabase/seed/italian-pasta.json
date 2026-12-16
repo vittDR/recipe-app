@@ -56,7 +56,7 @@
       "Bring a large pot of water to the boil and salt it lightly.",
       "Put the guanciale in a cold pan with no oil and render it over medium-low heat for about 8 min, until the fat runs and the edges crisp. Turn off the heat.",
       "Beat the yolks, the whole egg, the Pecorino and plenty of black pepper into a thick cream, then loosen it with 1–2 tbsp of the pasta water.",
-      "Cook the spaghetti until 1 min short of al dente and lift it straight into the guanciale pan.",
+      "Cook the spaghetti until 1 min short of the packet time and lift it straight into the guanciale pan.",
       "Off the heat, pour in the egg cream and toss quickly, adding splashes of cooking water until the sauce is silky and coats every strand without scrambling.",
       "Serve at once with more Pecorino and pepper."
     ],
@@ -67,7 +67,7 @@
           "Porter à ébullition une grande casserole d'eau et la saler légèrement.",
           "Mettre le guanciale dans une poêle froide sans huile et le faire fondre à feu moyen-doux environ 8 min, jusqu'à ce que le gras fonde et que les bords soient croustillants. Éteindre le feu.",
           "Battre les jaunes, l'œuf entier, le pecorino et beaucoup de poivre noir en une crème épaisse, puis la détendre avec 1 à 2 c. à soupe d'eau de cuisson.",
-          "Cuire les spaghetti jusqu'à 1 min avant al dente et les transférer directement dans la poêle du guanciale.",
+          "Cuire les spaghetti jusqu'à 1 min avant la fin du temps indiqué sur le paquet et les transférer directement dans la poêle du guanciale.",
           "Hors du feu, verser la crème aux œufs et mélanger vivement en ajoutant un peu d'eau de cuisson jusqu'à obtenir une sauce soyeuse qui nappe chaque spaghetti sans cuire les œufs.",
           "Servir aussitôt avec encore du pecorino et du poivre."
         ]
@@ -78,7 +78,7 @@
           "Portare a bollore una pentola d'acqua e salarla poco.",
           "Mettere il guanciale in una padella fredda senza olio e farlo sciogliere a fuoco medio-basso per circa 8 min, finché il grasso è trasparente e i bordi croccanti. Spegnere il fuoco.",
           "Sbattere i tuorli, l'uovo intero, il pecorino e abbondante pepe nero fino a ottenere una crema densa, poi allungarla con 1–2 cucchiai di acqua di cottura.",
-          "Cuocere gli spaghetti fino a 1 min prima del dente e trasferirli direttamente nella padella del guanciale.",
+          "Cuocere gli spaghetti fino a 1 min prima della fine del tempo indicato sulla confezione e trasferirli direttamente nella padella del guanciale.",
           "Fuori dal fuoco, versare la crema di uova e mantecare velocemente, aggiungendo acqua di cottura finché la salsa è cremosa e avvolge ogni spaghetto senza rapprendersi.",
           "Servire subito con altro pecorino e pepe."
         ]
@@ -142,7 +142,7 @@
       "Lift out the guanciale and set it aside, leaving the fat in the pan.",
       "Pour the white wine into the fat and let it evaporate, then add the tomatoes and chili with a pinch of salt.",
       "Simmer for 15 min until thick, then stir the guanciale back in.",
-      "Cook the bucatini in salted water until al dente and toss them in the sauce over the heat with a splash of cooking water.",
+      "Cook the bucatini in salted water until al dente (check the packet time) and toss them in the sauce over the heat with a splash of cooking water.",
       "Off the heat, stir in most of the Pecorino and serve with the rest on top."
     ],
     "translations": {
@@ -153,7 +153,7 @@
           "Retirer le guanciale et le réserver en laissant le gras dans la poêle.",
           "Verser le vin blanc dans le gras et le laisser s'évaporer, puis ajouter les tomates et le piment avec une pincée de sel.",
           "Laisser mijoter 15 min jusqu'à ce que la sauce épaississe, puis remettre le guanciale.",
-          "Cuire les bucatini dans l'eau salée jusqu'à al dente et les faire sauter dans la sauce sur le feu avec un peu d'eau de cuisson.",
+          "Cuire les bucatini dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet) et les faire sauter dans la sauce sur le feu avec un peu d'eau de cuisson.",
           "Hors du feu, incorporer la majeure partie du pecorino et servir avec le reste par-dessus."
         ]
       },
@@ -164,7 +164,7 @@
           "Togliere il guanciale e tenerlo da parte, lasciando il grasso in padella.",
           "Sfumare il grasso con il vino bianco, poi aggiungere i pomodori e il peperoncino con un pizzico di sale.",
           "Cuocere 15 min finché il sugo si restringe, poi rimettere il guanciale.",
-          "Cuocere i bucatini in acqua salata fino al dente e saltarli nel sugo sul fuoco con un goccio di acqua di cottura.",
+          "Cuocere i bucatini in acqua salata fino al dente (vedi il tempo indicato sulla confezione) e saltarli nel sugo sul fuoco con un goccio di acqua di cottura.",
           "Fuori dal fuoco, unire gran parte del pecorino e servire con il resto sopra."
         ]
       }
@@ -217,7 +217,7 @@
       "Cook the pasta in a pot with less water than usual and only a little salt, so the water turns starchy.",
       "Ladle about 100 ml of the cooking water into the pepper pan and let it simmer.",
       "In a bowl, mix the Pecorino with a few spoonfuls of the warm (not boiling) cooking water into a smooth, thick paste.",
-      "Drain the pasta 1 min short of al dente into the pepper pan and toss over low heat for 1 min, then take the pan off the heat.",
+      "Drain the pasta 1 min short of the packet time into the pepper pan and toss over low heat for 1 min, then take the pan off the heat.",
       "Add the Pecorino cream and toss hard, adding cooking water a spoonful at a time until creamy. Serve at once."
     ],
     "translations": {
@@ -228,7 +228,7 @@
           "Cuire les pâtes dans moins d'eau que d'habitude et peu salée, pour que l'eau devienne riche en amidon.",
           "Verser environ 100 ml d'eau de cuisson dans la poêle du poivre et laisser frémir.",
           "Dans un bol, mélanger le pecorino avec quelques cuillerées d'eau de cuisson chaude (pas bouillante) pour obtenir une pâte lisse et épaisse.",
-          "Égoutter les pâtes 1 min avant al dente dans la poêle du poivre et les faire sauter 1 min à feu doux, puis retirer la poêle du feu.",
+          "Égoutter les pâtes 1 min avant la fin du temps indiqué sur le paquet dans la poêle du poivre et les faire sauter 1 min à feu doux, puis retirer la poêle du feu.",
           "Ajouter la crème de pecorino et mélanger vigoureusement en ajoutant de l'eau de cuisson cuillère par cuillère jusqu'à ce que ce soit crémeux. Servir aussitôt."
         ]
       },
@@ -239,7 +239,7 @@
           "Cuocere la pasta in meno acqua del solito e poco salata, così che l'acqua diventi ricca di amido.",
           "Versare circa 100 ml di acqua di cottura nella padella del pepe e lasciar sobbollire.",
           "In una ciotola, lavorare il pecorino con qualche cucchiaio di acqua di cottura calda (non bollente) fino a ottenere una crema liscia e densa.",
-          "Scolare la pasta 1 min prima del dente nella padella del pepe e saltarla 1 min a fuoco basso, poi togliere la padella dal fuoco.",
+          "Scolare la pasta 1 min prima della fine del tempo indicato sulla confezione nella padella del pepe e saltarla 1 min a fuoco basso, poi togliere la padella dal fuoco.",
           "Aggiungere la crema di pecorino e mantecare energicamente, unendo acqua di cottura un cucchiaio alla volta finché è cremosa. Servire subito."
         ]
       }
@@ -292,7 +292,7 @@
     ],
     "steps": [
       "Render the guanciale in a dry pan over medium-low heat for 8–10 min until golden and crisp at the edges.",
-      "Cook the rigatoni in lightly salted water until 1 min short of al dente.",
+      "Cook the rigatoni in lightly salted water until 1 min short of the packet time.",
       "Move the rigatoni into the guanciale pan with a ladle of cooking water and toss over the heat for 1 min.",
       "Off the heat, add the Pecorino and plenty of pepper and toss, adding cooking water until the sauce is creamy.",
       "Serve with more pepper."
@@ -302,7 +302,7 @@
         "title": "Rigatoni alla gricia (guanciale et pecorino)",
         "steps": [
           "Faire fondre le guanciale dans une poêle sans matière grasse à feu moyen-doux 8 à 10 min jusqu'à ce qu'il soit doré et croustillant sur les bords.",
-          "Cuire les rigatoni dans l'eau légèrement salée jusqu'à 1 min avant al dente.",
+          "Cuire les rigatoni dans l'eau légèrement salée jusqu'à 1 min avant la fin du temps indiqué sur le paquet.",
           "Transférer les rigatoni dans la poêle du guanciale avec une louche d'eau de cuisson et les faire sauter 1 min sur le feu.",
           "Hors du feu, ajouter le pecorino et beaucoup de poivre et mélanger en ajoutant de l'eau de cuisson jusqu'à ce que la sauce soit crémeuse.",
           "Servir avec encore du poivre."
@@ -312,7 +312,7 @@
         "title": "Rigatoni alla gricia",
         "steps": [
           "Rosolare il guanciale in una padella senza grassi a fuoco medio-basso per 8–10 min finché è dorato e croccante ai bordi.",
-          "Cuocere i rigatoni in acqua poco salata fino a 1 min prima del dente.",
+          "Cuocere i rigatoni in acqua poco salata fino a 1 min prima della fine del tempo indicato sulla confezione.",
           "Trasferire i rigatoni nella padella del guanciale con un mestolo di acqua di cottura e saltarli 1 min sul fuoco.",
           "Fuori dal fuoco, aggiungere il pecorino e abbondante pepe e mantecare, unendo acqua di cottura finché il condimento è cremoso.",
           "Servire con altro pepe."
@@ -460,7 +460,7 @@
       "Cook the spaghetti in well-salted water.",
       "Meanwhile, put the oil, garlic and chilli in a cold pan and warm them over low heat until the garlic is pale gold, about 4 min.",
       "Add a ladle of cooking water to the pan to stop the garlic cooking.",
-      "Drain the spaghetti 1 min short of al dente into the pan and toss over medium heat until the oil and water turn into a light, glossy sauce.",
+      "Drain the spaghetti 1 min short of the packet time into the pan and toss over medium heat until the oil and water turn into a light, glossy sauce.",
       "Stir in the parsley and serve."
     ],
     "translations": {
@@ -470,7 +470,7 @@
           "Cuire les spaghetti dans une eau bien salée.",
           "Pendant ce temps, mettre l'huile, l'ail et le piment dans une poêle froide et chauffer à feu doux jusqu'à ce que l'ail soit doré pâle, environ 4 min.",
           "Ajouter une louche d'eau de cuisson dans la poêle pour arrêter la cuisson de l'ail.",
-          "Égoutter les spaghetti 1 min avant al dente dans la poêle et les faire sauter à feu moyen jusqu'à ce que l'huile et l'eau forment une sauce légère et brillante.",
+          "Égoutter les spaghetti 1 min avant la fin du temps indiqué sur le paquet dans la poêle et les faire sauter à feu moyen jusqu'à ce que l'huile et l'eau forment une sauce légère et brillante.",
           "Incorporer le persil et servir."
         ]
       },
@@ -480,7 +480,7 @@
           "Cuocere gli spaghetti in acqua ben salata.",
           "Nel frattempo, mettere olio, aglio e peperoncino in una padella fredda e scaldare a fuoco basso finché l'aglio è appena dorato, circa 4 min.",
           "Aggiungere un mestolo di acqua di cottura in padella per fermare la cottura dell'aglio.",
-          "Scolare gli spaghetti 1 min prima del dente in padella e saltarli a fuoco medio finché olio e acqua formano un'emulsione leggera e lucida.",
+          "Scolare gli spaghetti 1 min prima della fine del tempo indicato sulla confezione in padella e saltarli a fuoco medio finché olio e acqua formano un'emulsione leggera e lucida.",
           "Unire il prezzemolo e servire."
         ]
       }
@@ -560,7 +560,7 @@
       "Gently fry the garlic, chilli and anchovies in the oil until the anchovies melt, about 2 min.",
       "Add the tomatoes, crush them with a spoon and simmer for 10 min.",
       "Stir in the olives and capers (and the oregano, if using) and cook 5 min more. Taste before adding salt.",
-      "Cook the spaghetti in salted water until al dente and toss them in the sauce with a splash of cooking water.",
+      "Cook the spaghetti in salted water until al dente (check the packet time) and toss them in the sauce with a splash of cooking water.",
       "Serve with the parsley."
     ],
     "translations": {
@@ -570,7 +570,7 @@
           "Faire revenir doucement l'ail, le piment et les anchois dans l'huile jusqu'à ce que les anchois fondent, environ 2 min.",
           "Ajouter les tomates, les écraser à la cuillère et laisser mijoter 10 min.",
           "Ajouter les olives et les câpres (et l'origan, si utilisé) et cuire encore 5 min. Goûter avant de saler.",
-          "Cuire les spaghetti dans l'eau salée jusqu'à al dente et les faire sauter dans la sauce avec un peu d'eau de cuisson.",
+          "Cuire les spaghetti dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet) et les faire sauter dans la sauce avec un peu d'eau de cuisson.",
           "Servir avec le persil."
         ]
       },
@@ -580,7 +580,7 @@
           "Soffriggere dolcemente aglio, peperoncino e acciughe nell'olio finché le acciughe si sciolgono, circa 2 min.",
           "Aggiungere i pomodori, schiacciarli con un cucchiaio e cuocere 10 min.",
           "Unire olive e capperi (e l'origano, se si usa) e cuocere altri 5 min. Assaggiare prima di salare.",
-          "Cuocere gli spaghetti in acqua salata fino al dente e saltarli nel sugo con un goccio di acqua di cottura.",
+          "Cuocere gli spaghetti in acqua salata fino al dente (vedi il tempo indicato sulla confezione) e saltarli nel sugo con un goccio di acqua di cottura.",
           "Servire con il prezzemolo."
         ]
       }
@@ -767,7 +767,7 @@
     "steps": [
       "Fry the zucchini rounds in hot oil in batches until golden, then drain them on paper and salt them.",
       "Put the fried zucchini in a large pan with the olive oil and a few basil leaves.",
-      "Cook the spaghetti in salted water until 2 min short of al dente.",
+      "Cook the spaghetti in salted water until 2 min short of the packet time.",
       "Move the spaghetti into the zucchini pan with two ladles of cooking water and finish cooking them there, stirring, for 2 min.",
       "Off the heat, add the provolone and Parmigiano and toss hard, adding cooking water until the zucchini and cheese turn into a cream.",
       "Serve with pepper and the rest of the basil."
@@ -778,7 +778,7 @@
         "steps": [
           "Faire frire les rondelles de courgette dans l'huile chaude en plusieurs fois jusqu'à ce qu'elles soient dorées, puis les égoutter sur du papier et les saler.",
           "Mettre les courgettes frites dans une grande poêle avec l'huile d'olive et quelques feuilles de basilic.",
-          "Cuire les spaghetti dans l'eau salée jusqu'à 2 min avant al dente.",
+          "Cuire les spaghetti dans l'eau salée jusqu'à 2 min avant la fin du temps indiqué sur le paquet.",
           "Transférer les spaghetti dans la poêle de courgettes avec deux louches d'eau de cuisson et finir de les cuire en remuant 2 min.",
           "Hors du feu, ajouter le provolone et le parmesan et mélanger vigoureusement en ajoutant de l'eau de cuisson jusqu'à ce que courgettes et fromage forment une crème.",
           "Servir avec du poivre et le reste du basilic."
@@ -789,7 +789,7 @@
         "steps": [
           "Friggere le rondelle di zucchina in olio caldo poche alla volta finché sono dorate, poi scolarle su carta e salarle.",
           "Mettere le zucchine fritte in una padella larga con l'olio extravergine e qualche foglia di basilico.",
-          "Cuocere gli spaghetti in acqua salata fino a 2 min prima del dente.",
+          "Cuocere gli spaghetti in acqua salata fino a 2 min prima della fine del tempo indicato sulla confezione.",
           "Trasferire gli spaghetti nella padella delle zucchine con due mestoli di acqua di cottura e terminare la cottura mescolando per 2 min.",
           "Fuori dal fuoco, aggiungere provolone e parmigiano e mantecare energicamente, unendo acqua di cottura finché zucchine e formaggio diventano una crema.",
           "Servire con pepe e il resto del basilico."
@@ -874,7 +874,7 @@
       "Add all the onions with a pinch of salt (and the bay leaf), stir, cover and cook over the lowest heat for 2 hours, stirring now and then. The onions release their own liquid.",
       "Uncover, pour in the wine and cook for 45 min more, adding a splash of water if it catches, until the onions are a dark golden cream and the beef falls apart.",
       "Lift out the beef, shred some of it back into the sauce (or keep it for a second course).",
-      "Cook the ziti in salted water until al dente and toss them in the sauce with a little cooking water.",
+      "Cook the ziti in salted water until al dente (check the packet time) and toss them in the sauce with a little cooking water.",
       "Serve with Parmigiano and black pepper."
     ],
     "translations": {
@@ -885,7 +885,7 @@
           "Ajouter tous les oignons avec une pincée de sel (et le laurier), mélanger, couvrir et cuire à feu très doux 2 heures en remuant de temps en temps. Les oignons rendent leur propre eau.",
           "Découvrir, verser le vin et cuire encore 45 min, avec un peu d'eau si ça attache, jusqu'à ce que les oignons forment une crème dorée foncée et que le bœuf s'effiloche.",
           "Retirer le bœuf, en effilocher une partie dans la sauce (ou le garder pour un second plat).",
-          "Cuire les ziti dans l'eau salée jusqu'à al dente et les mélanger à la sauce avec un peu d'eau de cuisson.",
+          "Cuire les ziti dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet) et les mélanger à la sauce avec un peu d'eau de cuisson.",
           "Servir avec du parmesan et du poivre noir."
         ]
       },
@@ -896,7 +896,7 @@
           "Aggiungere tutte le cipolle con un pizzico di sale (e l'alloro), mescolare, coprire e cuocere a fuoco minimo per 2 ore, mescolando ogni tanto. Le cipolle rilasciano la loro acqua.",
           "Scoprire, sfumare con il vino e cuocere altri 45 min, aggiungendo un goccio d'acqua se attacca, finché le cipolle sono una crema bruna e la carne si sfalda.",
           "Togliere la carne, sfilacciarne una parte nel sugo (o tenerla come secondo).",
-          "Cuocere gli ziti in acqua salata fino al dente e condirli con il sugo e poca acqua di cottura.",
+          "Cuocere gli ziti in acqua salata fino al dente (vedi il tempo indicato sulla confezione) e condirli con il sugo e poca acqua di cottura.",
           "Servire con parmigiano e pepe nero."
         ]
       }
@@ -981,7 +981,7 @@
       "In a large pan, fry the other garlic clove and the chilli in the rest of the oil for 1 min, then add the squid for 2 min.",
       "Add the prawns, pour in the wine and let it evaporate.",
       "Add the cherry tomatoes and the strained shellfish liquid and cook for 5 min. Remove the garlic.",
-      "Cook the linguine in salted water until 2 min short of al dente and finish them in the pan with the mussels and clams, adding cooking water if needed.",
+      "Cook the linguine in salted water until 2 min short of the packet time and finish them in the pan with the mussels and clams, adding cooking water if needed.",
       "Stir in the parsley and serve."
     ],
     "translations": {
@@ -992,7 +992,7 @@
           "Dans une grande poêle, faire revenir l'autre gousse d'ail et le piment dans le reste de l'huile 1 min, puis ajouter les calamars 2 min.",
           "Ajouter les crevettes, déglacer au vin et le laisser s'évaporer.",
           "Ajouter les tomates cerises et le jus filtré des coquillages et cuire 5 min. Retirer l'ail.",
-          "Cuire les linguine dans l'eau salée jusqu'à 2 min avant al dente et finir la cuisson dans la poêle avec les moules et les palourdes, en ajoutant de l'eau de cuisson si besoin.",
+          "Cuire les linguine dans l'eau salée jusqu'à 2 min avant la fin du temps indiqué sur le paquet et finir la cuisson dans la poêle avec les moules et les palourdes, en ajoutant de l'eau de cuisson si besoin.",
           "Incorporer le persil et servir."
         ]
       },
@@ -1003,7 +1003,7 @@
           "In una padella larga, soffriggere l'altro spicchio d'aglio e il peperoncino nel resto dell'olio per 1 min, poi aggiungere i calamari per 2 min.",
           "Aggiungere i gamberi, sfumare con il vino e farlo evaporare.",
           "Unire i pomodorini e il liquido filtrato dei frutti di mare e cuocere 5 min. Togliere l'aglio.",
-          "Cuocere le linguine in acqua salata fino a 2 min prima del dente e terminare la cottura in padella con cozze e vongole, aggiungendo acqua di cottura se serve.",
+          "Cuocere le linguine in acqua salata fino a 2 min prima della fine del tempo indicato sulla confezione e terminare la cottura in padella con cozze e vongole, aggiungendo acqua di cottura se serve.",
           "Unire il prezzemolo e servire."
         ]
       }
@@ -1166,7 +1166,7 @@
     "steps": [
       "Gently fry the garlic in 2 tbsp oil for 2 min, then add the tomatoes and a pinch of salt.",
       "Simmer for 15 min until the sauce is thick, then remove the garlic and tear in half the basil.",
-      "Cook the spaghetti in salted water until 1 min short of al dente and finish them in the sauce with a splash of cooking water.",
+      "Cook the spaghetti in salted water until 1 min short of the packet time and finish them in the sauce with a splash of cooking water.",
       "Off the heat, add the remaining oil and basil and toss.",
       "Serve, with Parmigiano if you like."
     ],
@@ -1176,7 +1176,7 @@
         "steps": [
           "Faire revenir doucement l'ail dans 2 c. à soupe d'huile 2 min, puis ajouter les tomates et une pincée de sel.",
           "Laisser mijoter 15 min jusqu'à ce que la sauce épaississe, puis retirer l'ail et ajouter la moitié du basilic déchiré.",
-          "Cuire les spaghetti dans l'eau salée jusqu'à 1 min avant al dente et finir la cuisson dans la sauce avec un peu d'eau de cuisson.",
+          "Cuire les spaghetti dans l'eau salée jusqu'à 1 min avant la fin du temps indiqué sur le paquet et finir la cuisson dans la sauce avec un peu d'eau de cuisson.",
           "Hors du feu, ajouter le reste de l'huile et du basilic et mélanger.",
           "Servir, avec du parmesan si on le souhaite."
         ]
@@ -1186,7 +1186,7 @@
         "steps": [
           "Soffriggere dolcemente l'aglio in 2 cucchiai d'olio per 2 min, poi aggiungere i pomodori e un pizzico di sale.",
           "Cuocere 15 min finché il sugo è denso, poi togliere l'aglio e spezzettare metà del basilico.",
-          "Cuocere gli spaghetti in acqua salata fino a 1 min prima del dente e terminare la cottura nel sugo con un goccio di acqua di cottura.",
+          "Cuocere gli spaghetti in acqua salata fino a 1 min prima della fine del tempo indicato sulla confezione e terminare la cottura nel sugo con un goccio di acqua di cottura.",
           "Fuori dal fuoco, aggiungere l'olio e il basilico rimasti e mescolare.",
           "Servire, con parmigiano a piacere."
         ]
@@ -1350,7 +1350,7 @@
     "steps": [
       "Finely grate the zest of both lemons and squeeze the juice of one.",
       "Melt the butter in a large pan over low heat with half the zest.",
-      "Cook the spaghetti in salted water until 1 min short of al dente and move them into the pan with a ladle of cooking water.",
+      "Cook the spaghetti in salted water until 1 min short of the packet time and move them into the pan with a ladle of cooking water.",
       "Add the lemon juice and toss over low heat for 1 min.",
       "Off the heat, add the Parmigiano and toss until creamy, adding cooking water if needed.",
       "Serve with the rest of the zest, black pepper and basil."
@@ -1361,7 +1361,7 @@
         "steps": [
           "Râper finement le zeste des deux citrons et presser le jus d'un.",
           "Faire fondre le beurre dans une grande poêle à feu doux avec la moitié du zeste.",
-          "Cuire les spaghetti dans l'eau salée jusqu'à 1 min avant al dente et les transférer dans la poêle avec une louche d'eau de cuisson.",
+          "Cuire les spaghetti dans l'eau salée jusqu'à 1 min avant la fin du temps indiqué sur le paquet et les transférer dans la poêle avec une louche d'eau de cuisson.",
           "Ajouter le jus de citron et faire sauter 1 min à feu doux.",
           "Hors du feu, ajouter le parmesan et mélanger jusqu'à ce que ce soit crémeux, avec de l'eau de cuisson si besoin.",
           "Servir avec le reste du zeste, du poivre noir et du basilic."
@@ -1372,7 +1372,7 @@
         "steps": [
           "Grattugiare finemente la scorza dei due limoni e spremere il succo di uno.",
           "Sciogliere il burro in una padella larga a fuoco basso con metà della scorza.",
-          "Cuocere gli spaghetti in acqua salata fino a 1 min prima del dente e trasferirli in padella con un mestolo di acqua di cottura.",
+          "Cuocere gli spaghetti in acqua salata fino a 1 min prima della fine del tempo indicato sulla confezione e trasferirli in padella con un mestolo di acqua di cottura.",
           "Aggiungere il succo di limone e saltare 1 min a fuoco basso.",
           "Fuori dal fuoco, aggiungere il parmigiano e mantecare finché è cremoso, con acqua di cottura se serve.",
           "Servire con il resto della scorza, pepe nero e basilico."
@@ -1446,7 +1446,7 @@
       "If you like, salt the eggplant and leave it to drain for 20 min, then pat it dry.",
       "Fry the eggplant in hot oil in batches until golden, drain it on paper and salt it.",
       "Gently fry the garlic in the olive oil, add the tomatoes with a pinch of salt and simmer for 15 min. Remove the garlic and tear in some basil.",
-      "Cook the pasta in salted water until al dente and toss it in the sauce with a splash of cooking water. Fold in most of the eggplant.",
+      "Cook the pasta in salted water until al dente (check the packet time) and toss it in the sauce with a splash of cooking water. Fold in most of the eggplant.",
       "Serve topped with the rest of the eggplant, plenty of ricotta salata and fresh basil."
     ],
     "translations": {
@@ -1456,7 +1456,7 @@
           "Si on le souhaite, saler l'aubergine et la laisser dégorger 20 min, puis la sécher.",
           "Faire frire l'aubergine dans l'huile chaude en plusieurs fois jusqu'à ce qu'elle soit dorée, l'égoutter sur du papier et la saler.",
           "Faire revenir doucement l'ail dans l'huile d'olive, ajouter les tomates avec une pincée de sel et laisser mijoter 15 min. Retirer l'ail et ajouter un peu de basilic déchiré.",
-          "Cuire les pâtes dans l'eau salée jusqu'à al dente et les mélanger à la sauce avec un peu d'eau de cuisson. Incorporer la majeure partie de l'aubergine.",
+          "Cuire les pâtes dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet) et les mélanger à la sauce avec un peu d'eau de cuisson. Incorporer la majeure partie de l'aubergine.",
           "Servir surmonté du reste de l'aubergine, de beaucoup de ricotta salata et de basilic frais."
         ]
       },
@@ -1466,7 +1466,7 @@
           "Se si vuole, salare la melanzana e lasciarla spurgare 20 min, poi asciugarla.",
           "Friggere la melanzana in olio caldo poca alla volta finché è dorata, scolarla su carta e salarla.",
           "Soffriggere dolcemente l'aglio nell'olio extravergine, aggiungere i pomodori con un pizzico di sale e cuocere 15 min. Togliere l'aglio e spezzettare un po' di basilico.",
-          "Cuocere la pasta in acqua salata fino al dente e saltarla nel sugo con un goccio di acqua di cottura. Unire gran parte della melanzana.",
+          "Cuocere la pasta in acqua salata fino al dente (vedi il tempo indicato sulla confezione) e saltarla nel sugo con un goccio di acqua di cottura. Unire gran parte della melanzana.",
           "Servire con il resto della melanzana, abbondante ricotta salata e basilico fresco."
         ]
       }
@@ -1540,7 +1540,7 @@
       "Score the tomatoes, dip them in boiling water for 30 seconds, peel them and squeeze out most of the seeds.",
       "In a mortar, crush the garlic with a pinch of salt, then the almonds, then the basil.",
       "Add the tomatoes and pound to a coarse sauce, then stir in the Pecorino and the oil and season with pepper.",
-      "Cook the busiate in salted water until al dente.",
+      "Cook the busiate in salted water until al dente (check the packet time).",
       "Toss them with the pesto in a bowl, off the heat, with a splash of cooking water, and serve."
     ],
     "translations": {
@@ -1550,7 +1550,7 @@
           "Inciser les tomates, les plonger 30 secondes dans l'eau bouillante, les peler et retirer la plupart des graines.",
           "Au mortier, écraser l'ail avec une pincée de sel, puis les amandes, puis le basilic.",
           "Ajouter les tomates et piler en une sauce grossière, puis incorporer le pecorino et l'huile et poivrer.",
-          "Cuire les busiate dans l'eau salée jusqu'à al dente.",
+          "Cuire les busiate dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet).",
           "Les mélanger au pesto dans un saladier, hors du feu, avec un peu d'eau de cuisson, et servir."
         ]
       },
@@ -1560,7 +1560,7 @@
           "Incidere i pomodorini, sbollentarli 30 secondi, pelarli ed eliminare buona parte dei semi.",
           "Nel mortaio, pestare l'aglio con un pizzico di sale, poi le mandorle, poi il basilico.",
           "Aggiungere i pomodorini e pestare fino a una salsa grossolana, poi unire il pecorino e l'olio e pepare.",
-          "Cuocere le busiate in acqua salata fino al dente.",
+          "Cuocere le busiate in acqua salata fino al dente (vedi il tempo indicato sulla confezione).",
           "Condirle con il pesto in una ciotola, fuori dal fuoco, con un goccio di acqua di cottura, e servire."
         ]
       }
@@ -1639,7 +1639,7 @@
       "Fry the eggplant cubes in hot oil until golden, drain them on paper and salt them.",
       "Gently fry the garlic in the olive oil for 1 min, add the swordfish and cook over high heat for 2 min.",
       "Pour in the wine and let it evaporate, then add the cherry tomatoes and a pinch of salt and cook for 8 min. Remove the garlic.",
-      "Cook the pasta in salted water until al dente and toss it in the sauce with the eggplant and a splash of cooking water.",
+      "Cook the pasta in salted water until al dente (check the packet time) and toss it in the sauce with the eggplant and a splash of cooking water.",
       "Serve with torn mint and black pepper."
     ],
     "translations": {
@@ -1649,7 +1649,7 @@
           "Faire frire les dés d'aubergine dans l'huile chaude jusqu'à ce qu'ils soient dorés, les égoutter sur du papier et les saler.",
           "Faire revenir doucement l'ail dans l'huile d'olive 1 min, ajouter l'espadon et cuire 2 min à feu vif.",
           "Déglacer au vin et le laisser s'évaporer, puis ajouter les tomates cerises et une pincée de sel et cuire 8 min. Retirer l'ail.",
-          "Cuire les pâtes dans l'eau salée jusqu'à al dente et les faire sauter dans la sauce avec l'aubergine et un peu d'eau de cuisson.",
+          "Cuire les pâtes dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet) et les faire sauter dans la sauce avec l'aubergine et un peu d'eau de cuisson.",
           "Servir avec la menthe déchirée et du poivre noir."
         ]
       },
@@ -1659,7 +1659,7 @@
           "Friggere i cubetti di melanzana in olio caldo finché sono dorati, scolarli su carta e salarli.",
           "Soffriggere dolcemente l'aglio nell'olio extravergine per 1 min, aggiungere il pesce spada e cuocere 2 min a fuoco vivo.",
           "Sfumare con il vino e farlo evaporare, poi aggiungere i pomodorini e un pizzico di sale e cuocere 8 min. Togliere l'aglio.",
-          "Cuocere la pasta in acqua salata fino al dente e saltarla nel sugo con la melanzana e un goccio di acqua di cottura.",
+          "Cuocere la pasta in acqua salata fino al dente (vedi il tempo indicato sulla confezione) e saltarla nel sugo con la melanzana e un goccio di acqua di cottura.",
           "Servire con la menta spezzettata e pepe nero."
         ]
       }
@@ -1727,7 +1727,7 @@
     "steps": [
       "Toast the breadcrumbs in a dry pan with 1 tbsp oil, stirring, until golden. Set aside.",
       "Gently fry the garlic and chilli in the rest of the oil for 1 min, then add the anchovies and stir until they melt. Remove the garlic.",
-      "Cook the spaghetti in lightly salted water until al dente.",
+      "Cook the spaghetti in lightly salted water until al dente (check the packet time).",
       "Toss the spaghetti in the anchovy oil with a splash of cooking water.",
       "Serve topped with the toasted breadcrumbs (and parsley)."
     ],
@@ -1737,7 +1737,7 @@
         "steps": [
           "Faire dorer la chapelure dans une poêle avec 1 c. à soupe d'huile en remuant. Réserver.",
           "Faire revenir doucement l'ail et le piment dans le reste de l'huile 1 min, puis ajouter les anchois et remuer jusqu'à ce qu'ils fondent. Retirer l'ail.",
-          "Cuire les spaghetti dans l'eau légèrement salée jusqu'à al dente.",
+          "Cuire les spaghetti dans l'eau légèrement salée jusqu'à al dente (voir le temps indiqué sur le paquet).",
           "Faire sauter les spaghetti dans l'huile aux anchois avec un peu d'eau de cuisson.",
           "Servir parsemé de chapelure dorée (et de persil)."
         ]
@@ -1747,7 +1747,7 @@
         "steps": [
           "Tostare il pangrattato in padella con 1 cucchiaio d'olio, mescolando, finché è dorato. Tenere da parte.",
           "Soffriggere dolcemente aglio e peperoncino nel resto dell'olio per 1 min, poi aggiungere le acciughe e mescolare finché si sciolgono. Togliere l'aglio.",
-          "Cuocere gli spaghetti in acqua poco salata fino al dente.",
+          "Cuocere gli spaghetti in acqua poco salata fino al dente (vedi il tempo indicato sulla confezione).",
           "Saltare gli spaghetti nell'olio alle acciughe con un goccio di acqua di cottura.",
           "Servire con la muddica tostata (e il prezzemolo)."
         ]
@@ -1828,7 +1828,7 @@
       "Toast the breadcrumbs in a dry pan with 1 tbsp oil until golden. Set aside.",
       "Gently fry the onion in the rest of the oil for 8 min, then add the anchovies and stir until they melt.",
       "Add the cauliflower, the drained raisins, the pine nuts and the saffron water and cook for 5 min, breaking the cauliflower up with a spoon.",
-      "Cook the bucatini in the cauliflower water until al dente and toss them in the pan with a splash of cooking water.",
+      "Cook the bucatini in the cauliflower water until al dente (check the packet time) and toss them in the pan with a splash of cooking water.",
       "Serve topped with the toasted breadcrumbs and black pepper."
     ],
     "translations": {
@@ -1839,7 +1839,7 @@
           "Faire dorer la chapelure dans une poêle avec 1 c. à soupe d'huile. Réserver.",
           "Faire revenir doucement l'oignon dans le reste de l'huile 8 min, puis ajouter les anchois et remuer jusqu'à ce qu'ils fondent.",
           "Ajouter le chou-fleur, les raisins égouttés, les pignons et l'eau safranée et cuire 5 min en écrasant le chou-fleur à la cuillère.",
-          "Cuire les bucatini dans l'eau du chou-fleur jusqu'à al dente et les faire sauter dans la poêle avec un peu d'eau de cuisson.",
+          "Cuire les bucatini dans l'eau du chou-fleur jusqu'à al dente (voir le temps indiqué sur le paquet) et les faire sauter dans la poêle avec un peu d'eau de cuisson.",
           "Servir parsemé de chapelure dorée et de poivre noir."
         ]
       },
@@ -1850,7 +1850,7 @@
           "Tostare il pangrattato in padella con 1 cucchiaio d'olio finché è dorato. Tenere da parte.",
           "Soffriggere dolcemente la cipolla nel resto dell'olio per 8 min, poi aggiungere le acciughe e mescolare finché si sciolgono.",
           "Aggiungere il cavolfiore, l'uvetta strizzata, i pinoli e l'acqua con lo zafferano e cuocere 5 min, sbriciolando il cavolfiore con un cucchiaio.",
-          "Cuocere i bucatini nell'acqua del cavolfiore fino al dente e saltarli in padella con un goccio di acqua di cottura.",
+          "Cuocere i bucatini nell'acqua del cavolfiore fino al dente (vedi il tempo indicato sulla confezione) e saltarli in padella con un goccio di acqua di cottura.",
           "Servire con il pangrattato tostato e pepe nero."
         ]
       }
@@ -1917,7 +1917,7 @@
     ],
     "steps": [
       "Bring a large pot of salted water to the boil and add the cime di rapa, keeping the leaves and florets and the tender part of the stalks.",
-      "After 3 min, add the orecchiette to the same pot and cook until al dente.",
+      "After 3 min, add the orecchiette to the same pot and cook until al dente (check the packet time).",
       "Meanwhile, gently fry the garlic, chilli and anchovies in the oil until the anchovies melt.",
       "Drain the orecchiette and greens, keeping a little water, and toss them in the anchovy oil over high heat for 1 min.",
       "Serve, with toasted breadcrumbs on top if you like."
@@ -1927,7 +1927,7 @@
         "title": "Orecchiette au brocoli-rave",
         "steps": [
           "Porter à ébullition une grande casserole d'eau salée et y mettre les cime di rapa, en gardant les feuilles, les bouquets et la partie tendre des tiges.",
-          "Après 3 min, ajouter les orecchiette dans la même casserole et cuire jusqu'à al dente.",
+          "Après 3 min, ajouter les orecchiette dans la même casserole et cuire jusqu'à al dente (voir le temps indiqué sur le paquet).",
           "Pendant ce temps, faire revenir doucement l'ail, le piment et les anchois dans l'huile jusqu'à ce que les anchois fondent.",
           "Égoutter les orecchiette et les légumes en gardant un peu d'eau, et les faire sauter 1 min à feu vif dans l'huile aux anchois.",
           "Servir, avec de la chapelure dorée par-dessus si on le souhaite."
@@ -1937,7 +1937,7 @@
         "title": "Orecchiette con le cime di rapa",
         "steps": [
           "Portare a bollore una pentola d'acqua salata e aggiungere le cime di rapa, tenendo foglie, cimette e la parte tenera dei gambi.",
-          "Dopo 3 min, aggiungere le orecchiette nella stessa pentola e cuocere fino al dente.",
+          "Dopo 3 min, aggiungere le orecchiette nella stessa pentola e cuocere fino al dente (vedi il tempo indicato sulla confezione).",
           "Nel frattempo, soffriggere dolcemente aglio, peperoncino e acciughe nell'olio finché le acciughe si sciolgono.",
           "Scolare orecchiette e cime tenendo un po' d'acqua, e saltarle 1 min a fuoco vivo nell'olio alle acciughe.",
           "Servire, con pangrattato tostato sopra a piacere."
@@ -2100,7 +2100,7 @@
       "Open the mussels in a hot covered pan with 1 tbsp oil for 3–4 min. Shell most of them and strain the liquid.",
       "In the same pan, gently fry the garlic and chilli in the rest of the oil for 1 min, then add the cherry tomatoes for 3 min.",
       "Add the beans and the mussel liquid and simmer for 5 min, mashing a few beans to thicken. Remove the garlic.",
-      "Cook the cavatelli in lightly salted water until 1 min short of al dente and finish them in the pan with the mussels.",
+      "Cook the cavatelli in lightly salted water until 1 min short of the packet time and finish them in the pan with the mussels.",
       "Stir in the parsley and serve."
     ],
     "translations": {
@@ -2110,7 +2110,7 @@
           "Faire ouvrir les moules dans une poêle chaude couverte avec 1 c. à soupe d'huile 3 à 4 min. En décortiquer la plupart et filtrer le jus.",
           "Dans la même poêle, faire revenir doucement l'ail et le piment dans le reste de l'huile 1 min, puis ajouter les tomates cerises 3 min.",
           "Ajouter les haricots et le jus des moules et laisser mijoter 5 min en écrasant quelques haricots pour épaissir. Retirer l'ail.",
-          "Cuire les cavatelli dans l'eau légèrement salée jusqu'à 1 min avant al dente et finir la cuisson dans la poêle avec les moules.",
+          "Cuire les cavatelli dans l'eau légèrement salée jusqu'à 1 min avant la fin du temps indiqué sur le paquet et finir la cuisson dans la poêle avec les moules.",
           "Incorporer le persil et servir."
         ]
       },
@@ -2120,7 +2120,7 @@
           "Far aprire le cozze in una padella calda coperta con 1 cucchiaio d'olio per 3–4 min. Sgusciarne la maggior parte e filtrare il liquido.",
           "Nella stessa padella, soffriggere dolcemente aglio e peperoncino nel resto dell'olio per 1 min, poi aggiungere i pomodorini per 3 min.",
           "Aggiungere i fagioli e il liquido delle cozze e cuocere 5 min, schiacciando qualche fagiolo per addensare. Togliere l'aglio.",
-          "Cuocere i cavatelli in acqua poco salata fino a 1 min prima del dente e terminare la cottura in padella con le cozze.",
+          "Cuocere i cavatelli in acqua poco salata fino a 1 min prima della fine del tempo indicato sulla confezione e terminare la cottura in padella con le cozze.",
           "Unire il prezzemolo e servire."
         ]
       }
@@ -2202,7 +2202,7 @@
       "Soak the chickpeas overnight in plenty of cold water.",
       "Drain them and simmer them in fresh water with the onion, celery, carrot, bay leaf and garlic for about 1 hour 30 min, until very tender. Salt at the end and remove the vegetables.",
       "Fry about a third of the pasta in hot oil until golden and crisp, then drain it on paper.",
-      "Cook the rest of the pasta in salted water until al dente and drain it.",
+      "Cook the rest of the pasta in salted water until al dente (check the packet time) and drain it.",
       "Mix the boiled pasta into the chickpeas with a little of their liquid, so it is thick but loose, and stir in the olive oil.",
       "Serve topped with the fried pasta and black pepper."
     ],
@@ -2213,7 +2213,7 @@
           "Faire tremper les pois chiches toute une nuit dans beaucoup d'eau froide.",
           "Les égoutter et les faire mijoter dans de l'eau fraîche avec l'oignon, le céleri, la carotte, le laurier et l'ail environ 1 h 30, jusqu'à ce qu'ils soient très tendres. Saler à la fin et retirer les légumes.",
           "Faire frire environ un tiers des pâtes dans l'huile chaude jusqu'à ce qu'elles soient dorées et croustillantes, puis les égoutter sur du papier.",
-          "Cuire le reste des pâtes dans l'eau salée jusqu'à al dente et les égoutter.",
+          "Cuire le reste des pâtes dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet) et les égoutter.",
           "Mélanger les pâtes bouillies aux pois chiches avec un peu de leur liquide, pour que ce soit épais mais pas sec, et incorporer l'huile d'olive.",
           "Servir surmonté des pâtes frites et de poivre noir."
         ]
@@ -2224,7 +2224,7 @@
           "Mettere i ceci in ammollo per una notte in abbondante acqua fredda.",
           "Scolarli e cuocerli in acqua nuova con cipolla, sedano, carota, alloro e aglio per circa 1 ora e 30 min, finché sono molto teneri. Salare alla fine ed eliminare le verdure.",
           "Friggere circa un terzo della pasta in olio caldo finché è dorata e croccante, poi scolarla su carta.",
-          "Cuocere il resto della pasta in acqua salata fino al dente e scolarla.",
+          "Cuocere il resto della pasta in acqua salata fino al dente (vedi il tempo indicato sulla confezione) e scolarla.",
           "Unire la pasta lessata ai ceci con un po' del loro liquido, così da avere un piatto denso ma morbido, e aggiungere l'olio extravergine.",
           "Servire con la pasta fritta sopra e pepe nero."
         ]
@@ -2287,7 +2287,7 @@
     "steps": [
       "Brown the sausage in the oil over medium heat for 6–8 min, breaking it up.",
       "In a large bowl, work the ricotta with the Pecorino, plenty of pepper and a few spoonfuls of hot pasta water into a smooth cream.",
-      "Cook the pasta in salted water until al dente.",
+      "Cook the pasta in salted water until al dente (check the packet time).",
       "Toss the pasta with the ricotta cream and the sausage, adding cooking water until creamy.",
       "Serve with more pepper."
     ],
@@ -2297,7 +2297,7 @@
         "steps": [
           "Faire dorer la saucisse dans l'huile à feu moyen 6 à 8 min en l'émiettant.",
           "Dans un grand saladier, travailler la ricotta avec le pecorino, beaucoup de poivre et quelques cuillerées d'eau de cuisson chaude jusqu'à obtenir une crème lisse.",
-          "Cuire les pâtes dans l'eau salée jusqu'à al dente.",
+          "Cuire les pâtes dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet).",
           "Mélanger les pâtes avec la crème de ricotta et la saucisse en ajoutant de l'eau de cuisson jusqu'à ce que ce soit crémeux.",
           "Servir avec encore du poivre."
         ]
@@ -2307,7 +2307,7 @@
         "steps": [
           "Rosolare la salsiccia nell'olio a fuoco medio per 6–8 min, sbriciolandola.",
           "In una ciotola larga, lavorare la ricotta con il pecorino, abbondante pepe e qualche cucchiaio di acqua di cottura calda fino a ottenere una crema liscia.",
-          "Cuocere la pasta in acqua salata fino al dente.",
+          "Cuocere la pasta in acqua salata fino al dente (vedi il tempo indicato sulla confezione).",
           "Condire la pasta con la crema di ricotta e la salsiccia, aggiungendo acqua di cottura finché è cremosa.",
           "Servire con altro pepe."
         ]
@@ -2383,7 +2383,7 @@
       "Gently fry the onion and garlic in the oil for 6 min.",
       "Add the sausage, crumbling it, and brown it for 5 min.",
       "Add the passata, the saffron and a pinch of salt and simmer for 25 min until thick. Remove the garlic and tear in the basil.",
-      "Cook the malloreddus in salted water until al dente and toss them in the sauce.",
+      "Cook the malloreddus in salted water until al dente (check the packet time) and toss them in the sauce.",
       "Serve with plenty of Pecorino sardo."
     ],
     "translations": {
@@ -2393,7 +2393,7 @@
           "Faire revenir doucement l'oignon et l'ail dans l'huile 6 min.",
           "Ajouter la saucisse en l'émiettant et la faire dorer 5 min.",
           "Ajouter la passata, le safran et une pincée de sel et laisser mijoter 25 min jusqu'à ce que la sauce épaississe. Retirer l'ail et ajouter le basilic déchiré.",
-          "Cuire les malloreddus dans l'eau salée jusqu'à al dente et les mélanger à la sauce.",
+          "Cuire les malloreddus dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet) et les mélanger à la sauce.",
           "Servir avec beaucoup de pecorino sardo."
         ]
       },
@@ -2403,7 +2403,7 @@
           "Soffriggere dolcemente cipolla e aglio nell'olio per 6 min.",
           "Aggiungere la salsiccia sbriciolata e rosolarla 5 min.",
           "Aggiungere la passata, lo zafferano e un pizzico di sale e cuocere 25 min finché il sugo è denso. Togliere l'aglio e spezzettare il basilico.",
-          "Cuocere i malloreddus in acqua salata fino al dente e condirli con il sugo.",
+          "Cuocere i malloreddus in acqua salata fino al dente (vedi il tempo indicato sulla confezione) e condirli con il sugo.",
           "Servire con abbondante pecorino sardo."
         ]
       }
@@ -2562,7 +2562,7 @@
       "Put the garlic and oil in a cold pan and cook over the lowest heat for 10 min, until the garlic is soft and almost melting, without browning.",
       "Add the chilli and the tomatoes, crush them with a spoon and season with salt.",
       "Simmer for 15–20 min until thick and creamy, mashing the garlic into the sauce (add the vinegar at the end, if using).",
-      "Cook the pici in salted water until al dente and toss them in the sauce with a splash of cooking water.",
+      "Cook the pici in salted water until al dente (check the packet time) and toss them in the sauce with a splash of cooking water.",
       "Serve."
     ],
     "translations": {
@@ -2572,7 +2572,7 @@
           "Mettre l'ail et l'huile dans une poêle froide et cuire à feu très doux 10 min, jusqu'à ce que l'ail soit tendre et presque fondu, sans colorer.",
           "Ajouter le piment et les tomates, les écraser à la cuillère et saler.",
           "Laisser mijoter 15 à 20 min jusqu'à ce que la sauce soit épaisse et onctueuse, en écrasant l'ail dans la sauce (ajouter le vinaigre à la fin, si utilisé).",
-          "Cuire les pici dans l'eau salée jusqu'à al dente et les faire sauter dans la sauce avec un peu d'eau de cuisson.",
+          "Cuire les pici dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet) et les faire sauter dans la sauce avec un peu d'eau de cuisson.",
           "Servir."
         ]
       },
@@ -2582,7 +2582,7 @@
           "Mettere aglio e olio in una padella fredda e cuocere a fuoco minimo per 10 min, finché l'aglio è morbido e quasi sciolto, senza colorire.",
           "Aggiungere il peperoncino e i pomodori, schiacciarli con un cucchiaio e salare.",
           "Cuocere 15–20 min finché il sugo è denso e cremoso, schiacciando l'aglio nel sugo (aggiungere l'aceto alla fine, se si usa).",
-          "Cuocere i pici in acqua salata fino al dente e saltarli nel sugo con un goccio di acqua di cottura.",
+          "Cuocere i pici in acqua salata fino al dente (vedi il tempo indicato sulla confezione) e saltarli nel sugo con un goccio di acqua di cottura.",
           "Servire."
         ]
       }
@@ -2727,7 +2727,7 @@
       "Gently fry the garlic, chilli and half the parsley in the oil for 2 min.",
       "Add the tomatoes, crush them and season with salt.",
       "Simmer for 15 min until thick.",
-      "Cook the strangozzi in salted water until al dente and toss them in the sauce with a splash of cooking water.",
+      "Cook the strangozzi in salted water until al dente (check the packet time) and toss them in the sauce with a splash of cooking water.",
       "Serve with the rest of the parsley."
     ],
     "translations": {
@@ -2737,7 +2737,7 @@
           "Faire revenir doucement l'ail, le piment et la moitié du persil dans l'huile 2 min.",
           "Ajouter les tomates, les écraser et saler.",
           "Laisser mijoter 15 min jusqu'à ce que la sauce épaississe.",
-          "Cuire les strangozzi dans l'eau salée jusqu'à al dente et les faire sauter dans la sauce avec un peu d'eau de cuisson.",
+          "Cuire les strangozzi dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet) et les faire sauter dans la sauce avec un peu d'eau de cuisson.",
           "Servir avec le reste du persil."
         ]
       },
@@ -2747,7 +2747,7 @@
           "Soffriggere dolcemente aglio, peperoncino e metà del prezzemolo nell'olio per 2 min.",
           "Aggiungere i pomodori, schiacciarli e salare.",
           "Cuocere 15 min finché il sugo si addensa.",
-          "Cuocere gli strangozzi in acqua salata fino al dente e saltarli nel sugo con un goccio di acqua di cottura.",
+          "Cuocere gli strangozzi in acqua salata fino al dente (vedi il tempo indicato sulla confezione) e saltarli nel sugo con un goccio di acqua di cottura.",
           "Servire con il resto del prezzemolo."
         ]
       }
@@ -2847,7 +2847,7 @@
       "Put the rabbit back, pour in the wine and let it evaporate.",
       "Stir in the tomato paste and a ladle of stock, cover and simmer for 1 hour 15 min, adding stock as it dries, until the rabbit is very tender.",
       "Remove the rosemary, sage and garlic and shred the meat into the sauce with a fork. Season with salt and pepper.",
-      "Cook the pappardelle in salted water for 3–4 min and toss them in the sauce with a splash of cooking water. Serve, with Parmigiano if you like."
+      "Cook the pappardelle in salted water for 3–4 min (or as the packet says) and toss them in the sauce with a splash of cooking water. Serve, with Parmigiano if you like."
     ],
     "translations": {
       "fr": {
@@ -2858,7 +2858,7 @@
           "Remettre le lapin, déglacer au vin et le laisser s'évaporer.",
           "Incorporer le concentré de tomate et une louche de bouillon, couvrir et laisser mijoter 1 h 15 en ajoutant du bouillon au fur et à mesure, jusqu'à ce que le lapin soit très tendre.",
           "Retirer le romarin, la sauge et l'ail et effilocher la viande dans la sauce à la fourchette. Saler et poivrer.",
-          "Cuire les pappardelle dans l'eau salée 3 à 4 min et les mélanger à la sauce avec un peu d'eau de cuisson. Servir, avec du parmesan si on le souhaite."
+          "Cuire les pappardelle dans l'eau salée 3 à 4 min (ou selon le paquet) et les mélanger à la sauce avec un peu d'eau de cuisson. Servir, avec du parmesan si on le souhaite."
         ]
       },
       "it": {
@@ -2869,7 +2869,7 @@
           "Rimettere il coniglio, sfumare con il vino e farlo evaporare.",
           "Unire il concentrato e un mestolo di brodo, coprire e cuocere 1 ora e 15 min, aggiungendo brodo quando si asciuga, finché il coniglio è molto tenero.",
           "Togliere rosmarino, salvia e aglio e sfilacciare la carne nel sugo con una forchetta. Regolare di sale e pepe.",
-          "Cuocere le pappardelle in acqua salata per 3–4 min e saltarle nel sugo con un goccio di acqua di cottura. Servire, con parmigiano a piacere."
+          "Cuocere le pappardelle in acqua salata per 3–4 min (o secondo la confezione) e saltarle nel sugo con un goccio di acqua di cottura. Servire, con parmigiano a piacere."
         ]
       }
     }
@@ -2968,7 +2968,7 @@
       "Pour in the wine and let it evaporate.",
       "Stir in the passata and tomato paste, cover and simmer over the lowest heat for about 2 hours, adding a little stock whenever it gets dry.",
       "Pour in the milk 30 min before the end and let it be absorbed. Season with salt and pepper.",
-      "Cook the tagliatelle in salted water for 2–3 min and toss them in the ragù with a little cooking water. Serve, with Parmigiano if you like."
+      "Cook the tagliatelle in salted water for 2–3 min (or as the packet says) and toss them in the ragù with a little cooking water. Serve, with Parmigiano if you like."
     ],
     "translations": {
       "fr": {
@@ -2979,7 +2979,7 @@
           "Déglacer au vin et le laisser s'évaporer.",
           "Incorporer la passata et le concentré de tomate, couvrir et laisser mijoter à feu très doux environ 2 heures, en ajoutant un peu de bouillon chaque fois que ça devient sec.",
           "Verser le lait 30 min avant la fin et le laisser absorber. Saler et poivrer.",
-          "Cuire les tagliatelle dans l'eau salée 2 à 3 min et les mélanger au ragù avec un peu d'eau de cuisson. Servir, avec du parmesan si on le souhaite."
+          "Cuire les tagliatelle dans l'eau salée 2 à 3 min (ou selon le paquet) et les mélanger au ragù avec un peu d'eau de cuisson. Servir, avec du parmesan si on le souhaite."
         ]
       },
       "it": {
@@ -2990,7 +2990,7 @@
           "Sfumare con il vino e farlo evaporare.",
           "Unire passata e concentrato, coprire e cuocere a fuoco minimo per circa 2 ore, aggiungendo poco brodo ogni volta che si asciuga.",
           "Versare il latte 30 min prima della fine e lasciarlo assorbire. Regolare di sale e pepe.",
-          "Cuocere le tagliatelle in acqua salata per 2–3 min e condirle con il ragù e poca acqua di cottura. Servire, con parmigiano a piacere."
+          "Cuocere le tagliatelle in acqua salata per 2–3 min (o secondo la confezione) e condirle con il ragù e poca acqua di cottura. Servire, con parmigiano a piacere."
         ]
       }
     }
@@ -3057,7 +3057,7 @@
     "steps": [
       "Clean the porcini with a damp cloth and a small knife, without washing them, and slice them.",
       "Gently fry the garlic in the oil for 1 min, then add the porcini and cook over high heat for 5–6 min until golden. Season with salt and pepper and remove the garlic.",
-      "Cook the tagliatelle in salted water for 2–3 min.",
+      "Cook the tagliatelle in salted water for 2–3 min (or as the packet says).",
       "Toss them in the pan with the porcini, half the parsley, a ladle of cooking water (and the butter) for 1 min.",
       "Serve with the rest of the parsley."
     ],
@@ -3067,7 +3067,7 @@
         "steps": [
           "Nettoyer les cèpes avec un linge humide et un petit couteau, sans les laver, et les émincer.",
           "Faire revenir doucement l'ail dans l'huile 1 min, puis ajouter les cèpes et cuire à feu vif 5 à 6 min jusqu'à ce qu'ils soient dorés. Saler, poivrer et retirer l'ail.",
-          "Cuire les tagliatelle dans l'eau salée 2 à 3 min.",
+          "Cuire les tagliatelle dans l'eau salée 2 à 3 min (ou selon le paquet).",
           "Les faire sauter 1 min dans la poêle avec les cèpes, la moitié du persil, une louche d'eau de cuisson (et le beurre).",
           "Servir avec le reste du persil."
         ]
@@ -3077,7 +3077,7 @@
         "steps": [
           "Pulire i porcini con un panno umido e un coltellino, senza lavarli, e affettarli.",
           "Soffriggere dolcemente l'aglio nell'olio per 1 min, poi aggiungere i porcini e cuocere a fuoco vivo per 5–6 min finché sono dorati. Regolare di sale e pepe e togliere l'aglio.",
-          "Cuocere le tagliatelle in acqua salata per 2–3 min.",
+          "Cuocere le tagliatelle in acqua salata per 2–3 min (o secondo la confezione).",
           "Saltarle 1 min in padella con i porcini, metà del prezzemolo, un mestolo di acqua di cottura (e il burro).",
           "Servire con il resto del prezzemolo."
         ]
@@ -3149,7 +3149,7 @@
       "Gently fry the onion in the oil for 6 min.",
       "Add the sausage, crumbling it, and brown it for 5 min.",
       "Pour in the wine and let it evaporate, then add the passata and simmer for 15 min.",
-      "Cook the gramigna in salted water until al dente and toss it in the sauce with a splash of cooking water.",
+      "Cook the gramigna in salted water until al dente (check the packet time) and toss it in the sauce with a splash of cooking water.",
       "Off the heat, stir in half the Parmigiano and serve with the rest and black pepper."
     ],
     "translations": {
@@ -3159,7 +3159,7 @@
           "Faire revenir doucement l'oignon dans l'huile 6 min.",
           "Ajouter la saucisse en l'émiettant et la faire dorer 5 min.",
           "Déglacer au vin et le laisser s'évaporer, puis ajouter la passata et laisser mijoter 15 min.",
-          "Cuire la gramigna dans l'eau salée jusqu'à al dente et la faire sauter dans la sauce avec un peu d'eau de cuisson.",
+          "Cuire la gramigna dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet) et la faire sauter dans la sauce avec un peu d'eau de cuisson.",
           "Hors du feu, incorporer la moitié du parmesan et servir avec le reste et du poivre noir."
         ]
       },
@@ -3169,7 +3169,7 @@
           "Soffriggere dolcemente la cipolla nell'olio per 6 min.",
           "Aggiungere la salsiccia sbriciolata e rosolarla 5 min.",
           "Sfumare con il vino e farlo evaporare, poi aggiungere la passata e cuocere 15 min.",
-          "Cuocere la gramigna in acqua salata fino al dente e saltarla nel sugo con un goccio di acqua di cottura.",
+          "Cuocere la gramigna in acqua salata fino al dente (vedi il tempo indicato sulla confezione) e saltarla nel sugo con un goccio di acqua di cottura.",
           "Fuori dal fuoco, mantecare con metà del parmigiano e servire con il resto e pepe nero."
         ]
       }
@@ -3332,7 +3332,7 @@
     "steps": [
       "Cook the onions in the oil with 3 tbsp water over the lowest heat, covered, for 25 min, until very soft and pale, adding water if they start to colour.",
       "Add the anchovies and stir until they melt into the onions, 3–4 min, to make a smooth sauce.",
-      "Cook the bigoli in lightly salted water until al dente.",
+      "Cook the bigoli in lightly salted water until al dente (check the packet time).",
       "Toss the bigoli in the sauce with a splash of cooking water.",
       "Serve with black pepper (and parsley)."
     ],
@@ -3342,7 +3342,7 @@
         "steps": [
           "Cuire les oignons dans l'huile avec 3 c. à soupe d'eau à feu très doux, à couvert, 25 min, jusqu'à ce qu'ils soient très tendres et pâles, en ajoutant de l'eau s'ils commencent à colorer.",
           "Ajouter les anchois et remuer jusqu'à ce qu'ils fondent dans les oignons, 3 à 4 min, pour obtenir une sauce lisse.",
-          "Cuire les bigoli dans l'eau légèrement salée jusqu'à al dente.",
+          "Cuire les bigoli dans l'eau légèrement salée jusqu'à al dente (voir le temps indiqué sur le paquet).",
           "Les faire sauter dans la sauce avec un peu d'eau de cuisson.",
           "Servir avec du poivre noir (et du persil)."
         ]
@@ -3352,7 +3352,7 @@
         "steps": [
           "Cuocere le cipolle nell'olio con 3 cucchiai d'acqua a fuoco minimo, coperte, per 25 min, finché sono molto morbide e chiare, aggiungendo acqua se iniziano a colorire.",
           "Aggiungere le acciughe e mescolare finché si sciolgono nelle cipolle, 3–4 min, fino a ottenere una salsa liscia.",
-          "Cuocere i bigoli in acqua poco salata fino al dente.",
+          "Cuocere i bigoli in acqua poco salata fino al dente (vedi il tempo indicato sulla confezione).",
           "Saltarli nella salsa con un goccio di acqua di cottura.",
           "Servire con pepe nero (e prezzemolo)."
         ]
@@ -3611,7 +3611,7 @@
       "Mix the meat with the egg, Parmigiano, nutmeg, salt and pepper and roll it into tiny meatballs, the size of a chickpea.",
       "Gently fry the onion in the oil for 6 min, then add the passata, a pinch of salt and the basil and simmer for 15 min.",
       "Drop the meatballs into the sauce and simmer for 20 min more, shaking the pan instead of stirring so they keep their shape.",
-      "Cook the pasta in salted water until al dente and toss it gently in the sauce.",
+      "Cook the pasta in salted water until al dente (check the packet time) and toss it gently in the sauce.",
       "Serve with Pecorino."
     ],
     "translations": {
@@ -3621,7 +3621,7 @@
           "Mélanger la viande avec l'œuf, le parmesan, la muscade, du sel et du poivre et former de toutes petites boulettes, de la taille d'un pois chiche.",
           "Faire revenir doucement l'oignon dans l'huile 6 min, puis ajouter la passata, une pincée de sel et le basilic et laisser mijoter 15 min.",
           "Déposer les boulettes dans la sauce et laisser mijoter encore 20 min en secouant la poêle au lieu de remuer, pour qu'elles gardent leur forme.",
-          "Cuire les pâtes dans l'eau salée jusqu'à al dente et les mélanger délicatement à la sauce.",
+          "Cuire les pâtes dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet) et les mélanger délicatement à la sauce.",
           "Servir avec du pecorino."
         ]
       },
@@ -3631,7 +3631,7 @@
           "Impastare la carne con l'uovo, il parmigiano, la noce moscata, sale e pepe e formare delle pallottine piccolissime, grandi come un cece.",
           "Soffriggere dolcemente la cipolla nell'olio per 6 min, poi aggiungere la passata, un pizzico di sale e il basilico e cuocere 15 min.",
           "Unire le pallottine al sugo e cuocere altri 20 min, scuotendo la pentola invece di mescolare perché restino intere.",
-          "Cuocere la pasta in acqua salata fino al dente e condirla delicatamente con il sugo.",
+          "Cuocere la pasta in acqua salata fino al dente (vedi il tempo indicato sulla confezione) e condirla delicatamente con il sugo.",
           "Servire con il pecorino."
         ]
       }
@@ -3715,7 +3715,7 @@
       "Stir in the tomato paste, then the passata, the basil and a pinch of salt.",
       "Cook over the lowest heat, half covered, for at least 4 hours, so it barely bubbles. Stir now and then and add a splash of water if it gets too thick. The sauce should turn dark and glossy.",
       "Lift out the meat and keep it warm for a second course.",
-      "Cook the paccheri in salted water until al dente, toss them in some of the ragù and serve with more ragù on top (and Parmigiano, if you like)."
+      "Cook the paccheri in salted water until al dente (check the packet time), toss them in some of the ragù and serve with more ragù on top (and Parmigiano, if you like)."
     ],
     "translations": {
       "fr": {
@@ -3726,7 +3726,7 @@
           "Incorporer le concentré de tomate, puis la passata, le basilic et une pincée de sel.",
           "Cuire à feu très doux, à demi couvert, au moins 4 heures, en frémissant à peine. Remuer de temps en temps et ajouter un peu d'eau si ça devient trop épais. La sauce doit devenir sombre et brillante.",
           "Retirer la viande et la garder au chaud pour un second plat.",
-          "Cuire les paccheri dans l'eau salée jusqu'à al dente, les mélanger avec une partie du ragù et servir avec encore du ragù par-dessus (et du parmesan, si on le souhaite)."
+          "Cuire les paccheri dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet), les mélanger avec une partie du ragù et servir avec encore du ragù par-dessus (et du parmesan, si on le souhaite)."
         ]
       },
       "it": {
@@ -3737,7 +3737,7 @@
           "Unire il concentrato, poi la passata, il basilico e un pizzico di sale.",
           "Cuocere a fuoco minimo, semicoperto, per almeno 4 ore, così che pippi appena. Mescolare ogni tanto e aggiungere un goccio d'acqua se si addensa troppo. Il sugo deve diventare scuro e lucido.",
           "Togliere la carne e tenerla in caldo per il secondo.",
-          "Cuocere i paccheri in acqua salata fino al dente, condirli con parte del ragù e servire con altro ragù sopra (e parmigiano, a piacere)."
+          "Cuocere i paccheri in acqua salata fino al dente (vedi il tempo indicato sulla confezione), condirli con parte del ragù e servire con altro ragù sopra (e parmigiano, a piacere)."
         ]
       }
     }
@@ -3807,7 +3807,7 @@
     "steps": [
       "Gently fry the garlic and chilli in the oil for 1 min.",
       "Add the cherry tomatoes with a pinch of salt and cook over high heat for 8 min, pressing them so they release their juice. Remove the garlic.",
-      "Cook the spaghetti in salted water until 1 min short of al dente and finish them in the sauce with a ladle of cooking water.",
+      "Cook the spaghetti in salted water until 1 min short of the packet time and finish them in the sauce with a ladle of cooking water.",
       "Off the heat, add both cheeses and the basil and toss hard until creamy.",
       "Serve."
     ],
@@ -3817,7 +3817,7 @@
         "steps": [
           "Faire revenir doucement l'ail et le piment dans l'huile 1 min.",
           "Ajouter les tomates cerises avec une pincée de sel et cuire à feu vif 8 min en les pressant pour qu'elles rendent leur jus. Retirer l'ail.",
-          "Cuire les spaghetti dans l'eau salée jusqu'à 1 min avant al dente et finir la cuisson dans la sauce avec une louche d'eau de cuisson.",
+          "Cuire les spaghetti dans l'eau salée jusqu'à 1 min avant la fin du temps indiqué sur le paquet et finir la cuisson dans la sauce avec une louche d'eau de cuisson.",
           "Hors du feu, ajouter les deux fromages et le basilic et mélanger vigoureusement jusqu'à ce que ce soit crémeux.",
           "Servir."
         ]
@@ -3827,7 +3827,7 @@
         "steps": [
           "Soffriggere dolcemente aglio e peperoncino nell'olio per 1 min.",
           "Aggiungere i pomodorini con un pizzico di sale e cuocere a fuoco vivo per 8 min, schiacciandoli perché rilascino il succo. Togliere l'aglio.",
-          "Cuocere gli spaghetti in acqua salata fino a 1 min prima del dente e terminare la cottura nel sugo con un mestolo di acqua di cottura.",
+          "Cuocere gli spaghetti in acqua salata fino a 1 min prima della fine del tempo indicato sulla confezione e terminare la cottura nel sugo con un mestolo di acqua di cottura.",
           "Fuori dal fuoco, aggiungere i due formaggi e il basilico e mantecare energicamente finché è cremoso.",
           "Servire."
         ]
@@ -3896,7 +3896,7 @@
     "steps": [
       "Gently fry the garlic and chilli in the oil for 2 min.",
       "Add the cherry tomatoes and cook over high heat for 5 min, until they just collapse. Remove the garlic.",
-      "Cook the vermicelli in salted water until 1 min short of al dente.",
+      "Cook the vermicelli in salted water until 1 min short of the packet time.",
       "Finish them in the pan with a ladle of cooking water and half the parsley, tossing until the sauce is glossy.",
       "Serve with the rest of the parsley and black pepper."
     ],
@@ -3906,7 +3906,7 @@
         "steps": [
           "Faire revenir doucement l'ail et le piment dans l'huile 2 min.",
           "Ajouter les tomates cerises et cuire à feu vif 5 min, jusqu'à ce qu'elles commencent à éclater. Retirer l'ail.",
-          "Cuire les vermicelli dans l'eau salée jusqu'à 1 min avant al dente.",
+          "Cuire les vermicelli dans l'eau salée jusqu'à 1 min avant la fin du temps indiqué sur le paquet.",
           "Finir la cuisson dans la poêle avec une louche d'eau de cuisson et la moitié du persil, en mélangeant jusqu'à ce que la sauce soit brillante.",
           "Servir avec le reste du persil et du poivre noir."
         ]
@@ -3916,7 +3916,7 @@
         "steps": [
           "Soffriggere dolcemente aglio e peperoncino nell'olio per 2 min.",
           "Aggiungere i pomodorini e cuocere a fuoco vivo per 5 min, finché appassiscono appena. Togliere l'aglio.",
-          "Cuocere i vermicelli in acqua salata fino a 1 min prima del dente.",
+          "Cuocere i vermicelli in acqua salata fino a 1 min prima della fine del tempo indicato sulla confezione.",
           "Terminare la cottura in padella con un mestolo di acqua di cottura e metà del prezzemolo, saltando finché il sugo è lucido.",
           "Servire con il resto del prezzemolo e pepe nero."
         ]
@@ -4074,7 +4074,7 @@
       "In the same pan, gently fry the garlic and chilli in the rest of the oil for 1 min.",
       "Add the raw friarielli with a pinch of salt, cover and cook for 10 min, stirring now and then, until tender. Remove the garlic.",
       "Put the sausage back.",
-      "Cook the pasta in salted water until al dente and toss it in the pan with a splash of cooking water. Serve, with Pecorino if you like."
+      "Cook the pasta in salted water until al dente (check the packet time) and toss it in the pan with a splash of cooking water. Serve, with Pecorino if you like."
     ],
     "translations": {
       "fr": {
@@ -4084,7 +4084,7 @@
           "Dans la même poêle, faire revenir doucement l'ail et le piment dans le reste de l'huile 1 min.",
           "Ajouter les friarielli crus avec une pincée de sel, couvrir et cuire 10 min en remuant de temps en temps, jusqu'à ce qu'ils soient tendres. Retirer l'ail.",
           "Remettre la saucisse.",
-          "Cuire les pâtes dans l'eau salée jusqu'à al dente et les faire sauter dans la poêle avec un peu d'eau de cuisson. Servir, avec du pecorino si on le souhaite."
+          "Cuire les pâtes dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet) et les faire sauter dans la poêle avec un peu d'eau de cuisson. Servir, avec du pecorino si on le souhaite."
         ]
       },
       "it": {
@@ -4094,7 +4094,7 @@
           "Nella stessa padella, soffriggere dolcemente aglio e peperoncino nel resto dell'olio per 1 min.",
           "Aggiungere i friarielli crudi con un pizzico di sale, coprire e cuocere 10 min mescolando ogni tanto, finché sono teneri. Togliere l'aglio.",
           "Rimettere la salsiccia.",
-          "Cuocere la pasta in acqua salata fino al dente e saltarla in padella con un goccio di acqua di cottura. Servire, con pecorino a piacere."
+          "Cuocere la pasta in acqua salata fino al dente (vedi il tempo indicato sulla confezione) e saltarla in padella con un goccio di acqua di cottura. Servire, con pecorino a piacere."
         ]
       }
     }
@@ -4169,7 +4169,7 @@
       "Gently fry the garlic and chilli in the oil for 1 min, then add the octopus and stir for 3 min.",
       "Add the tomatoes, olives, capers and half the parsley, crush the tomatoes, cover and cook over the lowest heat for about 1 hour, until the octopus is tender. Do not add salt until the end.",
       "Uncover and cook for 5 min more if the sauce is thin. Taste for salt and remove the garlic.",
-      "Cook the linguine in salted water until 1 min short of al dente and finish them in the sauce with a little cooking water.",
+      "Cook the linguine in salted water until 1 min short of the packet time and finish them in the sauce with a little cooking water.",
       "Serve with the rest of the parsley."
     ],
     "translations": {
@@ -4179,7 +4179,7 @@
           "Faire revenir doucement l'ail et le piment dans l'huile 1 min, puis ajouter le poulpe et remuer 3 min.",
           "Ajouter les tomates, les olives, les câpres et la moitié du persil, écraser les tomates, couvrir et cuire à feu très doux environ 1 heure, jusqu'à ce que le poulpe soit tendre. Ne saler qu'à la fin.",
           "Découvrir et cuire encore 5 min si la sauce est liquide. Rectifier le sel et retirer l'ail.",
-          "Cuire les linguine dans l'eau salée jusqu'à 1 min avant al dente et finir la cuisson dans la sauce avec un peu d'eau de cuisson.",
+          "Cuire les linguine dans l'eau salée jusqu'à 1 min avant la fin du temps indiqué sur le paquet et finir la cuisson dans la sauce avec un peu d'eau de cuisson.",
           "Servir avec le reste du persil."
         ]
       },
@@ -4189,7 +4189,7 @@
           "Soffriggere dolcemente aglio e peperoncino nell'olio per 1 min, poi aggiungere il polpo e mescolare 3 min.",
           "Aggiungere pomodori, olive, capperi e metà del prezzemolo, schiacciare i pomodori, coprire e cuocere a fuoco minimo per circa 1 ora, finché il polpo è tenero. Non salare fino alla fine.",
           "Scoprire e cuocere altri 5 min se il sugo è liquido. Regolare di sale e togliere l'aglio.",
-          "Cuocere le linguine in acqua salata fino a 1 min prima del dente e terminare la cottura nel sugo con poca acqua di cottura.",
+          "Cuocere le linguine in acqua salata fino a 1 min prima della fine del tempo indicato sulla confezione e terminare la cottura nel sugo con poca acqua di cottura.",
           "Servire con il resto del prezzemolo."
         ]
       }
@@ -4251,7 +4251,7 @@
       }
     ],
     "steps": [
-      "Cook the spaghetti in salted water until al dente, drain them and let them cool a little (or use leftovers).",
+      "Cook the spaghetti in salted water until al dente (check the packet time), drain them and let them cool a little (or use leftovers).",
       "Beat the eggs with both cheeses and plenty of pepper, then mix in the spaghetti so every strand is coated.",
       "Heat the oil in a 22–24 cm non-stick pan, pour in the spaghetti and press them flat.",
       "Cook over medium-low heat for 8–10 min until a golden crust forms underneath.",
@@ -4262,7 +4262,7 @@
       "fr": {
         "title": "Frittata di maccheroni (omelette de spaghetti)",
         "steps": [
-          "Cuire les spaghetti dans l'eau salée jusqu'à al dente, les égoutter et les laisser tiédir (ou utiliser des restes).",
+          "Cuire les spaghetti dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet), les égoutter et les laisser tiédir (ou utiliser des restes).",
           "Battre les œufs avec les deux fromages et beaucoup de poivre, puis y mélanger les spaghetti pour bien les enrober.",
           "Chauffer l'huile dans une poêle antiadhésive de 22 à 24 cm, verser les spaghetti et les tasser.",
           "Cuire à feu moyen-doux 8 à 10 min jusqu'à ce qu'une croûte dorée se forme dessous.",
@@ -4273,7 +4273,7 @@
       "it": {
         "title": "Frittata di maccheroni",
         "steps": [
-          "Cuocere gli spaghetti in acqua salata fino al dente, scolarli e lasciarli intiepidire (o usare degli avanzi).",
+          "Cuocere gli spaghetti in acqua salata fino al dente (vedi il tempo indicato sulla confezione), scolarli e lasciarli intiepidire (o usare degli avanzi).",
           "Sbattere le uova con i due formaggi e abbondante pepe, poi unire gli spaghetti in modo che ogni filo sia condito.",
           "Scaldare l'olio in una padella antiaderente da 22–24 cm, versare gli spaghetti e pressarli.",
           "Cuocere a fuoco medio-basso per 8–10 min finché si forma una crosta dorata sotto.",
@@ -4440,7 +4440,7 @@
       "Pour in the wine and let it evaporate. Add the passata, if using, and a ladle of hot water.",
       "Cover and simmer for 20 min until the cuttlefish is tender, adding water if it dries.",
       "Stir in the ink with a few spoonfuls of water and cook for 2 min. Remove the garlic and check the salt.",
-      "Cook the spaghetti in salted water until 1 min short of al dente and finish them in the black sauce with a splash of cooking water.",
+      "Cook the spaghetti in salted water until 1 min short of the packet time and finish them in the black sauce with a splash of cooking water.",
       "Serve with parsley."
     ],
     "translations": {
@@ -4451,7 +4451,7 @@
           "Déglacer au vin et le laisser s'évaporer. Ajouter la passata, si utilisée, et une louche d'eau chaude.",
           "Couvrir et laisser mijoter 20 min jusqu'à ce que la seiche soit tendre, en ajoutant de l'eau si ça sèche.",
           "Incorporer l'encre avec quelques cuillerées d'eau et cuire 2 min. Retirer l'ail et rectifier le sel.",
-          "Cuire les spaghetti dans l'eau salée jusqu'à 1 min avant al dente et finir la cuisson dans la sauce noire avec un peu d'eau de cuisson.",
+          "Cuire les spaghetti dans l'eau salée jusqu'à 1 min avant la fin du temps indiqué sur le paquet et finir la cuisson dans la sauce noire avec un peu d'eau de cuisson.",
           "Servir avec le persil."
         ]
       },
@@ -4462,7 +4462,7 @@
           "Sfumare con il vino e farlo evaporare. Aggiungere la passata, se si usa, e un mestolo di acqua calda.",
           "Coprire e cuocere 20 min finché le seppie sono tenere, aggiungendo acqua se si asciuga.",
           "Unire il nero con qualche cucchiaio d'acqua e cuocere 2 min. Togliere l'aglio e regolare di sale.",
-          "Cuocere gli spaghetti in acqua salata fino a 1 min prima del dente e terminare la cottura nel sugo nero con un goccio di acqua di cottura.",
+          "Cuocere gli spaghetti in acqua salata fino a 1 min prima della fine del tempo indicato sulla confezione e terminare la cottura nel sugo nero con un goccio di acqua di cottura.",
           "Servire con il prezzemolo."
         ]
       }
@@ -4649,7 +4649,7 @@
       "Pour in the wine and let it evaporate, then add the passata, the basil and a glass of water.",
       "Cover and simmer over the lowest heat for 2 hours, turning the rolls now and then, until the sauce is thick and the meat tender.",
       "Lift out the braciole and keep them warm for a second course.",
-      "Cook the orecchiette in salted water until al dente, toss them with the sauce and serve with the rest of the Pecorino."
+      "Cook the orecchiette in salted water until al dente (check the packet time), toss them with the sauce and serve with the rest of the Pecorino."
     ],
     "translations": {
       "fr": {
@@ -4660,7 +4660,7 @@
           "Déglacer au vin et le laisser s'évaporer, puis ajouter la passata, le basilic et un verre d'eau.",
           "Couvrir et laisser mijoter à feu très doux 2 heures en retournant les roulés de temps en temps, jusqu'à ce que la sauce soit épaisse et la viande tendre.",
           "Retirer les braciole et les garder au chaud pour un second plat.",
-          "Cuire les orecchiette dans l'eau salée jusqu'à al dente, les mélanger à la sauce et servir avec le reste du pecorino."
+          "Cuire les orecchiette dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet), les mélanger à la sauce et servir avec le reste du pecorino."
         ]
       },
       "it": {
@@ -4671,7 +4671,7 @@
           "Sfumare con il vino e farlo evaporare, poi aggiungere la passata, il basilico e un bicchiere d'acqua.",
           "Coprire e cuocere a fuoco minimo per 2 ore, girando ogni tanto le braciole, finché il sugo è denso e la carne tenera.",
           "Togliere le braciole e tenerle in caldo per il secondo.",
-          "Cuocere le orecchiette in acqua salata fino al dente, condirle con il sugo e servire con il resto del pecorino."
+          "Cuocere le orecchiette in acqua salata fino al dente (vedi il tempo indicato sulla confezione), condirle con il sugo e servire con il resto del pecorino."
         ]
       }
     }
@@ -4754,7 +4754,7 @@
       "Pour in the wine and let it evaporate.",
       "Add the tomatoes, the chilli and a pinch of salt, cover and simmer for 40 min.",
       "Add the peppers and cook for 25 min more, until the lamb is tender and the sauce thick. Remove the garlic and bay leaf.",
-      "Cook the pasta in salted water until al dente and toss it in the ragù.",
+      "Cook the pasta in salted water until al dente (check the packet time) and toss it in the ragù.",
       "Serve with Pecorino and pepper."
     ],
     "translations": {
@@ -4765,7 +4765,7 @@
           "Déglacer au vin et le laisser s'évaporer.",
           "Ajouter les tomates, le piment et une pincée de sel, couvrir et laisser mijoter 40 min.",
           "Ajouter les poivrons et cuire encore 25 min, jusqu'à ce que l'agneau soit tendre et la sauce épaisse. Retirer l'ail et le laurier.",
-          "Cuire les pâtes dans l'eau salée jusqu'à al dente et les mélanger au ragù.",
+          "Cuire les pâtes dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet) et les mélanger au ragù.",
           "Servir avec du pecorino et du poivre."
         ]
       },
@@ -4776,7 +4776,7 @@
           "Sfumare con il vino e farlo evaporare.",
           "Aggiungere i pomodori, il peperoncino e un pizzico di sale, coprire e cuocere 40 min.",
           "Aggiungere i peperoni e cuocere altri 25 min, finché l'agnello è tenero e il sugo denso. Togliere aglio e alloro.",
-          "Cuocere la pasta in acqua salata fino al dente e condirla con il ragù.",
+          "Cuocere la pasta in acqua salata fino al dente (vedi il tempo indicato sulla confezione) e condirla con il ragù.",
           "Servire con pecorino e pepe."
         ]
       }
@@ -4859,7 +4859,7 @@
       "Gently fry the onion in the oil for 5 min.",
       "Add the eggplant, zucchini and pepper with a pinch of salt and cook over medium heat for 10 min, stirring, until soft and lightly golden.",
       "Add the tomatoes, crush them and simmer for 15 min. Tear in the basil.",
-      "Cook the pasta in salted water until al dente and toss it in the sauce with a splash of cooking water.",
+      "Cook the pasta in salted water until al dente (check the packet time) and toss it in the sauce with a splash of cooking water.",
       "Serve with spoonfuls of ricotta, the Pecorino and black pepper."
     ],
     "translations": {
@@ -4869,7 +4869,7 @@
           "Faire revenir doucement l'oignon dans l'huile 5 min.",
           "Ajouter l'aubergine, la courgette et le poivron avec une pincée de sel et cuire à feu moyen 10 min en remuant, jusqu'à ce qu'ils soient tendres et légèrement dorés.",
           "Ajouter les tomates, les écraser et laisser mijoter 15 min. Ajouter le basilic déchiré.",
-          "Cuire les pâtes dans l'eau salée jusqu'à al dente et les faire sauter dans la sauce avec un peu d'eau de cuisson.",
+          "Cuire les pâtes dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet) et les faire sauter dans la sauce avec un peu d'eau de cuisson.",
           "Servir avec des cuillerées de ricotta, le pecorino et du poivre noir."
         ]
       },
@@ -4879,7 +4879,7 @@
           "Soffriggere dolcemente la cipolla nell'olio per 5 min.",
           "Aggiungere melanzana, zucchina e peperone con un pizzico di sale e cuocere a fuoco medio per 10 min mescolando, finché sono morbidi e appena dorati.",
           "Aggiungere i pomodori, schiacciarli e cuocere 15 min. Spezzettare il basilico.",
-          "Cuocere la pasta in acqua salata fino al dente e saltarla nel sugo con un goccio di acqua di cottura.",
+          "Cuocere la pasta in acqua salata fino al dente (vedi il tempo indicato sulla confezione) e saltarla nel sugo con un goccio di acqua di cottura.",
           "Servire con cucchiaiate di ricotta, il pecorino e pepe nero."
         ]
       }
@@ -4955,7 +4955,7 @@
       "Gently fry the garlic and chilli in the oil for 1 min, then add the scampi and cook over high heat for 2 min.",
       "Pour in the wine and let it evaporate, then add the tomatoes, the breadcrumbs, half the parsley and a pinch of salt.",
       "Simmer for 8 min until the sauce thickens.",
-      "Cook the spaghetti in salted water until 1 min short of al dente and finish them in the sauce with a splash of cooking water.",
+      "Cook the spaghetti in salted water until 1 min short of the packet time and finish them in the sauce with a splash of cooking water.",
       "Serve with the scampi on top and the rest of the parsley."
     ],
     "translations": {
@@ -4966,7 +4966,7 @@
           "Faire revenir doucement l'ail et le piment dans l'huile 1 min, puis ajouter les langoustines et cuire à feu vif 2 min.",
           "Déglacer au vin et le laisser s'évaporer, puis ajouter les tomates, la chapelure, la moitié du persil et une pincée de sel.",
           "Laisser mijoter 8 min jusqu'à ce que la sauce épaississe.",
-          "Cuire les spaghetti dans l'eau salée jusqu'à 1 min avant al dente et finir la cuisson dans la sauce avec un peu d'eau de cuisson.",
+          "Cuire les spaghetti dans l'eau salée jusqu'à 1 min avant la fin du temps indiqué sur le paquet et finir la cuisson dans la sauce avec un peu d'eau de cuisson.",
           "Servir avec les langoustines par-dessus et le reste du persil."
         ]
       },
@@ -4977,7 +4977,7 @@
           "Soffriggere dolcemente aglio e peperoncino nell'olio per 1 min, poi aggiungere gli scampi e cuocere a fuoco vivo per 2 min.",
           "Sfumare con il vino e farlo evaporare, poi aggiungere i pomodori, il pangrattato, metà del prezzemolo e un pizzico di sale.",
           "Cuocere 8 min finché il sugo si addensa.",
-          "Cuocere gli spaghetti in acqua salata fino a 1 min prima del dente e terminare la cottura nel sugo con un goccio di acqua di cottura.",
+          "Cuocere gli spaghetti in acqua salata fino a 1 min prima della fine del tempo indicato sulla confezione e terminare la cottura nel sugo con un goccio di acqua di cottura.",
           "Servire con gli scampi sopra e il resto del prezzemolo."
         ]
       }
@@ -5064,7 +5064,7 @@
       "Gently fry the onion, carrot, celery and garlic in the oil for 10 min.",
       "Add the beef and brown it well, breaking it up, for 10 min. Pour in the wine and let it evaporate.",
       "Add the tomatoes, crush them, season and simmer, covered, for 1 hour 15 min, adding a little stock when it dries.",
-      "Cook the penne in salted water until 3 min short of al dente.",
+      "Cook the penne in salted water until 3 min short of the packet time.",
       "Drain them into the ragù and finish cooking them there over medium heat for 3 min, stirring and dragging them through the sauce with a ladle of stock or cooking water until they are coated and the sauce clings.",
       "Off the heat, stir in the Parmigiano and serve."
     ],
@@ -5075,7 +5075,7 @@
           "Faire revenir doucement l'oignon, la carotte, le céleri et l'ail dans l'huile 10 min.",
           "Ajouter le bœuf et le faire bien dorer en l'émiettant 10 min. Déglacer au vin et le laisser s'évaporer.",
           "Ajouter les tomates, les écraser, assaisonner et laisser mijoter à couvert 1 h 15 en ajoutant un peu de bouillon quand ça sèche.",
-          "Cuire les penne dans l'eau salée jusqu'à 3 min avant al dente.",
+          "Cuire les penne dans l'eau salée jusqu'à 3 min avant la fin du temps indiqué sur le paquet.",
           "Les égoutter dans le ragù et finir la cuisson 3 min à feu moyen, en remuant et en les traînant dans la sauce avec une louche de bouillon ou d'eau de cuisson jusqu'à ce qu'elles soient bien enrobées.",
           "Hors du feu, incorporer le parmesan et servir."
         ]
@@ -5086,7 +5086,7 @@
           "Soffriggere dolcemente cipolla, carota, sedano e aglio nell'olio per 10 min.",
           "Aggiungere il macinato e rosolarlo bene, sgranandolo, per 10 min. Sfumare con il vino e farlo evaporare.",
           "Aggiungere i pomodori, schiacciarli, regolare di sale e pepe e cuocere coperto per 1 ora e 15 min, aggiungendo poco brodo quando si asciuga.",
-          "Cuocere le penne in acqua salata fino a 3 min prima del dente.",
+          "Cuocere le penne in acqua salata fino a 3 min prima della fine del tempo indicato sulla confezione.",
           "Scolarle nel ragù e terminare la cottura lì a fuoco medio per 3 min, mescolando e strascicandole nel sugo con un mestolo di brodo o acqua di cottura finché sono ben condite.",
           "Fuori dal fuoco, unire il parmigiano e servire."
         ]
@@ -5143,7 +5143,7 @@
     ],
     "steps": [
       "Melt the butter in a large pan over low heat, add the prosciutto and warm it for 2 min without letting it crisp.",
-      "Cook the tagliatelle in salted water for 2–3 min.",
+      "Cook the tagliatelle in salted water for 2–3 min (or as the packet says).",
       "Lift them into the pan with a ladle of cooking water and toss for 30 seconds.",
       "Off the heat, add the Parmigiano and toss until glossy.",
       "Serve with pepper."
@@ -5153,7 +5153,7 @@
         "title": "Tagliatelle au jambon de Parme",
         "steps": [
           "Faire fondre le beurre dans une grande poêle à feu doux, ajouter le jambon et le réchauffer 2 min sans le laisser croustiller.",
-          "Cuire les tagliatelle dans l'eau salée 2 à 3 min.",
+          "Cuire les tagliatelle dans l'eau salée 2 à 3 min (ou selon le paquet).",
           "Les transférer dans la poêle avec une louche d'eau de cuisson et mélanger 30 secondes.",
           "Hors du feu, ajouter le parmesan et mélanger jusqu'à ce que ce soit brillant.",
           "Servir poivré."
@@ -5163,7 +5163,7 @@
         "title": "Tagliatelle al prosciutto",
         "steps": [
           "Sciogliere il burro in una padella larga a fuoco basso, aggiungere il prosciutto e scaldarlo 2 min senza farlo diventare croccante.",
-          "Cuocere le tagliatelle in acqua salata per 2–3 min.",
+          "Cuocere le tagliatelle in acqua salata per 2–3 min (o secondo la confezione).",
           "Trasferirle in padella con un mestolo di acqua di cottura e saltarle 30 secondi.",
           "Fuori dal fuoco, aggiungere il parmigiano e mantecare finché sono lucide.",
           "Servire con pepe."
@@ -5623,7 +5623,7 @@
       "Blanch the walnuts in boiling water for 1 min and rub off as much of the skins as you can.",
       "Pound the garlic with a pinch of salt in a mortar, then the walnuts and the bread, into a smooth paste.",
       "Stir in the Parmigiano, then the oil a little at a time, and thin with a spoonful of the soaking milk if needed.",
-      "Cook the trofie in salted water until al dente and toss them with the sauce in a bowl, off the heat, adding cooking water until creamy. Serve."
+      "Cook the trofie in salted water until al dente (check the packet time) and toss them with the sauce in a bowl, off the heat, adding cooking water until creamy. Serve."
     ],
     "translations": {
       "fr": {
@@ -5633,7 +5633,7 @@
           "Blanchir les noix 1 min dans l'eau bouillante et frotter pour retirer le plus de peau possible.",
           "Piler l'ail avec une pincée de sel au mortier, puis les noix et le pain, jusqu'à obtenir une pâte lisse.",
           "Incorporer le parmesan, puis l'huile peu à peu, et détendre avec une cuillerée de lait de trempage si besoin.",
-          "Cuire les trofie dans l'eau salée jusqu'à al dente et les mélanger à la sauce dans un saladier, hors du feu, en ajoutant de l'eau de cuisson jusqu'à ce que ce soit crémeux. Servir."
+          "Cuire les trofie dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet) et les mélanger à la sauce dans un saladier, hors du feu, en ajoutant de l'eau de cuisson jusqu'à ce que ce soit crémeux. Servir."
         ]
       },
       "it": {
@@ -5643,7 +5643,7 @@
           "Sbollentare le noci 1 min e strofinarle per togliere quanta più pellicina possibile.",
           "Pestare l'aglio con un pizzico di sale nel mortaio, poi le noci e il pane, fino a ottenere una crema liscia.",
           "Unire il parmigiano, poi l'olio poco alla volta, e allungare con un cucchiaio del latte dell'ammollo se serve.",
-          "Cuocere le trofie in acqua salata fino al dente e condirle con la salsa in una ciotola, fuori dal fuoco, aggiungendo acqua di cottura finché è cremosa. Servire."
+          "Cuocere le trofie in acqua salata fino al dente (vedi il tempo indicato sulla confezione) e condirle con la salsa in una ciotola, fuori dal fuoco, aggiungendo acqua di cottura finché è cremosa. Servire."
         ]
       }
     }
@@ -5992,7 +5992,7 @@
       "Brown the sausage in the oil, breaking it up, for 5 min.",
       "Add the garlic and the mushrooms and cook over high heat for 6 min until golden.",
       "Pour in the wine and let it evaporate. Season and remove the garlic.",
-      "Cook the pasta in salted water until al dente and toss it in the pan with a splash of cooking water and the parsley.",
+      "Cook the pasta in salted water until al dente (check the packet time) and toss it in the pan with a splash of cooking water and the parsley.",
       "Serve, with parmesan if you like."
     ],
     "translations": {
@@ -6002,7 +6002,7 @@
           "Faire dorer la saucisse dans l'huile en l'émiettant 5 min.",
           "Ajouter l'ail et les champignons et cuire à feu vif 6 min jusqu'à ce qu'ils soient dorés.",
           "Déglacer au vin et le laisser s'évaporer. Assaisonner et retirer l'ail.",
-          "Cuire les pâtes dans l'eau salée jusqu'à al dente et les faire sauter dans la poêle avec un peu d'eau de cuisson et le persil.",
+          "Cuire les pâtes dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet) et les faire sauter dans la poêle avec un peu d'eau de cuisson et le persil.",
           "Servir, avec du parmesan si on le souhaite."
         ]
       },
@@ -6012,7 +6012,7 @@
           "Rosolare la salsiccia nell'olio, sbriciolandola, per 5 min.",
           "Aggiungere l'aglio e i funghi e cuocere a fuoco vivo per 6 min finché sono dorati.",
           "Sfumare con il vino e farlo evaporare. Regolare di sale e pepe e togliere l'aglio.",
-          "Cuocere la pasta in acqua salata fino al dente e saltarla in padella con un goccio di acqua di cottura e il prezzemolo.",
+          "Cuocere la pasta in acqua salata fino al dente (vedi il tempo indicato sulla confezione) e saltarla in padella con un goccio di acqua di cottura e il prezzemolo.",
           "Servire, con parmigiano a piacere."
         ]
       }
@@ -6254,7 +6254,7 @@
     "steps": [
       "Cook the eggplant in 3 tbsp oil over medium-high heat with the garlic for 12 min, stirring, until soft and golden. Salt it.",
       "Add the cherry tomatoes and the rest of the oil and cook for 8 min more. Remove the garlic and tear in the basil.",
-      "Cook the pasta in salted water until al dente and toss it in the pan with a splash of cooking water.",
+      "Cook the pasta in salted water until al dente (check the packet time) and toss it in the pan with a splash of cooking water.",
       "Serve, with a little ricotta or parmesan on top if you like."
     ],
     "translations": {
@@ -6263,7 +6263,7 @@
         "steps": [
           "Cuire l'aubergine dans 3 c. à soupe d'huile à feu moyen-vif avec l'ail 12 min en remuant, jusqu'à ce qu'elle soit tendre et dorée. Saler.",
           "Ajouter les tomates cerises et le reste de l'huile et cuire encore 8 min. Retirer l'ail et ajouter le basilic déchiré.",
-          "Cuire les pâtes dans l'eau salée jusqu'à al dente et les faire sauter dans la poêle avec un peu d'eau de cuisson.",
+          "Cuire les pâtes dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet) et les faire sauter dans la poêle avec un peu d'eau de cuisson.",
           "Servir, avec un peu de ricotta ou de parmesan par-dessus si on le souhaite."
         ]
       },
@@ -6272,7 +6272,7 @@
         "steps": [
           "Cuocere la melanzana in 3 cucchiai d'olio a fuoco medio-alto con l'aglio per 12 min, mescolando, finché è morbida e dorata. Salare.",
           "Aggiungere i pomodorini e il resto dell'olio e cuocere altri 8 min. Togliere l'aglio e spezzettare il basilico.",
-          "Cuocere la pasta in acqua salata fino al dente e saltarla in padella con un goccio di acqua di cottura.",
+          "Cuocere la pasta in acqua salata fino al dente (vedi il tempo indicato sulla confezione) e saltarla in padella con un goccio di acqua di cottura.",
           "Servire, con un po' di ricotta o parmigiano sopra a piacere."
         ]
       }
@@ -6450,7 +6450,7 @@
     "steps": [
       "Brown the sausage in the oil, breaking it up, for 5 min, then add the onion and rosemary for 3 min.",
       "Add the pumpkin, a pinch of salt and a ladle of water, cover and cook for 15 min, until the pumpkin is soft and partly breaks into a cream. Remove the rosemary.",
-      "Cook the pasta in salted water until al dente and toss it in the pan with a splash of cooking water.",
+      "Cook the pasta in salted water until al dente (check the packet time) and toss it in the pan with a splash of cooking water.",
       "Off the heat, stir in the parmesan and serve with pepper."
     ],
     "translations": {
@@ -6459,7 +6459,7 @@
         "steps": [
           "Faire dorer la saucisse dans l'huile en l'émiettant 5 min, puis ajouter l'oignon et le romarin 3 min.",
           "Ajouter la courge, une pincée de sel et une louche d'eau, couvrir et cuire 15 min, jusqu'à ce que la courge soit tendre et se défasse en partie en crème. Retirer le romarin.",
-          "Cuire les pâtes dans l'eau salée jusqu'à al dente et les faire sauter dans la poêle avec un peu d'eau de cuisson.",
+          "Cuire les pâtes dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet) et les faire sauter dans la poêle avec un peu d'eau de cuisson.",
           "Hors du feu, incorporer le parmesan et servir poivré."
         ]
       },
@@ -6468,7 +6468,7 @@
         "steps": [
           "Rosolare la salsiccia nell'olio, sbriciolandola, per 5 min, poi aggiungere cipolla e rosmarino per 3 min.",
           "Aggiungere la zucca, un pizzico di sale e un mestolo d'acqua, coprire e cuocere 15 min, finché la zucca è morbida e in parte diventa crema. Togliere il rosmarino.",
-          "Cuocere la pasta in acqua salata fino al dente e saltarla in padella con un goccio di acqua di cottura.",
+          "Cuocere la pasta in acqua salata fino al dente (vedi il tempo indicato sulla confezione) e saltarla in padella con un goccio di acqua di cottura.",
           "Fuori dal fuoco, unire il parmigiano e servire con pepe."
         ]
       }
@@ -6629,7 +6629,7 @@
       "Gently fry the onion in the oil for 5 min, add the sausage and brown it for 6 min, breaking it up.",
       "Pour in the wine and let it evaporate.",
       "Add the passata and a pinch of salt and simmer for 20 min until thick.",
-      "Cook the pasta in salted water until al dente and toss it in the ragù with a splash of cooking water.",
+      "Cook the pasta in salted water until al dente (check the packet time) and toss it in the ragù with a splash of cooking water.",
       "Serve with parmesan and pepper."
     ],
     "translations": {
@@ -6639,7 +6639,7 @@
           "Faire revenir doucement l'oignon dans l'huile 5 min, ajouter la saucisse et la faire dorer 6 min en l'émiettant.",
           "Déglacer au vin et le laisser s'évaporer.",
           "Ajouter la passata et une pincée de sel et laisser mijoter 20 min jusqu'à ce que la sauce épaississe.",
-          "Cuire les pâtes dans l'eau salée jusqu'à al dente et les mélanger au ragù avec un peu d'eau de cuisson.",
+          "Cuire les pâtes dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet) et les mélanger au ragù avec un peu d'eau de cuisson.",
           "Servir avec du parmesan et du poivre."
         ]
       },
@@ -6649,7 +6649,7 @@
           "Soffriggere dolcemente la cipolla nell'olio per 5 min, aggiungere la salsiccia e rosolarla 6 min, sbriciolandola.",
           "Sfumare con il vino e farlo evaporare.",
           "Aggiungere la passata e un pizzico di sale e cuocere 20 min finché il sugo è denso.",
-          "Cuocere la pasta in acqua salata fino al dente e condirla con il ragù e un goccio di acqua di cottura.",
+          "Cuocere la pasta in acqua salata fino al dente (vedi il tempo indicato sulla confezione) e condirla con il ragù e un goccio di acqua di cottura.",
           "Servire con parmigiano e pepe."
         ]
       }
@@ -6720,7 +6720,7 @@
     "steps": [
       "Wilt the spinach in the oil with the garlic and a pinch of salt for 3 min. Remove the garlic and chop the spinach roughly.",
       "In a large bowl, mix the ricotta with the parmesan, nutmeg, pepper and the spinach.",
-      "Cook the pasta in salted water until al dente.",
+      "Cook the pasta in salted water until al dente (check the packet time).",
       "Loosen the ricotta mixture with a ladle of cooking water, add the drained pasta and toss until creamy. Serve."
     ],
     "translations": {
@@ -6729,7 +6729,7 @@
         "steps": [
           "Faire tomber les épinards dans l'huile avec l'ail et une pincée de sel 3 min. Retirer l'ail et hacher grossièrement les épinards.",
           "Dans un grand saladier, mélanger la ricotta avec le parmesan, la muscade, du poivre et les épinards.",
-          "Cuire les pâtes dans l'eau salée jusqu'à al dente.",
+          "Cuire les pâtes dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet).",
           "Détendre le mélange à la ricotta avec une louche d'eau de cuisson, ajouter les pâtes égouttées et mélanger jusqu'à ce que ce soit crémeux. Servir."
         ]
       },
@@ -6738,7 +6738,7 @@
         "steps": [
           "Appassire gli spinaci nell'olio con l'aglio e un pizzico di sale per 3 min. Togliere l'aglio e tritare grossolanamente gli spinaci.",
           "In una ciotola larga, mescolare la ricotta con il parmigiano, la noce moscata, il pepe e gli spinaci.",
-          "Cuocere la pasta in acqua salata fino al dente.",
+          "Cuocere la pasta in acqua salata fino al dente (vedi il tempo indicato sulla confezione).",
           "Allungare la crema di ricotta con un mestolo di acqua di cottura, aggiungere la pasta scolata e mescolare finché è cremosa. Servire."
         ]
       }
@@ -6892,7 +6892,7 @@
       "Cook the onion and peppers in the oil with a pinch of salt over medium heat for 10 min, stirring.",
       "Add the tomatoes, crush them, cover and cook for 15 min until the peppers are very soft.",
       "Tear in the basil.",
-      "Cook the pasta in salted water until al dente and toss it in the peperonata with a splash of cooking water.",
+      "Cook the pasta in salted water until al dente (check the packet time) and toss it in the peperonata with a splash of cooking water.",
       "Serve (with parmesan, if using)."
     ],
     "translations": {
@@ -6902,7 +6902,7 @@
           "Cuire l'oignon et les poivrons dans l'huile avec une pincée de sel à feu moyen 10 min en remuant.",
           "Ajouter les tomates, les écraser, couvrir et cuire 15 min jusqu'à ce que les poivrons soient très tendres.",
           "Ajouter le basilic déchiré.",
-          "Cuire les pâtes dans l'eau salée jusqu'à al dente et les faire sauter dans la peperonata avec un peu d'eau de cuisson.",
+          "Cuire les pâtes dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet) et les faire sauter dans la peperonata avec un peu d'eau de cuisson.",
           "Servir (avec du parmesan, si utilisé)."
         ]
       },
@@ -6912,7 +6912,7 @@
           "Cuocere cipolla e peperoni nell'olio con un pizzico di sale a fuoco medio per 10 min, mescolando.",
           "Aggiungere i pomodori, schiacciarli, coprire e cuocere 15 min finché i peperoni sono molto morbidi.",
           "Spezzettare il basilico.",
-          "Cuocere la pasta in acqua salata fino al dente e saltarla nella peperonata con un goccio di acqua di cottura.",
+          "Cuocere la pasta in acqua salata fino al dente (vedi il tempo indicato sulla confezione) e saltarla nella peperonata con un goccio di acqua di cottura.",
           "Servire (con parmigiano, se si usa)."
         ]
       }
@@ -7076,7 +7076,7 @@
       "Open the mussels in a hot covered pan with 1 tbsp oil for 3–4 min. Shell most of them and strain the liquid.",
       "In the same pan, gently fry the garlic and chilli in the rest of the oil, then add the cherry tomatoes for 3 min.",
       "Add the mussel liquid and cook for 2 min. Remove the garlic.",
-      "Cook the spaghetti in lightly salted water until 1 min short of al dente and finish them in the pan with all the mussels.",
+      "Cook the spaghetti in lightly salted water until 1 min short of the packet time and finish them in the pan with all the mussels.",
       "Serve with the parsley and black pepper."
     ],
     "translations": {
@@ -7086,7 +7086,7 @@
           "Faire ouvrir les moules dans une poêle chaude couverte avec 1 c. à soupe d'huile 3 à 4 min. En décortiquer la plupart et filtrer le jus.",
           "Dans la même poêle, faire revenir doucement l'ail et le piment dans le reste de l'huile, puis ajouter les tomates cerises 3 min.",
           "Ajouter le jus des moules et cuire 2 min. Retirer l'ail.",
-          "Cuire les spaghetti dans l'eau légèrement salée jusqu'à 1 min avant al dente et finir la cuisson dans la poêle avec toutes les moules.",
+          "Cuire les spaghetti dans l'eau légèrement salée jusqu'à 1 min avant la fin du temps indiqué sur le paquet et finir la cuisson dans la poêle avec toutes les moules.",
           "Servir avec le persil et du poivre noir."
         ]
       },
@@ -7096,7 +7096,7 @@
           "Far aprire le cozze in una padella calda coperta con 1 cucchiaio d'olio per 3–4 min. Sgusciarne la maggior parte e filtrare il liquido.",
           "Nella stessa padella, soffriggere dolcemente aglio e peperoncino nel resto dell'olio, poi aggiungere i pomodorini per 3 min.",
           "Aggiungere il liquido delle cozze e cuocere 2 min. Togliere l'aglio.",
-          "Cuocere gli spaghetti in acqua poco salata fino a 1 min prima del dente e terminare la cottura in padella con tutte le cozze.",
+          "Cuocere gli spaghetti in acqua poco salata fino a 1 min prima della fine del tempo indicato sulla confezione e terminare la cottura in padella con tutte le cozze.",
           "Servire con il prezzemolo e pepe nero."
         ]
       }
@@ -7184,7 +7184,7 @@
       "Add both meats and the rosemary and brown well, breaking the meat up, for 10 min.",
       "Pour in the wine and let it evaporate.",
       "Add a ladle of stock, cover and simmer for 30 min, adding stock as it dries, until tender and saucy. Remove the rosemary and season.",
-      "Cook the pasta in salted water until al dente and toss it in the ragù with a splash of cooking water.",
+      "Cook the pasta in salted water until al dente (check the packet time) and toss it in the ragù with a splash of cooking water.",
       "Off the heat, stir in the parmesan and serve with pepper."
     ],
     "translations": {
@@ -7195,7 +7195,7 @@
           "Ajouter les deux viandes et le romarin et faire bien dorer en émiettant la viande 10 min.",
           "Déglacer au vin et le laisser s'évaporer.",
           "Ajouter une louche de bouillon, couvrir et laisser mijoter 30 min en ajoutant du bouillon au fur et à mesure, jusqu'à ce que ce soit tendre et nappant. Retirer le romarin et assaisonner.",
-          "Cuire les pâtes dans l'eau salée jusqu'à al dente et les mélanger au ragù avec un peu d'eau de cuisson.",
+          "Cuire les pâtes dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet) et les mélanger au ragù avec un peu d'eau de cuisson.",
           "Hors du feu, incorporer le parmesan et servir poivré."
         ]
       },
@@ -7206,7 +7206,7 @@
           "Aggiungere i due macinati e il rosmarino e rosolare bene, sgranando la carne, per 10 min.",
           "Sfumare con il vino e farlo evaporare.",
           "Aggiungere un mestolo di brodo, coprire e cuocere 30 min, unendo brodo quando si asciuga, finché è tenero e morbido. Togliere il rosmarino e regolare di sale e pepe.",
-          "Cuocere la pasta in acqua salata fino al dente e condirla con il ragù e un goccio di acqua di cottura.",
+          "Cuocere la pasta in acqua salata fino al dente (vedi il tempo indicato sulla confezione) e condirla con il ragù e un goccio di acqua di cottura.",
           "Fuori dal fuoco, unire il parmigiano e servire con pepe."
         ]
       }
@@ -7448,7 +7448,7 @@
     "steps": [
       "Blanch the kale and garlic in the boiling salted pasta water for 4 min, then lift them out with a slotted spoon.",
       "Blend the kale, garlic, walnuts, parmesan, oil and a ladle of the water into a smooth pesto. Season.",
-      "Cook the pasta in the same water until al dente.",
+      "Cook the pasta in the same water until al dente (check the packet time).",
       "Toss the pasta with the pesto off the heat, adding cooking water until creamy. Serve."
     ],
     "translations": {
@@ -7530,7 +7530,7 @@
     "steps": [
       "Melt the gorgonzola with the milk in a large pan over low heat, stirring, until smooth.",
       "Toast the walnuts in a dry pan for 2 min.",
-      "Cook the pasta in salted water until al dente and move it into the gorgonzola pan with a splash of cooking water.",
+      "Cook the pasta in salted water until al dente (check the packet time) and move it into the gorgonzola pan with a splash of cooking water.",
       "Toss over low heat for 1 min, add the parmesan and toss until creamy.",
       "Serve topped with the walnuts and pepper."
     ],
@@ -7540,7 +7540,7 @@
         "steps": [
           "Faire fondre le gorgonzola avec le lait dans une grande poêle à feu doux en remuant, jusqu'à ce que ce soit lisse.",
           "Faire griller les noix 2 min dans une poêle sans matière grasse.",
-          "Cuire les pâtes dans l'eau salée jusqu'à al dente et les transférer dans la poêle au gorgonzola avec un peu d'eau de cuisson.",
+          "Cuire les pâtes dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet) et les transférer dans la poêle au gorgonzola avec un peu d'eau de cuisson.",
           "Mélanger 1 min à feu doux, ajouter le parmesan et mélanger jusqu'à ce que ce soit crémeux.",
           "Servir parsemé de noix et de poivre."
         ]
@@ -7550,7 +7550,7 @@
         "steps": [
           "Sciogliere il gorgonzola con il latte in una padella larga a fuoco basso, mescolando, finché è liscio.",
           "Tostare le noci in una padella senza grassi per 2 min.",
-          "Cuocere la pasta in acqua salata fino al dente e trasferirla nella padella del gorgonzola con un goccio di acqua di cottura.",
+          "Cuocere la pasta in acqua salata fino al dente (vedi il tempo indicato sulla confezione) e trasferirla nella padella del gorgonzola con un goccio di acqua di cottura.",
           "Mantecare 1 min a fuoco basso, aggiungere il parmigiano e mescolare finché è cremosa.",
           "Servire con le noci e pepe."
         ]
@@ -7605,7 +7605,7 @@
       }
     ],
     "steps": [
-      "Cook the pasta in salted water until al dente.",
+      "Cook the pasta in salted water until al dente (check the packet time).",
       "Put the butter in a warm pan and lift the pasta into it with a ladle of cooking water.",
       "Toss off the heat until the butter melts, then add the parmesan a little at a time, tossing and adding splashes of water until silky.",
       "Serve with pepper."
@@ -7614,7 +7614,7 @@
       "fr": {
         "title": "Pâtes au beurre et au parmesan",
         "steps": [
-          "Cuire les pâtes dans l'eau salée jusqu'à al dente.",
+          "Cuire les pâtes dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet).",
           "Mettre le beurre dans une poêle chaude et y transférer les pâtes avec une louche d'eau de cuisson.",
           "Mélanger hors du feu jusqu'à ce que le beurre fonde, puis ajouter le parmesan peu à peu, en mélangeant et en ajoutant un peu d'eau jusqu'à ce que ce soit soyeux.",
           "Servir poivré."
@@ -7623,7 +7623,7 @@
       "it": {
         "title": "Pasta burro e parmigiano",
         "steps": [
-          "Cuocere la pasta in acqua salata fino al dente.",
+          "Cuocere la pasta in acqua salata fino al dente (vedi il tempo indicato sulla confezione).",
           "Mettere il burro in una padella calda e trasferirvi la pasta con un mestolo di acqua di cottura.",
           "Mantecare fuori dal fuoco finché il burro si scioglie, poi aggiungere il parmigiano poco alla volta, mescolando e unendo acqua finché è vellutata.",
           "Servire con pepe."
@@ -7782,7 +7782,7 @@
     "steps": [
       "Gently fry the garlic and chilli in the oil for 1 min, add the cherry tomatoes and capers and cook for 6 min.",
       "Add the mackerel in large flakes and warm it for 2 min without stirring too much. Remove the garlic.",
-      "Cook the pasta in salted water until al dente and toss it gently in the pan with a splash of cooking water.",
+      "Cook the pasta in salted water until al dente (check the packet time) and toss it gently in the pan with a splash of cooking water.",
       "Serve with parsley."
     ],
     "translations": {
@@ -7791,7 +7791,7 @@
         "steps": [
           "Faire revenir doucement l'ail et le piment dans l'huile 1 min, ajouter les tomates cerises et les câpres et cuire 6 min.",
           "Ajouter le maquereau en gros morceaux et le réchauffer 2 min sans trop remuer. Retirer l'ail.",
-          "Cuire les pâtes dans l'eau salée jusqu'à al dente et les mélanger délicatement dans la poêle avec un peu d'eau de cuisson.",
+          "Cuire les pâtes dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet) et les mélanger délicatement dans la poêle avec un peu d'eau de cuisson.",
           "Servir avec le persil."
         ]
       },
@@ -7800,7 +7800,7 @@
         "steps": [
           "Soffriggere dolcemente aglio e peperoncino nell'olio per 1 min, aggiungere pomodorini e capperi e cuocere 6 min.",
           "Aggiungere lo sgombro a pezzi grossi e scaldarlo 2 min senza mescolare troppo. Togliere l'aglio.",
-          "Cuocere la pasta in acqua salata fino al dente e saltarla delicatamente in padella con un goccio di acqua di cottura.",
+          "Cuocere la pasta in acqua salata fino al dente (vedi il tempo indicato sulla confezione) e saltarla delicatamente in padella con un goccio di acqua di cottura.",
           "Servire con il prezzemolo."
         ]
       }
@@ -7871,7 +7871,7 @@
       "Gently fry the garlic and chilli in the oil for 1 min, add the squid and cook over high heat for 2 min.",
       "Pour in the wine and let it evaporate.",
       "Add the cherry tomatoes and a pinch of salt and cook for 10 min until saucy. Remove the garlic.",
-      "Cook the pasta in salted water until 1 min short of al dente and finish it in the pan with a splash of cooking water.",
+      "Cook the pasta in salted water until 1 min short of the packet time and finish it in the pan with a splash of cooking water.",
       "Serve with parsley."
     ],
     "translations": {
@@ -7881,7 +7881,7 @@
           "Faire revenir doucement l'ail et le piment dans l'huile 1 min, ajouter les calamars et cuire à feu vif 2 min.",
           "Déglacer au vin et le laisser s'évaporer.",
           "Ajouter les tomates cerises et une pincée de sel et cuire 10 min jusqu'à obtenir une sauce. Retirer l'ail.",
-          "Cuire les pâtes dans l'eau salée jusqu'à 1 min avant al dente et finir la cuisson dans la poêle avec un peu d'eau de cuisson.",
+          "Cuire les pâtes dans l'eau salée jusqu'à 1 min avant la fin du temps indiqué sur le paquet et finir la cuisson dans la poêle avec un peu d'eau de cuisson.",
           "Servir avec le persil."
         ]
       },
@@ -7891,7 +7891,7 @@
           "Soffriggere dolcemente aglio e peperoncino nell'olio per 1 min, aggiungere i calamari e cuocere a fuoco vivo per 2 min.",
           "Sfumare con il vino e farlo evaporare.",
           "Aggiungere i pomodorini e un pizzico di sale e cuocere 10 min finché fanno il sugo. Togliere l'aglio.",
-          "Cuocere la pasta in acqua salata fino a 1 min prima del dente e terminare la cottura in padella con un goccio di acqua di cottura.",
+          "Cuocere la pasta in acqua salata fino a 1 min prima della fine del tempo indicato sulla confezione e terminare la cottura in padella con un goccio di acqua di cottura.",
           "Servire con il prezzemolo."
         ]
       }
@@ -7957,7 +7957,7 @@
     "steps": [
       "Brown the pancetta in the oil for 4 min.",
       "Add the leeks with a pinch of salt, pour in the wine and a ladle of water, cover and cook gently for 12 min until very soft.",
-      "Cook the pasta in salted water until al dente and toss it in the pan with a ladle of cooking water.",
+      "Cook the pasta in salted water until al dente (check the packet time) and toss it in the pan with a ladle of cooking water.",
       "Off the heat, add the parmesan and toss until creamy. Serve with pepper."
     ],
     "translations": {
@@ -7966,7 +7966,7 @@
         "steps": [
           "Faire dorer la pancetta dans l'huile 4 min.",
           "Ajouter les poireaux avec une pincée de sel, verser le vin et une louche d'eau, couvrir et cuire doucement 12 min jusqu'à ce qu'ils soient très tendres.",
-          "Cuire les pâtes dans l'eau salée jusqu'à al dente et les faire sauter dans la poêle avec une louche d'eau de cuisson.",
+          "Cuire les pâtes dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet) et les faire sauter dans la poêle avec une louche d'eau de cuisson.",
           "Hors du feu, ajouter le parmesan et mélanger jusqu'à ce que ce soit crémeux. Servir poivré."
         ]
       },
@@ -7975,7 +7975,7 @@
         "steps": [
           "Rosolare la pancetta nell'olio per 4 min.",
           "Aggiungere i porri con un pizzico di sale, versare il vino e un mestolo d'acqua, coprire e cuocere dolcemente 12 min finché sono molto morbidi.",
-          "Cuocere la pasta in acqua salata fino al dente e saltarla in padella con un mestolo di acqua di cottura.",
+          "Cuocere la pasta in acqua salata fino al dente (vedi il tempo indicato sulla confezione) e saltarla in padella con un mestolo di acqua di cottura.",
           "Fuori dal fuoco, aggiungere il parmigiano e mantecare finché è cremosa. Servire con pepe."
         ]
       }
@@ -8043,7 +8043,7 @@
     "steps": [
       "Gently fry the garlic in the oil for 1 min, add the tomatoes with a pinch of salt and crush them.",
       "Add the green beans and a ladle of water, cover and cook for 15 min until the beans are tender and the sauce thick. Remove the garlic and tear in the basil.",
-      "Cook the pasta in salted water until al dente and toss it in the sauce with a splash of cooking water.",
+      "Cook the pasta in salted water until al dente (check the packet time) and toss it in the sauce with a splash of cooking water.",
       "Serve (with Pecorino, if using)."
     ],
     "translations": {
@@ -8052,7 +8052,7 @@
         "steps": [
           "Faire revenir doucement l'ail dans l'huile 1 min, ajouter les tomates avec une pincée de sel et les écraser.",
           "Ajouter les haricots verts et une louche d'eau, couvrir et cuire 15 min jusqu'à ce que les haricots soient tendres et la sauce épaisse. Retirer l'ail et ajouter le basilic déchiré.",
-          "Cuire les pâtes dans l'eau salée jusqu'à al dente et les faire sauter dans la sauce avec un peu d'eau de cuisson.",
+          "Cuire les pâtes dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet) et les faire sauter dans la sauce avec un peu d'eau de cuisson.",
           "Servir (avec du pecorino, si utilisé)."
         ]
       },
@@ -8061,7 +8061,7 @@
         "steps": [
           "Soffriggere dolcemente l'aglio nell'olio per 1 min, aggiungere i pomodori con un pizzico di sale e schiacciarli.",
           "Aggiungere i fagiolini e un mestolo d'acqua, coprire e cuocere 15 min finché i fagiolini sono teneri e il sugo denso. Togliere l'aglio e spezzettare il basilico.",
-          "Cuocere la pasta in acqua salata fino al dente e saltarla nel sugo con un goccio di acqua di cottura.",
+          "Cuocere la pasta in acqua salata fino al dente (vedi il tempo indicato sulla confezione) e saltarla nel sugo con un goccio di acqua di cottura.",
           "Servire (con pecorino, se si usa)."
         ]
       }
@@ -8132,7 +8132,7 @@
     "steps": [
       "Brown the sausage in the oil, breaking it up, for 5 min.",
       "Add the garlic and the cabbage with a pinch of salt, pour in the wine and a ladle of water, cover and cook for 15 min until the cabbage is soft. Remove the garlic.",
-      "Cook the pasta in salted water until al dente and toss it in the pan with a splash of cooking water.",
+      "Cook the pasta in salted water until al dente (check the packet time) and toss it in the pan with a splash of cooking water.",
       "Off the heat, stir in the parmesan and serve with pepper."
     ],
     "translations": {
@@ -8141,7 +8141,7 @@
         "steps": [
           "Faire dorer la saucisse dans l'huile en l'émiettant 5 min.",
           "Ajouter l'ail et le chou avec une pincée de sel, verser le vin et une louche d'eau, couvrir et cuire 15 min jusqu'à ce que le chou soit tendre. Retirer l'ail.",
-          "Cuire les pâtes dans l'eau salée jusqu'à al dente et les faire sauter dans la poêle avec un peu d'eau de cuisson.",
+          "Cuire les pâtes dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet) et les faire sauter dans la poêle avec un peu d'eau de cuisson.",
           "Hors du feu, incorporer le parmesan et servir poivré."
         ]
       },
@@ -8150,7 +8150,7 @@
         "steps": [
           "Rosolare la salsiccia nell'olio, sbriciolandola, per 5 min.",
           "Aggiungere l'aglio e la verza con un pizzico di sale, sfumare con il vino e un mestolo d'acqua, coprire e cuocere 15 min finché la verza è morbida. Togliere l'aglio.",
-          "Cuocere la pasta in acqua salata fino al dente e saltarla in padella con un goccio di acqua di cottura.",
+          "Cuocere la pasta in acqua salata fino al dente (vedi il tempo indicato sulla confezione) e saltarla in padella con un goccio di acqua di cottura.",
           "Fuori dal fuoco, unire il parmigiano e servire con pepe."
         ]
       }
@@ -8317,7 +8317,7 @@
     "steps": [
       "Warm the milk and butter in a large pan over low heat.",
       "Add the gorgonzola, fontina and emmental and stir until melted and smooth, without letting it boil.",
-      "Cook the pasta in salted water until al dente and move it into the cheese pan with a splash of cooking water.",
+      "Cook the pasta in salted water until al dente (check the packet time) and move it into the cheese pan with a splash of cooking water.",
       "Add the parmesan and toss over low heat for 1 min until creamy.",
       "Serve with pepper."
     ],
@@ -8327,7 +8327,7 @@
         "steps": [
           "Chauffer le lait et le beurre dans une grande poêle à feu doux.",
           "Ajouter le gorgonzola, la fontina et l'emmental et remuer jusqu'à ce qu'ils soient fondus et lisses, sans faire bouillir.",
-          "Cuire les pâtes dans l'eau salée jusqu'à al dente et les transférer dans la poêle aux fromages avec un peu d'eau de cuisson.",
+          "Cuire les pâtes dans l'eau salée jusqu'à al dente (voir le temps indiqué sur le paquet) et les transférer dans la poêle aux fromages avec un peu d'eau de cuisson.",
           "Ajouter le parmesan et mélanger 1 min à feu doux jusqu'à ce que ce soit crémeux.",
           "Servir poivré."
         ]
@@ -8337,7 +8337,7 @@
         "steps": [
           "Scaldare il latte e il burro in una padella larga a fuoco basso.",
           "Aggiungere gorgonzola, fontina ed emmental e mescolare finché sono sciolti e lisci, senza far bollire.",
-          "Cuocere la pasta in acqua salata fino al dente e trasferirla nella padella dei formaggi con un goccio di acqua di cottura.",
+          "Cuocere la pasta in acqua salata fino al dente (vedi il tempo indicato sulla confezione) e trasferirla nella padella dei formaggi con un goccio di acqua di cottura.",
           "Aggiungere il parmigiano e mantecare 1 min a fuoco basso finché è cremosa.",
           "Servire con pepe."
         ]

@@ -268,6 +268,21 @@ One image per recipe. The app shows the same file in three crops, each with
 > storage bucket (`<household_id>/<file>`). The app currently only *displays*
 > `https://` URLs, so for now host catalogue images at a public URL.
 
+## Cooking times that depend on the packet
+
+Pasta, noodles, gnocchi, couscous, bulgur, quinoa, polenta and rice cook for different times depending on the brand, the shape or the variety. Keep a typical time in the step, because other steps and `cook_min` count on it, and let the packet or a doneness cue have the last word:
+
+| Case | Write | Not |
+| --- | --- | --- |
+| Boiled and drained, or soaked (pasta, noodles, gnocchi, couscous, quinoa, bulgur, polenta) | "cook the penne for 10 min (or as the packet says)" | "cook the penne for 10 min" |
+| Finished in the pan | "cook the spaghetti until 1 min short of the packet time" | "until 1 min short of al dente" |
+| No time given | "cook the pasta in salted water until al dente (check the packet time)" | "until al dente" |
+| Rice or grain simmered in a measured amount of water or stock | "cover and simmer for 12 min, until the water is absorbed" (or "the liquid") | "(or as the packet says)": packets often use a different method, so their time doesn't fit the water you measured |
+
+Translations use the same words: "(ou selon le paquet)" / "(o secondo la confezione)", "1 min avant la fin du temps indiqué sur le paquet" / "1 min prima della fine del tempo indicato sulla confezione", "(voir le temps indiqué sur le paquet)" / "(vedi il tempo indicato sulla confezione)", "jusqu'à absorption de l'eau" / "finché l'acqua è assorbita".
+
+Leave out the packet when it says nothing useful: vegetables, meat, fish, sauces, lentils already cooked "until tender", risotto and paella, and steps that only point back to the starch ("when the pasta has 2 min left", "while the rice cooks").
+
 ## Checklist per recipe
 
 - [ ] title, language, servings, prep_min, cook_min (total_min only if there's marinating, rising or resting)
@@ -276,6 +291,7 @@ One image per recipe. The app shows the same file in three crops, each with
 - [ ] if scaled: every ingredient has an `original_text` with the source's quantities
 - [ ] any missing catalogue ingredient added, with its `diet_class`
 - [ ] steps in order, one action each
+- [ ] pasta, noodle, grain and rice times defer to the packet or a doneness cue ([Cooking times that depend on the packet](#cooking-times-that-depend-on-the-packet))
 - [ ] title and steps translated into the other two of en, fr, it, step for step
 - [ ] garnishes and toppings the dish works without marked `optional`
 - [ ] AI-written: `ai_generated_recipe: true`, no `source_url`
