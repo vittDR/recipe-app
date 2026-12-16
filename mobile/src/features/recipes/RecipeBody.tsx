@@ -5,6 +5,7 @@
 // ScrollView (RecipeView, a card) does.
 import type { ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
+import Reanimated, { LayoutAnimationConfig } from 'react-native-reanimated';
 import { useCatalog } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { equipmentLabels, exoticIngredients } from '@shared/lib/facets.ts';
@@ -14,7 +15,7 @@ import { recipeSteps, recipeTitle } from '@shared/lib/recipeText.ts';
 import type { Recipe, RecipeIngredient } from '@shared/lib/types.ts';
 import { useAmount } from '@shared/lib/units.ts';
 import { StatPills } from '@/components/Choice.tsx';
-import { Icon, type IconName, List, Press, SectionHeading, T } from '@/components/ui.tsx';
+import { Icon, type IconName, ITEM, List, Press, SectionHeading, T } from '@/components/ui.tsx';
 import { space, type Theme, type, useTheme } from '@/theme/index.tsx';
 
 export type { Plate };
@@ -64,7 +65,7 @@ function MetaLine({ icon, text, wrap, children }: { icon: IconName; text: string
 
 const metaText = (c: Theme['c']) => [type.callout, { fontSize: 15, color: c['ink-2'] }];
 
-export function RecipeBody({ recipe, ingredients, portions, onPortions, atHome, plate, overline, ingredientsAction, children }: {
+export function RecipeBody({ recipe, ingredients, portions, onPortions, cost, atHome, plate, overline, ingredientsAction, children }: {
   recipe: Recipe;
   /** Quantities for everyone at the table. */
   ingredients: RecipeIngredient[];
@@ -72,6 +73,8 @@ export function RecipeBody({ recipe, ingredients, portions, onPortions, atHome, 
   portions?: number | null;
   /** Opens who eats what; without it the portions are plain text. */
   onPortions?: () => void;
+  /** What a serving of the pot costs ("€2.80–3.50 per serving"); null where prices don't show. */
+  cost?: string | null;
   /** Ingredient ids probably at home: a small sage house on the row. */
   atHome?: Set<string>;
   plate?: Plate | null;
@@ -116,7 +119,7 @@ export function RecipeBody({ recipe, ingredients, portions, onPortions, atHome, 
       {overline != null && (typeof overline === 'string' ? <T v="label" color="muted">{overline}</T> : overline)}
       <T v="title-m" accessibilityRole="header">{recipeTitle(recipe, locale)}</T>
       <RecipeFacts recipe={recipe} plate={plate} />
-      {(portions != null || cookware.length > 0 || split) && (
+      {(portions != null || cookware.length > 0 || split || !!cost) && (
         <View style={{ gap: space(2) }}>
           {portions != null && (
             <MetaLine icon="people" text={tn('recipe.servings', portions)}>
@@ -127,6 +130,14 @@ export function RecipeBody({ recipe, ingredients, portions, onPortions, atHome, 
               )}
             </MetaLine>
           )}
+          {/* Prices load after the page: the line fades in, not there when the page opens with them. */}
+          <LayoutAnimationConfig skipEntering>
+            {!!cost && (
+              <Reanimated.View entering={ITEM.entering} exiting={ITEM.exiting}>
+                <MetaLine icon="basket" text={cost} />
+              </Reanimated.View>
+            )}
+          </LayoutAnimationConfig>
           {cookware.length > 0 && <MetaLine icon="pot" text={cookware.join(' · ')} wrap />}
           {split && <MetaLine icon="clock" text={split} />}
         </View>

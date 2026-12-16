@@ -5,15 +5,17 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState, Keyboard, Pressable, SectionList, StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
-import Reanimated from 'react-native-reanimated';
+import Reanimated, { LayoutAnimationConfig } from 'react-native-reanimated';
 import { useFocusEffect } from 'expo-router';
 import { randomUUID } from 'expo-crypto';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { GroupMode } from '@logic/groceries.ts';
 import { productName, unitsFor } from '@logic/products.ts';
+import { useCatalog } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { groceryPresence, seenAt, useGroceryList } from '@shared/lib/groceryList.ts';
+import { groceryListCost, usePrices } from '@shared/lib/prices.ts';
 import { useAmount } from '@shared/lib/units.ts';
 import {
   Avatar, Button, Checkbox, CreateRow, dismissToast, Icon, ITEM, List, ListRow, Press, ProgressBar, SearchField, Segmented, Spinner,
@@ -22,6 +24,7 @@ import {
 import { AmountControl, AmountSheet, Highlight, SwipeRow, SyncIcon } from '@/features/groceries/GroceryControls.tsx';
 import { useStill } from '@/lib/motion.ts';
 import { CreateItemSheet, ItemSheet, sectionKeyOf, UsualsSheet, useSectionTitle, type ListItem } from '@/features/groceries/GrocerySheets.tsx';
+import { PriceSheet, useCostText } from '@/features/groceries/PriceSheet.tsx';
 import { tick } from '@/lib/haptics.ts';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 
@@ -125,7 +128,15 @@ export default function GroceriesScreen() {
   const [usualsOpen, setUsualsOpen] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [amountId, setAmountId] = useState<string | null>(null);
+  const [pricesOpen, setPricesOpen] = useState(false);
   const sectionTitleOf = useSectionTitle(catalog);
+  // What the list costs (ticked or not), only where the household has prices
+  // and most lines have one: nothing at all otherwise (shared/lib/prices.ts).
+  const prices = usePrices();
+  const ingredients = useCatalog();
+  const cost = prices && items.length ? groceryListCost(items, productOf, ingredients, prices) : null;
+  const costShown = !!prices && !!cost?.shown;
+  const costText = useCostText();
 
   const closeSearch = () => {
     setSearching(false);
@@ -281,6 +292,10 @@ export default function GroceriesScreen() {
               </T>
               {/* Sage on the list only here: the bar, the usuals tile and ticked boxes. */}
               <ProgressBar value={cart.length} max={total} color={c.sage} track={c['sage-soft']} />
+              {/* Prices come in after the list: the line fades in, not there when the screen opens with them. */}
+              <LayoutAnimationConfig skipEntering>
+                {costShown && <CostLine text={costText(cost!, prices!)} onPress={() => setPricesOpen(true)} />}
+              </LayoutAnimationConfig>
             </View>
           )}
           <View style={{ marginTop: space(4) }}>
@@ -329,10 +344,30 @@ export default function GroceriesScreen() {
         onUseExisting={(p) => { setCreating(null); setQuery(productName(p, locale)); if (!onListByProduct.has(p.id)) add(p, typedFor(p)); }} />
       <ItemSheet item={openItem} catalog={catalog} onClose={() => setOpenId(null)} onChange={change} onRemove={remove}
         onMoved={() => void reloadAll()} />
+      {prices && (
+        <PriceSheet open={pricesOpen && costShown} onClose={() => setPricesOpen(false)} cost={cost} prices={prices}
+          amountOf={(key) => { const i = items.find((x) => x.id === key); return i ? amount(i.quantity, i.unit) : ''; }} />
+      )}
       <AmountSheet open={!!amountItem} title={t('groceries.amountOf', { name: amountItem?.display ?? '' })}
         value={{ quantity: amountItem?.quantity ?? null, unit: amountItem?.unit ?? null }}
         units={amountProduct ? unitsFor(amountProduct) : unitsFor({ default_aisle: amountItem?.aisle ?? 'other' }, household?.region)}
         onClose={() => setAmountId(null)} onDone={(a) => { if (amountItem) change(amountItem, a); setAmountId(null); }} />
     </View>
+  );
+}
+
+/** The list's estimated cost under the progress bar: "≈ €42–52 · 3 items without a price", opening the details. */
+function CostLine({ text, onPress }: { text: { total: string; unpriced: string | null }; onPress: () => void }) {
+  const { t } = useI18n();
+  const { c } = useTheme();
+  return (
+    <Reanimated.View entering={ITEM.entering} exiting={ITEM.exiting}>
+      <Press onPress={onPress} accessibilityLabel={[t('prices.title'), text.total, text.unpriced].filter(Boolean).join(', ')}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: space(1), alignSelf: 'flex-start', paddingVertical: space(1) }}>
+        <T v="footnote" color="ink-2" weight="600" style={{ fontVariant: ['tabular-nums'] }}>{text.total}</T>
+        {text.unpriced && <T v="footnote" color="muted">· {text.unpriced}</T>}
+        <Icon name="chevron" size={14} color={c.faint} />
+      </Press>
+    </Reanimated.View>
   );
 }

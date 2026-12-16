@@ -31,6 +31,12 @@ export interface Household {
    * regions: read it with useRegion().
    */
   region?: Region;
+  /**
+   * Where its prices come from (public.markets: 'fr', 'us'), set from its
+   * time zone; null: no prices, and the app shows none (shared/lib/prices.ts).
+   * Missing in a session cached before markets.
+   */
+  market?: string | null;
   prompt_time: string;
   reminder_time: string;
   /** Weeknight deck defaults from onboarding ({maxMinutes, mood, filters}); {} when never set. */

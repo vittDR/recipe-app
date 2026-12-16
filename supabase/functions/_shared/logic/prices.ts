@@ -1,0 +1,224 @@
+// Prices: what a grocery list or a recipe typically costs.
+//
+// A product's price in a market is one figure (public.product_prices): the
+// median of the prices seen in the last 12 months, per kg, litre or piece,
+// with the size it's most often sold in. The app never shows that figure as
+// exact: it shows a range around it (PRICE_SPREAD), since brands and quality
+// vary (eggs from a basic box to organic).
+//
+// Two costs, kept apart:
+// - a recipe's: what it uses, per serving (no rounding to packs);
+// - a list's: what the shop sells, each line rounded up to whole packs
+//   behind the scenes. The list itself still shows exactly what's needed.
+//
+// Prices are hidden rather than guessed: with no usable price in the
+// household's market nothing shows, a recipe's cost only shows when every
+// ingredient that counts has a price, and a list's when most of its lines do.
+
+import { type Amount, gramsPerOne, normUnit, unitDef } from './units.ts';
+
+export type PriceUnit = 'kg' | 'l' | 'piece';
+
+/** A row of public.product_prices. */
+export interface ProductPrice {
+  product_id: string;
+  market: string;
+  unit: PriceUnit;
+  /** Per kg, litre or piece, in the market's currency. */
+  median: number;
+  /** The usual pack, in `unit` (0.2 for 200 g). Null: bought loose. */
+  pack_size: number | null;
+  sample_size: number;
+  /** Date (YYYY-MM-DD) of the latest price behind the median. */
+  observed_to: string;
+  source: 'open_prices' | 'manual';
+}
+
+/** The range shown around a median: ±10 %. */
+export const PRICE_SPREAD = 0.1;
+/** Fewer prices than this behind a median and it isn't used (a price set by hand always is). */
+export const MIN_SAMPLES = 3;
+/** A median whose latest price is older than this isn't used. */
+export const MAX_AGE_DAYS = 365;
+/** A list's total shows only when at least this share of its lines have a price. */
+export const LIST_COVERAGE = 0.7;
+/** Up to this share of a pack over a whole number of packs stays that number (210 g of 200 g packs: 1). */
+export const PACK_TOLERANCE = 0.1;
+
+export interface PriceRange {
+  low: number;
+  high: number;
+}
+
+/** Whether a price is recent and well-founded enough to show. */
+export function isUsable(p: ProductPrice | null | undefined, now: Date = new Date()): p is ProductPrice {
+  if (!p || !(p.median > 0)) return false;
+  if (p.source !== 'manual' && p.sample_size < MIN_SAMPLES) return false;
+  const seen = Date.parse(p.observed_to);
+  if (Number.isNaN(seen)) return false;
+  return now.getTime() - seen <= MAX_AGE_DAYS * 86_400_000;
+}
+
+/** The usable prices, by product id. */
+export function priceIndex(prices: ProductPrice[], now: Date = new Date()): Map<string, ProductPrice> {
+  const m = new Map<string, ProductPrice>();
+  for (const p of prices) if (isUsable(p, now)) m.set(p.product_id, p);
+  return m;
+}
+
+/**
+ * Whether the household sees prices at all: it has a market, and that market
+ * has at least one usable price. When false, every price feature is hidden.
+ */
+export function pricesShown(market: string | null | undefined, prices: ProductPrice[], now: Date = new Date()): boolean {
+  return !!market && prices.some((p) => p.market === market && isUsable(p, now));
+}
+
+export const rangeOf = (value: number): PriceRange => ({ low: value * (1 - PRICE_SPREAD), high: value * (1 + PRICE_SPREAD) });
+
+const addRanges = (a: PriceRange, b: PriceRange): PriceRange => ({ low: a.low + b.low, high: a.high + b.high });
+
+/** What's needed for a conversion: whether it's a liquid, and the weight of one piece or clove. */
+export interface PricedItem {
+  name?: string | null;
+  liquid?: boolean;
+  gramsPerUnit?: number | null;
+}
+
+/**
+ * An amount in the price's unit: 340 g is 0.34 kg, 2 tbsp of oil 0.03 l,
+ * 3 onions 0.45 kg (by the catalogue's weight of one), 300 g of eggs 5 pieces.
+ * A gram of a liquid counts as a millilitre. A can, a jar or a pack is one of
+ * the price's packs when it has one. Null when it can't be worked out (no
+ * amount, or a piece with no known weight).
+ */
+export function quantityIn(amount: Amount, price: Pick<ProductPrice, 'unit' | 'pack_size'>, item: PricedItem = {}): number | null {
+  const q = amount.quantity;
+  if (q === null || !(q > 0)) return null;
+  const u = normUnit(amount.unit) ?? 'piece';
+  const def = unitDef(u);
+  if (def?.kind === 'container' && price.pack_size) return q * price.pack_size;
+  if (price.unit === 'piece') {
+    if (u === 'piece' || def?.kind === 'container') return q;
+    const grams = gramsPerOne(u, item);
+    return grams && item.gramsPerUnit ? (q * grams) / item.gramsPerUnit : null;
+  }
+  const grams = u === 'piece' ? item.gramsPerUnit : gramsPerOne(u, item);
+  return grams ? (q * grams) / 1000 : null;
+}
+
+/**
+ * A quantity as the shop sells it: rounded up to whole packs, unless it's
+ * only a little over a whole number of them (PACK_TOLERANCE). Loose (no pack
+ * size): as it is.
+ */
+export function packsFor(quantity: number, packSize: number | null | undefined): { packs: number | null; bought: number } {
+  if (!packSize) return { packs: null, bought: quantity };
+  const n = quantity / packSize;
+  const whole = Math.floor(n + 1e-9);
+  const packs = whole >= 1 && n - whole <= PACK_TOLERANCE ? whole : Math.ceil(n - 1e-9);
+  return { packs, bought: packs * packSize };
+}
+
+/** A recipe or list line to cost. */
+export interface CostInput {
+  key: string;
+  name: string;
+  amount: Amount;
+  item?: PricedItem;
+  /** The product's usable price (from priceIndex), if any. */
+  price?: ProductPrice | null;
+  /**
+   * Whether the line counts towards coverage: false for what's never priced
+   * (hygiene, household, a staple or seasoning in a recipe, an optional
+   * ingredient). A line that doesn't count is still costed when it has a price.
+   */
+  counts: boolean;
+}
+
+export interface CostLine extends CostInput {
+  /** What's needed, in the price's unit. */
+  quantity: number | null;
+  /** Packs bought (list cost only; null when loose or not rounded). */
+  packs: number | null;
+  /** What's paid for, in the price's unit. */
+  bought: number | null;
+  cost: PriceRange | null;
+}
+
+function costLine(input: CostInput, rounded: boolean): CostLine {
+  const p = input.price;
+  const quantity = p ? quantityIn(input.amount, p, input.item) : null;
+  if (!p || quantity === null) return { ...input, quantity, packs: null, bought: null, cost: null };
+  const { packs, bought } = rounded ? packsFor(quantity, p.pack_size) : { packs: null, bought: quantity };
+  return { ...input, quantity, packs, bought, cost: rangeOf(bought * p.median) };
+}
+
+export interface ListCost {
+  lines: CostLine[];
+  total: PriceRange;
+  /** Lines that count, with and without a cost. */
+  priced: number;
+  unpriced: number;
+  /** Whether the total is shown: enough lines that count have a cost (LIST_COVERAGE). */
+  shown: boolean;
+}
+
+/** A grocery list's cost, each line rounded up to the packs the shop sells. */
+export function listCost(inputs: CostInput[]): ListCost {
+  const lines = inputs.map((i) => costLine(i, true));
+  let total: PriceRange = { low: 0, high: 0 };
+  let priced = 0;
+  let unpriced = 0;
+  for (const l of lines) {
+    if (l.cost) total = addRanges(total, l.cost);
+    if (!l.counts) continue;
+    if (l.cost) priced++;
+    else unpriced++;
+  }
+  const shown = priced > 0 && priced / (priced + unpriced) >= LIST_COVERAGE;
+  return { lines, total, priced, unpriced, shown };
+}
+
+export interface RecipeCost {
+  lines: CostLine[];
+  total: PriceRange;
+  perServing: PriceRange;
+}
+
+/**
+ * A recipe's cost: what it uses, not rounded to packs, for `servings`. Null
+ * unless every line that counts has a cost (and one does).
+ */
+export function recipeCost(inputs: CostInput[], servings: number): RecipeCost | null {
+  const lines = inputs.map((i) => costLine(i, false));
+  const counted = lines.filter((l) => l.counts);
+  if (!counted.length || counted.some((l) => !l.cost) || !(servings > 0)) return null;
+  const total = lines.reduce<PriceRange>((t, l) => (l.cost ? addRanges(t, l.cost) : t), { low: 0, high: 0 });
+  return { lines, total, perServing: { low: total.low / servings, high: total.high / servings } };
+}
+
+/**
+ * A range as money: "€2.80–3.40" under 10, whole amounts from 10 ("€42–51"),
+ * the low end rounded down and the high end up. One figure when they meet.
+ */
+export function formatPriceRange(r: PriceRange, currency: string, locale: string): string {
+  const whole = r.high >= 10;
+  const step = whole ? 1 : 0.1;
+  const low = Math.floor(r.low / step + 1e-9) * step;
+  const high = Math.ceil(r.high / step - 1e-9) * step;
+  const fmt = new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: whole ? 0 : 2,
+    maximumFractionDigits: whole ? 0 : 2,
+  });
+  if (fmt.format(low) === fmt.format(high)) return fmt.format(high);
+  // The symbol once: "€2.80–3.40", "2,80–3,40 €".
+  const parts = fmt.formatToParts(high);
+  const number = (v: number) => fmt.formatToParts(v).filter((p) => p.type !== 'currency' && p.type !== 'literal').map((p) => p.value).join('');
+  const symbolFirst = parts.findIndex((p) => p.type === 'currency') < parts.findIndex((p) => p.type === 'integer');
+  const symbol = parts.find((p) => p.type === 'currency')!.value;
+  const span = `${number(low)}–${number(high)}`;
+  return symbolFirst ? `${symbol}${span}` : `${span} ${symbol}`;
+}

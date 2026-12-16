@@ -21,6 +21,7 @@ import { useCatalog, useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { visibleTags } from '@shared/lib/classes.ts';
+import { potCost, usePrices } from '@shared/lib/prices.ts';
 import { myPlate, plateMacros, potOf, scaleLines } from '@shared/lib/portion.ts';
 import { useRecipeData } from '@shared/lib/recipeView.ts';
 import type { TableAt } from '@shared/lib/portion.ts';
@@ -71,6 +72,7 @@ export function RecipeView({ id, preview, table, leading, badge, children, botto
   const [splitOpen, setSplitOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const { data, reload, set, listMeals } = useRecipeData(id, table);
+  const prices = usePrices();
 
   const photoHeight = PHOTO_HEIGHT + insets.top;
   const top = insets.top + space(5);
@@ -130,6 +132,9 @@ export function RecipeView({ id, preview, table, leading, badge, children, botto
   }
   const { recipe, ingredients, portion } = data;
   const { potLines, myMacros, servingMacros, classified } = worked;
+  // What the pot costs per serving, only when every ingredient that counts has a price (shared/lib/prices.ts).
+  const portions = portion?.pot_servings ?? recipe.servings;
+  const cost = prices && catalog && portions ? potCost(potLines, portions, catalog, prices) : null;
 
   const favorite = !!data.mark?.favorite;
   const toggleFavorite = async (on: boolean) => {
@@ -154,7 +159,8 @@ export function RecipeView({ id, preview, table, leading, badge, children, botto
           </>
         ))}
         <View style={sheetStyle}>
-          <RecipeBody recipe={recipe} ingredients={potLines} portions={portion?.pot_servings ?? recipe.servings}
+          <RecipeBody recipe={recipe} ingredients={potLines} portions={portions}
+            cost={cost && prices ? t('prices.perServing', { range: prices.format(cost.perServing) }) : null}
             onPortions={data.plates && data.plates.length > 1 ? () => setSplitOpen(true) : undefined} atHome={data.atHome}
             plate={portion && { kcal: portion.kcal, protein_g: portion.protein_g }}
             overline={overline || undefined}
