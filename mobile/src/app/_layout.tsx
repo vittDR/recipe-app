@@ -2,7 +2,7 @@ import '@/platform/intl.ts';
 // Root: providers, the onboarding gate, toasts and confirmation sheets.
 
 import 'expo-sqlite/localStorage/install';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { Stack as NativeStack, usePathname, useRouter } from 'expo-router';
 import { Stack as JSStack } from 'expo-router/js-stack';
@@ -46,6 +46,11 @@ const NEW_FLOW = ['onboarding/quiz', 'onboarding/done'];
 const WEB = Platform.OS === 'web';
 const Stack = (WEB ? JSStack : NativeStack) as typeof NativeStack;
 
+/** How long the first screen takes to fade in under the splash screen. */
+const BOOT_TRANSITION_MS = 350;
+/** The longest the splash screen waits for that first screen. */
+const BOOT_FALLBACK_MS = 2000;
+
 /** Need onboarding done: the app itself (plus the (tabs) group). */
 const ONBOARDED = ['recipes/new', 'recipes/[id]/index', 'recipes/[id]/cook', 'us/profile', 'us/account', 'us/household', 'us/member/[id]', 'us/invite', 'us/goals', 'us/diet',
   'us/preferences', 'us/tastes', 'us/quiz', 'us/equipment', 'us/pantry', 'us/plan', 'us/notifications', 'us/catalog',
@@ -82,10 +87,6 @@ function Gate() {
   const router = useRouter();
   const target = gateTarget(session, pathname);
 
-  useEffect(() => {
-    if (!session.loading) void SplashScreen.hideAsync().catch(() => undefined);
-  }, [session.loading]);
-
   // While the session loads, the protected screens are closed and Expo Router
   // shows another one: once it's known, go where the app was opened at (a
   // deep link, a notification, or just /), through the gate's rules.
@@ -96,6 +97,10 @@ function Gate() {
   // would otherwise be judged on the screen shown while loading (/signin) and
   // send the person to / instead of where they opened the app.
   const landing = useRef<string | null>(null);
+  // Once that first move has landed. Until then the splash screen stays up
+  // (a cover on the web): the screen shown while loading (welcome, sign-in)
+  // would otherwise flash before the person's own.
+  const [landed, setLanded] = useState(false);
   useEffect(() => {
     // Nothing known yet (loading, or offline with nothing loaded): keep where the app was opened at.
     if (session.loading || unavailable) return;
@@ -105,15 +110,33 @@ function Gate() {
       if (first !== pathname) {
         landing.current = first;
         router.replace(first as never);
+      } else {
+        setLanded(true);
       }
       return;
     }
     if (landing.current) {
       if (landing.current !== pathname) return;
       landing.current = null;
+      setLanded(true);
     }
     if (target && target !== pathname) router.replace(target);
   }, [session, unavailable, target, pathname, router]);
+
+  // Ready to show: the first move has landed and its screen has finished
+  // fading in (the native stack's transition, under the splash), or there's
+  // nothing to land on (offline retry). A move that never reports landing
+  // still lets the app show after a moment.
+  const [shown, setShown] = useState(false);
+  const booted = shown || unavailable;
+  useEffect(() => {
+    if (booted || session.loading) return;
+    const timer = setTimeout(() => setShown(true), landed ? (WEB ? 0 : BOOT_TRANSITION_MS) : BOOT_FALLBACK_MS);
+    return () => clearTimeout(timer);
+  }, [booted, landed, session.loading]);
+  useEffect(() => {
+    if (booted) void SplashScreen.hideAsync().catch(() => undefined);
+  }, [booted]);
 
   const signedIn = !session.loading && !!session.session;
   const member = signedIn && !!session.profile?.first_name && !!session.household;
@@ -177,7 +200,7 @@ function Gate() {
           {ONBOARDED.map((name) => <Stack.Screen key={name} name={name} options={WEB ? SLIDE : undefined} />)}
         </Stack.Protected>
       </Stack>
-      {(session.loading || (target && target !== pathname)) && (
+      {(!booted || session.loading || (target && target !== pathname)) && (
         <View style={StyleSheet.absoluteFill}><Spinner full /></View>
       )}
       {unavailable && (
