@@ -4,7 +4,7 @@
 // list queue (@shared/lib/listQueue.ts): shown at once, saved in the background.
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AppState, Keyboard, Pressable, SectionList, StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
+import { AppState, Keyboard, Pressable, SectionList, StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
 import Reanimated from 'react-native-reanimated';
 import { useFocusEffect } from 'expo-router';
 import { randomUUID } from 'expo-crypto';
@@ -73,7 +73,7 @@ const Moving = createContext(false);
  * screen: the row is mounted afresh in its new section.)
  */
 function Cell({ children, style, onLayout, onFocusCapture }: {
-  children?: ReactNode; style?: StyleProp<ViewStyle>; onLayout?: (e: LayoutChangeEvent) => void; onFocusCapture?: () => void;
+  children?: ReactNode; style?: StyleProp<ViewStyle>; onLayout?: (e: LayoutChangeEvent) => void; onFocusCapture?: ViewProps['onFocusCapture'];
 }) {
   const moving = useContext(Moving);
   return (
