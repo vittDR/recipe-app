@@ -32,9 +32,3 @@ export function recipeEmoji(title: string, tags: string[] = []): string {
   ];
   return table.find(([re]) => re.test(t))?.[1] ?? '🍽️';
 }
-
-/** A part of the dish ("Garlic sauce", "Turmeric rice") in the reader's language. */
-export function componentName(r: Pick<Recipe, 'components'>, index: number, locale: string): string {
-  const names = r.components?.[index] ?? {};
-  return names[locale] ?? names.en ?? Object.values(names)[0] ?? '';
-}

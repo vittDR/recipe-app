@@ -9,8 +9,8 @@ import { useCatalog } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { equipmentLabels, exoticIngredients } from '@shared/lib/facets.ts';
 import type { Plate } from '@shared/lib/portion.ts';
-import { ingredientName, ingredientSections } from '@shared/lib/products.ts';
-import { componentName, recipeSteps, recipeTitle } from '@shared/lib/recipeText.ts';
+import { groupIngredients, ingredientName } from '@shared/lib/products.ts';
+import { recipeSteps, recipeTitle } from '@shared/lib/recipeText.ts';
 import type { Recipe, RecipeIngredient } from '@shared/lib/types.ts';
 import { useAmount } from '@shared/lib/units.ts';
 import { StatPills } from '@/components/Choice.tsx';
@@ -89,9 +89,7 @@ export function RecipeBody({ recipe, ingredients, portions, onPortions, atHome, 
   const exotic = new Set(catalog ? exoticIngredients(ingredients.map((i) => i.name), catalog) : []);
   // Only the gear the recipe uses; nothing it doesn't ("no oven").
   const cookware = equipmentLabels(recipe.equipment, i18n).map((e) => e.label);
-  // Under the part of the dish each goes into ("Garlic sauce", "Turmeric rice") when there are several.
-  const sections = ingredientSections(recipe.components?.length ?? 0, ingredients);
-  const lines = sections.flatMap((s) => s.groups);
+  const lines = groupIngredients(ingredients);
   // One row per item: quantity in its column, name, notes; the house when it's probably at home.
   const ingredientRow = (group: RecipeIngredient[]) => {
     const i = group[0];
@@ -137,20 +135,7 @@ export function RecipeBody({ recipe, ingredients, portions, onPortions, atHome, 
       {lines.length > 0 && (
         <>
           <SectionHeading count={lines.length} action={ingredientsAction}>{t('recipe.ingredients')}</SectionHeading>
-          {sections.length === 1
-            ? <List style={{ marginTop: -space(4) }}>{lines.map(ingredientRow)}</List>
-            : (
-              <View style={{ gap: space(5), marginTop: -space(4) }}>
-                {sections.map((sec) => (
-                  <View key={sec.part ?? 'rest'} style={{ gap: space(2) }}>
-                    <T v="label" color="muted" accessibilityRole="header" style={{ marginHorizontal: space(1) }}>
-                      {sec.part != null ? componentName(recipe, sec.part, locale) : t('recipe.seasoning')}
-                    </T>
-                    <List>{sec.groups.map(ingredientRow)}</List>
-                  </View>
-                ))}
-              </View>
-            )}
+          <List style={{ marginTop: -space(4) }}>{lines.map(ingredientRow)}</List>
           {anyHome && (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2), marginHorizontal: space(1), marginTop: -space(1) }}>
               <Icon name="home" size={14} color={c['sage-strong']} />

@@ -370,7 +370,6 @@ export const fr: Dictionary = {
     splitPartsSubtitle: 'La part de chaque plat, une fois cuisiné. Les poids sont estimés.',
     aboutGrams: '≈ {n} g',
     ingredients: 'Ingrédients',
-    seasoning: 'Assaisonnement',
     steps: 'Étapes',
     servings_one: '{count} portion',
     servings_other: '{count} portions',

@@ -11,7 +11,6 @@ import { portionText } from '@shared/lib/eaters.ts';
 import { componentShares, coreLines, potQuantity, shareFraction, type TablePlate } from '@shared/lib/portion.ts';
 import { groupIngredients, ingredientName } from '@shared/lib/products.ts';
 import type { Recipe, RecipeIngredient } from '@shared/lib/types.ts';
-import { componentName } from '@shared/lib/recipeText.ts';
 import { useAmount } from '@shared/lib/units.ts';
 import { Avatar, List, Sheet, SheetHeader, T } from '@/components/ui.tsx';
 import { space, useTheme } from '@/theme/index.tsx';
@@ -35,7 +34,10 @@ export function PortionSplit({ open, onClose, plates, recipe, ingredients }: {
   const recipeServings = recipe.servings;
   const shares = componentShares(recipe, ingredients, plates, catalog);
   const groups = shares ? [] : groupIngredients(coreLines(ingredients, recipeServings, catalog));
-  const partName = (k: number) => componentName(recipe, k, locale);
+  const partName = (k: number) => {
+    const names = recipe.components?.[k] ?? {};
+    return names[locale] ?? names.en ?? Object.values(names)[0] ?? '';
+  };
   // Grams once cooked, rounded to 5 g: an estimate, not a weighing.
   const grams = (g: number) => t('recipe.aboutGrams', { n: number(Math.max(5, Math.round(g / 5) * 5)) });
 

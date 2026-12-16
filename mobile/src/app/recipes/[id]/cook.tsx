@@ -7,8 +7,8 @@ import { useCatalog, useLive, useWakeLock } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { must, supabase } from '@platform/supabase';
 import { fetchPortion, potOf, scaleLines, type Portion } from '@shared/lib/portion.ts';
-import { ingredientName, ingredientSections, loadRecipeLines } from '@shared/lib/products.ts';
-import { componentName, recipeSteps, recipeTitle } from '@shared/lib/recipeText.ts';
+import { groupIngredients, ingredientName, loadRecipeLines } from '@shared/lib/products.ts';
+import { recipeSteps, recipeTitle } from '@shared/lib/recipeText.ts';
 import type { Recipe, RecipeIngredient } from '@shared/lib/types.ts';
 import { useAmount } from '@shared/lib/units.ts';
 import { Button, ModeBar, ProgressBar, Spinner, T, useBack } from '@/components/ui.tsx';
@@ -40,7 +40,6 @@ export default function CookingScreen() {
   const ingredients = scaleLines(data.ingredients, recipe.servings, potOf(portion), catalog);
   // Temperatures, volumes and lengths in the household's measures ("[[200 °C]]" → 400 °F in the US).
   const steps = stepsText(recipeSteps(recipe, locale), ingredients);
-  const sections = ingredientSections(recipe.components?.length ?? 0, ingredients);
   const total = steps.length;
   const go = (to: number) => {
     tick();
@@ -54,20 +53,11 @@ export default function CookingScreen() {
       <T v="title-s" color="muted" style={{ marginTop: space(6) }}>{recipeTitle(recipe, locale)}</T>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingVertical: space(6) }}>
         {step === 0 ? (
-          <View style={{ gap: space(7) }}>
-            {sections.map((sec) => (
-              <View key={sec.part ?? 'rest'} style={{ gap: space(4) }}>
-                {sections.length > 1 && (
-                  <T v="label" color="muted" accessibilityRole="header">
-                    {sec.part != null ? componentName(recipe, sec.part, locale) : t('recipe.seasoning')}
-                  </T>
-                )}
-                {sec.groups.map((lines) => (
-                  <View key={lines[0].id} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space(4) }}>
-                    <T v="section" style={{ flex: 1 }}>{ingredientName(lines[0], locale)}</T>
-                    <T v="section" color="muted">{linesAmount(lines, catalog?.find(lines[0].name))}</T>
-                  </View>
-                ))}
+          <View style={{ gap: space(4) }}>
+            {groupIngredients(ingredients).map((lines) => (
+              <View key={lines[0].id} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space(4) }}>
+                <T v="section" style={{ flex: 1 }}>{ingredientName(lines[0], locale)}</T>
+                <T v="section" color="muted">{linesAmount(lines, catalog?.find(lines[0].name))}</T>
               </View>
             ))}
           </View>

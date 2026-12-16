@@ -39,26 +39,6 @@ export function groupIngredients<T extends Pick<RecipeIngredient, 'id' | 'name' 
   return [...groupBy(lines, (l) => `${l.product_id ?? l.name}|${l.optional}`).values()];
 }
 
-/**
- * A recipe's lines under the part of the dish they go into ("Garlic sauce",
- * "Turmeric rice"), parts in the recipe's order, each grouped as
- * groupIngredients does; lines that go nowhere in particular (salt, pepper)
- * last, under no part (part: null). A recipe of one part, or whose lines say
- * no part, is a single list with no part.
- */
-export function ingredientSections<T extends Pick<RecipeIngredient, 'id' | 'name' | 'product_id' | 'optional' | 'component'>>(
-  partCount: number,
-  lines: T[],
-): { part: number | null; groups: T[][] }[] {
-  const partOf = (l: T) => (l.component != null && l.component < partCount ? l.component : null);
-  if (partCount < 2 || !lines.some((l) => partOf(l) != null)) return [{ part: null, groups: groupIngredients(lines) }];
-  const byPart = groupBy(lines, (l) => partOf(l) ?? partCount);
-  return [...byPart.keys()].sort((a, b) => a - b).map((k) => ({
-    part: k < partCount ? k : null,
-    groups: groupIngredients(byPart.get(k)!),
-  }));
-}
-
 export interface GroceryCatalog {
   index: ProductIndex;
   products: Product[];
