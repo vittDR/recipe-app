@@ -1,6 +1,7 @@
 # Typical grocery prices from Open Prices into product_prices, once a week
-# (scripts/prices/open_prices.py). Needs the SUPABASE_ACCESS_TOKEN secret
-# (a personal access token, as scripts/supabase-sql.sh uses).
+# (scripts/prices/open_prices.py). Needs the PRICES_DATABASE_URL secret: the
+# connection string of the prices_import login, which can only read the
+# products' categories and write prices (docs/PRICES.md).
 name: Grocery prices
 on:
   schedule:
@@ -15,8 +16,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - run: pip install duckdb
+      - run: pip install duckdb 'psycopg[binary]'
       - name: Import Open Prices
         env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          PRICES_DATABASE_URL: ${{ secrets.PRICES_DATABASE_URL }}
         run: python scripts/prices/open_prices.py

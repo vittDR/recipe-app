@@ -76,3 +76,28 @@ end $$;
 select pg_temp.act_as(null);
 select pg_temp.check((select count(*) = 2 from markets), 'France and the US are markets');
 select pg_temp.check((select array_agg(code) = '{fr}' from markets where import_prices), 'only France''s prices are imported');
+
+-- 4. The import's login: reads categories, writes prices, nothing else.
+set role prices_import;
+select pg_temp.check((select count(*) >= 250 from products where price_category is not null), 'the import reads the categories');
+select pg_temp.check((select count(*) = 0 from products where household_id is not null), 'the import sees no household''s own products');
+insert into product_prices (product_id, market, unit, median, sample_size, observed_from, observed_to, source)
+select id, 'fr', 'kg', 2.33, 17, '2026-01-01', '2026-12-01', 'open_prices' from products where price_category = 'en:onions';
+select pg_temp.check((select count(*) = 2 from product_prices), 'the import writes prices');
+do $$ begin
+  perform count(*) from households;
+  raise exception 'should have failed';
+exception when insufficient_privilege then null;
+end $$;
+do $$ begin
+  update products set price_unit = 'kg' where price_category = 'en:eggs';
+  raise exception 'should have failed';
+exception when insufficient_privilege then null;
+end $$;
+do $$ begin
+  delete from product_prices;
+  raise exception 'should have failed';
+exception when insufficient_privilege then null;
+end $$;
+reset role;
+select pg_temp.check(true, 'the import can''t read households, change products or delete prices');

@@ -3,7 +3,8 @@
 -- A market is where prices are the same enough to share one figure: a country
 -- to start with (France), inside a region (how the kitchen measures). Prices
 -- come from Open Prices (Open Food Facts' crowdsourced prices, ODbL: the app
--- credits it wherever a price shows): scripts/prices/open_prices.py takes the
+-- credits it wherever a price shows): scripts/prices/open_prices.py, as the
+-- prices_import login (section 3), takes the
 -- last 12 months of a market's prices, leaves out promotions, brings each to a
 -- price per kg, litre or piece, and writes the median here. The app shows a
 -- range around it (logic/prices.ts, ±10 %), never one exact figure.
@@ -135,6 +136,29 @@ create policy product_prices_write on public.product_prices for all to authentic
   using ((select public.is_catalog_admin())) with check ((select public.is_catalog_admin()));
 grant select, insert, update, delete on public.product_prices to authenticated;
 revoke all on public.product_prices from anon;
+
+-- The weekly import's own login: it reads the markets and the shared
+-- products' categories and writes prices, nothing else. Made without a login
+-- here (no password in the repo); on the project, once:
+--   alter role prices_import with login password '…';
+-- and its connection string goes in the PRICES_DATABASE_URL secret (docs/PRICES.md).
+do $$
+begin
+  if not exists (select 1 from pg_roles where rolname = 'prices_import') then
+    create role prices_import nologin;
+  end if;
+end;
+$$;
+grant usage on schema public to prices_import;
+grant select on public.markets to prices_import;
+grant select (id, household_id, price_category, price_unit, default_aisle) on public.products to prices_import;
+grant select, insert, update on public.product_prices to prices_import;
+drop policy if exists products_prices_import on public.products;
+create policy products_prices_import on public.products for select to prices_import
+  using (household_id is null);
+drop policy if exists product_prices_import on public.product_prices;
+create policy product_prices_import on public.product_prices for all to prices_import
+  using (true) with check (true);
 
 -- ---------------------------------------------------------------------------
 -- 4. The shared catalogue's categories

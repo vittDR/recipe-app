@@ -13,22 +13,23 @@ the pack size the category is most often sold in. Rows set by hand
   Packaged (type PRODUCT): the pack's price over its size (Open Food Facts'
   product_quantity), or over the number of pieces in its name ("12 oeufs").
 
-Needs duckdb (pip install duckdb). Usage:
-  scripts/prices/open_prices.py                  # all markets, writes to the live project
+Needs duckdb and psycopg (pip install duckdb 'psycopg[binary]'). Usage:
+  scripts/prices/open_prices.py                  # the markets to import, written to the database
   scripts/prices/open_prices.py --dry-run        # prints what it would write
   scripts/prices/open_prices.py --parquet prices.parquet --products products.json --sql-out out.sql
 
-Without --products, the products and markets come from the live project
-through scripts/supabase-sql.sh (SUPABASE_ACCESS_TOKEN); without --sql-out the
-result is written there the same way.
+It connects as the prices_import login (PRICES_DATABASE_URL, a Postgres
+connection string), which can read the markets and the shared products'
+categories and write prices, nothing else. Without --products, the markets
+and products come from there; without --sql-out, the prices go there.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import statistics
-import subprocess
 import sys
 import tempfile
 import urllib.request
@@ -36,8 +37,6 @@ from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-SQL = ROOT / 'scripts' / 'supabase-sql.sh'
 DUMP_URL = 'https://huggingface.co/datasets/openfoodfacts/open-prices/resolve/main/prices.parquet'
 MONTHS = 12
 MIN_SAMPLES = 3  # as logic/prices.ts MIN_SAMPLES: fewer and nothing is written
@@ -64,9 +63,14 @@ PIECES = re.compile(
 )
 
 
-def sql_json(query: str) -> list[dict]:
-    out = subprocess.run([str(SQL), query], check=True, capture_output=True, text=True).stdout
-    return json.loads(out)
+def connect():
+    import psycopg
+    from psycopg.rows import dict_row
+
+    url = os.environ.get('PRICES_DATABASE_URL')
+    if not url:
+        sys.exit('Set PRICES_DATABASE_URL (the prices_import login, docs/PRICES.md).')
+    return psycopg.connect(url, row_factory=dict_row, autocommit=True)
 
 
 def per_unit(row: dict, unit: str) -> tuple[float, float] | None:
@@ -184,17 +188,22 @@ def main() -> int:
 
     import duckdb
 
+    db = None
     if args.products:
         data = json.loads(Path(args.products).read_text())
         markets, products = data['markets'], data['products']
     else:
-        markets = sql_json(
+        db = connect()
+        markets = db.execute(
             'select code, currency, country_code from public.markets where import_prices order by position'
-        )
-        products = sql_json(
-            'select id, price_category, price_unit, default_aisle as aisle from public.products '
-            'where household_id is null and price_category is not null'
-        )
+        ).fetchall()
+        products = [
+            {**r, 'id': str(r['id'])}
+            for r in db.execute(
+                'select id, price_category, price_unit, default_aisle::text as aisle from public.products '
+                'where household_id is null and price_category is not null'
+            ).fetchall()
+        ]
 
     parquet = args.parquet
     if not parquet:
@@ -222,7 +231,9 @@ def main() -> int:
     if args.sql_out:
         Path(args.sql_out).write_text(sql)
     else:
-        subprocess.run([str(SQL)], input=sql, check=True, text=True, stdout=subprocess.DEVNULL)
+        db = db or connect()
+        with db.transaction():
+            db.execute(sql)
         print(f'Wrote {len(rows)} prices.', file=sys.stderr)
     return 0
 

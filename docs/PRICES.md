@@ -16,10 +16,18 @@ Prices come from [Open Prices](https://prices.openfoodfacts.org) (Open Food Fact
 
 ### Running the import
 
+The import connects as its own login, `prices_import`, made by the migration without a password. It can read the markets and the shared products' categories and write prices; it can't read households, change products or delete anything. To set it up on a project, once:
+
+1. In the SQL editor: `alter role prices_import with login password '<a long random password>';`
+2. Take the **session pooler** connection string (Connect → Session pooler: GitHub's runners have no IPv6, which the direct connection needs), with `prices_import` as the user: `postgresql://prices_import.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres`.
+3. Save it as the `PRICES_DATABASE_URL` secret in the GitHub repository (Settings → Secrets and variables → Actions), then run the **Grocery prices** workflow once by hand.
+
+By hand:
+
 ```bash
-pip install duckdb
-SUPABASE_ACCESS_TOKEN=… scripts/prices/open_prices.py --dry-run   # what it would write
-SUPABASE_ACCESS_TOKEN=… scripts/prices/open_prices.py             # writes it
+pip install duckdb 'psycopg[binary]'
+PRICES_DATABASE_URL=… scripts/prices/open_prices.py --dry-run   # what it would write
+PRICES_DATABASE_URL=… scripts/prices/open_prices.py             # writes it
 ```
 
 A price set by hand (`source = 'manual'`) is never overwritten.
