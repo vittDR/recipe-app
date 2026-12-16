@@ -55,7 +55,7 @@ export interface MealForList {
   ingredients: RecipeIngredient[];
   /** Servings in the pot, when the deck worked it out; else the recipe's. */
   potServings?: number | null;
-  /** Each part of the plate in the pot (my_portion pot_factors); scales its lines instead of potServings. */
+  /** Each part of the plate in the pot (tableFor pot_factors); scales its lines instead of potServings. */
   potFactors?: PartFactors | null;
   /** The planned meal, marked as listed once its ingredients went to the list. */
   mealId?: string;

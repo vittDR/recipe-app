@@ -1,10 +1,13 @@
-// Your plate and the pot, part by part (logic/portions.ts planPlate, mirrored
-// by my_portion() in SQL). The parts are worked out here from the recipe's
-// lines, so a stale stored classification never decides a plate.
+// Your plate and the pot, part by part (logic/portions.ts planPlate), worked
+// out on the device: tableFor is the one place the app sizes plates. The
+// parts are worked out here from the recipe's lines, so a stale stored
+// classification never decides a plate. (public.my_portion() in SQL is the
+// same sizing for app versions released before this moved here; nothing
+// calls it any more.)
 import { classifyRow, type Nutrition, plateParts, platePartOf, starchIsDish, traitsOf, type PartMacros, type PlatePart, type PlateParts } from '@logic/classify.ts';
 import { scaleQuantity } from '@logic/groceries.ts';
 import { gramsOf, type Catalog, type CatalogEntry } from '@logic/ingredients.ts';
-import { macrosOf as recipeMacros, partsWeighted, plainPlate, plateServings, splitPot, tableGuests, targetsOf, uniformFactors, type PartFactors } from '@logic/portions.ts';
+import { macrosOf as recipeMacros, partsWeighted, plainPlate, plateFor, plateServings, splitPot, tableGuests, tablePot, targetsOf, uniformFactors, type PartFactors } from '@logic/portions.ts';
 import { loadCatalog } from '@platform/hooks';
 import { supabase } from '@platform/supabase';
 import type { Member, MemberGoals, Recipe, RecipeIngredient } from './types.ts';
@@ -34,7 +37,7 @@ export interface TableAt {
   guests?: number | null;
 }
 
-/** A deck's table, as fetchPortion and fetchTablePlates take it. */
+/** A deck's table, as fetchPortion and fetchTable take it. */
 export const deckTable = (deck: { who_eating: string[]; extra_eaters?: string[] | null; guests?: number | null }): TableAt =>
   ({ eaters: deck.who_eating, extra: deck.extra_eaters ?? [], guests: deck.guests ?? 0 });
 
@@ -45,7 +48,7 @@ type PlateRecipe = Pick<Recipe, 'title' | 'servings' | 'tags'> & Partial<Recipe>
 /**
  * A serving's macros and weight by part, from the recipe's lines, and whether
  * its starch is the dish (the kind of dish it is, classify.ts STARCH_DISHES):
- * what logic/portions.ts and my_portion() fit each plate with.
+ * what logic/portions.ts fits each plate with.
  */
 function recipeParts(recipe: PlateRecipe, ingredients: RecipeIngredient[], catalog: Catalog): PlateParts {
   const families = classifyRow({ ...recipe, recipe_ingredients: ingredients }, catalog).dish_families;
@@ -54,21 +57,6 @@ function recipeParts(recipe: PlateRecipe, ingredients: RecipeIngredient[], catal
     recipe.servings,
     starchIsDish(families),
   );
-}
-
-/** Your plate for a recipe, for everyone in the household or the deck's eaters. */
-export async function fetchPortion(
-  recipe: PlateRecipe & Pick<Recipe, 'id'>,
-  ingredients: RecipeIngredient[],
-  table?: TableAt,
-): Promise<Portion | null> {
-  const catalog = await loadCatalog().catch(() => null);
-  const parts = catalog ? recipeParts(recipe, ingredients, catalog) : null;
-  const { data } = await supabase.rpc('my_portion', {
-    p_recipe: recipe.id, p_eaters: table?.eaters ?? null, p_extra: table?.extra ?? null, p_parts: parts,
-    p_guests: table?.guests ?? 0,
-  });
-  return ((data ?? []) as Portion[])[0] ?? null;
 }
 
 /** The part of the plate a line belongs to. */
@@ -112,8 +100,8 @@ export interface Plate {
 /**
  * My plate of a recipe from its stored macros alone: its serving times the
  * servings my plate starts from (one with a calorie goal, plateServings).
- * Where there's no my_portion() call (lists, the decided card) it stands in
- * for it; my_portion() also scales each part to my goals.
+ * Where the table isn't worked out (lists, the decided card) it stands in
+ * for it; tableFor also scales each part to my goals.
  */
 export function myPlate(
   recipe: Pick<Recipe, 'kcal_per_serving' | 'protein_g_per_serving'>,
@@ -143,58 +131,120 @@ export interface TablePlate {
   factors: PartFactors;
 }
 
+/** Who's asking and who they live with: the session's user, household and members. */
+export interface Diners {
+  userId: string;
+  householdId: string;
+  members: Pick<Member, 'user_id' | 'profile'>[];
+}
+
+/** What sizing reads besides the recipe: the catalogue, everyone's goals, the extra eaters. */
+export interface TableData {
+  catalog: Catalog | null;
+  goals: Map<string, MemberGoals>;
+  extras: { id: string; name: string; portion: number }[];
+}
+
+// Loads asked for at the same time (a groceries card's meals) share one round trip;
+// nothing is kept once it lands, so a goal just saved counts at once.
+const pending = new Map<string, Promise<TableData>>();
+
+/** The catalogue, the household's goals and its extra eaters, read together. */
+export function loadTableData(d: Diners): Promise<TableData> {
+  const ids = d.members.map((m) => m.user_id);
+  if (!ids.includes(d.userId)) ids.push(d.userId);
+  const key = `${d.householdId}:${[...ids].sort().join(',')}`;
+  const inFlight = pending.get(key);
+  if (inFlight) return inFlight;
+  const load = (async () => {
+    const [catalog, goals, extra] = await Promise.all([
+      loadCatalog().catch(() => null),
+      supabase.from('member_goals').select('*').in('user_id', ids),
+      supabase.from('household_eaters').select('id, name, portion').eq('household_id', d.householdId).order('created_at'),
+    ]);
+    if (goals.error) throw goals.error;
+    if (extra.error) throw extra.error;
+    return {
+      catalog,
+      goals: new Map(((goals.data ?? []) as MemberGoals[]).map((g) => [g.user_id, g])),
+      extras: (extra.data ?? []) as TableData['extras'],
+    };
+  })().finally(() => pending.delete(key));
+  pending.set(key, load);
+  return load;
+}
+
+/** Everyone's plate at the table and the caller's portion, from one split. */
+export interface Table {
+  /** The members eating (the caller first), then the extra eaters, then the guests on one plate. */
+  plates: TablePlate[];
+  /** The caller's plate and the whole pot. */
+  portion: Portion;
+}
+
+type SizedRecipe = PlateRecipe & Pick<Recipe, 'kcal_per_serving' | 'protein_g_per_serving'>
+  & { classification?: { nutrition?: Nutrition | null; parts?: PlateParts | null } | null };
+
 /**
- * Everyone's plate at the table, the caller first: members scaled part by
- * part to their goals (logic/portions.ts, as my_portion() does), extra eaters
- * at their portion of every part, the guests (one plate for all of them) a
- * plain portion each. Their sum is the pot. Null when the recipe has no
- * calories to work from.
+ * The table, worked out once: members scaled part by part to their goals
+ * (logic/portions.ts splitPot), extra eaters at their portion of every part,
+ * the guests (one plate for all of them) a plain portion each, all with the
+ * pot's fat as cut. The pot is every plate summed (tablePot). The caller's
+ * portion is their own plate, at the table's fat even when they aren't eating.
+ * The one place plates are sized in the app: the recipe page, its split,
+ * cooking mode, the match screen and the groceries all read it. Null when the
+ * recipe has no calories to work from.
  */
-export async function fetchTablePlates(
-  recipe: PlateRecipe & Pick<Recipe, 'kcal_per_serving' | 'protein_g_per_serving'> & { classification?: { nutrition?: Nutrition | null } | null },
-  ingredients: RecipeIngredient[],
-  members: Member[],
-  userId: string,
-  householdId: string,
-  /** Who's at the table (a deck's eaters); everyone in the household when left out. */
-  table?: TableAt,
-): Promise<TablePlate[] | null> {
+export function tableFor(recipe: SizedRecipe, ingredients: RecipeIngredient[], d: Diners, data: TableData, table?: TableAt): Table | null {
   const kcal = recipe.kcal_per_serving ?? 0;
   if (kcal <= 0) return null;
-  if (table?.eaters) members = members.filter((m) => table.eaters!.includes(m.user_id));
-  const ids = members.map((m) => m.user_id);
-  const [catalog, goals, extra] = await Promise.all([
-    loadCatalog().catch(() => null),
-    supabase.from('member_goals').select('*').in('user_id', ids),
-    supabase.from('household_eaters').select('id, name, portion').eq('household_id', householdId).order('created_at'),
-  ]);
-  const parts = catalog ? recipeParts(recipe, ingredients, catalog) : null;
-  const byUser = new Map(((goals.data ?? []) as MemberGoals[]).map((g) => [g.user_id, g]));
-  const ordered = [...members].sort((a, b) => Number(b.user_id === userId) - Number(a.user_id === userId));
-  // Carbs, fat and fibre as my_portion() reads them: the stored classification's, else summed over the parts.
+  const members = table?.eaters ? d.members.filter((m) => table.eaters!.includes(m.user_id)) : d.members;
+  const ordered = [...members].sort((a, b) => Number(b.user_id === d.userId) - Number(a.user_id === d.userId));
+  // The parts from the lines; the stored ones when the catalogue couldn't load.
+  const parts = (data.catalog ? recipeParts(recipe, ingredients, data.catalog) : null) ?? recipe.classification?.parts ?? null;
+  // Carbs, fat and fibre: the stored classification's, else summed over the parts.
   const macros = recipeMacros(recipe, recipe.classification?.nutrition ?? null, parts);
-  const split = splitPot(macros, ordered.map((m) => targetsOf(m.user_id, byUser.get(m.user_id))));
-  if (!split) return null;
-  const plates: TablePlate[] = split.plates.map((p, k) => ({
+  const targets = (id: string) => targetsOf(id, data.goals.get(id));
+  const split = ordered.length ? splitPot(macros, ordered.map((m) => targets(m.user_id))) : null;
+  if (ordered.length && !split) return null;
+  const fat = split?.fat ?? 1;
+  const plates: TablePlate[] = (split?.plates ?? []).map((p, k) => ({
     id: p.userId, name: ordered[k].profile?.first_name ?? '', color: ordered[k].profile?.color ?? null, member: true,
     servings: p.servings, kcal: p.kcal, protein_g: p.proteinG,
     carbs_g: p.carbsG, fat_g: p.fatG, fibre_g: p.fibreG, factors: p.factors,
   }));
-  // The extra eaters at the table: all of them unless the table says which (as my_portion()'s p_extra).
-  const extras = ((extra.data ?? []) as { id: string; name: string; portion: number }[])
-    .filter((e) => table?.extra == null || table.extra.includes(e.id));
+  // The extra eaters at the table: all of them unless the table says which.
+  const extras = data.extras.filter((e) => table?.extra == null || table.extra.includes(e.id));
   // The pot's fat is cut for everyone, extra eaters and guests too.
   const plain = (id: string, name: string, portion: number): TablePlate => {
-    const p = plainPlate(macros, portion, split.fat);
+    const p = plainPlate(macros, portion, fat);
     return {
       id, name, color: null, member: false, servings: p.servings, kcal: p.kcal, protein_g: p.proteinG,
       carbs_g: p.carbsG, fat_g: p.fatG, fibre_g: p.fibreG, factors: p.factors,
     };
   };
-  for (const e of extras) plates.push(plain(e.id, e.name, e.portion));
+  const others: TablePlate[] = extras.map((e) => plain(e.id, e.name, e.portion));
   const guests = tableGuests(table?.guests);
-  if (guests > 0) plates.push({ ...plain('guests', '', guests), guests: true });
-  return plates;
+  if (guests > 0) others.push({ ...plain('guests', '', guests), guests: true });
+  const pot = tablePot({ plates }, others);
+  const mine = split?.plates.find((p) => p.userId === d.userId) ?? plateFor(macros, targets(d.userId), fat);
+  return {
+    plates: [...plates, ...others],
+    portion: {
+      kcal: mine.kcal, protein_g: mine.proteinG, servings: mine.servings, fits: mine.fits, factors: mine.factors,
+      pot_servings: pot.potServings, pot_factors: pot.potFactors,
+    },
+  };
+}
+
+/** The table for a recipe: everyone in the household, or the deck's eaters. */
+export async function fetchTable(recipe: SizedRecipe, ingredients: RecipeIngredient[], d: Diners, table?: TableAt): Promise<Table | null> {
+  return tableFor(recipe, ingredients, d, await loadTableData(d), table);
+}
+
+/** Your plate and the pot for a recipe; null when it can't be worked out (no calories, offline). */
+export async function fetchPortion(recipe: SizedRecipe, ingredients: RecipeIngredient[], d: Diners, table?: TableAt): Promise<Portion | null> {
+  return fetchTable(recipe, ingredients, d, table).then((t) => t?.portion ?? null, () => null);
 }
 
 /** Below this many grams per serving, a line flavours the dish (a shallot, chives) rather than fills the plate. */
@@ -333,7 +383,7 @@ export function plateMacros(
   parts: PlateParts | null,
   factors: PartFactors | null,
   servings: number,
-  /** Known kcal and protein for this plate (my_portion()), else the stored per-serving ones times servings. */
+  /** Known kcal and protein for this plate (tableFor), else the stored per-serving ones times servings. */
   plate?: { kcal: number; protein_g: number } | null,
 ): Macros {
   const f = factors ?? uniformFactors(servings);

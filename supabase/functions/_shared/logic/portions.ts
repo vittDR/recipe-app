@@ -308,8 +308,8 @@ export function planPlate(recipe: RecipeMacros, e: EaterTargets, fat = 1): PartF
   return f;
 }
 
-/** One eater's plate, with its gaps to their goals. */
-function plateFor(recipe: RecipeMacros, e: EaterTargets, fat: number): Plate {
+/** One eater's plate, with its gaps to their goals, the pot's fat at `fat` (splitPot's). */
+export function plateFor(recipe: RecipeMacros, e: EaterTargets, fat: number): Plate {
   const servings = plateServings(e);
   const factors = planPlate(recipe, e, fat);
   const value = (perServing: number, key: keyof PartMacros) => plateValue(perServing, recipe.parts, factors, servings, key);
@@ -399,7 +399,7 @@ export function plainPlate(recipe: RecipeMacros, portion: number, fat = 1): Plai
  * The whole pot: the members' plates (splitPot) plus the plain plates of the
  * extra eaters and guests, part by part (my_portion() pot_servings, pot_factors).
  */
-export function tablePot(split: Pick<PotSplit, 'plates'>, others: Pick<PlainPlate, 'servings' | 'factors'>[]): { potServings: number; potFactors: PartFactors } {
+export function tablePot(split: { plates: Pick<Plate, 'servings' | 'factors'>[] }, others: Pick<PlainPlate, 'servings' | 'factors'>[]): { potServings: number; potFactors: PartFactors } {
   const all = [...split.plates, ...others];
   return {
     potServings: all.reduce((sum, p) => sum + p.servings, 0),

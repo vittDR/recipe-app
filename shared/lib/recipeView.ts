@@ -7,7 +7,7 @@ import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
 import { HOUSEHOLD_RECIPE } from './library.ts';
 import { loadProposals } from './listProposals.ts';
-import { fetchPortion, fetchTablePlates, type Portion, type TableAt, type TablePlate } from './portion.ts';
+import { fetchTable, type Portion, type TableAt, type TablePlate } from './portion.ts';
 import { loadRecipeLines } from './products.ts';
 import type { HouseholdRecipe, Recipe, RecipeIngredient } from './types.ts';
 
@@ -44,16 +44,15 @@ export function useRecipeData(id: string, table: TableAt | undefined) {
     const ingredients = ings;
     // Everyone at the table, each plate scaled part by part.
     const at = table && { eaters: table.eaters, extra: table.extra ?? [], guests: table.guests ?? 0 };
-    const [proposals, portion, plates] = await Promise.all([
+    const [proposals, sized] = await Promise.all([
       loadProposals(household!.id, ingredients),
-      fetchPortion(recipe, ingredients, at),
-      fetchTablePlates(recipe, ingredients, members, userId!, household!.id, at).catch(() => null),
+      fetchTable(recipe, ingredients, { userId: userId!, householdId: household!.id, members }, at).catch(() => null),
     ]);
     return {
       recipe,
       ingredients,
-      portion,
-      plates,
+      portion: sized?.portion ?? null,
+      plates: sized?.plates ?? null,
       atHome: new Set(proposals.filter((x) => !x.add).map((x) => x.ingredient.id)),
       cooked: cooked.count ?? 0,
       mark: (mark.data as HouseholdRecipe | null) ?? null,
