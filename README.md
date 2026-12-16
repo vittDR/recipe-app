@@ -86,6 +86,8 @@ Follow **[docs/SETUP.md](docs/SETUP.md)** step by step to run your own copy: Sup
 
 Before going to real users, work through **[docs/LAUNCH-TODO.md](docs/LAUNCH-TODO.md)**: database security, auth, push credentials (Firebase and APNs), store requirements and GDPR.
 
+The latest whole-app audit, with what is still open before production, is [docs/AUDIT-2026-12-production.md](docs/AUDIT-2026-12-production.md).
+
 ## Development
 
 ```bash
