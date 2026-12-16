@@ -1,5 +1,5 @@
 {
-  "$description": "App-only tokens that Household Warm v2 (tokens.json) doesn't define: destructive red, amber (the middle level of time and effort; carbs) and blue (fat), member colours for a third person and beyond, larger spacing steps, one regular-weight small text style, the tab bar shadow and control shadows. Same shape rules as tokens.json; the app reads it directly (mobile/src/theme/tokens.ts).",
+  "$description": "App-only tokens that Household Warm v2 (tokens.json) doesn't define: destructive red, amber (the middle level of time and effort; carbs) and blue (fat), member colours for a third person and beyond, larger spacing steps, one regular-weight small text style, the tab bar's own colours (a shade off the cards), its shadow and control shadows. Same shape rules as tokens.json; the app reads it directly (mobile/src/theme/tokens.ts).",
   "color": {
     "danger": { "light": "#b3261e", "dark": "#f2857c" },
     "amber": { "light": "#b7812a", "dark": "#e0b25e" },
@@ -18,7 +18,9 @@
     "date-number": { "light": "#7a7166", "dark": "#d2c2b2" },
     "sage-fill": { "light": "#2e6b47", "dark": "#2f6b47" },
     "star-badge": { "light": "#fbf0d2", "dark": "#f2c14e" },
-    "star-badge-icon": { "light": "#e0a526", "dark": "#6b4a0c" }
+    "star-badge-icon": { "light": "#e0a526", "dark": "#6b4a0c" },
+    "tab-bar": { "light": "rgba(236,229,218,0.92)", "dark": "#47362d" },
+    "tab-bar-pressed": { "light": "rgba(222,212,198,0.92)", "dark": "#574337" }
   },
   "member": ["#c4603f", "#5563c8", "#5e8a45", "#8c5a9e", "#b7812a", "#2f8a86"],
   "spacing": { "space-8": "24px", "space-9": "32px", "space-10": "40px" },
