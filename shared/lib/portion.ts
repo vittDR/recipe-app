@@ -4,7 +4,7 @@
 // classification never decides a plate. (public.my_portion() in SQL is the
 // same sizing for app versions released before this moved here; nothing
 // calls it any more.)
-import { classifyRow, type Nutrition, plateParts, platePartOf, starchIsDish, traitsOf, type PartMacros, type PlatePart, type PlateParts } from '@logic/classify.ts';
+import { classifyRow, linePart, type Nutrition, plateParts, starchIsDish, traitsOf, type PartMacros, type PlatePart, type PlateParts } from '@logic/classify.ts';
 import { scaleQuantity } from '@logic/groceries.ts';
 import { gramsOf, type Catalog, type CatalogEntry } from '@logic/ingredients.ts';
 import { macrosOf as recipeMacros, partsWeighted, plainPlate, plateFor, plateServings, splitPot, tableGuests, tablePot, targetsOf, uniformFactors, type PartFactors } from '@logic/portions.ts';
@@ -46,27 +46,29 @@ export const deckTable = (deck: { who_eating: string[]; extra_eaters?: string[] 
 type PlateRecipe = Pick<Recipe, 'title' | 'servings' | 'tags'> & Partial<Recipe>;
 
 /**
- * A serving's macros and weight by part, from the recipe's lines, and whether
- * its starch is the dish (the kind of dish it is, classify.ts STARCH_DISHES):
- * what logic/portions.ts fits each plate with.
+ * A serving's macros and weight by part, from the recipe's lines (each in the
+ * part its role says, classify.ts linePart), whether its starch is the dish
+ * (the kind of dish it is, classify.ts STARCH_DISHES) and whether it's made
+ * as one unit (recipes.whole): what logic/portions.ts fits each plate with.
  */
-function recipeParts(recipe: PlateRecipe, ingredients: RecipeIngredient[], catalog: Catalog): PlateParts {
+export function recipeParts(recipe: PlateRecipe, ingredients: RecipeIngredient[], catalog: Catalog): PlateParts {
   const families = classifyRow({ ...recipe, recipe_ingredients: ingredients }, catalog).dish_families;
   return plateParts(
-    ingredients.map((i) => ({ quantity: i.quantity, unit: i.unit, catalog: catalog.find(i.name) })),
+    ingredients.map((i) => ({ quantity: i.quantity, unit: i.unit, catalog: catalog.find(i.name), role: i.role ?? null })),
     recipe.servings,
     starchIsDish(families),
+    !!recipe.whole,
   );
 }
 
-/** The part of the plate a line belongs to. */
-function partOf(i: Pick<RecipeIngredient, 'name'>, catalog: Catalog | null): PlatePart {
-  return platePartOf(catalog?.find(i.name));
+/** The part of the plate a line belongs to: its role's, else the catalogue's guess. */
+function partOf(i: Pick<RecipeIngredient, 'name' | 'role'>, catalog: Catalog | null): PlatePart {
+  return linePart(catalog?.find(i.name), i.role);
 }
 
 /** A line's quantity for the pot: its part's share of everyone's plates. */
 export function potQuantity(
-  i: Pick<RecipeIngredient, 'name' | 'quantity'> & { unit?: string | null },
+  i: Pick<RecipeIngredient, 'name' | 'quantity' | 'role'> & { unit?: string | null },
   recipeServings: number,
   pot: { factors?: PartFactors | null; servings?: number | null } | null | undefined,
   catalog: Catalog | null,

@@ -16,9 +16,10 @@ import { untokenise } from './measures.ts';
 import { type Difficulty, type Equipment } from './facets.ts';
 import { type CatalogEntry, type Catalog, estimateMacros, gramsOf, type NormalisedIngredient } from './ingredients.ts';
 import { type Flavour, flavoursOf, type IngredientFamily } from './flavours.ts';
+import type { Role } from './roles.ts';
 import { foldKey } from './text.ts';
 
-export const CLASSIFICATION_VERSION = 15;
+export const CLASSIFICATION_VERSION = 16;
 
 export const PROTEIN_GROUPS = [
   'poultry', 'beef', 'pork', 'lamb', 'veal', 'game', 'offal', 'fish', 'shellfish', 'eggs', 'legumes', 'soy', 'dairy',
@@ -122,24 +123,43 @@ export function platePartOf(e: CatalogEntry | null | undefined): PlatePart {
 }
 
 /**
+ * The part each role puts a line in (roles.ts): the main is the protein the
+ * plate is fitted to, flavour lines (sauce, aromatics, toppings) stay one
+ * serving each like the rest.
+ */
+export const ROLE_PART: Record<Role, PlatePart> = { main: 'protein', starch: 'starch', veg: 'veg', fat: 'fat', flavour: 'rest' };
+
+/**
+ * A line's part of the plate: from its role when the recipe has one (set by a
+ * person or the role rules, read against the steps), else guessed from the
+ * catalogue (platePartOf). The tomatoes in a stew are flavour, not a side of
+ * vegetables; the beans next to the rice are its vegetables, not a second main.
+ */
+export function linePart(e: CatalogEntry | null | undefined, role?: Role | null): PlatePart {
+  return role ? ROLE_PART[role] : platePartOf(e);
+}
+
+/**
  * Macros and weight per serving by part of the plate; lines that can't be
  * weighed or have no nutrition count nowhere. `dish`: whether the starch is
  * the dish (starchIsDish of its families).
  */
 export function plateParts(
-  lines: { quantity: number | null; unit: string | null; catalog?: CatalogEntry | null }[],
+  lines: { quantity: number | null; unit: string | null; catalog?: CatalogEntry | null; role?: Role | null }[],
   servings: number,
   dish = true,
+  whole = false,
 ): Record<PlatePart, PartMacros> & PlateParts {
   const s = servings > 0 ? servings : 1;
   const zero = (): PartMacros => ({ kcal: 0, protein_g: 0, carbs_g: 0, fat_g: 0, fiber_g: 0, grams: 0 });
   const parts = { ...Object.fromEntries(PLATE_PARTS.map((p) => [p, zero()])), starch_is_dish: dish } as Record<PlatePart, PartMacros> & PlateParts;
   parts.protein.dairy_g = 0;
+  if (whole) parts.whole = true;
   for (const i of lines) {
     const e = i.catalog;
     const g = e ? gramsOf(i, e) : null;
     if (!e || g === null || e.kcal_100g == null) continue;
-    const partName = platePartOf(e);
+    const partName = linePart(e, i.role);
     const part = parts[partName];
     const per = g / s / 100;
     if (partName === 'protein' && traitsOf(e).some((t) => t.kind === 'protein' && t.value === 'dairy')) {
@@ -225,6 +245,8 @@ export interface ClassifyIngredient {
   is_staple?: boolean;
   guessed?: boolean;
   catalog?: CatalogEntry;
+  /** What the line does in the dish (roles.ts), when stored: decides its part of the plate. */
+  role?: Role | null;
 }
 
 export interface ClassifyInput {
@@ -241,6 +263,8 @@ export interface ClassifyInput {
   difficulty: Difficulty | null;
   equipment: Equipment | null;
   ingredients: ClassifyIngredient[];
+  /** The dish is one unit (a quiche, a lasagne): plates take it whole (recipes.whole). */
+  whole?: boolean | null;
 }
 
 export interface Nutrition {
@@ -284,6 +308,12 @@ export type PlateParts = Partial<Record<PlatePart, PartMacros>> & {
    * keeps more of it. Absent (parts from before it was kept) reads as the dish.
    */
   starch_is_dish?: boolean;
+  /**
+   * The dish is made as one unit (a quiche, a lasagne, a pie: recipes.whole):
+   * a plate takes a share of all of it, nothing is fitted part by part
+   * (portions.ts macrosOf leaves the parts out).
+   */
+  whole?: boolean;
 };
 
 /** Dishes whose starch is the dish itself: a plate keeps most of it (portions.ts STARCH_DISH_MIN). */
@@ -673,7 +703,7 @@ export function classifyRecipe(input: ClassifyInput): RecipeClassification {
       : readable ? recipeSeasons(required, perServing) : null,
     nutrition,
     veg_g: readable ? Math.round(required.filter((i) => isVegetable(i.catalog)).reduce((sum, i) => sum + (perServing(i) ?? 0), 0)) : null,
-    parts: readable ? plateParts(input.ingredients, servings, starchIsDish([...families])) : null,
+    parts: readable ? plateParts(input.ingredients, servings, starchIsDish([...families]), !!input.whole) : null,
     nutrition_goals: ordered(NUTRITION_GOALS, goals),
     meal_intents: ordered(MEAL_INTENTS, intents),
     flavours: readable ? flavours : null,
@@ -743,9 +773,11 @@ export interface ClassifiableRow {
   /** Stored by deal-deck (recipes.classification), with the catalogue version it was worked out with. */
   classification?: unknown;
   classified_with?: string | null;
+  /** Made as one unit (recipes.whole); null when nobody has said. */
+  whole?: boolean | null;
   recipe_ingredients: {
     name: string; quantity?: number | null; unit?: string | null; optional?: boolean | null;
-    is_staple?: boolean | null; guessed?: boolean | null;
+    is_staple?: boolean | null; guessed?: boolean | null; role?: Role | null;
   }[];
 }
 
@@ -754,12 +786,12 @@ export interface ClassifiableRow {
  * added to the recipe_ingredients embed: `recipes.select(\`id, ${classifyColumns('product_id')}\`)`.
  */
 export function classifyColumns(extraIngredientColumns = '', { text = true }: { text?: boolean } = {}): string {
-  const lines = ['name', 'quantity', 'unit', 'optional', 'is_staple', 'guessed', ...extraIngredientColumns.split(',').map((c) => c.trim())]
+  const lines = ['name', 'quantity', 'unit', 'optional', 'is_staple', 'guessed', 'role', ...extraIngredientColumns.split(',').map((c) => c.trim())]
     .filter((c, i, all) => c && all.indexOf(c) === i);
   // text: false leaves out the steps and translations, the bulk of a row, for
   // rows whose stored classification is enough (TEXT_COLUMNS fetches them later).
   return `title, servings, tags, cuisine, ${text ? 'steps, ' : ''}prep_min, cook_min, total_min, difficulty, `
-    + `equipment, ${text ? 'translations, ' : ''}classification, classified_with, recipe_ingredients(${lines.join(', ')})`;
+    + `equipment, whole, ${text ? 'translations, ' : ''}classification, classified_with, recipe_ingredients(${lines.join(', ')})`;
 }
 /** What classifyColumns(…, { text: false }) leaves out. */
 export const TEXT_COLUMNS = 'steps, translations';
@@ -814,9 +846,10 @@ export function classifyRow(row: ClassifiableRow, catalog: Catalog): RecipeClass
     totalMin: row.total_min ?? null,
     difficulty: row.difficulty ?? null,
     equipment: row.equipment ?? null,
+    whole: row.whole ?? null,
     ingredients: row.recipe_ingredients.map((i) => ({
       name: i.name, quantity: i.quantity ?? null, unit: i.unit ?? null, optional: !!i.optional,
-      is_staple: !!i.is_staple, guessed: !!i.guessed, catalog: catalog.find(i.name),
+      is_staple: !!i.is_staple, guessed: !!i.guessed, catalog: catalog.find(i.name), role: i.role ?? null,
     })),
   });
 }
