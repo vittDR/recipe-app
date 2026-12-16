@@ -202,8 +202,20 @@ export const RULES: Record<string, TableRule> = {
   products: {
     group: 'Catalogue', label: 'name_fr',
     about: 'The real items behind list lines. household_id null = the shared catalogue; otherwise a household\'s own item.',
-    update: true, columns: ['name_fr', 'name_en', 'aliases', 'default_aisle', 'default_unit', 'default_qty', 'suggested_units'],
-    note: SEED_NOTE,
+    update: true, columns: ['name_fr', 'name_en', 'aliases', 'default_aisle', 'default_unit', 'default_qty', 'suggested_units',
+      'price_category', 'price_unit'],
+    note: `${SEED_NOTE} price_category (an Open Food Facts category, "en:carrots") and price_unit (kg, l or piece) go together: set both or neither.`,
+  },
+  markets: {
+    group: 'Catalogue', label: 'name_en',
+    about: 'Where one price holds (a country). import_prices: whether the weekly import reads its prices (docs/PRICES.md).',
+    update: true, columns: ['name_en', 'name_fr', 'import_prices', 'position'],
+  },
+  product_prices: {
+    group: 'Catalogue',
+    about: 'Typical price of a product in a market: the median per kg, l or piece, and its usual pack size.',
+    update: true, insert: true, delete: true,
+    note: 'The weekly import rewrites rows from Open Prices; set source to manual for a price it must never overwrite. The app shows ±10 % around the median.',
   },
   product_regions: {
     group: 'Catalogue',
