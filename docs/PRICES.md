@@ -21,8 +21,8 @@ Prices come from [Open Prices](https://prices.openfoodfacts.org) (Open Food Fact
 
 The import connects as its own login, `prices_import`, made by the migration without a password. It can read the markets and the shared products' categories and write prices; it can't read households, change products or delete anything. To set it up on a project, once:
 
-1. In the SQL editor: `alter role prices_import with login password '<a long random password>';`
-2. Take the **session pooler** connection string (Connect → Session pooler: GitHub's runners have no IPv6, which the direct connection needs), with `prices_import` as the user: `postgresql://prices_import.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres`.
+1. In the SQL editor: `alter role prices_import with login password '<a long random password>';`. Letters and digits only: it goes in a URL, where `@`, `:`, `/` or `#` would break it.
+2. Take the **session pooler** connection string (Connect → Session pooler, or the management API's `GET /v1/projects/{ref}/config/database/pooler` with port 5432 in place of 6543: GitHub's runners have no IPv6, which the direct connection needs), with `prices_import` as the user: `postgresql://prices_import.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres`.
 3. Save it as the `PRICES_DATABASE_URL` secret in the GitHub repository (Settings → Secrets and variables → Actions), then run the **Grocery prices** workflow once by hand.
 
 By hand:

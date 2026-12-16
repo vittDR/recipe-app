@@ -70,7 +70,14 @@ def connect():
     url = os.environ.get('PRICES_DATABASE_URL')
     if not url:
         sys.exit('Set PRICES_DATABASE_URL (the prices_import login, docs/PRICES.md).')
-    return psycopg.connect(url, row_factory=dict_row, autocommit=True)
+    try:
+        return psycopg.connect(url, row_factory=dict_row, autocommit=True)
+    except psycopg.Error as e:
+        # psycopg's message can quote the URL, password included (a stray @ in the
+        # password makes it read the rest as the host): say what failed, not why.
+        sys.exit(f'Could not connect with PRICES_DATABASE_URL ({type(e).__name__}). '
+                 'Check the password has only letters and digits, and the session pooler '
+                 'host and port 5432 (docs/PRICES.md).')
 
 
 def per_unit(row: dict, unit: str) -> tuple[float, float] | None:
