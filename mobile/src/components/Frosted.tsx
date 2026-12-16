@@ -1,6 +1,6 @@
 // The floating tab bar's material, for what floats with it (the Groceries
 // tab's price pill): Liquid Glass on iOS 26+, so it follows the user's glass
-// settings; elsewhere a shade off the cards with a hairline.
+// settings; elsewhere the cards' glass with a hairline.
 import type { ReactNode } from 'react';
 import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from 'expo-glass-effect';
@@ -16,7 +16,7 @@ export const TAB_BAR = { bottom: 18, height: 62 } as const;
 export function Frosted({ radius, style, children }: { radius: number; style?: StyleProp<ViewStyle>; children: ReactNode }) {
   const { c, shadow, scheme } = useTheme();
   return (
-    <View style={[{ borderRadius: radius, boxShadow: shadow.bar }, GLASS ? null : { backgroundColor: c['tab-bar'], borderWidth: 0.5, borderColor: c.line }, style]}>
+    <View style={[{ borderRadius: radius, boxShadow: shadow.bar }, GLASS ? null : { backgroundColor: c.glass, borderWidth: 0.5, borderColor: c.line }, style]}>
       {/* The app's own theme, not the phone's, picks light or dark glass. */}
       {GLASS && <GlassView pointerEvents="none" colorScheme={scheme} style={[StyleSheet.absoluteFill, { borderRadius: radius }]} />}
       {children}
