@@ -1,0 +1,92 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  formatPriceRange, isUsable, listCost, packsFor, priceIndex, pricesShown, quantityIn, recipeCost,
+  type CostInput, type ProductPrice,
+} from '../prices.ts';
+
+const now = new Date('2026-12-16T12:00:00Z');
+const price = (over: Partial<ProductPrice> = {}): ProductPrice => ({
+  product_id: 'p', market: 'fr', unit: 'kg', median: 10, pack_size: null, sample_size: 12,
+  observed_to: '2026-12-01', source: 'open_prices', ...over,
+});
+const close = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-6, `${a} ≈ ${b}`);
+
+test('a price is usable when recent and seen often enough', () => {
+  assert.ok(isUsable(price(), now));
+  assert.ok(!isUsable(price({ sample_size: 2 }), now));
+  assert.ok(isUsable(price({ sample_size: 1, source: 'manual' }), now));
+  assert.ok(!isUsable(price({ observed_to: '2025-11-01' }), now));
+  assert.ok(!isUsable(null, now));
+  assert.deepEqual([...priceIndex([price(), price({ product_id: 'q', sample_size: 1 })], now).keys()], ['p']);
+});
+
+test('prices show only with a market that has usable prices', () => {
+  assert.ok(pricesShown('fr', [price()], now));
+  assert.ok(!pricesShown(null, [price()], now));
+  assert.ok(!pricesShown('us', [price()], now));
+  assert.ok(!pricesShown('fr', [price({ sample_size: 1 })], now));
+  assert.ok(!pricesShown('fr', [], now));
+});
+
+test('amounts in the price unit', () => {
+  const kg = price();
+  close(quantityIn({ quantity: 340, unit: 'g' }, kg)!, 0.34);
+  close(quantityIn({ quantity: 2, unit: 'tbsp' }, price({ unit: 'l' }), { liquid: true })!, 0.03);
+  close(quantityIn({ quantity: 3, unit: null }, kg, { gramsPerUnit: 150 })!, 0.45);
+  close(quantityIn({ quantity: 2, unit: 'clove' }, kg, { gramsPerUnit: 5 })!, 0.01);
+  close(quantityIn({ quantity: 1, unit: 'can' }, price({ pack_size: 0.4 }))!, 0.4);
+  close(quantityIn({ quantity: 300, unit: 'g' }, price({ unit: 'piece' }), { gramsPerUnit: 60 })!, 5);
+  assert.equal(quantityIn({ quantity: 8, unit: 'piece' }, price({ unit: 'piece' })), 8);
+  assert.equal(quantityIn({ quantity: 3, unit: 'piece' }, kg), null, 'a piece with no known weight');
+  assert.equal(quantityIn({ quantity: null, unit: 'g' }, kg), null);
+});
+
+test('rounds up to whole packs, with a little tolerance', () => {
+  assert.deepEqual(packsFor(0.34, 0.2), { packs: 2, bought: 0.4 });
+  assert.deepEqual(packsFor(0.21, 0.2), { packs: 1, bought: 0.2 });
+  assert.deepEqual(packsFor(0.05, 0.2), { packs: 1, bought: 0.2 });
+  assert.deepEqual(packsFor(0.4, 0.2), { packs: 2, bought: 0.4 });
+  assert.deepEqual(packsFor(0.34, null), { packs: null, bought: 0.34 });
+});
+
+const line = (key: string, over: Partial<CostInput> = {}): CostInput => ({
+  key, name: key, amount: { quantity: 340, unit: 'g' }, price: price({ product_id: key }), counts: true, ...over,
+});
+
+test('a list costs whole packs, as a range', () => {
+  const c = listCost([line('cream', { price: price({ product_id: 'cream', unit: 'l', median: 5, pack_size: 0.2 }) })]);
+  assert.equal(c.lines[0].packs, 2);
+  close(c.total.low, 0.4 * 5 * 0.9);
+  close(c.total.high, 0.4 * 5 * 1.1);
+  assert.ok(c.shown);
+});
+
+test('a list total hides under 70 % of lines priced; lines that never count are left out', () => {
+  const some = listCost([line('a'), line('b'), line('c', { price: null })]);
+  assert.equal(some.priced, 2);
+  assert.equal(some.unpriced, 1);
+  assert.ok(!some.shown, '2 of 3 is under 70 %');
+  const soap = listCost([line('a'), line('b'), line('c'), line('soap', { price: null, counts: false })]);
+  assert.ok(soap.shown);
+  assert.ok(!listCost([]).shown);
+});
+
+test('a recipe costs what it uses, per serving, only when every line that counts is priced', () => {
+  const r = recipeCost([
+    line('chicken', { amount: { quantity: 500, unit: 'g' }, price: price({ product_id: 'chicken', median: 12, pack_size: 0.6 }) }),
+    line('salt', { price: null, counts: false }),
+  ], 4)!;
+  close(r.total.low, 6 * 0.9);
+  close(r.perServing.high, (6 * 1.1) / 4);
+  assert.equal(r.lines[0].packs, null, 'not rounded to packs');
+  assert.equal(recipeCost([line('a'), line('b', { price: null })], 2), null);
+  assert.equal(recipeCost([line('salt', { counts: false })], 2), null);
+});
+
+test('formats a range', () => {
+  assert.equal(formatPriceRange({ low: 2.83, high: 3.41 }, 'EUR', 'en'), '€2.80–3.50');
+  assert.equal(formatPriceRange({ low: 42.6, high: 51.2 }, 'EUR', 'en'), '€42–52');
+  assert.equal(formatPriceRange({ low: 2.83, high: 3.41 }, 'EUR', 'fr'), '2,80–3,50 €');
+  assert.equal(formatPriceRange({ low: 3, high: 3 }, 'EUR', 'en'), '€3.00');
+});

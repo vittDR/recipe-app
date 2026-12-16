@@ -1,0 +1,179 @@
+// Prices for the screens (logic/prices.ts has the rules): the household's
+// market and its prices, kept on the device and downloaded again once per
+// session, and the costs of the grocery list and of a recipe's pot.
+//
+// Everything price-related is hidden unless usePrices() returns something:
+// the household has a market and that market has a usable price. A household
+// with no market (or one with no prices yet, the US today) sees nothing,
+// not even an empty state. Platform-free.
+import { useEffect, useMemo, useState } from 'react';
+import type { Catalog } from '@logic/ingredients.ts';
+import {
+  formatPriceRange, listCost, priceIndex, pricesShown, recipeCost,
+  type CostInput, type ListCost, type PriceRange, type ProductPrice, type RecipeCost,
+} from '@logic/prices.ts';
+import { isLiquid, type Product } from '@logic/products.ts';
+import { useI18n } from '@platform/i18n';
+import { useSession } from '@platform/session';
+import { supabase } from '@platform/supabase';
+import { readCache, writeCache } from './cache.ts';
+import type { Aisle, GroceryRow, RecipeIngredient } from './types.ts';
+
+/** A row of public.markets, as the app reads it. */
+export interface Market {
+  code: string;
+  currency: string;
+  name_en: string;
+  name_fr: string;
+}
+
+interface PriceData {
+  market: Market;
+  prices: ProductPrice[];
+}
+
+/** Where prices come from, credited wherever they show (ODbL). */
+export const PRICES_SOURCE_URL = 'https://prices.openfoodfacts.org';
+
+const PRICE_COLUMNS = 'product_id, market, unit, median, pack_size, sample_size, observed_to, source';
+const PAGE = 1000;
+/** Not under the household prefix: the same for every household in a market. */
+const cacheKey = (market: string) => `prices:${market}`;
+
+async function download(code: string): Promise<PriceData | null> {
+  const m = await supabase.from('markets').select('code, currency, name_en, name_fr').eq('code', code).maybeSingle();
+  if (m.error) throw new Error(m.error.message);
+  if (!m.data) return null;
+  const prices: ProductPrice[] = [];
+  // Past PostgREST's row limit, a page at a time.
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await supabase.from('product_prices').select(PRICE_COLUMNS).eq('market', code)
+      .order('product_id').range(from, from + PAGE - 1);
+    if (error) throw new Error(error.message);
+    // numeric columns can come back as strings.
+    for (const p of data ?? []) {
+      prices.push({ ...(p as ProductPrice), median: Number(p.median), pack_size: p.pack_size === null ? null : Number(p.pack_size) });
+    }
+    if (!data || data.length < PAGE) break;
+  }
+  return { market: m.data as Market, prices };
+}
+
+/** One download per market and session; tried again on next use after a failure. */
+const loads = new Map<string, Promise<PriceData | null>>();
+function loadPrices(code: string): Promise<PriceData | null> {
+  let p = loads.get(code);
+  if (!p) {
+    p = download(code).then((data) => {
+      writeCache(cacheKey(code), data);
+      return data;
+    }).catch((e) => {
+      loads.delete(code);
+      throw e;
+    });
+    loads.set(code, p);
+  }
+  return p;
+}
+
+/** What the screens need to show prices. */
+export interface Prices {
+  market: Market;
+  /** Usable prices by product id. */
+  index: Map<string, ProductPrice>;
+  /** "€2.80–3.40", "2,80–3,40 €": in the market's currency, the app's language. */
+  format: (r: PriceRange) => string;
+}
+
+/**
+ * The household's prices, or null when prices are hidden: no market, no
+ * usable price in it, or not loaded (offline the first time, an older server).
+ */
+export function usePrices(): Prices | null {
+  const { locale } = useI18n();
+  const code = useSession().household?.market ?? null;
+  const [data, setData] = useState<{ code: string; data: PriceData | null } | null>(() =>
+    code ? { code, data: readCache<PriceData>(cacheKey(code)) } : null);
+  useEffect(() => {
+    if (!code) return;
+    let alive = true;
+    // The stored copy at once, then this session's.
+    setData((cur) => (cur?.code === code ? cur : { code, data: readCache<PriceData>(cacheKey(code)) }));
+    loadPrices(code).then((fresh) => alive && setData({ code, data: fresh })).catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [code]);
+  const loaded = data?.code === code ? data?.data ?? null : null;
+  return useMemo(() => {
+    if (!code || !loaded || !pricesShown(code, loaded.prices)) return null;
+    const currency = loaded.market.currency;
+    return { market: loaded.market, index: priceIndex(loaded.prices), format: (r: PriceRange) => formatPriceRange(r, currency, locale) };
+  }, [code, loaded, locale]);
+}
+
+/** Aisles never priced: they don't count towards a list's coverage. */
+const UNPRICED_AISLES: ReadonlySet<Aisle> = new Set<Aisle>(['hygiene', 'household']);
+
+/**
+ * The cost of the lines on the list (ticked or not, not cleared), each rounded
+ * up to the packs the shop sells. Lines with no catalogue item, or in hygiene
+ * and household, don't count towards coverage.
+ */
+export function groceryListCost(
+  items: (Pick<GroceryRow, 'id' | 'product_id' | 'name' | 'quantity' | 'unit' | 'aisle'> & { display: string })[],
+  productOf: (id: string | null) => Product | undefined,
+  ingredients: Catalog | null,
+  prices: Prices,
+): ListCost {
+  const inputs: CostInput[] = items.map((i) => {
+    const product = productOf(i.product_id);
+    const entry = ingredients?.find(product?.ingredient ?? i.name);
+    return {
+      key: i.id,
+      name: i.display,
+      amount: { quantity: i.quantity, unit: i.unit },
+      item: { name: entry?.name ?? null, liquid: isLiquid(entry, product?.default_unit ?? i.unit), gramsPerUnit: entry?.grams_per_unit },
+      price: i.product_id ? prices.index.get(i.product_id) : null,
+      counts: !!i.product_id && !UNPRICED_AISLES.has(i.aisle),
+    };
+  });
+  return listCost(inputs);
+}
+
+/**
+ * The cost of a recipe's pot (the lines as scaled for the table), for
+ * `servings`; null unless every line that counts has a price. Staples and
+ * seasonings don't count; optional lines aren't costed at all (the dish as
+ * written, without its extras).
+ */
+export function potCost(
+  lines: RecipeIngredient[],
+  servings: number,
+  ingredients: Catalog,
+  prices: Prices,
+  name: (l: RecipeIngredient) => string = (l) => l.name,
+): RecipeCost | null {
+  const inputs: CostInput[] = lines.map((l) => {
+    const entry = ingredients.find(l.name);
+    return {
+      key: l.id,
+      name: name(l),
+      amount: { quantity: l.quantity, unit: l.unit },
+      item: { name: entry?.name ?? null, liquid: isLiquid(entry, l.product?.default_unit), gramsPerUnit: entry?.grams_per_unit },
+      price: l.product_id && !l.optional ? prices.index.get(l.product_id) : null,
+      counts: !l.optional && !l.is_staple && !entry?.is_staple && !entry?.seasoning,
+    };
+  });
+  return recipeCost(inputs, servings);
+}
+
+/**
+ * A price's pack as an amount the list can write: 0.2 kg is 200 g, 1.5 l
+ * stays 1.5 l, 6 pieces are 6 pieces.
+ */
+export function packAmount(p: Pick<ProductPrice, 'unit'>, size: number): { quantity: number; unit: string } {
+  if (p.unit === 'piece') return { quantity: size, unit: 'piece' };
+  if (size >= 1) return { quantity: size, unit: p.unit };
+  return { quantity: Math.round(size * 1000 * 100) / 100, unit: p.unit === 'kg' ? 'g' : 'ml' };
+}

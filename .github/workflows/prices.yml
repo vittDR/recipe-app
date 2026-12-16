@@ -1,0 +1,22 @@
+# Typical grocery prices from Open Prices into product_prices, once a week
+# (scripts/prices/open_prices.py). Needs the SUPABASE_ACCESS_TOKEN secret
+# (a personal access token, as scripts/supabase-sql.sh uses).
+name: Grocery prices
+on:
+  schedule:
+    - cron: '41 3 * * 1'
+  workflow_dispatch:
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install duckdb
+      - name: Import Open Prices
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: python scripts/prices/open_prices.py

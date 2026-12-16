@@ -1080,4 +1080,16 @@ export const fr: Dictionary = {
     portions_one: '{n} portion',
     portions_other: '{n} portions',
   },
+  prices: {
+    total: '≈ {range}',
+    unpriced_one: '{count} article sans prix',
+    unpriced_other: '{count} articles sans prix',
+    open: 'Ce que coûte la liste : {range}',
+    title: 'Ce que coûte la liste',
+    bought: '{needed} → {bought}',
+    noPrice: 'Sans prix',
+    source: 'Prix : {source}, ODbL',
+    sourceName: 'Open Prices (Open Food Facts)',
+    perServing: '{range} par portion',
+  },
 };

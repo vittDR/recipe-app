@@ -1087,6 +1087,18 @@ export const en = {
     portions_one: '{n} portion',
     portions_other: '{n} portions',
   },
+  prices: {
+    total: '≈ {range}',
+    unpriced_one: '{count} item without a price',
+    unpriced_other: '{count} items without a price',
+    open: 'What the list costs: {range}',
+    title: 'What the list costs',
+    bought: '{needed} → {bought}',
+    noPrice: 'Without a price',
+    source: 'Prices from {source}, ODbL',
+    sourceName: 'Open Prices (Open Food Facts)',
+    perServing: '{range} per serving',
+  },
 } as const;
 
 type Widen<T> = T extends string
