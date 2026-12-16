@@ -419,9 +419,19 @@ export function useTonight(requested: string | null | undefined, actions: Tonigh
     }
   };
 
+  // Cooking mode opens at once and the meal is marked cooked behind it: waiting
+  // for the save first made the button look dead, and each extra tap opened
+  // cooking mode once more. Taps while it's opening do nothing.
+  const cooking = useRef(false);
   const cook = async (meal: PlannedMeal) => {
-    await save(supabase.from('meals').update({ status: 'cooked' }).eq('id', meal.id));
+    if (cooking.current) return;
+    cooking.current = true;
     navigate(`/recipes/${meal.recipe_id}/cook`);
+    try {
+      await save(supabase.from('meals').update({ status: 'cooked' }).eq('id', meal.id));
+    } finally {
+      cooking.current = false;
+    }
   };
   const openRecipe = (id: string) => navigate(`/recipes/${id}`);
 

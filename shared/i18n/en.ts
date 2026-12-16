@@ -375,6 +375,7 @@ export const en = {
     splitPartsSubtitle: 'Each person’s share of every part of the dish, once cooked. Weights are estimates.',
     aboutGrams: '≈ {n} g',
     ingredients: 'Ingredients',
+    seasoning: 'Seasoning',
     steps: 'Steps',
     servings_one: '{count} portion',
     servings_other: '{count} portions',
