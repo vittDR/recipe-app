@@ -19,8 +19,8 @@
     "sage-fill": { "light": "#2e6b47", "dark": "#2f6b47" },
     "star-badge": { "light": "#fbf0d2", "dark": "#f2c14e" },
     "star-badge-icon": { "light": "#e0a526", "dark": "#6b4a0c" },
-    "tab-bar": { "light": "rgba(236,229,218,0.92)", "dark": "#47362d" },
-    "tab-bar-pressed": { "light": "rgba(222,212,198,0.92)", "dark": "#574337" }
+    "tab-bar": { "light": "rgba(236,229,218,0.92)", "dark": "rgba(71,54,45,0.92)" },
+    "tab-bar-pressed": { "light": "rgba(222,212,198,0.92)", "dark": "rgba(87,67,55,0.92)" }
   },
   "member": ["#c4603f", "#5563c8", "#5e8a45", "#8c5a9e", "#b7812a", "#2f8a86"],
   "spacing": { "space-8": "24px", "space-9": "32px", "space-10": "40px" },
