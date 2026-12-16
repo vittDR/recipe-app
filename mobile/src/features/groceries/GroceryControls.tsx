@@ -10,7 +10,7 @@ import { useI18n } from '@platform/i18n';
 import type { SyncStatus } from '@shared/lib/listQueue.ts';
 import { readLocalJson, writeLocalJson } from '@shared/lib/storage.ts';
 import { useAmount } from '@shared/lib/units.ts';
-import { Button, Chip, ChipRow, Icon, IconButton, Input, Press, RoundButton, Sheet, SheetHeader, T } from '@/components/ui.tsx';
+import { Button, Chip, Icon, IconButton, Input, Press, RoundButton, Sheet, SheetHeader, T } from '@/components/ui.tsx';
 import { tick } from '@/lib/haptics.ts';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
 
@@ -191,7 +191,8 @@ export function AmountSheet({ open, title, value, units, allUnits, onClose, onDo
           {!allUnits && <Chip icon="plus" onPress={() => setNaming(true)}>{t('groceries.newUnit')}</Chip>}
         </ScrollView>
       )}
-      <ChipRow>
+      {/* A plain row, not a ChipRow: its per-item wrappers would make the keys' 32% width relative to themselves. */}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space(2) }}>
         {KEYS.map((k) => (
           <Pressable key={k} onPress={() => press(k)} accessibilityRole="button"
             accessibilityLabel={k === 'back' ? t('app.delete') : k === 'sep' ? sep : k}
@@ -203,7 +204,7 @@ export function AmountSheet({ open, title, value, units, allUnits, onClose, onDo
             {k === 'back' ? <Icon name="backspace" color={c.ink} /> : <T v="title-s">{k === 'sep' ? sep : k}</T>}
           </Pressable>
         ))}
-      </ChipRow>
+      </View>
       <View style={{ flexDirection: 'row', gap: space(3), marginTop: space(6) }}>
         <Button variant="secondary" style={{ flex: 1 }} onPress={() => onDone({ quantity: null, unit })}>{t('groceries.noQuantity')}</Button>
         <Button style={{ flex: 1 }} onPress={done}>{t('app.done')}</Button>
