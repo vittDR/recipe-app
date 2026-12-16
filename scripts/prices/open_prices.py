@@ -121,8 +121,11 @@ def compute(con, market: dict, products: list[dict], since: date) -> list[dict]:
             "select price::double, date from m where type = 'CATEGORY' and category_tag = ? and price_per = ?",
             [tag, per],
         ).fetchall()
-        # Enough prices seen loose on the shelf: those are the product as bought.
-        packed = [] if len(loose) >= MIN_SAMPLES else con.execute(
+        # Fresh produce with enough prices seen loose on the shelf: those are
+        # the product as bought (eggs, cheese… are mostly sold packed, whatever
+        # a few loose prices say).
+        loose_only = p.get('aisle') == 'produce' and len(loose) >= MIN_SAMPLES
+        packed = [] if loose_only else con.execute(
             "select price::double, q, qu, qtext, pname, date from m "
             "where type = 'PRODUCT' and list_contains(cats, ?) and not list_has_any(cats, ?)",
             [tag, PROCESSED.get(p.get('aisle') or '', [])],
