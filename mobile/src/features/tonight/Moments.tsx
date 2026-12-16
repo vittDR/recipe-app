@@ -118,7 +118,7 @@ function Moment({ visible, onClose, entering = false, leaving = false, onLeft, c
 export function MatchView({ data, visible }: { data: DeckData; visible: boolean }) {
   const { t, locale } = useI18n();
   const { c, shadow } = useTheme();
-  const { userId, household, memberPerson } = useSession();
+  const { userId, household, members, memberPerson } = useSession();
   const router = useRouter();
   const recipeId = data.deck.matched_recipe_id!;
   const home = useEveningHome(data.deck.for_date);
@@ -152,7 +152,7 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
     const ingredients = ings;
     const [proposals, portion] = await Promise.all([
       loadProposals(household!.id, ingredients),
-      fetchPortion(recipe, ingredients, deckTable(data.deck)),
+      fetchPortion(recipe, ingredients, { userId: userId!, householdId: household!.id, members }, deckTable(data.deck)),
     ]);
     const matches = ((must(m) ?? []) as { recipe_id: string }[]).map((x) => x.recipe_id);
     return {

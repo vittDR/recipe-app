@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  canonicalFeature, CLASSIFY_COLUMNS, classificationFeatures, classifyColumns, classifyRecipe, classifyRow, effortLevelOf, isHealthy, isVegetable, parseTrait, plateParts, platePartOf, starchIsDish, type ClassifyInput,
+  canonicalFeature, CLASSIFY_COLUMNS, classificationFeatures, classifyColumns, classifyRecipe, classifyRow, effortLevelOf, isHealthy, isVegetable, linePart, parseTrait, plateParts, platePartOf, starchIsDish, type ClassifyInput,
 } from '../classify.ts';
 import { Catalog, type CatalogEntry } from '../ingredients.ts';
 
@@ -314,6 +314,35 @@ test('plate parts: protein, starch, vegetables and the rest, per serving', () =>
   assert.equal(plateParts(lines, 2, false).starch_is_dish, false);
 });
 
+test('plate parts follow the roles: the tomato in a stew is flavour, the beans beside the rice are its vegetables', () => {
+  const entry = (name: string, kcal: number, protein: number, traits: string[], aisle = 'other') =>
+    ({ name, kcal_100g: kcal, protein_100g: protein, carbs_100g: 0, fat_100g: 0, fiber_100g: 0, traits, default_aisle: aisle }) as unknown as CatalogEntry;
+  const steak = entry('beef steak', 165, 21.5, ['protein:beef']);
+  const tomato = entry('tomato', 18, 0.9, [], 'produce');
+  const beans = entry('black beans', 132, 8.9, ['protein:legumes'], 'pantry');
+  const rice = entry('rice', 360, 7, ['starch:rice'], 'pantry');
+  // Without roles, the catalogue guesses: beans are a protein, tomatoes vegetables.
+  assert.equal(linePart(beans), 'protein');
+  assert.equal(linePart(tomato), 'veg');
+  // A role decides where it has one.
+  assert.equal(linePart(beans, 'veg'), 'veg');
+  assert.equal(linePart(tomato, 'flavour'), 'rest');
+  assert.equal(linePart(rice, null), 'starch');
+  const lines = [
+    { quantity: 300, unit: 'g', catalog: steak, role: 'main' as const },
+    { quantity: 240, unit: 'g', catalog: tomato, role: 'flavour' as const },
+    { quantity: 100, unit: 'g', catalog: rice, role: 'starch' as const },
+    { quantity: 240, unit: 'g', catalog: beans, role: 'veg' as const },
+  ];
+  const p = plateParts(lines, 2);
+  assert.equal(p.protein.grams, 150);
+  assert.equal(p.veg.grams, 120);
+  assert.equal(p.rest.grams, 120);
+  assert.equal(p.whole, undefined);
+  // A dish made as one unit says so, for portions.ts to share it out whole.
+  assert.equal(plateParts(lines, 2, true, true).whole, true);
+});
+
 test('plateParts: the protein part says how much of it is dairy, for the protein cap', () => {
   const entry = (name: string, kcal: number, protein: number, traits: string[]) =>
     ({ name, kcal_100g: kcal, protein_100g: protein, carbs_100g: 0, fat_100g: 0, fiber_100g: 0, traits, default_aisle: 'dairy_eggs' }) as unknown as CatalogEntry;
@@ -349,7 +378,7 @@ test('effort level: hands-on work from active time, lines, steps and pots', () =
 });
 
 test('classifyColumns adds ingredient columns inside the embed, once', () => {
-  assert.match(classifyColumns('product_id'), /recipe_ingredients\(name, quantity, unit, optional, is_staple, guessed, product_id\)$/);
+  assert.match(classifyColumns('product_id'), /recipe_ingredients\(name, quantity, unit, optional, is_staple, guessed, role, product_id\)$/);
   assert.equal(classifyColumns('name, guessed'), CLASSIFY_COLUMNS);
-  assert.ok(CLASSIFY_COLUMNS.endsWith('recipe_ingredients(name, quantity, unit, optional, is_staple, guessed)'));
+  assert.ok(CLASSIFY_COLUMNS.endsWith('recipe_ingredients(name, quantity, unit, optional, is_staple, guessed, role)'));
 });

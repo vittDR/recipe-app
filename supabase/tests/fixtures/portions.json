@@ -1,5 +1,5 @@
 {
-  "about": "Portion cases logic/portions.ts and the SQL (plate_eval, table_fat, table_pot under my_portion()) must agree on. Inputs are written by hand; each case's expected block comes from portions.ts: regenerate with UPDATE_PORTION_FIXTURES=1 npm run test:logic, then check the diff. Read by supabase/functions/_shared/logic/tests/portionParity.test.ts and supabase/tests/portion_parity_test.sql.",
+  "about": "Portion cases for logic/portions.ts. Inputs are written by hand; each case's expected block comes from portions.ts: regenerate with UPDATE_PORTION_FIXTURES=1 npm run test:logic, then check the diff. Read by supabase/functions/_shared/logic/tests/portionParity.test.ts. The SQL (my_portion(), no longer called by the app) is held to portions_frozen_sql.json instead.",
   "cases": [
     {
       "name": "no parts: servings times per-serving macros",

@@ -27,7 +27,11 @@ import { PLATE_PARTS, type PartMacros, type PlatePart, type PlateParts } from '.
 //   it's in the pot, not served separately;
 // - the fat (oils, butter) can't be cut for one plate either: when it helps
 //   the table, it's cut in the pot for everyone (splitPot, TABLE_FAT).
-// Without parts, a plate is the recipe's per-serving macros times their servings.
+// Without parts, a plate is the recipe's per-serving macros times their
+// servings. A dish made as one unit (a quiche, a lasagne: the recipe's
+// `whole`) is cut in one share per plate, sized to their calories (WHOLE_LIMITS).
+// Each line's part comes from its role (roles.ts) where the recipe has one,
+// else from the catalogue (classify.ts linePart).
 // A recipe "fits" an eater when their plate lands near their calorie target,
 // carries enough protein and fibre (more is fine) and stays under their carbs
 // and fat (less is fine). Each target is optional: switched off (null), it
@@ -93,6 +97,13 @@ export const STARCH_SIDE_MIN = 0.25;
  */
 export const PROTEIN_MAX_G = 400;
 
+/**
+ * A dish made as one unit (a quiche, a lasagne: RecipeMacros.whole) is cut in
+ * one share per plate, sized to the eater's calories within these many of
+ * their servings; its fat is in it, so the pot's can't be cut.
+ */
+export const WHOLE_LIMITS: [number, number] = [0.5, 2];
+
 /** How much of the recipe's fat the pot may keep, tried from the top: cut only when it helps the table fit. */
 export const TABLE_FAT = [1, 0.75, 0.5] as const;
 /**
@@ -152,6 +163,8 @@ export function targetsOf(userId: string, g: {
 export interface RecipeMacros {
   /** Macros per serving by part of the plate; null or absent = scale the plate as a whole. */
   parts?: PlateParts | null;
+  /** Made as one unit (a quiche, a lasagne): one share per plate, sized to the calories (WHOLE_LIMITS). */
+  whole?: boolean;
   kcalPerServing: number | null;
   proteinGPerServing: number | null;
   /** From the recipe's classification (classify.ts nutrition); null or absent = unknown. */
@@ -177,7 +190,9 @@ const partsSum = (parts: PlateParts | null | undefined, key: keyof PartMacros) =
 
 /**
  * A recipe's per-serving macros: calories and protein as stored, carbs, fat
- * and fibre from its classification, else summed over its parts.
+ * and fibre from its classification, else summed over its parts. A dish made
+ * as one unit (parts.whole: a quiche, a lasagne) keeps no parts: every plate
+ * is a share of the whole of it.
  */
 export function macrosOf(
   row: { kcal_per_serving: number | null; protein_g_per_serving: number | null },
@@ -185,7 +200,8 @@ export function macrosOf(
   parts?: PlateParts | null,
 ): RecipeMacros {
   return {
-    parts: parts ?? null,
+    parts: parts && !parts.whole ? parts : null,
+    ...(parts?.whole ? { whole: true } : {}),
     kcalPerServing: row.kcal_per_serving,
     proteinGPerServing: row.protein_g_per_serving,
     carbsGPerServing: nutrition?.carbs_g ?? partsSum(parts, 'carbs_g'),
@@ -258,6 +274,10 @@ export function planPlate(recipe: RecipeMacros, e: EaterTargets, fat = 1): PartF
   // No protein goal: a standard dinner's share of protein for those calories.
   const proteinTarget = e.dinnerProteinG && e.dinnerProteinG > 0 ? e.dinnerProteinG : (DEFAULT_DINNER.proteinG * kcalTarget) / DEFAULT_DINNER.kcal;
   const parts = recipe.parts;
+  if (!parts && recipe.whole && (recipe.kcalPerServing ?? 0) > 0) {
+    // One share of the whole dish, as big as the calories ask.
+    return uniformFactors(round(clamp(kcalTarget / recipe.kcalPerServing!, WHOLE_LIMITS[0] * s, WHOLE_LIMITS[1] * s)));
+  }
   if (!parts) return { ...uniformFactors(s), fat: s * fat };
   const m = (p: PlatePart, key: keyof PartMacros) => parts[p]?.[key] ?? 0;
   const f: PartFactors = { protein: s, starch: s, veg: Math.max(s, 1), fat: s * fat, rest: s };
@@ -288,9 +308,16 @@ export function planPlate(recipe: RecipeMacros, e: EaterTargets, fat = 1): PartF
   // 2. The starch base to the calories.
   starchToTarget();
   // 3. A lighter plate stays a full one: vegetables make up the starch taken off, then the starch is set again.
+  // Not past the carbs once the starch is at its least: beans or sweetcorn as the
+  // vegetables carry carbs of their own, and there's no starch left to take off.
   if (m('veg', 'kcal') > 0 && f.starch < s) {
+    const before = f.veg;
     f.veg = clamp(Math.max(f.veg, Math.max(s, 1) + (s - f.starch)), ...lim('veg'));
     starchToTarget();
+    if (e.dinnerCarbsG && m('veg', 'carbs_g') > 0 && total('carbs_g') > e.dinnerCarbsG + KNIFE_EDGE) {
+      f.veg = clamp(Math.max(before, solve('veg', 'carbs_g', e.dinnerCarbsG)), ...lim('veg'));
+      starchToTarget();
+    }
   }
   // 4. Still over at the least starch: less protein, but never under the protein target.
   if (m('protein', 'kcal') > 0 && total('kcal') > kcalTarget + KNIFE_EDGE) {
@@ -308,10 +335,11 @@ export function planPlate(recipe: RecipeMacros, e: EaterTargets, fat = 1): PartF
   return f;
 }
 
-/** One eater's plate, with its gaps to their goals. */
-function plateFor(recipe: RecipeMacros, e: EaterTargets, fat: number): Plate {
-  const servings = plateServings(e);
+/** One eater's plate, with its gaps to their goals, the pot's fat at `fat` (splitPot's). */
+export function plateFor(recipe: RecipeMacros, e: EaterTargets, fat: number): Plate {
   const factors = planPlate(recipe, e, fat);
+  // A share of a whole dish is that many servings of all of it.
+  const servings = !recipe.parts && recipe.whole ? factors.rest : plateServings(e);
   const value = (perServing: number, key: keyof PartMacros) => plateValue(perServing, recipe.parts, factors, servings, key);
   const kcal = value(recipe.kcalPerServing ?? 0, 'kcal');
   const proteinG = value(recipe.proteinGPerServing ?? 0, 'protein_g');
@@ -399,7 +427,7 @@ export function plainPlate(recipe: RecipeMacros, portion: number, fat = 1): Plai
  * The whole pot: the members' plates (splitPot) plus the plain plates of the
  * extra eaters and guests, part by part (my_portion() pot_servings, pot_factors).
  */
-export function tablePot(split: Pick<PotSplit, 'plates'>, others: Pick<PlainPlate, 'servings' | 'factors'>[]): { potServings: number; potFactors: PartFactors } {
+export function tablePot(split: { plates: Pick<Plate, 'servings' | 'factors'>[] }, others: Pick<PlainPlate, 'servings' | 'factors'>[]): { potServings: number; potFactors: PartFactors } {
   const all = [...split.plates, ...others];
   return {
     potServings: all.reduce((sum, p) => sum + p.servings, 0),

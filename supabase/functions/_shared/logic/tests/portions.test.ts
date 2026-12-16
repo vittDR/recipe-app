@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CEILING_MIN_SCORE, macrosOf, plateServings, PROTEIN_MAX_G, splitPot, STARCH_SIDE_MIN, targetsOf, type RecipeMacros } from '../portions.ts';
+import { CEILING_MIN_SCORE, macrosOf, plateServings, PROTEIN_MAX_G, splitPot, STARCH_SIDE_MIN, targetsOf, WHOLE_LIMITS, type RecipeMacros } from '../portions.ts';
 
 test('without parts, plates are servings times the per-serving macros', () => {
   const s = splitPot({ kcalPerServing: 500, proteinGPerServing: 40 }, [
@@ -329,4 +329,41 @@ test("the pot's fat is still cut when it brings plates near their fat goals", ()
     { userId: 'b', dinnerKcal: 600, dinnerProteinG: null, dinnerFatG: 20 },
   ])!;
   assert.equal(s.fat, 0.5);
+});
+
+test('a dish made as one unit: one share of all of it per plate, sized to the calories', () => {
+  const quiche = macrosOf({ kcal_per_serving: 600, protein_g_per_serving: 30 }, null, { ...parts, whole: true });
+  assert.equal(quiche.parts, null);
+  assert.equal(quiche.whole, true);
+  const s = splitPot(quiche, [
+    { userId: 'a', dinnerKcal: 900, dinnerProteinG: 60 },
+    { userId: 'b', dinnerKcal: 450, dinnerProteinG: 30 },
+    { userId: 'c', dinnerKcal: 2000, dinnerProteinG: 90 },
+  ])!;
+  // Every part of a plate the same, and the servings with it: 1.5, 0.75, and at most 2.
+  assert.deepEqual(s.plates.map((p) => p.factors), [1.5, 0.75, WHOLE_LIMITS[1]].map((f) => ({ protein: f, starch: f, veg: f, fat: f, rest: f })));
+  assert.deepEqual(s.plates.map((p) => [p.servings, p.kcal, p.proteinG]), [[1.5, 900, 45], [0.75, 450, 22.5], [2, 1200, 60]]);
+  // Its fat is in it: never cut in the pot.
+  assert.equal(s.fat, 1);
+  assert.equal(s.potServings, 4.25);
+});
+
+test('the vegetables that fill a lighter plate stop at the carbs once the starch is at its least', () => {
+  // Steak, rice served alongside, and black beans as the vegetables: beans carry carbs.
+  const steak: RecipeMacros = {
+    parts: {
+      protein: { kcal: 248, protein_g: 32, carbs_g: 0, fat_g: 10.5, fiber_g: 0, grams: 150 },
+      starch: { kcal: 180, protein_g: 3.5, carbs_g: 39.5, fat_g: 0.3, fiber_g: 0.7, grams: 50 },
+      veg: { kcal: 158, protein_g: 10.7, carbs_g: 28.8, fat_g: 0.6, fiber_g: 10.4, grams: 120 },
+      fat: { kcal: 60, protein_g: 0, carbs_g: 0, fat_g: 6.8, fiber_g: 0, grams: 7 },
+      rest: { kcal: 85, protein_g: 3.5, carbs_g: 18, fat_g: 0.6, fiber_g: 4, grams: 230 },
+      starch_is_dish: false,
+    },
+    kcalPerServing: 731, proteinGPerServing: 49.7, carbsGPerServing: 86.3, fatGPerServing: 18.8, fibreGPerServing: 15.1,
+  };
+  const [p] = splitPot(steak, [{ userId: 'l', dinnerKcal: 550, dinnerProteinG: 40, dinnerCarbsG: 60, dinnerFibreG: 15 }])!.plates;
+  assert.equal(p.factors.starch, STARCH_SIDE_MIN);
+  assert.ok(p.carbsG! <= 60 + 1e-6, `carbs ${p.carbsG}`);
+  assert.ok(p.factors.veg >= 1, 'never under a full serving of vegetables');
+  assert.ok(p.fits);
 });

@@ -375,7 +375,6 @@ export const fr: Dictionary = {
     splitServing: 'Au service',
     splitPlates: 'Dans chaque assiette',
     splitShare: '{name} {share}',
-    aboutGrams: '≈ {n} g',
     grams: '{n} g',
     ingredients: 'Ingrédients',
     steps: 'Étapes',
