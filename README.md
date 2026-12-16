@@ -29,6 +29,8 @@ supabase/
     push-dispatch/      sends queued notifications as Web Push and, through Expo, to the native app (pg_cron)
     _shared/logic/      pure TypeScript shared with the app, with tests
   tests/                runs every migration on plain Postgres and checks the rules
+backoffice/             a local web page to browse the database and edit it within per-table rules; signed-up
+                        accounts and a read-only SQL console on dev only (backoffice/README.md)
 scripts/                build-seed-library.ts, export-recipes.ts (the library as one JSON list:
                         plates, seasons, illustrations), download_images.py, make_thumbnails.py,
                         supabase-sql.sh (run SQL on the live project)
@@ -97,6 +99,8 @@ To skip signing in while developing, run `scripts/dev-account.sh` once. It creat
 CI (`.github/workflows/ci.yml`) runs the logic tests, the SQL tests, checks that `seed_library.sql` matches `recipes.json`, and typechecks, lints and bundles the app (Android, iOS and web) on every push and pull request.
 
 [mobile/README.md](mobile/README.md) covers the shared code (`shared/`, `@platform/*`), builds and native push. A lib in `shared/lib` must stay free of browser APIs; it takes Supabase, data hooks, session, i18n and online state from `@platform/*`.
+
+To look through the data, or change a row with a preview and an undo, run the back office: `cd backoffice && npm install && npm start` ([backoffice/README.md](backoffice/README.md)). It shows every table, the signed-up accounts (dev only) and a read-only SQL console (dev only), and only changes what `backoffice/lib/policy.ts` allows.
 
 To query or patch the live database, `scripts/supabase-sql.sh "select 1"` (or `< file.sql`) runs SQL through the Supabase management API on the project named in `mobile/.env`. It needs `SUPABASE_ACCESS_TOKEN` (a personal access token) and `jq`.
 

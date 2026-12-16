@@ -1,0 +1,167 @@
+// Back office tests. The config tests need nothing; the others need the
+// database npm run test:sql builds (DATABASE_URL, e.g.
+// postgresql://postgres:postgres@localhost/dineamite_test) and are skipped without it.
+
+import { test, describe, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { envFor, projectRef } from '../lib/config.ts';
+import { createPool, introspect, connectionOptions, type Pool, type Table } from '../lib/db.ts';
+import { RULES, updatableColumns, lockedColumns } from '../lib/policy.ts';
+import { readRow, readRows, runSql } from '../lib/browse.ts';
+import { deleteRow, insertRow, updateRow, revertUpdate } from '../lib/writes.ts';
+import type { Config } from '../lib/config.ts';
+
+const DEV_REF = 'grvkstzctekisscvfroy';
+const known = { [DEV_REF]: 'dev' };
+
+describe('environment from the database address', () => {
+  test('local databases are dev', () => {
+    assert.equal(envFor('postgresql://postgres:pw@localhost:5432/dineamite_test', known).env, 'dev');
+    assert.equal(envFor('postgresql://u@127.0.0.1/db', known).env, 'dev');
+    assert.equal(envFor('postgresql:///db?host=/var/run/postgresql', known).env, 'dev');
+  });
+  test('the listed Supabase project is dev, direct or through the pooler', () => {
+    assert.equal(envFor(`postgresql://postgres:pw@db.${DEV_REF}.supabase.co:5432/postgres`, known).env, 'dev');
+    const pooler = `postgresql://postgres.${DEV_REF}:pw@aws-0-eu-west-3.pooler.supabase.com:5432/postgres`;
+    assert.equal(projectRef(new URL(pooler)), DEV_REF);
+    assert.deepEqual(envFor(pooler, known), { env: 'dev', target: DEV_REF });
+  });
+  test('any other project or host is prod', () => {
+    assert.equal(envFor('postgresql://postgres.abcdefghijklmnopqrst:pw@aws-0-eu-west-3.pooler.supabase.com:5432/postgres', known).env, 'prod');
+    assert.equal(envFor('postgresql://postgres:pw@db.abcdefghijklmnopqrst.supabase.co/postgres', known).env, 'prod');
+    assert.equal(envFor('postgresql://postgres:pw@db.example.com/postgres', known).env, 'prod');
+  });
+  test('a dev ref in a non-Supabase host does not count', () => {
+    assert.equal(envFor(`postgresql://postgres.${DEV_REF}:pw@evil.example.com/postgres`, known).env, 'prod');
+  });
+});
+
+const url = process.env.DATABASE_URL;
+
+describe('against the test database', { skip: !url && 'DATABASE_URL not set' }, () => {
+  let pool: Pool;
+  let tables: Map<string, Table>;
+  const config = { databaseUrl: url!, env: 'dev' } as Config;
+
+  before(async () => {
+    pool = createPool(config);
+    const c = await pool.connect();
+    tables = await introspect(c);
+    c.release();
+  });
+  after(() => pool.end());
+
+  test('every table rule names tables and columns that exist', async () => {
+    for (const [id, rule] of Object.entries(RULES)) {
+      const t = tables.get(id);
+      assert.ok(t, `RULES.${id}: no such table`);
+      const names = new Set(t.columns.map((c) => c.name));
+      for (const c of rule.columns ?? []) assert.ok(names.has(c), `RULES.${id}.columns: no column ${c}`);
+      if (rule.label) assert.ok(names.has(rule.label), `RULES.${id}.label: no column ${rule.label}`);
+      if (rule.rows) await pool.query(`select (${rule.rows}) from ${t.schema}.${t.name} t limit 1`);
+      if (rule.update) assert.ok(updatableColumns(t, rule).length, `RULES.${id}: update allowed but no column is`);
+    }
+  });
+
+  test('ownership, keys and foreign keys are never updatable', () => {
+    for (const t of tables.values()) {
+      const rule = RULES[t.id];
+      if (!rule?.update) continue;
+      const cols = updatableColumns(t, rule);
+      for (const c of ['household_id', 'user_id', 'owner_id', 'id', ...t.primaryKey]) {
+        assert.ok(!cols.includes(c), `${t.id}.${c} is updatable`);
+      }
+      const locked = lockedColumns(t, rule);
+      for (const fk of t.foreignKeys) for (const c of fk.columns) {
+        if (!rule.columns?.includes(c)) assert.ok(locked.has(c), `${t.id}.${c} (foreign key) is not locked`);
+      }
+    }
+  });
+
+  async function first(table: string, where = 'true') {
+    const { rows } = await pool.query(`select * from public.${table} t where ${where} limit 1`);
+    assert.ok(rows.length, `no ${table} row (${where}) in the test database`);
+    return rows[0];
+  }
+
+  test('reads a page with labels and a total', async () => {
+    const r = await readRows(pool, tables, 'recipes', { filters: [{ column: 'household_id', op: 'null' }], limit: 5 });
+    assert.equal(r.rows.length, 5);
+    assert.ok(r.total! > 1000);
+    assert.match(r.rows[0].version, /^[0-9a-f]{32}$/);
+  });
+
+  test('a preview runs and rolls back; applying needs the loaded version', async () => {
+    const product = await first('products', 't.household_id is null');
+    const key = { id: product.id };
+    const { version } = await readRow(pool, tables, 'products', key);
+    const preview = await updateRow(pool, tables, true, 'products', key, version, { name_en: 'Backoffice test' }, false);
+    assert.equal(preview.applied, false);
+    assert.equal(preview.after!.name_en, 'Backoffice test');
+    assert.equal((await first('products', `t.id = '${product.id}'`)).name_en, product.name_en);
+
+    const applied = await updateRow(pool, tables, true, 'products', key, version, { name_en: 'Backoffice test' }, true);
+    assert.equal((await first('products', `t.id = '${product.id}'`)).name_en, 'Backoffice test');
+    await assert.rejects(
+      updateRow(pool, tables, true, 'products', key, version, { name_en: 'Again' }, true),
+      /changed since you loaded it/,
+    );
+    // Undo, as the Changes page does.
+    await revertUpdate(pool, tables, true, {
+      id: 'x', at: '', target: '', table: 'products', op: 'update', key, effects: [],
+      before: { name_en: applied.before!.name_en }, after: { name_en: 'Backoffice test' },
+    }, true);
+    assert.equal((await first('products', `t.id = '${product.id}'`)).name_en, product.name_en);
+  });
+
+  test('locked columns, read-only tables and seed recipes are refused', async () => {
+    const item = await first('grocery_items');
+    const v = (await readRow(pool, tables, 'grocery_items', { id: item.id })).version;
+    await assert.rejects(updateRow(pool, tables, true, 'grocery_items', { id: item.id }, v, { household_id: null }, false), /can't be changed/);
+    const deck = await first('decks');
+    const dv = (await readRow(pool, tables, 'decks', { id: deck.id })).version;
+    await assert.rejects(updateRow(pool, tables, true, 'decks', { id: deck.id }, dv, { status: 'closed' }, false), /read-only/);
+    const seed = await first('recipes', 't.household_id is null');
+    const s = await readRow(pool, tables, 'recipes', { id: seed.id });
+    assert.deepEqual(s.editable, []);
+    await assert.rejects(updateRow(pool, tables, true, 'recipes', { id: seed.id }, s.version, { title: 'x' }, false), /Seed library/);
+    await assert.rejects(deleteRow(pool, tables, true, 'recipes', { id: seed.id }, s.version, false), /Seed library/);
+  });
+
+  test('a bad value is refused by Postgres, not saved', async () => {
+    const item = await first('grocery_items');
+    const v = (await readRow(pool, tables, 'grocery_items', { id: item.id })).version;
+    await assert.rejects(updateRow(pool, tables, true, 'grocery_items', { id: item.id }, v, { aisle: 'nowhere' }, true), /enum/);
+  });
+
+  test('a delete preview reports cascades and deletes nothing', async () => {
+    const recipe = await first('recipes',
+      't.household_id is not null and exists (select 1 from public.recipe_ingredients i where i.recipe_id = t.id)');
+    const { version } = await readRow(pool, tables, 'recipes', { id: recipe.id });
+    const r = await deleteRow(pool, tables, true, 'recipes', { id: recipe.id }, version, false);
+    assert.ok(r.effects.some((e) => e.table === 'recipe_ingredients' && e.deleted > 0));
+    await first('recipes', `t.id = '${recipe.id}'`);
+  });
+
+  test('with writes off (prod), nothing commits, previews still run', async () => {
+    const product = await first('products', 't.household_id is null');
+    const { version } = await readRow(pool, tables, 'products', { id: product.id });
+    await updateRow(pool, tables, false, 'products', { id: product.id }, version, { name_en: 'x' }, false);
+    await assert.rejects(updateRow(pool, tables, false, 'products', { id: product.id }, version, { name_en: 'x' }, true), /Writes are off/);
+    await assert.rejects(insertRow(pool, tables, false, 'product_regions', {}, true), /Writes are off/);
+  });
+
+  test('the SQL console reads and cannot write', async () => {
+    const opts = connectionOptions(config);
+    const r = await runSql(opts, 'select count(*) from public.recipes');
+    assert.equal(r.rows.length, 1);
+    for (const sql of [
+      'delete from public.ai_cache',
+      'commit; delete from public.ai_cache',
+      'set transaction read write',
+      "do $$ begin perform set_config('transaction_read_only', 'off', true); delete from public.ai_cache; end $$",
+    ]) {
+      await assert.rejects(runSql(opts, sql), undefined, sql);
+    }
+  });
+});
