@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "public/*"
+        ],
+        "createdAt": "2026-12-16T15:02:28.970Z",
+        "reason": "The app's own design-system token 'paper' (design/tokens.json, Household Warm v2); the back office reuses the brand palette on purpose"
+      }
+    ]
+  }
+}
