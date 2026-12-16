@@ -70,20 +70,37 @@ def connect():
     url = os.environ.get('PRICES_DATABASE_URL')
     if not url:
         sys.exit('Set PRICES_DATABASE_URL (the prices_import login, docs/PRICES.md).')
+    problem = url_problem(url)
+    if problem:
+        sys.exit(f'PRICES_DATABASE_URL {problem} (docs/PRICES.md).')
     try:
         return psycopg.connect(url, row_factory=dict_row, autocommit=True)
     except psycopg.Error as e:
-        # psycopg's message can quote the URL, password included (a stray @ in the
-        # password makes it read the rest as the host): drop the login part and
-        # every piece of it before showing the reason.
+        # Never echo the URL: drop every word with an @ or a piece of the login in it.
         login = url.split('://', 1)[-1].rsplit('@', 1)[0]
-        reason = str(e).replace(url, '<url>')
-        for piece in sorted({login, *re.split(r'[:@]', login)}, key=len, reverse=True):
-            if len(piece) >= 4:
-                reason = reason.replace(piece, '***')
-        sys.exit(f'Could not connect with PRICES_DATABASE_URL: {reason.strip()}\n'
-                 'Check the password has only letters and digits, and the session pooler '
-                 'host and port 5432 (docs/PRICES.md).')
+        pieces = [p for p in re.split(r'[:@]', login) if len(p) >= 4]
+        words = [w for w in str(e).split() if '@' not in w and not any(p in w for p in pieces)]
+        sys.exit('Could not connect with PRICES_DATABASE_URL: ' + ' '.join(words))
+
+
+URL_SHAPE = re.compile(r'postgresql://prices_import\.([a-z0-9]+):([A-Za-z0-9]+)@([a-z0-9.-]+):(\d+)/postgres')
+
+
+def url_problem(url: str) -> str | None:
+    """What's wrong with the secret's shape, in words that quote none of it; None if fine."""
+    if URL_SHAPE.fullmatch(url):
+        port = URL_SHAPE.fullmatch(url).group(4)
+        return None if port == '5432' else 'should use port 5432 (the session pooler)'
+    if url != url.strip():
+        return 'has spaces or a line break at the start or end'
+    if not url.startswith('postgresql://prices_import.'):
+        return 'should start with postgresql://prices_import.<project-ref>:'
+    if url.count('@') != 1:
+        return f'has {url.count("@")} @ signs, not 1: the password must be letters and digits only'
+    login = url.split('://', 1)[1].split('@')[0]
+    if not re.fullmatch(r'prices_import\.[a-z0-9]+:[A-Za-z0-9]+', login):
+        return 'has a password with characters other than letters and digits'
+    return 'should end with @<pooler host>:5432/postgres'
 
 
 def per_unit(row: dict, unit: str) -> tuple[float, float] | None:
