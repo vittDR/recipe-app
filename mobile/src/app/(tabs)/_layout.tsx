@@ -39,10 +39,10 @@ function TabBar({ state, navigateToTab, navRef }: BottomTabBarProps & { navRef: 
   return (
     <View onLayout={thumb.onLayout} style={{ position: 'absolute', left: space(7), right: space(7), bottom: insets.bottom + 18, flexDirection: 'row', padding: 6, borderRadius: 999, backgroundColor: c['tab-bar'], boxShadow: shadow.bar, borderWidth: 0.5, borderColor: c.line }}>
       {/* The soft pill slides to the open tab. */}
-      <Reanimated.View pointerEvents="none" style={[{ position: 'absolute', top: 6, left: 6, height: 50, borderRadius: 999, backgroundColor: c['accent-soft'] }, thumb.style]} />
+      <Reanimated.View pointerEvents="none" style={[{ position: 'absolute', top: 6, left: 6, height: 50, borderRadius: 999, backgroundColor: c['tab-bar-pill'] }, thumb.style]} />
       {TABS.map((tab) => {
         const on = tab.name === active;
-        const color = on ? c['accent-text'] : c['ink-2'];
+        const color = on ? c['tab-bar-pill-text'] : c['ink-2'];
         return (
           <Pressable key={tab.name} accessibilityRole="tab" accessibilityState={{ selected: on }}
             onPress={() => {
