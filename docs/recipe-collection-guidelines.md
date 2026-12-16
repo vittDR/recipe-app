@@ -81,7 +81,7 @@ Field rules:
   - format: `stew soup curry salad bowl stir-fry grill oven one-pot wrap burger pizza gratin tart risotto`
   - mood words exactly as defined: `comfort` `light` `quick` (only if the total time is <= 25 min) `fancy` (special / date-night dishes) ; `vegetarian` when there is no meat/fish.
 - `difficulty` and `equipment`: see [recipe-template.md](recipe-template.md#equipment). Keep equipment coarse: count pots/pans/dishes, say whether the oven is on, and list only uncommon equipment under `special`.
-- `steps`: rewrite in YOUR OWN WORDS (never copy the site's sentences), in the recipe language, one action per step, in order, keeping concrete temps/times/doneness cues. Typically 4–10 steps. Steps refer to 2 servings implicitly (don't mention quantities that only apply to the original yield).
+- `steps`: rewrite in YOUR OWN WORDS (never copy the site's sentences), in the recipe language, one action per step, in order, keeping concrete temps/times/doneness cues. For pasta, noodles, grains and rice, keep a typical time but defer to the packet or a doneness cue ("10 min (or as the packet says)", "until the water is absorbed"): see [Cooking times that depend on the packet](recipe-template.md#cooking-times-that-depend-on-the-packet). Typically 4–10 steps. Steps refer to 2 servings implicitly (don't mention quantities that only apply to the original yield).
 - `image_url`: exact source main photo URL or null.
 
 ### Ingredient lines (`text` and `original_text`)
