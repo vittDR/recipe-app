@@ -3,8 +3,9 @@
 // checking off into the cart; usuals. Every change goes through the shared
 // list queue (@shared/lib/listQueue.ts): shown at once, saved in the background.
 
-import { useCallback, useMemo, useState } from 'react';
-import { AppState, Keyboard, LayoutAnimation, Pressable, SectionList, StyleSheet, View } from 'react-native';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { AppState, Keyboard, Pressable, SectionList, StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
+import Reanimated from 'react-native-reanimated';
 import { useFocusEffect } from 'expo-router';
 import { randomUUID } from 'expo-crypto';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,7 +16,7 @@ import { useSession } from '@platform/session';
 import { groceryPresence, seenAt, useGroceryList } from '@shared/lib/groceryList.ts';
 import { useAmount } from '@shared/lib/units.ts';
 import {
-  Avatar, Button, Checkbox, CreateRow, dismissToast, Icon, List, ListRow, Press, ProgressBar, SearchField, Segmented, Spinner,
+  Avatar, Button, Checkbox, CreateRow, dismissToast, Icon, ITEM, List, ListRow, Press, ProgressBar, SearchField, Segmented, Spinner,
   T, TabHeader, toast,
 } from '@/components/ui.tsx';
 import { AmountControl, AmountSheet, Highlight, SwipeRow, SyncIcon } from '@/features/groceries/GroceryControls.tsx';
@@ -61,6 +62,28 @@ function usePresence(hid: string, userId: string) {
   return seenBefore;
 }
 
+/** True for the moment a line is ticked or unticked: the list's cells animate only then, not on scroll or search. */
+const Moving = createContext(false);
+
+/**
+ * Each cell of the list, in place of the plain view SectionList puts around it.
+ * While a line moves, the one that leaves fades out where it was, the one that
+ * arrives fades in where it lands, and the rest slide to close the gap or make
+ * room. (A global LayoutAnimation flew the new row in from the top of the
+ * screen: the row is mounted afresh in its new section.)
+ */
+function Cell({ children, style, onLayout, onFocusCapture }: {
+  children?: ReactNode; style?: StyleProp<ViewStyle>; onLayout?: (e: LayoutChangeEvent) => void; onFocusCapture?: ViewProps['onFocusCapture'];
+}) {
+  const moving = useContext(Moving);
+  return (
+    <Reanimated.View style={style} onLayout={onLayout} onFocusCapture={onFocusCapture}
+      entering={moving ? ITEM.entering : undefined} exiting={moving ? ITEM.exiting : undefined} layout={moving ? ITEM.layout : undefined}>
+      {children}
+    </Reanimated.View>
+  );
+}
+
 interface ListSection {
   key: string;
   title: string;
@@ -77,6 +100,10 @@ export default function GroceriesScreen() {
   const hid = household!.id;
   const seenBefore = usePresence(hid, userId!);
   const still = useStill();
+  // How many ticks are still moving (two quick ticks overlap).
+  const [moving, setMoving] = useState(0);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
   // The list, its changes and search: shared (@shared/lib/groceryList.ts).
   const {
     queue, status, reloadAll, catalog, data, loading, mode, setMode, query, setQuery, creating, setCreating,
@@ -87,7 +114,10 @@ export default function GroceriesScreen() {
     newId: randomUUID, tick, toast, dismissToast,
     // At once: the line leaves for the bag (or back), the ones under it close the gap.
     animateToggle: (apply) => {
-      if (!still) LayoutAnimation.configureNext(LayoutAnimation.create(260, 'easeInEaseOut', 'opacity'));
+      if (!still) {
+        setMoving((n) => n + 1);
+        timers.current.push(setTimeout(() => setMoving((n) => n - 1), 400));
+      }
       apply();
     },
   });
@@ -277,11 +307,13 @@ export default function GroceriesScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.paper }}>
+      <Moving.Provider value={moving > 0}>
       <SectionList<ListItem, ListSection>
         sections={sections}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
         renderSectionHeader={renderSectionHeader}
+        CellRendererComponent={Cell}
         stickySectionHeadersEnabled={false}
         ListHeaderComponent={header}
         ListEmptyComponent={empty}
@@ -289,6 +321,7 @@ export default function GroceriesScreen() {
         keyboardDismissMode="on-drag"
         contentContainerStyle={{ paddingTop: insets.top + space(4), paddingHorizontal: space(7), paddingBottom: insets.bottom + space(7) + 110 }}
       />
+      </Moving.Provider>
 
       <UsualsSheet open={usualsOpen} onClose={() => setUsualsOpen(false)} householdId={hid} catalog={catalog}
         onListByProduct={onListByProduct} onAdd={add} onChange={change} onRemove={remove} />
