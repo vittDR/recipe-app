@@ -1080,6 +1080,7 @@ select public.apply_product_defaults();
 select public.apply_product_region_defaults();
 select public.apply_ingredient_densities();
 select public.apply_price_categories();
+select public.apply_price_estimates();
 
 -- Fat, carbohydrate and fibre per 100 g (approximate, like kcal and protein
 -- above) and classification traits, read by logic/classify.ts to describe a

@@ -16,6 +16,7 @@ test('a price is usable when recent and seen often enough', () => {
   assert.ok(isUsable(price(), now));
   assert.ok(!isUsable(price({ sample_size: 2 }), now));
   assert.ok(isUsable(price({ sample_size: 1, source: 'manual' }), now));
+  assert.ok(isUsable(price({ sample_size: 1, source: 'estimate' }), now));
   assert.ok(!isUsable(price({ observed_to: '2025-11-01' }), now));
   assert.ok(!isUsable(null, now));
   assert.deepEqual([...priceIndex([price(), price({ product_id: 'q', sample_size: 1 })], now).keys()], ['p']);
@@ -97,4 +98,16 @@ test('price tiers by cost per serving', () => {
   assert.equal(priceTier({ low: 5, high: 5 }), 3);
   assert.equal(priceTier({ low: 9, high: 11 }), 4);
   assert.equal(priceTier(null), null);
+});
+
+test('a few grams of an unpriced herb do not hide a recipe\'s cost', () => {
+  const chicken = line('chicken', { amount: { quantity: 500, unit: 'g' }, grams: 500 });
+  const parsley = line('parsley', { amount: { quantity: 10, unit: 'g' }, price: null, grams: 10 });
+  const r = recipeCost([chicken, parsley], 2)!;
+  close(r.total.low, 5 * 0.9);
+  const lots = line('kale', { amount: { quantity: 200, unit: 'g' }, price: null, grams: 200 });
+  assert.equal(recipeCost([chicken, lots], 2), null, '100 g a serving is major');
+  const unknown = line('herbs', { amount: { quantity: 1, unit: 'bunch' }, price: null });
+  assert.equal(recipeCost([chicken, unknown], 2), null, 'unknown weight is major');
+  assert.equal(recipeCost([parsley], 2), null, 'nothing priced');
 });

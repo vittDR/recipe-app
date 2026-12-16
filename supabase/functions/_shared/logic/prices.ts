@@ -13,7 +13,8 @@
 //
 // Prices are hidden rather than guessed: with no usable price in the
 // household's market nothing shows, a recipe's cost only shows when every
-// ingredient that counts has a price, and a list's when most of its lines do.
+// major ingredient has a price (a few grams of parsley don't hide it), and a
+// list's when most of its lines do.
 
 import { type Amount, gramsPerOne, normUnit, unitDef } from './units.ts';
 
@@ -31,17 +32,28 @@ export interface ProductPrice {
   sample_size: number;
   /** Date (YYYY-MM-DD) of the latest price behind the median. */
   observed_to: string;
-  source: 'open_prices' | 'manual';
+  /**
+   * open_prices: from the import. manual: set by hand, never overwritten.
+   * estimate: a typical price set where Open Prices has too little; the
+   * import replaces it once it has enough.
+   */
+  source: 'open_prices' | 'manual' | 'estimate';
 }
 
 /** The range shown around a median: ±10 %. */
 export const PRICE_SPREAD = 0.1;
-/** Fewer prices than this behind a median and it isn't used (a price set by hand always is). */
+/** Fewer prices than this behind a median and it isn't used (a price set by hand or an estimate always is). */
 export const MIN_SAMPLES = 3;
 /** A median whose latest price is older than this isn't used. */
 export const MAX_AGE_DAYS = 365;
 /** A list's total shows only when at least this share of its lines have a price. */
 export const LIST_COVERAGE = 0.7;
+/**
+ * A recipe ingredient under this many grams per serving with no price doesn't
+ * hide the recipe's cost: herbs, a spring onion, a stick of celery cost
+ * little next to the rest. Over it, or of unknown weight, it does.
+ */
+export const MINOR_GRAMS_PER_SERVING = 15;
 /** Up to this share of a pack over a whole number of packs stays that number (210 g of 200 g packs: 1). */
 export const PACK_TOLERANCE = 0.1;
 
@@ -53,7 +65,7 @@ export interface PriceRange {
 /** Whether a price is recent and well-founded enough to show. */
 export function isUsable(p: ProductPrice | null | undefined, now: Date = new Date()): p is ProductPrice {
   if (!p || !(p.median > 0)) return false;
-  if (p.source !== 'manual' && p.sample_size < MIN_SAMPLES) return false;
+  if (p.source === 'open_prices' && p.sample_size < MIN_SAMPLES) return false;
   const seen = Date.parse(p.observed_to);
   if (Number.isNaN(seen)) return false;
   return now.getTime() - seen <= MAX_AGE_DAYS * 86_400_000;
@@ -134,6 +146,8 @@ export interface CostInput {
    * ingredient). A line that doesn't count is still costed when it has a price.
    */
   counts: boolean;
+  /** Its weight in grams, when known: a recipe line light enough is minor (MINOR_GRAMS_PER_SERVING). */
+  grams?: number | null;
 }
 
 export interface CostLine extends CostInput {
@@ -188,12 +202,15 @@ export interface RecipeCost {
 
 /**
  * A recipe's cost: what it uses, not rounded to packs, for `servings`. Null
- * unless every line that counts has a cost (and one does).
+ * unless every major line that counts has a cost (and one line does): a line
+ * without a price under MINOR_GRAMS_PER_SERVING is left out of the total.
  */
 export function recipeCost(inputs: CostInput[], servings: number): RecipeCost | null {
+  if (!(servings > 0)) return null;
   const lines = inputs.map((i) => costLine(i, false));
+  const minor = (l: CostLine) => l.grams != null && l.grams / servings < MINOR_GRAMS_PER_SERVING;
   const counted = lines.filter((l) => l.counts);
-  if (!counted.length || counted.some((l) => !l.cost) || !(servings > 0)) return null;
+  if (!counted.some((l) => l.cost) || counted.some((l) => !l.cost && !minor(l))) return null;
   const total = lines.reduce<PriceRange>((t, l) => (l.cost ? addRanges(t, l.cost) : t), { low: 0, high: 0 });
   return { lines, total, perServing: { low: total.low / servings, high: total.high / servings } };
 }
