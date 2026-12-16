@@ -182,7 +182,10 @@ values ('30000000-0000-0000-0000-0000000000d1', :'hd', current_date - 200, '0000
         array['00000000-0000-0000-0000-0000000db001']::uuid[], 'closed');
 insert into deck_cards (deck_id, recipe_id, position) values ('30000000-0000-0000-0000-0000000000d1', :'rc', 1);
 select purge_stale_rows();
-select pg_temp.check((select count(*) = 1 from push_outbox where user_id = '00000000-0000-0000-0000-0000000db001'),
+-- Sent ones only: enqueue_due_prompts() above runs on the real clock, and during
+-- the household's evening window it queues an unsent prompt for the same person.
+select pg_temp.check((select count(*) = 1 from push_outbox
+                      where user_id = '00000000-0000-0000-0000-0000000db001' and sent_at is not null),
   'sent pushes go after 14 days');
 select pg_temp.check((select count(*) = 0 from deck_cards where deck_id = '30000000-0000-0000-0000-0000000000d1')
                      and exists (select 1 from decks where id = '30000000-0000-0000-0000-0000000000d1'),
