@@ -8,6 +8,7 @@ import { onForeground } from '@platform/env';
 import { useI18n } from '@platform/i18n';
 import { must, supabase } from '@platform/supabase';
 import { peekCatalogue, peekCatalogueVersion, sharedCatalogue } from './cache.ts';
+import { onServerBack } from './serverStatus.ts';
 
 export interface Loaded<T> {
   data: T | null;
@@ -103,7 +104,9 @@ export function useLive<T>(
     } else if (!initial) setLoading(true);
     setFailure(null);
     void reload();
-    if (tables.length === 0) return;
+    // Loads that failed while the server was down come back with it.
+    const offBack = onServerBack(() => void reload());
+    if (tables.length === 0) return offBack;
     let burst: ReturnType<typeof setTimeout> | undefined;
     const changed = () => {
       clearTimeout(burst);
@@ -119,6 +122,7 @@ export function useLive<T>(
     return () => {
       clearTimeout(burst);
       off();
+      offBack();
       void supabase.removeChannel(channel);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

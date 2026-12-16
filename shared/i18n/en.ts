@@ -9,6 +9,8 @@ export const en = {
     error: 'Something went wrong. Try again.',
     saveFailed: 'Couldn’t save. Your changes are kept here; try again.',
     retry: 'Try again',
+    serverDown: 'Our server isn’t answering. You can look around, but changes may not save until it’s back.',
+    serverDownStart: 'Our server isn’t answering right now. Try again in a moment.',
     back: 'Back',
     cancel: 'Cancel',
     save: 'Save',

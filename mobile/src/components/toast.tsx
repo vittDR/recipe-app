@@ -28,7 +28,8 @@ export function dismissToast(msg: string) {
   hideToastImpl?.(msg);
 }
 
-export function ToastHost() {
+/** `offset`: space taken at the top by the server banner, so a toast shows below it. */
+export function ToastHost({ offset = 0 }: { offset?: number }) {
   const { c, shadow } = useTheme();
   const insets = useSafeAreaInsets();
   const [current, setCurrent] = useState<{ msg: string; opts: ToastOptions } | null>(null);
@@ -70,7 +71,7 @@ export function ToastHost() {
         accessibilityLiveRegion="polite"
         accessibilityRole="alert"
         style={{
-          marginTop: insets.top + space(4),
+          marginTop: insets.top + space(4) + offset,
           maxWidth: '92%',
           flexDirection: 'row',
           alignItems: 'center',
