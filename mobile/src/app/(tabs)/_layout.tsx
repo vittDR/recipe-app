@@ -1,6 +1,6 @@
 // The four tabs, in a floating bar: Ce soir, Recipes, Groceries, Us.
 // On iOS 26+ the bar is Liquid Glass, so it follows the user's glass settings
-// (Clear / Tinted, Reduce Transparency); elsewhere it's a shade off the cards.
+// (Clear / Tinted, Reduce Transparency); elsewhere it's the cards' glass.
 // Swiping a deck keeps the bar (deck/[id] lives here).
 // A sideways swipe anywhere on a tab moves to the next or previous one.
 
@@ -41,7 +41,7 @@ function TabBar({ state, navigateToTab, navRef }: BottomTabBarProps & { navRef: 
   const active = current?.startsWith('deck') ? 'index' : current;
   const thumb = useSlidingThumb(Math.max(0, TABS.findIndex((tab) => tab.name === active)), TABS.length, 6);
   return (
-    <View onLayout={thumb.onLayout} style={{ position: 'absolute', left: space(7), right: space(7), bottom: insets.bottom + TAB_BAR.bottom, flexDirection: 'row', padding: 6, borderRadius: 999, boxShadow: shadow.bar, ...(GLASS ? null : { backgroundColor: c['tab-bar'], borderWidth: 0.5, borderColor: c.line }) }}>
+    <View onLayout={thumb.onLayout} style={{ position: 'absolute', left: space(7), right: space(7), bottom: insets.bottom + TAB_BAR.bottom, flexDirection: 'row', padding: 6, borderRadius: 999, boxShadow: shadow.bar, ...(GLASS ? null : { backgroundColor: c.glass, borderWidth: 0.5, borderColor: c.line }) }}>
       {/* The app's own theme, not the phone's, picks light or dark glass. */}
       {GLASS && <GlassView pointerEvents="none" colorScheme={scheme} style={[StyleSheet.absoluteFill, { borderRadius: 999 }]} />}
       {/* The soft pill slides to the open tab. */}
@@ -58,7 +58,7 @@ function TabBar({ state, navigateToTab, navRef }: BottomTabBarProps & { navRef: 
               if (tab.name === 'index' && current?.startsWith('deck')) backToTonight(() => navigateToTab(route.key));
               else navigateToTab(route.key);
             }}
-            style={({ pressed }) => ({ flex: 1, height: 50, borderRadius: 999, alignItems: 'center', justifyContent: 'center', gap: 3, backgroundColor: pressed && !on ? c['tab-bar-pressed'] : undefined, opacity: pressed && on ? 0.7 : 1 })}>
+            style={({ pressed }) => ({ flex: 1, height: 50, borderRadius: 999, alignItems: 'center', justifyContent: 'center', gap: 3, backgroundColor: pressed && !on ? c.sunken : undefined, opacity: pressed && on ? 0.7 : 1 })}>
             <Icon name={tab.icon} color={color} />
             <Text style={[type.tab, { color }]}>{t(tab.label)}</Text>
           </Pressable>
