@@ -7,9 +7,9 @@
 // with no market (or one with no prices yet, the US today) sees nothing,
 // not even an empty state. Platform-free.
 import { useEffect, useMemo, useState } from 'react';
-import type { Catalog } from '@logic/ingredients.ts';
+import { gramsOf, type Catalog } from '@logic/ingredients.ts';
 import {
-  formatPriceRange, listCost, priceIndex, pricesShown, recipeCost,
+  formatPriceRange, listCost, priceIndex, pricesShown, priceTier, recipeCost,
   type CostInput, type ListCost, type PriceRange, type ProductPrice, type RecipeCost,
 } from '@logic/prices.ts';
 import { isLiquid, type Product } from '@logic/products.ts';
@@ -83,6 +83,16 @@ export interface Prices {
   index: Map<string, ProductPrice>;
   /** "€2.80–3.40", "2,80–3,40 €": in the market's currency, the app's language. */
   format: (r: PriceRange) => string;
+  /** The currency's sign, as the app's language writes it: "€", "$". */
+  symbol: string;
+  /** The market's name in the app's language ("France"). */
+  marketName: string;
+}
+
+/** "€" for EUR, "$" for USD: the sign a price in that currency is written with. */
+function currencySymbol(currency: string, locale: string): string {
+  const parts = new Intl.NumberFormat(locale, { style: 'currency', currency }).formatToParts(0);
+  return parts.find((p) => p.type === 'currency')?.value ?? currency;
 }
 
 /**
@@ -107,8 +117,14 @@ export function usePrices(): Prices | null {
   const loaded = data?.code === code ? data?.data ?? null : null;
   return useMemo(() => {
     if (!code || !loaded || !pricesShown(code, loaded.prices)) return null;
-    const currency = loaded.market.currency;
-    return { market: loaded.market, index: priceIndex(loaded.prices), format: (r: PriceRange) => formatPriceRange(r, currency, locale) };
+    const { market } = loaded;
+    return {
+      market,
+      index: priceIndex(loaded.prices),
+      format: (r: PriceRange) => formatPriceRange(r, market.currency, locale),
+      symbol: currencySymbol(market.currency, locale),
+      marketName: locale === 'fr' ? market.name_fr : market.name_en,
+    };
   }, [code, loaded, locale]);
 }
 
@@ -163,17 +179,23 @@ export function potCost(
       item: { name: entry?.name ?? null, liquid: isLiquid(entry, l.product?.default_unit), gramsPerUnit: entry?.grams_per_unit },
       price: l.product_id && !l.optional ? prices.index.get(l.product_id) : null,
       counts: !l.optional && !l.is_staple && !entry?.is_staple && !entry?.seasoning,
+      // Its weight decides whether it's minor (a sprig of parsley) or major.
+      grams: gramsOf({ quantity: l.quantity, unit: l.unit }, entry),
     };
   });
   return recipeCost(inputs, servings);
 }
 
 /**
- * A price's pack as an amount the list can write: 0.2 kg is 200 g, 1.5 l
- * stays 1.5 l, 6 pieces are 6 pieces.
+ * A recipe's price tier, 1 (€) to 4 (€€€€): its cost per serving as written
+ * (its own servings, not scaled for anyone's table), so a recipe has the same
+ * tier wherever it shows. Null when it has no cost.
  */
-export function packAmount(p: Pick<ProductPrice, 'unit'>, size: number): { quantity: number; unit: string } {
-  if (p.unit === 'piece') return { quantity: size, unit: 'piece' };
-  if (size >= 1) return { quantity: size, unit: p.unit };
-  return { quantity: Math.round(size * 1000 * 100) / 100, unit: p.unit === 'kg' ? 'g' : 'ml' };
+export function recipeTier(
+  lines: RecipeIngredient[],
+  servings: number,
+  ingredients: Catalog,
+  prices: Prices,
+): 1 | 2 | 3 | 4 | null {
+  return priceTier(potCost(lines, servings, ingredients, prices)?.perServing);
 }

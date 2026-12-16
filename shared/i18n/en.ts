@@ -366,14 +366,25 @@ export const en = {
     carbs: '{n} g carbs',
     fat: '{n} g fat',
     fibre: '{n} g fibre',
-    split: 'Prep {prep} min · cooking {cook} min',
-    splitOpen: 'Breakdown',
-    splitTitle: 'Who eats what',
-    /** The guests' plate in Who eats what (the deck sheet's "Others eating with you"). */
+    /** The info grid under the title: the time's label, prep + cooking. */
+    prepCook: '{prep} + {cook} min',
+    time: 'Time',
+    difficulty: 'Difficulty',
+    /** How many pans and pots the recipe dirties. */
+    pots: 'Pans & pots',
+    energy: 'Energy',
+    proteinLabel: 'Protein',
+    splitOpen: 'Split',
+    splitTitle: 'Split',
+    /** The guests' plate in the split (the deck sheet's "Others eating with you"). */
     splitGuests: 'Guests',
-    splitSubtitle: 'The protein, starch and vegetables on each plate. Sauces and seasonings to share.',
-    splitPartsSubtitle: 'Each person’s share of every part of the dish, once cooked. Weights are estimates.',
+    splitSubtitle: 'Based on each person’s goals',
+    splitServing: 'How to serve',
+    splitPlates: 'On each plate',
+    /** A part's bar, read aloud: "Vito ⅗, Lisa ⅖". */
+    splitShare: '{name} {share}',
     aboutGrams: '≈ {n} g',
+    grams: '{n} g',
     ingredients: 'Ingredients',
     steps: 'Steps',
     servings_one: '{count} portion',
@@ -1090,16 +1101,23 @@ export const en = {
     portions_other: '{n} portions',
   },
   prices: {
+    /** A recipe's cost per portion: "≈ €2.80–3.40". */
     total: '≈ {range}',
-    unpriced_one: '{count} item without a price',
-    unpriced_other: '{count} items without a price',
-    open: 'What the list costs: {range}',
-    title: 'What the list costs',
-    bought: '{needed} → {bought}',
-    noPrice: 'Without a price',
-    source: 'Prices from {source}, ODbL',
-    sourceName: 'Open Prices (Open Food Facts)',
-    perServing: '{range} per serving',
+    perPortion: 'per portion',
+    /** The list's floating pill: "Estimated €25–30". */
+    estimated: 'Estimated',
+    open: 'Estimated {range}, see prices',
+    /** A range read aloud: "€25 to 30". */
+    rangeTo: 'to',
+    title: 'Estimated prices',
+    items_one: '{count} item',
+    items_other: '{count} items',
+    /** Read aloud for a line without a price ("—" on screen). */
+    noPrice: 'No price',
+    note: 'Typical supermarket prices in {market} from {source}, updated every week. Your receipt may differ.',
+    sourceName: 'Open Food Facts',
+    /** The swipe card's tier (€€ + €€), read aloud. */
+    tier: 'Price: {n} of 4',
   },
 } as const;
 

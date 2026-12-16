@@ -15,12 +15,13 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useIsFocused } from 'expo-router';
-import { todayIn } from '@platform/hooks';
+import { todayIn, useCatalog } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { type CardDetails, type DeckData, useCardBadge, useCardDetails } from '@shared/lib/deckData.ts';
 import { DEAL, DECK_DROP, EASE, dealtDeck, dealtHero, freshlyDealt } from '@shared/lib/dealLoader.ts';
 import { useEveningName } from '@shared/lib/plan.ts';
+import { recipeTier, usePrices } from '@shared/lib/prices.ts';
 import { groupIngredients } from '@shared/lib/products.ts';
 import { recipeTitle } from '@shared/lib/recipeText.ts';
 import { type Leaving, SWIPE_UP, SWIPE_X, useSwipeDeck } from '@shared/lib/swipeQueue.ts';
@@ -33,7 +34,7 @@ import { RecipeView } from '@/features/recipes/RecipeView.tsx';
 import { impact, success, tick } from '@/lib/haptics.ts';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 import { bezier, CardBack, DealRest, growEase } from './DealLoader.tsx';
-import { GlassBadge } from './parts.tsx';
+import { GlassBadge, PriceTier } from './parts.tsx';
 import { cardOf, crossfadeNext, pendingOpening, setDeckLeaver, takeOpening, ZOOM, type ZoomCard } from './DeckZoom.tsx';
 import { useSwipeCard } from './useSwipeCard.ts';
 
@@ -43,11 +44,13 @@ export const ACTIONS_H = 62 + 2 * space(6);
 const ACTIONS_FADE = 56;
 
 /** The badge: a partner's must-have gets the star. */
-function Badge({ card, data, inline }: { card: DeckCard; data: DeckData; inline?: boolean }) {
+function Badge({ card, data, inline, beside }: { card: DeckCard; data: DeckData; inline?: boolean; beside?: boolean }) {
   const badge = useCardBadge(card, data);
   if (!badge) return null;
-  // Inline: placed by the recipe page (bottom left of its photo).
-  const style = inline ? { position: 'relative' as const, top: 0, left: 0, alignSelf: 'flex-start' as const } : undefined;
+  // Inline: placed by the recipe page (bottom left of its photo). Beside the
+  // price tier (top right), it stops short of it.
+  const style = inline ? { position: 'relative' as const, top: 0, left: 0, alignSelf: 'flex-start' as const }
+    : beside ? { maxWidth: '64%' as const } : undefined;
   return data.partnerMusts.has(card.recipe_id)
     ? <GlassBadge icon="star" star style={style}>{badge}</GlassBadge>
     : <GlassBadge icon="dot" style={style}>{badge}</GlassBadge>;
@@ -95,11 +98,18 @@ function CardFace({ card, data, details, bodyStyle }: {
   const lines = details ? groupIngredients(details.ingredients.get(card.recipe_id) ?? []) : [];
   const home = details?.atHome.get(card.recipe_id);
   const homeCount = home ? lines.filter((g) => g.some((l) => home.has(l.id))).length : 0;
+  // The price tier, from the lines already loaded for the "at home" line: the
+  // recipe as written, for its own servings (the same tier wherever it shows).
+  const prices = usePrices();
+  const catalog = useCatalog();
+  const recipeLines = details?.ingredients.get(card.recipe_id);
+  const tier = prices && catalog && recipeLines?.length ? recipeTier(recipeLines, r.servings, catalog, prices) : null;
   return (
     <>
       <View style={{ flex: 1, minHeight: 120 }}>
         <RecipePhoto recipe={r} emojiSize={72} style={{ flex: 1 }} />
-        <Badge card={card} data={data} />
+        <Badge card={card} data={data} beside={!!tier} />
+        {tier && prices && <PriceTier tier={tier} symbol={prices.symbol} />}
       </View>
       <Animated.View style={[{ gap: space(4), padding: space(6) }, bodyStyle]}>
         <T v="title-s" numberOfLines={2}>{recipeTitle(r, locale)}</T>

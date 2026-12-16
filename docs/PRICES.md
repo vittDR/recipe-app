@@ -10,7 +10,10 @@ What a grocery list or a recipe typically costs, shown as a range, and only wher
 | What each shared product is priced by: an Open Food Facts category (`en:carrots`) and a unit (kg, l or piece) | `products.price_category`, `price_unit`, `apply_price_categories()` |
 | One price per product and market: the median of the last 12 months of Open Prices (promotions out, far-off prices out), with the pack size it's most often sold in | `product_prices`, `scripts/prices/open_prices.py`, weekly in `.github/workflows/prices.yml` |
 | Costs: a range of ±10 % around the median. A recipe costs what it uses, per serving; a list costs whole packs, behind the scenes (the list itself still shows exactly what's needed) | `logic/prices.ts` |
-| Hidden rather than guessed: no usable price in the market, nothing shows; a recipe's cost only when every ingredient that counts (not staples, seasonings or optional ones) has a price; a list's total only when at least 70 % of its food lines do. A price needs 3 sightings and one in the last 12 months | `pricesShown()`, `recipeCost()`, `listCost()`, `isUsable()` |
+| Estimates where Open Prices is thin: a typical French price for about 30 ingredients many recipes use (fresh herbs, spring onions, cabbage, some fish and minced meats), `source = 'estimate'`. The import replaces one as soon as it has enough prices of its own | `apply_price_estimates()` |
+| On screen: the swipe card's tier, € to €€€€ (`priceTier()`: the cost per serving of the recipe as written, under 4, 5 and 6 in the market's currency, so a recipe has one tier everywhere); the recipe page's cost per portion (the pot as scaled for the table), in its info grid; on Groceries a floating "Estimated €25–30" pill opening every line's range, the dearest first, the lines without a price last with a dash | `features/tonight/parts.tsx` (`PriceTier`), `Swipe.tsx`, `RecipeBody.tsx`, `features/groceries/PriceSheet.tsx` |
+| Hidden rather than guessed: no usable price in the market, nothing shows; a recipe's cost only when every major ingredient that counts (not staples, seasonings or optional ones) has a price, where an unpriced one under 15 g a serving is minor and left out; a list's total only when at least 70 % of its food lines do. An imported price needs 3 sightings; any price, one in the last 12 months | `pricesShown()`, `recipeCost()`, `listCost()`, `isUsable()`, `MINOR_GRAMS_PER_SERVING` |
+| Price tier on the swipe card, € to €€€€, by cost per serving: under 4, 5, 6, then above (about a quarter of the French library in each, December 2026) | `priceTier()` |
 
 Prices come from [Open Prices](https://prices.openfoodfacts.org) (Open Food Facts), under the ODbL: the app credits it wherever a price shows.
 
@@ -30,11 +33,12 @@ PRICES_DATABASE_URL=… scripts/prices/open_prices.py --dry-run   # what it woul
 PRICES_DATABASE_URL=… scripts/prices/open_prices.py             # writes it
 ```
 
-A price set by hand (`source = 'manual'`) is never overwritten.
+A price set by hand (`source = 'manual'`) is never overwritten; an estimate (`source = 'estimate'`) is, once Open Prices has enough.
 
 ### Known gaps
 
-- About 270 of the 430 shared products have a French price. Most fresh herbs, many spices and some fish have too few prices in Open Prices; hygiene and household items aren't priced. A recipe that uses one of those (and isn't a staple or seasoning) shows no cost.
+- About 300 of the 430 shared products have a French price (about 30 of them estimates). Many spices and a few rarer ingredients have none; hygiene and household items aren't priced. About 98 % of the library's recipes show a cost (December 2026).
+- Estimates are used for a year after they're set; re-run `select apply_price_estimates();` to refresh them.
 - Some categories are broad: pork chops, shoulder and tenderloin share one pork price; "beef stew meat" is all beef.
 
 ## Later

@@ -63,9 +63,9 @@ insert into product_prices (product_id, market, unit, median, pack_size, sample_
 select id, 'fr', 'kg', 2.09, null, 81, '2026-01-02', '2026-12-10', 'open_prices' from products where ingredient = 'carrot';
 
 select pg_temp.act_as('00000000-0000-0000-0000-0000000005e1');
-select pg_temp.check((select count(*) = 1 from product_prices), 'a member reads prices');
+select pg_temp.check((select count(*) = 1 from product_prices where source = 'open_prices'), 'a member reads prices');
 update product_prices set median = 0.01;
-select pg_temp.check((select median = 2.09 from product_prices), 'a member cannot change a price');
+select pg_temp.check((select median = 2.09 from product_prices where source = 'open_prices'), 'a member cannot change a price');
 do $$ begin
   insert into product_prices (product_id, market, unit, median, sample_size, observed_from, observed_to, source)
   select id, 'fr', 'kg', 1, 3, '2026-01-01', '2026-01-02', 'manual' from products where ingredient = 'onion';
@@ -75,6 +75,10 @@ end $$;
 
 select pg_temp.act_as(null);
 select pg_temp.check((select count(*) = 2 from markets), 'France and the US are markets');
+select pg_temp.check((select count(*) >= 25 from product_prices where source = 'estimate'), 'France has estimates where Open Prices is thin');
+select pg_temp.check((select unit = 'kg' and pack_size = 0.05 from product_prices pp join products p on p.id = pp.product_id where p.ingredient = 'parsley'),
+  'parsley is estimated by the kg, a bunch a pack');
+select pg_temp.check((select price_unit = 'kg' from products where ingredient = 'cabbage'), 'cabbage is priced by the kg');
 select pg_temp.check((select array_agg(code) = '{fr}' from markets where import_prices), 'only France''s prices are imported');
 
 -- 4. The import's login: reads categories, writes prices, nothing else.
@@ -83,7 +87,7 @@ select pg_temp.check((select count(*) >= 250 from products where price_category 
 select pg_temp.check((select count(*) = 0 from products where household_id is not null), 'the import sees no household''s own products');
 insert into product_prices (product_id, market, unit, median, sample_size, observed_from, observed_to, source)
 select id, 'fr', 'kg', 2.33, 17, '2026-01-01', '2026-12-01', 'open_prices' from products where price_category = 'en:onions';
-select pg_temp.check((select count(*) = 2 from product_prices), 'the import writes prices');
+select pg_temp.check((select count(*) = 2 from product_prices where source = 'open_prices'), 'the import writes prices');
 do $$ begin
   perform count(*) from households;
   raise exception 'should have failed';

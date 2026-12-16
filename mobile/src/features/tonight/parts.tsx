@@ -3,7 +3,8 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { Icon, Press, ProgressBar, T, type IconName } from '@/components/ui.tsx';
+import { useI18n } from '@platform/i18n';
+import { Icon, ITEM, Press, ProgressBar, T, type IconName } from '@/components/ui.tsx';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 
 /**
@@ -25,6 +26,30 @@ export function GlassBadge({ children, icon, star, style }: { children: ReactNod
         : icon && <Icon name={icon} size={star ? 14 : 16} strokeWidth={star ? 2 : 2.4} filled={star} color={star ? c.star : fg} />}
       <T v="callout" weight="600" color={star ? 'star-text' : 'sage-strong'} numberOfLines={1}>{children}</T>
     </View>
+  );
+}
+
+/**
+ * The price tier on a card's photo, top right, mirroring the glass badge:
+ * always four signs (€€€€), the tier's in ink and the rest dimmed. Read
+ * aloud as "Price: 2 of 4", never "euro euro euro euro".
+ */
+export function PriceTier({ tier, symbol }: { tier: 1 | 2 | 3 | 4; symbol: string }) {
+  const { t } = useI18n();
+  const { c } = useTheme();
+  return (
+    <Animated.View entering={ITEM.entering} exiting={ITEM.exiting} accessible accessibilityRole="text" accessibilityLabel={t('prices.tier', { n: tier })}
+      style={{
+        position: 'absolute', top: space(4), right: space(4), flexDirection: 'row', alignItems: 'center',
+        paddingVertical: space(2), paddingHorizontal: space(4), borderRadius: radius.full, backgroundColor: c.glass,
+      }}>
+      <View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <T v="callout" weight="600" color="tier-off" style={{ letterSpacing: 0.6 }}>
+          <T v="callout" weight="600" color="ink" style={{ letterSpacing: 0.6 }}>{symbol.repeat(tier)}</T>
+          {symbol.repeat(4 - tier)}
+        </T>
+      </View>
+    </Animated.View>
   );
 }
 

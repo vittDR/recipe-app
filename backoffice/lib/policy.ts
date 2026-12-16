@@ -215,7 +215,7 @@ export const RULES: Record<string, TableRule> = {
     group: 'Catalogue',
     about: 'Typical price of a product in a market: the median per kg, l or piece, and its usual pack size.',
     update: true, insert: true, delete: true,
-    note: 'The weekly import rewrites rows from Open Prices; set source to manual for a price it must never overwrite. The app shows ±10 % around the median.',
+    note: 'The weekly import rewrites rows from Open Prices, and estimates once it has enough data; set source to manual for a price it must never overwrite. The app shows ±10 % around the median.',
   },
   product_regions: {
     group: 'Catalogue',
