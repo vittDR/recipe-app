@@ -7,7 +7,9 @@ items off here as they're done.
 
 - [ ] **Buy a domain** (Cloudflare Registrar sells at cost) and add it to the Cloudflare account.
 - [ ] **Serve the photo bucket from `img.<domain>`**: R2 → `dineamite-photos` → Settings → Custom Domains. Then:
-  - set `EXPO_PUBLIC_PHOTOS_URL` (mobile/.env) to `https://img.<domain>`;
+  - set `EXPO_PUBLIC_PHOTOS_URL` to `https://img.<domain>`, in mobile/.env and in the EAS `production`
+    environment (`eas env:set production --name EXPO_PUBLIC_PHOTOS_URL --value https://img.<domain>`; see
+    "App settings in two places" at the end);
   - turn off the bucket's `r2.dev` address (Settings → Public Development URL). Cloudflare rate-limits it and
     doesn't cache it, so it's for development only. Until then, it's what serves the photos;
   - set the CORS rule's allowed origins to the app's addresses instead of `*`, if you want to keep other sites
@@ -19,9 +21,11 @@ items off here as they're done.
      addresses, nothing to change in them.
   2. Add it to `LINK_DOMAINS` in `mobile/app.config.js`, keeping `dineamite.pages.dev`, and make a new
      build of each app (EAS Build, then TestFlight / the stores).
-  3. Once most phones run that build: set `EXPO_PUBLIC_WEB_ORIGIN` (mobile/.env) to the new address and send
-     it with `eas update --channel production`. New invite links use the new domain from then on; links
-     already sent on `pages.dev` keep opening the app. Also change `APP_HOST` (shared/lib/setup.ts), the
+  3. Once most phones run that build: set `EXPO_PUBLIC_WEB_ORIGIN` to the new address, in mobile/.env and in
+     the EAS `production` environment (`eas env:set production --name EXPO_PUBLIC_WEB_ORIGIN --value
+     https://<new address>`), and send it with `eas update --channel production --environment production`.
+     Changing only mobile/.env is not enough: see "App settings in two places" at the end. New invite links
+     use the new domain from then on; links already sent on `pages.dev` keep opening the app. Also change `APP_HOST` (shared/lib/setup.ts), the
      fallback and the address shown to people. Phones still on an older build open new links in the browser,
      where the code still works.
   4. Supabase: Authentication → URL Configuration, the new Site URL and redirect URL.
@@ -62,3 +66,12 @@ items off here as they're done.
 - Photos: R2 storage is ~$0.015 per GB-month after 10 GB; downloads are free.
 - Supabase: database size, edge function calls (photo-upload, deal-deck), and egress on the Pro plan.
 - EAS: builds and updates on the free plan's limits.
+
+## App settings in two places
+
+The app's `EXPO_PUBLIC_…` settings live in mobile/.env (what builds, the web deploy and local runs use) and
+in the EAS `production` environment. `eas update --environment production` ignores mobile/.env and reads
+only the EAS environment, so the two must hold the same values: change one, change the other
+(`eas env:set production --name … --value …`; `eas env:list production` shows what EAS has). An update
+published without them builds a bundle with no Supabase address, which crashes on launch: phones reject it
+and stay on the version they had.
