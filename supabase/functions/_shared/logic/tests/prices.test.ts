@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  formatPriceRange, isUsable, listCost, packsFor, priceIndex, pricesShown, quantityIn, recipeCost,
+  formatPriceRange, isUsable, priceTier, listCost, packsFor, priceIndex, pricesShown, quantityIn, recipeCost,
   type CostInput, type ProductPrice,
 } from '../prices.ts';
 
@@ -89,4 +89,12 @@ test('formats a range', () => {
   assert.equal(formatPriceRange({ low: 42.6, high: 51.2 }, 'EUR', 'en'), '€42–52');
   assert.equal(formatPriceRange({ low: 2.83, high: 3.41 }, 'EUR', 'fr'), '2,80–3,50 €');
   assert.equal(formatPriceRange({ low: 3, high: 3 }, 'EUR', 'en'), '€3.00');
+});
+
+test('price tiers by cost per serving', () => {
+  assert.equal(priceTier({ low: 1, high: 1.4 }), 1);
+  assert.equal(priceTier({ low: 3.8, high: 4.4 }), 2, 'the middle, 4.1, is past 4');
+  assert.equal(priceTier({ low: 5, high: 5 }), 3);
+  assert.equal(priceTier({ low: 9, high: 11 }), 4);
+  assert.equal(priceTier(null), null);
 });

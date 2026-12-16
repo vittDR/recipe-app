@@ -199,6 +199,20 @@ export function recipeCost(inputs: CostInput[], servings: number): RecipeCost | 
 }
 
 /**
+ * A recipe's price tier, 1 (€) to 4 (€€€€), from its cost per serving (the
+ * middle of its range), in the market's currency: under 4, under 5, under 6,
+ * then above. Fixed cut-offs, chosen from the French library's costs
+ * (December 2026: a quarter of recipes in each). Null without a cost.
+ */
+export const PRICE_TIER_LIMITS = [4, 5, 6] as const;
+export function priceTier(perServing: PriceRange | null | undefined): 1 | 2 | 3 | 4 | null {
+  if (!perServing) return null;
+  const mid = (perServing.low + perServing.high) / 2;
+  const below = PRICE_TIER_LIMITS.findIndex((limit) => mid < limit);
+  return (below === -1 ? 4 : below + 1) as 1 | 2 | 3 | 4;
+}
+
+/**
  * A range as money: "€2.80–3.40" under 10, whole amounts from 10 ("€42–51"),
  * the low end rounded down and the high end up. One figure when they meet.
  */
