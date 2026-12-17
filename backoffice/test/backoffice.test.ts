@@ -10,6 +10,9 @@ import { RULES, updatableColumns, lockedColumns } from '../lib/policy.ts';
 import { readRow, readRows, runSql } from '../lib/browse.ts';
 import { deleteRow, insertRow, updateRow, revertUpdate } from '../lib/writes.ts';
 import type { Config } from '../lib/config.ts';
+import { databaseHealth, healthChecks, requestHealthCheck } from '../lib/health.ts';
+import { usage } from '../lib/usage.ts';
+import { opClass } from '../lib/cloudflare.ts';
 
 const DEV_REF = 'grvkstzctekisscvfroy';
 const known = { [DEV_REF]: 'dev' };
@@ -178,5 +181,95 @@ describe('against the test database', { skip: !url && 'DATABASE_URL not set' }, 
     ]) {
       await assert.rejects(runSql(opts, sql), undefined, sql);
     }
+  });
+
+  describe('dashboard', () => {
+    // People made in 2001, far from any other test's rows: two real, one dev by email, one test account.
+    const ids = { real1: '', real2: '', dev: '', test: '' };
+    const dash = { ...config, devEmails: ['@dev.example'], supabasePlan: 'free' } as Config;
+    before(async () => {
+      for (const [k, email, day] of [
+        ['real1', 'one@people.example', '2001-03-05'], ['real2', 'two@people.example', '2001-03-20'],
+        ['dev', 'me@dev.example', '2001-03-06'], ['test', 'tester@people.example', '2001-04-02'],
+      ] as const) {
+        const { rows } = await pool.query(`insert into auth.users (email) values ($1) returning id`, [email]);
+        ids[k] = rows[0].id;
+        await pool.query(`insert into public.profiles (id, first_name, created_at) values ($1, 'x', $2::date + time '12:00') on conflict (id) do update set created_at = excluded.created_at`, [ids[k], day]);
+      }
+      await pool.query(`insert into public.test_accounts (user_id) values ($1)`, [ids.test]);
+      await pool.query(`insert into public.households (name, owner_id, created_at) values ('Real', $1, '2001-03-21 10:00'), ('Dev', $2, '2001-03-07 10:00')`, [ids.real2, ids.dev]);
+      await pool.query(`insert into public.health_checks (run_id, checked_at, service, name, status, latency_ms, http_status, error) values
+        (gen_random_uuid(), now() - interval '20 minutes', 'Test', 'probe', 'up', 100, 200, null),
+        (gen_random_uuid(), now() - interval '10 minutes', 'Test', 'probe', 'down', 50, 503, 'HTTP 503')`);
+    });
+    after(async () => {
+      await pool.query(`delete from public.health_checks where service = 'Test'`);
+      await pool.query(`delete from public.households where owner_id = any($1::uuid[])`, [Object.values(ids)]);
+      await pool.query(`delete from public.test_accounts where user_id = any($1::uuid[])`, [Object.values(ids)]);
+      await pool.query(`delete from auth.users where id = any($1::uuid[])`, [Object.values(ids)]);
+    });
+
+    test('usage counts real accounts and households per period, without dev ones', async () => {
+      const u = await usage(pool, dash, { from: '2001-03-01', to: '2001-04-30', bucket: 'month', tz: 'UTC' });
+      assert.deepEqual(u.accounts.series, [{ start: '2001-03-01', n: 2 }, { start: '2001-04-01', n: 0 }]);
+      assert.equal(u.accounts.total, 2);
+      assert.deepEqual(u.households.series, [{ start: '2001-03-01', n: 1 }, { start: '2001-04-01', n: 0 }]);
+      assert.deepEqual(u.previous, { from: '2000-12-30', to: '2001-02-28' }, 'the same number of days, just before');
+      const days = await usage(pool, dash, { from: '2001-03-05', to: '2001-03-07', bucket: 'day', tz: 'UTC' });
+      assert.deepEqual(days.accounts.series.map((p) => p.n), [1, 0, 0], 'the dev account of the 6th is left out');
+      assert.ok(days.totals.listed >= 1 && days.totals.test >= 1);
+      const weeks = await usage(pool, dash, { from: '2001-03-05', to: '2001-03-25', bucket: 'week', tz: 'UTC' });
+      assert.deepEqual(weeks.accounts.series.map((p) => p.start), ['2001-03-05', '2001-03-12', '2001-03-19'], 'weeks start on Monday');
+    });
+
+    test('usage counts days in the given time zone', async () => {
+      // 12:00 UTC on the 5th is still the 5th in Tokyo (21:00), and in Honolulu (02:00) too.
+      const tokyo = await usage(pool, dash, { from: '2001-03-05', to: '2001-03-05', bucket: 'day', tz: 'Asia/Tokyo' });
+      assert.equal(tokyo.accounts.total, 1);
+      const kiritimati = await usage(pool, dash, { from: '2001-03-06', to: '2001-03-06', bucket: 'day', tz: 'Pacific/Kiritimati' });
+      assert.equal(kiritimati.accounts.total, 1, '12:00 UTC on the 5th is the 6th at UTC+14');
+    });
+
+    test('usage refuses bad input', async () => {
+      await assert.rejects(usage(pool, dash, { bucket: 'year' as never }), /bucket/);
+      await assert.rejects(usage(pool, dash, { from: '5 March' }), /YYYY-MM-DD/);
+      await assert.rejects(usage(pool, dash, { tz: 'Mars/Olympus' }), /time zone/);
+      await assert.rejects(usage(pool, dash, { from: '2001-03-05', to: '2001-03-01' }), /after/);
+      await assert.rejects(usage(pool, dash, { from: '1990-01-01', to: '2001-01-01', bucket: 'day' }), /longer step/);
+    });
+
+    test('health checks: the latest result, hourly worst status and uptime per check', async () => {
+      const h = await healthChecks(pool);
+      assert.equal(h.installed, true);
+      const c = (h.checks as Record<string, unknown>[]).find((x) => x.service === 'Test' && x.name === 'probe')!;
+      assert.equal(c.status, 'down');
+      assert.equal(c.error, 'HTTP 503');
+      assert.equal(c.uptime_24h, 50);
+      assert.ok((c.hours as { status: string }[]).some((x) => x.status === 'down'));
+    });
+
+    test('check now says why it can’t run without pg_net', async () => {
+      const r = await requestHealthCheck(pool);
+      assert.equal(r.requested, false);
+      assert.ok(r.why);
+    });
+
+    test('database health reads without extensions', async () => {
+      const d = await databaseHealth(pool, dash);
+      assert.ok(d.size > 0);
+      assert.ok(d.connections.max > 0);
+      assert.ok(d.tables.length > 0);
+      assert.equal(d.limits.db, 500 * 1024 ** 2);
+    });
+  });
+});
+
+describe('Cloudflare R2 operation classes', () => {
+  test('writes are A, reads are B, deletes are free', () => {
+    assert.equal(opClass('PutObject'), 'A');
+    assert.equal(opClass('ListObjects'), 'A');
+    assert.equal(opClass('GetObject'), 'B');
+    assert.equal(opClass('HeadObject'), 'B');
+    assert.equal(opClass('DeleteObject'), 'free');
   });
 });

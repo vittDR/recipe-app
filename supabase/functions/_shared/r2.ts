@@ -23,6 +23,11 @@ function r2(): AwsClient {
   return client;
 }
 
+/** A HEAD of the bucket: whether the S3 API answers and the keys still work (the health check). */
+export function headBucket(signal?: AbortSignal): Promise<Response> {
+  return r2().fetch(endpoint(), { method: 'HEAD', signal });
+}
+
 const path = (key: string) => key.split('/').map(encodeURIComponent).join('/');
 
 /** Stores a photo for good: keys are never reused, so it's cached as immutable. */

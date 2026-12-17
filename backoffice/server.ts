@@ -14,6 +14,9 @@ import { GROUPS, ruleFor, updatableColumns, lockedColumns } from './lib/policy.t
 import { counts, getTable, readRow, readRows, runSql, UserError } from './lib/browse.ts';
 import { Audit, changedOnly, deleteRow, insertRow, revertUpdate, updateRow } from './lib/writes.ts';
 import { accountAction, getAccount, listAccounts, type AccountAction } from './lib/accounts.ts';
+import { databaseHealth, healthChecks, requestHealthCheck, supabaseApi } from './lib/health.ts';
+import { cloudflareHealth } from './lib/cloudflare.ts';
+import { usage, type UsageQuery } from './lib/usage.ts';
 
 const STATIC: Record<string, string> = {
   '/': 'index.html',
@@ -157,6 +160,15 @@ export async function route(app: App, method: string, path: string, input: Recor
       return { ok: true, note };
     }
   }
+  // The dashboard: statistics and counts only, so available on prod too.
+  if (area === 'health') {
+    if (id === 'checks' && method === 'GET') return healthChecks(pool);
+    if (id === 'run' && method === 'POST') return requestHealthCheck(pool);
+    if (id === 'database' && method === 'GET') return databaseHealth(pool, config);
+    if (id === 'supabase' && method === 'GET') return supabaseApi(config);
+    if (id === 'cloudflare' && method === 'GET') return cloudflareHealth(config);
+  }
+  if (area === 'usage' && method === 'POST') return usage(pool, config, input as UsageQuery);
   if (area === 'sql' && method === 'POST') {
     devOnly(app);
     const sql = String(input.sql ?? '').trim();

@@ -1,7 +1,7 @@
 # Back office
 
-A web page on your own computer to look through the database and change it carefully: every table and
-view, the people who signed up (dev only), a read-only SQL console (dev only) and a log of every change made
+A web page on your own computer to look through the database and change it carefully: a dashboard (system
+health and usage), every table and view, the people who signed up (dev only), a read-only SQL console (dev only) and a log of every change made
 from it, with undo.
 
 It runs locally and talks straight to Postgres. Nothing is deployed, and the app and its users never see it.
@@ -69,6 +69,26 @@ than send the `postgres` password over a connection it can't verify. The dev pro
   the triggers.
 - **A row** opens on the right: every field, the editable ones as inputs, and "Linked from": how many rows in
   other tables point at it, each a link to those rows.
+- **Dashboard**, on dev and prod alike (statistics and counts only, no personal data):
+  - **System health** refreshes itself every minute.
+    - *External services*: the latest result of the scheduled checks of every service the app depends on:
+      Supabase (database API, Auth, each edge function), Cloudflare (the web app on Pages, the public photo
+      address, R2 uploads), Open Prices, Open Food Facts, the weekly price dump, OpenStreetMap (Overpass,
+      Nominatim), Expo push and, when AI import is on, Anthropic. Each check shows up, slow (over 3 s), down
+      (with the error) or skipped (its secret isn't set), the last 24 hours hour by hour, uptime over 24 hours
+      and 7 days, and its response time. **Check now** runs them at once.
+    - *Supabase*: the database's size against the plan's limit, connections, cache hit rate, rollbacks,
+      deadlocks, queries running for over 30 seconds, the scheduled jobs (pg_cron) and their failures, failed
+      calls out (pg_net), the heaviest queries (pg_stat_statements) and the largest tables. With
+      `SUPABASE_ACCESS_TOKEN`, also Supabase's own view of its services and the errors logged in the last 24 hours
+      (database errors, 5xx answers from the API and the functions, Auth errors).
+    - *Cloudflare* (with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`): the photo bucket's size and this
+      month's operations against R2's free allowance, failed requests and requests per day, and the latest
+      Pages deployments with their status.
+  - **Usage**: accounts and households, all time and new over any period (7 days, 30 days, 90 days, 12 months,
+    all time, or your own dates), per day, week or month, compared with the period just before, in your
+    browser's time zone. Dev accounts are left out: test accounts, catalogue admins, and the emails or `@domains`
+    listed in `BACKOFFICE_DEV_EMAILS`. So are the households they own.
 - **Accounts** (dev only): everyone in `auth.users`, with their name, household, sign-up and last sign-in,
   onboarding and activity. An account's page shows its goals, tastes, allergies, household, recent decks and
   meals. From there you can make it a test account (reset at every sign-in), reset a test account to a fresh
@@ -77,6 +97,33 @@ than send the `postgres` password over a connection it can't verify. The dev pro
   It can read anything (`auth.users` included) and change nothing.
 - **Changes**: every change made from the back office to this database, newest first, with an **Undo** for
   updates. Kept in `backoffice/audit.jsonl` on your computer (git-ignored).
+
+## The scheduled checks
+
+The checks behind System health run in Supabase, not on your computer, so they keep running when the back
+office is closed. The `health-check` edge function (`supabase/functions/health-check`, the checks in
+`supabase/functions/_shared/logic/health.ts`) makes one small request to each service and stores the results in
+`public.health_checks` (kept 30 days). pg_cron calls it every 10 minutes through pg_net, with the same Vault
+secrets as `push-dispatch` (`cron_secret`, and `push_dispatch_url` with `push-dispatch` replaced by
+`health-check`). To set it up on a project:
+
+1. Apply the migrations (`20270113000001_health_checks.sql` schedules the job).
+2. Deploy the function: `npx supabase functions deploy health-check` (or the **Deploy Supabase** workflow).
+3. Optionally, `npx supabase secrets set PHOTOS_URL=<EXPO_PUBLIC_PHOTOS_URL>` so the photo address is checked too.
+
+If the checks stop, the page says so (no result for over 25 minutes, or the cron job missing, paused or failing).
+
+## The dashboard's settings
+
+All optional, in `backoffice/.env`; each section of the page says what it's missing.
+
+| Setting | For |
+| --- | --- |
+| `SUPABASE_ACCESS_TOKEN` | Supabase's view of its services and the error logs (Management API). A token from **Account › Access Tokens**. |
+| `SUPABASE_PLAN` | `free` (default) or `pro`: the limits the database and file storage sizes are measured against. |
+| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | The Cloudflare section. A token with **Account Analytics: Read** and **Cloudflare Pages: Read**. |
+| `CLOUDFLARE_PAGES_PROJECT`, `R2_BUCKET` | If they aren't `dineamite` and `dineamite-photos`. |
+| `BACKOFFICE_DEV_EMAILS` | Your own accounts, left out of Usage: `me@example.com,@mycompany.com`. |
 
 ## How editing is kept safe
 

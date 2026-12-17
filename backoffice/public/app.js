@@ -82,7 +82,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const keyOf = (table, row) => Object.fromEntries(table.primaryKey.map((k) => [k, row[k]]));
 
 // ---------------------------------------------------------------------------
-// State and routing: #/t/<table>, #/accounts, #/accounts/<id>, #/sql, #/changes
+// State and routing: #/t/<table>, #/dash/health, #/dash/usage, #/accounts, #/accounts/<id>, #/sql, #/changes
 
 const state = { meta: null, tables: new Map(), view: null };
 
@@ -108,12 +108,16 @@ function tableHash(id, filters) {
 
 async function route() {
   closePanel();
+  stopRefresh();
   const { parts, params } = parseHash();
   renderNav(parts[0]);
   renderSide(parts[0] === 't' ? parts[1] : null);
+  document.body.classList.toggle('wide', parts[0] === 'dash');
   const main = $('main');
   try {
-    if (parts[0] === 't' && parts[1]) {
+    if (parts[0] === 'dash') {
+      await (parts[1] === 'usage' ? renderUsage() : renderHealth());
+    } else if (parts[0] === 't' && parts[1]) {
       let filters = [];
       try { filters = JSON.parse(params.get('f') ?? '[]'); } catch {}
       await renderTable(parts[1], filters);
@@ -147,6 +151,7 @@ function renderNav(current) {
   const link = (hash, label, key) => el('a', { href: hash, class: current === key ? 'on' : '' }, label);
   mount($('nav'),
     link('#/', 'Tables', undefined),
+    link('#/dash/health', 'Dashboard', 'dash'),
     state.meta.devTools && link('#/accounts', 'Accounts', 'accounts'),
     state.meta.devTools && link('#/sql', 'SQL', 'sql'),
     link('#/changes', 'Changes', 'changes'));
@@ -732,6 +737,504 @@ function renderSql() {
     area,
     el('div', { class: 'actions left' }, el('button', { class: 'primary', onclick: run }, 'Run'), el('span', { class: 'muted small' }, '⌘/Ctrl + Enter'))), out);
   area.focus();
+}
+
+// ---------------------------------------------------------------------------
+// Dashboard: System health (scheduled checks of the external services, the
+// database, Cloudflare) and Usage (accounts and households over time).
+// Refreshes itself every minute while open.
+
+let refreshTimer = null;
+function stopRefresh() {
+  clearInterval(refreshTimer);
+  refreshTimer = null;
+}
+
+const fmtBytes = (n) => {
+  if (n == null) return '?';
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  let v = Number(n);
+  let i = 0;
+  while (v >= 1000 && i < units.length - 1) { v /= 1024; i += 1; }
+  return `${v >= 100 || i === 0 ? Math.round(v) : v.toFixed(1)} ${units[i]}`;
+};
+const pct = (part, whole) => (whole ? (100 * part) / whole : 0);
+const fmtPct = (v) => (v == null ? '—' : `${v >= 99.95 || v === 0 ? Math.round(v) : Number(v).toFixed(1)}%`);
+
+/** A timestamp as Postgres writes it ("2026-12-17 13:59:16.01+00") or ISO, as a Date. */
+const toDate = (ts) => new Date(String(ts).replace(' ', 'T').replace(/([+-]\d{2})$/, '$1:00'));
+
+/** "4 min ago", "3 h ago", "2 days ago". */
+function ago(ts, now = Date.now()) {
+  if (!ts) return 'never';
+  const s = Math.max(0, Math.round((now - toDate(ts).getTime()) / 1000));
+  if (s < 60) return 'just now';
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  if (s < 86400 * 2) return `${Math.round(s / 3600)} h ago`;
+  return `${Math.round(s / 86400)} days ago`;
+}
+const minutesSince = (ts) => (ts ? (Date.now() - toDate(ts).getTime()) / 60000 : Infinity);
+
+const STATUS = {
+  up: ['✓', 'Up'], slow: ['!', 'Slow'], down: ['✕', 'Down'], skipped: ['–', 'Skipped'], none: ['', 'No data'],
+};
+/** A status is never colour alone: an icon and a word go with it. */
+function statusPill(status, label) {
+  const [icon, word] = STATUS[status] ?? STATUS.none;
+  return el('span', { class: `status ${status}` }, el('i', { 'aria-hidden': 'true' }, icon), label ?? word);
+}
+
+// One tooltip for the whole page: anything with data-tip shows it on hover or focus.
+function tipAt(target, x, y) {
+  const tip = $('tip');
+  tip.textContent = target.dataset.tip;
+  tip.hidden = false;
+  const r = tip.getBoundingClientRect();
+  tip.style.left = `${Math.min(window.innerWidth - r.width - 8, Math.max(8, x - r.width / 2))}px`;
+  tip.style.top = `${y - r.height - 12 < 60 ? y + 18 : y - r.height - 12}px`;
+}
+document.addEventListener('mouseover', (e) => {
+  const t = e.target.closest?.('[data-tip]');
+  if (t) tipAt(t, e.clientX, e.clientY);
+  else $('tip').hidden = true;
+});
+document.addEventListener('mousemove', (e) => {
+  const t = e.target.closest?.('[data-tip]');
+  if (t && !$('tip').hidden) tipAt(t, e.clientX, e.clientY);
+});
+document.addEventListener('focusin', (e) => {
+  const t = e.target.closest?.('[data-tip]');
+  if (!t) return;
+  const r = t.getBoundingClientRect();
+  tipAt(t, r.left + r.width / 2, r.top);
+});
+document.addEventListener('focusout', () => ($('tip').hidden = true));
+
+function dashTabs(current) {
+  return el('div', { class: 'tabs dash-tabs' },
+    el('a', { href: '#/dash/health', class: current === 'health' ? 'on' : '' }, 'System health'),
+    el('a', { href: '#/dash/usage', class: current === 'usage' ? 'on' : '' }, 'Usage'));
+}
+
+/** A figure: a label, a number, a line under it, and optionally a meter against a limit. */
+function tile(label, value, sub, meter) {
+  const share = meter ? Math.min(100, pct(meter.used, meter.limit)) : 0;
+  const level = share >= 90 ? 'danger' : share >= 70 ? 'warn' : '';
+  return el('div', { class: 'tile' },
+    el('div', { class: 'tile-label' }, label),
+    el('div', { class: 'tile-value' }, value),
+    meter && el('div', {
+      class: `meter ${level}`, role: 'meter', 'aria-valuemin': '0', 'aria-valuemax': String(meter.limit),
+      'aria-valuenow': String(meter.used), 'data-tip': `${fmtPct(pct(meter.used, meter.limit))} of ${meter.label}`, tabindex: '0',
+    }, el('span', { 'data-w': String(share) })),
+    sub && el('div', { class: 'tile-sub muted small' }, sub));
+}
+// The meters' widths: set from data-w after mounting (the page's CSP allows no inline styles in markup).
+function sizeMeters(root) {
+  for (const s of root.querySelectorAll('.meter span[data-w]')) s.style.width = `${Math.max(1, Number(s.dataset.w))}%`;
+}
+
+function section(title, ...children) {
+  return el('section', { class: 'dash-section' }, el('h2', {}, title), ...children);
+}
+
+function smallTable(rows, columns) {
+  // columns: [header, (row) => node|text, className?]
+  if (!rows?.length) return el('p', { class: 'muted' }, 'None.');
+  return el('div', { class: 'grid-wrap flat' }, el('table', { class: 'grid' },
+    el('thead', {}, el('tr', {}, columns.map(([h, , cls]) => el('th', { class: cls ?? '' }, h)))),
+    el('tbody', {}, rows.map((r) => el('tr', {}, columns.map(([, f, cls]) => el('td', { class: cls ?? '' }, f(r))))))));
+}
+
+/** A log timestamp: microseconds since 1970 (BigQuery-style) or a date string, as text. */
+function logTime(ts) {
+  const n = Number(ts);
+  const d = Number.isFinite(n) && n > 1e14 ? new Date(n / 1000) : toDate(ts);
+  return Number.isNaN(d.getTime()) ? String(ts ?? '') : when(d.toISOString());
+}
+
+const failed = (r) => (r && !r.ok ? errorBox({ message: r.error }) : null);
+
+// ---------------------------------------------------------------------------
+// System health
+
+async function renderHealth() {
+  const checksBox = el('div', {}, el('p', { class: 'muted' }, 'Loading…'));
+  const dbBox = el('div', {}, el('p', { class: 'muted' }, 'Loading…'));
+  const supaBox = el('div', {});
+  const cfBox = el('div', {}, el('p', { class: 'muted' }, 'Loading…'));
+  const stamp = el('span', { class: 'muted small' });
+  const runBtn = el('button', { class: 'primary', onclick: runNow }, 'Check now');
+  mount($('main'), el('div', { class: 'pad dash' },
+    dashTabs('health'),
+    el('div', { class: 'dash-head' },
+      el('h1', {}, 'System health'),
+      el('span', { class: 'grow' }), stamp, runBtn),
+    section('External services', checksBox),
+    section('Supabase', supaBox, dbBox),
+    section('Cloudflare', cfBox)));
+
+  const loadChecks = async () => {
+    try {
+      const r = await api('health/checks');
+      mount(checksBox, checksView(r));
+      return r;
+    } catch (e) {
+      mount(checksBox, errorBox(e));
+    }
+  };
+  const loadRest = () => Promise.all([
+    api('health/database').then((r) => { mount(dbBox, databaseView(r)); sizeMeters(dbBox); }, (e) => mount(dbBox, errorBox(e))),
+    api('health/supabase').then((r) => mount(supaBox, supabaseView(r)), (e) => mount(supaBox, errorBox(e))),
+    api('health/cloudflare').then((r) => { mount(cfBox, cloudflareView(r)); sizeMeters(cfBox); }, (e) => mount(cfBox, errorBox(e))),
+  ]);
+  const load = async () => {
+    await Promise.all([loadChecks(), loadRest()]);
+    stamp.textContent = `Updated ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} · refreshes every minute`;
+  };
+
+  async function runNow() {
+    runBtn.disabled = true;
+    try {
+      const r = await api('health/run', {});
+      if (!r.requested) return toast(r.why, 'error');
+      toast('Checking every service… results in about 20 seconds.');
+      const since = toDate(r.at).getTime();
+      for (let i = 0; i < 12; i += 1) {
+        await new Promise((ok) => setTimeout(ok, 5000));
+        if (!location.hash.startsWith('#/dash/health')) return;
+        const c = await loadChecks();
+        if (c?.lastRun && toDate(c.lastRun).getTime() >= since) return toast('Checked.');
+      }
+      toast('No results after a minute: see the edge function’s logs (health-check) in Supabase.', 'error');
+    } catch (e) {
+      toast(e.message, 'error');
+    } finally {
+      runBtn.disabled = false;
+    }
+  }
+
+  await load();
+  refreshTimer = setInterval(load, 60_000);
+}
+
+function checksView(r) {
+  if (!r.installed) {
+    return el('p', { class: 'note' }, 'No checks on this database yet: apply the migration 20270113000001_health_checks.sql and deploy the health-check function (backoffice/README.md, Dashboard).');
+  }
+  const counts = { up: 0, slow: 0, down: 0, skipped: 0 };
+  for (const c of r.checks) counts[c.status] += 1;
+  const stale = minutesSince(r.lastRun) > 25;
+  const warnings = [
+    !r.lastRun && 'No check has run yet. Press Check now, or wait for the schedule.',
+    r.lastRun && stale && `The last check ran ${ago(r.lastRun)}: the schedule (every 10 minutes) has stopped. Check the cron job, pg_net and the health-check function.`,
+    r.scheduler?.missing && 'The cron job dineamite-health-check isn’t scheduled on this database.',
+    r.scheduler && r.scheduler.active === false && 'The cron job dineamite-health-check is paused.',
+    r.scheduler?.failed_24h > 0 && `The cron job failed ${r.scheduler.failed_24h} times in 24 hours: ${r.scheduler.last_failure ?? ''}`,
+  ].filter(Boolean);
+
+  // The 24 hours of the strip, oldest first, ending with the current hour.
+  const end = toDate(r.now);
+  end.setMinutes(0, 0, 0);
+  const hours = Array.from({ length: 24 }, (_, i) => new Date(end.getTime() - (23 - i) * 3600_000));
+  const strip = (c) => {
+    const by = new Map(c.hours.map((h) => [toDate(h.hour).getTime(), h]));
+    return el('div', { class: 'strip', role: 'img', 'aria-label': `Last 24 hours: ${c.hours.filter((h) => h.status === 'down').length} hours with a failure` },
+      hours.map((t) => {
+        const h = by.get(t.getTime());
+        const label = t.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        const status = h?.status ?? 'none';
+        return el('span', {
+          class: `cell ${status}`,
+          'data-tip': h ? `${label} · ${STATUS[status][1]} (${h.n} check${h.n > 1 ? 's' : ''})${h.errors ? ` · ${h.errors}` : ''}` : `${label} · no check`,
+        });
+      }));
+  };
+  const order = { down: 0, slow: 1, up: 2, skipped: 3 };
+  // Services with a problem first, then by name.
+  const worst = (s) => Math.min(...r.checks.filter((c) => c.service === s).map((c) => order[c.status]));
+  const services = [...new Set(r.checks.map((c) => c.service))].sort((a, b) => worst(a) - worst(b) || a.localeCompare(b));
+  return el('div', {},
+    el('p', { class: 'summary' },
+      counts.down > 0 ? statusPill('down', `${counts.down} down`) : statusPill('up', 'All checked services up'),
+      counts.slow > 0 && statusPill('slow', `${counts.slow} slow`),
+      el('span', { class: 'muted' }, ` ${counts.up} up · ${counts.skipped} not configured · last check ${ago(r.lastRun)} · ${r.runs24h} runs in 24 h`)),
+    warnings.map((w) => el('p', { class: 'warn' }, w)),
+    !r.checks.length ? el('p', { class: 'muted' }, 'No results yet.') : el('div', { class: 'grid-wrap flat' }, el('table', { class: 'grid checks' },
+      el('thead', {}, el('tr', {},
+        el('th', {}, 'Status'), el('th', {}, 'Check'), el('th', {}, 'Last 24 hours'),
+        el('th', { class: 'num' }, 'Up 24 h'), el('th', { class: 'num' }, 'Up 7 d'),
+        el('th', { class: 'num' }, 'Time'), el('th', {}, 'Checked'), el('th', {}, 'Error'))),
+      el('tbody', {}, services.flatMap((s) => [
+        el('tr', { class: 'group' }, el('td', { colspan: '8' }, s)),
+        ...r.checks.filter((c) => c.service === s)
+          .sort((a, b) => order[a.status] - order[b.status] || a.name.localeCompare(b.name))
+          .map((c) => el('tr', { class: c.status === 'down' ? 'bad' : '' },
+            el('td', {}, statusPill(c.status)),
+            el('td', {}, c.name),
+            el('td', {}, strip(c)),
+            el('td', { class: 'num' }, fmtPct(c.uptime_24h)),
+            el('td', { class: 'num' }, fmtPct(c.uptime_7d)),
+            el('td', { class: 'num', 'data-tip': c.median_ms != null ? `Median over 24 h: ${c.median_ms} ms` : null }, c.latency_ms != null ? `${fmtCount(c.latency_ms)} ms` : '—'),
+            el('td', { class: 'muted' }, ago(c.checked_at)),
+            el('td', { class: `err ${c.status === 'skipped' ? 'muted' : ''}` }, c.error ?? ''))),
+      ])))));
+}
+
+function supabaseView(r) {
+  if (!r.configured) return el('p', { class: 'muted small' }, `Services’ health and error logs: ${r.why}`);
+  const services = r.services.ok ? r.services.value : null;
+  const counts = r.counts.ok ? r.counts.value : null;
+  const totalErrors = counts?.reduce((s, c) => s + Number(c.errors), 0) ?? 0;
+  const SOURCES = { postgres_logs: 'Database', edge_logs: 'API gateway (5xx)', function_edge_logs: 'Edge functions (5xx)', auth_logs: 'Auth' };
+  return el('div', {},
+    el('h3', {}, 'Services (Supabase’s view)'),
+    failed(r.services) ?? el('div', { class: 'pills' }, services.map((s) => {
+      const st = s.status === 'ACTIVE_HEALTHY' ? 'up' : s.status === 'COMING_UP' ? 'slow' : 'down';
+      return el('span', { 'data-tip': s.error ?? s.status, tabindex: '0' }, statusPill(st, s.name));
+    })),
+    el('h3', {}, 'Errors in the last 24 hours (logs)'),
+    failed(r.counts) ?? el('div', { class: 'tiles' },
+      tile('Total', fmtCount(totalErrors), totalErrors ? 'database errors, 5xx answers and auth errors' : 'nothing logged'),
+      counts.map((c) => tile(SOURCES[c.source] ?? c.source, fmtCount(c.errors)))),
+    r.recent.ok && r.recent.value.length > 0 && el('details', {},
+      el('summary', {}, `The ${r.recent.value.length} latest`),
+      smallTable(r.recent.value, [
+        ['When', (e) => logTime(e.timestamp)],
+        ['Where', (e) => SOURCES[e.source] ?? e.source],
+        ['', (e) => e.severity || e.status || ''],
+        ['Message', (e) => el('span', { class: 'err' }, short(`${e.path ? `${e.path} ` : ''}${e.event_message ?? ''}`, 240))],
+      ])),
+    !r.recent.ok && el('p', { class: 'muted small' }, `Latest errors unavailable: ${r.recent.error}`));
+}
+
+function databaseView(d) {
+  const cacheHit = pct(Number(d.stats.hits), Number(d.stats.hits) + Number(d.stats.reads));
+  const rollbackShare = pct(Number(d.stats.rollbacks), Number(d.stats.commits) + Number(d.stats.rollbacks));
+  const cronFailed = d.cron?.reduce((s, j) => s + j.failed_24h, 0) ?? 0;
+  const since = d.stats.stats_reset ? `since ${when(d.stats.stats_reset)}` : 'since the server started';
+  return el('div', {},
+    el('h3', {}, 'Database'),
+    el('div', { class: 'tiles' },
+      tile('Database size', fmtBytes(d.size), `of ${fmtBytes(d.limits.db)} (${d.limits.label})`, { used: d.size, limit: d.limits.db, label: fmtBytes(d.limits.db) }),
+      d.storage && tile('File storage', fmtBytes(d.storage.bytes), `${fmtCount(d.storage.objects)} files, of ${fmtBytes(d.limits.storage)}`, { used: Number(d.storage.bytes), limit: d.limits.storage, label: fmtBytes(d.limits.storage) }),
+      tile('Connections', `${d.connections.total} / ${d.connections.max}`,
+        `${d.connections.active} active · ${d.connections.idle} idle${d.connections.idle_in_tx ? ` · ${d.connections.idle_in_tx} idle in a transaction` : ''}`,
+        { used: d.connections.total, limit: d.connections.max, label: `${d.connections.max} connections` }),
+      tile('Cache hit rate', fmtPct(cacheHit), cacheHit < 99 ? 'below 99%: the database reads from disk often' : `reads served from memory, ${since}`),
+      tile('Rolled back', fmtPct(rollbackShare), `${fmtCount(d.stats.rollbacks)} of ${fmtCount(Number(d.stats.commits) + Number(d.stats.rollbacks))} transactions`),
+      tile('Deadlocks', fmtCount(d.stats.deadlocks), `${fmtCount(d.stats.temp_files)} temp files (${fmtBytes(d.stats.temp_bytes)})`),
+      d.cron && tile('Scheduled jobs', `${d.cron.length}`, cronFailed ? `${cronFailed} failed runs in 24 h` : 'no failed run in 24 h'),
+      d.http && tile('Calls out (pg_net)', fmtCount(d.http.total), `${fmtCount(d.http.failed)} failed, last ~6 hours`),
+      tile('Sign-ups', fmtCount(d.users), 'accounts in auth.users')),
+    d.slowNow.length > 0 && [el('h3', {}, 'Running for more than 30 seconds now'),
+      smallTable(d.slowNow, [['Seconds', (q) => fmtCount(q.seconds), 'num'], ['Role', (q) => q.role], ['App', (q) => q.app], ['State', (q) => q.state], ['Query', (q) => el('code', {}, q.query)]])],
+    d.cron && [el('h3', {}, 'Scheduled jobs (pg_cron), last 24 hours'),
+      smallTable(d.cron, [
+        ['', (j) => statusPill(!j.active ? 'skipped' : j.failed_24h ? 'down' : j.last_status ? 'up' : 'none', !j.active ? 'Paused' : j.failed_24h ? 'Failed' : j.last_status ? 'OK' : 'Not run')],
+        ['Job', (j) => el('code', {}, j.job)], ['Schedule', (j) => el('code', {}, j.schedule)],
+        ['Runs', (j) => fmtCount(j.runs_24h), 'num'], ['Failed', (j) => fmtCount(j.failed_24h), 'num'],
+        ['Last run', (j) => ago(j.last_run)], ['Last error', (j) => el('span', { class: 'err' }, short(j.last_error ?? '', 200))],
+      ])],
+    d.http?.failures.length > 0 && [el('h3', {}, 'Failed calls out (pg_net)'),
+      smallTable(d.http.failures, [['When', (f) => when(f.created)], ['Status', (f) => f.status_code ?? '—', 'num'], ['Error', (f) => el('span', { class: 'err' }, short(f.error ?? '', 240))]])],
+    el('h3', {}, 'Heaviest queries (total time)'),
+    d.statements ? smallTable(d.statements, [
+      ['Total', (q) => `${fmtCount(Math.round(q.total_ms / 1000))} s`, 'num'], ['Calls', (q) => fmtCount(q.calls), 'num'],
+      ['Mean', (q) => `${q.mean_ms} ms`, 'num'], ['Query', (q) => el('code', {}, q.query)],
+    ]) : el('p', { class: 'muted small' }, d.statementsMissing ? 'pg_stat_statements isn’t installed on this database.' : 'pg_stat_statements couldn’t be read.'),
+    el('h3', {}, 'Largest tables'),
+    smallTable(d.tables, [
+      ['Table', (t) => el('a', { href: tableHash(t.table.replace(/^public\./, '')) }, t.table)], ['Size', (t) => fmtBytes(t.bytes), 'num'],
+      ['Rows', (t) => fmtCount(t.rows), 'num'], ['Dead rows', (t) => fmtCount(t.dead), 'num'], ['Vacuumed', (t) => ago(t.vacuumed)],
+    ]));
+}
+
+/** A deployment's state in words: its last stage (queued, initialize, clone_repo, build, deploy) and how it went. */
+function pagesLabel(d) {
+  if (d.status === 'success') return d.stage === 'deploy' ? 'Deployed' : `${d.stage} done`;
+  if (d.status === 'failure') return `Failed (${d.stage})`;
+  if (d.status === 'canceled') return 'Canceled';
+  if (d.stage === 'queued') return 'Queued';
+  return `In progress (${d.stage})`;
+}
+const PAGES_STATUS = { success: 'up', failure: 'down', canceled: 'skipped', active: 'slow', idle: 'slow' };
+
+function cloudflareView(r) {
+  if (!r.configured) return el('p', { class: 'muted small' }, r.why);
+  const r2 = r.r2.ok ? r.r2.value : null;
+  const pages = r.pages.ok ? r.pages.value : null;
+  const weekErrors = r2?.days.reduce((s, d) => s + d.errors, 0) ?? 0;
+  return el('div', {},
+    el('h3', {}, `Photos (R2: ${r2?.bucket ?? ''})`),
+    failed(r.r2) ?? [
+      el('div', { class: 'tiles' },
+        tile('Stored', r2.storage ? fmtBytes(r2.storage.bytes) : '?', r2.storage ? `${fmtCount(r2.storage.objects)} photos, of ${fmtBytes(r2.limits.storageBytes)} free` : 'no measure yet',
+          r2.storage && { used: r2.storage.bytes, limit: r2.limits.storageBytes, label: 'the 10 GB free' }),
+        tile('Writes this month (Class A)', fmtCount(r2.month.classA), `of ${fmtCount(r2.limits.classA)} free, whole account`, { used: r2.month.classA, limit: r2.limits.classA, label: '1M free' }),
+        tile('Reads this month (Class B)', fmtCount(r2.month.classB), `of ${fmtCount(r2.limits.classB)} free, whole account`, { used: r2.month.classB, limit: r2.limits.classB, label: '10M free' }),
+        tile('Failed requests, 7 days', fmtCount(weekErrors), weekErrors ? r2.failures.map((f) => `${f.requests} ${f.action} (${f.status})`).join(', ') : 'none')),
+      r2.days.length > 0 && barChart(r2.days.map((d) => ({ start: d.date, n: d.requests, extra: d.errors ? `${d.errors} failed` : null })), {
+        bucket: 'day', what: 'requests', title: 'Requests to the bucket per day (7 days)',
+      }),
+    ],
+    el('h3', {}, `Web app (Pages: ${pages?.project ?? ''})`),
+    failed(r.pages) ?? [
+      el('p', { class: 'muted small' }, pages.domains.join(' · '), pages.productionBranch && ` · production from ${pages.productionBranch}`),
+      smallTable(pages.deployments, [
+        ['', (d) => statusPill(PAGES_STATUS[d.status] ?? 'none', pagesLabel(d))],
+        ['Where', (d) => d.environment], ['Branch', (d) => d.branch ?? ''],
+        ['Commit', (d) => el('span', {}, d.commit && el('code', {}, d.commit), ' ', short(d.message ?? '', 70))],
+        ['When', (d) => ago(d.created)], ['', (d) => el('a', { href: d.url, target: '_blank', rel: 'noopener noreferrer' }, 'Open')],
+      ]),
+    ]);
+}
+
+// ---------------------------------------------------------------------------
+// Bar chart (one series): SVG, thin bars with rounded tops, a hover tooltip per
+// bar (the whole column is the target), and the numbers in a table under it.
+
+const SVG = 'http://www.w3.org/2000/svg';
+function svg(tag, attrs, ...children) {
+  const node = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs ?? {})) if (v != null) node.setAttribute(k, v);
+  for (const c of children.flat(Infinity)) if (c != null && c !== false) node.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return node;
+}
+
+const parseDay = (s) => new Date(`${s}T12:00:00`);
+function bucketLabel(start, bucket, long = false) {
+  const d = parseDay(start);
+  if (bucket === 'month') return d.toLocaleDateString('en-GB', { month: long ? 'long' : 'short', year: 'numeric' });
+  if (bucket === 'week') return `${long ? 'Week of ' : ''}${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(long ? { year: 'numeric' } : {}) })}`;
+  return d.toLocaleDateString('en-GB', { ...(long ? { weekday: 'short' } : {}), day: 'numeric', month: 'short', ...(long ? { year: 'numeric' } : {}) });
+}
+
+/** Round numbers for the axis: 0 and up to 4 steps of 1, 2 or 5 × 10^n. */
+function niceTicks(max) {
+  if (max <= 0) return [0, 1];
+  const raw = max / 4;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const step = Math.max(1, [1, 2, 5, 10].map((m) => m * mag).find((s) => s >= raw));
+  const ticks = [];
+  for (let v = 0; v < max + step; v += step) ticks.push(v);
+  return ticks;
+}
+
+function barChart(series, { bucket, what, title }) {
+  const W = 1200;
+  const H = 240;
+  const pad = { l: 44, r: 8, t: 12, b: 28 };
+  const plotW = W - pad.l - pad.r;
+  const plotH = H - pad.t - pad.b;
+  const max = Math.max(0, ...series.map((p) => p.n));
+  const ticks = niceTicks(max);
+  const top = ticks[ticks.length - 1];
+  const slot = plotW / Math.max(1, series.length);
+  const barW = Math.max(1, Math.min(24, slot - 2));
+  const y = (v) => pad.t + plotH - (v / top) * plotH;
+  const every = Math.ceil(series.length / Math.max(1, Math.floor(plotW / 70)));
+  const bar = (x, h) => {
+    if (h <= 0) return null;
+    const r = Math.min(4, barW / 2, h);
+    const yTop = pad.t + plotH - h;
+    return svg('path', {
+      class: 'bar',
+      d: `M${x},${pad.t + plotH} V${yTop + r} Q${x},${yTop} ${x + r},${yTop} H${x + barW - r} Q${x + barW},${yTop} ${x + barW},${yTop + r} V${pad.t + plotH} Z`,
+    });
+  };
+  const chart = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart', role: 'img', 'aria-label': `${title}: ${series.length} bars, highest ${fmtCount(max)}` },
+    ticks.map((t) => svg('g', {},
+      svg('line', { class: t === 0 ? 'axis' : 'gridline', x1: pad.l, x2: W - pad.r, y1: y(t), y2: y(t) }),
+      svg('text', { class: 'tick', x: pad.l - 6, y: y(t) + 4, 'text-anchor': 'end' }, fmtCount(t)))),
+    series.map((p, i) => {
+      const x = pad.l + i * slot + (slot - barW) / 2;
+      const tip = `${bucketLabel(p.start, bucket, true)}: ${fmtCount(p.n)} ${what}${p.extra ? ` · ${p.extra}` : ''}`;
+      return svg('g', { class: 'col', 'data-tip': tip, tabindex: '0' },
+        svg('rect', { class: 'hit', x: pad.l + i * slot, y: pad.t, width: slot, height: plotH }),
+        bar(x, (p.n / top) * plotH),
+        i % every === 0 && svg('text', { class: 'tick', x: x + barW / 2, y: H - 8, 'text-anchor': 'middle' }, bucketLabel(p.start, bucket)));
+    }));
+  return el('figure', { class: 'chart-fig' },
+    el('figcaption', {}, title),
+    chart,
+    el('details', {}, el('summary', {}, 'Table'),
+      smallTable(series, [[bucket === 'month' ? 'Month' : bucket === 'week' ? 'Week' : 'Day', (p) => bucketLabel(p.start, bucket, true)], [what[0].toUpperCase() + what.slice(1), (p) => fmtCount(p.n), 'num']])));
+}
+
+// ---------------------------------------------------------------------------
+// Usage
+
+const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const daysAgo = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return isoDay(d); };
+const PRESETS = [
+  ['7 days', () => ({ from: daysAgo(6), to: '', bucket: 'day' })],
+  ['30 days', () => ({ from: daysAgo(29), to: '', bucket: 'day' })],
+  ['90 days', () => ({ from: daysAgo(89), to: '', bucket: 'week' })],
+  ['12 months', () => ({ from: daysAgo(364), to: '', bucket: 'month' })],
+  ['All time', () => ({ from: '', to: '', bucket: 'month' })],
+];
+const usageState = { preset: '30 days', ...PRESETS[1][1]() };
+
+function delta(now, before) {
+  if (!before && !now) return 'none in the period before either';
+  if (!before) return `none in the period before`;
+  const d = Math.round(pct(now - before, before));
+  return `${d > 0 ? '+' : ''}${d}% on the period before (${fmtCount(before)})`;
+}
+
+async function renderUsage() {
+  const out = el('div', {}, el('p', { class: 'muted' }, 'Loading…'));
+  const fromIn = el('input', { type: 'date', value: usageState.from });
+  const toIn = el('input', { type: 'date', value: usageState.to });
+  const stepIn = el('select', {}, ['day', 'week', 'month'].map((b) => el('option', { value: b }, `per ${b}`)));
+  stepIn.value = usageState.bucket;
+  const presets = el('div', { class: 'segmented' }, PRESETS.map(([label, make]) => el('button', {
+    class: usageState.preset === label ? 'on' : '',
+    onclick: () => { Object.assign(usageState, make(), { preset: label }); renderUsage(); },
+  }, label)));
+  const custom = () => {
+    Object.assign(usageState, { from: fromIn.value, to: toIn.value, bucket: stepIn.value, preset: null });
+    renderUsage();
+  };
+  for (const i of [fromIn, toIn, stepIn]) i.addEventListener('change', custom);
+
+  mount($('main'), el('div', { class: 'pad dash' },
+    dashTabs('usage'),
+    el('div', { class: 'dash-head' }, el('h1', {}, 'Usage')),
+    el('div', { class: 'toolbar filters' }, presets,
+      el('label', {}, 'From ', fromIn), el('label', {}, 'to ', toIn), stepIn),
+    out));
+
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const u = await api('usage', { from: usageState.from, to: usageState.to, bucket: usageState.bucket, tz });
+    fromIn.value = u.from;
+    toIn.value = u.to;
+    const t = u.totals;
+    const excluded = [
+      t.test && `${fmtCount(t.test)} test account${t.test > 1 ? 's' : ''}`,
+      t.admin && `${fmtCount(t.admin)} catalogue admin${t.admin > 1 ? 's' : ''}`,
+      t.listed && `${fmtCount(t.listed)} listed in BACKOFFICE_DEV_EMAILS`,
+    ].filter(Boolean);
+    const period = `${bucketLabel(u.from, 'day', true)} – ${bucketLabel(u.to, 'day', true)}`;
+    mount(out,
+      el('div', { class: 'tiles hero' },
+        tile('Accounts', fmtCount(t.accounts), `${fmtCount(t.onboarded)} finished onboarding${t.anonymous ? ` · ${fmtCount(t.anonymous)} anonymous` : ''}`),
+        tile('Households', fmtCount(t.households), `${fmtCount(t.shared_households)} with 2 or more people`),
+        tile('New accounts', fmtCount(u.accounts.total), delta(u.accounts.total, u.accounts.previous)),
+        tile('New households', fmtCount(u.households.total), delta(u.households.total, u.households.previous))),
+      el('p', { class: 'muted small' },
+        `Totals are all time; “new” counts are for ${period} (${u.tz}). `,
+        excluded.length ? `Left out as dev accounts: ${excluded.join(', ')}` : 'No dev account left out',
+        t.dev_households ? `, and the ${fmtCount(t.dev_households)} household${t.dev_households > 1 ? 's' : ''} they own.` : '.',
+        !u.devRules.emails && !u.devRules.domains && ' Add your own emails to BACKOFFICE_DEV_EMAILS (backoffice/.env) to leave them out too.'),
+      barChart(u.accounts.series, { bucket: u.bucket, what: 'new accounts', title: `New accounts per ${u.bucket}` }),
+      barChart(u.households.series, { bucket: u.bucket, what: 'new households', title: `New households per ${u.bucket}` }),
+      u.bucket !== 'day' && el('p', { class: 'muted small' }, `The first and last ${u.bucket} can be partial: only days from ${u.from} to ${u.to} are counted.`));
+  } catch (e) {
+    mount(out, errorBox(e));
+  }
 }
 
 // ---------------------------------------------------------------------------

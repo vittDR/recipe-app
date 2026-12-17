@@ -29,6 +29,14 @@ export interface Config {
   /** CA certificate (PEM) to verify the database's TLS certificate with. */
   ca?: string;
   auditFile: string;
+  /** Dashboard: Supabase Management API token (service health, error logs). Optional. */
+  supabaseAccessToken?: string;
+  /** Dashboard: the plan whose limits the database and storage are measured against. */
+  supabasePlan: 'free' | 'pro';
+  /** Dashboard: Cloudflare API access (R2 and Pages). Optional. */
+  cloudflare?: { token: string; accountId: string; pagesProject: string; bucket: string };
+  /** Dashboard › Usage: emails ("a@b.c") and domains ("@b.c") of people who build the app, left out of the counts. */
+  devEmails: string[];
 }
 
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '::1', '']);
@@ -78,5 +86,14 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     token: env.BACKOFFICE_TOKEN || randomBytes(18).toString('base64url'),
     ca: caPath ? readFileSync(caPath, 'utf8') : undefined,
     auditFile: env.BACKOFFICE_AUDIT_FILE ?? new URL('../audit.jsonl', import.meta.url).pathname,
+    supabaseAccessToken: env.SUPABASE_ACCESS_TOKEN || undefined,
+    supabasePlan: env.SUPABASE_PLAN === 'pro' ? 'pro' : 'free',
+    cloudflare: env.CLOUDFLARE_API_TOKEN && env.CLOUDFLARE_ACCOUNT_ID ? {
+      token: env.CLOUDFLARE_API_TOKEN,
+      accountId: env.CLOUDFLARE_ACCOUNT_ID,
+      pagesProject: env.CLOUDFLARE_PAGES_PROJECT || 'dineamite',
+      bucket: env.R2_BUCKET || 'dineamite-photos',
+    } : undefined,
+    devEmails: (env.BACKOFFICE_DEV_EMAILS ?? '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean),
   };
 }
