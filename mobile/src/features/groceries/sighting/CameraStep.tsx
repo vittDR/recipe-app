@@ -1,7 +1,8 @@
 // The price check's two camera steps, dark and full screen (handoff screens
 // 11 and 16): scanning a packaged product's barcode, and the photo of the
-// price (a shelf tag or a receipt), which every check needs. The photo is
-// published on Open Food Facts, which the screen says.
+// shelf tag, which every check needs (no receipts: they can carry a name or
+// a card number). The photo is published on Open Food Facts, which the screen
+// says; the flow keeps it only if a price can be read on it.
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Linking, StyleSheet, View } from 'react-native';
 import { CameraView, useCameraPermissions, type BarcodeType } from 'expo-camera';
@@ -19,8 +20,8 @@ const DARK = '#141311';
 export function CameraStep({ mode, onBarcode, onPhoto, onSkip, onBack }: {
   mode: 'scan' | 'photo';
   onBarcode?: (code: string) => void;
-  /** The photo taken, as a file on the phone (a data: URL on the web). */
-  onPhoto?: (uri: string) => void;
+  /** The photo taken, as a file on the phone; the shutter waits while it's checked. */
+  onPhoto?: (uri: string) => Promise<void>;
   /** Scanner only: "No barcode? Switch to loose". */
   onSkip?: () => void;
   onBack: () => void;
@@ -39,7 +40,7 @@ export function CameraStep({ mode, onBarcode, onPhoto, onSkip, onBack }: {
     setBusy(true);
     try {
       const picture = await camera.current.takePictureAsync({ quality: 0.9 });
-      if (picture?.uri) onPhoto?.(picture.uri);
+      if (picture?.uri) await onPhoto?.(picture.uri);
     } finally {
       setBusy(false);
     }
@@ -97,7 +98,6 @@ export function CameraStep({ mode, onBarcode, onPhoto, onSkip, onBack }: {
             <Press onPress={() => void shoot()} disabled={!ready || busy} accessibilityLabel={t('sighting.shutter')} style={styles.shutter}>
               {busy ? <ActivityIndicator color={DARK} /> : <View style={styles.shutterInner} />}
             </Press>
-            <T v="footnote" color={DIM}>{t('sighting.cameraReceipt')}</T>
           </>
         )}
       </View>

@@ -107,6 +107,8 @@ interface ConfirmOptions {
   confirmLabel: string;
   /** A line under the question. */
   detail?: string;
+  /** A link under the line (terms, a page to read first), opened in the in-app browser. */
+  link?: { label: string; url: string };
 }
 
 let confirmImpl: ((question: string, opts: ConfirmOptions) => Promise<boolean>) | null = null;

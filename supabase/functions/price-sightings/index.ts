@@ -9,10 +9,14 @@
 //   per submitted query, never as people type: its usage policy). { stores }.
 // - product { barcode }: the packaged product on Open Food Facts. { product }.
 // - send { product_id, kind, barcode?, price, price_per?, unit_price?, store,
-//   date, photo (base64 JPEG), use_for_household }: saves the sighting, sets
-//   "Your price" when asked (whatever Open Prices answers), uploads the photo
-//   as the proof and posts the price. The photo is not kept here. Answers
-//   { status: 'sent' | 'failed' }.
+//   date, photo (base64 JPEG of the shelf tag), use_for_household }: saves
+//   the sighting, sets "Your price" when asked (whatever Open Prices
+//   answers), uploads the photo as a price-tag proof and posts the price. The
+//   photo is not kept here. Answers { status: 'sent' | 'failed' | 'held' }:
+//   held when the price is far off the reference (OUTLIER_FACTOR), kept here
+//   for review and not posted. At most DAILY_SIGHTINGS per person in 24
+//   hours: past it, 429 { error: 'limit' } (the app offers Open Prices' own
+//   app instead).
 //
 // Secrets: OPEN_PRICES_USERNAME and OPEN_PRICES_PASSWORD (an Open Food Facts
 // account), OPEN_PRICES_URL (defaults to production; the test server is
@@ -22,7 +26,7 @@
 import { json, readObject, requireMember, serve, serviceClient } from '../_shared/http.ts';
 import { priceUnitOf } from '../_shared/logic/prices.ts';
 import {
-  isBarcode, overpassQuery, productFromOff, type Store, storesFromNominatim, storesFromOverpass,
+  DAILY_SIGHTINGS, isBarcode, isOutlier, overpassQuery, productFromOff, type Store, storesFromNominatim, storesFromOverpass,
 } from '../_shared/logic/sightings.ts';
 
 /** OpenStreetMap's and Open Food Facts' services ask clients to say who they are. */
@@ -217,11 +221,27 @@ serve(async (req) => {
   const unit = priceUnitOf(product.price_unit, product.default_unit);
 
   const admin = serviceClient();
+  // A few a day per person: the app's account is shared by everyone.
+  const since = new Date(Date.now() - 24 * 3600_000).toISOString();
+  const { count, error: countError } = await admin.from('price_sightings').select('id', { count: 'exact', head: true })
+    .eq('user_id', caller.userId).gte('created_at', since);
+  if (countError) {
+    console.error('price-sightings count', countError.message);
+    return json({ error: 'unavailable' }, 503);
+  }
+  if ((count ?? 0) >= DAILY_SIGHTINGS) return json({ error: 'limit' }, 429);
+
+  // Far off the reference: held for review, not posted.
+  const { data: reference } = await admin.from('product_prices').select('median, unit')
+    .eq('product_id', productId).eq('market', (market as { market: string }).market).maybeSingle();
+  const held = !!reference && reference.unit === unit && isOutlier(unitPrice, Number(reference.median));
+
   const { data: row, error } = await admin.from('price_sightings').insert({
     household_id: caller.householdId, product_id: productId, user_id: caller.userId, kind,
     barcode: kind === 'packaged' ? barcode : null, price, price_per: kind === 'loose' ? pricePer : null,
     currency: m.currency, unit_price: unitPrice && unitPrice > 0 ? unitPrice : null, unit: unitPrice && unitPrice > 0 ? unit : null,
     osm_id: store.osm_id, osm_type: store.osm_type, store_name: store.name, seen_on: date,
+    status: held ? 'held' : 'sending',
   }).select('id').single();
   if (error || !row) {
     console.error('price-sightings insert', error?.message);
@@ -235,6 +255,8 @@ serve(async (req) => {
     }, { onConflict: 'household_id,product_id' });
     if (own) console.error('price-sightings household price', own.message);
   }
+
+  if (held) return json({ status: 'held' });
 
   try {
     const ids = await postToOpenPrices({

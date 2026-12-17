@@ -11,7 +11,8 @@
       "supportsTablet": false,
       "bundleIdentifier": "app.dineamite",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleAllowMixedLocalizations": true
       }
     },
     "android": {
@@ -27,6 +28,10 @@
     "web": {
       "favicon": "./assets/favicon.png",
       "output": "single"
+    },
+    "locales": {
+      "en": "./locales/en.json",
+      "fr": "./locales/fr.json"
     },
     "plugins": [
       "expo-router",
@@ -70,7 +75,10 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "To suggest stores near you when you add a price."
+          "locationWhenInUsePermission": "To suggest stores near you when you add a price.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "motionUsagePermission": false
         }
       ],
       [

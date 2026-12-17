@@ -1,0 +1,7 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Dineamite uses the camera to take a picture of a recipe, or of a price tag when you add a price.",
+    "NSPhotoLibraryUsageDescription": "Dineamite uses your photos to add a picture to a recipe.",
+    "NSLocationWhenInUseUsageDescription": "To suggest stores near you when you add a price."
+  }
+}

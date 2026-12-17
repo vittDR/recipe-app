@@ -97,3 +97,16 @@ select pg_temp.act_as(null);
 -- Leave no household behind: later tests count them.
 delete from households where id in (:'h1', :'h2');
 delete from auth.users where email in ('hp1@example.com', 'hp2@example.com');
+
+-- Held for review: a status of its own.
+select pg_temp.act_as(null);
+insert into auth.users (id, email, raw_user_meta_data) values ('00000000-0000-0000-0000-0000000006a3', 'hp3@example.com', '{"first_name":"Cy"}');
+select pg_temp.act_as('00000000-0000-0000-0000-0000000006a3');
+select create_household('Nice', 'Europe/Paris') as h3 \gset
+select pg_temp.act_as(null);
+insert into price_sightings (household_id, product_id, user_id, kind, price, price_per, currency, osm_id, osm_type, store_name, seen_on, status)
+select :'h3', id, '00000000-0000-0000-0000-0000000006a3', 'loose', 99, 'kg', 'EUR', 1, 'node', 'X', '2026-12-17', 'held'
+from products where ingredient = 'carrot' and household_id is null;
+select pg_temp.check((select count(*) = 1 from price_sightings where status = 'held'), 'a sighting can be held for review');
+delete from households where id = :'h3';
+delete from auth.users where email = 'hp3@example.com';
