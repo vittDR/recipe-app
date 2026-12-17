@@ -17,6 +17,7 @@
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import Reanimated from 'react-native-reanimated';
+import { isSupported as canCheckPrices } from 'expo-text-extractor';
 import { parseSectionKey, storeKey } from '@logic/groceries.ts';
 import { differsFromReference, priceUnitOf, type PriceUnit } from '@logic/prices.ts';
 import { unitsFor, type Product } from '@logic/products.ts';
@@ -126,7 +127,7 @@ function Details({ item, product, catalog, onMoved, prices, own, sent, onSightin
   const shareable = !!product?.price_category && !product.household_id;
   const perUnit = (v: number, u: PriceUnit) => `${prices!.formatOne(v)} / ${t(`prices.per.${u}`)}`;
   const pendingCheck = !reference && !!sent;
-  const nudge = !!prices && !!mine && !mine.nudge_dismissed && shareable && !sent
+  const nudge = canCheckPrices && !!prices && !!mine && !mine.nudge_dismissed && shareable && !sent
     && (!reference || differsFromReference(mine, reference));
 
   const startEditing = () => {
@@ -181,8 +182,11 @@ function Details({ item, product, catalog, onMoved, prices, own, sent, onSightin
                         <T v="footnote" color="muted">{t('prices.sentSub', { price: perUnit(sent!.unit_price, sent!.unit) })}</T>
                       )}
                     </View>
-                  ) : (
+                  ) : canCheckPrices ? (
                     <Button small variant="text" icon="camera" onPress={onSighting} style={styles.action}>{t('prices.sighting')}</Button>
+                  ) : (
+                    // The web can't read the shelf tag, so no price check there (docs/PRICES.md).
+                    <T color="muted" style={styles.value}>{t('prices.noPrice')}</T>
                   )} />
               )}
 
