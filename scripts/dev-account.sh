@@ -15,6 +15,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 ENV_LOCAL=mobile/.env.development.local
 
+# Only on a project listed as dev in backoffice/environments.json (scripts/lib/project.sh).
+. scripts/lib/project.sh
+require_dev_project "$(project_ref)"
+
 URL=$(grep '^EXPO_PUBLIC_SUPABASE_URL=' mobile/.env | cut -d= -f2-)
 KEY=$(grep '^EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=' mobile/.env | cut -d= -f2-)
 
@@ -27,10 +31,17 @@ if [ -z "$EMAIL" ] || [ -z "$PASSWORD" ]; then
   EMAIL=${1:-dev+$(head -c4 /dev/urandom | od -An -tx1 | tr -d ' \n')@dineamite.test}
   PASSWORD=$(head -c18 /dev/urandom | base64 | tr -d '/+=')
 fi
-if [ ! -f "$ENV_LOCAL" ] || grep -q '^EXPO_PUBLIC_DEV_' "$ENV_LOCAL"; then
+# Writes the two DEV_ lines (replacing them, or the earlier EXPO_PUBLIC_DEV_ ones)
+# and keeps every other line of the file.
+if [ "$(saved DEV_EMAIL)" != "$EMAIL" ] || [ "$(saved DEV_PASSWORD)" != "$PASSWORD" ] \
+   || grep -qs '^EXPO_PUBLIC_DEV_' "$ENV_LOCAL"; then
   ( umask 077
-    printf '# Dev account from scripts/dev-account.sh: development builds sign in with it.\n# Not EXPO_PUBLIC_: app.config.js hands it to development builds only.\nDEV_EMAIL=%s\nDEV_PASSWORD=%s\n' \
-      "$EMAIL" "$PASSWORD" > "$ENV_LOCAL" )
+    { grep -sv -e '^DEV_EMAIL=' -e '^DEV_PASSWORD=' -e '^EXPO_PUBLIC_DEV_' \
+        -e '^# Dev account from scripts/dev-account.sh' -e '^# Not EXPO_PUBLIC_: app.config.js' "$ENV_LOCAL" || true
+      printf '# Dev account from scripts/dev-account.sh: development builds sign in with it.\n# Not EXPO_PUBLIC_: app.config.js hands it to development builds only.\nDEV_EMAIL=%s\nDEV_PASSWORD=%s\n' \
+        "$EMAIL" "$PASSWORD"
+    } > "$ENV_LOCAL.tmp"
+    mv "$ENV_LOCAL.tmp" "$ENV_LOCAL" )
 fi
 
 auth() { # auth <path> <json>: the response, or nothing on an error

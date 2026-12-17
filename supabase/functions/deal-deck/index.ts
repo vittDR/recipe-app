@@ -248,12 +248,15 @@ serve(async (req) => {
 
   const ingredientCatalog = catalogLoad.catalog;
   // The recipes to classify again (rules or catalogue changed, never classified):
-  // their steps and translations, which the rest never needs. At most
-  // RECLASSIFY_PER_DEAL, the household's own and never-classified ones first.
+  // their steps and translations, which the rest never needs. One with nothing
+  // usable stored (never classified, or under older rules) is always classified,
+  // so no deal leaves recipes out; refreshing one whose stored classification
+  // is still usable waits, at most RECLASSIFY_PER_DEAL a deal, the household's first.
   const stale = recipes.data.filter((r) => !completeClassification(r as unknown as ClassifiableRow, ingredientCatalog));
   const usable = (r: RecipeRow) => usableStale(r as unknown as ClassifiableRow) !== null;
   stale.sort((a, b) => Number(usable(a)) - Number(usable(b)) || Number(a.household_id === null) - Number(b.household_id === null));
-  const reclassify = stale.slice(0, RECLASSIFY_PER_DEAL);
+  const mustClassify = stale.filter((r) => !usable(r)).length;
+  const reclassify = stale.slice(0, Math.max(mustClassify, RECLASSIFY_PER_DEAL));
   const reclassified = new Set(reclassify.map((r) => r.id));
   const staleIds = new Set(stale.map((r) => r.id));
   if (stale.length > reclassify.length) {
@@ -271,7 +274,7 @@ serve(async (req) => {
 
   // Seed recipes the household copied are replaced by their copy.
   const copied = new Set(recipes.data.filter((r) => r.copied_from).map((r) => r.copied_from as string));
-  // Left for a later deal: stale with nothing usable stored.
+  // Every recipe is either classified now or has a usable classification stored.
   const library = recipes.data.filter((r) => !(r.household_id === null && copied.has(r.id))
     && (reclassified.has(r.id) || !staleIds.has(r.id) || usable(r)));
   // Each allergy list with every name its ingredients go by (French, aliases): lines are written in any of them.

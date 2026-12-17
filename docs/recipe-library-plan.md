@@ -132,7 +132,7 @@ Our own library is **704 recipes**: the 10 first AI recipes, 290 written from
 this plan, 100 quick, healthy dishes, 45 weeknight chicken dinners, 59
 weeknight plates written to the weeknight rules, and 200 vegetarian weeknight
 dinners (86 of them vegan).
-[CATALOG-FIT-2026-11.md](CATALOG-FIT-2026-11.md) lists which recipes meet
+[CATALOG-FIT-2026-11.md](archive/CATALOG-FIT-2026-11.md) lists which recipes meet
 the rules and why the others don't.
 
 - **Meet all six weeknight rules: 440 of 704** (it was 51 of 400). 95

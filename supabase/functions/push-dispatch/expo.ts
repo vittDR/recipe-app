@@ -78,8 +78,11 @@ export async function sendExpo(messages: ExpoMessage[]): Promise<ExpoResult[]> {
         };
       }));
     } catch (e) {
-      // A timeout or a network error: Expo may or may not have taken them.
-      fail(String(e).slice(0, 300), true);
+      // A timeout: Expo has often taken the batch already, so sending it again
+      // would notify people twice; it is closed, not retried. Any other error
+      // (the connection never opened) is tried again on the next run.
+      const timedOut = e instanceof DOMException && (e.name === 'TimeoutError' || e.name === 'AbortError');
+      fail(String(e).slice(0, 300), !timedOut);
     }
   }
   return results;

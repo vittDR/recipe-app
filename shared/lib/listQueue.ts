@@ -45,7 +45,21 @@ async function send(op: ListOp): Promise<void> {
     ({ error } = await supabase.from('grocery_items')
       .update({ cleared_at: new Date().toISOString(), checked_at: null, checked_by: null }).eq('id', op.id));
   }
-  if (error) throw new Error(error.message);
+  if (error) throw new SendError(error.message, PERMANENT.has((error as { code?: string }).code ?? ''));
+}
+
+/**
+ * Errors the server will give again however often the op is retried: refused
+ * by a rule (42501), a check (23514), a missing row it points at (23503) or a
+ * malformed value (22P02). Such an op is dropped, so it can't hold up the
+ * changes queued behind it; the list then reloads and shows what is stored.
+ */
+const PERMANENT = new Set(['42501', '23514', '23503', '22P02']);
+
+class SendError extends Error {
+  constructor(message: string, readonly permanent: boolean) {
+    super(message);
+  }
 }
 
 class ListQueue {
@@ -139,8 +153,15 @@ class ListQueue {
         this.persist();
         try {
           await send(head.op);
-        } catch {
+        } catch (e) {
           if (this.disposed) return;
+          if (e instanceof SendError && e.permanent) {
+            console.warn('list change refused, dropped:', head.op.kind, e.message);
+            this.queue = this.queue.filter((q) => q.seq !== head.seq);
+            this.failures = 0;
+            this.changed();
+            continue;
+          }
           this.queue = this.queue.map((q) => (q.seq === head.seq ? { ...q, sending: false } : q));
           if (isOnline()) this.failures += 1;
           this.changed();

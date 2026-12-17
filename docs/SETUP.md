@@ -90,14 +90,14 @@ Three files in the repository name the original project. Change them to yours.
 
    Everything in this file is public by design: it ends up in the app that every visitor downloads. **Never put the secret key here.**
 
-2. **`.github/workflows/keep-alive.yml`**: replace the project URL and the `apikey` value with your `<project-ref>` and `<publishable-key>`.
+2. **`.github/workflows/keep-alive.yml`**: add the repository variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (GitHub → Settings → Secrets and variables → Actions → Variables) with your project URL and `<publishable-key>`. Both are public values.
 
 3. **`supabase/config.toml`**: set `project_id = "<project-ref>"`. (This is only a label for the Supabase CLI; `supabase link` in Step 3 is what actually connects the folder.)
 
 Commit and push:
 
 ```bash
-git add mobile/.env .github/workflows/keep-alive.yml supabase/config.toml
+git add mobile/.env supabase/config.toml
 git commit -m "Point the app at my Supabase project"
 git push
 ```
@@ -244,11 +244,13 @@ npx supabase secrets set \
 | `CRON_SECRET` | `push-dispatch` only runs when called with it |
 | `PUBLISHABLE_KEY` | The functions check who's calling with it. Falls back to the built-in `SUPABASE_ANON_KEY` if unset. |
 | `SECRET_KEY` | Server-side writes (dealing decks, saving imports). Falls back to the built-in `SUPABASE_SERVICE_ROLE_KEY` if unset. |
-| `ANTHROPIC_API_KEY` (optional) | Leave it out to keep the app free. If set, `import-recipe` asks Claude to read an Instagram or TikTok caption that the built-in parser couldn't lay out as a recipe (a few cents at most per post; results are cached). Only the caption's text is sent, never the video. |
+| `ANTHROPIC_API_KEY`, `AI_IMPORT_ENABLED` (optional, off) | Leave them out to keep the app free. With both set (`AI_IMPORT_ENABLED=true`), `import-recipe` asks Claude to read an Instagram or TikTok caption that the built-in parser couldn't lay out as a recipe: a small model, at most `AI_IMPORT_DAILY_LIMIT` (default 20) reads per person a day, results and "no recipe" answers cached by post. Only the caption's text is sent, never the video. Set a monthly spend limit in the Anthropic console before turning it on. |
+| `ALLOWED_ORIGINS` (optional) | The web addresses allowed to call the functions from a browser, comma separated (`https://*.example.com` allowed). Defaults to `https://dineamite.pages.dev` and the local Expo web ports. The phone apps send no origin and aren't affected. |
+| `IMPORT_ALLOW_UNCHECKED_DNS` (avoid) | `import-recipe` refuses to fetch a page when it can't check where its name points (`dns_unavailable`). Set to `true` only if `Deno.resolveDns` turns out to be unavailable on your project, and know that it reopens a path to internal addresses. |
 
 Check with `npx supabase secrets list`. It shows the names, not the values.
 
-### 5c. Deploy the four functions
+### 5c. Deploy the five functions
 
 ```bash
 npx supabase functions deploy deal-deck
@@ -262,10 +264,15 @@ npx supabase functions deploy push-dispatch
 ```bash
 npx supabase functions deploy delete-account
 ```
+```bash
+npx supabase functions deploy photo-upload
+```
+
+Once a project is set up, later deploys go through GitHub Actions instead (**Deploy Supabase**, `.github/workflows/deploy-supabase.yml`): it checks that CI passed on `main`, then applies the migrations and deploys the five functions. It needs the repository secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` and `SUPABASE_PROJECT_REF`.
 
 If the CLI complains that Docker isn't running, add `--use-api` to each command, for example `npx supabase functions deploy deal-deck --use-api`.
 
-All three now appear under **Edge Functions** in the dashboard. `supabase/config.toml` turns off the platform's JWT check for them (`verify_jwt = false`) because each function checks the caller itself.
+All five now appear under **Edge Functions** in the dashboard. `supabase/config.toml` turns off the platform's JWT check for them (`verify_jwt = false`) because each function checks the caller itself.
 
 ### 5d. Tell the cron job where to send notifications
 
@@ -346,7 +353,7 @@ Each person does this.
    1. Tap **Get started** (or **I already have an account** if you made one in Step 4) and enter an email and password.
    2. Enter a first name and choose a colour and language.
    3. Create the household, for example "Chez nous".
-   4. On the invite screen, tap **Share invite** and send it to your partner, or read them the 6-character code. It's valid for 48 hours.
+   4. On the invite screen, tap **Share invite** and send it to your partner, or read them the 10-character code (shown as ABCDE-FGHJK). It's valid for 48 hours.
 3. **Second person:**
    1. Install the app first, as in item 1.
    2. Open it, tap **I have an invite code**, and create an account.
@@ -367,7 +374,7 @@ Then turn off sign-ups (end of Step 4).
 
 ## Step 8: Keep the free project awake
 
-Free Supabase projects pause after 7 days without traffic. `.github/workflows/keep-alive.yml` pings yours once a day on GitHub Actions, for free, using the URL and key you set in Step 2.
+Free Supabase projects pause after 7 days without traffic. `.github/workflows/keep-alive.yml` pings yours once a day on GitHub Actions, for free, using the repository variables you set in Step 2.
 
 GitHub turns off scheduled workflows on forks until you enable them:
 
@@ -423,8 +430,7 @@ push_outbox, ai_cache   (server only)
 catalogue, the seed library, shared tags: `household_id` is null) and its own
 rows, never another household's. A household changes shared data only through
 its own layer on top: `household_products` (where an item goes, how often it's
-bought), its own items, tags and recipes, and copies of seed recipes
-(`copy_recipe`). A household's rows can only point at shared rows or at its own
+bought), its own items, tags and recipes. A household's rows can only point at shared rows or at its own
 (a trigger checks list lines, meals, plan days, item history and taste rules);
 `supabase/tests/households_isolation_test.sql` checks all of it with two
 households. Each person belongs to one household.
@@ -451,9 +457,9 @@ households. Each person belongs to one household.
 | `profiles` | `id` = `auth.users.id` | First name, colour, locale (`en`/`fr`). Created automatically by a trigger on sign-up. |
 | `households` | `id` | Name, `owner_id` (the one place ownership is stored), IANA `timezone`, `prompt_time` (17:30) and `reminder_time` (18:30), plus `last_prompt_on`/`last_reminder_on` so each prompt goes out once per local day. `deck_defaults`: the weeknight defaults from onboarding. `equipment`: the keys of the `appliances` it has (null = never asked, all assumed). |
 | `appliances` | `key` | The twelve kitchen appliances onboarding asks about (`name_fr`, `name_en`, `position`), as `logic/facets.ts` lists them. A recipe needing one a household lacks (its oven, or one of `equipment.special`) is never dealt; today recipes only need the oven, air fryer and blender. |
-| `household_members` | `(household_id, user_id)` | Who belongs where. A unique index allows one household per user, and the server functions rely on it (`my_household_id()`). |
+| `household_members` | `(household_id, user_id)` | Who belongs where. The schema allows several households per user (`profiles.current_household_id`, read by `my_household_id()`), but `create_household` and `redeem_invite` still allow one, under a per-user lock; switching households isn't built. |
 | `app_admins` | `user_id` | Who edits the shared catalogue (Us > Edit the catalog, shown only to them). No policies: add someone in the SQL editor with `insert into public.app_admins (user_id) values ('<profile id>');`. |
-| `invites` | `code` | 6-character codes (no `I`, `O`, `0`, `1`), valid 48 hours, single use. Expired ones are purged nightly. |
+| `invites` | `code` | 10-character codes (no `I`, `L`, `O`, `0`, `1`), valid 48 hours, single use. Expired ones are purged nightly. `invite_attempts` counts wrong codes: 10 an hour per person, then `too_many_attempts`. |
 
 ### Per-person data
 
@@ -473,12 +479,11 @@ only by the person.
 | --- | --- |
 | `ingredient_catalog` | Canonical ingredients. `name` (lowercase English, primary key), `id` (fixed uuid from `seed.sql`, the same in every environment; the ingredient's shared product has the same id), `name_fr`, `name_it`, `aliases[]`, `default_aisle`, `is_staple`, `kcal_100g`, `protein_100g`, `fat_100g`, `carbs_100g`, `fiber_100g`, `sodium_mg_100g` and `sat_fat_100g` (approximate, reference only: not counted in the macros), `grams_per_unit`, `diet_class` (`veg`/`fish`/`meat`), `exotic`, `seasons[]` (spring/summer/autumn/winter it's in season in France, null = all year), `traits[]` (what the ingredient tells about a dish: `protein:fish`, `starch:rice`, `sauce:coconut`, `heat:0.9`, `liquid`; see [recipe-classification.md](recipe-classification.md)). Readable by every signed-in user. |
 | `recipes` | `household_id` (**null = seed library**, shared by everyone), `copied_from`, `title`, `source_type`, `source_url`, `source_name`, `image_path`, `image_source_url`, `servings`, `original_servings`, `total_min` (start to plate, waiting included), `prep_min`, `cook_min`, `steps` (JSON array of strings), `tags[]`, `cuisine`, `language` (`en`/`fr`/`it`), `kcal_per_serving`, `protein_g_per_serving`, `macros_estimated`, `difficulty` (`easy`/`medium`/`hard`), `equipment` (JSON, e.g. `{"pots":2,"oven":true,"special":["blender"]}`), `ai_generated_recipe` (written by an AI, not taken from a source; never shown), `translations` (title and steps in the other languages: `{"fr": {"title": …, "steps": […]}}`; the app shows the reader's language), `collection` (generated from `source_type` and `ai_generated_recipe`: `original` = seed recipes written for the app, `web` = seed recipes from recipe sites, `our_import` = imported by the household, `our_recipe` = typed in by the household; a copy of a seed recipe keeps the seed's). `source_url` is unique per household. |
-| `tag_catalog` | Recipe tags. `name` (what `recipes.tags` stores: lowercase English for shared tags), `household_id` (null = shared, else a household's own tag), `kind` (`tag`, or `ingredient`/`noise` for words imports drop), `name_en`, `name_fr`, `aliases[]` (any language). `find_tag(household, text)` resolves words to a row. |
+| `tag_catalog` | Recipe tags. `name` (what `recipes.tags` stores: lowercase English for shared tags), `household_id` (null = shared, else a household's own tag), `kind` (`tag`, or `ingredient`/`noise` for words imports drop), `name_en`, `name_fr`, `aliases[]` (any language). |
 | `recipe_ingredients` | One row per line: `position`, `name` (the catalogue name when matched), `product_id`, `quantity`, `unit`, `aisle`, `is_staple`, `guessed`, `optional` (the dish works without it; a "never" rule doesn't rule the recipe out for it), `raw_text` (the line as written), `original_text` (the source's unscaled line). A trigger sets `product_id` on save: the catalogue ingredient's product, else a product whose name or alias matches (the household's own first), else a new household item. Seed recipes only use shared products. |
 | `library_recipes` (view) | What a household sees on the Recipes tab: its own recipes plus the seed library, minus seed recipes it has already copied. |
 
-Households never edit seed recipes directly: `copy_recipe(recipe_id)` makes a
-household copy (with its ingredients) the first time someone changes one.
+Households never edit seed recipes (recipe editing isn't built yet).
 
 Macros are worked out from the ingredients (catalogue values × quantity,
 divided by `servings`), never copied from the source site. A recipe's diet
@@ -522,12 +527,11 @@ each time a deck is dealt.
 | Function | What it does |
 | --- | --- |
 | `create_household(name, timezone)` | Creates the household and makes the caller its owner |
-| `create_invite()`, `preview_invite(code)`, `redeem_invite(code)` | Invites |
+| `create_invite()`, `redeem_invite(code)` | Invites (`redeem_invite` returns null for a wrong or expired code) |
 | `leave_household()`, `remove_member(user)` | Leaving, and the owner removing someone |
-| `copy_recipe(recipe)` | Household copy of a seed recipe; returns the copy's id |
 | `my_portion(recipe, eaters)` | The caller's plate and whether it fits their goals |
 | `member_fits(deck)` | Per card, whether each person fits, without revealing their numbers |
-| `deck_matches(deck)`, `tiebreak_options(deck)`, `choose_match(deck, recipe)`, `close_deck(deck)`, `nudge(deck)` | The Tonight flow |
+| `deck_matches(deck)`, `tiebreak_options(deck)`, `close_deck(deck)`, `nudge(deck)` | The Tonight flow |
 | `put_grocery_item(id, item)`, `create_household_product(id, name, aisle, unit, store)` | The list, with ids made on the phone so a retried save lands once. Items are `{product_id}` or `{name}` (any language or alias; unknown names become a household item). Every list change goes through the app's queue (`shared/lib/listQueue.ts`); adding a recipe adds to a line of the same item and unit (`mergeTarget()`). |
 | `set_product_section(product, aisle, store)`, `add_store(name)` | Where a product goes for the household (remembered), a new store. |
 | `is_catalog_admin()` | Whether the caller is in `app_admins`. |
@@ -754,7 +758,7 @@ npm run test:sql
 - `test:logic` runs the shared TypeScript logic tests (deck dealing, portions, ingredient parsing, groceries…) with Node 22.
 - `test:sql` applies every migration plus both seed files to a throwaway local database called `dineamite_test`, then runs the SQL tests. It needs a local Postgres 16 and `psql`; set `PGHOST`, `PGUSER` and `PGPASSWORD` if yours isn't the default. It leaves `dineamite_test` behind for `build-seed-library.ts`.
 
-GitHub Actions (`.github/workflows/ci.yml`) runs both, checks that `seed_library.sql` is up to date, and typechecks, lints and builds the app on every push.
+GitHub Actions (`.github/workflows/ci.yml`) runs both, checks that `seed_library.sql` is up to date, and typechecks, lints and builds the app on every push to `main` and every pull request.
 
 ---
 

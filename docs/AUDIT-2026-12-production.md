@@ -4,7 +4,60 @@ Scope: the whole repository, from back end to front end: 96 migrations and the S
 
 Baseline: `npm run test:logic` gives 329 pass, 0 fail. The mobile typecheck and lint were not run (no `node_modules` here); CI runs them.
 
-Earlier audits (`AUDIT-2026-10`, `AUDIT-2026-12`, `AUDIT-2026-12-factoring`, `DB-AUDIT-2026-12`) were checked item by item. Most of their fixes are real (§7). This document lists only what is **still open or new**.
+Earlier audits (now in [archive/](archive/): `AUDIT-2026-10`, `AUDIT-2026-12`, `AUDIT-2026-12-factoring`, `DB-AUDIT-2026-12`) were checked item by item. Most of their fixes are real (§7). This document lists only what is **still open or new**.
+
+## Status (17 December 2026)
+
+Everything that code could fix is fixed on this branch, in four commits (tooling, database, edge functions, app) and a fifth after an independent review of those changes. What remains needs accounts, consoles, legal work or a product decision, and is tracked in [LAUNCH-TODO.md](LAUNCH-TODO.md).
+
+Checks after the fixes: `test:sql` passes, `test:logic` gives 396 pass, `deno check` passes (functions and logic tests), the mobile typecheck is clean, lint shows 0 errors and 47 warnings (unchanged), the web export succeeds, the back office has 16/16 passing, and the seed library is byte-identical.
+
+| Finding | Status |
+| --- | --- |
+| 1.1 Row cap | **Fixed.** `selectAll()` in the app, `readAll` in deal-deck; stable ordering. `config.toml` pins Max Rows at 1000. |
+| 1.2 Invites | **Fixed.** 10-character codes without modulo bias; 10 wrong tries an hour; `preview_invite` dropped; per-user lock. Old 6-character codes work until they expire. |
+| 1.3 AI import | **Fixed and switched off.** Off unless `AI_IMPORT_ENABLED=true`. When on: Haiku-class model, 4000 tokens, 20 a person a day, cache keyed by post, "no recipe" cached. |
+| 1.4 Realtime | **Fixed.** Removing a list line is a soft delete; allergy channels are filtered to the household. |
+| 1.5 Allergies | **Fixed.** Matching by name, catalogue reading and product ingredient, across languages, accents, plurals and aliases; tests added. |
+| 1.6 Web headers / token | **Fixed** (CSP, HSTS, framing and the rest). The web token stays in `localStorage`, which the CSP now protects. |
+| 1.7 Staging | **Deferred** to the production build-out (LAUNCH-TODO §1). Scripts and the back office already refuse non-dev projects. |
+| 1.8 Claude SQL rule | **Fixed** (removed). |
+| 1.9 Deploy gating | **Fixed.** Web and Supabase deploys require CI passed on `main`; there is a Supabase deploy workflow. |
+| 1.10 Error boundary | **Fixed.** Crash reporting needs an account (LAUNCH-TODO §7). |
+| 1.11 Password reset | **To do** (LAUNCH-TODO §3). Changing the password now asks for the current one. |
+| 2.1 Library weight | **Fixed in part.** Slim select, one load shared by every screen. Keeping it on the device is LAUNCH-TODO §11. |
+| 2.2 Shared queries | **Fixed.** One store per query key. |
+| 2.3 Tonight round trips | **Open** (LAUNCH-TODO §11). |
+| 2.4 deal-deck cost | **Fixed in part.** Catalogue cached per version, every page read. The style model's cost isn't measured yet (LAUNCH-TODO §10). |
+| 2.5 Reclassification stampede | **Fixed in part.** Recipes with nothing usable are always classified, refreshes are capped at 200 a deal. A scheduled job is LAUNCH-TODO §5. |
+| 2.6 Population stats | **Fixed** (incremental, same results). Swipe retention is a decision (LAUNCH-TODO §2). |
+| 2.7 FK indexes | **Fixed.** |
+| 2.8 Startup parsing | **Fixed** (each catalogue parsed once). |
+| 2.9 Search | **Fixed** (debounced). |
+| 2.10 Repo and CI weight | **Fixed in part.** CI de-duplicated, cached, with timeouts; build number without unshallowing. The photos leave git with the production move (LAUNCH-TODO §1). |
+| 3.1 Privilege guard | **Fixed.** Default privileges revoked, guard test with allowlist, isolation tests. |
+| 3.2 Household race | **Fixed** (lock). The multi-household decision is LAUNCH-TODO §11. |
+| 3.3 photo-upload | **Fixed** (config, streamed cap, daily quota, key check). The orphan sweeper is LAUNCH-TODO §5. |
+| 3.4 Import hardening | **Fixed.** Check DNS on the first deploy (LAUNCH-TODO §5). |
+| 3.5 Push | **Fixed** (retries, receipts, VAPID, constant-time secret). `claim_push_device` was left as it is, a deliberate choice. |
+| 3.6 Direct writes | **Fixed in part.** `added_by`/`checked_by` enforced, market follows region. Routing every write through RPCs is LAUNCH-TODO §11. |
+| 3.7 URLs | **Fixed** (client and database). |
+| 3.8 Native session | **Fixed** (Keychain / Keystore; needs a new native build). |
+| 3.9 Back office | **Fixed** for TLS. A dedicated role and a database audit trail are still to do. |
+| 3.10 Actions | **Fixed** (permissions, timeouts, pinned pip). SHA pins are LAUNCH-TODO §6. |
+| 3.11 CORS, dev password, SQL in prices | **Fixed.** |
+| §4 Duplicates | **Fixed:** amounts parity in CI, one library loader, one `lit()`/psql helper, one theme preference, one photo check, one password minimum. |
+| §5 Dead code | **Fixed:** unused RPCs, exports, strings, the dark-mode flag, `download_images.py`, the duplicate PR template; old audits archived. Kept on purpose: `product_keys` (a generated column uses it), `recipe_ingredient_amounts` (the back office lists it), `set_current_household` (pending the decision). |
+| §6 Robustness | **Fixed:** timers, `fetchPortion` errors, locale writes, share title, `delete-account` errors, import rollback, `reset_test_account`, cron history. |
+
+The independent review of the fixes found and fixed:
+- undoing the removal of a line the partner had ticked jammed that phone's grocery queue; the database now accepts a household member's tick, and the queue drops changes the server refuses for good;
+- the reclassification cap could shrink decks;
+- receipt cleanup used URLs that were too long;
+- an Expo timeout could double-send;
+- web photos with ".." in their address were refused;
+- old six-character invite codes couldn't be typed during the changeover;
+- `dev-account.sh` could lose its credentials.
 
 ## Verdict
 

@@ -2,7 +2,7 @@
 
 An iOS / Android app (`mobile/`, Expo), also built for the web as an installable PWA, that helps a couple pick tonight's dinner together in under two minutes and keep one shared, live grocery list. It's in English and French, and works in Europe (metric) or the US (cups, ounces, °F, the US's nine allergens and US pack sizes).
 
-Running costs are €0: Supabase free tier, Cloudflare Pages free tier and Web Push. There are no AI calls unless you opt in (an optional fallback for reading Instagram and TikTok captions, see below).
+Running costs are €0: Supabase free tier, Cloudflare Pages free tier and Web Push. There are no AI calls unless you opt in (an optional fallback for reading Instagram and TikTok captions, switched off for now, see below).
 
 ## How it fits together
 
@@ -14,7 +14,7 @@ mobile/                 Expo + React Native app for iOS, Android and the web (Cl
 shared/                 platform-free code the app takes from here (see mobile/README.md, "Shared code")
   i18n/                 en.ts is the source of truth; fr.ts must match its shape
   lib/                  types, data hooks, screen logic (cache.ts: catalogues and grocery setup kept on
-                        the phone; theme.ts: light / dark / automatic, saved per device)
+                        the phone; live.ts: one shared store per query, live over realtime)
   assets/               deck and onboarding art
 supabase/
   migrations/           schema, server rules (matching, no match, lists), RLS, cron
@@ -25,7 +25,7 @@ supabase/
   functions/            edge functions (Deno)
     deal-deck/          scores the library and deals tonight's 15 cards
     import-recipe/      reads schema.org recipe data from a link, or an Instagram / TikTok post's caption
-                        (ai.ts: optional Claude fallback, only with ANTHROPIC_API_KEY), saves recipes
+                        (ai.ts: optional Claude fallback, off unless AI_IMPORT_ENABLED), saves recipes
     push-dispatch/      sends queued notifications as Web Push and, through Expo, to the native app (pg_cron)
     _shared/logic/      pure TypeScript shared with the app, with tests
   tests/                runs every migration on plain Postgres and checks the rules
@@ -34,7 +34,8 @@ backoffice/             a local web page to browse the database and edit it with
 scripts/                build-seed-library.ts, export-recipes.ts (the library as one JSON list:
                         plates, seasons, illustrations), make_thumbnails.py,
                         supabase-sql.sh (run SQL on the live project)
-.github/workflows/      ci.yml (tests, seed check, build), keep-alive.yml
+.github/workflows/      ci.yml (tests, seed check, build), deploy.yml (web) and deploy-supabase.yml (database
+                        and functions), both only once CI passed on main; keep-alive.yml, prices.yml
 design/                 Household Warm v2: tokens.json (the design system's file, as delivered),
                         tokens.app.json (app-only extras), README.md (brand book), components/
                         (component rules), screens/ (reference renders), HANDOFF.md (intents)
@@ -74,8 +75,8 @@ Key rules from the handover, and where they live:
 | Cook days: the next 7 evenings are switched in This week, a sheet from Ce soir's title bar; a date left alone follows the usual week (Us > Usual week) | `plan_dates`, `plan_days`, `is_cook_day()`, `shared/lib/plan.ts`, `WeekSheet` |
 | Calendar (design/calendar/HANDOFF.md): This week › Calendar shows every evening month by month (dish eaten, dish decided, at home, out); any date opens Ce soir for it (`/?day=`), with a Back to tonight pill. A past evening shows what was eaten, who ate and the household's rating, or "No dinner logged" with a recipe picker; a future one deals a deck for that date. One rating per household and dish, 1–5 stars, set by whoever rates first and changed by either (last edit wins), never shared outside the household; a household favourite (the heart on the rate sheet and the recipe screen) ranks higher in decks (`FAVORITE_BONUS`) but still follows rotation and the filters | `household_recipes`, `mobile/src/features/tonight/CalendarScreen.tsx`, `mobile/src/features/recipes/Rating.tsx`, `mobile/src/features/tonight/TonightScreen.tsx`, `logic/profile.ts` `signalsFor()` |
 | Catalogues (ingredients, products, tags) stay on the phone and are re-downloaded only when `catalog_version()` changes; recipe photos (900×675 WebP) are cached by the service worker | `shared/lib/cache.ts`, `catalog_version()`, `mobile/web/sw.ts` |
-| Sharing an Instagram or TikTok post to the app (share sheet, PWA share target, a pasted link, or the new-recipe sheet's Link copied card: `CopiedLink.tsx`; on iOS Apple's Paste button reads it without the paste prompt) reads it straight away: the caption is taken from Instagram's public embed page or TikTok's page data and parsed without AI (an ingredients list in EN/FR/IT, with or without a header, numbered or keycap steps, servings, times, hashtags as tags); the creator's @handle becomes the source. A caption it can't lay out goes to Claude only when `ANTHROPIC_API_KEY` is set; a caption with no recipe falls back to typing it in. Results are cached in `ai_cache`; the recipe is reviewed before it's saved | `logic/social.ts`, `import-recipe/ai.ts`, `mobile/src/lib/share.ts`, `mobile/src/app/recipes/new.tsx` |
-| Language and light / dark / automatic theme live in Us > App settings (the theme is saved per device); email, password, sign out and Delete account in Us > Account (the `delete-account` function) | `shared/lib/theme.ts`, `mobile/src/app/us/profile.tsx`, `mobile/src/app/us/account.tsx` |
+| Sharing an Instagram or TikTok post to the app (share sheet, PWA share target, a pasted link, or the new-recipe sheet's Link copied card: `CopiedLink.tsx`; on iOS Apple's Paste button reads it without the paste prompt) reads it straight away: the caption is taken from Instagram's public embed page or TikTok's page data and parsed without AI (an ingredients list in EN/FR/IT, with or without a header, numbered or keycap steps, servings, times, hashtags as tags); the creator's @handle becomes the source. A caption it can't lay out goes to Claude only when `ANTHROPIC_API_KEY` and `AI_IMPORT_ENABLED=true` are both set (off for now; a small model, 20 reads per person a day); a caption with no recipe falls back to typing it in. Results, including "no recipe", are cached in `ai_cache` by post; the recipe is reviewed before it's saved | `logic/social.ts`, `import-recipe/ai.ts`, `mobile/src/lib/share.ts`, `mobile/src/app/recipes/new.tsx` |
+| Language and light / dark / automatic theme live in Us > App settings (the theme is saved per device); email, password, sign out and Delete account in Us > Account (the `delete-account` function) | `mobile/src/theme/index.tsx`, `mobile/src/app/us/profile.tsx`, `mobile/src/app/us/account.tsx` |
 | Onboarding (design/onboarding/HANDOFF.md): landing with a self-swiping deck → add to the Home Screen first on iOS (one screen per browser: Safari 26+, Safari 18, Chrome, anything else sent to Safari; "continue in the browser" skips it) → account (Apple / Google when set up, e-mail) → create a household (name, invite code) or join with a code → diet (four: everything, flexitarian (leans away from meat), pescatarian, vegetarian), "I don't eat" (allergens + never items), weeknight deck defaults (creator), goals per dinner with each macro switchable, this week's evenings (creator), notifications (installed app only), taste quiz → done. Joiners skip the two household steps. Done stamps `profiles.onboarded_at`, which the router gate reads | `shared/lib/gate.ts`, `mobile/src/app/_layout.tsx`, `mobile/src/app/onboarding/`, `households.deck_defaults` |
 | Screens are built from the shared components in `mobile/src/components/ui.tsx` (TabHeader, ListRow with icon tiles, Chip and fact chips, Section, SectionHeading, SheetHeader, confirmation sheet) and `RecipeBody.tsx`; spacing and colours come from tokens, never inline. Colour = meaning (design/README.md): terracotta for tonight and actions, sage for groceries and at home, iris for the partner, star yellow only for indispensable; you are always `person-1` and the partner `iris` | `mobile/src/components/ui.tsx`, `mobile/src/theme/` |
 | Prices: what a list or a recipe typically costs, as a range (±10 % around the median of the last 12 months of Open Prices, per market), hidden wherever there is no data: a household with no market or a market with no prices sees no price at all; a recipe shows its cost per serving only when every ingredient that counts is priced; the list shows its total (whole packs, behind the scenes; the lines still show exactly what is needed) only when at least 70 % of its food lines are. On screen: a price tier (€ to €€€€, from the cost per serving as written) on the swipe card, the cost per portion in the recipe page's info grid, and a floating "Estimated" pill on Groceries that opens every line's price. See [docs/PRICES.md](docs/PRICES.md) | `logic/prices.ts`, `product_prices`, `scripts/prices/open_prices.py`, `shared/lib/prices.ts`, `features/groceries/PriceSheet.tsx` |
@@ -99,7 +100,7 @@ cd mobile && npm run typecheck && npm run lint
 
 To skip signing in while developing, run `scripts/dev-account.sh` once. It creates a dev account on the project in `mobile/.env`, with its own household (named "Dev kitchen") and onboarding already done. It saves the account's email and password in `mobile/.env.development.local`, which git ignores. After that, development builds open already signed in as that account. Production builds never sign in automatically.
 
-CI (`.github/workflows/ci.yml`) runs the logic tests, the SQL tests, checks that `seed_library.sql` matches `recipes.json`, and typechecks, lints and bundles the app (Android, iOS and web) on every push and pull request.
+CI (`.github/workflows/ci.yml`) runs the logic tests, the SQL tests, checks that `seed_library.sql` matches `recipes.json`, and typechecks, lints and bundles the app (Android, iOS and web) on every push to `main` and every pull request.
 
 [mobile/README.md](mobile/README.md) covers the shared code (`shared/`, `@platform/*`), builds and native push. A lib in `shared/lib` must stay free of browser APIs; it takes Supabase, data hooks, session, i18n and online state from `@platform/*`.
 

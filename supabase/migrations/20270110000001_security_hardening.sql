@@ -193,9 +193,10 @@ grant execute on function public.create_household(text, text, text) to authentic
 -- 4. Who wrote a list line; a household's market
 -- ---------------------------------------------------------------------------
 
--- A person adds lines as themselves and ticks them as themselves. Without a
--- signed-in caller (service role, cron, back office) anything goes, as before.
--- put_grocery_item() writes auth.uid() already.
+-- A person adds lines as themselves. A tick names the caller or another member
+-- of the line's household (undoing a removal puts the partner's tick back).
+-- Without a signed-in caller (service role, cron, back office) anything goes,
+-- as before. put_grocery_item() writes auth.uid() already.
 create or replace function public.check_grocery_item_author()
 returns trigger
 language plpgsql
@@ -216,7 +217,11 @@ begin
     raise exception 'added_by_not_caller' using errcode = '42501';
   end if;
   if new.checked_by is not null and new.checked_by <> v_uid
-     and (tg_op = 'INSERT' or new.checked_by is distinct from old.checked_by) then
+     and (tg_op = 'INSERT' or new.checked_by is distinct from old.checked_by)
+     and not exists (
+       select 1 from public.household_members m
+       where m.household_id = new.household_id and m.user_id = new.checked_by
+     ) then
     raise exception 'checked_by_not_caller' using errcode = '42501';
   end if;
   return new;
@@ -277,7 +282,8 @@ where h.market is not null
 -- source_url is opened in the browser: a web address only. image_path is
 -- shown as the photo (shared/lib/photoUrl.ts): a web address, a seed key, an
 -- old /recipe-photos/ path, or a household's own upload, u/<household>/<file>
--- (the photo-upload function's keys). Never '..'. Checked when written, so rows
+-- (the photo-upload function's keys). A key never holds '..' (a web address
+-- may: photo..jpg). Checked when written, so rows
 -- from before (none known) don't block other updates.
 create or replace function public.check_recipe_addresses()
 returns trigger
@@ -293,12 +299,12 @@ begin
   if new.image_path is not null
      and (tg_op = 'INSERT' or new.image_path is distinct from old.image_path
           or new.household_id is distinct from old.household_id)
-     and (new.image_path ~ '\.\.'
-          or not (new.image_path ~* '^https?://[^\s/]+[^\s]*$'
-                  or new.image_path ~ '^seed/\S+$'
-                  or new.image_path ~ '^/recipe-photos/\S+$'
-                  or (new.household_id is not null
-                      and new.image_path ~ ('^u/' || new.household_id::text || '/[^/\s]+$')))) then
+     and not (new.image_path ~* '^https?://[^\s/]+[^\s]*$'
+              or (new.image_path !~ '\.\.'
+                  and (new.image_path ~ '^seed/\S+$'
+                       or new.image_path ~ '^/recipe-photos/\S+$'
+                       or (new.household_id is not null
+                           and new.image_path ~ ('^u/' || new.household_id::text || '/[^/\s]+$'))))) then
     raise exception 'bad_image_path' using errcode = '23514';
   end if;
   return new;

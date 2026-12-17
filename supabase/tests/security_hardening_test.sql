@@ -57,8 +57,12 @@ select pg_temp.refused($$update grocery_items set added_by = '00000000-0000-0000
 update grocery_items set checked_at = now(), checked_by = auth.uid() where id = '44444444-0000-0000-0000-0000000d5e01';
 select pg_temp.check((select checked_by = auth.uid() from grocery_items where id = '44444444-0000-0000-0000-0000000d5e01'),
   'ticking a line is in one''s own name');
-select pg_temp.refused($$update grocery_items set checked_by = '00000000-0000-0000-0000-0000000d5e01' where id = '44444444-0000-0000-0000-0000000d5e02'$$,
-  'checked_by_not_caller', 'and only one''s own');
+update grocery_items set checked_at = now(), checked_by = '00000000-0000-0000-0000-0000000d5e01' where id = '44444444-0000-0000-0000-0000000d5e02';
+select pg_temp.check((select checked_by = '00000000-0000-0000-0000-0000000d5e01' from grocery_items where id = '44444444-0000-0000-0000-0000000d5e02'),
+  'a partner''s tick can be put back (undoing a removal)');
+update grocery_items set checked_at = null, checked_by = null where id = '44444444-0000-0000-0000-0000000d5e02';
+select pg_temp.refused($$update grocery_items set checked_by = '00000000-0000-0000-0000-0000000d5e03' where id = '44444444-0000-0000-0000-0000000d5e02'$$,
+  'checked_by_not_caller', 'but never in an outsider''s name');
 update grocery_items set checked_at = null, checked_by = null where id = '44444444-0000-0000-0000-0000000d5e01';
 select pg_temp.check((select checked_by is null from grocery_items where id = '44444444-0000-0000-0000-0000000d5e01'),
   'unticking clears it');
@@ -102,6 +106,9 @@ select pg_temp.refused(format($$insert into recipes (household_id, title, source
   'bad_image_path', 'another household''s upload is refused');
 select pg_temp.refused(format($$insert into recipes (household_id, title, source_type, image_path) values (%L, 'x', 'typed', 'u/%s/../x.webp')$$, :'hid', :'hid'),
   'bad_image_path', 'a path that climbs out is refused');
+insert into recipes (household_id, title, source_type, image_path) values (:'hid', 'Dotted photo', 'web', 'https://example.com/img/photo..jpg?v=1');
+select pg_temp.check((select count(*) = 1 from recipes where household_id = :'hid' and title = 'Dotted photo'),
+  'a web photo whose address holds ".." is kept');
 select pg_temp.refused(format($$update recipes set source_url = 'file:///etc/passwd' where household_id = %L and title = 'Linked'$$, :'hid'),
   'bad_source_url', 'and so is changing to one');
 select pg_temp.act_as(null);

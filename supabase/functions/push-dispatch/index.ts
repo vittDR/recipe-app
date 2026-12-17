@@ -142,15 +142,28 @@ async function readReceipts(admin: SupabaseClient): Promise<{ checked: number; g
     } else if (now - Date.parse(r.created_at as string) > RECEIPT_GIVE_UP_MS) done.push(r.ticket_id as string);
   }
   if (goneTokens.size) {
-    const { error: goneErr } = await admin.from('push_devices').delete().in('token', [...goneTokens]);
+    const { error: goneErr } = await deleteIn(admin, 'push_devices', 'token', [...goneTokens]);
     if (goneErr) console.error('push_devices cleanup', goneErr.message);
   }
   if (done.length) {
-    const { error: delErr } = await admin.from('push_receipts').delete().in('ticket_id', done);
+    const { error: delErr } = await deleteIn(admin, 'push_receipts', 'ticket_id', done);
     if (delErr) console.error('push_receipts cleanup', delErr.message);
   }
   return { checked: done.length, gone: goneTokens.size };
 }
+
+/**
+ * Deletes rows by a list of values, a slice at a time: the list travels in the
+ * request's address, and a thousand tokens or ids would pass its length limit.
+ */
+async function deleteIn(admin: SupabaseClient, table: string, column: string, values: string[]): Promise<{ error: { message: string } | null }> {
+  for (let i = 0; i < values.length; i += DELETE_BATCH) {
+    const { error } = await admin.from(table).delete().in(column, values.slice(i, i + DELETE_BATCH));
+    if (error) return { error };
+  }
+  return { error: null };
+}
+const DELETE_BATCH = 100;
 
 serve(async (req) => {
   if (!(await hasBearer(req, Deno.env.get('CRON_SECRET')))) return json({ error: 'forbidden' }, 403);
@@ -323,11 +336,11 @@ serve(async (req) => {
   await release(unstarted);
 
   if (gone.size) {
-    const { error: goneErr } = await admin.from('push_subscriptions').delete().in('endpoint', [...gone]);
+    const { error: goneErr } = await deleteIn(admin, 'push_subscriptions', 'endpoint', [...gone]);
     if (goneErr) console.error('push_subscriptions cleanup', goneErr.message);
   }
   if (goneTokens.size) {
-    const { error: goneErr } = await admin.from('push_devices').delete().in('token', [...goneTokens]);
+    const { error: goneErr } = await deleteIn(admin, 'push_devices', 'token', [...goneTokens]);
     if (goneErr) console.error('push_devices cleanup', goneErr.message);
   }
   if (tickets.length) {

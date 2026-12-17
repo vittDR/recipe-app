@@ -11,7 +11,7 @@ import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
 import { space } from '@/theme/index.tsx';
 import { CodeBoxes } from './CodeBoxes.tsx';
-import { cleanCode, clearPendingInvite, CODE_LENGTH, rememberInvite } from './invite.ts';
+import { cleanCode, clearPendingInvite, CODE_LENGTH, isCompleteCode, rememberInvite } from './invite.ts';
 import { useStepProgress } from './setup.ts';
 import { ErrorText, Step } from './Step.tsx';
 
@@ -26,7 +26,7 @@ export function JoinScreen({ initialCode }: { initialCode?: string }) {
   const input = useRef<React.ComponentRef<typeof TextInput>>(null);
 
   useEffect(() => {
-    if (!session && code.length === CODE_LENGTH) rememberInvite(code);
+    if (!session && isCompleteCode(code)) rememberInvite(code);
   }, [session, code]);
 
   if (!session) return <Redirect href="/welcome" />;
@@ -52,14 +52,14 @@ export function JoinScreen({ initialCode }: { initialCode?: string }) {
   // One real input over the boxes: paste, autofill and the keyboard all just work.
   return (
     <Step back="/onboarding/household" progress={progress} title={t('join.title')} subtitle={t('join.subtitle')}
-      action={{ label: t('join.confirmShort'), onPress: () => void join(), disabled: busy || code.length < CODE_LENGTH }}>
+      action={{ label: t('join.confirmShort'), onPress: () => void join(), disabled: busy || !isCompleteCode(code) }}>
       <View style={{ gap: space(4) }}>
         <Pressable onPress={() => input.current?.focus()} accessible={false}>
           <CodeBoxes code={code} current={Math.min(code.length, CODE_LENGTH - 1)} error={!!error} />
           <TextInput ref={input} value={code} autoFocus autoComplete="one-time-code" textContentType="oneTimeCode"
             autoCapitalize="characters" autoCorrect={false} spellCheck={false} maxLength={CODE_LENGTH * 2} accessibilityLabel={t('join.code')}
             caretHidden contextMenuHidden={false} returnKeyType="join"
-            onSubmitEditing={() => code.length === CODE_LENGTH && !busy && void join()}
+            onSubmitEditing={() => isCompleteCode(code) && !busy && void join()}
             onChangeText={(v) => { setCode(cleanCode(v)); setError(null); }}
             style={{ ...StyleSheet.absoluteFill, opacity: 0.02, color: 'transparent' }} />
         </Pressable>
