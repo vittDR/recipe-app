@@ -1,12 +1,9 @@
-// Price checks ("relevés", docs/PRICES.md): the store picker, the barcode
-// lookup, and sending a price to Open Prices under Dineamite's own Open Food
+// Price checks ("relevés", docs/PRICES.md): the barcode lookup, and sending a price to Open Prices under Dineamite's own Open Food
 // Facts account, so people need no account of their own. One JSON body with
 // an `action`:
 //
-// - stores { lat, lon }: food shops around the phone, from OpenStreetMap
-//   (Overpass), the nearest first. Answers { stores }.
-// - search { q, lat?, lon? }: shops by name or town (Nominatim, searched once
-//   per submitted query, never as people type: its usage policy). { stores }.
+// The store picker asks OpenStreetMap from the phone (householdPrices.ts):
+// its free services turn away shared server addresses like Supabase's.
 // - product { barcode }: the packaged product on Open Food Facts. { product }.
 // - send { product_id, kind, barcode?, price, price_per?, unit_price?, store,
 //   date, photo (base64 JPEG of the shelf tag), use_for_household }: saves
@@ -26,45 +23,16 @@
 import { json, readObject, requireMember, serve, serviceClient } from '../_shared/http.ts';
 import { priceUnitOf } from '../_shared/logic/prices.ts';
 import {
-  DAILY_SIGHTINGS, isBarcode, isOutlier, overpassQuery, productFromOff, type Store, storesFromNominatim, storesFromOverpass,
+  DAILY_SIGHTINGS, isBarcode, isOutlier, productFromOff, type Store,
 } from '../_shared/logic/sightings.ts';
 
-/** OpenStreetMap's and Open Food Facts' services ask clients to say who they are. */
+/** Open Food Facts' services ask clients to say who they are. */
 const USER_AGENT = 'Dineamite/1.0 (grocery price checks)';
-const OVERPASS = 'https://overpass-api.de/api/interpreter';
-const NOMINATIM = 'https://nominatim.openstreetmap.org/search';
 const OFF_PRODUCT = 'https://world.openfoodfacts.org/api/v2/product/';
 const MAX_PHOTO = 4 * 1024 * 1024;
 
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const str = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim() : null);
-const point = (lat: unknown, lon: unknown) => {
-  const a = num(lat);
-  const o = num(lon);
-  return a !== null && o !== null && Math.abs(a) <= 90 && Math.abs(o) <= 180 ? { lat: a, lon: o } : null;
-};
-
-async function getJson(url: string, init: RequestInit = {}): Promise<unknown> {
-  const res = await fetch(url, { ...init, headers: { 'User-Agent': USER_AGENT, Accept: 'application/json', ...(init.headers ?? {}) }, signal: AbortSignal.timeout(15_000) });
-  if (!res.ok) throw new Error(`${new URL(url).host} ${res.status}`);
-  return res.json();
-}
-
-async function nearby(lat: number, lon: number): Promise<Store[]> {
-  const body = await getJson(OVERPASS, { method: 'POST', body: new URLSearchParams({ data: overpassQuery(lat, lon) }) });
-  return storesFromOverpass(body, { lat, lon });
-}
-
-async function search(q: string, country: string | null, from: { lat: number; lon: number } | null): Promise<Store[]> {
-  const params = new URLSearchParams({ q, format: 'jsonv2', limit: '20', addressdetails: '0' });
-  if (country) params.set('countrycodes', country.toLowerCase());
-  if (from) {
-    // Around the phone first, not only there.
-    const d = 0.3;
-    params.set('viewbox', `${from.lon - d},${from.lat + d},${from.lon + d},${from.lat - d}`);
-  }
-  return storesFromNominatim(await getJson(`${NOMINATIM}?${params}`), from);
-}
 
 // --- Open Prices -------------------------------------------------------------
 
@@ -167,16 +135,6 @@ serve(async (req) => {
 
   try {
     switch (body.action) {
-      case 'stores': {
-        const at = point(body.lat, body.lon);
-        if (!at) return json({ error: 'bad_request' }, 400);
-        return json({ stores: await nearby(at.lat, at.lon) });
-      }
-      case 'search': {
-        const q = str(body.q);
-        if (!q || q.length > 120) return json({ error: 'bad_request' }, 400);
-        return json({ stores: await search(q, m?.country_code ?? null, point(body.lat, body.lon)) });
-      }
       case 'product': {
         const code = str(body.barcode);
         if (!code || !isBarcode(code)) return json({ error: 'bad_request' }, 400);

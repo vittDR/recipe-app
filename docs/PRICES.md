@@ -46,7 +46,7 @@ The `price-sightings` function posts as one Open Food Facts account. Once per pr
 2. Set the function's secrets: `supabase secrets set OPEN_PRICES_USERNAME=… OPEN_PRICES_PASSWORD=…`. To try it first on Open Prices' test server, set `OPEN_PRICES_URL=https://prices.openfoodfacts.net`, and unset it for production: the **Open Prices server** workflow (Actions tab, `open-prices-server.yml`) does either. The test server may not know an account created on the main site: if checks come back "not sent" there, create the same account on openfoodfacts.net.
 3. Deploy: `supabase functions deploy price-sightings`.
 
-Without the secrets, a check is saved as `failed` (with the reason) and the household's price is still set. Stores come from OpenStreetMap (Overpass around the phone, Nominatim by name, once per search), and products from Open Food Facts, both called by the function.
+Without the secrets, a check is saved as `failed` (with the reason) and the household's price is still set. Stores come from OpenStreetMap, asked by the phone itself (`householdPrices.ts`): Overpass around the phone (overpass-api.de, then overpass.private.coffee when it's down), Nominatim by name, once per search. Not through the function: their free services turn away shared server addresses (Overpass answers Supabase with 406). Products come from Open Food Facts, through the function.
 
 The app needs a new build for it (camera, location and on-device text recognition are native modules: expo-camera, expo-location, expo-text-extractor); the web app has the camera and the barcode but no text recognition, so the price is typed.
 
