@@ -33,10 +33,17 @@ browser, clicking its Dock icon opens the browser again, and quitting the app st
 connect, it offers to change the connection string or the password. The server's output goes to
 `~/Library/Logs/Dineamite Back Office.log`.
 
+Opening the app also brings the back office up to date: it fetches `main` from GitHub and fast-forwards
+this checkout to it, then starts the new version (restarting the server if an old one was still running).
+It only does this when the checkout is on `main` with no uncommitted changes to tracked files, and only as a
+fast-forward, so work in progress, another branch or local commits are left alone (the app then starts what
+you have). Offline, it starts what you have too. Each outcome is written to the log. To turn it off, put
+`BACKOFFICE_AUTO_UPDATE=0` in `backoffice/.env`; `backoffice/mac/launch.sh update` runs it by hand.
+
 It needs Node.js 22.18 or later (from nodejs.org, Homebrew, nvm, Volta or fnm: it finds them all), and runs
 `npm ci` by itself on first launch and after a `git pull` that changed the dependencies. The app points at
 this copy of the repository: if you move the folder, run `build-app.sh` again. `backoffice/mac/launch.sh`
-does the work and can also be run by hand (`start`, `open`, `stop`, `status`).
+does the work and can also be run by hand (`start`, `open`, `stop`, `status`, `update`).
 
 `DATABASE_URL` comes from Supabase: **Dashboard › Connect › Session pooler**, with the database password
 (**Project Settings › Database**, reset it there if you don't have it). For the local database that

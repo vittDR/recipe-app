@@ -1,7 +1,9 @@
 #!/bin/bash
 # What the Mac app (Dineamite Back Office.app, made by build-app.sh) runs.
 # Also usable by hand:
-#   launch.sh start           start the server if it isn't running, then open it in the browser
+#   launch.sh start           update to the latest main (see update), start the server if it isn't
+#                             running (restart it if the update changed the code), then open it in the browser
+#   launch.sh update          fast-forward this checkout to origin/main; exit 0 when that changed it
 #   launch.sh open            open the running back office in the browser
 #   launch.sh stop            stop the server this script started
 #   launch.sh status          "running" or "stopped"
@@ -54,6 +56,48 @@ find_node() {
     fi
   done
   return 1
+}
+
+log() { mkdir -p "$(dirname "$LOG")"; printf '%s\n' "$*" >> "$LOG"; }
+
+# Brings this checkout up to date with origin/main before the server starts, so
+# opening the app always runs the latest back office. Exit 0 only when the code
+# changed. It never touches work in progress: it only runs on the main branch,
+# with no uncommitted changes to tracked files, and only fast-forwards (local
+# commits that aren't on origin/main stop it). Turn it off with
+# BACKOFFICE_AUTO_UPDATE=0 in .env. Every outcome goes to the log.
+update_code() {
+  local repo branch before after
+  [ "$(env_value BACKOFFICE_AUTO_UPDATE)" = 0 ] && return 1
+  command -v git >/dev/null || return 1
+  # Without the Command Line Tools, /usr/bin/git opens an install dialog: don't.
+  if [ "$(uname)" = Darwin ] && [ "$(command -v git)" = /usr/bin/git ] && ! xcode-select -p >/dev/null 2>&1; then
+    return 1
+  fi
+  repo="$(git -C "$APP_DIR" rev-parse --show-toplevel 2>/dev/null)" || return 1
+  branch="$(git -C "$repo" symbolic-ref --quiet --short HEAD 2>/dev/null || true)"
+  if [ "$branch" != main ]; then
+    log "update: skipped, the checkout is on ${branch:-a detached HEAD}, not main"
+    return 1
+  fi
+  if [ -n "$(git -C "$repo" status --porcelain --untracked-files=no 2>/dev/null)" ]; then
+    log "update: skipped, there are uncommitted changes in $repo"
+    return 1
+  fi
+  # No terminal to answer a prompt from, and don't hang when offline.
+  if ! GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND="ssh -o BatchMode=yes -o ConnectTimeout=5" \
+    git -C "$repo" -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=10 fetch --quiet origin main >>"$LOG" 2>&1; then
+    log "update: skipped, couldn't fetch origin/main (offline?)"
+    return 1
+  fi
+  before="$(git -C "$repo" rev-parse HEAD)"
+  if ! git -C "$repo" merge --ff-only --quiet FETCH_HEAD >>"$LOG" 2>&1; then
+    log "update: skipped, main has commits that aren't on origin/main (or a file in the way)"
+    return 1
+  fi
+  after="$(git -C "$repo" rev-parse HEAD)"
+  [ "$before" != "$after" ] || return 1
+  log "update: $(git -C "$repo" rev-list --count "$before..$after") new commit(s) from origin/main, now at $(git -C "$repo" log -1 --format='%h %s')"
 }
 
 pid_alive() { [ -f "$RUN/pid" ] && kill -0 "$(cat "$RUN/pid")" 2>/dev/null; }
@@ -127,7 +171,15 @@ case "${1:-start}" in
     open_browser
     ;;
 
+  update)
+    update_code
+    ;;
+
   start)
+    # Update first. If that changed the code, run the new launch.sh from the
+    # start, and restart a server still running the old code.
+    if [ "${2:-}" != --updated ] && update_code; then exec "$0" start --updated; fi
+    if [ "${2:-}" = --updated ] && pid_alive; then "$0" stop; fi
     if pid_alive && answering; then open_browser; exit 0; fi
     NODE="$(find_node)" || fail "Node.js 22.18 or later is needed. Install it from nodejs.org (or: brew install node), then open the app again."
     NPM="$(dirname "$NODE")/npm"
@@ -176,6 +228,6 @@ case "${1:-start}" in
     ;;
 
   *)
-    fail "Usage: launch.sh start|open|stop|status"
+    fail "Usage: launch.sh start|open|stop|status|update"
     ;;
 esac
