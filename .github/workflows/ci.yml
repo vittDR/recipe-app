@@ -47,6 +47,10 @@ jobs:
       - name: Edge functions typecheck
         working-directory: supabase/functions
         run: deno check --node-modules-dir=auto */index.ts _shared/logic/tests/*.ts
+      - name: No two migrations share a version (Supabase tracks them by version, so one would be skipped)
+        run: |
+          dupes=$(ls supabase/migrations | sed -E 's/_.*//' | sort | uniq -d)
+          [ -z "$dupes" ] || { echo "::error::Two migrations share a version: $dupes"; exit 1; }
       - name: Database migrations and rules
         run: npm run test:sql
       - name: Seed library is up to date with recipes.json
