@@ -9,7 +9,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { gramsOf, type Catalog } from '@logic/ingredients.ts';
 import {
-  formatPriceRange, listCost, priceIndex, pricesShown, priceTier, recipeCost,
+  currencySign, formatPriceRange, listCost, priceIndex, pricesShown, priceTier, recipeCost,
   type CostInput, type ListCost, type PriceRange, type ProductPrice, type RecipeCost,
 } from '@logic/prices.ts';
 import { isLiquid, type Product } from '@logic/products.ts';
@@ -89,12 +89,6 @@ export interface Prices {
   marketName: string;
 }
 
-/** "€" for EUR, "$" for USD: the sign a price in that currency is written with. */
-function currencySymbol(currency: string, locale: string): string {
-  const parts = new Intl.NumberFormat(locale, { style: 'currency', currency }).formatToParts(0);
-  return parts.find((p) => p.type === 'currency')?.value ?? currency;
-}
-
 /**
  * The household's prices, or null when prices are hidden: no market, no
  * usable price in it, or not loaded (offline the first time, an older server).
@@ -122,7 +116,7 @@ export function usePrices(): Prices | null {
       market,
       index: priceIndex(loaded.prices),
       format: (r: PriceRange) => formatPriceRange(r, market.currency, locale),
-      symbol: currencySymbol(market.currency, locale),
+      symbol: currencySign(market.currency, locale).symbol,
       marketName: locale === 'fr' ? market.name_fr : market.name_en,
     };
   }, [code, loaded, locale]);
