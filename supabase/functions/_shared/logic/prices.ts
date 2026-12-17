@@ -230,6 +230,21 @@ export function priceTier(perServing: PriceRange | null | undefined): 1 | 2 | 3 
 }
 
 /**
+ * The sign a currency is written with in a language, and which side of the
+ * amount it goes: "€" before in English ("€3"), after in French ("3 €").
+ * Read off a formatted amount, not formatToParts: Hermes on iOS doesn't have
+ * formatToParts for numbers, and calling it aborts the app.
+ */
+export function currencySign(currency: string, locale: string): { symbol: string; first: boolean } {
+  const one = new Intl.NumberFormat(locale, { style: 'currency', currency, minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(1);
+  const at = one.indexOf('1');
+  if (at < 0) return { symbol: currency, first: true };
+  const before = one.slice(0, at).trim();
+  const after = one.slice(at + 1).trim();
+  return before ? { symbol: before, first: true } : { symbol: after || currency, first: false };
+}
+
+/**
  * A range as money: "€2.80–3.40" under 10, whole amounts from 10 ("€42–51"),
  * the low end rounded down and the high end up. One figure when they meet.
  */
@@ -238,18 +253,12 @@ export function formatPriceRange(r: PriceRange, currency: string, locale: string
   const step = whole ? 1 : 0.1;
   const low = Math.floor(r.low / step + 1e-9) * step;
   const high = Math.ceil(r.high / step - 1e-9) * step;
-  const fmt = new Intl.NumberFormat(locale, {
-    style: 'currency',
-    currency,
-    minimumFractionDigits: whole ? 0 : 2,
-    maximumFractionDigits: whole ? 0 : 2,
-  });
+  const digits = { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2 };
+  const fmt = new Intl.NumberFormat(locale, { style: 'currency', currency, ...digits });
   if (fmt.format(low) === fmt.format(high)) return fmt.format(high);
-  // The symbol once: "€2.80–3.40", "2,80–3,40 €".
-  const parts = fmt.formatToParts(high);
-  const number = (v: number) => fmt.formatToParts(v).filter((p) => p.type !== 'currency' && p.type !== 'literal').map((p) => p.value).join('');
-  const symbolFirst = parts.findIndex((p) => p.type === 'currency') < parts.findIndex((p) => p.type === 'integer');
-  const symbol = parts.find((p) => p.type === 'currency')!.value;
-  const span = `${number(low)}–${number(high)}`;
-  return symbolFirst ? `${symbol}${span}` : `${span} ${symbol}`;
+  // The symbol once: "€2.80–3.40", "2,80–3,50 €".
+  const number = new Intl.NumberFormat(locale, digits);
+  const { symbol, first } = currencySign(currency, locale);
+  const span = `${number.format(low)}–${number.format(high)}`;
+  return first ? `${symbol}${span}` : `${span} ${symbol}`;
 }
