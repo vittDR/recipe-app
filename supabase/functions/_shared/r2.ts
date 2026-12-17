@@ -36,7 +36,7 @@ export async function putPhoto(key: string, body: Uint8Array<ArrayBuffer>, conte
 }
 
 /** Every key under a prefix ("u/<household>/"). */
-export async function listKeys(prefix: string): Promise<string[]> {
+async function listKeys(prefix: string): Promise<string[]> {
   const keys: string[] = [];
   let token: string | null = null;
   do {

@@ -1,14 +1,21 @@
 // Sends queued pushes (public.push_outbox) to each person's Web Push
 // subscriptions (the PWA) and native devices (the iOS / Android app, through
-// Expo). Called every minute by pg_cron with the CRON_SECRET; not callable by app users.
-// Secrets: CRON_SECRET, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (mailto:...),
-// and EXPO_ACCESS_TOKEN only if enhanced push security is on for the Expo project.
+// Expo). Called every minute by pg_cron (POST, with the CRON_SECRET); not
+// callable by app users.
+// Secrets: CRON_SECRET; VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY and VAPID_SUBJECT
+// (mailto:...) for Web Push: without all three, Web Push is skipped (logged)
+// and native pushes still go; EXPO_ACCESS_TOKEN only if enhanced push security
+// is on for the Expo project.
 //
 // Delivery (migrations/20261227000001_push_claim.sql): rows are claimed with
 // claim_push_outbox(), a lease (claimed_at) that overlapping runs never share.
 // Each row is marked sent (sent_at, error) as soon as its outcome is known, so
 // a run that dies leaves only its unmarked rows, which the next run claims again
 // once the lease is over (at most MAX_ATTEMPTS tries, then 'gave_up').
+// A row that reached nobody because of a passing failure (a 5xx or 429, a
+// timeout, the network) is handed back for the next run instead, until its
+// last attempt. A row that reached some of its targets is closed (retrying it
+// would repeat the push on those).
 //
 // The duplicate window: a row is sent and then marked. If the run dies between
 // the two, the row goes out once more on its next attempt. For a row with Web
@@ -17,12 +24,16 @@
 // dies in between, its Web Push (already sent) and its batch repeat once.
 // Each run stops starting new rows after RUN_BUDGET_MS and hands the rest back,
 // so it ends well inside the lease and a live run's rows are never reclaimed.
+//
+// Receipts: each ticket Expo accepts is kept (push_receipts, migrations/
+// 20270111000001_edge_quotas.sql); from RECEIPT_DELAY_MS on, a run asks Expo
+// for its receipt and removes the device when it is DeviceNotRegistered.
 
 import webpush from 'npm:web-push@3.6.7';
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.118.0';
-import { json, serve, serviceClient } from '../_shared/http.ts';
+import { hasBearer, json, serve, serviceClient } from '../_shared/http.ts';
 import { pushMessage } from '../_shared/push-messages.ts';
-import { sendExpo, type ExpoMessage } from './expo.ts';
+import { expoReceipts, RECEIPT_CHUNK, sendExpo, type ExpoMessage } from './expo.ts';
 
 const BATCH = 100;
 /** Each Web Push request gives up after this long, so a slow endpoint can't hold the queue. */
@@ -38,6 +49,10 @@ const MAX_ATTEMPTS = 3;
 const RUN_BUDGET_MS = 90_000;
 /** Expo messages per request (Expo's own limit). */
 const EXPO_CHUNK = 100;
+/** Expo has a ticket's receipt ready within about 15 minutes. */
+const RECEIPT_DELAY_MS = 15 * 60_000;
+/** A receipt still not ready after this is given up (Expo keeps them a day). */
+const RECEIPT_GIVE_UP_MS = 24 * 3_600_000;
 
 interface OutboxRow {
   id: number;
@@ -45,6 +60,7 @@ interface OutboxRow {
   kind: string;
   payload: Record<string, unknown> | null;
   created_at: string;
+  attempts: number;
 }
 interface Sub { endpoint: string; user_id: string; p256dh: string; auth: string }
 interface Device { token: string; user_id: string }
@@ -74,18 +90,73 @@ function merge(a: Targets, b: Targets): Targets {
   return { subs: [...a.subs, ...b.subs], devices: [...a.devices, ...b.devices], locale: new Map([...a.locale, ...b.locale]) };
 }
 
-serve(async (req) => {
-  const secret = Deno.env.get('CRON_SECRET');
-  if (!secret || req.headers.get('Authorization') !== `Bearer ${secret}`) {
-    return json({ error: 'forbidden' }, 403);
+let vapid: boolean | null = null;
+/** Whether Web Push can be sent: the three VAPID secrets set and accepted (checked once per instance). */
+function webPushReady(): boolean {
+  if (vapid !== null) return vapid;
+  const subject = Deno.env.get('VAPID_SUBJECT');
+  const publicKey = Deno.env.get('VAPID_PUBLIC_KEY');
+  const privateKey = Deno.env.get('VAPID_PRIVATE_KEY');
+  if (!subject || !publicKey || !privateKey) {
+    console.error('push-dispatch: VAPID_SUBJECT, VAPID_PUBLIC_KEY or VAPID_PRIVATE_KEY not set, Web Push skipped');
+    return (vapid = false);
   }
-  webpush.setVapidDetails(
-    Deno.env.get('VAPID_SUBJECT') ?? 'mailto:admin@example.com',
-    Deno.env.get('VAPID_PUBLIC_KEY')!,
-    Deno.env.get('VAPID_PRIVATE_KEY')!,
-  );
+  try {
+    webpush.setVapidDetails(subject, publicKey, privateKey);
+    return (vapid = true);
+  } catch (e) {
+    console.error('push-dispatch: VAPID secrets rejected, Web Push skipped:', e instanceof Error ? e.message : e);
+    return (vapid = false);
+  }
+}
+
+/** A Web Push failure worth trying again: the push service is down or busy, or it never answered. */
+const transientWebPush = (status: number | undefined) => status === undefined || status === 429 || status >= 500;
+
+/** Reads the receipts of tickets old enough to have one, and drops the devices Expo says are gone. */
+async function readReceipts(admin: SupabaseClient): Promise<{ checked: number; gone: number }> {
+  const now = Date.now();
+  const { data, error } = await admin.from('push_receipts').select('ticket_id, token, created_at')
+    .lt('created_at', new Date(now - RECEIPT_DELAY_MS).toISOString())
+    .order('created_at').limit(RECEIPT_CHUNK);
+  if (error) {
+    console.error('push_receipts', error.message);
+    return { checked: 0, gone: 0 };
+  }
+  if (!data?.length) return { checked: 0, gone: 0 };
+  let receipts: Awaited<ReturnType<typeof expoReceipts>>;
+  try {
+    receipts = await expoReceipts(data.map((r) => r.ticket_id as string));
+  } catch (e) {
+    console.warn('push-dispatch: receipts', String(e));
+    return { checked: 0, gone: 0 };
+  }
+  const done: string[] = [];
+  const goneTokens = new Set<string>();
+  for (const r of data) {
+    const receipt = receipts.get(r.ticket_id as string);
+    if (receipt) {
+      done.push(r.ticket_id as string);
+      if (receipt.gone) goneTokens.add(r.token as string);
+      else if (receipt.error) console.warn('push-dispatch: receipt', receipt.error);
+    } else if (now - Date.parse(r.created_at as string) > RECEIPT_GIVE_UP_MS) done.push(r.ticket_id as string);
+  }
+  if (goneTokens.size) {
+    const { error: goneErr } = await admin.from('push_devices').delete().in('token', [...goneTokens]);
+    if (goneErr) console.error('push_devices cleanup', goneErr.message);
+  }
+  if (done.length) {
+    const { error: delErr } = await admin.from('push_receipts').delete().in('ticket_id', done);
+    if (delErr) console.error('push_receipts cleanup', delErr.message);
+  }
+  return { checked: done.length, gone: goneTokens.size };
+}
+
+serve(async (req) => {
+  if (!(await hasBearer(req, Deno.env.get('CRON_SECRET')))) return json({ error: 'forbidden' }, 403);
   const admin = serviceClient();
   const started = Date.now();
+  const webPush = webPushReady();
 
   // A look at what the claim will most likely return, so the targets are
   // looked up before anything is claimed: if a lookup fails nothing is touched.
@@ -96,7 +167,7 @@ serve(async (req) => {
     .or(`claimed_at.is.null,claimed_at.lt.${leaseOver}`)
     .order('created_at').limit(BATCH);
   if (error) return json({ error: 'outbox_failed' }, 500);
-  if (!candidates?.length) return json({ sent: 0 });
+  if (!candidates?.length) return json({ sent: 0, receipts: await readReceipts(admin) });
   let targets = await lookup(admin, [...new Set(candidates.map((c) => c.user_id as string))]);
   if (!targets) return json({ error: 'lookup_failed' }, 500);
 
@@ -109,7 +180,7 @@ serve(async (req) => {
     return json({ error: 'claim_failed' }, 500);
   }
   const pending = (claimed ?? []) as OutboxRow[];
-  if (!pending.length) return json({ sent: 0 });
+  if (!pending.length) return json({ sent: 0, receipts: await readReceipts(admin) });
 
   /** Gives rows back unsent (the attempt still counts), for the next run. */
   const release = async (ids: number[]) => {
@@ -140,11 +211,25 @@ serve(async (req) => {
     if (e) console.error('push_outbox outcome', ids, e.message);
   };
 
+  /** What became of one row's pushes so far. */
+  interface Outcome { row: OutboxRow; delivered: number; transient: boolean; error: string | null }
   let sent = 0;
+  let retried = 0;
+  /** Closes the row, or hands it back when nothing reached anyone for a passing reason and tries are left. */
+  const settle = async (o: Outcome) => {
+    if (o.delivered === 0 && o.transient && o.row.attempts < MAX_ATTEMPTS) {
+      retried += 1;
+      await release([o.row.id]);
+    } else {
+      await mark([o.row.id], o.error);
+    }
+  };
+
   const gone = new Set<string>();
   const goneTokens = new Set<string>();
-  // Rows with native devices wait for their Expo batch; each keeps its Web Push error, if any.
-  let batch: { item: number; error: string | null; messages: ExpoMessage[] }[] = [];
+  const tickets: { ticket_id: string; token: string }[] = [];
+  // Rows with native devices wait for their Expo batch.
+  let batch: { outcome: Outcome; messages: ExpoMessage[] }[] = [];
   let batchSize = 0;
 
   const flushNative = async () => {
@@ -154,19 +239,25 @@ serve(async (req) => {
     batchSize = 0;
     const results = await sendExpo(current.flatMap((b) => b.messages));
     let k = 0;
-    for (const b of current) {
-      let err = b.error;
-      for (const m of b.messages) {
+    for (const { outcome, messages } of current) {
+      for (const m of messages) {
         const r = results[k++];
-        if (r.ok) sent += 1;
-        else if (r.gone) goneTokens.add(m.to);
-        else err ??= r.error ?? 'expo error';
+        if (r.ok) {
+          sent += 1;
+          outcome.delivered += 1;
+          if (r.ticketId) tickets.push({ ticket_id: r.ticketId, token: m.to });
+        } else if (r.gone) goneTokens.add(m.to);
+        else {
+          outcome.transient ||= r.transient;
+          outcome.error ??= r.error ?? 'expo error';
+        }
       }
-      await mark([b.item], err);
+      await settle(outcome);
     }
   };
 
   let processed = 0;
+  let webSkipped = false;
   const unstarted: number[] = [];
   for (const item of pending) {
     if (Date.now() - started > RUN_BUDGET_MS) {
@@ -175,7 +266,7 @@ serve(async (req) => {
     }
     processed += 1;
     // One bad row (an odd payload, a broken subscription) is marked with its error; the rest go on.
-    let err: string | null = null;
+    const outcome: Outcome = { row: item, delivered: 0, transient: false, error: null };
     let messages: ExpoMessage[] = [];
     try {
       if (Date.now() - Date.parse(item.created_at) > STALE_MS) {
@@ -187,7 +278,12 @@ serve(async (req) => {
         await mark([item.id], null);
         continue;
       }
-      for (const s of subs.filter((x) => x.user_id === item.user_id && !gone.has(x.endpoint))) {
+      const mySubs = subs.filter((x) => x.user_id === item.user_id && !gone.has(x.endpoint));
+      if (mySubs.length && !webPush) {
+        webSkipped = true;
+        outcome.error = 'web push not configured';
+      }
+      for (const s of webPush ? mySubs : []) {
         try {
           await webpush.sendNotification(
             { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
@@ -195,10 +291,14 @@ serve(async (req) => {
             { TTL: 3600, urgency: 'high', timeout: WEB_PUSH_TIMEOUT_MS },
           );
           sent += 1;
+          outcome.delivered += 1;
         } catch (e) {
           const status = (e as { statusCode?: number }).statusCode;
           if (status === 404 || status === 410) gone.add(s.endpoint);
-          else err = String(e).slice(0, 500);
+          else {
+            outcome.transient ||= transientWebPush(status);
+            outcome.error = String(e).slice(0, 500);
+          }
         }
       }
       messages = devices.filter((x) => x.user_id === item.user_id).map((d) => ({
@@ -207,16 +307,16 @@ serve(async (req) => {
       }));
     } catch (e) {
       console.error('push item', item.id, e);
-      err = `failed: ${String(e).slice(0, 480)}`;
-      messages = [];
-    }
-    if (!messages.length) {
-      await mark([item.id], err);
+      await mark([item.id], `failed: ${String(e).slice(0, 480)}`);
       continue;
     }
-    // A row's messages stay in one Expo request, so it is marked as soon as that request returns.
+    if (!messages.length) {
+      await settle(outcome);
+      continue;
+    }
+    // A row's messages stay in one Expo request, so it is settled as soon as that request returns.
     if (batchSize && batchSize + messages.length > EXPO_CHUNK) await flushNative();
-    batch.push({ item: item.id, error: err, messages });
+    batch.push({ outcome, messages });
     batchSize += messages.length;
   }
   await flushNative();
@@ -230,5 +330,10 @@ serve(async (req) => {
     const { error: goneErr } = await admin.from('push_devices').delete().in('token', [...goneTokens]);
     if (goneErr) console.error('push_devices cleanup', goneErr.message);
   }
-  return json({ sent, processed, released: unstarted.length });
-});
+  if (tickets.length) {
+    const { error: ticketErr } = await admin.from('push_receipts').upsert(tickets, { ignoreDuplicates: true });
+    if (ticketErr) console.warn('push_receipts', ticketErr.message); // only the receipt check is lost
+  }
+  const receipts = Date.now() - started < RUN_BUDGET_MS ? await readReceipts(admin) : null;
+  return json({ sent, processed, retried, released: unstarted.length, web_push_skipped: webSkipped, receipts });
+}, { methods: ['POST'] });
