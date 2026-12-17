@@ -7,11 +7,12 @@
 // household's market has prices: France today, not the US).
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { HouseholdPrice, PriceUnit } from '@logic/prices.ts';
-import type { ScannedProduct, Store } from '@logic/sightings.ts';
+import { overpassQuery, storesFromNominatim, storesFromOverpass, type ScannedProduct, type Store } from '@logic/sightings.ts';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
 import { readCache, writeCache } from './cache.ts';
 import { readLocalJson, writeLocalJson } from './storage.ts';
+import { timeoutSignal } from './swipeQueue.ts';
 
 const cacheKey = (household: string) => `household:${household}:prices`;
 
@@ -123,11 +124,49 @@ export async function sightingsToday(userId: string): Promise<number> {
   return count ?? 0;
 }
 
-export const nearbyStores = (lat: number, lon: number) =>
-  call<{ stores: Store[] }>({ action: 'stores', lat, lon }).then((r) => r.stores);
+// --- stores, from OpenStreetMap, asked by the phone itself -----------------------
+// Not through the function: OpenStreetMap's free services turn away shared
+// server addresses (Overpass answers Supabase with 406), while each phone asks
+// from its own, a few times when someone picks a store. Both services ask
+// clients to say who they are.
 
-export const searchStores = (q: string, at: { lat: number; lon: number } | null) =>
-  call<{ stores: Store[] }>({ action: 'search', q, ...(at ?? {}) }).then((r) => r.stores);
+const OSM_HEADERS = { 'User-Agent': 'Dineamite/1.0 (grocery price checks)' };
+/** The main Overpass server, then a second one when it's down or busy. */
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+const NOMINATIM = 'https://nominatim.openstreetmap.org/search';
+
+async function osmJson(url: string, init: RequestInit = {}): Promise<unknown> {
+  const res = await fetch(url, { ...init, headers: { ...OSM_HEADERS, ...(init.headers ?? {}) }, signal: timeoutSignal(15_000) });
+  if (!res.ok) throw new Error(`${new URL(url).host} ${res.status}`);
+  return res.json(); // an Overpass error page is HTML: this throws, and the next server is asked
+}
+
+/** Food shops around the phone, nearest first. */
+export async function nearbyStores(lat: number, lon: number): Promise<Store[]> {
+  let last: unknown = null;
+  for (const server of OVERPASS) {
+    try {
+      const body = await osmJson(server, {
+        method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `data=${encodeURIComponent(overpassQuery(lat, lon))}`,
+      });
+      return storesFromOverpass(body, { lat, lon });
+    } catch (e) {
+      last = e;
+    }
+  }
+  throw last instanceof Error ? last : new Error('overpass');
+}
+
+/** A store by name or address, around the phone first when its position is known. Once per submitted search (Nominatim's usage policy). */
+export async function searchStores(q: string, at: { lat: number; lon: number } | null): Promise<Store[]> {
+  const params = new URLSearchParams({ q, format: 'jsonv2', limit: '20', addressdetails: '0' });
+  if (at) {
+    const d = 0.3;
+    params.set('viewbox', `${at.lon - d},${at.lat + d},${at.lon + d},${at.lat - d}`);
+  }
+  return storesFromNominatim(await osmJson(`${NOMINATIM}?${params}`), at);
+}
 
 export const lookUpBarcode = (barcode: string) =>
   call<{ product: ScannedProduct }>({ action: 'product', barcode }).then((r) => r.product);
