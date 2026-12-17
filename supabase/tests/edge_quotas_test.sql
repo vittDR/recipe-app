@@ -1,4 +1,4 @@
--- Daily edge-function quotas and push receipts (migrations/20270111000001_edge_quotas.sql).
+-- Daily edge-function quotas and push receipts (migrations/20270112000003_edge_quotas.sql).
 \set ON_ERROR_STOP on
 
 create or replace function pg_temp.check(p_ok boolean, p_msg text) returns void language plpgsql as $$

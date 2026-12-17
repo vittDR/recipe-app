@@ -15,14 +15,14 @@ import { View } from 'react-native';
 import Animated, { interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import * as WebBrowser from 'expo-web-browser';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { classifyRow, plateParts } from '@logic/classify.ts';
+import { classifyRow } from '@logic/classify.ts';
 import { dietClassOf } from '@logic/ingredients.ts';
 import { useCatalog, useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { visibleTags } from '@shared/lib/classes.ts';
 import { potCost, usePrices } from '@shared/lib/prices.ts';
-import { myPlate, plateMacros, potOf, scaleLines } from '@shared/lib/portion.ts';
+import { myPlate, plateMacros, potOf, recipeParts, scaleLines } from '@shared/lib/portion.ts';
 import { useRecipeData } from '@shared/lib/recipeView.ts';
 import type { TableAt } from '@shared/lib/portion.ts';
 import { recipeTitle } from '@shared/lib/recipeText.ts';
@@ -104,10 +104,8 @@ export function RecipeView({ id, preview, table, leading, badge, children, botto
     const { recipe, ingredients, portion } = data;
     // What goes in the pot: everyone at the table, each plate scaled part by part.
     const potLines = scaleLines(ingredients, recipe.servings, potOf(portion), catalog);
-    // Carbs, fat and fibre per serving, part by part, from the ingredients.
-    const parts = catalog
-      ? plateParts(ingredients.map((i) => ({ quantity: i.quantity, unit: i.unit, catalog: catalog.find(i.name) })), recipe.servings)
-      : null;
+    // Carbs, fat and fibre per serving, part by part, from the ingredients (as the plates are sized).
+    const parts = catalog ? recipeParts(recipe, ingredients, catalog) : null;
     const fallback = portion ? null : myPlate(recipe, goals);
     const plateServings = portion?.servings ?? (fallback && recipe.kcal_per_serving ? fallback.kcal / recipe.kcal_per_serving : 1);
     // Worked out from the ingredients, steps and tags, like for every recipe (logic/classify.ts).

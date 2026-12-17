@@ -1,4 +1,4 @@
--- Which functions the API roles can call (migrations/20270110000001_security_hardening.sql):
+-- Which functions the API roles can call (migrations/20270112000001_security_hardening.sql):
 -- no security definer function in public is callable by anon; those the app
 -- calls are an explicit list; every one pins its search_path; and a function
 -- made from now on is callable by neither PUBLIC nor anon until granted.

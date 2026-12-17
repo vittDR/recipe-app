@@ -2,7 +2,7 @@
 -- a matched dinner moves with move_meal, one open deck per evening, leaving
 -- hands the household over, create_household_product matches aliases and
 -- refuses another household's id. (choose_match and copy_recipe, unused, were
--- dropped by 20270110000001_security_hardening.sql.)
+-- dropped by 20270112000001_security_hardening.sql.)
 \set ON_ERROR_STOP on
 
 create or replace function pg_temp.act_as(p_user uuid) returns void language plpgsql as $$

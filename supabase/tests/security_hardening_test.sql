@@ -1,5 +1,5 @@
--- Writes the database checks itself (migrations/20270110000001_security_hardening.sql
--- and 20270110000002_indexes_population_retention.sql): who wrote a list line,
+-- Writes the database checks itself (migrations/20270112000001_security_hardening.sql
+-- and 20270112000002_indexes_population_retention.sql): who wrote a list line,
 -- a household's market against its region, addresses in recipes, and what a
 -- test account's reset clears.
 \set ON_ERROR_STOP on

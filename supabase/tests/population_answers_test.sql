@@ -47,7 +47,7 @@ select pg_temp.check(not has_function_privilege('authenticated', 'public.populat
   'not callable from the app');
 
 -- The hourly refresh redoes only what changed since the last one
--- (migrations/20270110000002_indexes_population_retention.sql), with the full rebuild's result.
+-- (migrations/20270112000002_indexes_population_retention.sql), with the full rebuild's result.
 select pg_temp.check(public.refresh_population_stats() = 0, 'nothing changed: nothing to do');
 -- Ula changes an answer in place (the app upserts: no new row), Few takes theirs back, Neo arrives.
 insert into auth.users (id, email, raw_user_meta_data) values

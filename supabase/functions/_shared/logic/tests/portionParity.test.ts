@@ -1,6 +1,6 @@
-// The portion cases logic/portions.ts and the SQL (my_portion() and the
-// functions under it) must agree on: supabase/tests/fixtures/portions.json.
-// portion_parity_test.sql holds the SQL to the same expected numbers.
+// The portion cases of logic/portions.ts: supabase/tests/fixtures/portions.json.
+// The SQL (my_portion(), no longer called by the app) is held to a frozen copy,
+// portions_frozen_sql.json (portion_parity_test.sql).
 // UPDATE_PORTION_FIXTURES=1 rewrites them from portions.ts (check the diff).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

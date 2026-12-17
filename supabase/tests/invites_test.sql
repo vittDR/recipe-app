@@ -1,4 +1,4 @@
--- Invite codes (migrations/20270110000001_security_hardening.sql): ten
+-- Invite codes (migrations/20270112000001_security_hardening.sql): ten
 -- characters, a wrong code answers null and is counted, ten failed tries an
 -- hour, then too_many_attempts; members can't try codes; older six-character
 -- codes still work until they expire.

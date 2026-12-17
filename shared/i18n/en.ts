@@ -379,7 +379,6 @@ export const en = {
     splitPlates: 'On each plate',
     /** A part's bar, read aloud: "Vito ⅗, Lisa ⅖". */
     splitShare: '{name} {share}',
-    aboutGrams: '≈ {n} g',
     grams: '{n} g',
     ingredients: 'Ingredients',
     steps: 'Steps',

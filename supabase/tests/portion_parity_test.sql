@@ -1,8 +1,10 @@
--- The SQL's portions agree with logic/portions.ts (migrations/20261229000001_portion_parity.sql):
--- every case of tests/fixtures/portions.json, against the numbers portions.ts gives
--- (logic/tests/portionParity.test.ts checks the same file).
+-- my_portion() and the functions under it (migrations/20261229000001_portion_parity.sql)
+-- give the numbers they gave when the app stopped calling them: every case of
+-- tests/fixtures/portions_frozen_sql.json, a copy of portions.json as it was then.
+-- The app sizes plates in logic/portions.ts alone now (shared/lib/portion.ts tableFor);
+-- the SQL stays, unchanged, for app versions released before, until it is dropped.
 \set ON_ERROR_STOP on
-\set fixtures `cat tests/fixtures/portions.json`
+\set fixtures `cat tests/fixtures/portions_frozen_sql.json`
 
 create or replace function pg_temp.act_as(p_user uuid) returns void language plpgsql as $$
 begin

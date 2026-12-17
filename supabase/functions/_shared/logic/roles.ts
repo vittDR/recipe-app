@@ -18,7 +18,10 @@ import { isVegetable, traitsOf } from './classify.ts';
 // Draft rules: they fill roles for imported recipes (role_source 'rule') and
 // made the first draft for our own library, where every line was reviewed
 // against the steps (role_source 'confirmed'). Stored on recipe_ingredients.role
-// and recipes.whole; not read by the plate sizer yet.
+// and recipes.whole. The plate sizer reads them: each line is in its role's
+// part of the plate (classify.ts ROLE_PART, linePart), and a whole dish is
+// shared out in one piece (portions.ts WHOLE_LIMITS). Flavour lines stay one
+// serving each, like the rest, for now.
 //
 // Safe fallback: rules can't read a recipe the way a cook does, so a rule that
 // is unsure picks the role that moves the plate least (SCALES_LEAST_FIRST) and

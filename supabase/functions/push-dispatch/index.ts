@@ -26,7 +26,7 @@
 // so it ends well inside the lease and a live run's rows are never reclaimed.
 //
 // Receipts: each ticket Expo accepts is kept (push_receipts, migrations/
-// 20270111000001_edge_quotas.sql); from RECEIPT_DELAY_MS on, a run asks Expo
+// 20270112000003_edge_quotas.sql); from RECEIPT_DELAY_MS on, a run asks Expo
 // for its receipt and removes the device when it is DeviceNotRegistered.
 
 import webpush from 'npm:web-push@3.6.7';

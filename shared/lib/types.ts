@@ -5,6 +5,7 @@ import { DIETS, type Diet, type Mood } from '@logic/deck.ts';
 import type { Aisle, DietClass } from '@logic/ingredients.ts';
 import type { Aim as Goal } from '@logic/macroEstimate.ts';
 import type { Region } from '@logic/region.ts';
+import type { Role } from '@logic/roles.ts';
 
 export { DIETS };
 export type { Aisle, Diet, DietClass, Goal, Mood };
@@ -91,6 +92,8 @@ export interface Recipe {
   translations: Partial<Record<string, { title: string; steps: string[] }>>;
   /** The parts of the dish as served (the turkey in its sauce, the purée), main first; null when not known. */
   components?: Partial<Record<string, string>>[] | null;
+  /** Made as one unit (a quiche, a lasagne): plates take a share of all of it (logic/roles.ts). Null when not set. */
+  whole?: boolean | null;
   source_url: string | null;
   source_name: string | null;
   image_path: string | null;
@@ -128,6 +131,8 @@ export interface RecipeIngredient {
   optional: boolean;
   /** The part of the dish it ends up in: an index into Recipe.components; null for salt, pepper, water. */
   component?: number | null;
+  /** What the line does in the dish (logic/roles.ts): decides its part of the plate; null when not set. */
+  role?: Role | null;
   raw_text: string | null;
   product_id: string | null;
   /** Embedded with INGREDIENT_SELECT (lib/products.ts). */

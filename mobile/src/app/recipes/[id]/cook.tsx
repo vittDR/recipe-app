@@ -5,6 +5,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCatalog, useLive, useWakeLock } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
+import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
 import { fetchPortion, potOf, scaleLines, type Portion } from '@shared/lib/portion.ts';
 import { groupIngredients, ingredientName, loadRecipeLines } from '@shared/lib/products.ts';
@@ -22,6 +23,7 @@ export default function CookingScreen() {
   const insets = useSafeAreaInsets();
   const { linesAmount, stepsText } = useAmount();
   const catalog = useCatalog();
+  const { userId, household, members } = useSession();
   const close = useBack(`/recipes/${id}`);
   const [step, setStep] = useState(0);
   useWakeLock(true);
@@ -31,7 +33,7 @@ export default function CookingScreen() {
       loadRecipeLines(id),
     ]);
     const recipe = must(r) as Recipe;
-    return { recipe, ingredients: lines, portion: await fetchPortion(recipe, lines) };
+    return { recipe, ingredients: lines, portion: await fetchPortion(recipe, lines, { userId: userId!, householdId: household!.id, members }) };
   });
 
   if (!data) return <Spinner full />;

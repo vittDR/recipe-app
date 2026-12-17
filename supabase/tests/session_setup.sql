@@ -1,6 +1,6 @@
 -- Run before each test file (run_local.sh). The tests define their helpers in
 -- pg_temp as postgres and call them as authenticated, but functions made after
--- migrations/20270110000001_security_hardening.sql are executable by nobody
+-- migrations/20270112000001_security_hardening.sql are executable by nobody
 -- until granted. This session's temporary schema gets the old default back.
 \set ON_ERROR_STOP on
 create temp table session_setup ();

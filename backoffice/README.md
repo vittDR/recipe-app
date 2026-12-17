@@ -18,6 +18,26 @@ npm start
 Open the address it prints (`http://localhost:4400/#token=…`). The token changes every start, so only a tab
 opened from that address can use the API.
 
+### Or as a Mac app
+
+To open it like any other app, from the Dock, Launchpad or Spotlight, with no terminal, make the app once:
+
+```bash
+backoffice/mac/build-app.sh
+```
+
+This puts **Dineamite Back Office** in `~/Applications` (pass another folder to put it elsewhere). The first
+time you open it, it asks for the connection string and the database password. The password goes to your
+macOS Keychain, never to a file. After that, opening the app starts the back office and opens it in your
+browser, clicking its Dock icon opens the browser again, and quitting the app stops the server. If it can't
+connect, it offers to change the connection string or the password. The server's output goes to
+`~/Library/Logs/Dineamite Back Office.log`.
+
+It needs Node.js 22.18 or later (from nodejs.org, Homebrew, nvm, Volta or fnm: it finds them all), and runs
+`npm ci` by itself on first launch and after a `git pull` that changed the dependencies. The app points at
+this copy of the repository: if you move the folder, run `build-app.sh` again. `backoffice/mac/launch.sh`
+does the work and can also be run by hand (`start`, `open`, `stop`, `status`).
+
 `DATABASE_URL` comes from Supabase: **Dashboard › Connect › Session pooler**, with the database password
 (**Project Settings › Database**, reset it there if you don't have it). For the local database that
 `npm run test:sql` builds, use `postgresql://postgres:postgres@localhost/dineamite_test` (your user and password).

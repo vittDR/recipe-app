@@ -20,7 +20,7 @@ import { loadHouseholdRecipes } from './library.ts';
 import { loadProposalsMany, type MealForList } from './listProposals.ts';
 import { comingDays, cooksOn, useEveningName } from './plan.ts';
 import { loadDinnersFrom, type PlannedDay } from './planDay.ts';
-import { deckTable, fetchPortion, myPlate, potQuantity } from './portion.ts';
+import { deckTable, type Diners, fetchPortion, myPlate, potQuantity } from './portion.ts';
 import { loadRecipeLines } from './products.ts';
 import { recipeEmoji } from './recipeText.ts';
 import { cap } from './text.ts';
@@ -109,14 +109,15 @@ export async function loadTonight(householdId: string, userId: string, selected:
 }
 
 /** The groceries card: the meals not yet sent to the list, and how many lines (and lines to buy) they make. */
-export async function loadTonightGroceries(householdId: string, unlisted: PlannedMeal[], members: string[], shortDays: readonly string[]) {
+export async function loadTonightGroceries(diners: Diners, unlisted: PlannedMeal[], shortDays: readonly string[]) {
+  const householdId = diners.householdId;
   const ingredients = await loadRecipeLines(unlisted.map((m) => m.recipe_id));
   // One pot: everyone eating, each plate scaled part by part, as on the match screen.
   const byRecipe = groupBy(ingredients, (i) => i.recipe_id);
   const linesOf = (m: PlannedMeal) => byRecipe.get(m.recipe_id) ?? [];
   const [pots, catalog] = await Promise.all([
-    Promise.all(unlisted.map((m) => fetchPortion(m.recipe as Recipe, linesOf(m),
-      m.deck ? deckTable(m.deck) : { eaters: members, extra: null, guests: 0 }))),
+    Promise.all(unlisted.map((m) => fetchPortion(m.recipe as Recipe, linesOf(m), diners,
+      m.deck ? deckTable(m.deck) : { eaters: null, extra: null, guests: 0 }))),
     loadCatalog().catch(() => null),
   ]);
   const lists: MealForList[] = unlisted.map((m, k) => ({
@@ -133,10 +134,10 @@ export async function loadTonightGroceries(householdId: string, unlisted: Planne
   return { meals: lists, total: lines.length, toBuy: lines.filter((l) => l.add).length };
 }
 
-/** My plate of a dinner, as the recipe page works it out (my_portion(), each part scaled to my goals). */
-export async function loadPlate(recipe: Recipe) {
+/** My plate of a dinner, as the recipe page works it out (tableFor, each part scaled to my goals). */
+export async function loadPlate(recipe: Recipe, diners: Diners) {
   const ingredients = await loadRecipeLines(recipe.id);
-  const p = await fetchPortion(recipe, ingredients);
+  const p = await fetchPortion(recipe, ingredients, diners);
   return { recipeId: recipe.id, plate: p && { kcal: p.kcal, protein_g: p.protein_g } };
 }
 
@@ -167,6 +168,8 @@ export function useTonight(requested: string | null | undefined, actions: Tonigh
   const { navigate, setDate, confirm, thumbUrl, debug, dealt } = actions;
   const { t, tn, list, locale } = useI18n();
   const { userId, profile, household, members, memberName, memberColor, goals } = useSession();
+  // Who sizes the plates: me, my household and its members (tableFor).
+  const diners: Diners = useMemo(() => ({ userId: userId ?? '', householdId: household?.id ?? '', members }), [userId, household, members]);
   const save = useSave();
   const labels = useDeckLabels();
   const { data: eaters } = useEaters();
@@ -306,18 +309,18 @@ export function useTonight(requested: string | null | undefined, actions: Tonigh
 
   const { data: groceries } = useLive<{ meals: MealForList[]; total: number; toBuy: number }>(
     unlistedKey ? `tonight-groceries:${unlistedKey}` : null,
-    () => loadTonightGroceries(household!.id, unlisted, members.map((x) => x.user_id), shortDays),
+    () => loadTonightGroceries(diners, unlisted, shortDays),
   );
 
-  // My plate of the evening's dinner, as the recipe page works it out (my_portion(),
+  // My plate of the evening's dinner, as the recipe page works it out (tableFor,
   // each part scaled to my goals), so the two show the same kcal and protein.
   const selectedRecipe = mealOn(selected)?.recipe as Recipe | undefined;
   const goalsKey = goals ? `${goals.dinner_kcal ?? ''}:${goals.dinner_protein_g ?? ''}:${goals.servings ?? ''}` : '';
   const { data: selectedPortion } = useLive<{ recipeId: string; plate: { kcal: number; protein_g: number } | null }>(
     selectedRecipe ? `tonight-plate:${selectedRecipe.id}:${goalsKey}` : null,
-    () => loadPlate(selectedRecipe!),
+    () => loadPlate(selectedRecipe!, diners),
   );
-  /** My plate of a dinner: worked out on the server when loaded, else from the recipe and my goals. */
+  /** My plate of a dinner: the table's when loaded, else from the recipe and my goals. */
   const plateOf = (r: MealRecipe) => (selectedPortion?.recipeId === r.id && selectedPortion.plate ? selectedPortion.plate : myPlate(r, goals));
 
   // Switched in This week: shown at once, saved in the background.

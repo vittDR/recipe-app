@@ -1,8 +1,8 @@
 // The split, read-only. How to serve: one row per part of the dish as served
-// (the turkey in its sauce, the purée, the broccoli) with about how much it
-// weighs once cooked, and a bar shared out between the plates, each person's
-// segment in their colour with their share; for a recipe without parts, its
-// core lines (protein, starch, vegetables) with the pot's amount. Then on each
+// (the turkey in its sauce, the purée, the broccoli) and a bar shared out
+// between the plates, each person's segment in their colour with their share;
+// for a recipe without parts, its core lines (protein, starch, vegetables)
+// with the pot's amount. Then on each
 // plate: kcal, protein, carbs, fat and fibre, two plates to a row.
 import { StyleSheet, View } from 'react-native';
 import { useCatalog } from '@platform/hooks';
@@ -38,25 +38,22 @@ export function PortionSplit({ open, onClose, plates, recipe, ingredients }: {
   const { t, tn, locale } = useI18n();
   const { c } = useTheme();
   const { memberColor } = useSession();
-  const { linesAmount, number } = useAmount();
+  const { linesAmount } = useAmount();
   const catalog = useCatalog();
   const recipeServings = recipe.servings;
   // The guests' plate has no name of its own. Colour = meaning: members in
   // their colour (you, the partner in iris), extra eaters and guests in sage.
   const nameOf = (p: TablePlate) => (p.guests ? t('recipe.splitGuests') : p.name);
   const colorOf = (p: TablePlate) => (p.member ? memberColor(p.id) : c.sage);
-  // Grams once cooked, rounded to 5 g: an estimate, not a weighing.
-  const grams = (g: number) => t('recipe.aboutGrams', { n: number(Math.max(5, Math.round(g / 5) * 5)) });
 
   const shares = componentShares(recipe, ingredients, plates, catalog);
   const rows: ServeRow[] = shares
     ? (recipe.components ?? []).map((names, k) => {
       const parts = plates.map((p) => shares.get(p.id)![k]);
-      const cooked = parts.reduce((sum, part) => sum + (part.grams ?? 0), 0);
       return {
         key: `part:${k}`,
         name: names[locale] ?? names.en ?? Object.values(names)[0] ?? '',
-        amount: cooked > 0 ? grams(cooked) : '',
+        amount: '',
         shares: parts.map((part) => part.share),
       };
     })

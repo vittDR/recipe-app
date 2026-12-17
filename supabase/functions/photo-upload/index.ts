@@ -4,7 +4,7 @@
 // is well under the limit. The file itself is checked here, not what the
 // request says it is: only a WebP or JPEG, at most 2 MB (read up to that and
 // no further). Each household can store DAILY_LIMIT photos a day
-// (take_edge_quota(), migrations/20270111000001_edge_quotas.sql).
+// (take_edge_quota(), migrations/20270112000003_edge_quotas.sql).
 // The key is made here, never taken from the request; a recipe can only point
 // at one under its own household (import-recipe's photoPathAllowed, and the
 // database's own check on recipes.image_path).
