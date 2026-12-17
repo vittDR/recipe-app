@@ -1112,7 +1112,7 @@ export const en = {
     onList: 'On the list',
     details: 'Details',
     aisle: 'Aisle',
-    baseUnit: 'Base unit',
+    baseUnit: 'Price unit',
     units: { kg: 'Kilogram', l: 'Litre', piece: 'Piece' },
     /** After a price: "€0.45 / pc". */
     per: { kg: 'kg', l: 'l', piece: 'pc' },

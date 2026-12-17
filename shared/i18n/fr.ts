@@ -1095,7 +1095,7 @@ export const fr: Dictionary = {
     onList: 'Sur la liste',
     details: 'Informations',
     aisle: 'Rayon',
-    baseUnit: 'Unité de base',
+    baseUnit: 'Unité de prix',
     units: { kg: 'Kilogramme', l: 'Litre', piece: 'Pièce' },
     per: { kg: 'kg', l: 'l', piece: 'pce' },
     reference: 'Prix de référence',
