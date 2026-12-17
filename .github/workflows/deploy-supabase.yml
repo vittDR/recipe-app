@@ -83,7 +83,9 @@ jobs:
           if [ "$DRY_RUN" = true ]; then
             supabase db push --linked --dry-run --password "$SUPABASE_DB_PASSWORD"
           else
-            supabase db push --linked --password "$SUPABASE_DB_PASSWORD"
+            # The CLI asks before applying to production, and CI can't answer:
+            # the run itself is the confirmation (manual, green main, reviewers).
+            supabase db push --linked --yes --password "$SUPABASE_DB_PASSWORD"
           fi
       - name: Deploy functions
         if: inputs.what != 'migrations only' && !inputs.dry_run
@@ -91,5 +93,5 @@ jobs:
           set -euo pipefail
           for f in deal-deck import-recipe push-dispatch delete-account photo-upload price-sightings health-check; do
             echo "== $f"
-            supabase functions deploy "$f" --project-ref "$SUPABASE_PROJECT_REF" --use-api
+            supabase functions deploy "$f" --project-ref "$SUPABASE_PROJECT_REF" --use-api --yes
           done
