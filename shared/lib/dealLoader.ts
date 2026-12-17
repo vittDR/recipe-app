@@ -27,6 +27,7 @@ import { rememberLive } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { loadCardDetails, loadDeck, type DeckData } from './deckData.ts';
+import { useTimeouts } from './useTimeouts.ts';
 
 /** Timing (ms), from the handoff's motion spec. */
 export const DEAL = {
@@ -672,11 +673,6 @@ export function markDealt(id: string, deck: DealtCard[] | null, kind: LoaderKind
   dealt.set(id, { at: Date.now(), deck, kind });
 }
 
-/** The loader that dealt the deck `id` here (the reveal's overline is its own). */
-export function dealtKind(id: string | null | undefined): LoaderKind | null {
-  return (id && dealt.get(id)?.kind) || null;
-}
-
 /** The deck `id` was dealt here a moment ago: its Swipe screen opens on the reveal. */
 export function freshlyDealt(id: string | null | undefined): boolean {
   const d = id ? dealt.get(id) : undefined;
@@ -735,6 +731,7 @@ export function useDealPace(preloadPhoto: (path: string | null) => Promise<void>
   const started = useRef<{ at: number; kind: LoaderKind } | null>(null);
   const [holding, setHolding] = useState(false);
   const [stopAt, setStopAt] = useState<number | null>(null);
+  const later = useTimeouts();
 
   const begin = useCallback((kind: LoaderKind) => {
     started.current = { at: now(), kind };
@@ -767,9 +764,9 @@ export function useDealPace(preloadPhoto: (path: string | null) => Promise<void>
       markDealt(deckId, stop === null ? null : deckAt(kind, stop), kind);
       // Held on screen until the deck's screen is up (the native app keeps Ce soir mounted underneath).
       setHolding(true);
-      setTimeout(() => setHolding(false), 1200);
+      later(() => setHolding(false), 1200);
     }
-  }, [userId, household, preloadPhoto, reduced]);
+  }, [userId, household, preloadPhoto, reduced, later]);
 
   return { holding, stopAt, begin, settle };
 }

@@ -28,7 +28,7 @@ The import connects as its own login, `prices_import`, made by the migration wit
 By hand:
 
 ```bash
-pip install duckdb 'psycopg[binary]'
+pip install -r scripts/prices/requirements.txt
 PRICES_DATABASE_URL=… scripts/prices/open_prices.py --dry-run   # what it would write
 PRICES_DATABASE_URL=… scripts/prices/open_prices.py             # writes it
 ```

@@ -26,6 +26,7 @@ import { myPlate, plateMacros, potOf, recipeParts, scaleLines } from '@shared/li
 import { useRecipeData } from '@shared/lib/recipeView.ts';
 import type { TableAt } from '@shared/lib/portion.ts';
 import { recipeTitle } from '@shared/lib/recipeText.ts';
+import { webUrl } from '@shared/lib/text.ts';
 import type { Recipe } from '@shared/lib/types.ts';
 import { AddToListSheet } from '@/features/groceries/AddToListSheet.tsx';
 import { Icon, IconButton, Press, RecipePhoto, Spinner, T } from '@/components/ui.tsx';
@@ -144,7 +145,8 @@ export function RecipeView({ id, preview, table, leading, badge, children, botto
   const overline = [data.cooked > 0 && tn('recipe.cookedTimes', data.cooked), data.mark?.stars && `★ ${data.mark.stars}`]
     .filter(Boolean).join(' · ');
   const about = classified ? visibleTags(classified.c, classified.diet, t) : [];
-  const sourceUrl = recipe.source_url;
+  // Only a web address opens: the row is shared household data.
+  const sourceUrl = webUrl(recipe.source_url);
 
   return (
     <View style={{ flex: 1, backgroundColor: c.paper }}>

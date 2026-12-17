@@ -172,6 +172,11 @@ export class Catalog {
   /** Names that matched no catalogue name exactly, and what the scan found in them (null: nothing). */
   private contained = new Map<string, CatalogEntry | null>();
 
+  /** Exact match on name/alias (case, accents and plurals aside), nothing else. */
+  exact(name: string): CatalogEntry | undefined {
+    return this.byKey.get(keyOf(name));
+  }
+
   /** Exact match on name/alias, else the longest catalogue name contained in the text. */
   find(name: string): CatalogEntry | undefined {
     const k = keyOf(name);

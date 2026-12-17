@@ -7,6 +7,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DIFFICULTIES, SPECIAL_EQUIPMENT } from '@logic/facets.ts';
 import { useI18n } from '@platform/i18n';
+import { linkIn } from '@shared/lib/pastedLink.ts';
 import { type Draft as ImportDraft, useRecipeImport } from '@shared/lib/recipeImport.ts';
 import {
   Button, Card, Chip, ChipRow, Field, fitText, Icon, Input, List, ListRow, ModeBar, Press, RecipePhoto, SectionHeading, Segmented, Sheet, SheetHeader, Spinner, Switch, T, toast, useBack,
@@ -37,14 +38,17 @@ export default function ImportScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const close = useBack('/recipes');
-  const params = useLocalSearchParams<{ mode?: string; url?: string; text?: string }>();
+  // A share (the web build's share target, the app's share intent) brings a url, a text and a title:
+  // apps put the link in any of them, so the first that holds one, else what was shared.
+  const params = useLocalSearchParams<{ mode?: string; url?: string; text?: string; title?: string }>();
+  const shared = [params.url, params.text, params.title];
   // The draft, reading the link and saving: shared (@shared/lib/recipeImport.ts).
   const {
     catalog, tagCatalog, mode, setReviewing, saved, url, setUrl, draft, busy, notice,
     read, save, form, update, toggleSpecial, write, another, total, canSave, toCheck, summary,
   } = useRecipeImport<PickedPhoto>({
     startTyping: params.mode === 'type',
-    startUrl: params.url ?? params.text ?? '',
+    startUrl: shared.map(linkIn).find(Boolean) ?? shared.find(Boolean) ?? '',
     upload: uploadPhoto,
     onSaved: success,
     toast,

@@ -4,12 +4,17 @@
 // extra_eaters: household_eaters at the table (absent: all of them).
 // guests: people eating here exceptionally, one plain portion each (0 to portions.ts MAX_GUESTS; absent: none).
 
-import { json, readObject, requireMember, rollback, serve, serviceClient } from '../_shared/http.ts';
-import { buildDeck, OCCASIONAL_DAYS, ROTATION_DAYS, type CandidateRecipe, type DeckMember, type Diet, type Mood, type RecipeHistory } from '../_shared/logic/deck.ts';
+import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.118.0';
+import { json, readAll, readObject, requireMember, rollback, serve, serviceClient } from '../_shared/http.ts';
+import {
+  allergyLinesOf, allergyNames, buildDeck, OCCASIONAL_DAYS, ROTATION_DAYS,
+  type CandidateRecipe, type DeckMember, type Diet, type Mood, type RecipeHistory,
+} from '../_shared/logic/deck.ts';
 import { deckFacets, normaliseFilters } from '../_shared/logic/deckFilters.ts';
 import { normaliseEquipment } from '../_shared/logic/facets.ts';
 import {
-  classifyColumns, classifyForStore, completeClassification, isHealthy, seasonOfMonth, TEXT_COLUMNS, type ClassifiableRow,
+  CLASSIFICATION_VERSION, classifyColumns, classifyForStore, completeClassification, hasOptionalPart, isHealthy, seasonOfMonth,
+  TEXT_COLUMNS, type ClassifiableRow, type RecipeClassification,
 } from '../_shared/logic/classify.ts';
 import { Catalog, type CatalogEntry, dietClassOf } from '../_shared/logic/ingredients.ts';
 import { recipeFeatures } from '../_shared/logic/preferences.ts';
@@ -34,6 +39,17 @@ const PANTRY_DAYS = 7;
 const RECIPE_COLUMNS = `id, kcal_per_serving, protein_g_per_serving, household_id, copied_from, ${classifyColumns('product_id', { text: false })}`;
 /** Rows of text fetched at a time for the recipes classified again. */
 const TEXT_BATCH = 200;
+/**
+ * Recipes classified again in one deal, at most (after a catalogue change
+ * every recipe is stale; without a cap the first deal, and every concurrent
+ * one, would redo the whole library). The others are dealt on their stored
+ * classification until a later deal gets to them; one never classified is
+ * left out of this deal. Allergies and diets never depend on it: they read
+ * the lines themselves.
+ */
+const RECLASSIFY_PER_DEAL = 200;
+/** Signals read per eater set (quiz answers, pass reasons, ratings), newest first. */
+const SIGNAL_ROWS = 2000;
 type RecipeRow = Omit<ClassifiableRow, 'recipe_ingredients'> & {
   id: string; kcal_per_serving: number | null; protein_g_per_serving: number | null;
   household_id: string | null; copied_from: string | null;
@@ -42,6 +58,47 @@ type RecipeRow = Omit<ClassifiableRow, 'recipe_ingredients'> & {
 
 /** An embedded to-one row, which PostgREST may give as an object or a one-item array. */
 const one = <T>(v: unknown): T | null => ((Array.isArray(v) ? v[0] : v) ?? null) as T | null;
+
+/**
+ * The ingredient catalogue and the shared items' ingredients change only with
+ * a content release (catalog_version()): kept between requests while their
+ * version holds, so a warm instance doesn't download and index them again.
+ */
+let catalogCache: { version: string; entries: CatalogEntry[]; catalog: Catalog } | null = null;
+let sharedItemsCache: { version: string; ingredientOf: Map<string, string> } | null = null;
+
+type Versions = { ingredients?: string; products?: string } | null;
+
+/** The catalogue, from the cache when its version is unchanged. */
+async function loadCatalog(admin: SupabaseClient, version: string | null): Promise<{ entries: CatalogEntry[]; catalog: Catalog } | { error: { message: string } }> {
+  if (version && catalogCache?.version === version) return catalogCache;
+  const { data, error } = await readAll<CatalogEntry>((from, to) => admin.from('ingredient_catalog').select('*').order('name').range(from, to));
+  if (error) return { error };
+  const loaded = { entries: data, catalog: new Catalog(data, version) };
+  if (version) catalogCache = { version, ...loaded };
+  return loaded;
+}
+
+/** Each shared item's catalogue ingredient (item id -> ingredient), from the cache when the items' version is unchanged. */
+async function loadSharedItems(admin: SupabaseClient, version: string | null): Promise<Map<string, string> | { error: { message: string } }> {
+  if (version && sharedItemsCache?.version === version) return sharedItemsCache.ingredientOf;
+  const { data, error } = await readAll<{ id: string; ingredient: string }>((from, to) => admin.from('products')
+    .select('id, ingredient').is('household_id', null).not('ingredient', 'is', null).order('id').range(from, to));
+  if (error) return { error };
+  const ingredientOf = new Map(data.map((p) => [p.id, p.ingredient]));
+  if (version) sharedItemsCache = { version, ingredientOf };
+  return ingredientOf;
+}
+
+/**
+ * A stored classification worked out with an older catalogue but by the
+ * current rules, complete: good enough to deal on while the recipe waits for
+ * its turn to be classified again (RECLASSIFY_PER_DEAL). Null otherwise.
+ */
+function usableStale(row: ClassifiableRow): RecipeClassification | null {
+  const c = row.classification as RecipeClassification | null | undefined;
+  return c && c.version === CLASSIFICATION_VERSION && (c.without_optional !== undefined || !hasOptionalPart(row)) ? c : null;
+}
 
 /** A query that changes what is dealt failed: no deck rather than a wrong one (e.g. one that ignores allergies). */
 function failed(what: string, error: { message: string }): Response {
@@ -64,6 +121,8 @@ serve(async (req) => {
   if (caller instanceof Response) return caller;
   const { userId, householdId } = caller;
   const admin = serviceClient();
+  // Asked now, answered by the time the catalogue is needed (it decides whether the cached one still holds).
+  const versionsAsked = admin.rpc('catalog_version');
 
   const body = (await readObject(req)) ?? {};
   const mood: Mood = MOODS.includes(body.mood as Mood) ? body.mood as Mood : 'any';
@@ -111,42 +170,60 @@ serve(async (req) => {
 
   // A timestamp, not an evening: what was bought in the last few days is at home now.
   const since = (days: number) => new Date(Date.now() - days * DAY_MS).toISOString();
-  const [goals, rules, swipes, recipes, meals, pantry, catalog, signals, allergies, allergenLinks, groupRows, groupLinks, groupProducts, population, ratings] = await Promise.all([
+  const { data: versions, error: versionErr } = await versionsAsked;
+  if (versionErr) return failed('catalog_version', versionErr);
+  const ingredientsVersion = (versions as Versions)?.ingredients ?? null;
+  const productsVersion = (versions as Versions)?.products ?? null;
+  // Tables that can pass PostgREST's 1,000-row cut are read page by page (readAll), in a stable order.
+  const [goals, rules, swipes, recipes, meals, pantry, catalogLoad, signals, allergies, allergenLinks, groupRows, groupLinks, sharedItems, ownItems, population, ratings] = await Promise.all([
     admin.from('member_goals').select('*').in('user_id', eaters),
     admin.from('taste_rules').select('user_id, kind, value, product_id, group_key').in('user_id', eaters),
     admin.from('swipes').select('user_id, deck_id, recipe_id, verdict, created_at, decks!inner(household_id, mood, filters)')
       .eq('decks.household_id', householdId).order('created_at', { ascending: false }).limit(1000),
-    admin.from('recipes')
+    readAll<RecipeRow>((from, to) => admin.from('recipes')
       .select(RECIPE_COLUMNS)
       // Our own seed recipes and the household's; recipes taken from sites (collection 'web') are hidden.
       .or(`and(household_id.is.null,collection.neq.web),household_id.eq.${householdId}`)
-      .returns<RecipeRow[]>(),
-    admin.from('meals').select('id, recipe_id, for_date, status, deck:decks(who_eating)').eq('household_id', householdId),
+      .order('id').range(from, to)
+      .returns<RecipeRow[]>()),
+    // Every meal: a dish cooked once stays "known" (history), and eaten meals stay signals (faded with age).
+    readAll<{ id: string; recipe_id: string; for_date: string; status: string; deck: unknown }>((from, to) => admin.from('meals')
+      .select('id, recipe_id, for_date, status, deck:decks(who_eating)').eq('household_id', householdId)
+      .order('for_date').order('id').range(from, to)),
     admin.from('grocery_items').select('name, product:products(ingredient)').eq('household_id', householdId)
       .gte('checked_at', since(PANTRY_DAYS)),
-    admin.from('ingredient_catalog').select('*'),
+    loadCatalog(admin, ingredientsVersion),
     // Quiz answers and pairs, pass reasons and ratings (logic/profile.ts).
-    admin.from('taste_signals').select('user_id, recipe_id, other_recipe_id, kind, value, deck_id, meal_id, created_at')
-      .in('user_id', eaters).order('created_at', { ascending: false }).limit(2000),
+    readAll<TasteSignalRow>((from, to) => admin.from('taste_signals')
+      .select('user_id, recipe_id, other_recipe_id, kind, value, deck_id, meal_id, created_at')
+      .in('user_id', eaters).order('created_at', { ascending: false }).order('id').range(from, to), { limit: SIGNAL_ROWS }),
     admin.from('member_allergies').select('user_id, allergen, ingredient, group_key').in('user_id', eaters),
-    admin.from('allergen_ingredients').select('allergen, ingredient'),
+    readAll<{ allergen: string; ingredient: string }>((from, to) => admin.from('allergen_ingredients')
+      .select('allergen, ingredient').order('allergen').order('ingredient').range(from, to)),
     // Rules on a group ("Pork (all)") stand for the shared products of its ingredients.
     admin.from('ingredient_groups').select('key, name_fr, name_en, aliases, position'),
-    admin.from('ingredient_group_members').select('group_key, ingredient'),
-    admin.from('products').select('id, ingredient').is('household_id', null).not('ingredient', 'is', null),
+    readAll<{ group_key: string; ingredient: string }>((from, to) => admin.from('ingredient_group_members')
+      .select('group_key, ingredient').order('group_key').order('ingredient').range(from, to)),
+    loadSharedItems(admin, productsVersion),
+    // The household's own items with an ingredient: what their recipe lines are, for allergies.
+    admin.from('products').select('id, ingredient').eq('household_id', householdId).not('ingredient', 'is', null),
     // What other households thought of each library dish, the eaters left out (logic/population.ts).
     admin.rpc('population_answers', { p_exclude: eaters }),
     // The household's stars and favourites (never another household's).
-    admin.from('household_recipes').select('recipe_id, stars, rated_at, favorite').eq('household_id', householdId),
+    readAll<HouseholdRatingRow & { favorite: boolean }>((from, to) => admin.from('household_recipes')
+      .select('recipe_id, stars, rated_at, favorite').eq('household_id', householdId).order('recipe_id').range(from, to)),
   ]);
-  const queries = { goals, rules, swipes, recipes, meals, pantry, catalog, signals, allergies, allergenLinks, groupRows, groupLinks, groupProducts, ratings };
+  if ('error' in catalogLoad) return failed('ingredient_catalog', catalogLoad.error);
+  if ('error' in sharedItems) return failed('products', sharedItems.error);
+  const queries = { goals, rules, swipes, recipes, meals, pantry, signals, allergies, allergenLinks, groupRows, groupLinks, ownItems, ratings };
   for (const [what, r] of Object.entries(queries)) {
     if (r.error) return failed(what, r.error);
   }
   // Whether each swiped card fit each eater when it was dealt: what lets the diet explain a pass away.
   const swipedDecks = [...new Set((swipes.data ?? []).filter((s) => eaters.includes(s.user_id)).map((s) => s.deck_id as string))];
   const portions = swipedDecks.length
-    ? await admin.from('member_portions').select('deck_id, recipe_id, user_id, fits').in('deck_id', swipedDecks).in('user_id', eaters)
+    ? await readAll<PortionRow>((from, to) => admin.from('member_portions').select('deck_id, recipe_id, user_id, fits')
+      .in('deck_id', swipedDecks).in('user_id', eaters).order('deck_id').order('recipe_id').order('user_id').range(from, to))
     : { data: [], error: null };
   if (portions.error) return failed('member_portions', portions.error);
 
@@ -154,25 +231,39 @@ serve(async (req) => {
   if (population.error) console.warn('population_answers', population.error.message);
   const effects = effectsFromSums(population.error ? null : population.data as Record<string, [number, number]> | null);
   // A household's copy of a library dish starts where the dish does.
-  for (const r of recipes.data ?? []) {
+  for (const r of recipes.data) {
     const e = r.copied_from ? effects.get(r.copied_from as string) : undefined;
     if (e !== undefined) effects.set(r.id, e);
   }
   const featureMean = populationMean(effects);
 
-  const groups = groupsFrom(groupRows.data ?? [], groupLinks.data ?? []);
-  const productOfIngredient = new Map((groupProducts.data ?? []).map((p) => [p.ingredient as string, p.id as string]));
+  const groups = groupsFrom(groupRows.data ?? [], groupLinks.data);
+  const productOfIngredient = new Map<string, string>();
+  for (const [id, ingredient] of sharedItems) productOfIngredient.set(ingredient, id);
   const productIdsOf = (rs: { product_id: string | null; group_key: string | null }[]) =>
     ruleProductIds(rs, groups, (i) => productOfIngredient.get(i));
+  // Each item's ingredient, shared items and the household's own: how a line saved under an item's name is read for allergies.
+  const ownIngredientOf = new Map((ownItems.data ?? []).map((p) => [p.id as string, p.ingredient as string]));
+  const ingredientOfItem = (id: string | null) => (id ? sharedItems.get(id) ?? ownIngredientOf.get(id) ?? null : null);
 
-  const { data: versions, error: versionErr } = await admin.rpc('catalog_version');
-  if (versionErr) return failed('catalog_version', versionErr);
-  const ingredientCatalog = new Catalog((catalog.data ?? []) as CatalogEntry[], (versions as { ingredients?: string } | null)?.ingredients ?? null);
+  const ingredientCatalog = catalogLoad.catalog;
   // The recipes to classify again (rules or catalogue changed, never classified):
-  // their steps and translations, which the rest never needs.
-  const stale = (recipes.data ?? []).filter((r) => !completeClassification(r as unknown as ClassifiableRow, ingredientCatalog));
-  for (let i = 0; i < stale.length; i += TEXT_BATCH) {
-    const batch = stale.slice(i, i + TEXT_BATCH);
+  // their steps and translations, which the rest never needs. One with nothing
+  // usable stored (never classified, or under older rules) is always classified,
+  // so no deal leaves recipes out; refreshing one whose stored classification
+  // is still usable waits, at most RECLASSIFY_PER_DEAL a deal, the household's first.
+  const stale = recipes.data.filter((r) => !completeClassification(r as unknown as ClassifiableRow, ingredientCatalog));
+  const usable = (r: RecipeRow) => usableStale(r as unknown as ClassifiableRow) !== null;
+  stale.sort((a, b) => Number(usable(a)) - Number(usable(b)) || Number(a.household_id === null) - Number(b.household_id === null));
+  const mustClassify = stale.filter((r) => !usable(r)).length;
+  const reclassify = stale.slice(0, Math.max(mustClassify, RECLASSIFY_PER_DEAL));
+  const reclassified = new Set(reclassify.map((r) => r.id));
+  const staleIds = new Set(stale.map((r) => r.id));
+  if (stale.length > reclassify.length) {
+    console.warn(`deal-deck: ${stale.length - reclassify.length} stale classifications left for later deals`);
+  }
+  for (let i = 0; i < reclassify.length; i += TEXT_BATCH) {
+    const batch = reclassify.slice(i, i + TEXT_BATCH);
     const { data: texts, error: textErr } = await admin.from('recipes').select(`id, ${TEXT_COLUMNS}`).in('id', batch.map((r) => r.id));
     if (textErr) return failed('recipe text', textErr);
     const byId = new Map((texts ?? []).map((t) => [t.id as string, t]));
@@ -182,8 +273,12 @@ serve(async (req) => {
   const fresh: { id: string; classification: unknown; classified_with: string }[] = [];
 
   // Seed recipes the household copied are replaced by their copy.
-  const copied = new Set((recipes.data ?? []).filter((r) => r.copied_from).map((r) => r.copied_from as string));
-  const library = (recipes.data ?? []).filter((r) => !(r.household_id === null && copied.has(r.id)));
+  const copied = new Set(recipes.data.filter((r) => r.copied_from).map((r) => r.copied_from as string));
+  // Every recipe is either classified now or has a usable classification stored.
+  const library = recipes.data.filter((r) => !(r.household_id === null && copied.has(r.id))
+    && (reclassified.has(r.id) || !staleIds.has(r.id) || usable(r)));
+  // Each allergy list with every name its ingredients go by (French, aliases): lines are written in any of them.
+  const allergyEntry = (name: string) => ingredientCatalog.exact(name);
 
   const featuresById = new Map<string, string[]>();
   // Plates (logic/plate.ts): what each eater's style model scores, and reads their signals on.
@@ -193,11 +288,12 @@ serve(async (req) => {
     const names = ings.filter((i) => !i.is_staple).map((i) => i.name.toLowerCase());
     const required = ings.filter((i) => !i.optional);
     const optional = ings.filter((i) => i.optional);
-    // What the dish is, from its ingredients, steps and tags (logic/classify.ts).
+    // What the dish is, from its ingredients, steps and tags (logic/classify.ts): stored when fresh,
+    // worked out again for the stale ones this deal takes on, the stored one for the others.
     const row = r as unknown as ClassifiableRow;
     const stored = completeClassification(row, ingredientCatalog);
-    const classification = stored ?? classifyForStore(row, ingredientCatalog);
-    if (ingredientCatalog.version && !stored) {
+    const classification = stored ?? (reclassified.has(r.id) ? classifyForStore(row, ingredientCatalog) : usableStale(row)!);
+    if (ingredientCatalog.version && !stored && reclassified.has(r.id)) {
       fresh.push({ id: r.id, classification, classified_with: ingredientCatalog.version });
     }
     const features = recipeFeatures(r.tags ?? [], ings, classification);
@@ -210,7 +306,8 @@ serve(async (req) => {
       platesById.set(r.copied_from as string, plates);
     }
     return {
-      allIngredients: ings.map((i) => i.name.toLowerCase()),
+      // Every line as allergies read it: as written, as the catalogue reads it, and its item's ingredient.
+      ...allergyLinesOf(ings.map((i) => ({ name: i.name, productIngredient: ingredientOfItem(i.product_id) })), ingredientCatalog),
       id: r.id,
       title: r.title,
       tags: r.tags ?? [],
@@ -285,7 +382,7 @@ serve(async (req) => {
       never: productIdsOf(mine.filter((x) => x.kind === 'never')),
       loves: productIdsOf(mine.filter((x) => x.kind === 'love')),
       diet,
-      allergies: (allergies.data ?? []).filter((a) => a.user_id === uid).flatMap(allergyIngredients),
+      allergies: allergyNames((allergies.data ?? []).filter((a) => a.user_id === uid).flatMap(allergyIngredients), allergyEntry),
       weights,
       profile,
       // How often they want each dish (logic/style.ts): what the deck scores on.
@@ -366,8 +463,8 @@ serve(async (req) => {
     extraEaters: extraEaters.map((e) => ({
       never: ((e.taste_rules ?? []) as { kind: string; product_id: string | null }[])
         .flatMap((r) => (r.kind === 'never' && r.product_id ? [r.product_id] : [])),
-      allergies: ((e.member_allergies ?? []) as { allergen: string | null; group_key: string | null }[])
-        .flatMap((a) => allergyIngredients(a)),
+      allergies: allergyNames(((e.member_allergies ?? []) as { allergen: string | null; group_key: string | null }[])
+        .flatMap((a) => allergyIngredients(a)), allergyEntry),
     })),
     // Recipe lines are named by catalogue ingredient ("chicken breast"); list
     // lines by their French product name, so compare on the product's ingredient.

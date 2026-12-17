@@ -154,5 +154,5 @@ See `screens/screens.json` for links and canvas names; PNGs in `screens/png/`.
 - **Deciding a future day:** the entry point (from This week in the existing app?) and whether a future deck follows the same one-deck rule per date.
 - **"Juste moi" decks:** does a solo deck decide the evening for the household, or only for that person?
 - **Category list:** the definitive list of "Envies" categories and which ones the recipe tag inference can produce.
-- **Photo-recipe scan:** the "Photographier une recette" option has no screen yet (needs OCR); it currently falls back to the manual form.
+- **Photo-recipe scan (not built):** there is no "Photographier une recette" option, no screen and no OCR in the app; it stays a backlog idea (README, "Not built yet").
 - **Partner notifications:** copy and timing for "P a lancé le deck" and the nudge.

@@ -14,14 +14,22 @@ export type Client = pg.PoolClient;
 export function connectionOptions(config: Config): pg.ClientConfig {
   const url = new URL(config.databaseUrl);
   const remote = url.hostname.includes('supabase') || config.env === 'prod';
+  // Prod is only reached over a verified connection: without the CA anyone on
+  // the path could stand in for the database and read the postgres password.
+  if (config.env === 'prod' && !config.ca) {
+    throw new Error(
+      `Refusing to connect to ${config.target} (prod) without verifying its TLS certificate. ` +
+        'Download the CA (Dashboard › Database › SSL configuration) and set BACKOFFICE_DB_CA to its path (backoffice/README.md).',
+    );
+  }
   // node-postgres lets sslmode in the address override the ssl option: drop it.
   url.searchParams.delete('sslmode');
   return {
     connectionString: url.toString(),
     application_name: 'dineamite-backoffice',
     statement_timeout: 20_000,
-    // Supabase signs its certificates with its own CA (Dashboard › Database ›
-    // SSL configuration). Without it the connection is encrypted but not verified.
+    // Supabase signs its certificates with its own CA. Prod always has it (above);
+    // the dev project without it is encrypted but not verified; local is plain.
     ssl: !remote ? undefined : config.ca ? { ca: config.ca } : { rejectUnauthorized: false },
   };
 }

@@ -6,7 +6,7 @@
 // filter every deck they eat from.
 import { productName, searchGroups, type IngredientGroup, type Product } from '@logic/products.ts';
 import { regionalAllergens, type Allergen, type AllergenRegionRow, type Region } from '@logic/region.ts';
-import { useLive } from '@platform/hooks';
+import { reloadLive, useLive, type LiveTable } from '@platform/hooks';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
 import {
@@ -59,7 +59,7 @@ export function allergyLabel(
 
 /** Everyone's allergies in the household (they cook for each other), and the allergen list for its region. */
 export function useAllergies() {
-  const { household } = useSession();
+  const { household, members } = useSession();
   const region = useRegion();
   return useLive<{ allergens: Allergen[]; mine: MemberAllergy[] }>(`allergies:${household!.id}:${region}`, async () => {
     const [allergens, m] = await Promise.all([
@@ -67,7 +67,24 @@ export function useAllergies() {
       supabase.from('member_allergies').select(ALLERGY_COLUMNS).order('created_at'),
     ]);
     return { allergens, mine: must(m) as MemberAllergy[] };
-  }, [{ table: 'member_allergies' }]);
+  }, allergyChanges(members.map((m) => m.user_id)));
+}
+
+/**
+ * Realtime on these people's allergies. Inserts only: deletes can't be
+ * filtered (an unfiltered subscription hears every household's), so a delete
+ * shows on this phone right away (removeAllergy) and on the others when they
+ * come back to the foreground or load again.
+ */
+export function allergyChanges(userIds: string[]): LiveTable[] {
+  return userIds.length ? [{ table: 'member_allergies', event: 'INSERT', filter: `user_id=in.(${userIds.join(',')})` }] : [];
+}
+
+/** Deletes allergies: shown at once by `useAllergies`' `set`; this reloads the household's other views of them. */
+export async function deleteAllergies(ids: string[]): Promise<{ error: { message: string } | null }> {
+  const { error } = await supabase.from('member_allergies').delete().in('id', ids);
+  reloadLive('people:');
+  return { error };
 }
 
 /** One chip as it stands: on or off, and what it toggles. */
@@ -112,7 +129,7 @@ export function useNoEat(query: string, onError: () => void) {
   const removeAllergies = async (rows: MemberAllergy[]) => {
     const ids = rows.map((r) => r.id);
     setAllergies((d) => d && { ...d, mine: d.mine.filter((x) => !ids.includes(x.id)) });
-    const { error } = await supabase.from('member_allergies').delete().in('id', ids);
+    const { error } = await deleteAllergies(ids);
     if (error) onError();
   };
 

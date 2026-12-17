@@ -10,7 +10,7 @@ import { useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
-import { allergyLabel, useAllergies, useNoEat, type MemberAllergy, type NoEatExtra } from '@shared/lib/noEat.ts';
+import { allergyLabel, deleteAllergies, useAllergies, useNoEat, type MemberAllergy, type NoEatExtra } from '@shared/lib/noEat.ts';
 import { groupName, searchProducts, useGroceryCatalog, useIngredientGroups } from '@shared/lib/products.ts';
 import { Avatar, Card, Chip, ChipRow, Icon, Press, SearchField, Section, Sheet, SheetHeader, T, Tag, toast } from '@/components/ui.tsx';
 import { StepGroup } from '@/features/onboarding/Step.tsx';
@@ -76,7 +76,7 @@ function AllergiesSheet({ open, onClose, label }: { open: boolean; onClose: () =
   };
   const remove = async (a: MemberAllergy) => {
     set((d) => d && { ...d, mine: d.mine.filter((x) => x.id !== a.id) });
-    await save(supabase.from('member_allergies').delete().eq('id', a.id));
+    await save(deleteAllergies([a.id]));
   };
 
   // Catalogue items that stand for an ingredient, not already chosen.

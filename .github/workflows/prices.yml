@@ -8,15 +8,21 @@ on:
     - cron: '41 3 * * 1'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   import:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - run: pip install duckdb 'psycopg[binary]'
+          cache: pip
+          cache-dependency-path: scripts/prices/requirements.txt
+      - run: pip install -r scripts/prices/requirements.txt
       - name: Import Open Prices
         env:
           PRICES_DATABASE_URL: ${{ secrets.PRICES_DATABASE_URL }}

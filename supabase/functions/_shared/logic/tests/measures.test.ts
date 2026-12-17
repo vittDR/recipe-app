@@ -226,7 +226,7 @@ test('forRegion: a region\'s own pack size, else the EU\'s in its measures', () 
 
 test('packSizeColumns: the EU\'s in the columns, another region\'s in product_regions', () => {
   const d = { default_qty: 1, default_unit: 'lb', suggested_units: ['lb', 'oz'] };
-  const row = { region: 'us', default_unit: 'lb', default_qty: 1, suggested_units: ['lb', 'oz'], listed: true };
+  const row = { region: 'us' as const, default_unit: 'lb', default_qty: 1, suggested_units: ['lb', 'oz'], listed: true };
   assert.deepEqual(packSizeColumns({ household_id: null }, 'eu', d), { product: d, region: null });
   assert.deepEqual(packSizeColumns({ household_id: null, product_regions: [{ ...row, default_unit: 'oz' }] }, 'us', d), { product: {}, region: row });
   assert.deepEqual(packSizeColumns({ household_id: null, product_regions: [{ ...row, listed: false }] }, 'us', d),

@@ -91,10 +91,6 @@ export const unitDef = (unit: string | null | undefined): UnitDef | undefined =>
   return u ? DEFS[u] : undefined;
 };
 
-export const isShopUnit = (unit: string | null | undefined) => !!unitDef(unit)?.shop;
-/** A list unit in either system (g or lb, a can...). */
-export const isAnyShopUnit = (unit: string | null | undefined) => { const d = unitDef(unit); return !!(d?.shop || d?.usShop); };
-
 /** Grams or millilitres in one of a unit of fixed size (g, kg, ml, l, tbsp, tsp, pinch, cup, oz, lb); undefined otherwise. */
 export const unitFactor = (unit: string | null | undefined): number | undefined => unitDef(unit)?.factor;
 

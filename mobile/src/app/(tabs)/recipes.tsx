@@ -10,13 +10,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fitsDiet } from '@logic/deck.ts';
 import { RECIPE_FILTERS, type RecipeFilter } from '@logic/facets.ts';
 import { dietClassOf } from '@logic/ingredients.ts';
-import { todayIn, useCatalog, useLive } from '@platform/hooks';
+import { SEARCH_DEBOUNCE_MS, todayIn, useCatalog, useDebounced } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
-import { must, supabase } from '@platform/supabase';
 import { useDiet } from '@shared/lib/diet.ts';
 import { effortLabels } from '@shared/lib/facets.ts';
-import { dailyOrder, LIBRARY_FILTERS, LIBRARY_SELECT, searchLibrary, type LibraryFilter, type LibraryRow } from '@shared/lib/library.ts';
+import { dailyOrder, LIBRARY_FILTERS, searchLibrary, useLibrary, type LibraryFilter } from '@shared/lib/library.ts';
 import { myPlate } from '@shared/lib/portion.ts';
 import { recipeTitle } from '@shared/lib/recipeText.ts';
 import { toggled } from '@shared/lib/sets.ts';
@@ -65,15 +64,15 @@ export default function RecipesScreen() {
   const { household, goals } = useSession();
   const { tags } = useTags(household!.id);
   const [query, setQuery] = useState('');
+  // Filtering 1,000+ recipes waits for typing to pause.
+  const search = useDebounced(query, SEARCH_DEBOUNCE_MS);
   const [filter, setFilter] = useState<LibraryFilter>('all');
   const [facets, setFacets] = useState<Set<RecipeFilter>>(new Set());
   const catalog = useCatalog();
   const [adding, setAdding] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
-  const { data, loading, reload } = useLive<LibraryRow[]>(`recipes:${household!.id}`, async () =>
-    must(await supabase.from('library_recipes').select(LIBRARY_SELECT).order('created_at', { ascending: false })) as LibraryRow[],
-  [{ table: 'recipes', filter: `household_id=eq.${household!.id}` }]);
+  const { data, loading, reload } = useLibrary(household!.id);
 
   // Per render, not memoised: the day changes at midnight with the screen open.
   const day = todayIn(household!.timezone);
@@ -87,8 +86,8 @@ export default function RecipesScreen() {
   const facetChoices = RECIPE_FILTERS.filter((f) => !(diet === 'vegetarian' && (f === 'veggie' || f === 'fish')));
 
   const shown = useMemo(
-    () => (catalog ? searchLibrary(ordered, { query, filter, facets, catalog, tags }) : []),
-    [ordered, query, filter, facets, catalog, tags],
+    () => (catalog ? searchLibrary(ordered, { query: search, filter, facets, catalog, tags }) : []),
+    [ordered, search, filter, facets, catalog, tags],
   );
 
   const toggle = (f: RecipeFilter) => setFacets((cur) => toggled(cur, f));

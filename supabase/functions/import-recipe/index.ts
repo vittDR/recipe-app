@@ -3,8 +3,9 @@
 //                                   returns it for review (nothing is saved).
 //                                   Instagram and TikTok posts have none: their
 //                                   caption is read instead (logic/social.ts), and
-//                                   only if that fails and ANTHROPIC_API_KEY is set,
-//                                   by Claude (ai.ts).
+//                                   only if that fails and the AI read is switched on
+//                                   (ANTHROPIC_API_KEY and AI_IMPORT_ENABLED=true),
+//                                   by Claude (ai.ts), within a daily limit per person.
 //   { action: 'save', recipe }   -> normalises ingredients against the
 //                                   catalogue, estimates macros from them and
 //                                   saves the recipe to the caller's household.
@@ -12,6 +13,14 @@
 // caption holds no recipe { error: 'no_caption_recipe' }, and the app falls back
 // to typing the recipe in. Every address fetched, share-link redirects included,
 // goes through the same checks (fetchFinal).
+// Previews are cached in ai_cache (per page, or per post for Instagram and
+// TikTok); "no recipe here" is remembered for NEGATIVE_TTL_MS, so the same
+// post isn't fetched or read by Claude again meanwhile.
+//
+// Secrets: IMPORT_ALLOW_UNCHECKED_DNS=true lets fetches go ahead when the
+// runtime can't resolve host names (Deno.resolveDns missing or not permitted).
+// Without it such fetches are refused (fetch_failed / dns_unavailable): the
+// address check is what keeps imports off private networks.
 
 import { json, readObject, requireMember, rollback, serve, serviceClient, type Caller } from '../_shared/http.ts';
 import { classifyRecipe } from '../_shared/logic/classify.ts';
@@ -21,7 +30,10 @@ import {
   instagramEmbedUrl, instagramPostFromEmbed, recipeFromCaption, socialPlatform, tiktokPostFromPage,
   type SocialPlatform, type SocialPost,
 } from '../_shared/logic/social.ts';
-import { aiEnabled, aiRecipeFromCaption } from './ai.ts';
+import { aiDailyLimit, aiEnabled, aiRecipeFromCaption } from './ai.ts';
+import {
+  decodeHtml, ipv4, isHttpUrl, isPrivateIpv4, isPrivateIpv6, isPublicHttpUrl, looksLikeHtml, photoPathAllowed, postKey,
+} from './web.ts';
 import { DIFFICULTIES, normaliseEquipment, type Difficulty, type Equipment } from '../_shared/logic/facets.ts';
 import {
   Catalog, estimateMacros, parseIngredientLine, type CatalogEntry, type NormalisedIngredient,
@@ -32,6 +44,15 @@ const FETCH_TIMEOUT_MS = 10_000;
 const MAX_HTML_BYTES = 3_000_000;
 /** Redirects followed, each checked like the first address. */
 const MAX_REDIRECTS = 5;
+/** How long a page or post known to hold no recipe is answered from the cache. */
+const NEGATIVE_TTL_MS = 24 * 3_600_000;
+/** Limits on a saved recipe (title: 200 characters). */
+const MAX_LINES = 150;
+const MAX_STEPS = 60;
+const MAX_TAGS = 60;
+const MAX_TEXT = 500;
+const MAX_STEP_TEXT = 2000;
+const MAX_URL = 2048;
 type Source = 'web' | 'instagram' | 'tiktok' | 'photo' | 'typed' | 'ai';
 
 interface SaveBody {
@@ -75,34 +96,7 @@ async function sha256(s: string): Promise<string> {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-/** An IPv4 address written as one ("10.0.0.1"), as its four numbers. */
-function ipv4(h: string): number[] | null {
-  const m = h.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
-  if (!m) return null;
-  const parts = m.slice(1).map(Number);
-  return parts.every((n) => n <= 255) ? parts : null;
-}
-
-function isPrivateIpv4([a, b]: number[]): boolean {
-  return a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31)
-    || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || a >= 224;
-}
-
-/** An IPv6 address that isn't on the public internet: loopback, unspecified, unique-local, link-local, mapped/translated IPv4. */
-function isPrivateIpv6(addr: string): boolean {
-  const a = addr.toLowerCase();
-  if (a === '::' || a === '::1') return true;
-  const mapped = a.match(/^(?:::ffff:|64:ff9b::)(\d+\.\d+\.\d+\.\d+)$/);
-  if (mapped) {
-    const v4 = ipv4(mapped[1]);
-    return !v4 || isPrivateIpv4(v4);
-  }
-  if (a.startsWith('::ffff:') || a.startsWith('64:ff9b:')) return true; // mapped, written in hex: refuse
-  const first = parseInt(a.split(':')[0] || '0', 16);
-  return (first & 0xfe00) === 0xfc00 // fc00::/7
-    || (first & 0xffc0) === 0xfe80 // fe80::/10
-    || (first & 0xff00) === 0xff00; // multicast
-}
+class FetchError extends Error {}
 
 let dnsUnavailableLogged = false;
 
@@ -110,20 +104,28 @@ let dnsUnavailableLogged = false;
  * Whether the host's addresses are all public, looked up before each request
  * (a public name can point at 10.0.0.1 or the cloud metadata address). An IP
  * literal was already checked by isPublicHttpUrl. When the runtime can't
- * resolve names at all, the request goes ahead (logged once) rather than
- * breaking every import; a name with no address here isn't fetched.
+ * resolve names at all, nothing is fetched (FetchError dns_unavailable,
+ * logged once) unless IMPORT_ALLOW_UNCHECKED_DNS=true; a name with no address
+ * here isn't fetched.
  * What remains is DNS rebinding between this lookup and fetch's own, which
  * needs an attacker-run DNS server with a near-zero TTL.
  */
+/** No lookup possible: refused, unless the owner opted out of the check. */
+function unchecked(why: string): boolean {
+  const allow = Deno.env.get('IMPORT_ALLOW_UNCHECKED_DNS') === 'true';
+  if (!dnsUnavailableLogged) {
+    console.error(`import-recipe: ${why}, host addresses can't be checked; ${allow ? 'fetching anyway (IMPORT_ALLOW_UNCHECKED_DNS)' : 'refusing to fetch'}`);
+  }
+  dnsUnavailableLogged = true;
+  if (!allow) throw new FetchError('dns_unavailable');
+  return true;
+}
+
 async function resolvesPublic(hostname: string): Promise<boolean> {
   const h = hostname.toLowerCase().replace(/\.$/, '');
   if (ipv4(h)) return true;
   const resolve = (Deno as { resolveDns?: typeof Deno.resolveDns }).resolveDns;
-  if (typeof resolve !== 'function') {
-    if (!dnsUnavailableLogged) console.warn('import-recipe: Deno.resolveDns unavailable, host addresses not checked');
-    dnsUnavailableLogged = true;
-    return true;
-  }
+  if (typeof resolve !== 'function') return unchecked('Deno.resolveDns unavailable');
   const lookup = async (type: 'A' | 'AAAA'): Promise<string[] | null> => {
     try {
       return await resolve(h, type);
@@ -135,43 +137,13 @@ async function resolvesPublic(hostname: string): Promise<boolean> {
     }
   };
   const [a, aaaa] = await Promise.all([lookup('A'), lookup('AAAA')]);
-  if (a === null && aaaa === null) {
-    if (!dnsUnavailableLogged) console.warn('import-recipe: DNS lookups not permitted, host addresses not checked');
-    dnsUnavailableLogged = true;
-    return true;
-  }
+  if (a === null && aaaa === null) return unchecked('DNS lookups not permitted');
   // No address at all (or one family failing and the other empty): not fetched,
   // since fetch's own lookup could still find one this one didn't see.
   if (!(a ?? []).length && !(aaaa ?? []).length) return false;
   return (a ?? []).every((ip) => { const v4 = ipv4(ip); return !!v4 && !isPrivateIpv4(v4); })
     && (aaaa ?? []).every((ip) => !isPrivateIpv6(ip));
 }
-
-/**
- * Public http(s) pages only: no localhost, internal names or private-network
- * addresses (the URL parser has already turned "0x7f.1" or "2130706433" into
- * 127.0.0.1). The name's addresses are checked separately, before each
- * request (resolvesPublic).
- */
-function isPublicHttpUrl(s: unknown): s is string {
-  if (typeof s !== 'string') return false;
-  try {
-    const u = new URL(s.trim());
-    if (u.protocol !== 'https:' && u.protocol !== 'http:') return false;
-    if (u.username || u.password) return false;
-    const h = u.hostname.toLowerCase().replace(/\.$/, '');
-    // No IPv6 literals at all (::1, fc00::/7, fe80::/10, ::ffff:10.0.0.1…): recipe sites have names.
-    if (h.startsWith('[') || h.includes(':')) return false;
-    const v4 = ipv4(h);
-    if (v4) return !isPrivateIpv4(v4);
-    if (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local') || h.endsWith('.internal')) return false;
-    return h.includes('.');
-  } catch {
-    return false;
-  }
-}
-
-class FetchError extends Error {}
 
 async function fetchPage(url: string): Promise<string> {
   return (await fetchFinal(url)).html;
@@ -215,7 +187,8 @@ async function fetchFinal(start: string): Promise<{ html: string; url: string }>
     await res.body?.cancel();
     throw new FetchError(`status_${res.status}`);
   }
-  const type = (res.headers.get('Content-Type') ?? '').split(';')[0].trim().toLowerCase();
+  const contentType = res.headers.get('Content-Type');
+  const type = (contentType ?? '').split(';')[0].trim().toLowerCase();
   if (type && type !== 'text/html' && type !== 'application/xhtml+xml') {
     await res.body?.cancel();
     throw new FetchError('not_html');
@@ -236,7 +209,9 @@ async function fetchFinal(start: string): Promise<{ html: string; url: string }>
   const all = new Uint8Array(bytes);
   let at = 0;
   for (const c of chunks) { all.set(c, at); at += c.length; }
-  return { html: new TextDecoder().decode(all), url };
+  // No Content-Type at all: read only if it starts like an HTML page.
+  if (!type && !looksLikeHtml(all)) throw new FetchError('not_html');
+  return { html: decodeHtml(all, contentType), url };
 }
 
 /** The post's caption, picture and author, and the post's own address. */
@@ -262,24 +237,35 @@ function fetchFailure(e: unknown, where: string): Response {
   return json({ error: 'fetch_failed', detail }, 502);
 }
 
-/** A preview read before (ai_cache), as the app gets it; null when there is none or the cache can't be read. */
-async function fromCache(admin: ReturnType<typeof serviceClient>, hash: string): Promise<Response | null> {
-  const { data, error } = await admin.from('ai_cache').select('result').eq('input_hash', hash).maybeSingle();
+type Admin = ReturnType<typeof serviceClient>;
+/** A preview's cache kind when the page or post holds no recipe: kept NEGATIVE_TTL_MS, answered with this error. */
+const NONE_KINDS: Record<string, string> = { jsonld_none: 'no_recipe_data', social_none: 'no_caption_recipe' };
+
+/**
+ * A preview read before (ai_cache), as the app gets it; null when there is
+ * none, it is a "no recipe" older than NEGATIVE_TTL_MS, or the cache can't be read.
+ */
+async function fromCache(admin: Admin, hash: string): Promise<Response | null> {
+  const { data, error } = await admin.from('ai_cache').select('result, kind, created_at').eq('input_hash', hash).maybeSingle();
   if (error) console.warn('ai_cache', error.message); // just read the page again
-  return data ? json({ recipe: data.result, cached: true }) : null;
+  if (!data) return null;
+  const none = NONE_KINDS[data.kind as string];
+  if (!none) return json({ recipe: data.result, cached: true });
+  return Date.now() - Date.parse(data.created_at as string) < NEGATIVE_TTL_MS ? json({ error: none, cached: true }, 422) : null;
 }
 
-/** Keeps a preview for next time (a failed write only costs a second read) and answers with it. */
-async function toCache(admin: ReturnType<typeof serviceClient>, hash: string, kind: string, recipe: unknown): Promise<Response> {
-  const { error } = await admin.from('ai_cache').upsert({ input_hash: hash, kind, result: recipe });
+/** Keeps a preview (or a "no recipe") for next time under each key; a failed write only costs a second read. */
+async function toCache(admin: Admin, hashes: string[], kind: string, result: unknown): Promise<void> {
+  const rows = [...new Set(hashes)].map((input_hash) => ({ input_hash, kind, result, created_at: new Date().toISOString() }));
+  const { error } = await admin.from('ai_cache').upsert(rows);
   if (error) console.warn('ai_cache upsert', error.message);
-  return json({ recipe, cached: false });
 }
 
-/** A post's recipe from its caption: the plain parser first, then Claude if it's set up. */
-async function previewSocial(platform: SocialPlatform, url: string, admin: ReturnType<typeof serviceClient>): Promise<Response> {
-  const hash = await sha256(`social:${url}`);
-  const cached = await fromCache(admin, hash);
+/** A post's recipe from its caption: the plain parser first, then Claude if it's switched on and the person has reads left today. */
+async function previewSocial(platform: SocialPlatform, url: string, admin: Admin, userId: string): Promise<Response> {
+  // Keyed on the post, not the link as typed: a query string can't make it a new one.
+  const hashes = [await sha256(`post:${postKey(platform, url)}`)];
+  const cached = await fromCache(admin, hashes[0]);
   if (cached) return cached;
 
   let read: Awaited<ReturnType<typeof readSocialPost>>;
@@ -288,12 +274,28 @@ async function previewSocial(platform: SocialPlatform, url: string, admin: Retur
   } catch (e) {
     return fetchFailure(e, 'readSocialPost');
   }
+  // A share link resolved to its post: that post's entry too, whichever link comes next.
+  const resolved = await sha256(`post:${postKey(platform, read.url)}`);
+  if (resolved !== hashes[0]) {
+    const known = await fromCache(admin, resolved);
+    if (known) {
+      if (known.ok) await toCache(admin, hashes, 'social', (await known.clone().json()).recipe);
+      return known;
+    }
+    hashes.push(resolved);
+  }
+  const none = async () => {
+    await toCache(admin, hashes, 'social_none', { error: 'no_caption_recipe' });
+    return json({ error: 'no_caption_recipe' }, 422);
+  };
   const { post } = read;
-  if (!post) return json({ error: 'no_caption_recipe' }, 422);
+  if (!post) return none();
 
   let extracted: ExtractedRecipe | null = null;
   let readBy: 'caption' | 'ai' = 'caption';
   let check = false;
+  /** Whether "no recipe" is a settled answer worth remembering (not a failed or skipped AI read). */
+  let settled = true;
   const parsed = recipeFromCaption(post.caption, post.imageUrl);
   if (parsed) {
     const { loose, ...rest } = parsed;
@@ -302,19 +304,29 @@ async function previewSocial(platform: SocialPlatform, url: string, admin: Retur
   }
   // A caption the parser can't lay out, or one whose method it had to guess at.
   if ((!extracted || check) && aiEnabled()) {
-    const ai = await aiRecipeFromCaption(post.caption, post.imageUrl, parsed?.tags ?? []);
-    if (ai) {
-      extracted = ai;
-      readBy = 'ai';
-      check = true;
+    const { data: allowed, error: quotaErr } = await admin.rpc('take_edge_quota', {
+      p_subject: userId, p_kind: 'ai_import', p_limit: aiDailyLimit(),
+    });
+    if (quotaErr) console.error('take_edge_quota', quotaErr.message); // no AI rather than an unmetered one
+    if (allowed === true) {
+      const ai = await aiRecipeFromCaption(post.caption, post.imageUrl, parsed?.tags ?? []);
+      if ('recipe' in ai) {
+        extracted = ai.recipe;
+        readBy = 'ai';
+        check = true;
+      } else if ('failed' in ai) settled = false;
+    } else {
+      settled = false;
+      console.warn('import-recipe: AI read skipped (daily limit reached or quota unavailable)');
     }
   }
-  if (!extracted) return json({ error: 'no_caption_recipe' }, 422);
+  if (!extracted) return settled ? none() : json({ error: 'no_caption_recipe' }, 422);
 
   const recipe = {
     ...extracted, source_url: read.url, source_type: platform, source_name: post.author, read_by: readBy, check,
   };
-  return toCache(admin, hash, readBy === 'ai' ? 'social_ai' : 'social', recipe);
+  await toCache(admin, hashes, readBy === 'ai' ? 'social_ai' : 'social', recipe);
+  return json({ recipe, cached: false });
 }
 
 /**
@@ -322,12 +334,15 @@ async function previewSocial(platform: SocialPlatform, url: string, admin: Retur
  * (create_household_product), so a name the catalogue or the household already
  * has (any case or accents, or an alias) lands on that item instead of a copy.
  */
-async function createItem(caller: Caller, name: string): Promise<string | null> {
+async function createItem(caller: Caller, name: string): Promise<{ id: string | null; created: boolean }> {
+  const proposed = crypto.randomUUID();
   const { data, error } = await caller.db.rpc('create_household_product', {
-    p_id: crypto.randomUUID(), p_name: name, p_aisle: 'other',
+    p_id: proposed, p_name: name, p_aisle: 'other',
   });
   if (error) throw error;
-  return (data as string | null) ?? null;
+  const id = (data as string | null) ?? null;
+  // The id we proposed comes back only when a new item was made (else: the existing one's).
+  return { id, created: id === proposed };
 }
 
 /** The recipe's tags as catalogue names; words the catalogue doesn't know become
@@ -375,13 +390,38 @@ function isSaveBody(r: unknown): r is SaveBody {
     && isStringArray(b.steps) && isStringArray(b.tags);
 }
 
-async function preview(body: Record<string, unknown>): Promise<Response> {
+/** Whether a save body is within the limits (lines, steps, tags, address lengths): else a 400 too_large. */
+function withinLimits(r: SaveBody): boolean {
+  return r.ingredients.length <= MAX_LINES && (r.steps?.length ?? 0) <= MAX_STEPS && (r.tags?.length ?? 0) <= MAX_TAGS
+    && [r.source_url, r.image_url, r.image_source_url].every((u) => !u || u.length <= MAX_URL);
+}
+
+/** Text cut to a length (whole characters, not UTF-16 halves). */
+const cut = (s: string, max: number) => (s.length <= max ? s : [...s].slice(0, max).join(''));
+const cutOpt = (s: string | null | undefined, max = MAX_TEXT) => (s == null ? s : cut(s, max));
+
+/** Strings cut to their limits: a pasted novel is not a step. */
+function trimmed(r: SaveBody): SaveBody {
+  return {
+    ...r,
+    ingredients: r.ingredients.map((i) => ({ ...i, text: cut(i.text, MAX_TEXT), original_text: cutOpt(i.original_text) })),
+    steps: r.steps?.map((x) => cut(x, MAX_STEP_TEXT)),
+    tags: r.tags?.map((x) => cut(x, 80)),
+    language: cutOpt(r.language, 8),
+    source_name: cutOpt(r.source_name),
+    cuisine: cutOpt(r.cuisine, 80),
+  };
+}
+
+async function preview(body: Record<string, unknown>, caller: Caller): Promise<Response> {
   if (!isPublicHttpUrl(body.url)) return json({ error: 'bad_url' }, 400);
+  if (body.url.length > MAX_URL) return json({ error: 'bad_url' }, 400);
   const admin = serviceClient();
   const url = body.url.trim();
   const platform = socialPlatform(url);
-  if (platform) return previewSocial(platform, url, admin);
-  const hash = await sha256(`jsonld:${url}`);
+  if (platform) return previewSocial(platform, url, admin, caller.userId);
+  // The fragment never reaches the site; the query can (?id=123), so it stays in the key.
+  const hash = await sha256(`jsonld:${url.split('#')[0]}`);
   const cached = await fromCache(admin, hash);
   if (cached) return cached;
 
@@ -392,12 +432,21 @@ async function preview(body: Record<string, unknown>): Promise<Response> {
     return fetchFailure(e, 'fetchPage');
   }
   const extracted = extractJsonLdRecipe(html, url);
-  if (!extracted) return json({ error: 'no_recipe_data' }, 422);
+  if (!extracted) {
+    await toCache(admin, [hash], 'jsonld_none', { error: 'no_recipe_data' });
+    return json({ error: 'no_recipe_data' }, 422);
+  }
   const recipe = { ...extracted, source_url: url, source_type: 'web' };
-  return toCache(admin, hash, 'jsonld', recipe);
+  await toCache(admin, [hash], 'jsonld', recipe);
+  return json({ recipe, cached: false });
 }
 
-async function save(caller: Caller, r: SaveBody): Promise<Response> {
+async function save(caller: Caller, body: SaveBody): Promise<Response> {
+  if (!withinLimits(body)) return json({ error: 'too_large' }, 400);
+  // A photo someone added (photo-upload) sits under their household: never point at another's.
+  if (!photoPathAllowed(body.image_url, caller.householdId)) return json({ error: 'invalid_photo' }, 400);
+  if ([body.source_url, body.image_source_url].some((u) => u && !isHttpUrl(u))) return json({ error: 'bad_url' }, 400);
+  const r = trimmed(body);
   const admin = serviceClient();
   const { data: entries, error: catalogErr } = await admin.from('ingredient_catalog').select('*');
   if (catalogErr) {
@@ -421,6 +470,11 @@ async function save(caller: Caller, r: SaveBody): Promise<Response> {
   }
   const products = new Map((picked ?? []).map((p) => [p.id as string, p]));
 
+  // Items this save made, removed again if the recipe isn't saved after all.
+  const createdItems: string[] = [];
+  const undoItems = async () => {
+    for (const id of createdItems) await rollback(caller.db, 'products', id);
+  };
   const ingredients: (NormalisedIngredient & {
     guessed: boolean; optional: boolean; original_text: string | null; product_id: string | null;
   })[] = [];
@@ -436,7 +490,15 @@ async function save(caller: Caller, r: SaveBody): Promise<Response> {
       norm = { ...parsed, name: product.name_fr, aisle: product.default_aisle, is_staple: false };
     } else if (i.new_item && parsed.name) {
       norm = { ...parsed, aisle: 'other', is_staple: false };
-      productId = await createItem(caller, parsed.name);
+      let item: Awaited<ReturnType<typeof createItem>>;
+      try {
+        item = await createItem(caller, parsed.name);
+      } catch (e) {
+        await undoItems();
+        throw e;
+      }
+      productId = item.id;
+      if (item.created && item.id) createdItems.push(item.id);
     } else {
       norm = catalog.normalise(parsed); // the database links it to an item on insert
     }
@@ -447,7 +509,10 @@ async function save(caller: Caller, r: SaveBody): Promise<Response> {
   const macros = estimateMacros(ingredients, servings);
   const language = r.language === 'fr' || r.language === 'it' ? r.language : 'en';
   const tags = await saveTags(caller, r.tags ?? [], language);
-  if (!tags) return json({ error: 'unavailable' }, 503);
+  if (!tags) {
+    await undoItems();
+    return json({ error: 'unavailable' }, 503);
+  }
   const minutes = (v: number | null | undefined) => (typeof v === 'number' && v >= 0 ? Math.round(v) : null);
   const prepMin = minutes(r.prep_min);
   const cookMin = minutes(r.cook_min);
@@ -468,10 +533,6 @@ async function save(caller: Caller, r: SaveBody): Promise<Response> {
     title: r.title, steps, servings, starchIsDish: classification.parts?.starch_is_dish, ingredients,
   });
 
-  // A photo someone added (photo-upload) sits under their household: never point at another's.
-  if (r.image_url?.startsWith('u/') && !r.image_url.startsWith(`u/${caller.householdId}/`)) {
-    return json({ error: 'invalid_photo' }, 400);
-  }
 
   const { data: saved, error } = await caller.db.from('recipes').insert({
     household_id: caller.householdId,
@@ -501,6 +562,7 @@ async function save(caller: Caller, r: SaveBody): Promise<Response> {
     created_by: caller.userId,
   }).select('id').single();
   if (error) {
+    await undoItems();
     if (error.code === '23505') return json({ error: 'already_imported' }, 409);
     console.error('recipes insert', error.message);
     return json({ error: 'save_failed' }, 500);
@@ -514,6 +576,7 @@ async function save(caller: Caller, r: SaveBody): Promise<Response> {
   if (ingErr) {
     console.error('recipe_ingredients insert', ingErr.message);
     await rollback(caller.db, 'recipes', saved.id);
+    await undoItems();
     return json({ error: 'save_failed' }, 500);
   }
   return json({
@@ -530,7 +593,7 @@ serve(async (req) => {
   const body = await readObject(req);
   if (!body) return json({ error: 'bad_body' }, 400);
 
-  if (body.action === 'preview') return await preview(body);
+  if (body.action === 'preview') return await preview(body, caller);
   if (body.action === 'save') {
     const r = body.recipe;
     if (!isSaveBody(r)) return json({ error: 'bad_fields' }, 400);

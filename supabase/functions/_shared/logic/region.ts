@@ -7,8 +7,6 @@ export type Region = 'eu' | 'us';
 export const REGIONS: readonly Region[] = ['eu', 'us'];
 export const DEFAULT_REGION: Region = 'eu';
 
-export const isRegion = (x: unknown): x is Region => typeof x === 'string' && (REGIONS as readonly string[]).includes(x);
-
 /** How amounts are written: the metric system, or US customary units. */
 export type MeasureSystem = 'metric' | 'us';
 export const measureSystemOf = (region: Region | null | undefined): MeasureSystem => (region === 'us' ? 'us' : 'metric');

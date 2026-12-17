@@ -7,6 +7,7 @@ import { forgetCatalogueVersions, peekCatalogue, readCache, sharedCatalogue, wri
 import { useLive } from '@platform/hooks';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
+import { selectAll } from './api.ts';
 import type { Aisle, RecipeIngredient, Store } from './types.ts';
 import { groupBy } from './sets.ts';
 
@@ -51,7 +52,7 @@ export interface GroceryCatalog {
 /** The shared catalogue: kept on the phone, downloaded again only when it changed. */
 const sharedProducts = sharedCatalogue<Product[]>(
   'products',
-  async () => must(await supabase.from('products').select(PRODUCT_SELECT).is('household_id', null)) as Product[],
+  () => selectAll<Product>((from, to) => supabase.from('products').select(PRODUCT_SELECT).is('household_id', null).order('id').range(from, to)),
 );
 
 /** After editing the shared catalogue: the next load checks for the new version. */
@@ -87,14 +88,14 @@ function buildCatalog(shared: Product[], h: HouseholdRows, region: Region): Groc
 async function loadGroceryCatalog(hid: string, region: Region): Promise<GroceryCatalog> {
   const [shared, own, prefs, stores, aisles] = await Promise.all([
     sharedProducts.load(),
-    supabase.from('products').select('*').eq('household_id', hid),
-    supabase.from('household_products').select('*').eq('household_id', hid),
+    selectAll<Product>((from, to) => supabase.from('products').select('*').eq('household_id', hid).order('id').range(from, to)),
+    selectAll<HouseholdProduct>((from, to) => supabase.from('household_products').select('*').eq('household_id', hid).order('product_id').range(from, to)),
     supabase.from('household_stores').select('id, name, position').eq('household_id', hid),
     supabase.from('household_aisle_order').select('aisle, position').eq('household_id', hid),
   ]);
   const rows: HouseholdRows = {
-    own: must(own) as Product[],
-    prefs: must(prefs) as HouseholdProduct[],
+    own,
+    prefs,
     stores: must(stores) as Store[],
     aisles: must(aisles) as HouseholdRows['aisles'],
   };
@@ -138,9 +139,10 @@ export function useIngredientGroups() {
   return useLive<IngredientGroup[]>('ingredient-groups', async () => {
     const [rows, members] = await Promise.all([
       supabase.from('ingredient_groups').select('key, name_fr, name_en, aliases, position'),
-      supabase.from('ingredient_group_members').select('group_key, ingredient'),
+      selectAll<{ group_key: string; ingredient: string }>((from, to) => supabase.from('ingredient_group_members')
+        .select('group_key, ingredient').order('group_key').order('ingredient').range(from, to)),
     ]);
-    return groupsFrom(must(rows) as Omit<IngredientGroup, 'ingredients'>[], must(members) as { group_key: string; ingredient: string }[]);
+    return groupsFrom(must(rows) as Omit<IngredientGroup, 'ingredients'>[], members);
   });
 }
 

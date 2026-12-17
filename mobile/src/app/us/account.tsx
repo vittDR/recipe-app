@@ -1,7 +1,7 @@
 // Us > Account: the email (read-only), a new password in a sheet, signing out,
 // and deleting the account (the delete-account function).
-import { useState } from 'react';
-import { View } from 'react-native';
+import { useRef, useState, type ComponentRef } from 'react';
+import { TextInput, View } from 'react-native';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { changePassword, deleteAccount, PASSWORD_MIN } from '@shared/lib/account.ts';
@@ -53,23 +53,26 @@ export default function UsAccount() {
 function PasswordSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useI18n();
   const { c } = useTheme();
+  const [current, setCurrent] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const long = password.length >= PASSWORD_MIN;
+  const newField = useRef<ComponentRef<typeof TextInput>>(null);
 
   const close = () => {
+    setCurrent('');
     setPassword('');
     setError(null);
     onClose();
   };
   const save = async () => {
-    if (!long) return;
+    if (!long || !current) return;
     setBusy(true);
-    const failed = await changePassword(password);
+    const result = await changePassword(current, password);
     setBusy(false);
-    if (failed) {
-      setError(failed);
+    if (result !== 'saved') {
+      setError(result === 'wrong-current' ? t('us.wrongCurrentPassword') : result.error);
       return;
     }
     toast(t('us.passwordChanged'));
@@ -80,9 +83,16 @@ function PasswordSheet({ open, onClose }: { open: boolean; onClose: () => void }
     <Sheet open={open} onClose={close} label={t('us.changePassword')}>
       <SheetHeader title={t('us.changePassword')} />
       <View style={{ gap: space(4) }}>
-        <Field label={t('us.newPassword')}>
+        {/* The current password first: a session left open elsewhere can't take the account over. */}
+        <Field label={t('us.currentPassword')}>
           <PasswordInput showLabel={t('account.showPassword')} hideLabel={t('account.hidePassword')}
-            autoComplete="new-password" textContentType="newPassword" autoFocus value={password}
+            autoComplete="current-password" textContentType="password" autoFocus value={current}
+            onChangeText={(v) => { setCurrent(v); setError(null); }} accessibilityLabel={t('us.currentPassword')}
+            returnKeyType="next" onSubmitEditing={() => newField.current?.focus()} />
+        </Field>
+        <Field label={t('us.newPassword')}>
+          <PasswordInput ref={newField} showLabel={t('account.showPassword')} hideLabel={t('account.hidePassword')}
+            autoComplete="new-password" textContentType="newPassword" value={password}
             onChangeText={(v) => { setPassword(v); setError(null); }} accessibilityLabel={t('us.newPassword')}
             returnKeyType="done" onSubmitEditing={() => void save()} />
         </Field>
@@ -90,10 +100,10 @@ function PasswordSheet({ open, onClose }: { open: boolean; onClose: () => void }
           <View style={{ width: 16, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: long ? c['sage-strong'] : c['line-strong'] }}>
             <Icon name="check" size={11} strokeWidth={3} color={c.surface} />
           </View>
-          <T v="footnote" color="muted">{t('us.passwordRule')}</T>
+          <T v="footnote" color="muted">{t('us.passwordRule', { n: PASSWORD_MIN })}</T>
         </View>
         {error && <ErrorText>{error}</ErrorText>}
-        <Button block disabled={!long || busy} onPress={() => void save()} style={{ marginTop: space(4) }}>{t('us.savePassword')}</Button>
+        <Button block disabled={!long || !current || busy} onPress={() => void save()} style={{ marginTop: space(4) }}>{t('us.savePassword')}</Button>
       </View>
     </Sheet>
   );

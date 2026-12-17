@@ -46,5 +46,42 @@ select pg_temp.check(((:'pop'::jsonb) -> :'first' ->> 0)::numeric = 0 and ((:'po
 select pg_temp.check(not has_function_privilege('authenticated', 'public.population_answers(uuid[])', 'execute'),
   'not callable from the app');
 
+-- The hourly refresh redoes only what changed since the last one
+-- (migrations/20270112000002_indexes_population_retention.sql), with the full rebuild's result.
+select pg_temp.check(public.refresh_population_stats() = 0, 'nothing changed: nothing to do');
+-- Ula changes an answer in place (the app upserts: no new row), Few takes theirs back, Neo arrives.
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000b0b04', 'pop4@example.com', '{"first_name":"Neo"}');
+update taste_signals set value = 'must' where user_id = '00000000-0000-0000-0000-0000000b0b02' and recipe_id = :'first';
+delete from taste_signals where user_id = '00000000-0000-0000-0000-0000000b0b03';
+insert into taste_signals (user_id, recipe_id, kind, value)
+  select '00000000-0000-0000-0000-0000000b0b04', id, 'starter', case when n <= 3 then 'yes' else 'sometimes' end from dishes;
+select pg_temp.check(public.refresh_population_stats() between 1 and 6, 'only the dishes those three answered are totalled again');
+select public.population_answers(:'others'::uuid[] || '00000000-0000-0000-0000-0000000b0b04'::uuid) as pop \gset
+select pg_temp.check(((:'pop'::jsonb) -> :'first' ->> 0)::numeric = round((4 - 4.0 / 6) + (4 - 19.0 / 6), 3),
+  'an answer changed in place is read');
+create temp table incremental as select recipe_id, s, w, users from population_totals;
+create temp table incremental_c as select recipe_id, user_id, s, w from population_contributions;
+insert into population_pending (user_id) select id from profiles;
+select public.refresh_population_stats();
+select pg_temp.check(not exists (
+    (select recipe_id, round(s::numeric, 9), round(w::numeric, 9), users from incremental
+     except select recipe_id, round(s::numeric, 9), round(w::numeric, 9), users from population_totals)
+    union all
+    (select recipe_id, round(s::numeric, 9), round(w::numeric, 9), users from population_totals
+     except select recipe_id, round(s::numeric, 9), round(w::numeric, 9), users from incremental))
+  and not exists (
+    (select recipe_id, user_id, round(s::numeric, 9), round(w::numeric, 9) from incremental_c
+     except select recipe_id, user_id, round(s::numeric, 9), round(w::numeric, 9) from population_contributions)
+    union all
+    (select recipe_id, user_id, round(s::numeric, 9), round(w::numeric, 9) from population_contributions
+     except select recipe_id, user_id, round(s::numeric, 9), round(w::numeric, 9) from incremental_c)),
+  'the same totals and contributions as rebuilding everything');
+-- A deleted account's answers leave the totals at the next refresh.
+select users as before from population_totals where recipe_id = :'first' \gset
+delete from auth.users where id = '00000000-0000-0000-0000-0000000b0b04';
+select public.refresh_population_stats();
+select pg_temp.check((select users = :before - 1 from population_totals where recipe_id = :'first'), 'a deleted account leaves the totals');
+
 delete from taste_signals where user_id in ('00000000-0000-0000-0000-0000000b0b01', '00000000-0000-0000-0000-0000000b0b02', '00000000-0000-0000-0000-0000000b0b03');
 delete from auth.users where id in ('00000000-0000-0000-0000-0000000b0b01', '00000000-0000-0000-0000-0000000b0b02', '00000000-0000-0000-0000-0000000b0b03');

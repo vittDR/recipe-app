@@ -36,6 +36,21 @@ describe('environment from the database address', () => {
   });
 });
 
+describe('TLS to the database', () => {
+  const cfg = (databaseUrl: string, ca?: string) =>
+    ({ databaseUrl, ...envFor(databaseUrl, known), ca }) as unknown as Config;
+  const prodUrl = 'postgresql://postgres.abcdefghijklmnopqrst:pw@aws-0-eu-west-3.pooler.supabase.com:5432/postgres';
+  test('prod without a CA is refused', () => {
+    assert.throws(() => connectionOptions(cfg(prodUrl)), /BACKOFFICE_DB_CA/);
+  });
+  test('prod with a CA verifies the certificate', () => {
+    assert.deepEqual(connectionOptions(cfg(prodUrl, 'PEM')).ssl, { ca: 'PEM' });
+  });
+  test('a local database needs no TLS', () => {
+    assert.equal(connectionOptions(cfg('postgresql://postgres@localhost/dineamite_test')).ssl, undefined);
+  });
+});
+
 const url = process.env.DATABASE_URL;
 
 describe('against the test database', { skip: !url && 'DATABASE_URL not set' }, () => {

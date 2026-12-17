@@ -163,6 +163,11 @@ export function useRecipeImport<P>({ startTyping, startUrl, upload, onSaved, toa
     setDraft((d) => (d?.pendingTags ? { ...d, pendingTags: null, tags: tagCatalog.normalise(d.pendingTags).tags } : d));
   }, [draft, tagCatalog]);
 
+  // What the import function or the photo upload answered, said in words.
+  const SAVE_ERRORS: Record<string, 'import.already' | 'import.tooLarge' | 'import.photoLimit' | 'import.badLink'> = {
+    already_imported: 'import.already', too_large: 'import.tooLarge', daily_limit: 'import.photoLimit', bad_url: 'import.badLink',
+  };
+
   const save = async () => {
     if (!draft) return;
     setBusy(true);
@@ -205,7 +210,8 @@ export function useRecipeImport<P>({ startTyping, startUrl, upload, onSaved, toa
       });
       setBusy(false);
     } catch (e) {
-      setNotice(e instanceof Error && e.message === 'already_imported' ? t('import.already') : t('app.error'));
+      const code = e instanceof Error ? e.message : '';
+      setNotice(t(SAVE_ERRORS[code] ?? 'app.error'));
       setBusy(false);
     }
   };

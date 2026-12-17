@@ -66,6 +66,7 @@ export function backToTonight(go: () => void) {
 }
 
 let fading = false;
+let fadeTimer: ReturnType<typeof setTimeout> | undefined;
 
 /**
  * For the switch back: Ce soir and the deck crossfade instead of the tabs'
@@ -73,7 +74,9 @@ let fading = false;
  */
 export function crossfadeNext() {
   fading = true;
-  setTimeout(() => {
+  // One timer at a time: a second switch restarts it rather than ending its fade early.
+  clearTimeout(fadeTimer);
+  fadeTimer = setTimeout(() => {
     fading = false;
   }, 600);
 }

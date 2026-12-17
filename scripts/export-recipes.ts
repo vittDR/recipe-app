@@ -22,7 +22,7 @@ const rows = loadRecipes(`r.id, r.title, r.collection, r.kcal_per_serving, r.pro
   'r.household_id is null');
 const loaded = new Map(rows.map((r: { id: string }) => [r.id, r]));
 
-// The photo file name, as scripts/download_images.py makes it.
+// The photo file name in supabase/seed/recipe-photos: the title as a slug.
 const slug = (title: string) => {
   for (const [a, b] of [['œ', 'oe'], ['Œ', 'Oe'], ['æ', 'ae'], ['ı', 'i'], ['ß', 'ss']]) title = title.replaceAll(a, b);
   return title.normalize('NFKD').replace(/[^\x00-\x7f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
