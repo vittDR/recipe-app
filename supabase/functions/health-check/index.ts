@@ -1,7 +1,7 @@
 // Checks every service the app depends on and stores the results
 // (public.health_checks) for the back office's Dashboard › System health.
 // Called by pg_cron (once a day while in development) (POST, with the CRON_SECRET; see
-// migrations/20270115000001_health_checks.sql), and by the back office's
+// migrations/20270113000001_health_checks.sql), and by the back office's
 // "Check now" through the same SQL function. Not callable by app users.
 //
 // The checks themselves are in _shared/logic/health.ts. Optional secrets:
