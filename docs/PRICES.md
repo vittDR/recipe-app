@@ -43,7 +43,7 @@ A price set by hand (`source = 'manual'`) is never overwritten; an estimate (`so
 The `price-sightings` function posts as one Open Food Facts account. Once per project:
 
 1. Make an account on [Open Food Facts](https://world.openfoodfacts.org) for the app (its user id, not an email, is the username).
-2. Set the function's secrets: `supabase secrets set OPEN_PRICES_USERNAME=… OPEN_PRICES_PASSWORD=…`. To try it first on Open Prices' test server, also `OPEN_PRICES_URL=https://prices.openfoodfacts.net` (same account), and unset it for production.
+2. Set the function's secrets: `supabase secrets set OPEN_PRICES_USERNAME=… OPEN_PRICES_PASSWORD=…`. To try it first on Open Prices' test server, set `OPEN_PRICES_URL=https://prices.openfoodfacts.net`, and unset it for production: the **Open Prices server** workflow (Actions tab, `open-prices-server.yml`) does either. The test server may not know an account created on the main site: if checks come back "not sent" there, create the same account on openfoodfacts.net.
 3. Deploy: `supabase functions deploy price-sightings`.
 
 Without the secrets, a check is saved as `failed` (with the reason) and the household's price is still set. Stores come from OpenStreetMap (Overpass around the phone, Nominatim by name, once per search), and products from Open Food Facts, both called by the function.

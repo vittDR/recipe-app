@@ -1,0 +1,51 @@
+# Manual switch for where price checks are posted: Open Prices' test server
+# (prices.openfoodfacts.net, to try the flow on a phone without publishing
+# anything real) or production (prices.openfoodfacts.org, the default). It sets
+# or removes the price-sightings function's OPEN_PRICES_URL secret; the
+# function reads it on its next start, no deploy needed. The Open Food Facts
+# account (OPEN_PRICES_USERNAME / OPEN_PRICES_PASSWORD) is the same on both.
+# Uses the same secrets as deploy-supabase.yml. See docs/PRICES.md.
+name: Open Prices server (price checks)
+on:
+  workflow_dispatch:
+    inputs:
+      server:
+        description: Where price checks go
+        type: choice
+        options: [test server, production]
+        default: test server
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-supabase
+  cancel-in-progress: false
+
+jobs:
+  switch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      SERVER: ${{ inputs.server }}
+    steps:
+      - name: Secrets are set
+        run: |
+          for s in SUPABASE_ACCESS_TOKEN SUPABASE_PROJECT_REF; do
+            [ -n "${!s}" ] || { echo "::error::Add the secret $s (see deploy-supabase.yml)."; exit 1; }
+          done
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Switch
+        run: |
+          if [ "$SERVER" = "test server" ]; then
+            supabase secrets set OPEN_PRICES_URL=https://prices.openfoodfacts.net --project-ref "$SUPABASE_PROJECT_REF" --yes
+          else
+            supabase secrets unset OPEN_PRICES_URL --project-ref "$SUPABASE_PROJECT_REF" --yes
+          fi
+      - name: Price-check secrets now set (names only)
+        run: supabase secrets list --project-ref "$SUPABASE_PROJECT_REF" | grep -E 'NAME|OPEN_PRICES' || true
