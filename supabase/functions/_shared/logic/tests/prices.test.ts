@@ -43,6 +43,36 @@ test('amounts in the price unit', () => {
   assert.equal(quantityIn({ quantity: null, unit: 'g' }, kg), null);
 });
 
+test('no price rather than a guess for a unit that doesn\'t fit', () => {
+  const kg = price();
+  const eggs = price({ unit: 'piece' });
+  // A unit typed on the list: "2 dozen" isn't 2 eggs.
+  assert.equal(quantityIn({ quantity: 2, unit: 'dozen' }, eggs, { gramsPerUnit: 60 }), null);
+  assert.equal(quantityIn({ quantity: 2, unit: 'dozen' }, kg, { gramsPerUnit: 60 }), null);
+  // A volume of a solid of unknown density: a litre of eggs, of something not in density.ts.
+  assert.equal(quantityIn({ quantity: 1, unit: 'l' }, eggs, { name: 'eggs', gramsPerUnit: 60 }), null);
+  assert.equal(quantityIn({ quantity: 500, unit: 'ml' }, kg, { name: 'mystery mix' }), null);
+  // With a known density, by weight: a litre of flour is 125 g a cup, about 0.52 kg.
+  close(quantityIn({ quantity: 1, unit: 'l' }, kg, { name: 'flour' })!, 1000 * 125 / 240 / 1000);
+  close(quantityIn({ quantity: 1, unit: 'cup' }, kg, { name: 'flour' })!, 0.125);
+  // A liquid by volume, priced by weight: a millilitre is a gram.
+  close(quantityIn({ quantity: 50, unit: 'cl' }, kg, { liquid: true })!, 0.5);
+  // A spoon of a solid weighs what water does.
+  close(quantityIn({ quantity: 2, unit: 'tbsp' }, kg, { name: 'curry paste' })!, 0.03);
+  // A bunch priced by the piece is one.
+  assert.equal(quantityIn({ quantity: 2, unit: 'bunch' }, price({ unit: 'piece' })), 2);
+});
+
+test('a list line in a unit that doesn\'t fit loses its price, not the total', () => {
+  const c = listCost([
+    line('a'), line('b'), line('c'),
+    line('eggs', { amount: { quantity: 1, unit: 'l' }, price: price({ product_id: 'eggs', unit: 'piece', median: 0.3 }), item: { name: 'eggs', gramsPerUnit: 60 } }),
+  ]);
+  assert.equal(c.lines[3].cost, null);
+  assert.equal(c.unpriced, 1);
+  assert.ok(c.shown);
+});
+
 test('rounds up to whole packs, with a little tolerance', () => {
   assert.deepEqual(packsFor(0.34, 0.2), { packs: 2, bought: 0.4 });
   assert.deepEqual(packsFor(0.21, 0.2), { packs: 1, bought: 0.2 });
