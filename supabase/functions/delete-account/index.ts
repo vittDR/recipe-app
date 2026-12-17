@@ -20,7 +20,12 @@ serve(async (req) => {
   const admin = serviceClient();
 
   // Every household they're in (most people: one).
-  const { data: memberships } = await admin.from('household_members').select('household_id').eq('user_id', userId);
+  // Read before anything is deleted: without it, photos of a household left empty would be kept for good.
+  const { data: memberships, error: membershipsErr } = await admin.from('household_members').select('household_id').eq('user_id', userId);
+  if (membershipsErr) {
+    console.error('household_members', membershipsErr.message);
+    return json({ error: 'unavailable' }, 503);
+  }
   const householdIds = (memberships ?? []).map((m) => m.household_id as string);
 
   const { error: cleanup } = await admin.rpc('prepare_account_deletion', { p_user: userId });
@@ -35,7 +40,11 @@ serve(async (req) => {
   }
   // The account is gone either way: a photo left behind is logged, not an error for the person.
   for (const householdId of householdIds) {
-    const { data: still } = await admin.from('households').select('id').eq('id', householdId).maybeSingle();
+    const { data: still, error: stillErr } = await admin.from('households').select('id').eq('id', householdId).maybeSingle();
+    if (stillErr) {
+      console.error('delete-account: households, photos kept for', householdId, stillErr.message);
+      continue;
+    }
     if (still) continue;
     if (!r2Configured()) console.error('delete-account: R2 secrets are not set, photos kept for', householdId);
     else {

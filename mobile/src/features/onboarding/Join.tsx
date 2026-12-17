@@ -1,6 +1,8 @@
-// 04d Join (joiner): six boxes, typing moves on by itself; "Rejoindre" once all
-// six are in. A link /join/CODE fills them. Signed out, the code is kept for
-// after the account.
+// 04d Join (joiner): ten boxes in two rows, typing moves on by itself;
+// "Rejoindre" once all ten are in. A link /join/CODE fills them. Signed out, the
+// code is kept for after the account. redeem_invite() answers null for a code
+// that is wrong, expired or used (the failed try is counted: 10 an hour, then
+// 'too_many_attempts').
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Redirect, useRouter } from 'expo-router';
@@ -9,7 +11,7 @@ import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
 import { space } from '@/theme/index.tsx';
 import { CodeBoxes } from './CodeBoxes.tsx';
-import { cleanCode, clearPendingInvite, CODE_LENGTH, rememberInvite } from './invite.ts';
+import { cleanCode, clearPendingInvite, CODE_LENGTH, isCompleteCode, rememberInvite } from './invite.ts';
 import { useStepProgress } from './setup.ts';
 import { ErrorText, Step } from './Step.tsx';
 
@@ -24,7 +26,7 @@ export function JoinScreen({ initialCode }: { initialCode?: string }) {
   const input = useRef<React.ComponentRef<typeof TextInput>>(null);
 
   useEffect(() => {
-    if (!session && code.length === CODE_LENGTH) rememberInvite(code);
+    if (!session && isCompleteCode(code)) rememberInvite(code);
   }, [session, code]);
 
   if (!session) return <Redirect href="/welcome" />;
@@ -33,11 +35,13 @@ export function JoinScreen({ initialCode }: { initialCode?: string }) {
   const join = async () => {
     setBusy(true);
     setError(null);
-    const { error: err } = await supabase.rpc('redeem_invite', { p_code: code });
+    const { data, error: err } = await supabase.rpc('redeem_invite', { p_code: code });
     setBusy(false);
-    if (err) {
+    if (err || !data) {
       // Expired, already used or mistyped all read the same to the server.
-      setError(err.message.includes('already_in_household') ? t('join.alreadyIn') : t('join.invalid'));
+      const why = err?.message ?? '';
+      setError(why.includes('already_in_household') ? t('join.alreadyIn')
+        : why.includes('too_many_attempts') ? t('join.tooMany') : t('join.invalid'));
       return;
     }
     clearPendingInvite();
@@ -45,17 +49,17 @@ export function JoinScreen({ initialCode }: { initialCode?: string }) {
     router.replace('/onboarding/diet');
   };
 
-  // One real input over the six boxes: paste, autofill and the keyboard all just work.
+  // One real input over the boxes: paste, autofill and the keyboard all just work.
   return (
     <Step back="/onboarding/household" progress={progress} title={t('join.title')} subtitle={t('join.subtitle')}
-      action={{ label: t('join.confirmShort'), onPress: () => void join(), disabled: busy || code.length < CODE_LENGTH }}>
+      action={{ label: t('join.confirmShort'), onPress: () => void join(), disabled: busy || !isCompleteCode(code) }}>
       <View style={{ gap: space(4) }}>
         <Pressable onPress={() => input.current?.focus()} accessible={false}>
           <CodeBoxes code={code} current={Math.min(code.length, CODE_LENGTH - 1)} error={!!error} />
           <TextInput ref={input} value={code} autoFocus autoComplete="one-time-code" textContentType="oneTimeCode"
-            autoCapitalize="characters" autoCorrect={false} spellCheck={false} maxLength={CODE_LENGTH} accessibilityLabel={t('join.code')}
+            autoCapitalize="characters" autoCorrect={false} spellCheck={false} maxLength={CODE_LENGTH * 2} accessibilityLabel={t('join.code')}
             caretHidden contextMenuHidden={false} returnKeyType="join"
-            onSubmitEditing={() => code.length === CODE_LENGTH && !busy && void join()}
+            onSubmitEditing={() => isCompleteCode(code) && !busy && void join()}
             onChangeText={(v) => { setCode(cleanCode(v)); setError(null); }}
             style={{ ...StyleSheet.absoluteFill, opacity: 0.02, color: 'transparent' }} />
         </Pressable>

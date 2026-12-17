@@ -1,4 +1,23 @@
-# Cloudflare Pages: how long browsers keep each file.
+# Cloudflare Pages: security headers on every response, and how long browsers keep each file.
+# scripts/web-pwa.mjs fills in the %…% origins from .env (the Supabase project,
+# the photo bucket, the site's address) when it writes dist/_headers.
+#
+# The Content-Security-Policy:
+# - scripts only from the site (the bundles; no inline script, no eval);
+# - inline styles: react-native-web writes its styles into <style> tags;
+# - images from any https host (imported recipes keep their source's photo),
+#   plus data: and blob: (a photo just picked, before it's uploaded);
+# - connections to the site, Supabase (the API, functions and realtime over
+#   wss) and the photo bucket (the service worker keeps photos), plus data:
+#   and blob: (a picked photo is read before it's uploaded);
+# - never framed (clickjacking), no plugins, forms and <base> only to the site.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; connect-src 'self' %SUPABASE_ORIGIN% %SUPABASE_REALTIME% %PHOTOS_ORIGIN% %WEB_ORIGIN% data: blob:; worker-src 'self'; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  X-Frame-Options: DENY
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
 # The worker and the manifest are checked every time, so a new version arrives at once.
 /sw.js
   Cache-Control: no-cache

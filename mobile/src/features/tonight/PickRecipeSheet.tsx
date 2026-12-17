@@ -3,16 +3,16 @@
 // then the rest of the library A to Z.
 import { useMemo, useState } from 'react';
 import { foldKey } from '@logic/text.ts';
-import { useLive } from '@platform/hooks';
+import { SEARCH_DEBOUNCE_MS, todayIn, useDebounced, useLive } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
 import { allTitles, recipeTitle } from '@shared/lib/recipeText.ts';
-import type { Recipe } from '@shared/lib/types.ts';
+import { addDays } from '@shared/lib/dates.ts';
+import { useLibrary } from '@shared/lib/library.ts';
 import { List, ListRow, RecipePhoto, SearchField, Sheet, SheetHeader, Spinner, T } from '@/components/ui.tsx';
 import { space } from '@/theme/index.tsx';
 
-type PickRow = Pick<Recipe, 'id' | 'title' | 'language' | 'translations' | 'image_path' | 'tags'>;
 /** Rows shown at once: enough to scroll, few enough to stay quick. */
 const SHOWN = 60;
 
@@ -30,38 +30,43 @@ export function RowThumb({ recipe, size = 40 }: { recipe: { title: string; tags:
   return <RecipePhoto recipe={recipe} thumb emojiSize={size / 2} style={{ width: size, height: size, borderRadius: size >= 44 ? 12 : 10 }} />;
 }
 
+/** How far back "dishes you've had" looks: a year of dinners, at most one a day. */
+const HAD_DAYS = 365;
+
 function PickList({ onPick }: { onPick: (recipeId: string) => void }) {
   const { t, locale } = useI18n();
   const { household } = useSession();
   const [query, setQuery] = useState('');
-  const { data } = useLive<{ recipes: (PickRow & { hay: string })[]; had: Map<string, number> }>(`pick-recipe:${household!.id}`, async () => {
-    const [recipes, meals] = await Promise.all([
-      supabase.from('library_recipes').select('id, title, language, translations, image_path, tags'),
-      supabase.from('meals').select('recipe_id').eq('household_id', household!.id).neq('status', 'skipped'),
-    ]);
-    const had = new Map<string, number>();
-    for (const m of must(meals) as { recipe_id: string }[]) had.set(m.recipe_id, (had.get(m.recipe_id) ?? 0) + 1);
-    // Each row's titles in every language, folded once for the search.
-    const rows = (must(recipes) as PickRow[]).map((r) => ({ ...r, hay: foldKey(allTitles(r).join(' ')) }));
-    return { recipes: rows, had };
+  const search = useDebounced(query, SEARCH_DEBOUNCE_MS);
+  // The Recipes tab's library: one download shared by both.
+  const { data: library } = useLibrary(household!.id);
+  const { data: had } = useLive<Map<string, number>>(`pick-had:${household!.id}`, async () => {
+    const since = addDays(todayIn(household!.timezone), -HAD_DAYS);
+    const meals = must(await supabase.from('meals').select('recipe_id').eq('household_id', household!.id)
+      .neq('status', 'skipped').gte('for_date', since).order('for_date', { ascending: false }).limit(HAD_DAYS)) as { recipe_id: string }[];
+    const counts = new Map<string, number>();
+    for (const m of meals) counts.set(m.recipe_id, (counts.get(m.recipe_id) ?? 0) + 1);
+    return counts;
   });
+  // Each row's titles in every language, folded once for the search.
+  const recipes = useMemo(() => library?.map((r) => ({ row: r, hay: foldKey(allTitles(r).join(' ')) })) ?? null, [library]);
 
   const shown = useMemo(() => {
-    if (!data) return [];
-    const words = foldKey(query).split(' ').filter(Boolean);
-    return data.recipes
+    if (!recipes) return [];
+    const words = foldKey(search).split(' ').filter(Boolean);
+    const count = (id: string) => had?.get(id) ?? 0;
+    return recipes
       .filter((r) => words.every((w) => r.hay.includes(w)))
-      .sort((a, b) => (data.had.get(b.id) ?? 0) - (data.had.get(a.id) ?? 0)
-        || recipeTitle(a, locale).localeCompare(recipeTitle(b, locale), locale))
+      .map((r) => r.row)
+      .sort((a, b) => count(b.id) - count(a.id) || recipeTitle(a, locale).localeCompare(recipeTitle(b, locale), locale))
       .slice(0, SHOWN);
-  }, [data, query, locale]);
-
+  }, [recipes, had, search, locale]);
   return (
     <>
       <SheetHeader title={t('calendar.pickTitle')} />
       <SearchField value={query} onChange={setQuery} placeholder={t('calendar.search')} label={t('calendar.search')}
         onEnter={() => shown[0] && onPick(shown[0].id)} />
-      {!data ? <Spinner /> : shown.length === 0 ? <T color="muted" style={{ marginTop: space(5) }}>{t('calendar.noResults')}</T> : (
+      {!recipes ? <Spinner /> : shown.length === 0 ? <T color="muted" style={{ marginTop: space(5) }}>{t('calendar.noResults')}</T> : (
         <List style={{ marginTop: space(5) }}>
           {shown.map((r) => (
             <ListRow key={r.id} onPress={() => onPick(r.id)} icon={<RowThumb recipe={r} />} title={recipeTitle(r, locale)} />

@@ -6,6 +6,7 @@
 import * as ImagePicker from 'expo-image-picker';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { supabase } from '@platform/supabase';
+import { functionErrorCode } from '@shared/lib/api.ts';
 
 const WIDTH = 900;
 const HEIGHT = 675;
@@ -56,6 +57,7 @@ export async function uploadPhoto(photo: PickedPhoto): Promise<string> {
     body,
     headers: { 'Content-Type': photo.type },
   });
-  if (error || !data?.key) throw new Error(error?.message ?? 'photo_upload');
+  if (error) throw new Error(await functionErrorCode(error));
+  if (!data?.key) throw new Error('photo_upload');
   return data.key;
 }

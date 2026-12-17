@@ -7,12 +7,13 @@ import { TagCatalog, type TagEntry } from '@logic/tags.ts';
 import { peekCatalogue, readCache, sharedCatalogue, writeCache } from './cache.ts';
 import { useLive } from '@platform/hooks';
 import { must, supabase } from '@platform/supabase';
+import { selectAll } from './api.ts';
 
 const ownKey = (hid: string) => `household:${hid}:tags`;
 
 const sharedTags = sharedCatalogue<TagEntry[]>(
   'tags',
-  async () => must(await supabase.from('tag_catalog').select('*').is('household_id', null)) as TagEntry[],
+  () => selectAll<TagEntry>((from, to) => supabase.from('tag_catalog').select('*').is('household_id', null).order('id').range(from, to)),
 );
 
 export function useTags(hid: string): { tags: TagCatalog | null; reload: () => Promise<void> } {

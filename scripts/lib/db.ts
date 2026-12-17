@@ -5,14 +5,23 @@ import { Catalog, type CatalogEntry } from '../../supabase/functions/_shared/log
 
 export const DB = process.env.PGDATABASE ?? 'dineamite_test';
 
-/** A query returning one JSON value (json_agg, row_to_json…), parsed; null when it returns no row. */
+/**
+ * A query returning one JSON value (json_agg, row_to_json…), parsed; null when it returns no row.
+ * The SQL goes through stdin, so it can be longer than a command-line argument, and stops at the first error.
+ */
 // deno-lint-ignore no-explicit-any
 export function q<T = any>(sql: string): T {
-  return JSON.parse(execFileSync('psql', ['-At', '-d', DB, '-c', sql], { encoding: 'utf8', maxBuffer: 1 << 28 }) || 'null') as T;
+  const out = execFileSync('psql', ['-At', '-v', 'ON_ERROR_STOP=1', '-d', DB, '-f', '-'], { input: sql, encoding: 'utf8', maxBuffer: 1 << 28 });
+  return JSON.parse(out || 'null') as T;
 }
 
-/** A string as an SQL literal. */
-export const lit = (s: string) => `'${s.replace(/'/g, "''")}'`;
+/** A value as an SQL literal: null, a number, a boolean, or anything else as a quoted string. */
+export function lit(v: unknown): string {
+  if (v === null || v === undefined) return 'null';
+  if (typeof v === 'number') return String(v);
+  if (typeof v === 'boolean') return v ? 'true' : 'false';
+  return `'${String(v).replace(/'/g, "''")}'`;
+}
 
 /** The ingredient catalogue's rows. */
 export const catalogEntries = () => q<CatalogEntry[]>("select coalesce(json_agg(c), '[]') from public.ingredient_catalog c");

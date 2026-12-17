@@ -19,6 +19,9 @@ import { useSlidingThumb } from '@/components/ui.tsx';
 import { backToTonight, crossfading } from '@/features/tonight/DeckZoom.tsx';
 import { space, type, useTheme } from '@/theme/index.tsx';
 
+/** A render error in a tab: a retry screen in its place. */
+export { ErrorScreen as ErrorBoundary } from '@/components/ErrorScreen.tsx';
+
 const TABS: { name: string; icon: IconName; label: 'tabs.tonight' | 'tabs.recipes' | 'tabs.groceries' | 'tabs.us' }[] = [
   { name: 'index', icon: 'bowlSteam', label: 'tabs.tonight' },
   { name: 'recipes', icon: 'book', label: 'tabs.recipes' },

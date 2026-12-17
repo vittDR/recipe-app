@@ -16,7 +16,7 @@ import { dealDeck, everyone, MOODS, settingsOfDeck, type DeckSettings, type Tabl
 import { householdDefaults, loadLastSettings, saveLastSettings, type LastSettings } from './deckSettings.ts';
 import { useDiet } from './diet.ts';
 import { useEaters } from './eaters.ts';
-import { HOUSEHOLD_RECIPE } from './library.ts';
+import { loadHouseholdRecipes } from './library.ts';
 import { loadProposalsMany, type MealForList } from './listProposals.ts';
 import { comingDays, cooksOn, useEveningName } from './plan.ts';
 import { loadDinnersFrom, type PlannedDay } from './planDay.ts';
@@ -72,7 +72,7 @@ export async function loadTonight(householdId: string, userId: string, selected:
       .eq('household_id', householdId).in('for_date', days),
     supabase.from('plan_days').select('*').eq('household_id', householdId),
     supabase.from('plan_dates').select('*').eq('household_id', householdId).in('for_date', days),
-    supabase.from('household_recipes').select(HOUSEHOLD_RECIPE).eq('household_id', householdId),
+    loadHouseholdRecipes<HouseholdRecipe>(householdId),
     supabase.from('decks').select('max_minutes, mood, filters, created_at').eq('household_id', householdId)
       .eq('started_by', userId).order('created_at', { ascending: false }).limit(1),
     supabase.from('decks').select('who_eating, extra_eaters').eq('household_id', householdId)
@@ -80,7 +80,7 @@ export async function loadTonight(householdId: string, userId: string, selected:
     supabase.from('decks').select('for_date, started_by').eq('household_id', householdId).eq('status', 'open')
       .in('for_date', week).order('created_at', { ascending: false }),
   ]);
-  const householdMarks = must(marks) as HouseholdRecipe[];
+  const householdMarks = marks;
   const deck = (must(decks) as Deck[])[0] ?? null;
   const [progress, yeses, cards] = deck
     ? await Promise.all([

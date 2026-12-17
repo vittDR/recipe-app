@@ -30,7 +30,7 @@ import { cooksOn, eveningPath } from '@shared/lib/plan.ts';
 import type { Deck, HouseholdRecipe, PlanDate, PlanDay, Recipe } from '@shared/lib/types.ts';
 import { DayCell, type DayMeal, useWeekdayNames } from '@/components/Choice.tsx';
 import { IconButton, Spinner, T, useBack } from '@/components/ui.tsx';
-import { HOUSEHOLD_RECIPE } from '@/features/recipes/Rating.tsx';
+import { loadHouseholdRecipes } from '@shared/lib/library.ts';
 import { space, touch, type, useTheme } from '@/theme/index.tsx';
 import { DayBadge } from './WeekStrip.tsx';
 import { eveningBadge, type DayState, useBadgeLabel } from '@shared/lib/weekStrip.ts';
@@ -97,7 +97,7 @@ export function CalendarScreen() {
         .eq('household_id', household!.id).gte('for_date', first).lte('for_date', last).neq('status', 'skipped'),
       supabase.from('plan_days').select('*').eq('household_id', household!.id),
       supabase.from('plan_dates').select('*').eq('household_id', household!.id).gte('for_date', today).lte('for_date', last),
-      supabase.from('household_recipes').select(HOUSEHOLD_RECIPE).eq('household_id', household!.id),
+      loadHouseholdRecipes<HouseholdRecipe>(household!.id),
       supabase.from('decks').select('for_date, started_by').eq('household_id', household!.id).eq('status', 'open')
         .gte('for_date', today).order('created_at', { ascending: false }),
     ]);
@@ -105,7 +105,7 @@ export function CalendarScreen() {
       meals: must(meals) as unknown as CalendarMeal[],
       plan: must(plan) as PlanDay[],
       dates: must(dates) as PlanDate[],
-      marks: must(marks) as HouseholdRecipe[],
+      marks,
       running: must(running) as Pick<Deck, 'for_date' | 'started_by'>[],
     };
   }, [

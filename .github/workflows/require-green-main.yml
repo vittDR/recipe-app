@@ -1,0 +1,39 @@
+# Called by the deploy workflows before they deploy anything: finds main's
+# latest commit and fails unless the CI workflow (ci.yml) passed on it. Its
+# output `sha` is the commit that was checked, so the caller deploys exactly it.
+name: Require CI to have passed on main
+on:
+  workflow_call:
+    outputs:
+      sha:
+        description: The commit on main whose CI passed.
+        value: ${{ jobs.check.outputs.sha }}
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.ci.outputs.sha }}
+    steps:
+      - name: CI passed on main's latest commit
+        id: ci
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          sha=$(gh api "repos/$REPO/commits/main" --jq .sha)
+          runs=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$sha&branch=main&per_page=20")
+          if [ "$(echo "$runs" | jq '[.workflow_runs[] | select(.conclusion == "success")] | length')" -gt 0 ]; then
+            echo "CI passed on $sha."
+            echo "sha=$sha" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          state=$(echo "$runs" | jq -r '.workflow_runs[0] | if . == null then "no run" else "\(.status) \(.conclusion // "")" end')
+          echo "::error::CI has not passed on main's latest commit ($sha): $state. Fix main or wait for CI to finish, then run this again."
+          exit 1

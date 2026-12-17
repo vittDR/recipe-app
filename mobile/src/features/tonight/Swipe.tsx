@@ -26,6 +26,7 @@ import { groupIngredients } from '@shared/lib/products.ts';
 import { recipeTitle } from '@shared/lib/recipeText.ts';
 import { type Leaving, SWIPE_UP, SWIPE_X, useSwipeDeck } from '@shared/lib/swipeQueue.ts';
 import type { DeckCard, Verdict } from '@shared/lib/types.ts';
+import { useTimeouts } from '@shared/lib/useTimeouts.ts';
 import { AvatarPair, Icon, Press, RecipePhoto, Screen, T, TabHeader, photoUrl, toast, type IconName } from '@/components/ui.tsx';
 import { AnimateIn } from '@/components/AnimateIn.tsx';
 import { useStill } from '@/lib/motion.ts';
@@ -487,6 +488,7 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
 
   // Ce soir in the tab bar: back into the card first, the rest fading, then Ce soir comes in around it.
   const leaveState = useRef({ still, expanded, areaAt, top });
+  const later = useTimeouts();
   useEffect(() => {
     leaveState.current = { still, expanded, areaAt, top };
   });
@@ -496,16 +498,16 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
     if (now.still || now.expanded || !card || !now.areaAt || !now.top) return go();
     setZoom({ card, dir: 'shrink' });
     away.set(withTiming(1, { duration: ZOOM.away }));
-    setTimeout(() => {
+    later(() => {
       crossfadeNext();
       go();
       // Hidden by now: as it was, for next time.
-      setTimeout(() => {
+      later(() => {
         setZoom(null);
         away.set(0);
       }, 400);
     }, ZOOM.shrink);
-  }), [deckId, away]);
+  }), [deckId, away, later]);
   const zoomFrom = zoom && areaAt
     ? { ...zoom.card, x: zoom.card.x - areaAt.x, y: zoom.card.y - areaAt.y }
     : null;

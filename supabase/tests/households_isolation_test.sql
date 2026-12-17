@@ -52,6 +52,7 @@ select put_grocery_item('33333333-0000-0000-0000-0000000000a1', format('{"produc
 insert into meals (household_id, for_date, recipe_id) values (:'ha', current_date, :'recipe_a');
 insert into plan_dates (household_id, for_date, cook_at_home) values (:'ha', current_date, false);
 insert into taste_rules (user_id, kind, value, product_id) values (auth.uid(), 'love', 'pâte', :'product_a');
+select record_list_choices('{}', array[:'product_a']::uuid[]);
 select pg_temp.check((select count(*) = 1 from grocery_items), 'A has a list line');
 
 -- A deck for A, as the deal-deck function writes it.
@@ -59,8 +60,12 @@ select pg_temp.act_as(null);
 insert into decks (household_id, for_date, started_by, who_eating)
 values (:'ha', current_date, '00000000-0000-0000-0000-0000000000e1', '{00000000-0000-0000-0000-0000000000e1}')
 returning id as deck_a \gset
-insert into deck_cards (deck_id, recipe_id, position) values (:'deck_a', :'recipe_a', 1);
+insert into deck_cards (deck_id, recipe_id, position) values
+  (:'deck_a', :'recipe_a', 1),
+  (:'deck_a', (select id from recipes where household_id is null order by title limit 1), 2);
 insert into deck_members (deck_id, user_id) values (:'deck_a', '00000000-0000-0000-0000-0000000000e1');
+-- A is halfway through it, with a must.
+insert into swipes (deck_id, recipe_id, user_id, verdict) values (:'deck_a', :'recipe_a', '00000000-0000-0000-0000-0000000000e1', 'must');
 
 select set_config('my.product_a', :'product_a', false);
 
@@ -135,7 +140,21 @@ select pg_temp.refused(format('select put_grocery_item(%L, %L)', '33333333-0000-
                        'B cannot reuse the id of A''s list line');
 select pg_temp.refused(format('select set_product_section(%L, null, %L)', :'product_a', null), 'B cannot file A''s item');
 select pg_temp.refused(format('select close_deck(%L)', :'deck_a'), 'B cannot close A''s deck');
-select pg_temp.refused(format('select copy_recipe(%L)', :'recipe_a'), 'B cannot copy A''s recipe');
+select pg_temp.check(not nudge(:'deck_a'), 'B cannot nudge on A''s deck');
+select pg_temp.check(undo_swipe(:'deck_a') is null, 'B cannot undo a swipe on A''s deck');
+select pg_temp.check((select count(*) = 0 from partner_musts(:'deck_a')), 'B cannot read the musts on A''s deck');
+select remove_member('00000000-0000-0000-0000-0000000000e1');
+select record_list_choices(array[:'product_a']::uuid[], array[:'product_a']::uuid[]);
+select pg_temp.act_as(null);
+select pg_temp.check((select nudged_at is null from deck_members where deck_id = :'deck_a'), 'A was not nudged');
+select pg_temp.check(not exists (select 1 from push_outbox where kind = 'nudge' and user_id = '00000000-0000-0000-0000-0000000000e1'),
+                     'and got no push');
+select pg_temp.check((select count(*) = 1 from swipes where deck_id = :'deck_a'), 'A''s swipe stays');
+select pg_temp.check(exists (select 1 from household_members where household_id = :'ha' and user_id = '00000000-0000-0000-0000-0000000000e1'),
+                     'B cannot remove A from A''s household');
+select pg_temp.check((select array_agg(household_id) = array[:'ha']::uuid[] and min(skips) = 1 from household_staple_skips
+                      where product_id = :'product_a'), 'B''s list choices neither touch A''s nor use A''s item');
+select pg_temp.act_as('00000000-0000-0000-0000-0000000000e2');
 do $$ begin
   perform put_grocery_item(gen_random_uuid(), jsonb_build_object('product_id', current_setting('my.product_a')));
 exception when others then null;

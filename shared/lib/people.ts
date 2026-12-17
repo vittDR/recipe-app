@@ -10,7 +10,7 @@ import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
 import { useRegion } from './region.ts';
-import { allergyLabel, loadAllergens, type Allergen, type MemberAllergy } from './noEat.ts';
+import { allergyChanges, allergyLabel, loadAllergens, type Allergen, type MemberAllergy } from './noEat.ts';
 import { ruleLabel, useGroceryCatalog, useIngredientGroups } from './products.ts';
 import type { Diet, TasteRule } from './types.ts';
 import { dietOf } from './diet.ts';
@@ -71,7 +71,7 @@ export function usePeople() {
       loadAllergens(region),
     ]);
     return { rules: must(r) as TasteRule[], allergies: must(a) as Allergy[], allergens };
-  }, [{ table: 'member_allergies' }]);
+  }, allergyChanges(ids));
 
   const allergyName = (a: Allergy) => allergyLabel(a, { allergens: data?.allergens, groups, catalog }, locale);
 

@@ -12,7 +12,7 @@ export function exoticIngredients(names: string[], catalog: Catalog): string[] {
 }
 
 /** `ingredients` as selected with CLASSIFY_COLUMNS' recipe_ingredients(...): names, amounts and units. */
-export function facetsOf(r: Recipe, ingredients: ClassifiableRow['recipe_ingredients'], catalog: Catalog): FacetRecipe {
+export function facetsOf(r: Omit<ClassifiableRow, 'recipe_ingredients'> & Pick<Recipe, 'tags' | 'total_min' | 'kcal_per_serving' | 'protein_g_per_serving' | 'difficulty' | 'equipment'>, ingredients: ClassifiableRow['recipe_ingredients'], catalog: Catalog): FacetRecipe {
   const ingredientNames = ingredients.map((i) => i.name);
   return {
     tags: r.tags,

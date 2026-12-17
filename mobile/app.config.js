@@ -61,8 +61,21 @@ const withoutPush = (config) => withEntitlementsPlist(config, (c) => {
   return c;
 });
 
+/**
+ * The dev account (scripts/dev-account.sh, mobile/.env.development.local,
+ * which Expo loads only in development), for devSignIn: only when not building
+ * for production, and never through an EXPO_PUBLIC_ variable, which would be
+ * inlined into the bundle.
+ */
+function devAccount() {
+  if (process.env.NODE_ENV === 'production') return undefined;
+  const email = process.env.DEV_EMAIL ?? process.env.EXPO_PUBLIC_DEV_EMAIL;
+  const password = process.env.DEV_PASSWORD ?? process.env.EXPO_PUBLIC_DEV_PASSWORD;
+  return email && password ? { email, password } : undefined;
+}
+
 module.exports = ({ config: base }) => {
-  const config = withLinks({ ...base, extra: { ...base.extra, build: buildNumber() } });
+  const config = withLinks({ ...base, extra: { ...base.extra, build: buildNumber(), devAccount: devAccount() } });
   if (process.env.DINEAMITE_FREE_SIGNING !== '1') return withoutScriptSandbox(config);
   const name = (p) => (Array.isArray(p) ? p[0] : p);
   return withoutScriptSandbox(withoutPush({

@@ -2,7 +2,9 @@
 
 Boards (PNG) were delivered with this brief in Dineamite-redesign.zip. Source: the "Dineamite Design Review" canvas (Redesign section) and both rounds of comment threads on it. Every item below was agreed in those threads. This file is the build brief: what to change, where, and how to check it.
 
-Both apps change unless a line says otherwise: the web PWA (`web/src`) and the Expo app (`mobile/src`). Copy lives in `shared/i18n/en.ts` and `fr.ts` (shared by mobile). Push copy lives in `supabase/functions/_shared/push-messages.ts`. Tokens come from `design/tokens.json` + `design/tokens.app.json` via `scripts/gen-theme.mjs`. Never hand-edit `web/src/styles/tokens.css`.
+> **Historical brief.** When it was written there were two apps: a web PWA in `web/src` and the Expo app in `mobile/src`. The separate web app has since been removed (the website is now the Expo app's web build, from `mobile/`), and so has `scripts/gen-theme.mjs`. Read every "web `…`" file below as history: the screens live only in `mobile/src`. What's still open from this brief is tracked in `docs/LAUNCH-TODO.md`.
+
+The Expo app (`mobile/src`) is the one app, on iOS, Android and the web. Copy lives in `shared/i18n/en.ts` and `fr.ts`. Push copy lives in `supabase/functions/_shared/push-messages.ts`. Tokens come from `design/tokens.json` + `design/tokens.app.json`, which `mobile/src/theme/tokens.ts` reads directly (no generated CSS).
 
 Work in this order. Each part can ship on its own.
 

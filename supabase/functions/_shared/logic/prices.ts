@@ -16,7 +16,8 @@
 // major ingredient has a price (a few grams of parsley don't hide it), and a
 // list's when most of its lines do.
 
-import { type Amount, gramsPerOne, normUnit, unitDef } from './units.ts';
+import { gramsPerCup } from './density.ts';
+import { type Amount, gramsPerOne, normUnit, unitDef, UNITS } from './units.ts';
 
 export type PriceUnit = 'kg' | 'l' | 'piece';
 
@@ -98,25 +99,48 @@ export interface PricedItem {
   gramsPerUnit?: number | null;
 }
 
+/** Spoons: weighed as water, whatever they hold (the error is a few cents). */
+const SPOONS: ReadonlySet<string> = new Set(['tbsp', 'tsp']);
+
+/**
+ * Grams in one `unit` of an item, for costing: like gramsPerOne, but a volume
+ * past a spoon (ml, l, a cup) weighs something only for a liquid, or for an
+ * ingredient whose density is known (density.ts): a litre of flour is not a
+ * kilo. A unit the app doesn't know (one typed on the list, "dozen") weighs
+ * nothing. Undefined: unknown.
+ */
+function costingGrams(unit: string, item: PricedItem): number | undefined {
+  const def = unitDef(unit);
+  if (!def) return undefined;
+  if (def.kind === 'volume' && def.factor && !SPOONS.has(unit) && !item.liquid) {
+    const perCup = gramsPerCup(item.name);
+    return perCup ? (def.factor * perCup) / UNITS.cup.factor : undefined;
+  }
+  return gramsPerOne(unit, item);
+}
+
 /**
  * An amount in the price's unit: 340 g is 0.34 kg, 2 tbsp of oil 0.03 l,
  * 3 onions 0.45 kg (by the catalogue's weight of one), 300 g of eggs 5 pieces.
- * A gram of a liquid counts as a millilitre. A can, a jar or a pack is one of
- * the price's packs when it has one. Null when it can't be worked out (no
- * amount, or a piece with no known weight).
+ * A gram of a liquid counts as a millilitre, and a spoon of anything weighs
+ * what water does. A can, a jar or a pack is one of the price's packs when it
+ * has one. Null rather than a guess: no amount, a piece with no known weight,
+ * a volume of a solid of unknown density (a litre of eggs), or a unit typed
+ * on the list.
  */
 export function quantityIn(amount: Amount, price: Pick<ProductPrice, 'unit' | 'pack_size'>, item: PricedItem = {}): number | null {
   const q = amount.quantity;
   if (q === null || !(q > 0)) return null;
   const u = normUnit(amount.unit) ?? 'piece';
   const def = unitDef(u);
-  if (def?.kind === 'container' && price.pack_size) return q * price.pack_size;
+  if (!def) return null;
+  if (def.kind === 'container' && price.pack_size) return q * price.pack_size;
   if (price.unit === 'piece') {
-    if (u === 'piece' || def?.kind === 'container') return q;
-    const grams = gramsPerOne(u, item);
+    if (u === 'piece' || def.kind === 'container') return q;
+    const grams = costingGrams(u, item);
     return grams && item.gramsPerUnit ? (q * grams) / item.gramsPerUnit : null;
   }
-  const grams = u === 'piece' ? item.gramsPerUnit : gramsPerOne(u, item);
+  const grams = u === 'piece' ? item.gramsPerUnit : costingGrams(u, item);
   return grams ? (q * grams) / 1000 : null;
 }
 

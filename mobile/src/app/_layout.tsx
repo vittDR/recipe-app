@@ -20,6 +20,7 @@ import { refreshPushToken, watchPushToken } from '@/lib/push';
 import { registerServiceWorker } from '@/lib/serviceWorker';
 import '@/lib/webStyles';
 import { useSharedRecipe } from '@/lib/share.ts';
+import { appPath } from '@shared/lib/text.ts';
 import { space, ThemeProvider, useTheme } from '@/theme/index.tsx';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -56,6 +57,9 @@ const BOOT_FALLBACK_MS = 2000;
 const ONBOARDED = ['recipes/new', 'recipes/[id]/index', 'recipes/[id]/cook', 'us/profile', 'us/account', 'us/household', 'us/member/[id]', 'us/invite', 'us/goals', 'us/diet',
   'us/preferences', 'us/tastes', 'us/quiz', 'us/equipment', 'us/pantry', 'us/plan', 'us/notifications', 'us/catalog',
   'calendar'];
+
+/** A render error anywhere outside the tabs: a retry screen instead of a blank app (the tabs have their own). */
+export { ErrorScreen as ErrorBoundary } from '@/components/ErrorScreen.tsx';
 
 export default function RootLayout() {
   return (
@@ -160,8 +164,9 @@ function Gate() {
   useEffect(() => {
     if (!onboarded || Platform.OS === 'web') return;
     const open = (n: Notifications.Notification) => {
-      const url = n.request.content.data?.url;
-      if (typeof url === 'string' && url.startsWith('/')) router.push(url as never);
+      // Only a path in the app: never another site ("//host").
+      const url = appPath(n.request.content.data?.url);
+      if (url) router.push(url as never);
       Notifications.clearLastNotificationResponse();
     };
     const last = Notifications.getLastNotificationResponse();

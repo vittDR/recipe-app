@@ -12,7 +12,7 @@ Code that isn't tied to React Native lives outside `mobile/`, and Metro bundles 
 | Translations (`en.ts` is the source of truth, `fr.ts` must match) and the i18n core | `@shared/i18n/*` | `shared/i18n` |
 | Platform-free libs: types, products, portion, plan, eaters, diet, tags, listQueue, units, facets, classes, dates, recipeText, invite, pantry, cache, deck options | `@shared/lib/*` | `shared/lib` |
 | Screen logic (router, toasts, haptics and photos passed in): Ce soir (`tonight.ts`: `useTonight`), the deck's order and save/undo queue (`swipeQueue.ts`), card details and badges (`deckData.ts`), the taste quiz (`quizPool.ts`), the grocery list (`groceryList.ts`), recipe import (`recipeImport.ts`), the recipe page's data (`recipeView.ts`), the week strip's types (`weekStrip.ts`) | `@shared/lib/*` | `shared/lib` |
-| Shared infrastructure behind `@platform/*`: data hooks (`live.ts`: `useLive`, `useSave`, catalogue), the session (`sessionCore.tsx`, `sessionContext.ts`), the onboarding gate (`gate.ts`), `callFunction`/`must` (`api.ts`), safe storage (`storage.ts`), text helpers (`text.ts`) | `@shared/lib/*` | `shared/lib` |
+| Shared infrastructure behind `@platform/*`: data hooks (`live.ts`: `useLive`, one shared load, channel and copy per query key; `useSave`, catalogue), the session (`sessionCore.tsx`, `sessionContext.ts`), the onboarding gate (`gate.ts`), `callFunction`/`must`/`selectAll` (`api.ts`; `selectAll` pages past PostgREST's 1,000-row limit), safe storage (`storage.ts`), text helpers (`text.ts`) | `@shared/lib/*` | `shared/lib` |
 | Icon artwork, deck and onboarding art, the app's name | `@shared/iconPaths.ts`, `@shared/assets/*`, `@shared/brand.ts` | `shared/` |
 | Design tokens | `@design/*` | `design/tokens.json`, `design/tokens.app.json` |
 
@@ -20,7 +20,7 @@ The shared libs take five things from the platform through `@platform/*` (`metro
 
 | Module | Where |
 | --- | --- |
-| `@platform/supabase` | `src/platform/supabase.ts` (session in the phone's storage) |
+| `@platform/supabase` | `src/platform/supabase.ts` (the session in the phone's secure storage, chunked: `authStorage.ts`; localStorage on the web) |
 | `@platform/hooks` | `src/platform/hooks.ts` (re-exports `live.ts`; its own toast and keep-awake) |
 | `@platform/session` | `src/platform/session.tsx` (wraps `sessionCore.tsx`: dev sign-in, colours, push off on sign-out) |
 | `@platform/i18n` | `src/platform/i18n.tsx` (phone language, expo-localization) |
@@ -43,7 +43,8 @@ src/lib/            gate.ts (re-exports the shared onboarding gate), push.ts (na
                     (the root layout also closes screens with Stack.Protected: signed in → member → onboarded)
 src/theme/          tokens → colours (light/dark), spacing, radii, type, shadows
 web/sw.ts          the web build's service worker
-public/             the web build's static files: index.html, favicon.svg, icons/, _headers
+public/             the web build's static files: index.html, favicon.svg, icons/, _headers (caching and the
+                    security headers; scripts/web-pwa.mjs fills the CSP's origins in from .env)
 scripts/gen-icons.mjs  app and web icons from public/favicon.svg (npm run icons)
 ```
 
@@ -57,9 +58,11 @@ npx expo start          # then press i (iOS simulator), a (Android) or scan the 
 `mobile/.env` has the project's public URL and publishable key. It also sets `EXPO_PUBLIC_WEB_ORIGIN`, the web address (invite links, and old `/recipe-photos/…` paths). To open the app already signed in while developing, run `scripts/dev-account.sh`: it writes the dev account to `mobile/.env.development.local` (git ignores it):
 
 ```
-EXPO_PUBLIC_DEV_EMAIL=...
-EXPO_PUBLIC_DEV_PASSWORD=...
+DEV_EMAIL=...
+DEV_PASSWORD=...
 ```
+
+Not `EXPO_PUBLIC_` variables, which would be inlined into any bundle: `app.config.js` hands them to the app (`extra.devAccount`) only outside production builds, and the app reads them only in development.
 
 Expo Go runs everything except push notifications and sharing a recipe to the app from another app. Those two need a development build (below).
 
@@ -104,18 +107,18 @@ What else differs on the web, through files with a `.web.ts(x)` twin that Metro 
 One-time setup, with an Expo account:
 
 ```bash
-npx eas-cli@latest login
-npx eas-cli@latest init        # done: the project is @vittodrs-team/dineamite, its ID is in app.json
+npx eas-cli@28 login
+npx eas-cli@28 init        # done: the project is @vittodrs-team/dineamite, its ID is in app.json
 ```
 
 In a cloud session, EAS signs in with an Expo access token that the environment's network secrets send to `api.expo.dev`: run the CLI with `EXPO_TOKEN=proxy-injected`.
 
 | Profile | What for | Command |
 | --- | --- | --- |
-| `development` | A dev client on your phone, with push | `npx eas-cli@latest build --profile development --platform ios` (or `android`) |
-| `development-simulator` | The same, for the iOS Simulator | `npx eas-cli@latest build --profile development-simulator --platform ios` |
-| `preview` | An installable build for the household (Android: an APK) | `npx eas-cli@latest build --profile preview` |
-| `production` | The stores | `npx eas-cli@latest build --profile production`, then `npx eas-cli@latest submit` |
+| `development` | A dev client on your phone, with push | `npx eas-cli@28 build --profile development --platform ios` (or `android`) |
+| `development-simulator` | The same, for the iOS Simulator | `npx eas-cli@28 build --profile development-simulator --platform ios` |
+| `preview` | An installable build for the household (Android: an APK) | `npx eas-cli@28 build --profile preview` |
+| `production` | The stores | `npx eas-cli@28 build --profile production`, then `npx eas-cli@28 submit` |
 
 iOS devices and TestFlight need an Apple Developer account ($99 a year). Android APKs can be installed without the Play Store.
 
@@ -124,7 +127,7 @@ iOS devices and TestFlight need an Apple Developer account ($99 a year). Android
 Each build profile has a channel of the same name (`eas.json`), and builds made since `expo-updates` was added check it on launch. A JavaScript-only change reaches installed apps without going through TestFlight or the stores:
 
 ```bash
-npx eas-cli@latest update --channel production --message "What changed"
+npx eas-cli@28 update --channel production --message "What changed"
 ```
 
 The phone downloads the update in the background and runs it on the next launch. TestFlight builds use the `production` profile, so they follow the `production` channel; use `--channel preview` for the household APK.
@@ -138,7 +141,7 @@ Every push the server queues (`push_outbox`) goes to the person's Web Push subsc
 Setting it up:
 1. Apply the migration: `supabase db push`.
 2. Deploy the function: `supabase functions deploy push-dispatch`.
-3. Run `eas init` (above) so the app has a project ID, and create the push credentials with `npx eas-cli@latest credentials`: an APNs key for iOS, an FCM V1 service account for Android.
+3. Run `eas init` (above) so the app has a project ID, and create the push credentials with `npx eas-cli@28 credentials`: an APNs key for iOS, an FCM V1 service account for Android.
 4. Only if you turn on "enhanced push security" for the Expo project: set `EXPO_ACCESS_TOKEN` as a function secret.
 
 ## Invite links

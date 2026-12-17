@@ -7,14 +7,10 @@
 // Cases: every line of every recipe in the database, and a grid of amounts in
 // each unit, of ingredients with and without a weight per cup, scaled.
 
-import { execFileSync } from 'node:child_process';
 import { GRAMS_PER_CUP } from '../supabase/functions/_shared/logic/density.ts';
 import { amountIn } from '../supabase/functions/_shared/logic/measures.ts';
 import { KNOWN_UNITS } from '../supabase/functions/_shared/logic/units.ts';
-
-const db = process.env.PGDATABASE ?? 'dineamite_test';
-const psql = (sql: string) => execFileSync('psql', ['-At', '-v', 'ON_ERROR_STOP=1', '-d', db, '-f', '-'], { input: sql, encoding: 'utf8', maxBuffer: 1 << 28 });
-const json = <T>(sql: string): T => JSON.parse(psql(sql));
+import { q as json } from './lib/db.ts';
 
 let failures = 0;
 const fail = (msg: string) => { failures++; if (failures <= 40) console.log(msg); };

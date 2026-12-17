@@ -22,7 +22,8 @@ import {
 } from './recommend.ts';
 import { type EaterTargets, type PotSplit, type RecipeMacros, splitPot } from './portions.ts';
 import type { Plate } from './plate.ts';
-import type { DietClass } from './ingredients.ts';
+import type { CatalogEntry, DietClass } from './ingredients.ts';
+import { matchKey } from './text.ts';
 import { clampFrequency } from './frequency.ts';
 import type { StyleModel } from './style.ts';
 
@@ -36,8 +37,14 @@ export interface CandidateRecipe extends RecipeMacros {
   title: string;
   tags: string[];
   ingredientNames: string[]; // non-staple ingredient names, lowercase
-  /** Every line's catalogue ingredient, staples and optional lines included: what allergies are checked against. */
+  /**
+   * What allergies are checked against, staples and optional lines included:
+   * every line's name as written, the catalogue ingredient it reads as and the
+   * ingredient of its item (allergyLinesOf).
+   */
   allIngredients?: string[];
+  /** Lines no catalogue name matches exactly: an allergy also matches an allergen's name written inside them. */
+  looseIngredients?: string[];
   productIds?: string[]; // the catalogue items its ingredients are, staples included
   /** Items found only on optional lines: a "never" rule doesn't rule the recipe out for them. */
   optionalProductIds?: string[];
@@ -66,8 +73,9 @@ export interface DeckMember extends EaterTargets {
   diet: Diet;
   /**
    * Catalogue ingredients this person is allergic to (an allergen's linked
-   * ingredients and preparations, plus any added by hand). Harder than never:
-   * optional lines and staples count too.
+   * ingredients and preparations, plus any added by hand), best with every
+   * name they go by (allergyNames). Harder than never: optional lines and
+   * staples count too.
    */
   allergies?: string[];
   /** Kinds of dish this person likes but not often (profile.ts occasionalKinds). */
@@ -255,20 +263,90 @@ export function passesHardFilters(recipe: CandidateRecipe, members: DeckMember[]
   // The recipe as it's still made when every optional line is left out.
   const essential = recipe.productIds?.filter((id) => !recipe.optionalProductIds?.includes(id));
   const names = recipe.allIngredients ?? recipe.ingredientNames;
+  const loose = recipe.looseIngredients ?? [];
   // Members also keep to their diet; everyone eating keeps off what they never eat and their allergies.
   if (!members.every((m) => fitsDiet(recipe.dietClass, m.diet, recipe.tags))) return false;
-  return ![...members, ...(opts.extraEaters ?? [])].some((e) => usesProduct(essential, e.never) || allergicTo(names, e.allergies));
+  return ![...members, ...(opts.extraEaters ?? [])].some((e) => usesProduct(essential, e.never) || allergicTo(names, e.allergies, loose));
 }
 
-/** Allergy lists as sets, made once per list: every recipe of a deal is checked against the same ones. */
-const allergySets = new WeakMap<readonly string[], Set<string>>();
+/** A catalogue the allergy check can read lines with (ingredients.ts Catalog). */
+export interface AllergyCatalog {
+  /** The entry a name reads as: exact name or alias, else the longest catalogue name inside it. */
+  find(name: string): CatalogEntry | undefined;
+  /** The entry for a name or alias, exactly (case, accents and plurals aside). */
+  exact(name: string): CatalogEntry | undefined;
+}
 
-/** Whether any of a recipe's ingredient names is on an allergy list (lowercase catalogue names). */
-function allergicTo(names: readonly string[], allergies: readonly string[] | null | undefined): boolean {
+/**
+ * A recipe's lines as the allergy check reads them (CandidateRecipe
+ * allIngredients / looseIngredients): each line's name as written, the
+ * catalogue ingredient it reads as (plurals, accents, aliases, a name inside
+ * a longer one: as the diet check reads it) and the ingredient of the item
+ * it is linked to. A line no catalogue name matches exactly is also loose.
+ */
+export function allergyLinesOf(
+  lines: { name: string; productIngredient?: string | null }[],
+  catalog: AllergyCatalog,
+): { allIngredients: string[]; looseIngredients: string[] } {
+  const all = new Set<string>();
+  const loose: string[] = [];
+  for (const l of lines) {
+    const name = l.name.toLowerCase();
+    all.add(name);
+    const found = catalog.find(l.name);
+    if (found) all.add(found.name.toLowerCase());
+    if (l.productIngredient) all.add(l.productIngredient.toLowerCase());
+    if (!catalog.exact(l.name)) loose.push(name);
+  }
+  return { allIngredients: [...all], looseIngredients: loose };
+}
+
+/** An allergy list with every name each ingredient goes by (English, French, Italian, aliases). */
+export function allergyNames(ingredients: readonly string[], entryOf: (name: string) => CatalogEntry | undefined): string[] {
+  const out = new Set<string>();
+  for (const i of ingredients) {
+    out.add(i);
+    const e = entryOf(i);
+    for (const n of e ? [e.name, e.name_fr, e.name_it, ...(e.aliases ?? [])] : []) if (n) out.add(n);
+  }
+  return [...out];
+}
+
+/** An allergy list, prepared once: its names as match keys, and what each line name was found to be. */
+interface AllergyMatcher { keys: Set<string>; padded: string[]; seen: Map<string, boolean> }
+const allergyMatchers = new WeakMap<readonly string[], AllergyMatcher>();
+
+function matcherFor(allergies: readonly string[]): AllergyMatcher {
+  let m = allergyMatchers.get(allergies);
+  if (!m) {
+    const keys = new Set(allergies.map(matchKey).filter(Boolean));
+    m = { keys, padded: [...keys].map((k) => ` ${k} `), seen: new Map() };
+    allergyMatchers.set(allergies, m);
+  }
+  return m;
+}
+
+/**
+ * Whether a recipe touches an allergy list: a line name that is one of its
+ * names (case, accents and plurals aside), or a loose line (one the catalogue
+ * can't name exactly) with one of its names in it as whole words: "crushed
+ * peanuts" for peanut, "sauce aux cacahuètes" for cacahuète. Leaning towards
+ * leaving a dish out: a loose "coconut milk" is out for a milk allergy.
+ */
+export function allergicTo(names: readonly string[], allergies: readonly string[] | null | undefined, loose: readonly string[] = []): boolean {
   if (!allergies?.length) return false;
-  let set = allergySets.get(allergies);
-  if (!set) allergySets.set(allergies, (set = new Set(allergies)));
-  return names.some((n) => set.has(n.toLowerCase()));
+  const m = matcherFor(allergies);
+  const hit = (n: string, inside: boolean) => {
+    const memo = `${inside ? '~' : '='}${n}`;
+    let r = m.seen.get(memo);
+    if (r === undefined) {
+      const k = matchKey(n);
+      r = m.keys.has(k) || (inside && m.padded.some((p) => ` ${k} `.includes(p)));
+      m.seen.set(memo, r);
+    }
+    return r;
+  };
+  return names.some((n) => hit(n, false)) || loose.some((n) => hit(n, true));
 }
 
 function moodScore(recipe: CandidateRecipe, mood: Mood | undefined): number {

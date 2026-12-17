@@ -19,6 +19,7 @@ import {
 import { useCatalog, useLive, useSave } from '@platform/hooks';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
+import { selectAll } from './api.ts';
 import { householdDefaults } from './deckSettings.ts';
 import { useGroceryCatalog, useIngredientGroups } from './products.ts';
 import { useCardFlight, useSerial } from './swipeQueue.ts';
@@ -39,11 +40,13 @@ type Decision = { dish: QuizDish; value: Verdict };
 /** The library's dishes, this person's rules and their earlier quiz answers. */
 export async function loadQuiz(userId: string) {
   const [r, rules, signals] = await Promise.all([
-    supabase.from('library_recipes').select(`id, image_path, language, kcal_per_serving, protein_g_per_serving, ${classifyColumns('product_id')}`),
+    selectAll<QuizRow>((from, to) => supabase.from('library_recipes')
+      .select(`id, image_path, language, kcal_per_serving, protein_g_per_serving, ${classifyColumns('product_id')}`)
+      .order('id').range(from, to)),
     supabase.from('taste_rules').select('*').eq('user_id', userId),
     supabase.from('taste_signals').select('recipe_id, other_recipe_id, kind, value').eq('user_id', userId).in('kind', ['starter', 'pair', 'style']),
   ]);
-  return { recipes: must(r) as unknown as QuizRow[], rules: must(rules) as TasteRule[], signals: must(signals) as SignalRow[] };
+  return { recipes: r, rules: must(rules) as TasteRule[], signals: must(signals) as SignalRow[] };
 }
 
 export interface QuizOptions {

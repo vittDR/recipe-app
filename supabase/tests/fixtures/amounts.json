@@ -1,0 +1,725 @@
+{
+  "about": "amount_in() (SQL) and amountIn() (logic/measures.ts) read these amounts the same way, in both systems. q is the quantity as text (as the apps get it), u the unit, n the ingredient. Checked by supabase/tests/amounts_parity_test.sql and logic/tests/amountsParity.test.ts; UPDATE_AMOUNT_FIXTURES=1 rewrites expected from measures.ts (check the diff).",
+  "cases": [
+    {
+      "q": "250",
+      "u": "g",
+      "n": "flour",
+      "expected": {
+        "metric": {
+          "quantity": 250,
+          "unit": "g"
+        },
+        "us": {
+          "quantity": 2,
+          "unit": "cup"
+        }
+      }
+    },
+    {
+      "q": "30",
+      "u": "g",
+      "n": "flour",
+      "expected": {
+        "metric": {
+          "quantity": 30,
+          "unit": "g"
+        },
+        "us": {
+          "quantity": 4,
+          "unit": "tbsp"
+        }
+      }
+    },
+    {
+      "q": "10",
+      "u": "g",
+      "n": "ginger",
+      "expected": {
+        "metric": {
+          "quantity": 10,
+          "unit": "g"
+        },
+        "us": {
+          "quantity": 1.5,
+          "unit": "tbsp"
+        }
+      }
+    },
+    {
+      "q": "6",
+      "u": "g",
+      "n": "salt",
+      "expected": {
+        "metric": {
+          "quantity": 6,
+          "unit": "g"
+        },
+        "us": {
+          "quantity": 1,
+          "unit": "tsp"
+        }
+      }
+    },
+    {
+      "q": "2",
+      "u": "g",
+      "n": "cumin",
+      "expected": {
+        "metric": {
+          "quantity": 2,
+          "unit": "g"
+        },
+        "us": {
+          "quantity": 1,
+          "unit": "tsp"
+        }
+      }
+    },
+    {
+      "q": "200",
+      "u": "g",
+      "n": "sugar",
+      "expected": {
+        "metric": {
+          "quantity": 200,
+          "unit": "g"
+        },
+        "us": {
+          "quantity": 1,
+          "unit": "cup"
+        }
+      }
+    },
+    {
+      "q": "113",
+      "u": "g",
+      "n": "butter",
+      "expected": {
+        "metric": {
+          "quantity": 113,
+          "unit": "g"
+        },
+        "us": {
+          "quantity": 8,
+          "unit": "tbsp"
+        }
+      }
+    },
+    {
+      "q": "15",
+      "u": "g",
+      "n": "butter",
+      "expected": {
+        "metric": {
+          "quantity": 15,
+          "unit": "g"
+        },
+        "us": {
+          "quantity": 1,
+          "unit": "tbsp"
+        }
+      }
+    },
+    {
+      "q": "100",
+      "u": "g",
+      "n": "cheddar",
+      "expected": {
+        "metric": {
+          "quantity": 100,
+          "unit": "g"
+        },
+        "us": {
+          "quantity": 0.75,
+          "unit": "cup"
+        }
+      }
+    },
+    {
+      "q": "40",
+      "u": "g",
+      "n": "parmesan",
+      "expected": {
+        "metric": {
+          "quantity": 40,
+          "unit": "g"
+        },
+        "us": {
+          "quantity": 0.3333,
+          "unit": "cup"
+        }
+      }
+    },
+    {
+      "q": "20",
+      "u": "g",
+      "n": "parsley",
+      "expected": {
+        "metric": {
+          "quantity": 20,
+          "unit": "g"
+        },
+        "us": {
+          "quantity": 0.3333,
+          "unit": "cup"
+        }
+      }
+    },
+    {
+      "q": "450",
+      "u": "g",
+      "n": "chicken thigh",
+      "expected": {
+        "metric": {
+          "quantity": 450,
+          "unit": "g"
+        },
+        "us": {
+          "quantity": 1,
+          "unit": "lb"
+        }
+      }
+    },
+    {
+      "q": "1000",
+      "u": "g",
+      "n": "chicken thigh",
+      "expected": {
+        "metric": {
+          "quantity": 1,
+          "unit": "kg"
+        },
+        "us": {
+          "quantity": 2,
+          "unit": "lb"
+        }
+      }
+    },
+    {
+      "q": "2.5",
+      "u": "kg",
+      "n": "potato",
+      "expected": {
+        "metric": {
+          "quantity": 2.5,
+          "unit": "kg"
+        },
+        "us": {
+          "quantity": 6,
+          "unit": "lb"
+        }
+      }
+    },
+    {
+      "q": "300",
+      "u": "g",
+      "n": "onion",
+      "expected": {
+        "metric": {
+          "quantity": 300,
+          "unit": "g"
+        },
+        "us": {
+          "quantity": 11,
+          "unit": "oz"
+        }
+      }
+    },
+    {
+      "q": "5",
+      "u": "g",
+      "n": "unknown thing",
+      "expected": {
+        "metric": {
+          "quantity": 5,
+          "unit": "g"
+        },
+        "us": {
+          "quantity": 2,
+          "unit": "tsp"
+        }
+      }
+    },
+    {
+      "q": "12",
+      "u": "g",
+      "n": null,
+      "expected": {
+        "metric": {
+          "quantity": 12,
+          "unit": "g"
+        },
+        "us": {
+          "quantity": 0.5,
+          "unit": "oz"
+        }
+      }
+    },
+    {
+      "q": "150",
+      "u": "ml",
+      "n": "milk",
+      "expected": {
+        "metric": {
+          "quantity": 150,
+          "unit": "ml"
+        },
+        "us": {
+          "quantity": 0.6667,
+          "unit": "cup"
+        }
+      }
+    },
+    {
+      "q": "15",
+      "u": "ml",
+      "n": "olive oil",
+      "expected": {
+        "metric": {
+          "quantity": 15,
+          "unit": "ml"
+        },
+        "us": {
+          "quantity": 1,
+          "unit": "tbsp"
+        }
+      }
+    },
+    {
+      "q": "5",
+      "u": "ml",
+      "n": "milk",
+      "expected": {
+        "metric": {
+          "quantity": 1,
+          "unit": "tsp"
+        },
+        "us": {
+          "quantity": 1,
+          "unit": "tsp"
+        }
+      }
+    },
+    {
+      "q": "1000",
+      "u": "ml",
+      "n": "milk",
+      "expected": {
+        "metric": {
+          "quantity": 1,
+          "unit": "l"
+        },
+        "us": {
+          "quantity": 1,
+          "unit": "qt"
+        }
+      }
+    },
+    {
+      "q": "1.5",
+      "u": "l",
+      "n": "water",
+      "expected": {
+        "metric": {
+          "quantity": 1.5,
+          "unit": "l"
+        },
+        "us": {
+          "quantity": 1.5,
+          "unit": "qt"
+        }
+      }
+    },
+    {
+      "q": "20",
+      "u": "cl",
+      "n": "cream",
+      "expected": {
+        "metric": {
+          "quantity": 20,
+          "unit": "cl"
+        },
+        "us": {
+          "quantity": 0.75,
+          "unit": "cup"
+        }
+      }
+    },
+    {
+      "q": "2",
+      "u": "tbsp",
+      "n": "olive oil",
+      "expected": {
+        "metric": {
+          "quantity": 2,
+          "unit": "tbsp"
+        },
+        "us": {
+          "quantity": 2,
+          "unit": "tbsp"
+        }
+      }
+    },
+    {
+      "q": "1",
+      "u": "tsp",
+      "n": "salt",
+      "expected": {
+        "metric": {
+          "quantity": 1,
+          "unit": "tsp"
+        },
+        "us": {
+          "quantity": 1,
+          "unit": "tsp"
+        }
+      }
+    },
+    {
+      "q": "1",
+      "u": "pinch",
+      "n": "salt",
+      "expected": {
+        "metric": {
+          "quantity": 1,
+          "unit": "pinch"
+        },
+        "us": {
+          "quantity": 1,
+          "unit": "pinch"
+        }
+      }
+    },
+    {
+      "q": "1",
+      "u": "cup",
+      "n": "flour",
+      "expected": {
+        "metric": {
+          "quantity": 125,
+          "unit": "g"
+        },
+        "us": {
+          "quantity": 1,
+          "unit": "cup"
+        }
+      }
+    },
+    {
+      "q": "0.5",
+      "u": "cup",
+      "n": "rice",
+      "expected": {
+        "metric": {
+          "quantity": 90,
+          "unit": "g"
+        },
+        "us": {
+          "quantity": 0.5,
+          "unit": "cup"
+        }
+      }
+    },
+    {
+      "q": "0.333333",
+      "u": "cup",
+      "n": "milk",
+      "expected": {
+        "metric": {
+          "quantity": 75,
+          "unit": "ml"
+        },
+        "us": {
+          "quantity": 0.333333,
+          "unit": "cup"
+        }
+      }
+    },
+    {
+      "q": "2",
+      "u": "cup",
+      "n": "unknown thing",
+      "expected": {
+        "metric": {
+          "quantity": 500,
+          "unit": "ml"
+        },
+        "us": {
+          "quantity": 2,
+          "unit": "cup"
+        }
+      }
+    },
+    {
+      "q": "8",
+      "u": "oz",
+      "n": "cheddar",
+      "expected": {
+        "metric": {
+          "quantity": 225,
+          "unit": "g"
+        },
+        "us": {
+          "quantity": 8,
+          "unit": "oz"
+        }
+      }
+    },
+    {
+      "q": "1.25",
+      "u": "lb",
+      "n": "chicken thigh",
+      "expected": {
+        "metric": {
+          "quantity": 600,
+          "unit": "g"
+        },
+        "us": {
+          "quantity": 1.25,
+          "unit": "lb"
+        }
+      }
+    },
+    {
+      "q": "16",
+      "u": "floz",
+      "n": "milk",
+      "expected": {
+        "metric": {
+          "quantity": 500,
+          "unit": "ml"
+        },
+        "us": {
+          "quantity": 16,
+          "unit": "floz"
+        }
+      }
+    },
+    {
+      "q": "1",
+      "u": "qt",
+      "n": "milk",
+      "expected": {
+        "metric": {
+          "quantity": 900,
+          "unit": "ml"
+        },
+        "us": {
+          "quantity": 1,
+          "unit": "qt"
+        }
+      }
+    },
+    {
+      "q": "1",
+      "u": "gal",
+      "n": "milk",
+      "expected": {
+        "metric": {
+          "quantity": 4,
+          "unit": "l"
+        },
+        "us": {
+          "quantity": 1,
+          "unit": "gal"
+        }
+      }
+    },
+    {
+      "q": "1",
+      "u": "pt",
+      "n": "milk",
+      "expected": {
+        "metric": {
+          "quantity": 500,
+          "unit": "ml"
+        },
+        "us": {
+          "quantity": 1,
+          "unit": "pt"
+        }
+      }
+    },
+    {
+      "q": "2",
+      "u": "clove",
+      "n": "garlic",
+      "expected": {
+        "metric": {
+          "quantity": 2,
+          "unit": "clove"
+        },
+        "us": {
+          "quantity": 2,
+          "unit": "clove"
+        }
+      }
+    },
+    {
+      "q": "3",
+      "u": "piece",
+      "n": "onion",
+      "expected": {
+        "metric": {
+          "quantity": 3,
+          "unit": "piece"
+        },
+        "us": {
+          "quantity": 3,
+          "unit": "piece"
+        }
+      }
+    },
+    {
+      "q": "1",
+      "u": "can",
+      "n": "chickpeas",
+      "expected": {
+        "metric": {
+          "quantity": 1,
+          "unit": "can"
+        },
+        "us": {
+          "quantity": 1,
+          "unit": "can"
+        }
+      }
+    },
+    {
+      "q": "1",
+      "u": "bunch",
+      "n": "parsley",
+      "expected": {
+        "metric": {
+          "quantity": 1,
+          "unit": "bunch"
+        },
+        "us": {
+          "quantity": 1,
+          "unit": "bunch"
+        }
+      }
+    },
+    {
+      "q": "2",
+      "u": "slice",
+      "n": "bread",
+      "expected": {
+        "metric": {
+          "quantity": 2,
+          "unit": "slice"
+        },
+        "us": {
+          "quantity": 2,
+          "unit": "slice"
+        }
+      }
+    },
+    {
+      "q": null,
+      "u": "g",
+      "n": "flour",
+      "expected": {
+        "metric": {
+          "quantity": null,
+          "unit": "g"
+        },
+        "us": {
+          "quantity": null,
+          "unit": "g"
+        }
+      }
+    },
+    {
+      "q": "2",
+      "u": null,
+      "n": "onion",
+      "expected": {
+        "metric": {
+          "quantity": 2,
+          "unit": null
+        },
+        "us": {
+          "quantity": 2,
+          "unit": null
+        }
+      }
+    },
+    {
+      "q": "1",
+      "u": "poignée",
+      "n": "parsley",
+      "expected": {
+        "metric": {
+          "quantity": 1,
+          "unit": "poignée"
+        },
+        "us": {
+          "quantity": 1,
+          "unit": "poignée"
+        }
+      }
+    },
+    {
+      "q": "0",
+      "u": "cup",
+      "n": "flour",
+      "expected": {
+        "metric": {
+          "quantity": 0,
+          "unit": "g"
+        },
+        "us": {
+          "quantity": 0,
+          "unit": "cup"
+        }
+      }
+    },
+    {
+      "q": "1",
+      "u": " Cup ",
+      "n": "flour",
+      "expected": {
+        "metric": {
+          "quantity": 125,
+          "unit": "g"
+        },
+        "us": {
+          "quantity": 1,
+          "unit": "cup"
+        }
+      }
+    },
+    {
+      "q": "0.05",
+      "u": "g",
+      "n": "salt",
+      "expected": {
+        "metric": {
+          "quantity": 0.05,
+          "unit": "g"
+        },
+        "us": {
+          "quantity": 1,
+          "unit": "pinch"
+        }
+      }
+    },
+    {
+      "q": "5000",
+      "u": "g",
+      "n": "flour",
+      "expected": {
+        "metric": {
+          "quantity": 5,
+          "unit": "kg"
+        },
+        "us": {
+          "quantity": 10,
+          "unit": "qt"
+        }
+      }
+    }
+  ]
+}

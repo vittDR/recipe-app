@@ -7,7 +7,9 @@ import { useSaveWith } from '@shared/lib/live.ts';
 import { toast } from '@/components/toast.tsx';
 
 export { isoWeekday, todayIn } from '@shared/lib/dates.ts';
-export { clearLiveMemory, loadCatalog, rememberLive, useBusy, useCatalog, useLive, type Loaded } from '@shared/lib/live.ts';
+export {
+  clearLiveMemory, loadCatalog, reloadLive, rememberLive, SEARCH_DEBOUNCE_MS, useBusy, useCatalog, useDebounced, useLive, type LiveTable, type Loaded,
+} from '@shared/lib/live.ts';
 
 /**
  * Runs a write (a supabase-js query or RPC) and tells the person when it

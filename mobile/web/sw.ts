@@ -84,7 +84,14 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const url = new URL((event.notification.data?.url as string) ?? '/', self.location.origin).href;
+  // Only a page of this site: a push can't send the tap to another one.
+  let url = `${self.location.origin}/`;
+  try {
+    const target = new URL((event.notification.data?.url as string) ?? '/', self.location.origin);
+    if (target.origin === self.location.origin) url = target.href;
+  } catch {
+    // not a URL: the app's home
+  }
   event.waitUntil(
     (async () => {
       const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });

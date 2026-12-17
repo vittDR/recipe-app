@@ -23,14 +23,6 @@ export const FAV_MS = 780;
 const SAVE_TIMEOUT_MS = 15_000;
 const SAVE_RETRIES = 2;
 
-/** The verdict a drag let go at (dx, dy) gives, or null when it was short of one. */
-export function verdictFor(dx: number, dy: number): Verdict | null {
-  if (dy < -SWIPE_UP && Math.abs(dx) < 60) return 'must';
-  if (dx > SWIPE_X) return 'yes';
-  if (dx < -SWIPE_X) return 'pass';
-  return null;
-}
-
 /** How far a drag shows each stamp, 0..1. */
 export function stampOpacity(drag: { dx: number; dy: number } | null | undefined) {
   if (!drag) return { yes: 0, pass: 0, must: 0 };

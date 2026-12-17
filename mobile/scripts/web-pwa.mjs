@@ -56,9 +56,36 @@ const precache = files
   .sort()
   .map((url) => ({ url, revision: createHash('md5').update(readFileSync(join(dist, url))).digest('hex') }));
 
-// The photo bucket's address (EXPO_PUBLIC_PHOTOS_URL in .env, or the environment, as Expo reads it).
+// Public config from .env, or the environment, as Expo reads it.
 const envFile = readFileSync(join(app, '.env'), 'utf8');
-const photosUrl = (process.env.EXPO_PUBLIC_PHOTOS_URL ?? /^EXPO_PUBLIC_PHOTOS_URL=(.*)$/m.exec(envFile)?.[1] ?? '').trim().replace(/\/$/, '');
+const env = (name) => (process.env[name] ?? new RegExp(`^${name}=(.*)$`, 'm').exec(envFile)?.[1] ?? '').trim().replace(/\/$/, '');
+const originOf = (url) => {
+  try {
+    return url ? new URL(url).origin : '';
+  } catch {
+    return '';
+  }
+};
+// The photo bucket's address (EXPO_PUBLIC_PHOTOS_URL).
+const photosUrl = env('EXPO_PUBLIC_PHOTOS_URL');
+
+// The security headers' origins (public/_headers' Content-Security-Policy):
+// the Supabase project (https, and wss for realtime), the photo bucket and the
+// site's address (old /recipe-photos/ paths the worker keeps).
+const supabaseOrigin = originOf(env('EXPO_PUBLIC_SUPABASE_URL'));
+if (!supabaseOrigin) throw new Error('web-pwa: EXPO_PUBLIC_SUPABASE_URL is missing; the Content-Security-Policy needs it');
+const origins = {
+  SUPABASE_ORIGIN: supabaseOrigin,
+  SUPABASE_REALTIME: supabaseOrigin.replace(/^http/, 'ws'),
+  PHOTOS_ORIGIN: originOf(photosUrl),
+  WEB_ORIGIN: originOf(env('EXPO_PUBLIC_WEB_ORIGIN')),
+};
+const headersPath = join(dist, '_headers');
+const headers = readFileSync(headersPath, 'utf8')
+  .replace(/%(\w+)%/g, (whole, name) => (name in origins ? origins[name] : whole))
+  .replace(/ {2,}(?=\S)/g, (gap, at, all) => (all[at - 1] === '\n' ? gap : ' '));
+if (/%\w+%/.test(headers)) throw new Error(`web-pwa: unknown placeholder in _headers: ${/%\w+%/.exec(headers)[0]}`);
+writeFileSync(headersPath, headers);
 
 await build({
   entryPoints: [join(app, 'web/sw.ts')],
@@ -78,4 +105,4 @@ await build({
 });
 
 const kb = precache.reduce((sum, { url }) => sum + statSync(join(dist, url)).size, 0) / 1024;
-console.log(`sw.js precaches ${precache.length} files (${(kb / 1024).toFixed(1)} MB); manifest.webmanifest written`);
+console.log(`sw.js precaches ${precache.length} files (${(kb / 1024).toFixed(1)} MB); manifest.webmanifest and _headers written`);

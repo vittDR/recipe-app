@@ -2,6 +2,12 @@
 # everything else uses the CLI defaults.
 project_id = "grvkstzctekisscvfroy"
 
+# PostgREST cuts every answer at this many rows. The edge functions read
+# whole tables page by page (readAll in functions/_shared/http.ts, PAGE_ROWS),
+# which must not exceed it: keep the hosted project's API "Max Rows" the same.
+[api]
+max_rows = 1000
+
 [auth]
 site_url = "http://localhost:5173"
 additional_redirect_urls = ["http://localhost:5173/**"]
@@ -18,6 +24,9 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.delete-account]
+verify_jwt = false
+
+[functions.photo-upload]
 verify_jwt = false
 
 [functions.price-sightings]
