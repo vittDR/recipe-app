@@ -271,6 +271,10 @@ export const RULES: Record<string, TableRule> = {
     group: 'System', about: 'Cached link imports, so the same page is never fetched twice.',
     delete: true, note: 'Deleting an entry makes the next import of that link fetch it again.',
   },
+  health_checks: {
+    group: 'System',
+    about: 'Results of the scheduled checks of the services the app depends on (Dashboard › System health).',
+  },
   'audit.content_changes': {
     group: 'System',
     about: 'Who changed the shared catalogue and library from the app, and when (the database\'s own log).',

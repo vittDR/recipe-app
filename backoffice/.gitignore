@@ -2,3 +2,5 @@
 audit.jsonl
 *.crt
 .run/
+settings.local.json
+secrets.local.json

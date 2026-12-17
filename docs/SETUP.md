@@ -241,16 +241,17 @@ npx supabase secrets set \
 | --- | --- |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Signing Web Push messages |
 | `VAPID_SUBJECT` | A contact address push services can reach if something goes wrong. A `mailto:` link. |
-| `CRON_SECRET` | `push-dispatch` only runs when called with it |
+| `CRON_SECRET` | `push-dispatch` and `health-check` only run when called with it |
 | `PUBLISHABLE_KEY` | The functions check who's calling with it. Falls back to the built-in `SUPABASE_ANON_KEY` if unset. |
 | `SECRET_KEY` | Server-side writes (dealing decks, saving imports). Falls back to the built-in `SUPABASE_SERVICE_ROLE_KEY` if unset. |
 | `ANTHROPIC_API_KEY`, `AI_IMPORT_ENABLED` (optional, off) | Leave them out to keep the app free. With both set (`AI_IMPORT_ENABLED=true`), `import-recipe` asks Claude to read an Instagram or TikTok caption that the built-in parser couldn't lay out as a recipe: a small model, at most `AI_IMPORT_DAILY_LIMIT` (default 20) reads per person a day, results and "no recipe" answers cached by post. Only the caption's text is sent, never the video. Set a monthly spend limit in the Anthropic console before turning it on. |
 | `ALLOWED_ORIGINS` (optional) | The web addresses allowed to call the functions from a browser, comma separated (`https://*.example.com` allowed). Defaults to `https://dineamite.pages.dev` and the local Expo web ports. The phone apps send no origin and aren't affected. |
+| `PHOTOS_URL`, `WEB_ORIGIN` (optional) | For `health-check`, the scheduled check of every service the app depends on (the back office's Dashboard): the photo bucket's public address (as `EXPO_PUBLIC_PHOTOS_URL`) and the web app's address (default `https://dineamite.pages.dev`). Without `PHOTOS_URL` the photo check is skipped. |
 | `IMPORT_ALLOW_UNCHECKED_DNS` (avoid) | `import-recipe` refuses to fetch a page when it can't check where its name points (`dns_unavailable`). Set to `true` only if `Deno.resolveDns` turns out to be unavailable on your project, and know that it reopens a path to internal addresses. |
 
 Check with `npx supabase secrets list`. It shows the names, not the values.
 
-### 5c. Deploy the five functions
+### 5c. Deploy the functions
 
 ```bash
 npx supabase functions deploy deal-deck
@@ -267,12 +268,18 @@ npx supabase functions deploy delete-account
 ```bash
 npx supabase functions deploy photo-upload
 ```
+```bash
+npx supabase functions deploy price-sightings
+```
+```bash
+npx supabase functions deploy health-check
+```
 
-Once a project is set up, later deploys go through GitHub Actions instead (**Deploy Supabase**, `.github/workflows/deploy-supabase.yml`): it checks that CI passed on `main`, then applies the migrations and deploys the five functions. It needs the repository secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` and `SUPABASE_PROJECT_REF`.
+Once a project is set up, later deploys go through GitHub Actions instead (**Deploy Supabase**, `.github/workflows/deploy-supabase.yml`): it checks that CI passed on `main`, then applies the migrations and deploys the functions. It needs the repository secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` and `SUPABASE_PROJECT_REF`.
 
 If the CLI complains that Docker isn't running, add `--use-api` to each command, for example `npx supabase functions deploy deal-deck --use-api`.
 
-All five now appear under **Edge Functions** in the dashboard. `supabase/config.toml` turns off the platform's JWT check for them (`verify_jwt = false`) because each function checks the caller itself.
+They now appear under **Edge Functions** in the dashboard. `supabase/config.toml` turns off the platform's JWT check for them (`verify_jwt = false`) because each function checks the caller itself.
 
 ### 5d. Tell the cron job where to send notifications
 
@@ -283,7 +290,7 @@ select vault.create_secret('https://<project-ref>.supabase.co/functions/v1/push-
 select vault.create_secret('<cron-secret>', 'cron_secret');
 ```
 
-Use the same `<cron-secret>` as in 5b. To change one of these later, delete it under **Project Settings → Vault** and create it again.
+Use the same `<cron-secret>` as in 5b. The `dineamite-health-check` job (once a day) uses the same two secrets: it calls the address in `push_dispatch_url` with `push-dispatch` replaced by `health-check`, unless a `health_check_url` secret says otherwise. To change one of these later, delete it under **Project Settings → Vault** and create it again.
 
 ### 5e. Put the public notification key in the app
 

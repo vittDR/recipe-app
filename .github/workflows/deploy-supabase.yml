@@ -89,7 +89,7 @@ jobs:
         if: inputs.what != 'migrations only' && !inputs.dry_run
         run: |
           set -euo pipefail
-          for f in deal-deck import-recipe push-dispatch delete-account photo-upload; do
+          for f in deal-deck import-recipe push-dispatch delete-account photo-upload price-sightings health-check; do
             echo "== $f"
             supabase functions deploy "$f" --project-ref "$SUPABASE_PROJECT_REF" --use-api
           done

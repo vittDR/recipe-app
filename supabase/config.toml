@@ -31,3 +31,6 @@ verify_jwt = false
 
 [functions.price-sightings]
 verify_jwt = false
+
+[functions.health-check]
+verify_jwt = false

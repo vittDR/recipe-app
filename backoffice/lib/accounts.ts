@@ -10,7 +10,7 @@ const AUTH_COLUMNS = [
   'is_anonymous', 'banned_until', 'deleted_at', 'raw_app_meta_data', 'raw_user_meta_data',
 ];
 
-async function authColumns(c: { query: Pool['query'] }): Promise<string[]> {
+export async function authColumns(c: { query: Pool['query'] }): Promise<string[]> {
   const { rows } = await c.query(
     `select column_name from information_schema.columns where table_schema = 'auth' and table_name = 'users'`,
   );
