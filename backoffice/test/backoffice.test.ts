@@ -13,6 +13,10 @@ import type { Config } from '../lib/config.ts';
 import { cronInterval, databaseHealth, healthChecks, historyShape, requestHealthCheck } from '../lib/health.ts';
 import { usage } from '../lib/usage.ts';
 import { opClass } from '../lib/cloudflare.ts';
+import { Settings, type SecretStore } from '../lib/settings.ts';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const DEV_REF = 'grvkstzctekisscvfroy';
 const known = { [DEV_REF]: 'dev' };
@@ -292,5 +296,60 @@ describe('how often the checks run', () => {
     assert.deepEqual(historyShape(10).windows.map((w) => w.label), ['24 h', '7 d']);
     assert.equal(historyShape(1440).bucket, 'day');
     assert.deepEqual(historyShape(1440).windows.map((w) => w.label), ['7 d', '30 d']);
+  });
+});
+
+describe('dashboard settings', () => {
+  const memory = (): SecretStore & { data: Map<string, string> } => {
+    const data = new Map<string, string>();
+    return {
+      kind: 'keychain', data,
+      get: async (k) => data.get(k) ?? null,
+      set: async (k, v) => { data.set(k, v); },
+      remove: async (k) => { data.delete(k); },
+    };
+  };
+  const make = async (env = {}) => {
+    const store = memory();
+    const file = join(mkdtempSync(join(tmpdir(), 'bo-settings-')), 'settings.local.json');
+    return { store, file, settings: await new Settings(file, store, env).load() };
+  };
+  const TOKEN = 'sbp_fc0123456789abcdef0123456789abcd';
+
+  test('tokens go to the secret store, never to the file or the page', async () => {
+    const { store, file, settings } = await make();
+    await settings.save({ supabaseAccessToken: TOKEN, cloudflareAccountId: 'ac7242ee40a8be50a6caaef4d3c064e9' });
+    assert.equal(store.data.get('supabaseAccessToken'), TOKEN);
+    const { readFileSync } = await import('node:fs');
+    assert.ok(!readFileSync(file, 'utf8').includes(TOKEN), 'not in settings.local.json');
+    const view = JSON.stringify(settings.view());
+    assert.ok(!view.includes(TOKEN), 'not in what the page sees');
+    assert.match(view, /…abcd/);
+  });
+
+  test('applied to the config; .env is the fallback; removing goes back to it', async () => {
+    const { settings } = await make({ cloudflareApiToken: 'env-token-0123456789abcdef', devEmails: 'a@b.example' });
+    const config = {} as Config;
+    settings.apply(config);
+    assert.equal(config.cloudflare, undefined, 'a token without an account id is not enough');
+    await settings.save({ cloudflareAccountId: 'ac7242ee40a8be50a6caaef4d3c064e9', devEmails: 'Me@X.example, @team.example' });
+    settings.apply(config);
+    assert.equal(config.cloudflare?.token, 'env-token-0123456789abcdef');
+    assert.equal(config.cloudflare?.pagesProject, 'dineamite');
+    assert.deepEqual(config.devEmails, ['me@x.example', '@team.example']);
+    await settings.save({ devEmails: null });
+    settings.apply(config);
+    assert.deepEqual(config.devEmails, ['a@b.example']);
+    assert.equal((settings.view().devEmails as { source: string }).source, 'env');
+  });
+
+  test('bad values are refused and nothing is saved', async () => {
+    const { store, settings } = await make();
+    await assert.rejects(settings.save({ supabaseAccessToken: TOKEN, cloudflareAccountId: 'nope' }), /32 hexadecimal/);
+    assert.equal(store.data.size, 0, 'the valid token in the same save was not kept either');
+    await assert.rejects(settings.save({ supabasePlan: 'enterprise' }), /free or pro/);
+    await assert.rejects(settings.save({ supabaseAccessToken: 'has a space in it 1234567890' }), /token/);
+    await assert.rejects(settings.save({ devEmails: 'not-an-email' }), /email/);
+    await assert.rejects(settings.save({ somethingElse: 'x' }), /Unknown setting/);
   });
 });

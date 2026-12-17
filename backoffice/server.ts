@@ -17,6 +17,8 @@ import { accountAction, getAccount, listAccounts, type AccountAction } from './l
 import { databaseHealth, healthChecks, requestHealthCheck, supabaseApi } from './lib/health.ts';
 import { cloudflareHealth } from './lib/cloudflare.ts';
 import { usage, type UsageQuery } from './lib/usage.ts';
+import { clearCache } from './lib/health.ts';
+import { defaultSecretStore, envDefaults, Settings } from './lib/settings.ts';
 
 const STATIC: Record<string, string> = {
   '/': 'index.html',
@@ -30,6 +32,7 @@ export interface App {
   pool: Pool;
   tables: Map<string, Table>;
   audit: Audit;
+  settings?: Settings;
 }
 
 function tableInfo(t: Table) {
@@ -168,6 +171,15 @@ export async function route(app: App, method: string, path: string, input: Recor
     if (id === 'supabase' && method === 'GET') return supabaseApi(config);
     if (id === 'cloudflare' && method === 'GET') return cloudflareHealth(config);
   }
+  if (area === 'settings' && app.settings) {
+    if (!id && method === 'GET') return app.settings.view();
+    if (!id && method === 'POST') {
+      await app.settings.save((input.changes ?? {}) as Record<string, unknown>);
+      app.settings.apply(config);
+      clearCache();
+      return app.settings.view();
+    }
+  }
   if (area === 'usage' && method === 'POST') return usage(pool, config, input as UsageQuery);
   if (area === 'sql' && method === 'POST') {
     devOnly(app);
@@ -219,7 +231,10 @@ export async function start(config = loadConfig()) {
   } finally {
     c.release();
   }
-  const app: App = { config, pool, tables, audit: new Audit(config.auditFile, config.target) };
+  const dir = new URL('./', import.meta.url);
+  const settings = await new Settings(new URL('settings.local.json', dir).pathname, defaultSecretStore(dir), envDefaults(process.env)).load();
+  settings.apply(config);
+  const app: App = { config, pool, tables, audit: new Audit(config.auditFile, config.target), settings };
   const server = createServer(handler(app));
   await new Promise<void>((resolve) => server.listen(config.port, '127.0.0.1', resolve));
   return { app, server };

@@ -281,3 +281,10 @@ svg.chart .col:focus { outline: none; }
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
 }
 .strip.days .cell { width: 12px; }
+.settings .dash-section { max-width: 760px; }
+.setting { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.setting:last-child { border-bottom: none; }
+.setting label { display: flex; align-items: center; gap: 6px; }
+.setting-input { display: flex; gap: 8px; margin-top: 6px; }
+.setting-input input, .setting-input select { flex: 1; min-width: 0; }
+.setting p { margin: 4px 0 0; }

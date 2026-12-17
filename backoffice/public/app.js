@@ -116,7 +116,7 @@ async function route() {
   const main = $('main');
   try {
     if (parts[0] === 'dash') {
-      await (parts[1] === 'usage' ? renderUsage() : renderHealth());
+      await (parts[1] === 'usage' ? renderUsage() : parts[1] === 'settings' ? renderSettings() : renderHealth());
     } else if (parts[0] === 't' && parts[1]) {
       let filters = [];
       try { filters = JSON.parse(params.get('f') ?? '[]'); } catch {}
@@ -813,7 +813,8 @@ document.addEventListener('focusout', () => ($('tip').hidden = true));
 function dashTabs(current) {
   return el('div', { class: 'tabs dash-tabs' },
     el('a', { href: '#/dash/health', class: current === 'health' ? 'on' : '' }, 'System health'),
-    el('a', { href: '#/dash/usage', class: current === 'usage' ? 'on' : '' }, 'Usage'));
+    el('a', { href: '#/dash/usage', class: current === 'usage' ? 'on' : '' }, 'Usage'),
+    el('a', { href: '#/dash/settings', class: current === 'settings' ? 'on' : '' }, 'Settings'));
 }
 
 /** A figure: a label, a number, a line under it, and optionally a meter against a limit. */
@@ -1227,7 +1228,7 @@ async function renderUsage() {
     const excluded = [
       t.test && `${fmtCount(t.test)} test account${t.test > 1 ? 's' : ''}`,
       t.admin && `${fmtCount(t.admin)} catalogue admin${t.admin > 1 ? 's' : ''}`,
-      t.listed && `${fmtCount(t.listed)} listed in BACKOFFICE_DEV_EMAILS`,
+      t.listed && `${fmtCount(t.listed)} listed as dev accounts in Settings`,
     ].filter(Boolean);
     const period = `${bucketLabel(u.from, 'day', true)} – ${bucketLabel(u.to, 'day', true)}`;
     mount(out,
@@ -1240,13 +1241,75 @@ async function renderUsage() {
         `Totals are all time; “new” counts are for ${period} (${u.tz}). `,
         excluded.length ? `Left out as dev accounts: ${excluded.join(', ')}` : 'No dev account left out',
         t.dev_households ? `, and the ${fmtCount(t.dev_households)} household${t.dev_households > 1 ? 's' : ''} they own.` : '.',
-        !u.devRules.emails && !u.devRules.domains && ' Add your own emails to BACKOFFICE_DEV_EMAILS (backoffice/.env) to leave them out too.'),
+        !u.devRules.emails && !u.devRules.domains && [' Add your own emails under ', el('a', { href: '#/dash/settings' }, 'Settings'), ' to leave them out too.']),
       barChart(u.accounts.series, { bucket: u.bucket, what: 'new accounts', title: `New accounts per ${u.bucket}` }),
       barChart(u.households.series, { bucket: u.bucket, what: 'new households', title: `New households per ${u.bucket}` }),
       u.bucket !== 'day' && el('p', { class: 'muted small' }, `The first and last ${u.bucket} can be partial: only days from ${u.from} to ${u.to} are counted.`));
   } catch (e) {
     mount(out, errorBox(e));
   }
+}
+
+// ---------------------------------------------------------------------------
+// Dashboard settings: tokens (kept in the Keychain, never sent back here) and
+// the rest (kept in backoffice/settings.local.json).
+
+async function renderSettings() {
+  const s = await api('settings');
+  const where = s.store === 'keychain' ? 'your macOS Keychain' : 'backoffice/secrets.local.json (readable by you only)';
+  const source = (f) => (f.source === 'env' ? el('span', { class: 'chip' }, 'from .env') : f.source === 'settings' ? el('span', { class: 'chip edit' }, 'saved') : el('span', { class: 'chip' }, 'not set'));
+
+  const save = async (changes, done = 'Saved.') => {
+    try {
+      await api('settings', { changes });
+      toast(done);
+      renderSettings();
+    } catch (e) {
+      toast(e.message, 'error');
+    }
+  };
+
+  // A token: a password field to set or replace it, and Remove. The saved value never comes back to the page.
+  const tokenRow = (key, label, help) => {
+    const f = s[key];
+    const input = el('input', { type: 'password', autocomplete: 'off', spellcheck: 'false', placeholder: f.set ? `Saved, ends ${f.hint}. Paste a new one to replace it.` : 'Paste the token' });
+    return el('div', { class: 'setting' },
+      el('label', {}, el('b', {}, label), source(f)),
+      el('div', { class: 'setting-input' }, input,
+        el('button', { class: 'primary', onclick: () => input.value.trim() ? save({ [key]: input.value.trim() }) : toast('Paste a token first.', 'error') }, f.set ? 'Replace' : 'Save'),
+        f.source === 'settings' && el('button', { onclick: () => save({ [key]: null }, 'Removed.') }, 'Remove')),
+      el('p', { class: 'muted small' }, help));
+  };
+  const textRow = (key, label, help, opts = {}) => {
+    const f = s[key];
+    const input = opts.options
+      ? el('select', {}, opts.options.map((o) => el('option', { value: o }, o)))
+      : el('input', { value: f.value ?? '', placeholder: opts.placeholder ?? '', spellcheck: 'false' });
+    if (opts.options) input.value = f.value ?? opts.options[0];
+    return el('div', { class: 'setting' },
+      el('label', {}, el('b', {}, label), source(f)),
+      el('div', { class: 'setting-input' }, input,
+        el('button', { class: 'primary', onclick: () => (input.value.trim() ? save({ [key]: input.value }) : save({ [key]: null }, 'Cleared.')) }, 'Save'),
+        f.source === 'settings' && el('button', { onclick: () => save({ [key]: null }, 'Cleared.') }, 'Reset')),
+      el('p', { class: 'muted small' }, help));
+  };
+
+  mount($('main'), el('div', { class: 'pad dash settings' },
+    dashTabs('settings'),
+    el('div', { class: 'dash-head' }, el('h1', {}, 'Settings')),
+    el('p', { class: 'muted' }, `For the dashboard. Tokens are kept in ${where}, never in the repository or the database, and never sent back to this page. The rest is kept in backoffice/settings.local.json (not in git). A value set here wins over .env.`),
+    section('Supabase',
+      tokenRow('supabaseAccessToken', 'Access token',
+        'For the services’ health and the error logs. Create it under supabase.com › Account › Access Tokens: limited to this project, with only Project settings: Read only and Logs: Read only, and an expiry date.'),
+      textRow('supabasePlan', 'Plan', 'The limits the database and file storage sizes are measured against.', { options: ['free', 'pro'] })),
+    section('Cloudflare',
+      tokenRow('cloudflareApiToken', 'API token',
+        'Create it under Cloudflare › My Profile › API Tokens › Create Custom Token, with only Account › Account Analytics: Read and Account › Cloudflare Pages: Read, for your account only.'),
+      textRow('cloudflareAccountId', 'Account ID', 'On the Cloudflare dashboard’s account home (32 characters).', { placeholder: '32 hexadecimal characters' }),
+      textRow('cloudflarePagesProject', 'Pages project', 'Empty: dineamite.', { placeholder: 'dineamite' }),
+      textRow('r2Bucket', 'Photo bucket (R2)', 'Empty: dineamite-photos.', { placeholder: 'dineamite-photos' })),
+    section('Usage',
+      textRow('devEmails', 'Dev accounts', 'Your own accounts, left out of the counts (with test accounts and catalogue admins): emails, or @domain for a whole domain, separated by commas.', { placeholder: 'me@example.com, @mycompany.com' }))));
 }
 
 // ---------------------------------------------------------------------------

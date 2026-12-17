@@ -240,6 +240,8 @@ export async function databaseHealth(pool: Pool, config: Config) {
 
 const API = 'https://api.supabase.com/v1';
 const cache = new Map<string, { at: number; value: unknown }>();
+/** Forgets every cached answer (after the settings change). */
+export const clearCache = () => cache.clear();
 
 /** A value computed at most once a minute (the APIs have rate limits; the page refreshes every minute). */
 export async function cached<T>(key: string, fn: () => Promise<T>, ttlMs = 55_000): Promise<T> {
@@ -284,8 +286,8 @@ export async function supabaseApi(config: Config) {
   const ref = /^[a-z0-9]{20}$/.test(config.target) ? config.target : null;
   if (!ref) return { configured: false, why: 'Not a Supabase project (a local database).' };
   const token = config.supabaseAccessToken;
-  if (!token) return { configured: false, why: 'Set SUPABASE_ACCESS_TOKEN in backoffice/.env for the services’ health and the error logs.' };
-  return cached(`supabase:${ref}`, async () => {
+  if (!token) return { configured: false, why: 'Add a Supabase access token in Dashboard › Settings for the services’ health and the error logs.' };
+  return cached(`supabase:${ref}:${token.slice(-6)}`, async () => {
     const end = new Date();
     const start = new Date(end.getTime() - 24 * 3600_000);
     const range = { iso_timestamp_start: start.toISOString(), iso_timestamp_end: end.toISOString() };

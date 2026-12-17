@@ -55,7 +55,7 @@ interface OpRow { sum: { requests: number }; dimensions: { actionType: string; a
 
 export async function cloudflareHealth(config: Config) {
   const cf = config.cloudflare;
-  if (!cf) return { configured: false, why: 'Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in backoffice/.env.' };
+  if (!cf) return { configured: false, why: 'Add a Cloudflare API token and account ID in Dashboard › Settings.' };
   return cached(`cloudflare:${cf.accountId}`, async () => {
     const now = new Date();
     const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));

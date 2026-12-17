@@ -81,15 +81,16 @@ than send the `postgres` password over a connection it can't verify. The dev pro
     - *Supabase*: the database's size against the plan's limit, connections, cache hit rate, rollbacks,
       deadlocks, queries running for over 30 seconds, the scheduled jobs (pg_cron) and their failures, failed
       calls out (pg_net), the heaviest queries (pg_stat_statements) and the largest tables. With
-      `SUPABASE_ACCESS_TOKEN`, also Supabase's own view of its services and the errors logged in the last 24 hours
+      a Supabase access token (Settings), also Supabase's own view of its services and the errors logged in the last 24 hours
       (database errors, 5xx answers from the API and the functions, Auth errors).
-    - *Cloudflare* (with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`): the photo bucket's size and this
+    - *Cloudflare* (with a Cloudflare token and account ID in Settings): the photo bucket's size and this
       month's operations against R2's free allowance, failed requests and requests per day, and the latest
       Pages deployments with their status.
   - **Usage**: accounts and households, all time and new over any period (7 days, 30 days, 90 days, 12 months,
     all time, or your own dates), per day, week or month, compared with the period just before, in your
     browser's time zone. Dev accounts are left out: test accounts, catalogue admins, and the emails or `@domains`
-    listed in `BACKOFFICE_DEV_EMAILS`. So are the households they own.
+    listed under Settings. So are the households they own.
+  - **Settings**: the tokens and the rest the dashboard needs (below).
 - **Accounts** (dev only): everyone in `auth.users`, with their name, household, sign-up and last sign-in,
   onboarding and activity. An account's page shows its goals, tastes, allergies, household, recent decks and
   meals. From there you can make it a test account (reset at every sign-in), reset a test account to a fresh
@@ -117,15 +118,21 @@ If the checks stop, the page says so (a run overdue, or the cron job missing, pa
 
 ## The dashboard's settings
 
-All optional, in `backoffice/.env`; each section of the page says what it's missing.
+Set them in the page, under **Dashboard › Settings**; each section of the dashboard says what it's missing.
+Tokens are kept in your macOS Keychain (elsewhere than on a Mac, in `backoffice/secrets.local.json`, readable
+by you only), never in the repository or the database, and never sent back to the page: it only shows whether
+one is saved and its last four characters. The other settings go to `backoffice/settings.local.json`. Both
+files are git-ignored. The same settings can also come from `.env` (below); a value set in the page wins, and
+removing it there falls back to `.env`.
 
-| Setting | For |
-| --- | --- |
-| `SUPABASE_ACCESS_TOKEN` | Supabase's view of its services and the error logs (Management API). A token from **Account › Access Tokens**. |
-| `SUPABASE_PLAN` | `free` (default) or `pro`: the limits the database and file storage sizes are measured against. |
-| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | The Cloudflare section. A token with **Account Analytics: Read** and **Cloudflare Pages: Read**. |
-| `CLOUDFLARE_PAGES_PROJECT`, `R2_BUCKET` | If they aren't `dineamite` and `dineamite-photos`. |
-| `BACKOFFICE_DEV_EMAILS` | Your own accounts, left out of Usage: `me@example.com,@mycompany.com`. |
+| Setting | `.env` name | For |
+| --- | --- | --- |
+| Supabase access token | `SUPABASE_ACCESS_TOKEN` | Supabase's view of its services and the error logs. Create it under **supabase.com › Account › Access Tokens**, limited to this project, with only **Project settings: Read only** and **Logs: Read only**, and an expiry date. |
+| Plan | `SUPABASE_PLAN` | `free` (default) or `pro`: the limits the database and file storage sizes are measured against. |
+| Cloudflare API token | `CLOUDFLARE_API_TOKEN` | The Cloudflare section. **My Profile › API Tokens › Create Custom Token**, with only **Account Analytics: Read** and **Cloudflare Pages: Read**, for your account only. |
+| Cloudflare account ID | `CLOUDFLARE_ACCOUNT_ID` | The same; on the Cloudflare dashboard's account home. |
+| Pages project, photo bucket | `CLOUDFLARE_PAGES_PROJECT`, `R2_BUCKET` | If they aren't `dineamite` and `dineamite-photos`. |
+| Dev accounts | `BACKOFFICE_DEV_EMAILS` | Your own accounts, left out of Usage: `me@example.com, @mycompany.com`. |
 
 ## How editing is kept safe
 
