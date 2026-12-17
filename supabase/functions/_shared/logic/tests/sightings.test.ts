@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { distanceM, formatDistance, isBarcode, overpassQuery, productFromOff, storesFromNominatim, storesFromOverpass } from '../sightings.ts';
+import { distanceM, formatDistance, isBarcode, isOutlier, overpassQuery, productFromOff, storesFromNominatim, storesFromOverpass } from '../sightings.ts';
 
 const home = { lat: 48.8566, lon: 2.3522 };
 
@@ -51,4 +51,14 @@ test('distances as the picker writes them', () => {
   assert.equal(formatDistance(347, 'fr'), '350 m');
   assert.equal(formatDistance(1234, 'fr'), '1,2 km');
   assert.equal(formatDistance(1234, 'en'), '1.2 km');
+});
+
+test('a price far off the reference is held back', () => {
+  assert.ok(!isOutlier(2.5, 2));
+  assert.ok(!isOutlier(9.9, 2));
+  assert.ok(isOutlier(10.5, 2));
+  assert.ok(isOutlier(0.39, 2));
+  // No reference, or no price per unit: nothing to compare.
+  assert.ok(!isOutlier(100, null));
+  assert.ok(!isOutlier(null, 2));
 });

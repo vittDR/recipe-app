@@ -3,6 +3,26 @@
 // Nominatim by name), as Open Prices knows stores by their OSM id; a
 // packaged product from its barcode on Open Food Facts. Pure, no network.
 
+/**
+ * Price checks one person can send in 24 hours. They're offered only for
+ * items without a reference price (or whose price clearly differs), so a few
+ * a day is plenty; past it, people can go on in Open Prices' own app with
+ * their own account. Also keeps a misuse of the app's shared account small.
+ */
+export const DAILY_SIGHTINGS = 5;
+/** A price this many times above or below the reference is held for review rather than posted. */
+export const OUTLIER_FACTOR = 5;
+/** Where people can go on contributing with their own Open Food Facts account. */
+export const OPEN_PRICES_APP_URL = 'https://prices.openfoodfacts.org';
+/** Open Food Facts' terms, which cover the licences contributions are published under. */
+export const OPEN_FOOD_FACTS_TERMS_URL = 'https://world.openfoodfacts.org/terms-of-use';
+
+/** Whether a price per unit is far enough off the reference's to hold it back. */
+export function isOutlier(unitPrice: number | null | undefined, referenceMedian: number | null | undefined): boolean {
+  if (!(unitPrice && unitPrice > 0) || !(referenceMedian && referenceMedian > 0)) return false;
+  return unitPrice > referenceMedian * OUTLIER_FACTOR || unitPrice < referenceMedian / OUTLIER_FACTOR;
+}
+
 /** A shop from OpenStreetMap, as the store picker lists it. */
 export interface Store {
   osm_id: number;
