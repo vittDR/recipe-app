@@ -889,9 +889,16 @@ async function renderHealth() {
     api('health/supabase').then((r) => mount(supaBox, supabaseView(r)), (e) => mount(supaBox, errorBox(e))),
     api('health/cloudflare').then((r) => { mount(cfBox, cloudflareView(r)); sizeMeters(cfBox); }, (e) => mount(cfBox, errorBox(e))),
   ]);
+  // The page re-reads the stored results every minute; the services themselves
+  // are only checked on the cron schedule (or with Check now). Say both.
   const load = async () => {
-    await Promise.all([loadChecks(), loadRest()]);
-    stamp.textContent = `Updated ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} · refreshes every minute`;
+    const [r] = await Promise.all([loadChecks(), loadRest()]);
+    const time = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    const checked = r?.installed && r.intervalMin
+      ? `Services checked ${everyTextOf(r.intervalMin)}${r.lastRun ? `, last ${ago(r.lastRun)}` : ''} · `
+      : '';
+    stamp.textContent = `${checked}page reloaded ${time}`;
+    stamp.title = 'The page re-reads the latest results every minute. The services are checked on the schedule, or now with Check now.';
   };
 
   async function runNow() {
@@ -919,17 +926,21 @@ async function renderHealth() {
   refreshTimer = setInterval(load, 60_000);
 }
 
+function everyTextOf(every) {
+  return every >= 1440 ? (every === 1440 ? 'once a day' : `every ${Math.round(every / 1440)} days`)
+    : every >= 60 ? `every ${every / 60 === 1 ? 'hour' : `${Math.round(every / 60)} hours`}` : `every ${every} minutes`;
+}
+
 function checksView(r) {
   if (!r.installed) {
-    return el('p', { class: 'note' }, 'No checks on this database yet: apply the migration 20270114000001_health_checks.sql and deploy the health-check function (backoffice/README.md, Dashboard).');
+    return el('p', { class: 'note' }, 'No checks on this database yet: apply the migration 20270115000001_health_checks.sql and deploy the health-check function (backoffice/README.md, Dashboard).');
   }
   const counts = { up: 0, slow: 0, down: 0, skipped: 0 };
   for (const c of r.checks) counts[c.status] += 1;
   // Late when a run is overdue by a quarter of the interval (at least 15 minutes).
   const every = r.intervalMin;
   const stale = minutesSince(r.lastRun) > every + Math.max(15, every / 4);
-  const everyText = every >= 1440 ? (every === 1440 ? 'once a day' : `every ${Math.round(every / 1440)} days`)
-    : every >= 60 ? `every ${every / 60 === 1 ? 'hour' : `${Math.round(every / 60)} hours`}` : `every ${every} minutes`;
+  const everyText = everyTextOf(every);
   const warnings = [
     !r.lastRun && 'No check has run yet. Press Check now, or wait for the schedule.',
     r.lastRun && stale && `The last check ran ${ago(r.lastRun)}, but they run ${everyText}: the schedule has stopped. Check the cron job, pg_net and the health-check function.`,
