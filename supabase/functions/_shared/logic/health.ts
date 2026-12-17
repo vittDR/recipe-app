@@ -154,8 +154,13 @@ export function healthProbes({ env, fetch: f, r2Head, samplePhoto }: ProbeDeps):
       request: (signal) => f('https://huggingface.co/api/datasets/openfoodfacts/open-prices', { headers: ua, signal }),
     },
     {
+      // The way price-sightings asks it (a POSTed query), with the smallest query there is.
       service: 'OpenStreetMap', name: 'Shops near me (Overpass)',
-      request: (signal) => f('https://overpass-api.de/api/status', { headers: ua, signal }),
+      request: (signal) => f('https://overpass-api.de/api/interpreter', {
+        method: 'POST', headers: { ...ua, Accept: 'application/json' },
+        body: new URLSearchParams({ data: '[out:json][timeout:10];node(1);out ids;' }), signal,
+      }),
+      expect: jsonCheck((b) => (b && typeof b === 'object' && 'elements' in b ? null : 'Expected { elements }')),
     },
     {
       service: 'OpenStreetMap', name: 'Shop search (Nominatim)',
