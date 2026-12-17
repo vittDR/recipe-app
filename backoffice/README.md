@@ -117,7 +117,7 @@ to be made more frequent for production: the page adapts to the schedule) throug
 secrets as `push-dispatch` (`cron_secret`, and `push_dispatch_url` with `push-dispatch` replaced by
 `health-check`). To set it up on a project:
 
-1. Apply the migrations (`20270114000001_health_checks.sql` schedules the job).
+1. Apply the migrations (`20270113000001_health_checks.sql` schedules the job).
 2. Deploy the function: `npx supabase functions deploy health-check` (or the **Deploy Supabase** workflow).
 3. Optionally, `npx supabase secrets set PHOTOS_URL=<EXPO_PUBLIC_PHOTOS_URL>` so the photo address is checked too.
 
