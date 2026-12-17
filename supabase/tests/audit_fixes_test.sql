@@ -1,7 +1,8 @@
 -- Fixes from the December 2026 audit (migrations/20261226000001_audit_fixes.sql):
--- choose_match follows the deck's dinner, one open deck per evening, leaving
+-- a matched dinner moves with move_meal, one open deck per evening, leaving
 -- hands the household over, create_household_product matches aliases and
--- refuses another household's id, copy_recipe makes one copy.
+-- refuses another household's id. (choose_match and copy_recipe, unused, were
+-- dropped by 20270110000001_security_hardening.sql.)
 \set ON_ERROR_STOP on
 
 create or replace function pg_temp.act_as(p_user uuid) returns void language plpgsql as $$
@@ -47,7 +48,7 @@ select pg_temp.act_as(null);
 insert into household_members (household_id, user_id) values (:'ha', '00000000-0000-0000-0000-0000000af002');
 
 -- ---------------------------------------------------------------------------
--- choose_match rewrites the deck's dinner, wherever it moved
+-- A matched dinner moves with move_meal
 -- ---------------------------------------------------------------------------
 insert into decks (id, household_id, for_date, started_by, who_eating)
 values ('20000000-0000-0000-0000-0000000000a1', :'ha', :'today'::date + 2, '00000000-0000-0000-0000-0000000af001',
@@ -70,20 +71,10 @@ select pg_temp.check((select recipe_id = :'r2' and for_date = :'today'::date + 2
 -- Plan another evening, then move the deck's dinner onto it (they swap).
 select plan_meal(:'r3', :'today'::date + 5) as pm \gset
 select move_meal(:'dm', :'today'::date + 5);
-select choose_match('20000000-0000-0000-0000-0000000000a1', :'r1');
-select pg_temp.check((select recipe_id = :'r1' and for_date = :'today'::date + 5 from meals where id = :'dm'),
-                     'choose_match after move_meal changes the moved dinner');
+select pg_temp.check((select recipe_id = :'r2' and for_date = :'today'::date + 5 from meals where id = :'dm'),
+                     'the matched dinner moved');
 select pg_temp.check((select recipe_id = :'r3' and for_date = :'today'::date + 2 from meals where id = :'pm'),
-                     'and leaves the dinner now on the deck''s original evening alone');
-
--- Planned over by hand: the deck no longer owns the evening.
-select plan_meal(:'r3', :'today'::date + 5);
-select pg_temp.refused($$select choose_match('20000000-0000-0000-0000-0000000000a1', '$$ || :'r2' || $$')$$,
-                       'meal_changed', 'no other match once the dinner was planned over');
-select pg_temp.check((select recipe_id = :'r3' and deck_id is null from meals where for_date = :'today'::date + 5
-                      and household_id = :'ha'), 'the planned dinner stays');
-select pg_temp.check((select matched_recipe_id = :'r1' from decks where id = '20000000-0000-0000-0000-0000000000a1'),
-                     'and the deck is unchanged');
+                     'and the dinner it met took the deck''s original evening');
 select pg_temp.act_as(null);
 
 -- ---------------------------------------------------------------------------
@@ -147,21 +138,9 @@ select pg_temp.refused($$select create_household_product('20000000-0000-0000-000
 select pg_temp.act_as(null);
 
 -- ---------------------------------------------------------------------------
--- copy_recipe makes one copy
+-- One copy of a library recipe per household
 -- ---------------------------------------------------------------------------
-select pg_temp.act_as('00000000-0000-0000-0000-0000000af001');
-select copy_recipe(:'r1') as c1 \gset
-select copy_recipe(:'r1') as c2 \gset
-select pg_temp.check(:'c1' = :'c2', 'copy_recipe twice returns the same copy');
-select pg_temp.act_as(null);
-select pg_temp.check((select count(*) = 1 from recipes where household_id = :'ha' and copied_from = :'r1'),
-                     'one copy in the household');
-select pg_temp.check(not exists (select 1 from recipe_ingredients o join recipe_ingredients c on c.position = o.position
-                                 where o.recipe_id = :'r1' and c.recipe_id = :'c1'
-                                   and (c.role is distinct from o.role or c.role_source is distinct from o.role_source)),
-                     'the copy keeps each line''s role');
-select pg_temp.check((select (c.whole, c.whole_source) = (o.whole, o.whole_source) from recipes o, recipes c
-                      where o.id = :'r1' and c.id = :'c1'), 'the copy keeps whole');
+insert into recipes (household_id, copied_from, title, source_type) values (:'ha', :'r1', 'copy', 'typed');
 select pg_temp.refused(format($$insert into recipes (household_id, copied_from, title, source_type)
                                 values (%L, %L, 'dup', 'typed')$$, :'ha', :'r1'),
                        '23505', 'a second copy of the same original is refused');

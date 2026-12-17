@@ -11,5 +11,6 @@ run tests/stub_supabase.sql
 for f in migrations/*.sql; do run "$f"; done
 run seed.sql
 run seed_library.sql
-for f in tests/*_test.sql; do echo "== $f"; run "$f"; done
+# Each test file after tests/session_setup.sql, in the same session.
+for f in tests/*_test.sql; do echo "== $f"; $PSQL -q -o /dev/null -v ON_ERROR_STOP=1 -d "$DB" -f tests/session_setup.sql -f "$f"; done
 echo "All SQL tests passed."

@@ -33,15 +33,13 @@ select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
 select create_household('Chez nous', 'Europe/Paris') as hid \gset
 select pg_temp.check((select count(*) = 7 from plan_days), 'plan days created');
 select code from create_invite() \gset
-select pg_temp.check(:'code' ~ '^[A-HJ-NP-Z2-9]{6}$', 'invite code uses the unambiguous alphabet');
+select pg_temp.check(:'code' ~ '^[A-HJKMNP-Z2-9]{10}$', 'invite code: ten characters of the unambiguous alphabet');
 insert into member_goals (user_id, goal, dinner_kcal, dinner_protein_g)
 values (auth.uid(), 'build', 800, 50);
 
--- B previews and joins.
+-- B joins (typed in lower case, with the dash it's shown with).
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000b');
-select pg_temp.check((select household_name = 'Chez nous' and inviter_name = 'Vittorio'
-                      from preview_invite(lower(:'code'))), 'preview shows household and inviter');
-select pg_temp.check(redeem_invite(:'code') = :'hid'::uuid, 'B joins with the code');
+select pg_temp.check(redeem_invite(lower(substr(:'code', 1, 5) || '-' || substr(:'code', 6))) = :'hid'::uuid, 'B joins with the code');
 insert into member_goals (user_id, goal, dinner_kcal, dinner_protein_g)
 values (auth.uid(), 'lean', 500, 30);
 
@@ -55,14 +53,7 @@ select pg_temp.check((select count(*) = 2 from profiles), 'B sees both profiles'
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000c');
 select pg_temp.check((select count(*) = 0 from households), 'outsider sees no household');
 select pg_temp.check((select count(*) = 0 from member_goals), 'outsider sees no goals');
-select pg_temp.check((select count(*) = 0 from preview_invite(:'code')), 'used invite no longer previews');
-select set_config('my.code', :'code', false);
-do $$ begin
-  perform redeem_invite(current_setting('my.code'));
-  raise exception 'should have failed';
-exception when others then
-  if sqlerrm <> 'invalid_invite' then raise; end if;
-end $$;
+select pg_temp.check(redeem_invite(:'code') is null, 'a used code joins nothing');
 select pg_temp.check((select count(*) = 1 from profiles), 'outsider sees only self');
 select pg_temp.check((select count(*) = (select count(*) from recipes where household_id is null and collection <> 'web') from library_recipes),
                      'outsider sees the seed library, without the recipes taken from sites');
@@ -209,11 +200,9 @@ select pg_temp.check((select array_agg(m.recipe_id order by m.n) = array[:'r3', 
 update meals set listed_at = now() where deck_id = '10000000-0000-0000-0000-000000000002';
 select pg_temp.check((select listed_at is not null from meals where deck_id = '10000000-0000-0000-0000-000000000002'),
                      'meal remembers its groceries were added');
-select choose_match('10000000-0000-0000-0000-000000000002', :'r2');
+update meals set recipe_id = :'r2' where deck_id = '10000000-0000-0000-0000-000000000002';
 select pg_temp.check((select listed_at is null and recipe_id = :'r2' from meals where for_date = current_date + 1),
                      'a new dish for the evening needs its groceries again');
-select pg_temp.check((select matched_recipe_id = :'r2' from decks where id = '10000000-0000-0000-0000-000000000002'),
-                     'switch to other match');
 
 -- Solo deck: first yes is dinner.
 reset role;

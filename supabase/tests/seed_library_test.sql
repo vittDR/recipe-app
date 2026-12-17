@@ -110,7 +110,8 @@ do $$ begin
 exception when foreign_key_violation then null; -- languages are the locales table
 end $$;
 
--- A household's copy of a seed recipe keeps the new fields.
+-- A household's copy of a seed recipe (made before copy_recipe() was dropped;
+-- re-running seed_library.sql still fills copies in, below).
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000d1', 'd@example.com');
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000d1', false);
 set role authenticated;
@@ -118,43 +119,22 @@ select create_household('Seed test', 'Europe/Paris');
 select pg_temp.check((select count(*) = 1339 and bool_and(collection = 'original') from library_recipes where household_id is null),
                      'household browses our 1339 recipes');
 select id as src from recipes where household_id is null and title = 'Chana masala' \gset
-select copy_recipe(:'src') as cp \gset
-select pg_temp.check((select r.source_name is not distinct from s.source_name and r.cuisine = 'indian' and r.language = 'en'
-                      and r.servings = s.servings
-                      from recipes r join recipes s on s.id = r.copied_from where r.id = :'cp'), 'copy keeps source name, cuisine, servings and language');
-select pg_temp.check((select array_agg(c.raw_text order by c.position) = array_agg(s.raw_text order by s.position)
-                      from recipe_ingredients c join recipe_ingredients s on s.position = c.position
-                      join recipes r on r.id = c.recipe_id and s.recipe_id = r.copied_from where r.id = :'cp'),
-                     'copy keeps each line''s text');
-select pg_temp.check((select r.difficulty = s.difficulty and r.equipment = s.equipment and r.equipment is not null
-                      from recipes r join recipes s on s.id = r.copied_from where r.id = :'cp'),
-                     'copy keeps difficulty and equipment');
-select pg_temp.check((select equipment is not null from library_recipes where id = :'cp'), 'library view has the new columns');
-select pg_temp.check((select r.prep_min = s.prep_min and r.cook_min = s.cook_min and r.total_min = s.total_min and r.prep_min is not null
-                      from recipes r join recipes s on s.id = r.copied_from where r.id = :'cp'),
-                     'copy keeps prep, cook and total time');
-select pg_temp.check((select r.components = s.components and jsonb_array_length(r.components) > 0
-                      from recipes r join recipes s on s.id = r.copied_from where r.id = :'cp'),
-                     'copy keeps the parts of the dish');
-select pg_temp.check((select count(*) filter (where c.component is distinct from s.component) = 0 and count(c.component) > 0
-                      from recipe_ingredients c join recipe_ingredients s on s.position = c.position
-                      join recipes r on r.id = c.recipe_id and s.recipe_id = r.copied_from where r.id = :'cp'),
-                     'copy keeps which part each line is in');
-select pg_temp.check((select cook_min is not null from library_recipes where id = :'cp'), 'library view has prep and cook time');
-select id as aisrc from library_recipes where title = 'Pasta e ceci (pasta & chickpea soup)' and ai_generated_recipe \gset
-select copy_recipe(:'aisrc') as aicp \gset
-select pg_temp.check((select ai_generated_recipe from library_recipes where id = :'aicp'), 'copy keeps the AI-generated flag');
-select pg_temp.check((select c.translations = s.translations and c.translations <> '{}'
-                      from recipes c join recipes s on s.id = c.copied_from where c.id = :'aicp'), 'copy keeps the translations');
-select pg_temp.check((select collection = 'original' from library_recipes where id = :'aicp'),
-                     'a copy stays in its seed recipe''s collection');
+reset role;
+insert into recipes (household_id, copied_from, title, source_type, language, servings, cuisine, source_name, difficulty, equipment,
+                     prep_min, cook_min, total_min, components, translations, ai_generated_recipe)
+select (select household_id from household_members where user_id = '00000000-0000-0000-0000-0000000000d1'), id, title, source_type,
+       language, servings, cuisine, source_name, difficulty, equipment, prep_min, cook_min, total_min, components, translations,
+       ai_generated_recipe
+from recipes where id = :'src'
+returning id as cp \gset
+set role authenticated;
+select pg_temp.check((select equipment is not null and cook_min is not null and collection = 'original' from library_recipes where id = :'cp'),
+                     'library view has the new columns, and a copy stays in its seed recipe''s collection');
 insert into recipes (household_id, title, source_type) values (my_household_id(), 'Typed one', 'typed'),
   (my_household_id(), 'From a link', 'web'), (my_household_id(), 'From a photo', 'photo');
 select pg_temp.check((select array_agg(collection order by title) = '{our_import,our_import,our_recipe}'
                       from library_recipes where title in ('Typed one', 'From a link', 'From a photo')),
                      'household recipes: typed ones are ours, the rest are imports');
-select pg_temp.check((select count(*) filter (where optional) = 2 from recipe_ingredients where recipe_id = :'aicp'),
-                     'copy keeps optional lines');
 reset role;
 
 -- Seed recipes taken from recipe sites (the 'web' collection) are deleted by their migration;
