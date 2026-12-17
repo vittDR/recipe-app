@@ -104,10 +104,23 @@ export function useLastSighting(productId: string | null, enabled: boolean, vers
 
 // --- the price-sightings function ----------------------------------------------
 
+/** Thrown when the person has sent their checks for the day (the function answers 429). */
+export class SightingLimit extends Error {}
+
 async function call<T>(body: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.functions.invoke<T>('price-sightings', { body });
+  if ((error as { context?: { status?: number } } | null)?.context?.status === 429) throw new SightingLimit('limit');
   if (error || !data) throw new Error(error?.message ?? 'price-sightings');
   return data;
+}
+
+/** How many checks this person sent in the last 24 hours; the flow stops at DAILY_SIGHTINGS. */
+export async function sightingsToday(userId: string): Promise<number> {
+  const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+  const { count, error } = await supabase.from('price_sightings').select('id', { count: 'exact', head: true })
+    .eq('user_id', userId).gte('created_at', since);
+  if (error) throw error;
+  return count ?? 0;
 }
 
 export const nearbyStores = (lat: number, lon: number) =>
@@ -134,9 +147,14 @@ export interface SightingToSend {
   use_for_household: boolean;
 }
 
-/** 'sent', or 'failed' when Open Prices refused it (the household's price is saved either way). Throws when unreachable. */
+/**
+ * 'sent'; 'failed' when Open Prices refused it; 'held' when the price is far
+ * from the reference and waits for a review instead of being published. The
+ * household's price is saved in every case. Throws SightingLimit past the
+ * day's checks, and an Error when unreachable.
+ */
 export const sendSighting = (s: SightingToSend) =>
-  call<{ status: 'sent' | 'failed' }>({ action: 'send', ...s }).then((r) => r.status);
+  call<{ status: 'sent' | 'failed' | 'held' }>({ action: 'send', ...s }).then((r) => r.status);
 
 // --- the last store used: at the top of the picker ------------------------------
 

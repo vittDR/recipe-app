@@ -19,11 +19,12 @@ import { extractTextFromImage, isSupported as ocrSupported } from 'expo-text-ext
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { perUnitOfPack, priceFromText, priceUnitOf, type PriceUnit } from '@logic/prices.ts';
 import type { Product } from '@logic/products.ts';
-import type { ScannedProduct, Store } from '@logic/sightings.ts';
+import { DAILY_SIGHTINGS, OPEN_FOOD_FACTS_TERMS_URL, OPEN_PRICES_APP_URL, type ScannedProduct, type Store } from '@logic/sightings.ts';
 import { useI18n } from '@platform/i18n';
-import { lookUpBarcode, rememberStore, sendSighting } from '@shared/lib/householdPrices.ts';
+import { lookUpBarcode, rememberStore, sendSighting, SightingLimit } from '@shared/lib/householdPrices.ts';
 import type { Prices } from '@shared/lib/prices.ts';
-import { Button, Icon, IconTile, Press, Switch, T, toast } from '@/components/ui.tsx';
+import * as WebBrowser from 'expo-web-browser';
+import { Button, confirmSheet, Icon, IconTile, Press, Switch, T, toast } from '@/components/ui.tsx';
 import { useStill } from '@/lib/motion.ts';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
 import { CameraStep } from './CameraStep.tsx';
@@ -111,23 +112,24 @@ export function SightingFlow({ product, name, prices, onDone }: {
     }
   };
 
+  // The photo is published, so it must be a shelf tag: one with no price
+  // readable on it (a face, a room, anything else) is refused on the phone,
+  // and the camera stays open for another try. The flow only runs where the
+  // phone can read text (the web goes to Open Prices instead).
   const tookPhoto = async (uri: string) => {
-    setSteps((xs) => xs.slice(0, -1));
-    setForward(false);
     try {
       const p = await preparePhoto(uri);
-      setPhoto(p);
-      // The price read on the phone, for the person to check.
-      if (ocrSupported) {
-        const lines = await extractTextFromImage(p.uri).catch(() => [] as string[]);
-        const read = priceFromText(lines, kind === 'loose' ? (unit === 'kg' ? 'kg' : 'piece') : 'pack');
-        if (read !== null) {
-          setPriceText(new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false }).format(read));
-          setFromPhoto(true);
-          return;
-        }
+      const lines = ocrSupported ? await extractTextFromImage(p.uri).catch(() => [] as string[]) : [];
+      const read = priceFromText(lines, kind === 'loose' ? (unit === 'kg' ? 'kg' : 'piece') : 'pack');
+      if (read === null) {
+        toast(t('sighting.noPriceRead'));
+        return;
       }
-      setFromPhoto(false);
+      setPhoto(p);
+      setPriceText(new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false }).format(read));
+      setFromPhoto(true);
+      setSteps((xs) => xs.slice(0, -1));
+      setForward(false);
     } catch {
       toast(t('sighting.error'));
     }
@@ -135,6 +137,12 @@ export function SightingFlow({ product, name, prices, onDone }: {
 
   const send = async () => {
     if (!ready || !photo || !store || !kind) return;
+    // The licence, once more, right before the photo leaves the phone.
+    const ok = await confirmSheet(t('sighting.publishTitle'), {
+      confirmLabel: t('sighting.publish'), detail: t('sighting.publishBody'),
+      link: { label: t('sighting.publishTerms'), url: OPEN_FOOD_FACTS_TERMS_URL },
+    });
+    if (!ok) return;
     setSending(true);
     try {
       const status = await sendSighting({
@@ -143,11 +151,15 @@ export function SightingFlow({ product, name, prices, onDone }: {
         unit_price: unitPrice, store, date: today(), photo: photo.base64, use_for_household: useForHousehold && unitPrice !== null,
       });
       rememberStore(store);
-      toast(t(status === 'sent' ? 'sighting.sent' : 'sighting.failed'));
+      toast(t(status === 'sent' ? 'sighting.sent' : status === 'held' ? 'sighting.held' : 'sighting.failed'));
       onDone(status === 'sent');
-    } catch {
-      toast(t('sighting.error'));
+    } catch (e) {
       setSending(false);
+      if (e instanceof SightingLimit) {
+        if (await offerOpenPrices(t('sighting.limitTitle'), t('sighting.limitBody', { count: DAILY_SIGHTINGS }), t('sighting.openPrices'))) onDone(false);
+      } else {
+        toast(t('sighting.error'));
+      }
     }
   };
 
@@ -175,7 +187,7 @@ export function SightingFlow({ product, name, prices, onDone }: {
   if (step === 'scan' || step === 'photo') {
     body = (
       <CameraStep mode={step === 'scan' ? 'scan' : 'photo'} onBack={back}
-        onBarcode={(code) => void scannedCode(code)} onPhoto={(uri) => void tookPhoto(uri)}
+        onBarcode={(code) => void scannedCode(code)} onPhoto={tookPhoto}
         onSkip={looseOk ? () => {
           setKind('loose');
           setScanned(null);
@@ -336,3 +348,13 @@ const styles = StyleSheet.create({
   slot: { flexDirection: 'row', alignItems: 'center', gap: space(4), marginVertical: space(4), padding: space(4), borderRadius: radius.lg, borderWidth: 1.5, borderStyle: 'dashed' },
   field: { flexDirection: 'row', alignItems: 'center', gap: space(1), height: 34, paddingHorizontal: space(3), borderRadius: 10, borderWidth: 1.6 },
 });
+
+/**
+ * Past the day's checks, and on the web (no text reading to check the photo),
+ * the person is sent to the Open Prices app instead. True when they went.
+ */
+export async function offerOpenPrices(title: string, body: string, label: string): Promise<boolean> {
+  const go = await confirmSheet(title, { confirmLabel: label, detail: body });
+  if (go) await WebBrowser.openBrowserAsync(OPEN_PRICES_APP_URL).catch(() => undefined);
+  return go;
+}

@@ -15,7 +15,9 @@ import { useCatalog } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { groceryPresence, seenAt, useGroceryList } from '@shared/lib/groceryList.ts';
-import { useHouseholdPrices } from '@shared/lib/householdPrices.ts';
+import { DAILY_SIGHTINGS } from '@logic/sightings.ts';
+import { isSupported as ocrSupported } from 'expo-text-extractor';
+import { sightingsToday, useHouseholdPrices } from '@shared/lib/householdPrices.ts';
 import { groceryListCost, usePrices } from '@shared/lib/prices.ts';
 import { useAmount } from '@shared/lib/units.ts';
 import {
@@ -26,6 +28,7 @@ import { AmountControl, AmountSheet, Highlight, SwipeRow, SyncIcon } from '@/fea
 import { useStill } from '@/lib/motion.ts';
 import { CreateItemSheet, sectionKeyOf, UsualsSheet, useSectionTitle, type ListItem } from '@/features/groceries/GrocerySheets.tsx';
 import { ItemSheet } from '@/features/groceries/ItemSheet.tsx';
+import { offerOpenPrices } from '@/features/groceries/sighting/SightingFlow.tsx';
 import { PILL_H, PricePill, PriceSheet } from '@/features/groceries/PriceSheet.tsx';
 import { TAB_BAR } from '@/components/Frosted.tsx';
 import { tick } from '@/lib/haptics.ts';
@@ -383,10 +386,21 @@ export default function GroceriesScreen() {
       <ItemSheet item={openItem} catalog={catalog} onClose={() => setOpenId(null)} onClosed={afterClose} onChange={change} onRemove={remove}
         onMoved={() => void reloadAll()} prices={prices} own={own} sightingVersion={sightingVersion}
         onSighting={(item, product) => {
-          next.current = () => {
+          next.current = () => void (async () => {
+            // Where the photo can't be checked (the web), and past the day's
+            // checks, the Open Prices app takes the price instead.
+            if (!ocrSupported) {
+              await offerOpenPrices(t('sighting.webTitle'), t('sighting.webBody'), t('sighting.openPrices'));
+              return;
+            }
+            const sent = await sightingsToday(userId!).catch(() => 0);
+            if (sent >= DAILY_SIGHTINGS) {
+              await offerOpenPrices(t('sighting.limitTitle'), t('sighting.limitBody', { count: DAILY_SIGHTINGS }), t('sighting.openPrices'));
+              return;
+            }
             reopen.current = item.id;
             router.push({ pathname: '/sighting', params: { product: product.id, name: item.display } });
-          };
+          })();
           setOpenId(null);
         }} />
       {prices && (

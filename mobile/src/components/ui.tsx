@@ -10,6 +10,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import Reanimated, { Easing, FadeIn, FadeOut, interpolateColor, LayoutAnimationConfig, LinearTransition, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useRouter, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import * as WebBrowser from 'expo-web-browser';
 import { useI18n } from '@platform/i18n';
 import { radius, selectable, space, touch, type, useTheme, type Colors, type TypeName } from '@/theme/index.tsx';
 import { Icon, type IconName } from './Icon.tsx';
@@ -1074,6 +1075,12 @@ export function ConfirmHost() {
       {current && (
         <>
           <SheetHeader title={current.question} subtitle={current.opts.detail} />
+          {current.opts.link && (
+            <Button variant="text" onPress={() => void WebBrowser.openBrowserAsync(current.opts.link!.url).catch(() => undefined)}
+              style={{ alignSelf: 'flex-start', paddingHorizontal: 0, marginTop: -space(3), marginBottom: space(3) }}>
+              {current.opts.link.label}
+            </Button>
+          )}
           <View style={{ gap: space(3) }}>
             <Button block onPress={() => answer(true)}>{current.opts.confirmLabel}</Button>
             <Button block variant="secondary" onPress={() => answer(false)}>{cancelLabel}</Button>

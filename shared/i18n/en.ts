@@ -1158,7 +1158,7 @@ export const en = {
     looseName: '{name} · loose',
     change: 'Change',
     photo: 'Take a photo of the price',
-    photoSub: 'The shelf tag or the receipt',
+    photoSub: 'The shelf tag, close enough to read',
     photoDone: 'Price photo',
     retake: 'Retake photo',
     price: 'Price',
@@ -1188,16 +1188,28 @@ export const en = {
     noStores: 'No store found. Try its name and town.',
     searchHint: 'Type a name, then search.',
     cameraTitle: 'Price photo',
-    cameraHint: 'Frame the price tag so the price is readable.',
-    cameraReceipt: 'A receipt works too',
-    /** On the camera: the photo is published. */
-    cameraPublic: 'This photo will be public: keep faces and card numbers out of it.',
+    cameraHint: 'Frame the shelf tag so the price is readable.',
+    cameraPublic: 'Only the shelf tag: this photo will be public. No people, no receipts.',
     shutter: 'Take the photo',
     cameraDenied: 'Dineamite can’t use the camera. Allow it in Settings to add a price check.',
     openSettings: 'Open Settings',
     noCamera: 'No camera here. Add a price check from your phone.',
     close: 'Close',
     back: 'Back',
+    /** The photo is refused: no price could be read on it (also keeps unrelated photos out). */
+    noPriceRead: 'No price can be read on this photo. Take the shelf tag, closer.',
+    held: 'Thanks! This price is far from the usual one: it’ll be checked before it’s shared.',
+    /** Asked on "Send": what's published, and under which terms. */
+    publishTitle: 'Publish this price check?',
+    publishBody: 'The photo of the tag, the price, the store and the date are published on Open Food Facts under its open licences, so anyone can reuse them. Send only a photo you took of a shelf tag.',
+    publishTerms: 'Open Food Facts terms',
+    publish: 'Publish',
+    /** Past the day's price checks, or on the web: Open Prices' own app, with their own account. */
+    limitTitle: 'Thanks for all these price checks!',
+    limitBody: 'That’s {count} today, the most Dineamite sends for one person in a day. You can go on in Open Prices, Open Food Facts’ price app, with your own account.',
+    webTitle: 'Price checks are in the phone app',
+    webBody: 'Here, the price can’t be read from the photo. Use Dineamite on your phone, or Open Prices with your own Open Food Facts account.',
+    openPrices: 'Go to Open Prices',
   },
 } as const;
 

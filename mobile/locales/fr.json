@@ -1,0 +1,7 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Dineamite utilise l’appareil photo pour photographier une recette, ou l’étiquette d’un prix quand vous ajoutez un prix.",
+    "NSPhotoLibraryUsageDescription": "Dineamite utilise vos photos pour ajouter une image à une recette.",
+    "NSLocationWhenInUseUsageDescription": "Pour proposer les magasins autour de vous quand vous ajoutez un prix."
+  }
+}
