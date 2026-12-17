@@ -6,7 +6,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState, Keyboard, Pressable, SectionList, StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
 import Reanimated, { LayoutAnimationConfig } from 'react-native-reanimated';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { randomUUID } from 'expo-crypto';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { GroupMode } from '@logic/groceries.ts';
@@ -15,6 +15,7 @@ import { useCatalog } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { groceryPresence, seenAt, useGroceryList } from '@shared/lib/groceryList.ts';
+import { useHouseholdPrices } from '@shared/lib/householdPrices.ts';
 import { groceryListCost, usePrices } from '@shared/lib/prices.ts';
 import { useAmount } from '@shared/lib/units.ts';
 import {
@@ -23,7 +24,8 @@ import {
 } from '@/components/ui.tsx';
 import { AmountControl, AmountSheet, Highlight, SwipeRow, SyncIcon } from '@/features/groceries/GroceryControls.tsx';
 import { useStill } from '@/lib/motion.ts';
-import { CreateItemSheet, ItemSheet, sectionKeyOf, UsualsSheet, useSectionTitle, type ListItem } from '@/features/groceries/GrocerySheets.tsx';
+import { CreateItemSheet, sectionKeyOf, UsualsSheet, useSectionTitle, type ListItem } from '@/features/groceries/GrocerySheets.tsx';
+import { ItemSheet } from '@/features/groceries/ItemSheet.tsx';
 import { PILL_H, PricePill, PriceSheet } from '@/features/groceries/PriceSheet.tsx';
 import { TAB_BAR } from '@/components/Frosted.tsx';
 import { tick } from '@/lib/haptics.ts';
@@ -131,12 +133,36 @@ export default function GroceriesScreen() {
   const [amountId, setAmountId] = useState<string | null>(null);
   const [pricesOpen, setPricesOpen] = useState(false);
   const sectionTitleOf = useSectionTitle(catalog);
-  // What the list costs (ticked or not), only where the household has prices
-  // and most lines have one: nothing at all otherwise (shared/lib/prices.ts).
+  const router = useRouter();
+  // What the list costs (ticked or not), only where the household's market
+  // has prices: nothing at all otherwise (shared/lib/prices.ts). The
+  // household's own prices replace the reference; the pill shows as soon as
+  // a line counts, with an amber "!" when some have no price at all.
   const prices = usePrices();
+  const own = useHouseholdPrices(!!prices);
   const ingredients = useCatalog();
-  const cost = prices && items.length ? groceryListCost(items, productOf, ingredients, prices) : null;
-  const costShown = !!prices && !!cost?.shown;
+  const cost = prices && items.length ? groceryListCost(items, productOf, ingredients, prices, own.byProduct) : null;
+  const costShown = !!prices && !!cost && cost.priced + cost.missing > 0;
+  // Sheets open one after the other, never on top of each other: what opens
+  // once the one showing is gone (Sheet's onClosed).
+  const next = useRef<(() => void) | null>(null);
+  const afterClose = () => {
+    const go = next.current;
+    next.current = null;
+    go?.();
+  };
+  // Back from a price check: that item's sheet again, with what was sent.
+  const reopen = useRef<string | null>(null);
+  const [sightingVersion, setSightingVersion] = useState(0);
+  const { reload: reloadOwn } = own;
+  useFocusEffect(useCallback(() => {
+    const id = reopen.current;
+    if (!id) return;
+    reopen.current = null;
+    reloadOwn();
+    setSightingVersion((v) => v + 1);
+    setOpenId(id);
+  }, [reloadOwn]));
   // The pill floats this high: 12 pt above the tab bar.
   const pillBottom = insets.bottom + TAB_BAR.bottom + TAB_BAR.height + space(4);
 
@@ -345,7 +371,7 @@ export default function GroceriesScreen() {
         {costShown && sections.length > 0 && (
           <Reanimated.View entering={ITEM.entering} exiting={ITEM.exiting} pointerEvents="box-none"
             style={{ position: 'absolute', left: 0, right: 0, bottom: pillBottom, alignItems: 'center' }}>
-            <PricePill total={cost!.total} prices={prices!} onPress={() => setPricesOpen(true)} />
+            <PricePill total={cost!.priced > 0 ? cost!.total : null} missing={cost!.missing} prices={prices!} onPress={() => setPricesOpen(true)} />
           </Reanimated.View>
         )}
       </LayoutAnimationConfig>
@@ -354,11 +380,22 @@ export default function GroceriesScreen() {
         onListByProduct={onListByProduct} onAdd={add} onChange={change} onRemove={remove} />
       <CreateItemSheet name={creating} catalog={catalog} isAdmin={isAdmin} onClose={() => setCreating(null)} onCreate={create}
         onUseExisting={(p) => { setCreating(null); setQuery(productName(p, locale)); if (!onListByProduct.has(p.id)) add(p, typedFor(p)); }} />
-      <ItemSheet item={openItem} catalog={catalog} onClose={() => setOpenId(null)} onChange={change} onRemove={remove}
-        onMoved={() => void reloadAll()} />
+      <ItemSheet item={openItem} catalog={catalog} onClose={() => setOpenId(null)} onClosed={afterClose} onChange={change} onRemove={remove}
+        onMoved={() => void reloadAll()} prices={prices} own={own} sightingVersion={sightingVersion}
+        onSighting={(item, product) => {
+          next.current = () => {
+            reopen.current = item.id;
+            router.push({ pathname: '/sighting', params: { product: product.id, name: item.display } });
+          };
+          setOpenId(null);
+        }} />
       {prices && (
-        <PriceSheet open={pricesOpen && costShown} onClose={() => setPricesOpen(false)} cost={cost} prices={prices}
-          amountOf={(key) => { const i = items.find((x) => x.id === key); return i ? amount(i.quantity, i.unit) : ''; }} />
+        <PriceSheet open={pricesOpen && costShown} onClose={() => setPricesOpen(false)} onClosed={afterClose} cost={cost} prices={prices}
+          amountOf={(key) => { const i = items.find((x) => x.id === key); return i ? amount(i.quantity, i.unit) : ''; }}
+          onAddPrice={(key) => {
+            next.current = () => setOpenId(key);
+            setPricesOpen(false);
+          }} />
       )}
       <AmountSheet open={!!amountItem} title={t('groceries.amountOf', { name: amountItem?.display ?? '' })}
         value={{ quantity: amountItem?.quantity ?? null, unit: amountItem?.unit ?? null }}

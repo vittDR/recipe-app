@@ -23,6 +23,9 @@ export interface Product {
   default_qty?: number | null;
   /** Units that make sense for it, the default first. */
   suggested_units?: string[];
+  /** The Open Food Facts category its prices are read from ("en:carrots"), and what it's priced by (docs/PRICES.md). */
+  price_category?: string | null;
+  price_unit?: 'kg' | 'l' | 'piece' | null;
   /**
    * What a region does differently, for the shared catalogue (milk by the
    * half gallon in the US, or not sold there); the columns above are the

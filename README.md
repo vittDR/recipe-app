@@ -26,6 +26,8 @@ supabase/
     deal-deck/          scores the library and deals tonight's 15 cards
     import-recipe/      reads schema.org recipe data from a link, or an Instagram / TikTok post's caption
                         (ai.ts: optional Claude fallback, only with ANTHROPIC_API_KEY), saves recipes
+    price-sightings/    price checks: nearby stores (OpenStreetMap), barcodes (Open Food Facts), posts to
+                        Open Prices under the app's account (docs/PRICES.md)
     push-dispatch/      sends queued notifications as Web Push and, through Expo, to the native app (pg_cron)
     _shared/logic/      pure TypeScript shared with the app, with tests
   tests/                runs every migration on plain Postgres and checks the rules

@@ -1,10 +1,10 @@
 // The Groceries tab's sheets:
-// an item on the list, a new catalogue item, and the household's usuals.
+// a new catalogue item and the household's usuals (an item on the list: ItemSheet.tsx).
 
 import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { DEFAULT_AISLE_ORDER, parseSectionKey, storeKey, storeOf } from '@logic/groceries.ts';
+import { DEFAULT_AISLE_ORDER, storeKey, storeOf } from '@logic/groceries.ts';
 import { ProductIndex, productName, sectionOf, suggestAisle, unitsFor, type Product } from '@logic/products.ts';
 import { dueAgain, usuals, type Purchase, type Usual } from '@logic/usuals.ts';
 import { DAY_MS } from '@logic/time.ts';
@@ -16,7 +16,6 @@ import { useAsync } from '@shared/lib/useAsync.ts';
 import { Button, Card, Chip, ChipRow, Field, Input, List, ListRow, SearchField, Section, Sheet, SheetHeader, T, Tag } from '@/components/ui.tsx';
 import { space } from '@/theme/index.tsx';
 import { AmountControl, type Amount } from './GroceryControls.tsx';
-import { useRegion } from '@shared/lib/region.ts';
 
 /** Section title: a store's name or the translated aisle. */
 export function useSectionTitle(catalog: GroceryCatalog | null) {
@@ -35,73 +34,6 @@ export function sectionKeyOf(catalog: GroceryCatalog | null, p: Product): string
 
 /** A list row with its display name. */
 export type ListItem = GroceryRow & { display: string };
-
-/** Tap on a list item: its amount, where it goes, remove it. */
-export function ItemSheet({
-  item,
-  catalog,
-  onClose,
-  onChange,
-  onRemove,
-  onMoved,
-}: {
-  item: ListItem | null;
-  catalog: GroceryCatalog | null;
-  onClose: () => void;
-  onChange: (item: ListItem, a: Amount) => void;
-  onRemove: (item: ListItem) => void;
-  onMoved: () => void;
-}) {
-  const region = useRegion();
-  const { t } = useI18n();
-  const title = useSectionTitle(catalog);
-  const product = item?.product_id ? catalog?.index.get(item.product_id) : undefined;
-  // The section just picked shows at once, until the item reloads in its new place.
-  const saved = item?.store_id ? storeKey(item.store_id) : item?.aisle;
-  const [picked, setPicked] = useState<{ from: string; key: string } | null>(null);
-  const at = `${item?.id}:${saved}`;
-  const current = picked?.from === at ? picked.key : saved;
-  const sections = catalog?.sectionOrder ?? [];
-
-  const move = async (key: string) => {
-    if (!item || key === current) return;
-    setPicked({ from: at, key });
-    const { store, aisle } = parseSectionKey(key);
-    const { error } = product
-      ? await supabase.rpc('set_product_section', { p_product: product.id, p_aisle: aisle, p_store: store })
-      : await supabase.from('grocery_items').update({ store_id: store, ...(aisle ? { aisle } : {}) }).eq('id', item.id);
-    if (error) setPicked(null);
-    onMoved();
-  };
-
-  return (
-    <Sheet open={!!item} onClose={onClose} label={item?.display ?? ''}>
-      {item && (
-        <>
-          <SheetHeader title={item.display} subtitle={product?.household_id ? t('groceries.yourItem') : undefined} />
-          <View style={{ flexDirection: 'row' }}>
-            <AmountControl name={item.display} amount={{ quantity: item.quantity, unit: item.unit }}
-              units={product ? unitsFor(product) : unitsFor({ default_aisle: item.aisle }, region)}
-              onAdd={() => undefined} onChange={(a) => onChange(item, a)}
-              onRemove={() => { onRemove(item); onClose(); }} />
-          </View>
-
-          <Section label={t('groceries.section')}>
-            <ChipRow>
-              {sections.map((key) => (
-                <Chip key={key} pressed={key === current} onPress={() => void move(key)}>{title(key)}</Chip>
-              ))}
-            </ChipRow>
-          </Section>
-
-          <Button block variant="danger" style={{ marginTop: space(8) }} onPress={() => { onRemove(item); onClose(); }}>
-            {t('groceries.removeItem')}
-          </Button>
-        </>
-      )}
-    </Sheet>
-  );
-}
 
 const CREATE_UNITS = ['piece', 'g', 'kg', 'ml', 'l', 'pack', 'jar', 'bottle'];
 

@@ -201,6 +201,8 @@ function Gate() {
           <Stack.Screen name="(tabs)" options={FADE} />
           {/* On phones the platform's own push; on the web the same slide. */}
           {ONBOARDED.map((name) => <Stack.Screen key={name} name={name} options={WEB ? SLIDE : undefined} />)}
+          {/* A price check rises as a sheet over Groceries; its steps slide inside it. */}
+          <Stack.Screen name="sighting" options={WEB ? SLIDE : { presentation: 'modal' }} />
         </Stack.Protected>
       </Stack>
       {(!booted || session.loading || (target && target !== pathname)) && (
