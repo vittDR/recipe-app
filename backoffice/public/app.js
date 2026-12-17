@@ -924,25 +924,38 @@ function checksView(r) {
   }
   const counts = { up: 0, slow: 0, down: 0, skipped: 0 };
   for (const c of r.checks) counts[c.status] += 1;
-  const stale = minutesSince(r.lastRun) > 25;
+  // Late when a run is overdue by a quarter of the interval (at least 15 minutes).
+  const every = r.intervalMin;
+  const stale = minutesSince(r.lastRun) > every + Math.max(15, every / 4);
+  const everyText = every >= 1440 ? (every === 1440 ? 'once a day' : `every ${Math.round(every / 1440)} days`)
+    : every >= 60 ? `every ${every / 60 === 1 ? 'hour' : `${Math.round(every / 60)} hours`}` : `every ${every} minutes`;
   const warnings = [
     !r.lastRun && 'No check has run yet. Press Check now, or wait for the schedule.',
-    r.lastRun && stale && `The last check ran ${ago(r.lastRun)}: the schedule (every 10 minutes) has stopped. Check the cron job, pg_net and the health-check function.`,
+    r.lastRun && stale && `The last check ran ${ago(r.lastRun)}, but they run ${everyText}: the schedule has stopped. Check the cron job, pg_net and the health-check function.`,
     r.scheduler?.missing && 'The cron job dineamite-health-check isn’t scheduled on this database.',
     r.scheduler && r.scheduler.active === false && 'The cron job dineamite-health-check is paused.',
-    r.scheduler?.failed_24h > 0 && `The cron job failed ${r.scheduler.failed_24h} times in 24 hours: ${r.scheduler.last_failure ?? ''}`,
+    r.scheduler?.failed_7d > 0 && `The cron job failed ${r.scheduler.failed_7d} times in 7 days: ${r.scheduler.last_failure ?? ''}`,
   ].filter(Boolean);
 
-  // The 24 hours of the strip, oldest first, ending with the current hour.
+  // The strip: one cell per hour (24) or per day (14), oldest first, ending with the current one.
+  // Buckets are the database's (UTC), so the cells are counted in UTC too.
+  const byDay = r.history.bucket === 'day';
+  const step = byDay ? 86_400_000 : 3_600_000;
   const end = toDate(r.now);
-  end.setMinutes(0, 0, 0);
-  const hours = Array.from({ length: 24 }, (_, i) => new Date(end.getTime() - (23 - i) * 3600_000));
+  if (byDay) end.setUTCHours(0, 0, 0, 0);
+  else end.setUTCMinutes(0, 0, 0);
+  const slots = Array.from({ length: r.history.cells }, (_, i) => new Date(end.getTime() - (r.history.cells - 1 - i) * step));
+  const slotLabel = (t) => (byDay
+    ? t.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
+    : t.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }));
+  const span = byDay ? `Last ${r.history.cells} days` : 'Last 24 hours';
   const strip = (c) => {
-    const by = new Map(c.hours.map((h) => [toDate(h.hour).getTime(), h]));
-    return el('div', { class: 'strip', role: 'img', 'aria-label': `Last 24 hours: ${c.hours.filter((h) => h.status === 'down').length} hours with a failure` },
-      hours.map((t) => {
+    const by = new Map(c.cells.map((h) => [toDate(h.at).getTime(), h]));
+    const bad = c.cells.filter((h) => h.status === 'down').length;
+    return el('div', { class: `strip ${byDay ? 'days' : ''}`, role: 'img', 'aria-label': `${span}: ${bad} ${byDay ? 'days' : 'hours'} with a failure` },
+      slots.map((t) => {
         const h = by.get(t.getTime());
-        const label = t.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        const label = slotLabel(t);
         const status = h?.status ?? 'none';
         return el('span', {
           class: `cell ${status}`,
@@ -958,12 +971,12 @@ function checksView(r) {
     el('p', { class: 'summary' },
       counts.down > 0 ? statusPill('down', `${counts.down} down`) : statusPill('up', 'All checked services up'),
       counts.slow > 0 && statusPill('slow', `${counts.slow} slow`),
-      el('span', { class: 'muted' }, ` ${counts.up} up · ${counts.skipped} not configured · last check ${ago(r.lastRun)} · ${r.runs24h} runs in 24 h`)),
+      el('span', { class: 'muted' }, ` ${counts.up} up · ${counts.skipped} not configured · last check ${ago(r.lastRun)} · scheduled ${everyText}`)),
     warnings.map((w) => el('p', { class: 'warn' }, w)),
     !r.checks.length ? el('p', { class: 'muted' }, 'No results yet.') : el('div', { class: 'grid-wrap flat' }, el('table', { class: 'grid checks' },
       el('thead', {}, el('tr', {},
-        el('th', {}, 'Status'), el('th', {}, 'Check'), el('th', {}, 'Last 24 hours'),
-        el('th', { class: 'num' }, 'Up 24 h'), el('th', { class: 'num' }, 'Up 7 d'),
+        el('th', {}, 'Status'), el('th', {}, 'Check'), el('th', {}, span),
+        r.history.windows.map((w) => el('th', { class: 'num' }, `Up ${w}`)),
         el('th', { class: 'num' }, 'Time'), el('th', {}, 'Checked'), el('th', {}, 'Error'))),
       el('tbody', {}, services.flatMap((s) => [
         el('tr', { class: 'group' }, el('td', { colspan: '8' }, s)),
@@ -973,9 +986,8 @@ function checksView(r) {
             el('td', {}, statusPill(c.status)),
             el('td', {}, c.name),
             el('td', {}, strip(c)),
-            el('td', { class: 'num' }, fmtPct(c.uptime_24h)),
-            el('td', { class: 'num' }, fmtPct(c.uptime_7d)),
-            el('td', { class: 'num', 'data-tip': c.median_ms != null ? `Median over 24 h: ${c.median_ms} ms` : null }, c.latency_ms != null ? `${fmtCount(c.latency_ms)} ms` : '—'),
+            c.uptime.map((u) => el('td', { class: 'num' }, fmtPct(u))),
+            el('td', { class: 'num', 'data-tip': c.median_ms != null ? `Median over ${r.history.windows[1]}: ${c.median_ms} ms` : null }, c.latency_ms != null ? `${fmtCount(c.latency_ms)} ms` : '—'),
             el('td', { class: 'muted' }, ago(c.checked_at)),
             el('td', { class: `err ${c.status === 'skipped' ? 'muted' : ''}` }, c.error ?? ''))),
       ])))));

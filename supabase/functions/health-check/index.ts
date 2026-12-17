@@ -1,6 +1,6 @@
 // Checks every service the app depends on and stores the results
 // (public.health_checks) for the back office's Dashboard › System health.
-// Called every 10 minutes by pg_cron (POST, with the CRON_SECRET; see
+// Called by pg_cron (once a day while in development) (POST, with the CRON_SECRET; see
 // migrations/20270113000001_health_checks.sql), and by the back office's
 // "Check now" through the same SQL function. Not callable by app users.
 //

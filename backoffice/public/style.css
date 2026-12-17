@@ -280,3 +280,4 @@ svg.chart .col:focus { outline: none; }
   padding: 6px 10px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 600;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
 }
+.strip.days .cell { width: 12px; }

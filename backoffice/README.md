@@ -75,8 +75,9 @@ than send the `postgres` password over a connection it can't verify. The dev pro
       Supabase (database API, Auth, each edge function), Cloudflare (the web app on Pages, the public photo
       address, R2 uploads), Open Prices, Open Food Facts, the weekly price dump, OpenStreetMap (Overpass,
       Nominatim), Expo push and, when AI import is on, Anthropic. Each check shows up, slow (over 3 s), down
-      (with the error) or skipped (its secret isn't set), the last 24 hours hour by hour, uptime over 24 hours
-      and 7 days, and its response time. **Check now** runs them at once.
+      (with the error) or skipped (its secret isn't set), its history (hour by hour over 24 hours when the
+      checks run often, day by day over 14 days when they run daily), uptime over two windows to match, and
+      its response time. **Check now** runs them at once.
     - *Supabase*: the database's size against the plan's limit, connections, cache hit rate, rollbacks,
       deadlocks, queries running for over 30 seconds, the scheduled jobs (pg_cron) and their failures, failed
       calls out (pg_net), the heaviest queries (pg_stat_statements) and the largest tables. With
@@ -103,7 +104,8 @@ than send the `postgres` password over a connection it can't verify. The dev pro
 The checks behind System health run in Supabase, not on your computer, so they keep running when the back
 office is closed. The `health-check` edge function (`supabase/functions/health-check`, the checks in
 `supabase/functions/_shared/logic/health.ts`) makes one small request to each service and stores the results in
-`public.health_checks` (kept 30 days). pg_cron calls it every 10 minutes through pg_net, with the same Vault
+`public.health_checks` (kept 30 days). pg_cron calls it once a day (06:17 UTC; enough while in development,
+to be made more frequent for production: the page adapts to the schedule) through pg_net, with the same Vault
 secrets as `push-dispatch` (`cron_secret`, and `push_dispatch_url` with `push-dispatch` replaced by
 `health-check`). To set it up on a project:
 
@@ -111,7 +113,7 @@ secrets as `push-dispatch` (`cron_secret`, and `push_dispatch_url` with `push-di
 2. Deploy the function: `npx supabase functions deploy health-check` (or the **Deploy Supabase** workflow).
 3. Optionally, `npx supabase secrets set PHOTOS_URL=<EXPO_PUBLIC_PHOTOS_URL>` so the photo address is checked too.
 
-If the checks stop, the page says so (no result for over 25 minutes, or the cron job missing, paused or failing).
+If the checks stop, the page says so (a run overdue, or the cron job missing, paused or failing).
 
 ## The dashboard's settings
 

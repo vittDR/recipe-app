@@ -4,10 +4,12 @@
 -- Dashboard › System health.
 --
 -- The health-check edge function runs the checks and writes one row per check
--- and run. pg_cron calls it every 10 minutes through pg_net, the same way as
+-- and run. pg_cron calls it once a day (06:17 UTC) through pg_net, the same way as
 -- push-dispatch: its address comes from Vault (health_check_url, or else
 -- push_dispatch_url with push-dispatch replaced by health-check) with the same
 -- cron_secret. The back office's "Check now" calls request_health_check() too.
+-- Once a day is enough in development; for production, reschedule it more
+-- often (e.g. '*/10 * * * *') in a later migration: the dashboard adapts.
 --
 -- Service-role only: no policies, nothing granted to app users. Rows older
 -- than 30 days are dropped at each request.
@@ -24,7 +26,7 @@ create table if not exists public.health_checks (
   error text
 );
 comment on table public.health_checks is
-  'Results of the scheduled checks of the services the app depends on (health-check edge function, every 10 minutes). Kept 30 days.';
+  'Results of the scheduled checks of the services the app depends on (health-check edge function, on the dineamite-health-check cron job). Kept 30 days.';
 create index if not exists health_checks_checked_at on public.health_checks (checked_at desc);
 create index if not exists health_checks_check on public.health_checks (service, name, checked_at desc);
 alter table public.health_checks enable row level security;
@@ -74,7 +76,7 @@ revoke execute on function public.request_health_check() from public, anon, auth
 do $$
 begin
   if exists (select 1 from pg_extension where extname = 'pg_cron') then
-    perform cron.schedule('dineamite-health-check', '*/10 * * * *', 'select public.request_health_check()');
+    perform cron.schedule('dineamite-health-check', '17 6 * * *', 'select public.request_health_check()');
   end if;
 end;
 $$;

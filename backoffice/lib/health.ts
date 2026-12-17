@@ -17,43 +17,40 @@ const exists = async (c: Q, rel: string) =>
 
 const CRON_JOB = 'dineamite-health-check';
 
+/** Minutes between runs of a cron schedule, for the common shapes; null otherwise. */
+export function cronInterval(schedule: string): number | null {
+  const f = schedule.trim().split(/\s+/);
+  if (f.length !== 5 || f.slice(2).some((x) => x !== '*')) return null;
+  const [min, hour] = f;
+  const every = (x: string) => (x === '*' ? 1 : /^\*\/\d+$/.test(x) ? Number(x.slice(2)) : null);
+  if (hour === '*') return /^\d+$/.test(min) ? 60 : every(min);
+  if (!/^\d+$/.test(min)) return null;
+  if (/^\d+$/.test(hour)) return 1440;
+  if (/^\d+(,\d+)+$/.test(hour)) return 1440 / hour.split(',').length;
+  const h = every(hour);
+  return h ? 60 * h : null;
+}
+
+/**
+ * How the history is shown, from how often the checks run: frequent checks
+ * by hour over 24 hours (uptime over 24 hours and 7 days), checks a few times a
+ * day or less by day over 14 days (uptime over 7 and 30 days).
+ */
+export function historyShape(intervalMin: number) {
+  return intervalMin < 360
+    ? { bucket: 'hour' as const, cells: 24, windows: [{ label: '24 h', hours: 24 }, { label: '7 d', hours: 168 }] }
+    : { bucket: 'day' as const, cells: 14, windows: [{ label: '7 d', hours: 168 }, { label: '30 d', hours: 720 }] };
+}
+
 export async function healthChecks(pool: Pool) {
   return readTx(pool, async (c) => {
     if (!(await exists(c, 'public.health_checks'))) return { installed: false };
-    const { rows: latest } = await c.query(
-      `select distinct on (service, name) service, name, status, latency_ms, http_status, error, checked_at
-         from public.health_checks where checked_at > now() - interval '7 days'
-        order by service, name, checked_at desc`,
-    );
-    // Per check: the worst status of each of the last 24 hours, and uptime over 24 h and 7 days.
-    const { rows: hours } = await c.query(
-      `select service, name, date_trunc('hour', checked_at) as hour,
-              (array['skipped', 'up', 'slow', 'down'])[1 + max(case status when 'down' then 3 when 'slow' then 2 when 'up' then 1 else 0 end)] as status,
-              count(*)::int as n,
-              string_agg(distinct error, ' · ') filter (where status = 'down') as errors
-         from public.health_checks where checked_at > date_trunc('hour', now()) - interval '23 hours'
-        group by 1, 2, 3`,
-    );
-    const { rows: uptime } = await c.query(
-      `select service, name,
-              round(100.0 * count(*) filter (where status in ('up', 'slow') and checked_at > now() - interval '24 hours')
-                / nullif(count(*) filter (where status <> 'skipped' and checked_at > now() - interval '24 hours'), 0), 1) as day,
-              round(100.0 * count(*) filter (where status in ('up', 'slow'))
-                / nullif(count(*) filter (where status <> 'skipped'), 0), 1) as week,
-              percentile_cont(0.5) within group (order by latency_ms) filter (where checked_at > now() - interval '24 hours') as median_ms
-         from public.health_checks where checked_at > now() - interval '7 days'
-        group by 1, 2`,
-    );
-    const { rows: [run] } = await c.query(
-      `select max(checked_at) as last_run, count(distinct run_id) filter (where checked_at > now() - interval '24 hours')::int as runs_24h
-         from public.health_checks`,
-    );
     let scheduler: Record<string, unknown> | null = null;
     if (await exists(c, 'cron.job')) {
       const { rows } = await c.query(
         `select j.schedule, j.active,
                 (select count(*)::int from cron.job_run_details d where d.jobid = j.jobid and d.status = 'failed'
-                   and d.start_time > now() - interval '24 hours') as failed_24h,
+                   and d.start_time > now() - interval '7 days') as failed_7d,
                 (select d.return_message from cron.job_run_details d where d.jobid = j.jobid and d.status = 'failed'
                   order by d.start_time desc limit 1) as last_failure
            from cron.job j where j.jobname = $1`,
@@ -61,16 +58,58 @@ export async function healthChecks(pool: Pool) {
       );
       scheduler = rows[0] ?? { missing: true };
     }
+    // How often the checks run: from the cron job, else from how many ran this week.
+    const { rows: [run] } = await c.query(
+      `select max(checked_at) as last_run,
+              count(distinct run_id) filter (where checked_at > now() - interval '7 days')::int as runs_7d
+         from public.health_checks`,
+    );
+    const intervalMin = (typeof scheduler?.schedule === 'string' ? cronInterval(scheduler.schedule) : null)
+      ?? (run.runs_7d > 0 ? Math.round((7 * 1440) / run.runs_7d) : 1440);
+    const shape = historyShape(intervalMin);
+    const span = `${shape.cells - 1} ${shape.bucket}s`;
+
+    const { rows: latest } = await c.query(
+      `select distinct on (service, name) service, name, status, latency_ms, http_status, error, checked_at
+         from public.health_checks where checked_at > now() - interval '30 days'
+        order by service, name, checked_at desc`,
+    );
+    // Per check: the worst status of each hour (or day), and uptime over the two windows.
+    const { rows: cells } = await c.query(
+      `select service, name, date_trunc($1, checked_at) as at,
+              (array['skipped', 'up', 'slow', 'down'])[1 + max(case status when 'down' then 3 when 'slow' then 2 when 'up' then 1 else 0 end)] as status,
+              count(*)::int as n,
+              string_agg(distinct error, ' · ') filter (where status = 'down') as errors
+         from public.health_checks where checked_at >= date_trunc($1, now()) - $2::interval
+        group by 1, 2, 3`,
+      [shape.bucket, span],
+    );
+    const uptime = (hours: number) =>
+      `round(100.0 * count(*) filter (where status in ('up', 'slow') and checked_at > now() - interval '${hours} hours')
+         / nullif(count(*) filter (where status <> 'skipped' and checked_at > now() - interval '${hours} hours'), 0), 1)`;
+    const { rows: stats } = await c.query(
+      `select service, name, ${uptime(shape.windows[0].hours)} as a, ${uptime(shape.windows[1].hours)} as b,
+              percentile_cont(0.5) within group (order by latency_ms) filter (where checked_at > now() - interval '${shape.windows[1].hours} hours') as median_ms
+         from public.health_checks where checked_at > now() - interval '30 days'
+        group by 1, 2`,
+    );
     const key = (r: { service: string; name: string }) => `${r.service}\u0000${r.name}`;
     const byKey = new Map<string, Record<string, unknown>>();
-    for (const r of latest) byKey.set(key(r), { ...r, hours: [], uptime: null });
-    for (const h of hours) (byKey.get(key(h))?.hours as unknown[] | undefined)?.push({ hour: h.hour, status: h.status, n: h.n, errors: h.errors });
-    for (const u of uptime) {
+    for (const r of latest) byKey.set(key(r), { ...r, cells: [], uptime: [null, null], median_ms: null });
+    for (const h of cells) (byKey.get(key(h))?.cells as unknown[] | undefined)?.push({ at: h.at, status: h.status, n: h.n, errors: h.errors });
+    for (const u of stats) {
       const row = byKey.get(key(u));
-      if (row) Object.assign(row, { uptime_24h: u.day == null ? null : Number(u.day), uptime_7d: u.week == null ? null : Number(u.week), median_ms: u.median_ms == null ? null : Math.round(Number(u.median_ms)) });
+      if (row) Object.assign(row, {
+        uptime: [u.a, u.b].map((v) => (v == null ? null : Number(v))),
+        median_ms: u.median_ms == null ? null : Math.round(Number(u.median_ms)),
+      });
     }
     const { rows: [{ now }] } = await c.query(`select now() as now`);
-    return { installed: true, now, lastRun: run.last_run, runs24h: run.runs_24h, scheduler, checks: [...byKey.values()] };
+    return {
+      installed: true, now, lastRun: run.last_run, runs7d: run.runs_7d, intervalMin, scheduler,
+      history: { bucket: shape.bucket, cells: shape.cells, windows: shape.windows.map((w) => w.label) },
+      checks: [...byKey.values()],
+    };
   });
 }
 

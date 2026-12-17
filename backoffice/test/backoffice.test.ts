@@ -10,7 +10,7 @@ import { RULES, updatableColumns, lockedColumns } from '../lib/policy.ts';
 import { readRow, readRows, runSql } from '../lib/browse.ts';
 import { deleteRow, insertRow, updateRow, revertUpdate } from '../lib/writes.ts';
 import type { Config } from '../lib/config.ts';
-import { databaseHealth, healthChecks, requestHealthCheck } from '../lib/health.ts';
+import { cronInterval, databaseHealth, healthChecks, historyShape, requestHealthCheck } from '../lib/health.ts';
 import { usage } from '../lib/usage.ts';
 import { opClass } from '../lib/cloudflare.ts';
 
@@ -244,8 +244,10 @@ describe('against the test database', { skip: !url && 'DATABASE_URL not set' }, 
       const c = (h.checks as Record<string, unknown>[]).find((x) => x.service === 'Test' && x.name === 'probe')!;
       assert.equal(c.status, 'down');
       assert.equal(c.error, 'HTTP 503');
-      assert.equal(c.uptime_24h, 50);
-      assert.ok((c.hours as { status: string }[]).some((x) => x.status === 'down'));
+      // No pg_cron here: the interval comes from the runs of the week (two), so the history is by day.
+      assert.equal(h.history!.bucket, 'day');
+      assert.deepEqual(c.uptime, [50, 50]);
+      assert.ok((c.cells as { status: string }[]).some((x) => x.status === 'down'));
     });
 
     test('check now says why it can’t run without pg_net', async () => {
@@ -271,5 +273,24 @@ describe('Cloudflare R2 operation classes', () => {
     assert.equal(opClass('GetObject'), 'B');
     assert.equal(opClass('HeadObject'), 'B');
     assert.equal(opClass('DeleteObject'), 'free');
+  });
+});
+
+describe('how often the checks run', () => {
+  test('minutes between runs, from the cron schedule', () => {
+    assert.equal(cronInterval('*/10 * * * *'), 10);
+    assert.equal(cronInterval('* * * * *'), 1);
+    assert.equal(cronInterval('7 * * * *'), 60);
+    assert.equal(cronInterval('0 */6 * * *'), 360);
+    assert.equal(cronInterval('17 6 * * *'), 1440);
+    assert.equal(cronInterval('0 6,18 * * *'), 720);
+    assert.equal(cronInterval('0 6 * * 1'), null);
+    assert.equal(cronInterval('nonsense'), null);
+  });
+  test('frequent checks are shown by hour, daily ones by day', () => {
+    assert.equal(historyShape(10).bucket, 'hour');
+    assert.deepEqual(historyShape(10).windows.map((w) => w.label), ['24 h', '7 d']);
+    assert.equal(historyShape(1440).bucket, 'day');
+    assert.deepEqual(historyShape(1440).windows.map((w) => w.label), ['7 d', '30 d']);
   });
 });

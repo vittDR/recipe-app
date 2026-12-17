@@ -290,7 +290,7 @@ select vault.create_secret('https://<project-ref>.supabase.co/functions/v1/push-
 select vault.create_secret('<cron-secret>', 'cron_secret');
 ```
 
-Use the same `<cron-secret>` as in 5b. The `dineamite-health-check` job (every 10 minutes) uses the same two secrets: it calls the address in `push_dispatch_url` with `push-dispatch` replaced by `health-check`, unless a `health_check_url` secret says otherwise. To change one of these later, delete it under **Project Settings → Vault** and create it again.
+Use the same `<cron-secret>` as in 5b. The `dineamite-health-check` job (once a day) uses the same two secrets: it calls the address in `push_dispatch_url` with `push-dispatch` replaced by `health-check`, unless a `health_check_url` secret says otherwise. To change one of these later, delete it under **Project Settings → Vault** and create it again.
 
 ### 5e. Put the public notification key in the app
 
