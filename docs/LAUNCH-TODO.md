@@ -121,6 +121,7 @@ The server sends through **Expo's push service** (`supabase/functions/push-dispa
 
 - [ ] 🔴 **Allergies, goals and macros are likely health data** (special category, GDPR Article 9): explicit consent during onboarding, a lawful basis, a stated retention period.
 - [ ] 🔴 Privacy policy and terms of service published. Data processing agreements with Supabase, Expo, Anthropic and Cloudflare (mostly click-through), listed as sub-processors.
+- [ ] 🔴 **Price checks in the privacy policy and terms.** A price check's shelf-tag photo, price, store and date are published on Open Prices under Dineamite's Open Food Facts account: the photo under CC BY-SA, the price under ODbL ([terms](https://world.openfoodfacts.org/terms-of-use)). The app says so at the camera and when sending; the policy and terms must say it too. List Open Food Facts as a recipient, and state that Dineamite keeps no copy of the photo, and that the location is used only to find nearby stores and isn't stored. See [PRICES.md](PRICES.md).
 - [ ] 🟠 **Data export** for each person (right of access and portability), not only account deletion.
 - [ ] 🟠 **Instagram / TikTok import:** scraping their pages goes against their terms and can break or get blocked. Keep imported content per household, never republish it. Check the rights to recipe photos.
 - [ ] 🟠 `supabase/personal/` holds one real household's shopping list: move it out of the repository before it's shared further.
