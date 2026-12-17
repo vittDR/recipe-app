@@ -1,9 +1,10 @@
 {
-  "$description": "App-only tokens that Household Warm v2 (tokens.json) doesn't define: destructive red, amber (the middle level of time and effort; carbs) and blue (fat), member colours for a third person and beyond, larger spacing steps, one regular-weight small text style, the unreached signs of a price tier (€€ + €€), the tab bar's shadow and control shadows. Same shape rules as tokens.json; the app reads it directly (mobile/src/theme/tokens.ts).",
+  "$description": "App-only tokens that Household Warm v2 (tokens.json) doesn't define: destructive red, amber (the middle level of time and effort; carbs; on Groceries, a price that's missing: amber-text for its words and icon, never on an action) and blue (fat), member colours for a third person and beyond, larger spacing steps, one regular-weight small text style, the unreached signs of a price tier (€€ + €€), the tab bar's shadow and control shadows. Same shape rules as tokens.json; the app reads it directly (mobile/src/theme/tokens.ts).",
   "color": {
     "danger": { "light": "#b3261e", "dark": "#f2857c" },
     "amber": { "light": "#b7812a", "dark": "#e0b25e" },
     "amber-soft": { "light": "#f6ecd9", "dark": "#3a2f1c" },
+    "amber-text": { "light": "#a7650e", "dark": "#e0b25e" },
     "blue": { "light": "#3d6f8c", "dark": "#93c0da" },
     "blue-soft": { "light": "#e1edf3", "dark": "#1d2c35" },
     "accent-button": { "light": "#c24e33", "dark": "#c4523a" },

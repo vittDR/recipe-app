@@ -36,9 +36,10 @@ export interface ProductPrice {
   /**
    * open_prices: from the import. manual: set by hand, never overwritten.
    * estimate: a typical price set where Open Prices has too little; the
-   * import replaces it once it has enough.
+   * import replaces it once it has enough. household: what the household
+   * says it pays ("Your price", householdPrice()), exact rather than a range.
    */
-  source: 'open_prices' | 'manual' | 'estimate';
+  source: 'open_prices' | 'manual' | 'estimate' | 'household';
 }
 
 /** The range shown around a median: ±10 %. */
@@ -189,7 +190,8 @@ function costLine(input: CostInput, rounded: boolean): CostLine {
   const quantity = p ? quantityIn(input.amount, p, input.item) : null;
   if (!p || quantity === null) return { ...input, quantity, packs: null, bought: null, cost: null };
   const { packs, bought } = rounded ? packsFor(quantity, p.pack_size) : { packs: null, bought: quantity };
-  return { ...input, quantity, packs, bought, cost: rangeOf(bought * p.median) };
+  const value = bought * p.median;
+  return { ...input, quantity, packs, bought, cost: p.source === 'household' ? { low: value, high: value } : rangeOf(value) };
 }
 
 export interface ListCost {
@@ -198,6 +200,8 @@ export interface ListCost {
   /** Lines that count, with and without a cost. */
   priced: number;
   unpriced: number;
+  /** Lines that count with no price at all, neither a reference nor the household's ("1 without price"). */
+  missing: number;
   /** Whether the total is shown: enough lines that count have a cost (LIST_COVERAGE). */
   shown: boolean;
 }
@@ -208,14 +212,16 @@ export function listCost(inputs: CostInput[]): ListCost {
   let total: PriceRange = { low: 0, high: 0 };
   let priced = 0;
   let unpriced = 0;
+  let missing = 0;
   for (const l of lines) {
     if (l.cost) total = addRanges(total, l.cost);
     if (!l.counts) continue;
     if (l.cost) priced++;
     else unpriced++;
+    if (!l.price) missing++;
   }
   const shown = priced > 0 && priced / (priced + unpriced) >= LIST_COVERAGE;
-  return { lines, total, priced, unpriced, shown };
+  return { lines, total, priced, unpriced, missing, shown };
 }
 
 export interface RecipeCost {
@@ -251,6 +257,102 @@ export function priceTier(perServing: PriceRange | null | undefined): 1 | 2 | 3 
   const mid = (perServing.low + perServing.high) / 2;
   const below = PRICE_TIER_LIMITS.findIndex((limit) => mid < limit);
   return (below === -1 ? 4 : below + 1) as 1 | 2 | 3 | 4;
+}
+
+/** A row of public.household_prices: what a household pays, per kg, litre or piece. */
+export interface HouseholdPrice {
+  product_id: string;
+  unit: PriceUnit;
+  price: number;
+  nudge_dismissed: boolean;
+}
+
+/**
+ * The price a household's estimates use for a product: its own when it set
+ * one (exact, no range), else the reference. The reference's pack size still
+ * rounds a list line up to what the shop sells.
+ */
+export function householdPrice(
+  reference: ProductPrice | null | undefined,
+  own: HouseholdPrice | null | undefined,
+): ProductPrice | null {
+  if (!own) return reference ?? null;
+  return {
+    product_id: own.product_id,
+    market: reference?.market ?? '',
+    unit: own.unit,
+    median: own.price,
+    pack_size: reference && reference.unit === own.unit ? reference.pack_size : null,
+    sample_size: 1,
+    observed_to: reference?.observed_to ?? '',
+    source: 'household',
+  };
+}
+
+/**
+ * Whether the household's price is far enough from the reference to ask for
+ * a price check: outside the range the app shows around it (PRICE_SPREAD).
+ * Prices in different units are never compared.
+ */
+export function differsFromReference(own: Pick<HouseholdPrice, 'unit' | 'price'>, reference: Pick<ProductPrice, 'unit' | 'median'>): boolean {
+  if (own.unit !== reference.unit) return false;
+  const r = rangeOf(reference.median);
+  return own.price < r.low - 1e-9 || own.price > r.high + 1e-9;
+}
+
+/**
+ * What a product is priced by when it has no price unit of its own (a
+ * household's item): by the litre or the kg when bought by volume or weight,
+ * else by the piece.
+ */
+export function priceUnitOf(priceUnit: string | null | undefined, defaultUnit: string | null | undefined): PriceUnit {
+  if (priceUnit === 'kg' || priceUnit === 'l' || priceUnit === 'piece') return priceUnit;
+  const def = unitDef(normUnit(defaultUnit ?? '') ?? '');
+  if (def?.kind === 'mass') return 'kg';
+  if (def?.kind === 'volume') return 'l';
+  return 'piece';
+}
+
+/**
+ * A pack's price per kg, litre or piece, from its size as Open Food Facts
+ * gives it (quantity 500, unit "g"; 6 pieces). Null when the size doesn't
+ * measure the same thing as the unit.
+ */
+export function perUnitOfPack(packPrice: number, size: number | null | undefined, sizeUnit: string | null | undefined, unit: PriceUnit): number | null {
+  if (!(packPrice > 0) || !(size && size > 0)) return null;
+  const u = (sizeUnit ?? '').trim().toLowerCase();
+  const mass: Record<string, number> = { g: 0.001, gr: 0.001, kg: 1, mg: 0.000001 };
+  const volume: Record<string, number> = { ml: 0.001, cl: 0.01, dl: 0.1, l: 1 };
+  if (unit === 'kg' && mass[u]) return packPrice / (size * mass[u]);
+  if (unit === 'l' && volume[u]) return packPrice / (size * volume[u]);
+  if (unit === 'piece' && (u === '' || u === 'piece' || u === 'pieces' || u === 'pce' || u === 'pcs' || u === 'unit' || u === 'units' || u === 'x')) {
+    return packPrice / size;
+  }
+  return null;
+}
+
+/**
+ * The price on a photo of a shelf tag or a receipt, from the lines on-device
+ * text recognition read: the first amount written as money ("2,85 €",
+ * "€2.85", "2€85", "2.85"). For a price by the kg or the piece (`per`), an
+ * amount marked per kg ("/kg", "le kg") is taken first; for a pack, those
+ * are left out (the tag's unit price, not what's paid). Null when none.
+ */
+export function priceFromText(lines: string[], per: 'pack' | 'kg' | 'piece' = 'pack'): number | null {
+  const text = lines.join('\n');
+  const re = /(?:€\s*)?(\d{1,4})\s*(?:[.,]\s*|€\s*)(\d{2})(?!\d)\s*(€|eur)?(\s*(?:\/|le|la|par)\s*(kg|kilo|l|litre|pce|pi[eè]ce|unit[eé]))?/gi;
+  const found: { value: number; unit: string | null; money: boolean; at: number }[] = [];
+  for (const m of text.matchAll(re)) {
+    const value = Number(`${m[1]}.${m[2]}`);
+    if (!(value > 0)) continue;
+    const money = m[0].includes('€') || !!m[3];
+    const u = m[5]?.toLowerCase() ?? null;
+    const unit = u === null ? null : u.startsWith('k') ? 'kg' : u === 'l' || u.startsWith('li') ? 'l' : 'piece';
+    found.push({ value, unit, money, at: m.index ?? 0 });
+  }
+  const best = (xs: typeof found) => (xs.find((x) => x.money) ?? xs[0])?.value ?? null;
+  if (per === 'pack') return best(found.filter((x) => x.unit === null));
+  return best(found.filter((x) => x.unit === per)) ?? best(found.filter((x) => x.unit === null));
 }
 
 /**

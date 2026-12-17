@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  differsFromReference, householdPrice, perUnitOfPack, priceFromText, priceUnitOf,
   formatPriceRange, isUsable, priceTier, listCost, packsFor, priceIndex, pricesShown, quantityIn, recipeCost,
   type CostInput, type ProductPrice,
 } from '../prices.ts';
@@ -140,4 +141,67 @@ test('a few grams of an unpriced herb do not hide a recipe\'s cost', () => {
   const unknown = line('herbs', { amount: { quantity: 1, unit: 'bunch' }, price: null });
   assert.equal(recipeCost([chicken, unknown], 2), null, 'unknown weight is major');
   assert.equal(recipeCost([parsley], 2), null, 'nothing priced');
+});
+
+// --- Your price, missing prices, price checks ---------------------------------
+
+test('the household\'s price replaces the reference, exact, keeping the pack', () => {
+  const ref = price({ unit: 'kg', median: 2, pack_size: 0.5 });
+  const own = { product_id: 'p', unit: 'kg' as const, price: 3, nudge_dismissed: false };
+  const p = householdPrice(ref, own)!;
+  assert.equal(p.source, 'household');
+  assert.equal(p.pack_size, 0.5);
+  assert.equal(householdPrice(ref, null), ref);
+  assert.equal(householdPrice(null, null), null);
+  // No reference: still a price.
+  assert.equal(householdPrice(null, own)!.median, 3);
+  const cost = listCost([{ key: 'a', name: 'Carrots', amount: { quantity: 400, unit: 'g' }, price: p, counts: true }]);
+  // 400 g rounds up to one 500 g pack, at exactly 3 €/kg.
+  assert.deepEqual(cost.lines[0].cost, { low: 1.5, high: 1.5 });
+});
+
+test('a list counts the lines with no price at all', () => {
+  const inputs: CostInput[] = [
+    { key: 'a', name: 'A', amount: { quantity: 1, unit: 'kg' }, price: price(), counts: true },
+    { key: 'b', name: 'B', amount: { quantity: 1, unit: 'kg' }, price: null, counts: true },
+    // A price, but no amount to cost: not "without a price".
+    { key: 'c', name: 'C', amount: { quantity: null, unit: null }, price: price(), counts: true },
+    { key: 'd', name: 'Soap', amount: { quantity: 1, unit: 'piece' }, price: null, counts: false },
+  ];
+  const cost = listCost(inputs);
+  assert.equal(cost.missing, 1);
+  assert.equal(cost.unpriced, 2);
+});
+
+test('your price differs when it is outside the range shown', () => {
+  assert.ok(!differsFromReference({ unit: 'kg', price: 2.15 }, { unit: 'kg', median: 2 }));
+  assert.ok(differsFromReference({ unit: 'kg', price: 2.5 }, { unit: 'kg', median: 2 }));
+  assert.ok(differsFromReference({ unit: 'kg', price: 1.5 }, { unit: 'kg', median: 2 }));
+  assert.ok(!differsFromReference({ unit: 'piece', price: 9 }, { unit: 'kg', median: 2 }));
+});
+
+test('what a household item is priced by', () => {
+  assert.equal(priceUnitOf('l', 'g'), 'l');
+  assert.equal(priceUnitOf(null, 'g'), 'kg');
+  assert.equal(priceUnitOf(null, 'ml'), 'l');
+  assert.equal(priceUnitOf(null, 'jar'), 'piece');
+  assert.equal(priceUnitOf(null, null), 'piece');
+});
+
+test('a pack\'s price per kg, litre or piece', () => {
+  close(perUnitOfPack(2.85, 6, '', 'piece')!, 0.475);
+  close(perUnitOfPack(1.2, 500, 'g', 'kg')!, 2.4);
+  close(perUnitOfPack(0.99, 50, 'cl', 'l')!, 1.98);
+  assert.equal(perUnitOfPack(1.2, 500, 'g', 'piece'), null);
+  assert.equal(perUnitOfPack(1.2, null, 'g', 'kg'), null);
+});
+
+test('the price on a photo', () => {
+  assert.equal(priceFromText(['KIWIS VERTS x6', '2,85 €', '0,48 € / pce']), 2.85);
+  assert.equal(priceFromText(['Prix au kg 4,75 €/kg', 'CAROTTES', '1€19']), 1.19);
+  assert.equal(priceFromText(['Carottes vrac', '1,49 € le kg'], 'kg'), 1.49);
+  assert.equal(priceFromText(['Kiwi', '0.45'], 'piece'), 0.45);
+  assert.equal(priceFromText(['Code 3017620422003', 'Nutella']), null);
+  // A plain number with two decimals counts when nothing is marked as money.
+  assert.equal(priceFromText(['TOTAL 12.40']), 12.4);
 });

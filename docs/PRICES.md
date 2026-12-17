@@ -13,6 +13,9 @@ What a grocery list or a recipe typically costs, shown as a range, and only wher
 | Estimates where Open Prices is thin: a typical French price for about 30 ingredients many recipes use (fresh herbs, spring onions, cabbage, some fish and minced meats), `source = 'estimate'`. The import replaces one as soon as it has enough prices of its own | `apply_price_estimates()` |
 | On screen: the swipe card's tier, € to €€€€ (`priceTier()`: the cost per serving of the recipe as written, under 4, 5 and 6 in the market's currency, so a recipe has one tier everywhere); the recipe page's cost per portion (the pot as scaled for the table), in its info grid; on Groceries a floating "Estimated €25–30" pill opening every line's range, the dearest first, the lines without a price last with a dash | `features/tonight/parts.tsx` (`PriceTier`), `Swipe.tsx`, `RecipeBody.tsx`, `features/groceries/PriceSheet.tsx` |
 | Hidden rather than guessed: no usable price in the market, nothing shows; a recipe's cost only when every major ingredient that counts (not staples, seasonings or optional ones) has a price, where an unpriced one under 15 g a serving is minor and left out; a list's total only when at least 70 % of its food lines do. An imported price needs 3 sightings; any price, one in the last 12 months. A line in a unit that doesn't fit its price has no cost rather than a guessed one: a unit typed on the list ("dozen"), or a volume of a solid whose density isn't known (a litre of eggs; spoons are weighed as water) | `pricesShown()`, `recipeCost()`, `listCost()`, `isUsable()`, `MINOR_GRAMS_PER_SERVING`, `quantityIn()` |
+| Your price: what a household pays for an item, per kg, litre or piece, typed in the item's sheet on Groceries. Its estimates use it in place of the reference, exactly (no range); never shared | `household_prices`, `householdPrice()`, `features/groceries/ItemSheet.tsx` |
+| Missing prices: the Groceries pill shows whenever a line counts (not only past 70 %), with an amber "!" when some have no price at all, reference or household; the Estimated prices sheet counts them and offers "Add a price" on each | `ListCost.missing`, `PricePill`, `PriceSheet` |
+| Price checks: a photo of a shelf tag or a receipt, the price (read on the phone, checked by the person), the store from OpenStreetMap, sent to Open Prices under Dineamite's Open Food Facts account, so the reference grows. Packaged items by their barcode, loose ones by the item's category per kg or per piece. The photo is published there (the camera and the form say so) and not kept by us. Once Open Prices has enough prices, the weekly import moves the reference; until then the household's own price is used | `price_sightings`, `functions/price-sightings`, `features/groceries/sighting/`, `logic/sightings.ts` |
 | Price tier on the swipe card, € to €€€€, by cost per serving: under 4, 5, 6, then above (about a quarter of the French library in each, December 2026) | `priceTier()` |
 
 Prices come from [Open Prices](https://prices.openfoodfacts.org) (Open Food Facts), under the ODbL: the app credits it wherever a price shows.
@@ -35,6 +38,18 @@ PRICES_DATABASE_URL=… scripts/prices/open_prices.py             # writes it
 
 A price set by hand (`source = 'manual'`) is never overwritten; an estimate (`source = 'estimate'`) is, once Open Prices has enough.
 
+### Price checks: the Open Food Facts account
+
+The `price-sightings` function posts as one Open Food Facts account. Once per project:
+
+1. Make an account on [Open Food Facts](https://world.openfoodfacts.org) for the app (its user id, not an email, is the username).
+2. Set the function's secrets: `supabase secrets set OPEN_PRICES_USERNAME=… OPEN_PRICES_PASSWORD=…`. To try it first on Open Prices' test server, also `OPEN_PRICES_URL=https://prices.openfoodfacts.net` (same account), and unset it for production.
+3. Deploy: `supabase functions deploy price-sightings`.
+
+Without the secrets, a check is saved as `failed` (with the reason) and the household's price is still set. Stores come from OpenStreetMap (Overpass around the phone, Nominatim by name, once per search), and products from Open Food Facts, both called by the function.
+
+The app needs a new build for it (camera, location and on-device text recognition are native modules: expo-camera, expo-location, expo-text-extractor); the web app has the camera and the barcode but no text recognition, so the price is typed.
+
 ### Known gaps
 
 - About 300 of the 430 shared products have a French price (about 30 of them estimates). Many spices and a few rarer ingredients have none; hygiene and household items aren't priced. About 98 % of the library's recipes show a cost (December 2026).
@@ -43,7 +58,7 @@ A price set by hand (`source = 'manual'`) is never overwritten; an estimate (`so
 
 ## Later
 
-- **Barcode scanner**: scan a product, type its price. The barcode gives the name and pack size (Open Food Facts), the price is saved for the household and could be sent to Open Prices (check how posting is authenticated first), which is how prices outside France would grow. A household's scans count for everyone only once there are several, with outliers dropped.
+- **Prices outside France**: price checks already go to Open Prices from any market with prices; a market without any (the US) sees no price feature at all, price checks included, until `markets.import_prices` and enough data turn it on.
 - **US prices**: Open Prices has little for the US (about 120 of our products, some of them off: butter at $32/kg), so `markets.import_prices` is off for it; the public alternatives (BLS average prices, USDA ERS) are national or regional averages, monthly or yearly. Until one is good enough, a US household sees no prices.
 - **Market picker** in Us > Household, for a household whose time zone doesn't say (Brussels, Rome).
 - **Organic**: Open Prices labels it; a separate organic median would let a household that buys organic see the top of the range.

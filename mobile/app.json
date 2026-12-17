@@ -54,8 +54,23 @@
         "expo-image-picker",
         {
           "photosPermission": "Dineamite uses your photos to add a picture to a recipe.",
-          "cameraPermission": "Dineamite uses the camera to take a picture of a recipe.",
+          "cameraPermission": "Dineamite uses the camera to take a picture of a recipe, or of a price tag when you add a price.",
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Dineamite uses the camera to take a picture of a recipe, or of a price tag when you add a price.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": true
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "To suggest stores near you when you add a price."
         }
       ],
       [
