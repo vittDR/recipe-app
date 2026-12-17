@@ -320,6 +320,9 @@ function Rows({ children, style }: { children: ReactNode; style: (i: number) => 
   ));
 }
 
+/** A row's height limit once it is open: more than any row is tall. */
+const OPEN = 100_000;
+
 function RowPresence({ entering, leaving, onGone, style, children }: {
   entering: boolean; leaving: boolean; onGone: () => void; style: StyleProp<ViewStyle>; children: ReactNode;
 }) {
@@ -342,7 +345,14 @@ function RowPresence({ entering, leaving, onGone, style, children }: {
     // onGone is a new function each render; only `leaving` matters.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [leaving]);
-  const animated = useAnimatedStyle(() => (h.get() < 0 ? { opacity: o.get() } : { height: h.get(), opacity: o.get(), overflow: 'hidden' }));
+  // Always the same keys, only their values change: on native, a key the
+  // animated style stops setting falls back to its value on the first render
+  // at the next React commit, so a row that opened from nothing would shut
+  // again at the next keystroke (maxHeight 0, opacity 0). Open: no real limit.
+  const animated = useAnimatedStyle(() => {
+    const open = h.get() < 0;
+    return { maxHeight: open ? OPEN : h.get(), overflow: open ? 'visible' : 'hidden', opacity: o.get() };
+  });
   return (
     <Reanimated.View style={[style, animated]} pointerEvents={leaving ? 'none' : 'auto'}>
       <View onLayout={(e) => {
