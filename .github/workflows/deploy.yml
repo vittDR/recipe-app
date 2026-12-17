@@ -1,27 +1,53 @@
-# Manual production deploy. Cloudflare Pages' automatic builds are switched
-# off (see docs/SETUP.md, Step 6), so nothing goes live until someone runs
-# this workflow from the Actions tab. It calls a Cloudflare Pages deploy hook,
-# which builds the latest commit on main.
+# Manual production deploy of the web app. Cloudflare Pages' automatic builds
+# are switched off (see docs/SETUP.md, Step 6), so nothing goes live until
+# someone runs this workflow from the Actions tab. It first checks that CI
+# passed on main's latest commit (require-green-main.yml), then calls a
+# Cloudflare Pages deploy hook, which builds the latest commit on main.
+#
+# The hook can't be told which commit to build: if main moves between the
+# check and the build, Pages builds the newer commit. The job checks main
+# again right before calling the hook to keep that window to seconds.
 name: Deploy to Cloudflare Pages
 on:
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: deploy
   cancel-in-progress: false
 
 jobs:
+  gate:
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/require-green-main.yml
+
   deploy:
+    needs: gate
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: production
     steps:
       - name: Trigger the Pages deploy hook
         env:
           DEPLOY_HOOK: ${{ secrets.CLOUDFLARE_PAGES_DEPLOY_HOOK }}
+          CHECKED: ${{ needs.gate.outputs.sha }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
+          set -euo pipefail
           if [ -z "$DEPLOY_HOOK" ]; then
             echo "::error::Add the CLOUDFLARE_PAGES_DEPLOY_HOOK repository secret (docs/SETUP.md, Step 6)."
             exit 1
           fi
+          now=$(gh api "repos/$REPO/commits/main" --jq .sha)
+          if [ "$now" != "$CHECKED" ]; then
+            echo "::error::main moved from $CHECKED to $now since CI was checked. Run this again once CI has passed on $now."
+            exit 1
+          fi
           curl -fsS -X POST "$DEPLOY_HOOK"
           echo
-          echo "Build started. Follow it in Cloudflare: Workers & Pages → your project → Deployments."
+          echo "Build of $CHECKED started. Follow it in Cloudflare: Workers & Pages → your project → Deployments."

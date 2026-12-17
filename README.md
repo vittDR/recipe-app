@@ -32,7 +32,7 @@ supabase/
 backoffice/             a local web page to browse the database and edit it within per-table rules; signed-up
                         accounts and a read-only SQL console on dev only (backoffice/README.md)
 scripts/                build-seed-library.ts, export-recipes.ts (the library as one JSON list:
-                        plates, seasons, illustrations), download_images.py, make_thumbnails.py,
+                        plates, seasons, illustrations), make_thumbnails.py,
                         supabase-sql.sh (run SQL on the live project)
 .github/workflows/      ci.yml (tests, seed check, build), keep-alive.yml
 design/                 Household Warm v2: tokens.json (the design system's file, as delivered),
@@ -107,7 +107,7 @@ To look through the data, or change a row with a preview and an undo, run the ba
 
 To query or patch the live database, `scripts/supabase-sql.sh "select 1"` (or `< file.sql`) runs SQL through the Supabase management API on the project named in `mobile/.env`. It needs `SUPABASE_ACCESS_TOKEN` (a personal access token) and `jq`.
 
-> **Warning:** `.claude/settings.json` pre-approves `scripts/supabase-sql.sh` for Claude Code, so by default Claude can run any SQL against the live Supabase database (reads, writes, schema changes, deletes) without asking first, whenever `SUPABASE_ACCESS_TOKEN` is set in its environment. Remove those `permissions.allow` entries if you want a prompt before each call, and don't give Claude a token for a project you aren't willing to let it change.
+> **Warning:** `scripts/supabase-sql.sh` can run any SQL (writes, schema changes, deletes) with a personal access token that reaches every project on the account. It refuses a project that `backoffice/environments.json` doesn't list as `dev` unless you repeat its ref in `ALLOW_NON_DEV=<ref>` (`scripts/check-migrations.sh` too). Nothing is pre-approved for Claude Code in this repo: don't add an allow rule for this script, and don't give an agent a token for a project you aren't willing to let it change.
 
 - Seed library: edit `supabase/seed/recipes.json` (format in [docs/recipe-template.md](docs/recipe-template.md), collection rules in [docs/recipe-collection-guidelines.md](docs/recipe-collection-guidelines.md)), then run `npm run test:sql` and `node scripts/build-seed-library.ts` to regenerate `seed_library.sql`. The script uses the app's own parser and fails on any line that doesn't match the catalogue.
 - Ingredient roles: every import and the seed build write each line's role (`role_source` 'rule', or 'confirmed' for our reviewed recipes). For household recipes saved before roles existed, run `PGDATABASE=<db or URL> node scripts/backfill-roles.ts roles.sql`, read `roles.sql`, then apply it; it only fills empty roles.

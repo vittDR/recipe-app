@@ -1,5 +1,5 @@
 {
-  "_": "Supabase projects the back office knows. Only a project listed as dev gets accounts, the SQL console and writes without BACKOFFICE_PROD_WRITES. Any project not listed is treated as prod. Local databases are always dev.",
+  "_": "The one list of Supabase projects that are dev. The back office, scripts/supabase-sql.sh and scripts/check-migrations.sh (scripts/lib/project.sh) read it. Only a project listed as dev gets accounts, the SQL console and writes without BACKOFFICE_PROD_WRITES, and the scripts refuse any other project unless ALLOW_NON_DEV=<its ref>. Any project not listed is treated as prod. Local databases are always dev.",
   "projects": {
     "grvkstzctekisscvfroy": "dev"
   }

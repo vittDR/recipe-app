@@ -1,11 +1,25 @@
 name: CI
+# Pull requests, and main after a merge (deploy.yml and deploy-supabase.yml
+# only run on a commit whose CI passed). Not every branch push: a branch is
+# checked through its pull request, so it isn't checked twice.
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels its run in progress; runs on main all finish.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     services:
       postgres:
         image: public.ecr.aws/docker/library/postgres:16  # Docker Hub rate-limits shared runners; same official image
@@ -23,6 +37,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: backoffice/package-lock.json
       - name: Shared logic tests
         run: npm run test:logic
       - uses: denoland/setup-deno@v2
@@ -35,6 +51,8 @@ jobs:
         run: npm run test:sql
       - name: Seed library is up to date with recipes.json
         run: node scripts/build-seed-library.ts && git diff --exit-code supabase/seed_library.sql
+      - name: Amounts read the same in SQL (amount_in) and TypeScript (amountIn)
+        run: node scripts/check-amounts.ts
       - name: Back office (its table rules against the test database)
         working-directory: backoffice
         env:
@@ -45,6 +63,10 @@ jobs:
   # translations), so a change to either is checked here too.
   mobile:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # scripts/build-number.cjs: a fixed number, so the bundles don't fetch the whole git history.
+      BUILD_NUMBER: ci
     defaults:
       run:
         working-directory: mobile
@@ -53,6 +75,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
       - run: npm ci
       - name: Typecheck (the app, and the web build's service worker)
         run: npm run typecheck

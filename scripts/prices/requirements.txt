@@ -1,0 +1,4 @@
+# scripts/prices/open_prices.py (pip install -r scripts/prices/requirements.txt).
+# Exact versions, so the weekly import runs the same code each time; bump on purpose.
+duckdb==1.5.6
+psycopg[binary]==3.3.10

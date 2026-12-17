@@ -13,7 +13,7 @@ the pack size the category is most often sold in. Rows set by hand
   Packaged (type PRODUCT): the pack's price over its size (Open Food Facts'
   product_quantity), or over the number of pieces in its name ("12 oeufs").
 
-Needs duckdb and psycopg (pip install duckdb 'psycopg[binary]'). Usage:
+Needs duckdb and psycopg (pip install -r scripts/prices/requirements.txt). Usage:
   scripts/prices/open_prices.py                  # the markets to import, written to the database
   scripts/prices/open_prices.py --dry-run        # prints what it would write
   scripts/prices/open_prices.py --parquet prices.parquet --products products.json --sql-out out.sql
@@ -37,7 +37,13 @@ from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
 
-DUMP_URL = 'https://huggingface.co/datasets/openfoodfacts/open-prices/resolve/main/prices.parquet'
+# The dump is refreshed daily, so it follows the dataset's main branch on
+# purpose; OPEN_PRICES_REVISION (a commit of the dataset) pins it, e.g. to
+# re-run an import exactly. The commit downloaded is printed either way. The
+# file is only read as data (by duckdb), and is refused when larger than
+# MAX_DUMP_BYTES or not a Parquet file.
+DUMP_URL = 'https://huggingface.co/datasets/openfoodfacts/open-prices/resolve/{revision}/prices.parquet'
+MAX_DUMP_BYTES = 2_000_000_000
 MONTHS = 12
 MIN_SAMPLES = 3  # as logic/prices.ts MIN_SAMPLES: fewer and nothing is written
 OUTLIER = 3.0  # a price over 3x or under a third of the first median is dropped
@@ -188,26 +194,63 @@ def compute(con, market: dict, products: list[dict], since: date) -> list[dict]:
     return rows
 
 
-def upsert_sql(rows: list[dict]) -> str:
-    if not rows:
-        return '-- nothing to write\n'
-    def lit(v):
-        return 'null' if v is None else (f"'{v}'" if isinstance(v, str) else repr(v))
-    values = ',\n  '.join(
-        f"({lit(r['product_id'])}::uuid, {lit(r['market'])}, {lit(r['unit'])}, {r['median']}, {lit(r['pack_size'])}, "
-        f"{r['sample_size']}, {lit(r['observed_from'])}::date, {lit(r['observed_to'])}::date, 'open_prices')"
-        for r in rows
-    )
-    return f"""insert into public.product_prices
+UPSERT = """insert into public.product_prices
   (product_id, market, unit, median, pack_size, sample_size, observed_from, observed_to, source)
 values
-  {values}
+  ({product_id}::uuid, {market}, {unit}, {median}, {pack_size}, {sample_size}, {observed_from}::date, {observed_to}::date, 'open_prices')
 on conflict (product_id, market) do update set
   unit = excluded.unit, median = excluded.median, pack_size = excluded.pack_size,
   sample_size = excluded.sample_size, observed_from = excluded.observed_from,
   observed_to = excluded.observed_to, source = excluded.source, computed_at = now()
-where public.product_prices.source <> 'manual';
-"""
+where public.product_prices.source <> 'manual'"""
+COLUMNS = ['product_id', 'market', 'unit', 'median', 'pack_size', 'sample_size', 'observed_from', 'observed_to']
+
+
+def write_prices(db, rows: list[dict]) -> None:
+    """The rows into product_prices, as query parameters (never pasted into the SQL), in one transaction."""
+    from psycopg import sql
+
+    statement = sql.SQL(UPSERT).format(**{c: sql.Placeholder(c) for c in COLUMNS})
+    with db.transaction(), db.cursor() as cur:
+        cur.executemany(statement, rows)
+
+
+def upsert_sql(rows: list[dict]) -> str:
+    """The same upsert as a script (--sql-out), each value quoted by psycopg."""
+    from psycopg import sql
+
+    if not rows:
+        return '-- nothing to write\n'
+    return ''.join(
+        sql.SQL(UPSERT).format(**{c: sql.Literal(r[c]) for c in COLUMNS}).as_string(None) + ';\n'
+        for r in rows
+    )
+
+
+def download(dest: str) -> None:
+    """The Open Prices dump into dest: at most MAX_DUMP_BYTES, and it must be a Parquet file."""
+    revision = os.environ.get('OPEN_PRICES_REVISION') or 'main'
+    if not re.fullmatch(r'main|[0-9a-f]{40}', revision):
+        sys.exit('OPEN_PRICES_REVISION must be a 40-character commit of the dataset.')
+    url = DUMP_URL.format(revision=revision)
+    print(f'Downloading {url}', file=sys.stderr)
+    with urllib.request.urlopen(url, timeout=120) as res, open(dest, 'wb') as out:
+        print(f"Dataset commit: {res.headers.get('X-Repo-Commit', 'unknown')}", file=sys.stderr)
+        size = int(res.headers.get('Content-Length') or 0)
+        if size > MAX_DUMP_BYTES:
+            sys.exit(f'The dump is {size} bytes, over the {MAX_DUMP_BYTES} limit: check the dataset, then raise MAX_DUMP_BYTES.')
+        got = 0
+        while chunk := res.read(1 << 20):
+            got += len(chunk)
+            if got > MAX_DUMP_BYTES:
+                sys.exit(f'The dump is over the {MAX_DUMP_BYTES} byte limit: check the dataset, then raise MAX_DUMP_BYTES.')
+            out.write(chunk)
+    with open(dest, 'rb') as f:
+        head = f.read(4)
+        f.seek(-4, os.SEEK_END)
+        tail = f.read(4)
+    if head != b'PAR1' or tail != b'PAR1':
+        sys.exit('The download is not a Parquet file.')
 
 
 def main() -> int:
@@ -241,8 +284,7 @@ def main() -> int:
     parquet = args.parquet
     if not parquet:
         parquet = str(Path(tempfile.mkdtemp()) / 'prices.parquet')
-        print(f'Downloading {DUMP_URL}', file=sys.stderr)
-        urllib.request.urlretrieve(DUMP_URL, parquet)
+        download(parquet)
 
     today = date.fromisoformat(args.today) if args.today else date.today()
     since = today - timedelta(days=round(MONTHS * 30.44))
@@ -260,13 +302,11 @@ def main() -> int:
         for r in rows:
             print(json.dumps(r))
         return 0
-    sql = upsert_sql(rows)
     if args.sql_out:
-        Path(args.sql_out).write_text(sql)
+        Path(args.sql_out).write_text(upsert_sql(rows))
     else:
         db = db or connect()
-        with db.transaction():
-            db.execute(sql)
+        write_prices(db, rows)
         print(f'Wrote {len(rows)} prices.', file=sys.stderr)
     return 0
 

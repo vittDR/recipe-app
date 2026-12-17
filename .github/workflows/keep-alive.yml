@@ -1,16 +1,32 @@
 # Free Supabase projects pause after a week without activity. One small
 # request a day keeps DINEAMITE awake. Uses the public (publishable) key only.
+#
+# Which project: the repository variables SUPABASE_URL and
+# SUPABASE_PUBLISHABLE_KEY (Settings › Secrets and variables › Actions ›
+# Variables), the same public values as EXPO_PUBLIC_SUPABASE_URL and
+# EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY in mobile/.env.
 name: Keep Supabase awake
 on:
   schedule:
     - cron: '23 6 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   ping:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Ping the database API
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
         run: |
-          curl -fsS "https://grvkstzctekisscvfroy.supabase.co/rest/v1/ingredient_catalog?select=name&limit=1" \
-            -H "apikey: sb_publishable_BkHrEudRfB1j5MlMogL8Dw_h1LPe3xL" > /dev/null
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "::error::Add the repository variables SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY (the public values in mobile/.env)."
+            exit 1
+          fi
+          curl -fsS "${SUPABASE_URL%/}/rest/v1/ingredient_catalog?select=name&limit=1" \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" > /dev/null

@@ -261,12 +261,12 @@ One image per recipe. The app shows the same file in three crops, each with
 | Format | WebP (quality ~80) or JPEG (quality ~82), progressive. sRGB. |
 | File size | Under 100 KB is the target (WebP ~q70), 200 KB at most. Cards load over mobile data. |
 | Content | The finished dish, top-down or 45°, plated as served. No text, logos, watermarks or borders. The title is drawn by the app. |
-| Hosting | An absolute `https://` URL you're allowed to reuse, and that will stay up. Seed library photos live in `supabase/seed/recipe-photos/` and are referenced as `/recipe-photos/<file>.webp`; `scripts/download_images.py` makes them from each `image_source_url` |
+| Hosting | An absolute `https://` URL you're allowed to reuse, and that will stay up. Seed library photos live in `supabase/seed/recipe-photos/` and are referenced as `/recipe-photos/<file>.webp`; `scripts/upload-photos.ts` puts them in the photo bucket (`supabase/seed/README.md`, Photos) |
 | Missing image | Allowed. The app shows a food emoji picked from the title and tags. |
 
-> **Note:** `image_path` can also hold a path in the private `recipe-images`
-> storage bucket (`<household_id>/<file>`). The app currently only *displays*
-> `https://` URLs, so for now host catalogue images at a public URL.
+> **Note:** in the database, `image_path` holds either an absolute `https://`
+> URL or a key in the photo bucket (`seed/…` for the seed library, `u/<household>/…`
+> for photos people add); see `shared/lib/photoUrl.ts`.
 
 ## Cooking times that depend on the packet
 

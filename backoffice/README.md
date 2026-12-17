@@ -35,6 +35,11 @@ switch it on by mistake:
 
 The header shows which one you're on: a green **DEV** or a red **PROD**, and in prod the buttons and links turn red too.
 
+In prod the connection must be verified: set `BACKOFFICE_DB_CA` to the project's CA certificate (**Dashboard ›
+Database › SSL configuration › Download certificate**). Without it the back office refuses to start, rather
+than send the `postgres` password over a connection it can't verify. The dev project works without it
+(encrypted, not verified), and a local database uses no TLS.
+
 ## What it shows
 
 - **Tables**: every table and view of the `public` schema, plus `audit.content_changes`, grouped by what

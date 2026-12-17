@@ -1,12 +1,17 @@
 #!/usr/bin/env bash
-# Compares the migrations applied on the Supabase project in mobile/.env with
-# supabase/migrations/. Exits 1 when the database has a migration the repo
+# Compares the migrations applied on the Supabase project in mobile/.env (or
+# SUPABASE_PROJECT_REF) with supabase/migrations/. Exits 1 when the database has a migration the repo
 # doesn't (schema drift: applied from a branch or a laptop), and lists the
 # repo's migrations not applied yet. Needs SUPABASE_ACCESS_TOKEN, as
-# scripts/supabase-sql.sh does. Also fails when two files share a version.
+# scripts/supabase-sql.sh does, and like it refuses a project not listed as dev
+# in backoffice/environments.json unless ALLOW_NON_DEV=<that ref> (it only
+# reads, but the same rule everywhere is easier to trust). Also fails when two
+# files share a version.
 # Usage: scripts/check-migrations.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
+. scripts/lib/project.sh
+require_dev_project "$(project_ref)"
 # Version and name: a migration renamed or renumbered on one side shows as both.
 applied=$(scripts/supabase-sql.sh "select version || '_' || coalesce(name, '') as v from supabase_migrations.schema_migrations" | jq -r '.[].v' | sort)
 repo=$(ls supabase/migrations | sed -E 's/\.sql$//' | sort)
