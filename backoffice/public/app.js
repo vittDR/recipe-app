@@ -921,7 +921,7 @@ async function renderHealth() {
 
 function checksView(r) {
   if (!r.installed) {
-    return el('p', { class: 'note' }, 'No checks on this database yet: apply the migration 20270113000001_health_checks.sql and deploy the health-check function (backoffice/README.md, Dashboard).');
+    return el('p', { class: 'note' }, 'No checks on this database yet: apply the migration 20270114000001_health_checks.sql and deploy the health-check function (backoffice/README.md, Dashboard).');
   }
   const counts = { up: 0, slow: 0, down: 0, skipped: 0 };
   for (const c of r.checks) counts[c.status] += 1;
