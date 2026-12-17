@@ -38,9 +38,20 @@ function serverVersions(): Promise<Record<Catalogue, string>> {
   return versions;
 }
 
+/**
+ * The copies kept on the phone, read (and parsed) once per session: the
+ * startup peeks and the first load all read the same one.
+ */
+const storedCopies = new Map<Catalogue, Versioned<unknown> | null>();
+
+function storedCopy<T>(name: Catalogue): Versioned<T> | null {
+  if (!storedCopies.has(name)) storedCopies.set(name, readCache<Versioned<unknown>>(name));
+  return storedCopies.get(name) as Versioned<T> | null;
+}
+
 /** The version of the copy kept on the phone, or null. */
 export function peekCatalogueVersion(name: Catalogue): string | null {
-  return readCache<Versioned<unknown>>(name)?.version || null;
+  return storedCopy(name)?.version || null;
 }
 
 /** Checks the server's versions again on next use, e.g. after editing a catalogue. */
@@ -55,7 +66,7 @@ interface Versioned<T> {
 
 /** The stored copy of a shared catalogue, if any, without waiting. */
 export function peekCatalogue<T>(name: Catalogue): T | null {
-  return readCache<Versioned<T>>(name)?.data ?? null;
+  return storedCopy<T>(name)?.data ?? null;
 }
 
 /**
@@ -63,13 +74,15 @@ export function peekCatalogue<T>(name: Catalogue): T | null {
  * in the background; `onFresh` gets a newer one), else downloaded and stored.
  */
 function cachedCatalogue<T>(name: Catalogue, download: () => Promise<T>, onFresh: (data: T) => void): Promise<T> {
-  const stored = readCache<Versioned<T>>(name);
+  const stored = storedCopy<T>(name);
   const refresh = async (): Promise<T> => {
     // Offline or an older server: keep the copy, or download without a version.
     const version = await serverVersions().then((v) => v[name] ?? '').catch(() => null);
     if (stored && (version === null || stored.version === version)) return stored.data;
     const data = await download();
-    writeCache(name, { version: version ?? '', data } satisfies Versioned<T>);
+    const copy: Versioned<T> = { version: version ?? '', data };
+    storedCopies.set(name, copy);
+    writeCache(name, copy);
     return data;
   };
   if (!stored) return refresh();

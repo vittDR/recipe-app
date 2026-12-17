@@ -17,6 +17,7 @@ import { fanPoses, useDealCopy, useDealPace, type FanPose } from '@shared/lib/de
 import { type MealRecipe, useTonight } from '@shared/lib/tonight.ts';
 import { listFormat } from '@shared/lib/text.ts';
 import type { Mood } from '@shared/lib/types.ts';
+import { useTimeouts } from '@shared/lib/useTimeouts.ts';
 import { DateSheet, DayCell, StatPills, useWeekdayNames } from '@/components/Choice.tsx';
 import {
   Avatar, AvatarPair, Button, Card, confirmSheet, Icon, IconTile, List, ListRow, Press, RecipePhoto, Screen, Section, Spinner, T, TabHeader, Tag, thumbUrl,
@@ -101,17 +102,18 @@ export function TonightScreen() {
   const joinArt = useRef<ComponentRef<typeof View>>(null);
   const [opening, setOpening] = useState<ZoomCard | null>(null);
   const still = useStill();
+  const later = useTimeouts();
   const openDeck = (id: string, mood: Mood | null) => {
     const go = () => router.push(`/deck/${id}`);
     if (still || !joinArt.current || !diet) return go();
     joinArt.current.measureInWindow((x, y, width, height) => {
       const card = { ...joinFront(id, mood, diet, { x, y, width, height }) };
       setOpening(card);
-      setTimeout(() => {
+      later(() => {
         openFromCard(id, card);
         go();
         // The deck covers Ce soir by now: put it back as it was, for coming back.
-        setTimeout(() => setOpening(null), 120);
+        later(() => setOpening(null), 120);
       }, ZOOM.fade);
     });
   };

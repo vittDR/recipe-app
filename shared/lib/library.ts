@@ -1,8 +1,12 @@
-// The Recipes tab's library, platform-free (web and native): the daily order
-// and the search with the collection and facet filters.
-import type { ClassifiableRow } from '@logic/classify.ts';
+// The Recipes tab's library, platform-free (web and native): the slim rows it
+// loads, the daily order and the search with the collection and facet filters.
+import { storedClassification, TEXT_COLUMNS, type ClassifiableRow } from '@logic/classify.ts';
 import { matchesFilters, type FacetRecipe, type RecipeFilter } from '@logic/facets.ts';
 import type { Catalog } from '@logic/ingredients.ts';
+import { loadCatalog, useLive } from '@platform/hooks';
+import { must, supabase } from '@platform/supabase';
+import { LOCALES } from '../i18n/core.ts';
+import { selectAll } from './api.ts';
 import type { TagCatalog } from '@logic/tags.ts';
 import { facetsOf } from './facets.ts';
 import { allTitles } from './recipeText.ts';
@@ -18,14 +22,79 @@ export type LibraryFilter = 'all' | RecipeCollection | 'social';
 export const LIBRARY_FILTERS: LibraryFilter[] = ['all', 'original', 'web', 'our_import', 'social', 'our_recipe'];
 
 const fromSocial = (r: Pick<Recipe, 'source_type'>) => r.source_type === 'instagram' || r.source_type === 'tiktok';
-export type LibraryRow = Recipe & { recipe_ingredients: ClassifiableRow['recipe_ingredients'] };
+/**
+ * A library recipe as the list loads it: what tiles, facets, search and the
+ * diet filter read, without the steps (and with only the translations' titles,
+ * as `{ title, steps: [] }`), the bulk of a row. A row whose stored
+ * classification is stale gets its steps and full translations too, since
+ * classifying reads them (loadLibrary).
+ */
+export type LibraryRow = Pick<Recipe,
+  | 'id' | 'household_id' | 'title' | 'source_type' | 'collection' | 'language' | 'translations' | 'image_path' | 'servings'
+  | 'total_min' | 'prep_min' | 'cook_min' | 'tags' | 'kcal_per_serving' | 'protein_g_per_serving' | 'difficulty' | 'equipment'
+  | 'created_at'> & Partial<Pick<Recipe, 'steps'>> & {
+  cuisine: string | null;
+  classification: unknown;
+  classified_with: string | null;
+  recipe_ingredients: ClassifiableRow['recipe_ingredients'];
+};
 
 /** A household's rating and heart on a recipe (household_recipes), as the rating sheet and Ce soir read it. */
 export const HOUSEHOLD_RECIPE = 'recipe_id, stars, rated_by, rated_at, favorite';
 
-/** What the library list selects: the recipe and the ingredient columns search and facets read. */
-export const LIBRARY_SELECT = '*, recipe_ingredients(name, quantity, unit, optional, is_staple, guessed)';
+/** Every rating and heart of a household (one per recipe it marked: can pass the API's row limit). */
+export function loadHouseholdRecipes<T>(householdId: string): Promise<T[]> {
+  return selectAll<T>((from, to) => supabase.from('household_recipes').select(HOUSEHOLD_RECIPE)
+    .eq('household_id', householdId).order('recipe_id').range(from, to));
+}
 
+/** What the library list selects (LibraryRow): the recipe's own columns, its titles in each language and the ingredient columns search and facets read. */
+const LIBRARY_SELECT = 'id, household_id, title, source_type, collection, language, image_path, servings, total_min, prep_min, cook_min, '
+  + 'tags, cuisine, kcal_per_serving, protein_g_per_serving, difficulty, equipment, created_at, classification, classified_with, '
+  + LOCALES.map((l) => `title_${l}:translations->${l}->>title`).join(', ')
+  + ', recipe_ingredients(name, quantity, unit, optional, is_staple, guessed)';
+
+type LoadedRow = Omit<LibraryRow, 'translations'> & Partial<Record<`title_${string}`, string | null>>;
+/** Ids per request for the rows that need their text: short enough for a URL. */
+const TEXT_BATCH = 150;
+
+/**
+ * Every recipe the household can see (the shared library and its own), newest
+ * first, page by page past the API's row limit.
+ */
+export async function loadLibrary(): Promise<LibraryRow[]> {
+  const [loaded, catalog] = await Promise.all([
+    selectAll<LoadedRow>((from, to) => supabase.from('library_recipes').select(LIBRARY_SELECT)
+      .order('created_at', { ascending: false }).order('id').range(from, to)),
+    loadCatalog().catch(() => null),
+  ]);
+  const rows: LibraryRow[] = loaded.map((r) => {
+    const translations: LibraryRow['translations'] = {};
+    for (const l of LOCALES) {
+      const title = r[`title_${l}`];
+      delete r[`title_${l}`];
+      if (title) translations[l] = { title, steps: [] };
+    }
+    return { ...r, translations } as LibraryRow;
+  });
+  // Rows classified with an older catalogue (or never) are classified here, which reads their steps.
+  const stale = catalog ? rows.filter((r) => !storedClassification(r, catalog)) : [];
+  const byId = new Map(stale.map((r) => [r.id, r]));
+  for (let i = 0; i < stale.length; i += TEXT_BATCH) {
+    const ids = stale.slice(i, i + TEXT_BATCH).map((r) => r.id);
+    const texts = must(await supabase.from('library_recipes').select(`id, ${TEXT_COLUMNS}`).in('id', ids)) as Pick<Recipe, 'id' | 'steps' | 'translations'>[];
+    for (const t of texts) Object.assign(byId.get(t.id) ?? {}, { steps: t.steps, translations: t.translations });
+  }
+  return rows;
+}
+
+/**
+ * The library, live: one load shared by every screen that shows it (the
+ * Recipes tab, "What did you eat?"), again when the household's recipes change.
+ */
+export function useLibrary(householdId: string) {
+  return useLive<LibraryRow[]>(`library:${householdId}`, loadLibrary, [{ table: 'recipes', filter: `household_id=eq.${householdId}` }]);
+}
 
 const FRESH_MS = 2 * DAY_MS;
 

@@ -2,6 +2,7 @@
 
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useContext } from 'react';
+import type { Locale } from '../i18n/core.ts';
 import type { Household, Member, MemberGoals, Profile } from './types.ts';
 
 export interface SessionState {
@@ -24,6 +25,12 @@ export interface SessionState {
   partners: Member[];
   refresh: () => Promise<void>;
   signOut: () => Promise<void>;
+  /**
+   * Saves the language the person picked in settings on their profile (pushes
+   * are written in it). Only then: each device keeps its own language, and two
+   * devices in different languages don't overwrite it in turn on every start.
+   */
+  saveLocale: (locale: Locale) => Promise<void>;
   memberName: (userId: string | null | undefined) => string;
   memberColor: (userId: string | null | undefined) => string;
   /** A member as avatars draw them: id, first name and colour. */

@@ -1,6 +1,6 @@
 // Household Warm components for React Native. Colours and sizes come from the tokens only.
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import {
   ActivityIndicator, Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput,
   View, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle,
@@ -873,7 +873,7 @@ export function Input({ style, ...props }: TextInputProps) {
 }
 
 /** A password box with an eye at its end that shows or hides what's typed. */
-export function PasswordInput({ showLabel, hideLabel, ...props }: Omit<TextInputProps, 'secureTextEntry'> & { showLabel: string; hideLabel: string }) {
+export function PasswordInput({ showLabel, hideLabel, ...props }: Omit<TextInputProps, 'secureTextEntry'> & { showLabel: string; hideLabel: string; ref?: Ref<ComponentRef<typeof TextInput>> }) {
   const { c, shadow, scheme } = useTheme();
   const [shown, setShown] = useState(false);
   return (
@@ -1108,14 +1108,11 @@ const PHOTOS: PhotoOrigins = {
 
 /** The photo's URL when it can be shown. */
 export function photoUrl(path: string | null): string | null {
-  // The old paths need the site's address; without one there's nothing to show.
-  if (path?.startsWith('/') && !PHOTOS.legacy) return null;
   return resolvePhoto(path, PHOTOS);
 }
 
 /** The small copy of a seed photo (scripts/make_thumbnails.py); other photos as they are. */
 export function thumbUrl(path: string | null): string | null {
-  if (path?.startsWith('/') && !PHOTOS.legacy) return null;
   return resolveThumb(path, PHOTOS);
 }
 

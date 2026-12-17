@@ -6,7 +6,7 @@ import { scaleQuantity } from '@logic/groceries.ts';
 import { gramsOf, type Catalog, type CatalogEntry } from '@logic/ingredients.ts';
 import { macrosOf as recipeMacros, partsWeighted, plainPlate, plateServings, splitPot, tableGuests, targetsOf, uniformFactors, type PartFactors } from '@logic/portions.ts';
 import { loadCatalog } from '@platform/hooks';
-import { supabase } from '@platform/supabase';
+import { must, supabase } from '@platform/supabase';
 import type { Member, MemberGoals, Recipe, RecipeIngredient } from './types.ts';
 
 export interface Portion {
@@ -56,7 +56,7 @@ function recipeParts(recipe: PlateRecipe, ingredients: RecipeIngredient[], catal
   );
 }
 
-/** Your plate for a recipe, for everyone in the household or the deck's eaters. */
+/** Your plate for a recipe, for everyone in the household or the deck's eaters; throws when the server's call fails. */
 export async function fetchPortion(
   recipe: PlateRecipe & Pick<Recipe, 'id'>,
   ingredients: RecipeIngredient[],
@@ -64,10 +64,12 @@ export async function fetchPortion(
 ): Promise<Portion | null> {
   const catalog = await loadCatalog().catch(() => null);
   const parts = catalog ? recipeParts(recipe, ingredients, catalog) : null;
-  const { data } = await supabase.rpc('my_portion', {
+  // A failed call throws (the screen's load fails and is tried again): a missing
+  // portion would otherwise read as "no portion" and the pot as the recipe's servings.
+  const data = must(await supabase.rpc('my_portion', {
     p_recipe: recipe.id, p_eaters: table?.eaters ?? null, p_extra: table?.extra ?? null, p_parts: parts,
     p_guests: table?.guests ?? 0,
-  });
+  }));
   return ((data ?? []) as Portion[])[0] ?? null;
 }
 

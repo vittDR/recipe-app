@@ -5,7 +5,6 @@
 
 import type { Session } from '@supabase/supabase-js';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useI18n } from '@platform/i18n';
 import { supabase } from '@platform/supabase';
 import { wait } from '@logic/time.ts';
 import { mustRes as check } from './api.ts';
@@ -13,6 +12,7 @@ import { clearHouseholdCache, readCache, writeCache } from './cache.ts';
 import { clearListQueues } from './listQueue.ts';
 import { clearLiveMemory } from './live.ts';
 import { SessionContext, type SessionState } from './sessionContext.ts';
+import type { Locale } from '../i18n/core.ts';
 import type { Household, Member, MemberGoals, Profile } from './types.ts';
 
 /** What the session loads for a signed-in person. */
@@ -77,7 +77,6 @@ const SIGN_OUT_GRACE_MS = 4000;
 export function SessionCoreProvider({ options, children }: { options: SessionOptions; children: ReactNode }) {
   const { devSignIn, beforeSignOut } = options;
   const { muted, me, partner } = options.colors;
-  const { locale } = useI18n();
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<SessionData>(EMPTY);
@@ -127,16 +126,6 @@ export function SessionCoreProvider({ options, children }: { options: SessionOpt
     }
     setLoading(false);
   }, []);
-
-  // Pushes are written in the profile's language: keep it in step with the app.
-  const profile = data.profile;
-  useEffect(() => {
-    if (profile && profile.locale !== locale) {
-      void supabase.from('profiles').update({ locale }).eq('id', profile.id).then(({ error: err }) => {
-        if (!err) setData((d) => (d.profile?.id === profile.id ? { ...d, profile: { ...d.profile, locale } } : d));
-      });
-    }
-  }, [profile, locale]);
 
   useEffect(() => {
     let active = true;
@@ -203,6 +192,11 @@ export function SessionCoreProvider({ options, children }: { options: SessionOpt
           clearHouseholdCache();
           clearLiveMemory();
         }
+      },
+      saveLocale: async (locale: Locale) => {
+        if (!userId) return;
+        const { error: err } = await supabase.from('profiles').update({ locale }).eq('id', userId);
+        if (!err) setData((d) => (d.profile?.id === userId ? { ...d, profile: { ...d.profile, locale } } : d));
       },
       memberName,
       memberColor,

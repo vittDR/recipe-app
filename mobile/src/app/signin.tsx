@@ -9,14 +9,13 @@ import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useI18n } from '@platform/i18n';
 import { supabase } from '@platform/supabase';
+import { PASSWORD_MIN } from '@shared/lib/account.ts';
 import { ACCOUNT_FAN } from '@shared/lib/onboardingArt.ts';
 import { Button, Field, Input, PasswordInput, T, usePaperPage } from '@/components/ui.tsx';
 import { PROVIDERS, signInWithProvider, type Provider } from '@/features/onboarding/auth.ts';
 import { Fan } from '@/features/onboarding/Fan.tsx';
 import { ErrorText, Step, StepBar } from '@/features/onboarding/Step.tsx';
 import { space } from '@/theme/index.tsx';
-
-const MIN_PASSWORD = 8;
 
 export default function SignIn() {
   const { t, locale } = useI18n();
@@ -38,8 +37,8 @@ export default function SignIn() {
 
   const submit = async () => {
     setError(null);
-    if (!signingIn && password.length < MIN_PASSWORD) {
-      setError(t('account.tooShort'));
+    if (!signingIn && password.length < PASSWORD_MIN) {
+      setError(t('account.tooShort', { n: PASSWORD_MIN }));
       return;
     }
     setBusy(true);
@@ -97,7 +96,7 @@ export default function SignIn() {
             <Input autoComplete="email" textContentType="emailAddress" keyboardType="email-address" autoCapitalize="none" autoCorrect={false}
               placeholder={t('account.emailPlaceholder')} value={email} onChangeText={setEmail} accessibilityLabel={t('account.email')} />
           </Field>
-          <Field label={t('account.password')} hint={signingIn ? undefined : t('account.passwordHint')}>
+          <Field label={t('account.password')} hint={signingIn ? undefined : t('account.passwordHint', { n: PASSWORD_MIN })}>
             <PasswordInput showLabel={t('account.showPassword')} hideLabel={t('account.hidePassword')}
               autoComplete={signingIn ? 'current-password' : 'new-password'} textContentType={signingIn ? 'password' : 'newPassword'}
               value={password} onChangeText={setPassword} accessibilityLabel={t('account.password')}

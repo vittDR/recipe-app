@@ -18,7 +18,15 @@ export function clearPendingInvite() {
   removeLocal(KEY);
 }
 
-/** The six characters of a code: capitals and digits without the ones read alike (I, O, 0, 1). */
-const ALLOWED = /[A-HJ-NP-Z2-9]/g;
-export const CODE_LENGTH = 6;
+/**
+ * An invite code: ten characters from the 31 that can't be read alike (no I,
+ * L, O, 0 or 1), as random_invite_code() makes them (about 50 bits), shown and
+ * shared in two groups of five ("ABCDE-FGHJK"). Typed or pasted, anything else
+ * (spaces, the dash, lower case) is dropped.
+ */
+const ALLOWED = /[A-HJKMNP-Z2-9]/g;
+export const CODE_LENGTH = 10;
+export const CODE_GROUP = 5;
 export const cleanCode = (s: string) => (s.toUpperCase().match(ALLOWED) ?? []).join('').slice(0, CODE_LENGTH);
+/** "ABCDEFGHJK" as people read it: "ABCDE-FGHJK". */
+export const formatCode = (code: string) => (code.match(new RegExp(`.{1,${CODE_GROUP}}`, 'g')) ?? []).join('-');

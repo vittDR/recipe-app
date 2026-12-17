@@ -111,8 +111,10 @@ export function useGroceryList({ newId, tick, toast, dismissToast, animateToggle
         : [];
       return { items: rows, recipes: new Map(recipes.map((r) => [r.id, recipeTitle(r, locale)])), startedAt };
     },
-    // Deletes can't be filtered by household: any delete reloads.
-    [{ table: 'grocery_items', filter: `household_id=eq.${hid}` }, { table: 'grocery_items', event: 'DELETE' }],
+    // Removing an item clears it (listQueue.ts) rather than deleting it, so
+    // every change to the list is an insert or update this filter sees.
+    // Deletes (the server's purge of old history) can't be filtered and don't change the list.
+    [{ table: 'grocery_items', filter: `household_id=eq.${hid}` }],
   );
 
   // Each save reloads the list (realtime does too, a little later).
@@ -188,10 +190,13 @@ export function useGroceryList({ newId, tick, toast, dismissToast, animateToggle
         label: t('groceries.undo'),
         onClick: () => {
           if (queue.cancel((op) => op.kind === 'remove' && op.id === item.id)) return;
+          // Added again (an item that never reached the server is gone), and
+          // un-cleared: a removed item's row stays on the server, cleared, and the add is then a no-op.
           queue.push({
             kind: 'add', id: item.id, product_id: item.product_id, name: item.name, quantity: item.quantity, unit: item.unit,
             aisle: item.aisle, store_id: item.store_id, added_by: item.added_by ?? userId!, at: item.created_at,
           });
+          queue.push({ kind: 'patch', id: item.id, fields: { cleared_at: null, checked_at: item.checked_at, checked_by: item.checked_by } });
         },
       },
     });

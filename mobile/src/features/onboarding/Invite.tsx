@@ -1,4 +1,4 @@
-// 04c Invite (creator): a 6-character code, valid 48 h, single use, shared with
+// 04c Invite (creator): a 10-character code, valid 48 h, single use, shared with
 // the share sheet or copied. Also Us > Invite someone (`editing`).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Share, View } from 'react-native';
@@ -11,6 +11,7 @@ import { APP_HOST } from '@shared/lib/setup.ts';
 import { Avatar, Button, Card, T, toast } from '@/components/ui.tsx';
 import { space } from '@/theme/index.tsx';
 import { CodeBoxes } from './CodeBoxes.tsx';
+import { formatCode } from './invite.ts';
 import { useStepProgress } from './setup.ts';
 import { ErrorText, Step } from './Step.tsx';
 
@@ -43,11 +44,11 @@ export function InviteScreen({ editing }: { editing?: boolean }) {
   const link = invite ? `${ORIGIN}/join/${invite.code}` : '';
   const share = async () => {
     if (!invite) return;
-    await Share.share({ title: t('app.name'), message: t('invite.shareText', { link, code: invite.code }) }).catch(() => undefined);
+    await Share.share({ title: t('app.name'), message: t('invite.shareText', { link, code: formatCode(invite.code) }) }).catch(() => undefined);
   };
   const copy = async () => {
     if (!invite) return;
-    await Clipboard.setStringAsync(invite.code).catch(() => undefined);
+    await Clipboard.setStringAsync(formatCode(invite.code)).catch(() => undefined);
     toast(t('invite.copied'));
   };
 

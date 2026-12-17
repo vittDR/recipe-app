@@ -46,7 +46,7 @@ jobs:
           deno-version: v2.x
       - name: Edge functions typecheck
         working-directory: supabase/functions
-        run: deno check --node-modules-dir=auto */index.ts
+        run: deno check --node-modules-dir=auto */index.ts _shared/logic/tests/*.ts
       - name: Database migrations and rules
         run: npm run test:sql
       - name: Seed library is up to date with recipes.json

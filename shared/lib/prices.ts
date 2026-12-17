@@ -16,6 +16,7 @@ import { isLiquid, type Product } from '@logic/products.ts';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
+import { selectAll } from './api.ts';
 import { readCache, writeCache } from './cache.ts';
 import type { Aisle, GroceryRow, RecipeIngredient } from './types.ts';
 
@@ -36,7 +37,6 @@ interface PriceData {
 export const PRICES_SOURCE_URL = 'https://prices.openfoodfacts.org';
 
 const PRICE_COLUMNS = 'product_id, market, unit, median, pack_size, sample_size, observed_to, source';
-const PAGE = 1000;
 /** Not under the household prefix: the same for every household in a market. */
 const cacheKey = (market: string) => `prices:${market}`;
 
@@ -44,18 +44,11 @@ async function download(code: string): Promise<PriceData | null> {
   const m = await supabase.from('markets').select('code, currency, name_en, name_fr').eq('code', code).maybeSingle();
   if (m.error) throw new Error(m.error.message);
   if (!m.data) return null;
-  const prices: ProductPrice[] = [];
   // Past PostgREST's row limit, a page at a time.
-  for (let from = 0; ; from += PAGE) {
-    const { data, error } = await supabase.from('product_prices').select(PRICE_COLUMNS).eq('market', code)
-      .order('product_id').range(from, from + PAGE - 1);
-    if (error) throw new Error(error.message);
-    // numeric columns can come back as strings.
-    for (const p of data ?? []) {
-      prices.push({ ...(p as ProductPrice), median: Number(p.median), pack_size: p.pack_size === null ? null : Number(p.pack_size) });
-    }
-    if (!data || data.length < PAGE) break;
-  }
+  const rows = await selectAll<ProductPrice>((from, to) => supabase.from('product_prices').select(PRICE_COLUMNS).eq('market', code)
+    .order('product_id').range(from, to));
+  // numeric columns can come back as strings.
+  const prices = rows.map((p) => ({ ...p, median: Number(p.median), pack_size: p.pack_size === null ? null : Number(p.pack_size) }));
   return { market: m.data as Market, prices };
 }
 

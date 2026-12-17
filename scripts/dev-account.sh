@@ -5,8 +5,11 @@
 # nothing of anyone else's data. Safe to run again: it reuses the saved
 # credentials and only fills in what's missing.
 #
-# Credentials go to mobile/.env.development.local (git-ignored; devSignIn only
-# uses them in development builds). Needs curl and jq.
+# Credentials go to mobile/.env.development.local (git-ignored), under names
+# without the EXPO_PUBLIC_ prefix, so they're never inlined into a bundle:
+# app.config.js passes them to the app (extra.devAccount) only in development,
+# and devSignIn only reads them in development builds. Needs curl and jq.
+# A file from an earlier version (EXPO_PUBLIC_DEV_*) is rewritten with the new names.
 # Usage: scripts/dev-account.sh [email]
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -15,13 +18,19 @@ ENV_LOCAL=mobile/.env.development.local
 URL=$(grep '^EXPO_PUBLIC_SUPABASE_URL=' mobile/.env | cut -d= -f2-)
 KEY=$(grep '^EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=' mobile/.env | cut -d= -f2-)
 
-EMAIL=$(grep -s '^EXPO_PUBLIC_DEV_EMAIL=' "$ENV_LOCAL" | cut -d= -f2- || true)
-PASSWORD=$(grep -s '^EXPO_PUBLIC_DEV_PASSWORD=' "$ENV_LOCAL" | cut -d= -f2- || true)
+saved() { # saved <name>: from the file, under its name or the earlier EXPO_PUBLIC_ one
+  grep -s -e "^$1=" -e "^EXPO_PUBLIC_$1=" "$ENV_LOCAL" | head -n1 | cut -d= -f2- || true
+}
+EMAIL=$(saved DEV_EMAIL)
+PASSWORD=$(saved DEV_PASSWORD)
 if [ -z "$EMAIL" ] || [ -z "$PASSWORD" ]; then
   EMAIL=${1:-dev+$(head -c4 /dev/urandom | od -An -tx1 | tr -d ' \n')@dineamite.test}
   PASSWORD=$(head -c18 /dev/urandom | base64 | tr -d '/+=')
-  printf '# Dev account from scripts/dev-account.sh: development builds sign in with it.\nEXPO_PUBLIC_DEV_EMAIL=%s\nEXPO_PUBLIC_DEV_PASSWORD=%s\n' \
-    "$EMAIL" "$PASSWORD" > "$ENV_LOCAL"
+fi
+if [ ! -f "$ENV_LOCAL" ] || grep -q '^EXPO_PUBLIC_DEV_' "$ENV_LOCAL"; then
+  ( umask 077
+    printf '# Dev account from scripts/dev-account.sh: development builds sign in with it.\n# Not EXPO_PUBLIC_: app.config.js hands it to development builds only.\nDEV_EMAIL=%s\nDEV_PASSWORD=%s\n' \
+      "$EMAIL" "$PASSWORD" > "$ENV_LOCAL" )
 fi
 
 auth() { # auth <path> <json>: the response, or nothing on an error

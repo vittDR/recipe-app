@@ -87,6 +87,3 @@ export function usePortionTotal() {
   const { tn, locale } = useI18n();
   return (total: number) => tn('eaters.portions', total, { n: total.toLocaleString(locale, { maximumFractionDigits: 2 }) });
 }
-
-/** The extra eaters' colour: sage, "eats, doesn't choose". */
-export const EATER_COLOR = 'var(--sage)';

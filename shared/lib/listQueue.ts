@@ -38,7 +38,12 @@ async function send(op: ListOp): Promise<void> {
   } else if (op.kind === 'patch') {
     ({ error } = await supabase.from('grocery_items').update(op.fields).eq('id', op.id));
   } else {
-    ({ error } = await supabase.from('grocery_items').delete().eq('id', op.id));
+    // Removed, not deleted: a cleared row that was never ticked, so it isn't a
+    // purchase (usuals) and the server purges it with the list's history. An
+    // update, unlike a delete, reaches the other phones through a realtime
+    // filter on the household (groceryList.ts).
+    ({ error } = await supabase.from('grocery_items')
+      .update({ cleared_at: new Date().toISOString(), checked_at: null, checked_by: null }).eq('id', op.id));
   }
   if (error) throw new Error(error.message);
 }

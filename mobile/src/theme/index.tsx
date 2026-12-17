@@ -4,7 +4,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Appearance, Platform, useColorScheme } from 'react-native';
 import { readLocal, removeLocal, writeLocal } from '@shared/lib/storage.ts';
-import { DARK_MODE_ENABLED } from '@shared/lib/theme.ts';
 import { colors, shadows, type Colors, type Scheme } from './tokens.ts';
 
 export * from './tokens.ts';
@@ -12,12 +11,9 @@ export * from './tokens.ts';
 export type ThemePref = 'system' | 'light' | 'dark';
 export const THEMES: ThemePref[] = ['system', 'light', 'dark'];
 const STORAGE_KEY = 'dineamite.theme';
-/** On (shared/lib/theme.ts). app.json's userInterfaceStyle is "automatic", so
- *  native pickers, alerts and the keyboard follow the theme too. */
-export { DARK_MODE_ENABLED };
 
-function savedPref(): ThemePref {
-  if (!DARK_MODE_ENABLED) return 'light';
+/** The theme chosen on this device (app.json's userInterfaceStyle is "automatic", so native pickers, alerts and the keyboard follow it too). */
+export function savedThemePref(): ThemePref {
   const saved = readLocal(STORAGE_KEY);
   return saved === 'light' || saved === 'dark' ? saved : 'system';
 }
@@ -83,14 +79,13 @@ export function selectable({ c, shadow }: { c: Colors; shadow: Shadows }, on: bo
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [pref, setPrefState] = useState<ThemePref>(() => {
-    const p = savedPref();
+    const p = savedThemePref();
     if (p !== 'system') setNativeScheme(p);
     return p;
   });
   const system = useColorScheme();
   const scheme: Scheme = pref === 'system' ? (system === 'dark' ? 'dark' : 'light') : pref;
   const setPref = useCallback((p: ThemePref) => {
-    if (!DARK_MODE_ENABLED) return;
     setPrefState(p);
     setNativeScheme(p);
     if (p === 'system') removeLocal(STORAGE_KEY);
