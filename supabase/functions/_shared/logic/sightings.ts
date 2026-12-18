@@ -109,6 +109,21 @@ export interface ScannedProduct {
   /** Its pack's size: 500 and "g", 6 and "" for six pieces. */
   quantity: number | null;
   quantityUnit: string | null;
+  /**
+   * Its Open Food Facts categories, parents included ("en:dairies",
+   * "en:skyrs"); empty when it has none. Optional: an older function's answer.
+   */
+  categories?: string[];
+}
+
+/**
+ * Whether a scanned product looks like another item than the one priced: its
+ * Open Food Facts categories don't include the item's price category. Not
+ * when it has no categories, or the item none: nothing to tell from.
+ */
+export function otherProduct(scanned: Pick<ScannedProduct, 'categories'> | null, priceCategory: string | null | undefined): boolean {
+  const cats = scanned?.categories ?? [];
+  return !!priceCategory && cats.length > 0 && !cats.includes(priceCategory);
 }
 
 /** A barcode as Open Prices takes it: 8 to 14 digits. */
@@ -118,7 +133,7 @@ export const isBarcode = (code: string): boolean => /^[0-9]{8,14}$/.test(code);
 export function productFromOff(barcode: string, body: unknown): ScannedProduct {
   const p = (body as { status?: number; product?: Record<string, unknown> } | null)?.product;
   const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null);
-  if (!p) return { barcode, name: null, image: null, quantity: null, quantityUnit: null };
+  if (!p) return { barcode, name: null, image: null, quantity: null, quantityUnit: null, categories: [] };
   const q = Number(p.product_quantity);
   return {
     barcode,
@@ -126,6 +141,7 @@ export function productFromOff(barcode: string, body: unknown): ScannedProduct {
     image: str(p.image_small_url) ?? str(p.image_front_small_url),
     quantity: q > 0 ? q : null,
     quantityUnit: str(p.product_quantity_unit),
+    categories: Array.isArray(p.categories_tags) ? p.categories_tags.filter((c): c is string => typeof c === 'string') : [],
   };
 }
 

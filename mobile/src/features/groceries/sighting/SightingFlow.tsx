@@ -5,32 +5,42 @@
 // it on the phone and checked by the person, the store picked from a list,
 // today's date. Sent to Open Prices under Dineamite's account by the
 // price-sightings function; "Use this price for my household" sets Your
-// price at the same time. The steps slide in from the right, and back out.
+// price at the same time. The steps slide in from the right, and back out;
+// the first one comes up with the sheet, without sliding.
 //
 // Only for the shared catalogue's items with a price category (what Open
 // Prices files loose prices under); loose only for what's priced by the kg
 // or the piece (Open Prices has no price per litre).
 import { useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
-import Reanimated, { SlideInLeft, SlideInRight, SlideOutLeft, SlideOutRight } from 'react-native-reanimated';
+import Reanimated, {
+  Easing, LayoutAnimationConfig, useSharedValue, withTiming,
+  type EntryAnimationsValues, type ExitAnimationsValues, type LayoutAnimation,
+} from 'react-native-reanimated';
 import { Image } from 'expo-image';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { extractTextFromImage, isSupported as ocrSupported } from 'expo-text-extractor';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { perUnitOfPack, priceFromText, priceUnitOf, type PriceUnit } from '@logic/prices.ts';
 import type { Product } from '@logic/products.ts';
-import { DAILY_SIGHTINGS, OPEN_FOOD_FACTS_TERMS_URL, OPEN_PRICES_APP_URL, type ScannedProduct, type Store } from '@logic/sightings.ts';
+import { DAILY_SIGHTINGS, OPEN_FOOD_FACTS_TERMS_URL, OPEN_PRICES_APP_URL, otherProduct, type ScannedProduct, type Store } from '@logic/sightings.ts';
 import { useI18n } from '@platform/i18n';
 import { lookUpBarcode, rememberStore, sendSighting, SightingLimit } from '@shared/lib/householdPrices.ts';
 import type { Prices } from '@shared/lib/prices.ts';
 import * as WebBrowser from 'expo-web-browser';
-import { Button, confirmSheet, Icon, IconTile, Press, Switch, T, toast } from '@/components/ui.tsx';
+import { Button, confirmSheet, Icon, IconTile, Press, Switch, T, toast, ToastHost } from '@/components/ui.tsx';
 import { useStill } from '@/lib/motion.ts';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
 import { CameraStep } from './CameraStep.tsx';
 import { StorePicker } from './StorePicker.tsx';
 
 type Step = 'type' | 'scan' | 'form' | 'photo' | 'store';
+
+/** How long a step takes to slide in or out. */
+const SLIDE_MS = 260;
+const SLIDE_EASING = Easing.out(Easing.cubic);
+/** The headers' height, so a toast shows under the back button, not over it. */
+const HEADER = 48;
 
 /** Long side of the photo sent: the price stays readable, the upload small. */
 const PHOTO_SIDE = 1600;
@@ -66,20 +76,23 @@ export function SightingFlow({ product, name, prices, onDone }: {
   const looseOk = unit === 'kg' || unit === 'piece';
 
   const [steps, setSteps] = useState<Step[]>([looseOk ? 'type' : 'scan']);
-  const [forward, setForward] = useState(true);
+  // Which way the steps slide: 1 forward, -1 back. A shared value, read on the
+  // UI thread when a step leaves: a prop would be the leaving step's last
+  // render, from before the move, so it slid out the wrong way.
+  const direction = useSharedValue(1);
   const step = steps[steps.length - 1];
   const go = (s: Step) => {
-    setForward(true);
+    direction.value = 1;
     setSteps((xs) => [...xs, s]);
   };
   const back = () => {
-    setForward(false);
+    direction.value = -1;
     if (steps.length <= 1) onDone(false);
     else setSteps((xs) => xs.slice(0, -1));
   };
   /** Replaces the whole history (a scan done, a kind changed). */
   const reset = (xs: Step[]) => {
-    setForward(true);
+    direction.value = 1;
     setSteps(xs);
   };
 
@@ -103,12 +116,26 @@ export function SightingFlow({ product, name, prices, onDone }: {
     setKind('packaged');
     setLooking(true);
     reset(looseOk ? ['type', 'form'] : ['form']);
+    let found: ScannedProduct;
     try {
-      setScanned(await lookUpBarcode(code));
+      found = await lookUpBarcode(code);
     } catch {
-      setScanned({ barcode: code, name: null, image: null, quantity: null, quantityUnit: null });
-    } finally {
-      setLooking(false);
+      found = { barcode: code, name: null, image: null, quantity: null, quantityUnit: null };
+    }
+    setScanned(found);
+    setLooking(false);
+    // Another product than the item (a skyr for thyme): its price would go to
+    // the wrong item. Open Food Facts' categories can be incomplete, so it's
+    // a question, not a refusal.
+    if (otherProduct(found, product.price_category)) {
+      const rescan = await confirmSheet(t('sighting.otherTitle', { name }), {
+        detail: t('sighting.otherBody', { name, product: found.name ?? t('sighting.unknownProduct', { code }) }),
+        confirmLabel: t('sighting.rescan'), cancelLabel: t('sighting.keepProduct'),
+      });
+      if (rescan) {
+        setScanned(null);
+        reset(looseOk ? ['type', 'scan'] : ['scan']);
+      }
     }
   };
 
@@ -128,8 +155,8 @@ export function SightingFlow({ product, name, prices, onDone }: {
       setPhoto(p);
       setPriceText(new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false }).format(read));
       setFromPhoto(true);
+      direction.value = -1;
       setSteps((xs) => xs.slice(0, -1));
-      setForward(false);
     } catch {
       toast(t('sighting.error'));
     }
@@ -304,13 +331,33 @@ export function SightingFlow({ product, name, prices, onDone }: {
     );
   }
 
-  const enter = still ? undefined : forward ? SlideInRight.duration(260) : SlideInLeft.duration(260);
-  const exit = still ? undefined : forward ? SlideOutLeft.duration(260) : SlideOutRight.duration(260);
+  // Both read the direction when they run, so the step coming in and the one
+  // going out always slide the same way.
+  const enter = (v: EntryAnimationsValues): LayoutAnimation => {
+    'worklet';
+    return {
+      initialValues: { transform: [{ translateX: direction.value * v.windowWidth }] },
+      animations: { transform: [{ translateX: withTiming(0, { duration: SLIDE_MS, easing: SLIDE_EASING }) }] },
+    };
+  };
+  const exit = (v: ExitAnimationsValues): LayoutAnimation => {
+    'worklet';
+    return {
+      initialValues: { transform: [{ translateX: 0 }] },
+      animations: { transform: [{ translateX: withTiming(-direction.value * v.windowWidth, { duration: SLIDE_MS, easing: SLIDE_EASING }) }] },
+    };
+  };
   return (
     <View style={{ flex: 1, overflow: 'hidden', backgroundColor: c.paper }}>
-      <Reanimated.View key={`${steps.length}:${step}`} entering={enter} exiting={exit} style={StyleSheet.absoluteFill}>
-        {body}
-      </Reanimated.View>
+      {/* The first step rises with the sheet: sliding it in too made it come in diagonally. */}
+      <LayoutAnimationConfig skipEntering>
+        <Reanimated.View key={`${steps.length}:${step}`} entering={still ? undefined : enter} exiting={still ? undefined : exit}
+          style={StyleSheet.absoluteFill}>
+          {body}
+        </Reanimated.View>
+      </LayoutAnimationConfig>
+      {/* The sheet covers the app's toasts: its own show over it, the camera included. */}
+      <ToastHost offset={HEADER} />
     </View>
   );
 }

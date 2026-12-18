@@ -138,7 +138,7 @@ serve(async (req) => {
       case 'product': {
         const code = str(body.barcode);
         if (!code || !isBarcode(code)) return json({ error: 'bad_request' }, 400);
-        const fields = 'product_name,product_name_fr,generic_name,image_small_url,image_front_small_url,product_quantity,product_quantity_unit';
+        const fields = 'product_name,product_name_fr,generic_name,image_small_url,image_front_small_url,product_quantity,product_quantity_unit,categories_tags';
         const res = await fetch(`${OFF_PRODUCT}${code}?fields=${fields}`, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(15_000) });
         return json({ product: productFromOff(code, res.ok ? await res.json() : null) });
       }
