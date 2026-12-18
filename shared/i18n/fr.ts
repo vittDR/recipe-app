@@ -834,6 +834,7 @@ export const fr: Dictionary = {
     allowHint: 'Désactivez pour ne plus rien recevoir, sur tous vos téléphones.',
     allowOffHint: 'Activez-les pour suivre les decks, les résultats et les courses.',
     unavailable: 'Activées. Ce téléphone ne peut pas encore les recevoir.',
+    failed: 'Activées, mais ce téléphone n’a pas pu être enregistré ({error}). Touchez pour réessayer.',
     kinds: 'Être prévenu quand',
     prompt: 'Rappel du soir',
     promptHint: '« On mange à la maison ce soir ? » les jours de cuisine',

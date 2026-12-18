@@ -28,11 +28,17 @@
 // Receipts: each ticket Expo accepts is kept (push_receipts, migrations/
 // 20270112000003_edge_quotas.sql); from RECEIPT_DELAY_MS on, a run asks Expo
 // for its receipt and removes the device when it is DeviceNotRegistered.
+//
+// Duplicates across apps: a person's Web Push subscription from the same kind
+// of phone as one of their native devices (the iPhone home-screen app next to
+// the iOS app) is skipped, so that phone shows each push once
+// (_shared/logic/pushTargets.ts). Their computers' browsers still get it.
 
 import webpush from 'npm:web-push@3.6.7';
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.118.0';
 import { hasBearer, json, serve, serviceClient } from '../_shared/http.ts';
 import { pushMessage } from '../_shared/push-messages.ts';
+import { webSubsToSend } from '../_shared/logic/pushTargets.ts';
 import { expoReceipts, RECEIPT_CHUNK, sendExpo, type ExpoMessage } from './expo.ts';
 
 const BATCH = 100;
@@ -62,15 +68,15 @@ interface OutboxRow {
   created_at: string;
   attempts: number;
 }
-interface Sub { endpoint: string; user_id: string; p256dh: string; auth: string }
-interface Device { token: string; user_id: string }
+interface Sub { endpoint: string; user_id: string; p256dh: string; auth: string; user_agent: string | null }
+interface Device { token: string; user_id: string; platform: string }
 interface Targets { subs: Sub[]; devices: Device[]; locale: Map<string, string> }
 
 /** Where each person's pushes go, or null if a lookup failed. */
 async function lookup(admin: SupabaseClient, users: string[]): Promise<Targets | null> {
   const [subs, devices, profiles] = await Promise.all([
-    admin.from('push_subscriptions').select('endpoint, user_id, p256dh, auth').in('user_id', users),
-    admin.from('push_devices').select('token, user_id').in('user_id', users),
+    admin.from('push_subscriptions').select('endpoint, user_id, p256dh, auth, user_agent').in('user_id', users),
+    admin.from('push_devices').select('token, user_id, platform').in('user_id', users),
     admin.from('profiles').select('id, locale').in('id', users),
   ]);
   for (const [what, r] of Object.entries({ subs, devices, profiles })) {
@@ -291,7 +297,8 @@ serve(async (req) => {
         await mark([item.id], null);
         continue;
       }
-      const mySubs = subs.filter((x) => x.user_id === item.user_id && !gone.has(x.endpoint));
+      const myDevices = devices.filter((x) => x.user_id === item.user_id);
+      const mySubs = webSubsToSend(subs.filter((x) => x.user_id === item.user_id && !gone.has(x.endpoint)), myDevices);
       if (mySubs.length && !webPush) {
         webSkipped = true;
         outcome.error = 'web push not configured';
@@ -314,7 +321,7 @@ serve(async (req) => {
           }
         }
       }
-      messages = devices.filter((x) => x.user_id === item.user_id).map((d) => ({
+      messages = myDevices.map((d) => ({
         to: d.token, title: msg.title, body: msg.body, data: { url: msg.url, kind: item.kind },
         sound: 'default', priority: 'high', ttl: 3600,
       }));

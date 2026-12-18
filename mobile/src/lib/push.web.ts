@@ -54,16 +54,37 @@ async function claim(sub: PushSubscription): Promise<void> {
   if (error) throw new Error(error.message);
 }
 
+let lastError: string | null = null;
+
+/** Why storing this browser's subscription last failed, cleared once it works (as in push.ts). */
+export function pushError(): string | null {
+  return lastError;
+}
+
+async function remember<T>(work: Promise<T>): Promise<T> {
+  try {
+    const out = await work;
+    lastError = null;
+    return out;
+  } catch (e) {
+    lastError = e instanceof Error ? e.message : String(e);
+    console.warn('push registration failed', lastError);
+    throw e;
+  }
+}
+
 /** Asks permission (must be called from a tap) and stores the subscription. Resolves to the new state. */
 export async function enablePush(): Promise<PushState> {
   if (!pushSupported()) return 'unsupported';
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') return permission === 'denied' ? 'denied' : 'off';
-  const reg = await navigator.serviceWorker.ready;
-  const sub = (await reg.pushManager.getSubscription()) ??
-    (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY!) }));
-  await claim(sub);
-  return 'on';
+  return remember((async () => {
+    const reg = await navigator.serviceWorker.ready;
+    const sub = (await reg.pushManager.getSubscription()) ??
+      (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY!) }));
+    await claim(sub);
+    return 'on' as const;
+  })());
 }
 
 /**
@@ -85,7 +106,7 @@ export async function disablePush(): Promise<PushState> {
 export async function refreshPushToken(): Promise<void> {
   if (!pushSupported() || Notification.permission !== 'granted') return;
   const sub = await subscription();
-  if (sub) await claim(sub);
+  if (sub) await remember(claim(sub));
 }
 
 /** Browsers don't rotate a subscription while the page is open. */

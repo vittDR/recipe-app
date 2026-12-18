@@ -22,6 +22,40 @@ Notifications.setNotificationHandler({
   handleNotification: async () => ({ shouldPlaySound: true, shouldSetBadge: false, shouldShowBanner: true, shouldShowList: true }),
 });
 
+let lastError: string | null = null;
+
+/**
+ * Why registering this phone last failed ("token: …" when Apple or Expo gave no
+ * token, "save: …" when the server refused it), cleared once it works. The
+ * launch retry and the Turn on button would otherwise fail without a word: the
+ * Notifications screen shows it.
+ */
+export function pushError(): string | null {
+  return lastError;
+}
+
+function failed(step: 'token' | 'save', e: unknown): unknown {
+  lastError = `${step}: ${e instanceof Error ? e.message : String(e)}`;
+  console.warn('push registration failed', lastError);
+  return e;
+}
+
+/** Gets this phone's token and stores it for the signed-in person, noting which step failed. */
+async function register(): Promise<void> {
+  let token: string;
+  try {
+    token = await currentToken();
+  } catch (e) {
+    throw failed('token', e);
+  }
+  try {
+    await claim(token);
+  } catch (e) {
+    throw failed('save', e);
+  }
+  lastError = null;
+}
+
 function projectId(): string | undefined {
   return Constants.easConfig?.projectId ?? (Constants.expoConfig?.extra?.eas as { projectId?: string } | undefined)?.projectId;
 }
@@ -35,7 +69,10 @@ export async function pushState(): Promise<PushState> {
   const { status } = await Notifications.getPermissionsAsync();
   if (status === 'denied') return 'denied';
   if (status !== 'granted') return 'off';
-  const token = await currentToken().catch(() => null);
+  const token = await currentToken().catch((e: unknown) => {
+    failed('token', e);
+    return null;
+  });
   if (!token) return 'off';
   const { data } = await supabase.from('push_devices').select('token').eq('token', token).maybeSingle();
   return data ? 'on' : 'off';
@@ -57,8 +94,7 @@ export async function enablePush(): Promise<PushState> {
   if (!pushSupported()) return 'unsupported';
   const { status } = await Notifications.requestPermissionsAsync();
   if (status !== 'granted') return status === 'denied' ? 'denied' : 'off';
-  const token = await currentToken();
-  await claim(token);
+  await register();
   return 'on';
 }
 
@@ -81,8 +117,7 @@ export async function refreshPushToken(): Promise<void> {
   if (!pushSupported()) return;
   const { status } = await Notifications.getPermissionsAsync();
   if (status !== 'granted') return;
-  const token = await currentToken();
-  await claim(token);
+  await register();
 }
 
 async function claim(token: string): Promise<void> {
@@ -100,7 +135,7 @@ export function watchPushToken(): () => void {
   const sub = Notifications.addPushTokenListener(() => {
     void Notifications.getPermissionsAsync()
       .then(async ({ status }) => {
-        if (status === 'granted') await claim(await currentToken());
+        if (status === 'granted') await register();
       })
       .catch(() => undefined);
   });

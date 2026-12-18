@@ -7,12 +7,14 @@
 // ("Off in iPhone Settings") with a "Turn on" chip (on the web: "Blocked in
 // this browser" and the steps to allow them again).
 // In a browser tab, the row says to install the app first.
+// When registering failed (at launch or on a tap), the row gives the reason
+// and a tap tries again.
 // The two evening notifications and their times live here only.
 import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import { Button, List, ListRow, Screen, Section, Spinner, Switch, T } from '@/components/ui.tsx';
 import { TimedNotifications } from '@/features/us/TimedNotifications.tsx';
-import { PUSH_BLOCKED, enablePush, pushProblem, pushState, type PushState } from '@/lib/push';
+import { PUSH_BLOCKED, enablePush, pushError, pushProblem, pushState, type PushState } from '@/lib/push';
 import { PushFix } from '@/features/us/PushFix';
 import { useLive, useSave } from '@platform/hooks';
 import { useI18n, type MessageKey } from '@platform/i18n';
@@ -40,19 +42,21 @@ export default function NotificationsScreen() {
   const { userId } = useSession();
   const write = useSave();
   const [push, setPush] = useState<PushState | null>(null);
+  const [failure, setFailure] = useState<string | null>(pushError);
   const waiting = useWaitingLabel();
   const { muted, setMuted } = usePushMuted();
   const { data: prefs, set: setPrefs, reload } = useLive<Prefs>(`notifications:${userId}`, async () =>
     must(await supabase.from('profiles').select('push_enabled').eq('id', userId!).single()) as Prefs);
 
   useEffect(() => {
-    void pushState().then(setPush).catch(() => setPush('unsupported'));
+    void pushState().then(setPush).catch(() => setPush('unsupported')).finally(() => setFailure(pushError()));
   }, []);
 
   /** Registers this phone; false when the person refused the permission. */
   const register = async () => {
     const state = await enablePush().catch(() => 'off' as const);
     setPush(state);
+    setFailure(pushError());
     return state !== 'denied';
   };
 
@@ -81,6 +85,7 @@ export default function NotificationsScreen() {
           <List style={{ marginTop: 24 }}>
             <ListRow title={t('notifications.allow')}
               meta={problem ? <T v="footnote" color="danger">{t(problem === 'blocked' ? PUSH_BLOCKED : 'us.notificationsInstall')}</T>
+                : undelivered && failure ? <T v="footnote" color="danger">{t('notifications.failed', { error: failure })}</T>
                 : undelivered ? t('notifications.unavailable') : allowed ? t('notifications.allowHint') : t('notifications.allowOffHint')}
               // On but not reaching this phone (or browser): try registering it again.
               onPress={problem !== 'blocked' && undelivered ? () => void register() : undefined}

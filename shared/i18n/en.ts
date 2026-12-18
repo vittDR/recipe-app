@@ -843,6 +843,7 @@ export const en = {
     allowOffHint: 'Turn on to hear about decks, results and the grocery list.',
     /** The native app: on, but this phone can't get pushes (the simulator, a build without push). */
     unavailable: 'On. This phone can’t receive them yet.',
+    failed: 'On, but this phone couldn’t be registered ({error}). Tap to try again.',
     kinds: 'What to be told about',
     prompt: 'Tonight’s prompt',
     promptHint: '“Eating in tonight?” on cook days',
