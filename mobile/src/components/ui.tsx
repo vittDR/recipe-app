@@ -1083,7 +1083,7 @@ export function ConfirmHost() {
           )}
           <View style={{ gap: space(3) }}>
             <Button block onPress={() => answer(true)}>{current.opts.confirmLabel}</Button>
-            <Button block variant="secondary" onPress={() => answer(false)}>{cancelLabel}</Button>
+            <Button block variant="secondary" onPress={() => answer(false)}>{current.opts.cancelLabel ?? cancelLabel}</Button>
           </View>
         </>
       )}

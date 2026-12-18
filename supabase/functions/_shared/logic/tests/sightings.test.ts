@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { distanceM, formatDistance, isBarcode, isOutlier, overpassQuery, productFromOff, storesFromNominatim, storesFromOverpass } from '../sightings.ts';
+import { distanceM, formatDistance, isBarcode, isOutlier, otherProduct, overpassQuery, productFromOff, storesFromNominatim, storesFromOverpass } from '../sightings.ts';
 
 const home = { lat: 48.8566, lon: 2.3522 };
 
@@ -40,8 +40,8 @@ test('stores from Nominatim: shops only', () => {
 });
 
 test('a product from Open Food Facts', () => {
-  const p = productFromOff('3017620422003', { status: 1, product: { product_name: 'Kiwis', product_quantity: '6', product_quantity_unit: '', image_small_url: 'https://x/y.jpg' } });
-  assert.deepEqual(p, { barcode: '3017620422003', name: 'Kiwis', image: 'https://x/y.jpg', quantity: 6, quantityUnit: null });
+  const p = productFromOff('3017620422003', { status: 1, product: { product_name: 'Kiwis', product_quantity: '6', product_quantity_unit: '', image_small_url: 'https://x/y.jpg', categories_tags: ['en:fruits', 'en:kiwis', 3] } });
+  assert.deepEqual(p, { barcode: '3017620422003', name: 'Kiwis', image: 'https://x/y.jpg', quantity: 6, quantityUnit: null, categories: ['en:fruits', 'en:kiwis'] });
   assert.equal(productFromOff('123', { status: 0 }).name, null);
   assert.ok(isBarcode('3017620422003'));
   assert.ok(!isBarcode('12ab'));
@@ -61,4 +61,14 @@ test('a price far off the reference is held back', () => {
   // No reference, or no price per unit: nothing to compare.
   assert.ok(!isOutlier(100, null));
   assert.ok(!isOutlier(null, 2));
+});
+
+test('a scanned product that is another item than the one priced', () => {
+  assert.ok(otherProduct({ categories: ['en:dairies', 'en:skyrs'] }, 'en:thyme'));
+  assert.ok(!otherProduct({ categories: ['en:plant-based-foods', 'en:thyme'] }, 'en:thyme'));
+  // Nothing to tell from: no categories on the product, or none on the item.
+  assert.ok(!otherProduct({ categories: [] }, 'en:thyme'));
+  assert.ok(!otherProduct({}, 'en:thyme'));
+  assert.ok(!otherProduct({ categories: ['en:skyrs'] }, null));
+  assert.ok(!otherProduct(null, 'en:thyme'));
 });

@@ -15,20 +15,37 @@ interface ToastOptions {
   duration?: number;
 }
 
-let showToastImpl: ((msg: string, opts: ToastOptions) => void) | null = null;
-let hideToastImpl: ((msg: string) => void) | null = null;
+interface Host {
+  show: (msg: string, opts: ToastOptions) => void;
+  hide: (msg: string) => void;
+  /** The toast it shows now, to hand over when it goes. */
+  showing: () => { msg: string; opts: ToastOptions } | null;
+}
+
+/**
+ * The hosts mounted, the root one first. A toast goes to the last one: a
+ * screen presented as a native modal (which covers the root's host) mounts its
+ * own. When that one goes, a toast it was showing moves to the one below, so
+ * "Sent" called just before the modal closes still shows.
+ */
+const hosts: Host[] = [];
+const top = () => hosts[hosts.length - 1];
 
 /** Shows a short confirmation at the top of the screen. */
 export function toast(msg: string, opts: ToastOptions = {}) {
-  showToastImpl?.(msg, opts);
+  top()?.show(msg, opts);
 }
 
 /** Hides the toast showing now, if its message is `msg`. */
 export function dismissToast(msg: string) {
-  hideToastImpl?.(msg);
+  top()?.hide(msg);
 }
 
-/** `offset`: space taken at the top by the server banner, so a toast shows below it. */
+/**
+ * `offset`: space taken at the top (the server banner, a modal's header), so
+ * a toast shows below it. Mounted once in the root layout, and again in a
+ * screen presented as a native modal.
+ */
 export function ToastHost({ offset = 0 }: { offset?: number }) {
   const { c, shadow } = useTheme();
   const insets = useSafeAreaInsets();
@@ -37,6 +54,7 @@ export function ToastHost({ offset = 0 }: { offset?: number }) {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   /** The message showing now, for dismissToast (read outside a state updater, which must stay pure). */
   const shown = useRef<string | null>(null);
+  const shownOpts = useRef<ToastOptions>({});
 
   useEffect(() => {
     const leave = () => Animated.timing(anim, { toValue: 0, duration: 200, useNativeDriver: true })
@@ -45,21 +63,29 @@ export function ToastHost({ offset = 0 }: { offset?: number }) {
         shown.current = null;
         setCurrent(null);
       });
-    showToastImpl = (msg, opts) => {
+    const show = (msg: string, opts: ToastOptions) => {
       shown.current = msg;
+      shownOpts.current = opts;
       setCurrent({ msg, opts });
       anim.setValue(0);
       Animated.spring(anim, { toValue: 1, useNativeDriver: true, friction: 7, tension: 90 }).start();
       clearTimeout(timer.current);
       timer.current = setTimeout(leave, opts.duration ?? (opts.action ? 5000 : 2400));
     };
-    hideToastImpl = (msg) => {
-      if (shown.current === msg) leave();
+    const host: Host = {
+      show,
+      hide: (msg) => {
+        if (shown.current === msg) leave();
+      },
+      showing: () => (shown.current ? { msg: shown.current, opts: shownOpts.current } : null),
     };
+    hosts.push(host);
     return () => {
-      showToastImpl = null;
-      hideToastImpl = null;
       clearTimeout(timer.current);
+      const i = hosts.indexOf(host);
+      if (i >= 0) hosts.splice(i, 1);
+      const handOver = host.showing();
+      if (handOver && i === hosts.length) top()?.show(handOver.msg, handOver.opts);
     };
   }, [anim]);
 
@@ -109,6 +135,8 @@ interface ConfirmOptions {
   detail?: string;
   /** A link under the line (terms, a page to read first), opened in the in-app browser. */
   link?: { label: string; url: string };
+  /** The button that doesn't, when "Cancel" doesn't say it, e.g. "Keep this product". */
+  cancelLabel?: string;
 }
 
 let confirmImpl: ((question: string, opts: ConfirmOptions) => Promise<boolean>) | null = null;
