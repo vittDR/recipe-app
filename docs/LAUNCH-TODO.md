@@ -1,6 +1,6 @@
 # Launch to-do
 
-Everything to get clean before Dineamite goes to real users. Written in December 2026 from a pass over the repo, and brought up to date on 17 December 2026 after the production-readiness audit ([AUDIT-2026-12-production.md](AUDIT-2026-12-production.md)) and its fixes. Tick items off as they land and add new ones as they come up.
+Everything to get clean before Dineamite goes to real users. Written in December 2026 from a pass over the repo, and brought up to date on 17 December 2026 after the production-readiness audit ([AUDIT-2026-12-production.md](AUDIT-2026-12-production.md)) and its fixes, and on 18 December 2026 for push (§4). Tick items off as they land and add new ones as they come up.
 
 **Legend:** 🔴 **Critical**: don't launch without it · 🟠 **Important**: before launch or right after · 🟡 Worth doing
 
@@ -33,7 +33,7 @@ All tables have row-level security, no security-definer function is callable by 
 - [x] Isolation test for every RPC.
 - [x] Invite codes: 10 characters, 10 wrong tries an hour per person.
 - [ ] 🔴 **`test_accounts` and `app_admins` in production.** A test account's household is wiped on every sign-in. Carry no dev rows over. `app_admins` gets nobody on a new database: add your real production user by hand.
-- [ ] 🟠 Vault secrets `cron_secret` and `push_dispatch_url` set in production; `cron_secret` long and random.
+- [ ] 🟠 Vault secrets `cron_secret` and `push_dispatch_url` set in production; `cron_secret` long and random. (Both set on the current project `grvkstzctekisscvfroy`, `cron_secret` 48 characters; do it again on the new production project.)
 - [ ] 🟠 **Retention for swipes and taste signals** (the learning history). Sent pushes, AI cache, deck cards and portions, cron history and failed invite tries are purged already. Decide how long to keep swipes, or roll them up per person and recipe.
 - [ ] 🟡 pgAudit or at least log monitoring on the database.
 - [ ] 🟡 Turn on leaked-password protection and move `pg_net` out of `public` (dashboard steps).
@@ -58,7 +58,7 @@ Today sign-in is email + password with no emails sent (see [SETUP.md](SETUP.md))
 
 ## 4. Push notifications (Firebase, APNs, Expo)
 
-The server sends through **Expo's push service** (`supabase/functions/push-dispatch/expo.ts`), which needs FCM credentials for Android and APNs for iOS. Neither is set up yet.
+The server sends through **Expo's push service** (`supabase/functions/push-dispatch/expo.ts`), which needs FCM credentials for Android and APNs for iOS. iOS works (checked on 18 December 2026 on build 11: a test push reached an iPhone and Apple accepted it); Android isn't set up yet.
 
 **Android (Firebase Cloud Messaging)**
 - [ ] 🔴 Firebase project for production, with an Android app for package `app.dineamite`.
@@ -67,15 +67,18 @@ The server sends through **Expo's push service** (`supabase/functions/push-dispa
 - [ ] 🟠 Lock that service account down: only the "Firebase Cloud Messaging API Admin" role, never in git. Restrict the Android API key in Google Cloud to the package name and SHA-1.
 
 **iOS**
-- [ ] 🔴 **APNs key (.p8)** created in the Apple Developer account and uploaded with `eas credentials` (or let EAS create it). App ID `app.dineamite` has the Push capability.
-- [ ] 🔴 App Group `group.app.dineamite` and the share extension's bundle ID `app.dineamite.share-extension` registered; EAS needs both to sign.
+- [x] **APNs key (.p8)** on Expo (key `MNJJSNQ6XS`, team `JJS55ARG75`, since 15 December 2026); App ID `app.dineamite` has the Push capability. Store build 11 carries `aps-environment: production` (checked in its IPA).
+- [x] App Group `group.app.dineamite` and the share extension's bundle ID `app.dineamite.share-extension` registered; EAS signs both (App Store profiles valid until December 2027).
+- [ ] 🟠 **A phone that allowed notifications can stay unregistered without anyone knowing.** On 18 December 2026 an iPhone with notifications allowed had no row in `push_devices`: the registration retried at each launch (`refreshPushToken` in `_layout.tsx`) kept failing, and turning notifications off and on in the app fixed it. Both that retry and the Turn on button (`us/notifications.tsx`, `onboarding/notifications.tsx`) drop their errors. Show or report the error, find the cause, and ask people who turned notifications on before then to turn them off and on.
+- [ ] 🟡 **One notification arrives twice** on a phone with both the app and the home-screen web app subscribed: `push-dispatch` sends to every native device and every Web Push subscription. Skip Web Push for people who have a native device, or accept it.
 
 **Expo and the server**
-- [ ] 🟠 **Enhanced Push Security** on for the Expo project, access token set as the `EXPO_ACCESS_TOKEN` function secret. Without it anyone holding a push token can notify that device.
+- [ ] 🟠 **Enhanced Push Security** on for the Expo project, access token set as the `EXPO_ACCESS_TOKEN` function secret. Without it anyone holding a push token can notify that device. Still off as of 18 December 2026. Set the secret first, then turn the setting on: the setting without the secret stops every native push.
 - [x] Expo push receipts are read (dead devices removed); transient failures are retried.
 - [ ] 🟠 `VAPID_SUBJECT` set to a real `mailto:` (without it Web Push is skipped). **New VAPID key pair** for production.
-- [ ] 🟠 All function secrets set in production: `CRON_SECRET`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `SECRET_KEY`, `PUBLISHABLE_KEY`, `EXPO_ACCESS_TOKEN`, `ALLOWED_ORIGINS`, the R2 keys. `ANTHROPIC_API_KEY` and `AI_IMPORT_ENABLED` only when AI import is turned back on (§5).
-- [ ] 🟠 Test on real devices: app closed, app in background, permission revoked, reinstall (stale token), two phones on one account, a tap opening the right screen.
+- [ ] 🟠 All function secrets set in production: `CRON_SECRET`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `SECRET_KEY`, `PUBLISHABLE_KEY`, `EXPO_ACCESS_TOKEN`, `ALLOWED_ORIGINS`, the R2 keys. On the current project (18 December 2026) all are set except `EXPO_ACCESS_TOKEN` and `ALLOWED_ORIGINS`; without `ALLOWED_ORIGINS` the functions also accept the localhost dev origins. `ANTHROPIC_API_KEY` and `AI_IMPORT_ENABLED` only when AI import is turned back on (§5).
+- [ ] 🟠 Test on real devices: app closed, app in background, permission revoked, reinstall (stale token), two phones on one account, a tap opening the right screen. Done so far: one test push to an iPhone (build 11), delivered.
+- [ ] 🟡 Remove the test row in `push_subscriptions` (endpoint on `push.example.invalid`, 14 December 2026): every dispatch tries it.
 - [ ] 🟡 Android notification channels per kind (e.g. groceries separate from meal prompts) so people can mute one.
 - [ ] 🟡 `claim_push_device` hands a token to whoever registers it last. Fine while tokens stay on the device; revisit if that changes.
 
