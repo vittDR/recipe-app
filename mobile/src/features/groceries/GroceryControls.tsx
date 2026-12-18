@@ -55,13 +55,16 @@ export function AmountControl({
       <RoundButton tone="soft" size={40} iconSize={20} hitSlop={4} onPress={onAdd} label={t('groceries.addNamed', { name })} />
     );
   }
-  const box: ViewStyle = { minHeight: 34, paddingHorizontal: space(3), borderRadius: radius.sm, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' };
+  // Inner boxes sit `pad` inside the tray, so the tray's corners are the boxes'
+  // plus `pad`: concentric. 32 + 2 × 4 = 40, the height of the add button.
+  const pad = space(1);
+  const box: ViewStyle = { minHeight: 32, paddingHorizontal: space(3), borderRadius: radius.sm, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' };
   return (
     <View accessibilityLabel={name}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: space(1), padding: 3, borderRadius: radius.md, backgroundColor: c['accent-soft'], flexShrink: 0 }}>
+      style={{ flexDirection: 'row', alignItems: 'center', gap: pad, padding: pad, borderRadius: radius.sm + pad, backgroundColor: c['accent-soft'], flexShrink: 0 }}>
       <Press onPress={() => setEditing(true)} accessibilityLabel={t('groceries.amountOf', { name })}
         style={{ flexDirection: 'row', alignItems: 'center', gap: space(1) }}>
-        <View style={[box, { minWidth: 34 }]}>
+        <View style={[box, { minWidth: 32 }]}>
           <T v="callout" weight="600">{amount.quantity === null ? '–' : number(amount.quantity)}</T>
         </View>
         <View style={[box, { flexDirection: 'row', gap: space(1) }]}>
@@ -70,7 +73,7 @@ export function AmountControl({
         </View>
       </Press>
       <Press onPress={onRemove} accessibilityLabel={t('groceries.removeItem')} hitSlop={4}
-        style={{ width: 34, height: 34, alignItems: 'center', justifyContent: 'center' }}>
+        style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name="trash" size={18} color={c['accent-text']} />
       </Press>
       <AmountSheet open={editing} title={t('groceries.amountOf', { name })} value={amount} units={units} allUnits={allUnits}
