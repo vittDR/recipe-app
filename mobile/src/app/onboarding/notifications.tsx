@@ -4,6 +4,7 @@
 // The preview banners use the same copy as the real pushes.
 import { View } from 'react-native';
 import { Button, Icon, T } from '@/components/ui.tsx';
+import { inviteSent } from '@/features/onboarding/invite.ts';
 import { useSetup } from '@/features/onboarding/setup.ts';
 import { Step } from '@/features/onboarding/Step.tsx';
 import { enablePush } from '@/lib/push';
@@ -35,9 +36,11 @@ function Banner({ title, time, body, back }: { title: string; time: string; body
 
 export default function NotifyStep() {
   const { t } = useI18n();
-  const { partners } = useSession();
+  const { partners, household } = useSession();
   const setup = useSetup('notifications');
   const { busy, run } = useBusy();
+  // On their own, nobody deals a deck for them: the evening reminders instead.
+  const solo = !partners.length && !inviteSent(household?.id);
   const partner = partners[0]?.profile.first_name || t('ob.notify.partner');
 
   const enable = () => run(async () => {
@@ -46,12 +49,12 @@ export default function NotifyStep() {
   });
 
   return (
-    <Step back={setup.back} progress={setup} onSkip={setup.next} title={t('ob.notify.title')} subtitle={t('ob.notify.subtitle')}
+    <Step back={setup.back} progress={setup} onSkip={setup.next} title={t('ob.notify.title')} subtitle={t(solo ? 'ob.notify.soloSubtitle' : 'ob.notify.subtitle')}
       action={{ label: t('ob.notify.enable'), icon: 'bell', onPress: () => void enable(), disabled: busy }}
       footer={<Button block variant="text" onPress={setup.next}>{t('ob.notify.later')}</Button>}>
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ marginTop: space(9) }}>
-        <Banner title={t('ob.notify.promptTitle', { name: partner })} time="17:31" body={t('ob.notify.promptBody')} />
-        <Banner back title={t('ob.notify.decidedTitle')} time="18:02" body={t('ob.notify.decidedBody')} />
+        <Banner title={solo ? t('ob.notify.soloTitle') : t('ob.notify.promptTitle', { name: partner })} time="17:31" body={t(solo ? 'ob.notify.soloBody' : 'ob.notify.promptBody')} />
+        <Banner back title={t(solo ? 'ob.notify.soloLaterTitle' : 'ob.notify.decidedTitle')} time="18:02" body={t(solo ? 'ob.notify.soloLaterBody' : 'ob.notify.decidedBody')} />
       </View>
     </Step>
   );

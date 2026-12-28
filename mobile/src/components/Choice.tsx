@@ -2,7 +2,7 @@
 // the Any icon, the time
 // and effort level icons, ChoiceTiles, DeckFields, StatPills, the day cell
 // and the DateSheet.
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState, type ComponentProps, type ReactNode } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { Image } from 'expo-image';
@@ -259,16 +259,12 @@ export function useWeekdayNames(): string[] {
 }
 
 /**
- * Pick a day on a month grid (Move a dinner, Plan for a day). Days with a
- * dinner show its photo; today has an ink ring; past days are muted and
- * can't be picked; the selected day is filled with accent. The primary
- * button names the result (`action`), with an optional note above it.
+ * A month grid to pick a day on. Days with a dinner show its photo; today has
+ * an ink ring; past days are muted and can't be picked; the selected day is
+ * filled with accent. The primary button names the result (`action`), with an
+ * optional note above it.
  */
-export function DateSheet({ open, onClose, title, subtitle, today, meals, initial, action, note, onPick, busy }: {
-  open: boolean;
-  onClose: () => void;
-  title: string;
-  subtitle?: string;
+export function DayPicker({ today, meals, initial, action, note, onPick, busy }: {
   today: string;
   meals: Map<string, DayMeal>;
   initial?: string | null;
@@ -281,14 +277,6 @@ export function DateSheet({ open, onClose, title, subtitle, today, meals, initia
   const { c } = useTheme();
   const [picked, setPicked] = useState<string | null>(initial ?? null);
   const [month, setMonth] = useState(() => monthStart(initial ?? today));
-  const [wasOpen, setWasOpen] = useState(open);
-  if (open !== wasOpen) {
-    setWasOpen(open);
-    if (open) {
-      setPicked(initial ?? null);
-      setMonth(monthStart(initial ?? today));
-    }
-  }
   const names = useWeekdayNames();
   const days = monthDays(month);
   const { long, month: monthLabel } = dateFormats(locale);
@@ -300,47 +288,65 @@ export function DateSheet({ open, onClose, title, subtitle, today, meals, initia
   const rows: (string | null)[][] = [];
   for (let i = 0; i < cells.length; i += 7) rows.push(cells.slice(i, i + 7));
   return (
+    <View style={{ gap: space(4) }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
+        <T v="headline" style={{ flex: 1 }} accessibilityRole="header">{cap(monthName)}</T>
+        <Press onPress={() => setMonth(monthStart(month, -1))} disabled={!canBack} accessibilityLabel={t('dateSheet.previous')}
+          style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', opacity: canBack ? 1 : 0.35 }}>
+          <Icon name="back" size={20} color={c.ink} />
+        </Press>
+        <Press onPress={() => setMonth(monthStart(month, 1))} accessibilityLabel={t('dateSheet.next')}
+          style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="chevron" size={20} color={c.ink} />
+        </Press>
+      </View>
+      <View style={{ flexDirection: 'row' }} accessible={false}>
+        {names.map((n) => <T key={n} v="footnote" color="muted" center style={{ flex: 1 }}>{n}</T>)}
+      </View>
+      <View style={{ gap: space(3) }}>
+        {rows.map((row, r) => (
+          <View key={r} style={{ flexDirection: 'row' }}>
+            {Array.from({ length: 7 }, (_, i) => {
+              const date = row[i] ?? null;
+              if (!date) return <View key={i} style={{ flex: 1 }} />;
+              const past = date < today;
+              const meal = meals.get(date);
+              return (
+                <View key={date} style={{ flex: 1, alignItems: 'center' }}>
+                  <Press onPress={() => setPicked(date)} disabled={past} accessibilityState={{ selected: picked === date, disabled: past }}
+                    accessibilityLabel={[long.format(noonUTC(date)), meal?.title].filter(Boolean).join(', ')}
+                    style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
+                    <DayCell date={date} meal={meal} today={date === today} past={past} selected={picked === date} />
+                  </Press>
+                </View>
+              );
+            })}
+          </View>
+        ))}
+      </View>
+      {message ? <T v="callout" color="ink-2">{message}</T> : null}
+      <Button block disabled={!picked || busy} onPress={() => picked && onPick(picked)}>{action(picked)}</Button>
+    </View>
+  );
+}
+
+/** Pick a day (Move a dinner, Plan for a day): the DayPicker in a sheet, starting over each time it opens. */
+export function DateSheet({ open, onClose, title, subtitle, ...picker }: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  subtitle?: string;
+} & ComponentProps<typeof DayPicker>) {
+  const [visit, setVisit] = useState(0);
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setVisit((v) => v + 1);
+  }
+  return (
     <Sheet open={open} onClose={onClose} label={title}>
       <SheetHeader title={title} subtitle={subtitle} />
-      <View style={{ gap: space(4) }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
-          <T v="headline" style={{ flex: 1 }} accessibilityRole="header">{cap(monthName)}</T>
-          <Press onPress={() => setMonth(monthStart(month, -1))} disabled={!canBack} accessibilityLabel={t('dateSheet.previous')}
-            style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', opacity: canBack ? 1 : 0.35 }}>
-            <Icon name="back" size={20} color={c.ink} />
-          </Press>
-          <Press onPress={() => setMonth(monthStart(month, 1))} accessibilityLabel={t('dateSheet.next')}
-            style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="chevron" size={20} color={c.ink} />
-          </Press>
-        </View>
-        <View style={{ flexDirection: 'row' }} accessible={false}>
-          {names.map((n) => <T key={n} v="footnote" color="muted" center style={{ flex: 1 }}>{n}</T>)}
-        </View>
-        <View style={{ gap: space(3) }}>
-          {rows.map((row, r) => (
-            <View key={r} style={{ flexDirection: 'row' }}>
-              {Array.from({ length: 7 }, (_, i) => {
-                const date = row[i] ?? null;
-                if (!date) return <View key={i} style={{ flex: 1 }} />;
-                const past = date < today;
-                const meal = meals.get(date);
-                return (
-                  <View key={date} style={{ flex: 1, alignItems: 'center' }}>
-                    <Press onPress={() => setPicked(date)} disabled={past} accessibilityState={{ selected: picked === date, disabled: past }}
-                      accessibilityLabel={[long.format(noonUTC(date)), meal?.title].filter(Boolean).join(', ')}
-                      style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
-                      <DayCell date={date} meal={meal} today={date === today} past={past} selected={picked === date} />
-                    </Press>
-                  </View>
-                );
-              })}
-            </View>
-          ))}
-        </View>
-        {message ? <T v="callout" color="ink-2">{message}</T> : null}
-        <Button block disabled={!picked || busy} onPress={() => picked && onPick(picked)}>{action(picked)}</Button>
-      </View>
+      <DayPicker key={visit} {...picker} />
     </Sheet>
   );
 }

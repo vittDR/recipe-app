@@ -14,6 +14,7 @@ import { must, supabase } from '@platform/supabase';
 import type { DeckData } from '@shared/lib/deckData.ts';
 import { dealDeck, settingsOfDeck } from '@shared/lib/deckOptions.ts';
 import { useEveningHome } from '@shared/lib/plan.ts';
+import { isMyDeck, useOtherPicks } from '@shared/lib/picks.ts';
 import { deckTable, fetchPortion, type Portion } from '@shared/lib/portion.ts';
 import { loadRecipeLines } from '@shared/lib/products.ts';
 import { recipeTitle } from '@shared/lib/recipeText.ts';
@@ -26,6 +27,7 @@ import { success } from '@/lib/haptics.ts';
 import { useStill } from '@/lib/motion.ts';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 import { NoMatchArt } from './DeckArt.tsx';
+import { PlanPicksSheet } from './Picks.tsx';
 
 /** Matches whose moment has come in once: coming back to it (from the recipe) it's simply there. */
 const entered = new Set<string>();
@@ -116,7 +118,7 @@ function Moment({ visible, onClose, entering = false, leaving = false, onLeft, c
  * The main action sends what isn't at home to the list.
  */
 export function MatchView({ data, visible }: { data: DeckData; visible: boolean }) {
-  const { t, locale } = useI18n();
+  const { t, tn, locale } = useI18n();
   const { c, shadow } = useTheme();
   const { userId, household, members, memberPerson } = useSession();
   const router = useRouter();
@@ -124,6 +126,9 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
   const home = useEveningHome(data.deck.for_date);
   const card = data.cards.find((x) => x.recipe_id === recipeId);
   const [sheet, setSheet] = useState(false);
+  // A deck for one: what else was liked can be planned from here.
+  const others = useOtherPicks(isMyDeck(data.deck, userId) ? data.deck : null);
+  const [planning, setPlanning] = useState(false);
   const key = `${data.deck.id}:${recipeId}`;
   const [enter] = useState(() => !entered.has(key));
   const play = enter && visible;
@@ -228,10 +233,16 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
         <Enter play={play} at={AT.actions + AT.step} style={{ alignSelf: 'stretch' }}>
           <Button block variant="secondary" onPress={() => router.push(`/recipes/${recipe.id}`)}>{t('match.viewRecipe')}</Button>
         </Enter>
+        {others.picks.length > 0 && (
+          <Enter play={play} at={AT.actions + 2 * AT.step} style={{ alignSelf: 'stretch' }}>
+            <Button block variant="text" onPress={() => setPlanning(true)}>{tn('picks.planOthers', others.picks.length)}</Button>
+          </Enter>
+        )}
       </View>
 
       {/* Once the groceries are sorted, the evening is decided: back to Ce soir. */}
       <AddToListSheet open={sheet && !!match} onClose={() => setSheet(false)} onAdded={leave} meals={listMeals} />
+      <PlanPicksSheet open={planning} onClose={() => setPlanning(false)} picks={others.picks} onPlanned={others.reload} />
     </Moment>
   );
 }
@@ -243,11 +254,12 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
  */
 export function NoMatchView({ data, visible }: { data: DeckData; visible: boolean }) {
   const { t } = useI18n();
-  const { household } = useSession();
+  const { household, userId } = useSession();
   const router = useRouter();
   const save = useSave();
   const [dealing, setDealing] = useState(false);
   const { deck } = data;
+  const alone = isMyDeck(deck, userId);
   const home = useEveningHome(deck.for_date);
 
   const deal = async () => {
@@ -273,8 +285,8 @@ export function NoMatchView({ data, visible }: { data: DeckData; visible: boolea
       <View style={{ alignItems: 'center', gap: space(2), marginTop: 120 }}>
         {/* The two cards Ce soir showed for this deck. */}
         <NoMatchArt deckId={deck.id} mood={deck.mood} diet={data.diet} />
-        <T v="title-m" center accessibilityRole="header">{t('noMatch.title')}</T>
-        <T v="callout" color="muted" center style={{ maxWidth: 300 }}>{t('noMatch.subtitle')}</T>
+        <T v="title-m" center accessibilityRole="header">{t(alone ? 'noMatch.soloTitle' : 'noMatch.title')}</T>
+        <T v="callout" color="muted" center style={{ maxWidth: 300 }}>{t(alone ? 'noMatch.soloSubtitle' : 'noMatch.subtitle')}</T>
       </View>
       <View style={{ marginTop: 'auto', alignItems: 'center', gap: space(4) }}>
         <Button block disabled={dealing} onPress={() => void deal()}>{dealing ? t('tonight.dealing') : t('noMatch.deal')}</Button>

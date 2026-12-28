@@ -65,6 +65,13 @@ export function useEaters() {
   [{ table: 'household_eaters', filter: `household_id=eq.${household!.id}` }]);
 }
 
+/** A household of one: no other member, and nobody else eating at home. */
+export function useSolo(): boolean {
+  const { members } = useSession();
+  const { data: eaters } = useEaters();
+  return members.length < 2 && !eaters?.length;
+}
+
 /** Saves someone and what they don't eat in one go; null id adds them. */
 export async function saveEater(id: string | null, d: Pick<Eater, 'name' | 'age_band' | 'portion' | 'allergens' | 'allergy_groups' | 'never_products'>) {
   return supabase.rpc('save_eater', {

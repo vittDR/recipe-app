@@ -2,16 +2,17 @@
 // default, another from the week strip or the calendar (?date=). No deck: deal
 // one, with its settings a bar away. A deck running: start
 // or continue swiping. Done swiping: who's still swiping, my yeses, the
-// nudge. Decided: the dish, with Change, Move and Remove; what's coming up,
+// nudge (my own deck: my picks, to choose from). Decided: the dish, with Change, Move and Remove; what's coming up,
 // and one groceries card for the planned meals not yet sent to the list. A
-// past evening: what we ate and its rating, or a way to log it. The logic is
+// past evening: what was eaten and its rating, or a way to log it. The logic is
 // shared (@shared/lib/tonight.ts); this screen draws it.
-import { useRef, useState, type ComponentRef } from 'react';
+import { useCallback, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
+import { isMyDeck, useOtherPicks } from '@shared/lib/picks.ts';
 import { recipeTitle } from '@shared/lib/recipeText.ts';
 import { fanPoses, useDealCopy, useDealPace, type FanPose } from '@shared/lib/dealLoader.ts';
 import { type MealRecipe, useTonight } from '@shared/lib/tonight.ts';
@@ -31,6 +32,7 @@ import { DeckOpening, openFromCard, ZOOM, type ZoomCard } from './DeckZoom.tsx';
 import { DeckSettingsBar, DeckSettingsSheet, Notice } from './DeckSettings.tsx';
 import { GlassBadge, PersonProgress, PillDivider, PillGroup, UndoLink } from './parts.tsx';
 import { PickRecipeSheet, RowThumb } from './PickRecipeSheet.tsx';
+import { PlanPicksSheet } from './Picks.tsx';
 import { WeekSheet, WeekStrip } from './WeekStrip.tsx';
 import { useStill } from '@/lib/motion.ts';
 
@@ -39,7 +41,6 @@ export function TonightScreen() {
   const { c, scheme } = useTheme();
   const { userId, partners, members, memberName, memberColor, memberPerson } = useSession();
   const router = useRouter();
-  const shared = partners.length > 0;
   const weekdayNames = useWeekdayNames();
   // Deal the deck: a deck shuffles while deal-deck works, then turns into the first Swipe card.
   const pace = useDealPace(preloadPhoto, useStill());
@@ -53,7 +54,7 @@ export function TonightScreen() {
     stripDay, weekDays, weekLoading, turnSheetWeek, sheetThisWeek, calendarFrom, groceries, groceriesLine, showGroceries, canAddGroceries,
     table, settings, pick, settingsOpen, setSettingsOpen, settingsView, openSettings, dealing, error, deal,
     listOpen, setListOpen, weekOpen, setWeekOpen, rateOpen, setRateOpen, pickOpen, setPickOpen, moveOpen, setMoveOpen, moving, moveMeals,
-    moveAction, moveNote, toggleDay, logMeal, changeMeal, removeMeal, moveMeal, nudge, nudged, resetDeck, cook, openRecipe,
+    moveAction, moveNote, toggleDay, logMeal, changeMeal, removeMeal, moveMeal, nudge, nudged, resetDeck, cook, openRecipe, reload,
   } = useTonight(day, {
     navigate: (path) => router.push(path as never),
     setDate: (date) => router.setParams({ date: date ?? undefined, day: undefined }),
@@ -62,6 +63,13 @@ export function TonightScreen() {
     debug: __DEV__,
     dealt: pace.settle,
   });
+
+  // Back from a deck: how far I got in it isn't in what Ce soir listens to (decks, meals), so it's read again.
+  const shownBefore = useRef(false);
+  useFocusEffect(useCallback(() => {
+    if (shownBefore.current) void reload();
+    shownBefore.current = true;
+  }, [reload]));
 
   const header = (
     <TabHeader overline={longDate(selected)} title={titleOf(selected)}
@@ -129,6 +137,9 @@ export function TonightScreen() {
   // A deal that fails fades the loader out (its exiting animation), back to Ce soir underneath.
   const loader = loaderUp && <DealLoader title={titleOf(selected)} people={dealPeople} lines={dealLines} onBegin={pace.begin} from={dealFrom} stopAt={pace.stopAt}
     firstDeck={!data?.lastDeck} />;
+  // A deck for one, decided: what else was liked in it can be planned, on its evening only.
+  const others = useOtherPicks(deck?.status === 'matched' && !isPast && dayMeal?.deck_id === deck.id && isMyDeck(deck, userId) ? deck : null);
+  const [planning, setPlanning] = useState(false);
   if ((loading && !data) || !diet) return <Screen tabs>{header}<Spinner /></Screen>;
 
   const gap = { gap: space(5) };
@@ -164,6 +175,13 @@ export function TonightScreen() {
         <Button small variant="sage" onPress={() => setListOpen(true)}>{t('tonight.groceriesAdd')}</Button>
       )}
     </Card>
+  );
+
+  const othersCard = others.picks.length > 0 && (
+    <List>
+      <ListRow onPress={() => setPlanning(true)} chevron tile="accent" icon="heart"
+        title={tn('picks.others', others.picks.length)} meta={t('picks.othersHint')} />
+    </List>
   );
 
   /** A dish's big photo, opening its recipe; the badge over it. */
@@ -214,6 +232,7 @@ export function TonightScreen() {
               : <Button block icon="star" onPress={() => openRate()}>{t('rating.rate')}</Button>}
           </View>
         </Card>
+        {othersCard}
         {!isPast && upcomingSection}
         {!isPast && groceriesCard}
       </View>
@@ -267,6 +286,7 @@ export function TonightScreen() {
             )}
           </View>
         </Card>
+        {othersCard}
         {upcomingSection}
         {groceriesCard}
       </View>
@@ -303,9 +323,31 @@ export function TonightScreen() {
         </View>
       </Card>
     );
+  } else if (deck && open && isMyDeck(deck, userId)) {
+    // My own deck, every card swiped: dinner is to choose among my picks.
+    main = (
+      <View style={gap}>
+        <Card flush>
+          <JoinArt deckId={deck.id} mood={deck.mood} diet={diet} artRef={joinArt} />
+          <View style={{ gap: space(5), padding: space(6) }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(4) }}>
+              <IconTile name="heart" filled />
+              <View style={{ flex: 1 }}>
+                <T v="headline">{t('picks.ready')}</T>
+                <T color="muted">{deckSummary ?? ''}</T>
+              </View>
+            </View>
+            <Button block onPress={() => router.push(`/deck/${deck.id}`)}>{t('picks.see')}</Button>
+          </View>
+        </Card>
+        <Button block variant="text" icon="reset" onPress={() => void resetDeck(deck.id)}>{t('waiting.reset')}</Button>
+      </View>
+    );
   } else if (deck && open) {
     // I'm done (or not eating): waiting for the others.
-    const waitingFor = deck.who_eating.filter((u) => u !== userId && !progressOf(u)?.finished_at);
+    // Someone's own deck, every card swiped: they are choosing among their picks.
+    const choosing = deck.who_eating.length === 1 && !!progressOf(deck.who_eating[0])?.finished_at;
+    const waitingFor = deck.who_eating.filter((u) => u !== userId && (choosing || !progressOf(u)?.finished_at));
     const names = listFormat(waitingFor.map(memberName), locale);
     main = (
       <View style={gap}>
@@ -316,15 +358,16 @@ export function TonightScreen() {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(4) }}>
                 <Avatar name={memberName(u)} color={memberColor(u)} size="lg" />
                 <View style={{ flex: 1 }}>
-                  <T v="headline">{n ? t('tonight.swiping', { name: memberName(u) }) : t('tonight.notStarted', { name: memberName(u) })}</T>
-                  <T color="iris-strong">{t('tonight.justThem', { name: memberName(u) })}</T>
+                  <T v="headline">{choosing ? t('tonight.choosing', { name: memberName(u) }) : n ? t('tonight.swiping', { name: memberName(u) }) : t('tonight.notStarted', { name: memberName(u) })}</T>
+                  {/* Not eating with them: nothing of mine is done. */}
+                  <T color="iris-strong">{deck.who_eating.includes(userId!) ? t('tonight.justThem', { name: memberName(u) }) : deckSummary ?? ''}</T>
                 </View>
               </View>
-              {n > 0 && <PersonProgress n={n} total={total} />}
+              {n > 0 && !choosing && <PersonProgress n={n} total={total} />}
             </Card>
           );
         })}
-        {waitingFor.length > 0 && (
+        {waitingFor.length > 0 && !choosing && (
           <Button block variant="iris" icon="bell" disabled={nudged} onPress={() => void nudge(deck.id)}>
             {nudged ? t('waiting.nudged') : t('waiting.nudge', { name: names })}
           </Button>
@@ -348,7 +391,7 @@ export function TonightScreen() {
     // No deck yet: dealing the deck is the only big action. New cards each
     // evening, to the mood about to be dealt; the best fit in front.
     const ask = forEvening(t('tonight.ask'), t('tonight.askTomorrow'), (d) => t('tonight.askOn', { day: d }));
-    const question = deck?.status === 'no_match' ? t('noMatch.again') : ask;
+    const question = deck?.status === 'no_match' ? t(isMyDeck(deck, userId) ? 'noMatch.soloAgain' : 'noMatch.again') : ask;
     main = (
       <View style={gap}>
         <Card style={{ gap: space(5), padding: space(5), borderRadius: radius['2xl'] }}>
@@ -363,11 +406,6 @@ export function TonightScreen() {
           <Button block disabled={dealing} onPress={dealFromCard}>{dealing ? t('tonight.dealing') : t('tonight.deal')}</Button>
         </Card>
         {error && !settingsOpen && <Notice>{error}</Notice>}
-        {!shared && (
-          <List>
-            <ListRow href="/us/invite" tile="accent" icon="people" title={t('tonight.noPartner')} />
-          </List>
-        )}
         {upcomingSection}
         {groceriesCard}
       </View>
@@ -410,6 +448,7 @@ export function TonightScreen() {
       {groceries && (
         <AddToListSheet open={listOpen} onClose={() => setListOpen(false)} meals={groceries.meals} />
       )}
+      <PlanPicksSheet open={planning} onClose={() => setPlanning(false)} picks={others.picks} onPlanned={others.reload} />
       {loader}
       {opening && <DeckOpening card={opening} />}
     </>

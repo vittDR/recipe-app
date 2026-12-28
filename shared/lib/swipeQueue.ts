@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { wait } from '@logic/time.ts';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
+import { isLike } from './picksLogic.ts';
 import type { DeckData } from './deckData.ts';
 import type { DeckCard, Verdict } from './types.ts';
 import { toggled } from './sets.ts';
@@ -203,7 +204,14 @@ export function useSwipeDeck(data: DeckData, { onDone, onError, onDecide, onUndo
     }
   };
 
+  // The cards liked so far, on this screen or before it.
+  const verdictOf = (id: string) => history.find((x) => x.id === id)?.verdict ?? data.mySwipes.find((s) => s.recipe_id === id)?.verdict;
+  const likes = [...swiped].filter((id) => {
+    const v = verdictOf(id);
+    return !!v && isLike(v);
+  }).length;
+
   const canUndo = history.length > 0 && !undoing && !leaving;
 
-  return { remaining, stack, top, total, done, leaving, returning, landed, expanded, setExpanded, decide, undo, canUndo };
+  return { remaining, stack, top, total, done, leaving, returning, landed, expanded, setExpanded, decide, undo, canUndo, likes, saved: serial.idle };
 }

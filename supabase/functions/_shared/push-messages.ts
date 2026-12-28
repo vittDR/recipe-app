@@ -50,8 +50,8 @@ const item = (p: Payload, key: 'item_fr' | 'item_en') => String(p[key] ?? '').tr
 
 const MESSAGES: Record<string, Record<Locale, (p: Payload) => Message>> = {
   prompt: {
-    en: () => ({ title: 'Eating in tonight?', body: 'Deal a deck and pick dinner together.', url: '/' }),
-    fr: () => ({ title: 'On mange à la maison ce soir ?', body: 'Lancez un deck et choisissez le dîner ensemble.', url: '/' }),
+    en: () => ({ title: 'Eating in tonight?', body: 'Deal a deck and pick your dinner.', url: '/' }),
+    fr: () => ({ title: 'Vous mangez à la maison ce soir ?', body: 'Lancez un deck et choisissez votre dîner.', url: '/' }),
   },
   reminder: {
     en: () => ({ title: 'Dinner still undecided', body: 'Two minutes and it’s sorted.', url: '/' }),

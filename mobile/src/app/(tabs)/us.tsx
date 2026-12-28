@@ -1,7 +1,7 @@
-// The Us tab: your card first, which opens your account, then the settings
+// The Us tab (Me for a household of one): your card first, which opens your account, then the settings
 // behind: the household (where the other members are), Preferences
 // (us/preferences: allergies, tastes, goals), notifications, app settings and,
-// for catalogue admins, the catalogue.
+// for catalogue admins, the catalogue; last, alone in the household, the invitation.
 import { useCallback, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
@@ -9,7 +9,7 @@ import { useLive } from '@platform/hooks';
 import { LOCALE_NAMES, useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
-import { useEaters } from '@shared/lib/eaters.ts';
+import { useEaters, useSolo } from '@shared/lib/eaters.ts';
 import { usePeople } from '@shared/lib/people.ts';
 import { Icon, List, ListRow, Press, Screen, TabHeader, T } from '@/components/ui.tsx';
 import { PUSH_BLOCKED, pushProblem, pushState, type PushState } from '@/lib/push';
@@ -39,22 +39,17 @@ export default function Us() {
     ? <T v="footnote" color="danger">{t(problem === 'blocked' ? PUSH_BLOCKED : 'us.notificationsInstall')}</T>
     // On the web, on only where this browser gets them (a phone always can, once allowed).
     : prefs ? t(prefs.push_enabled && (Platform.OS !== 'web' || push === 'on') ? 'us.notificationsOn' : 'us.notificationsOff') : undefined;
+  const solo = useSolo();
   const extra = eaters?.length ?? 0;
 
   return (
     <Screen tabs>
-      <TabHeader title={household?.name || t('us.title')} />
+      <TabHeader title={solo ? t('us.titleSolo') : household?.name || t('us.title')} />
       <View style={{ gap: space(5) }}>
         {me && <YouCard person={me} />}
-        {members.length < 2 && (
-          <List>
-            <ListRow href="/us/invite" accent chevron={false} icon={<Icon name="plus" color={c['accent-text']} />} title={t('settings.invite')} />
-          </List>
-        )}
-
         <List>
           <ListRow key="household" href="/us/household" tile="accent" icon="home"
-            title={t('settings.household')} meta={`${tn('join.members', members.length)}${extra ? ` + ${extra}` : ''}`} />
+            title={t('settings.household')} meta={solo ? t('us.justYou') : `${tn('join.members', members.length)}${extra ? ` + ${extra}` : ''}`} />
           <ListRow key="preferences" href="/us/preferences" tile="accent" icon="heart"
             title={t('us.preferences')} meta={t('us.preferencesHint')} />
           <ListRow key="notifications" href="/us/notifications" tile="accent" icon="bell"
@@ -77,6 +72,12 @@ export default function Us() {
               meta={t('admin.entryHint')} />
           )}
         </List>
+
+        {members.length < 2 && (
+          <List>
+            <ListRow href="/us/invite" accent chevron={false} icon={<Icon name="plus" color={c['accent-text']} />} title={t('settings.invite')} />
+          </List>
+        )}
       </View>
     </Screen>
   );

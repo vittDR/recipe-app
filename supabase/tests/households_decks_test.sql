@@ -204,19 +204,79 @@ update meals set recipe_id = :'r2' where deck_id = '10000000-0000-0000-0000-0000
 select pg_temp.check((select listed_at is null and recipe_id = :'r2' from meals where for_date = current_date + 1),
                      'a new dish for the evening needs its groceries again');
 
--- Solo deck: first yes is dinner.
+-- A deck for one: the likes wait for the person's choice.
 reset role;
 insert into decks (id, household_id, for_date, started_by, who_eating)
-values ('10000000-0000-0000-0000-000000000003', :'hid', current_date + 2,
-        '00000000-0000-0000-0000-00000000000a', array['00000000-0000-0000-0000-00000000000a']::uuid[]);
-insert into deck_cards (deck_id, recipe_id, position) values
-  ('10000000-0000-0000-0000-000000000003', :'r1', 1), ('10000000-0000-0000-0000-000000000003', :'r2', 2);
+select ('10000000-0000-0000-0000-00000000000' || n)::uuid, :'hid', current_date + n,
+       '00000000-0000-0000-0000-00000000000a', array['00000000-0000-0000-0000-00000000000a']::uuid[]
+from generate_series(3, 6) n;
+insert into deck_cards (deck_id, recipe_id, position)
+select ('10000000-0000-0000-0000-00000000000' || n)::uuid, r.id, r.pos
+from generate_series(3, 6) n, (values (:'r1'::uuid, 1), (:'r2'::uuid, 2), (:'r3'::uuid, 3)) r(id, pos);
+create temp table pushes_before as select count(*) as n from push_outbox;
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
+
+-- Several likes: open until one is picked, and only a liked card can be.
 insert into swipes (deck_id, recipe_id, user_id, verdict) values
-  ('10000000-0000-0000-0000-000000000003', :'r1', auth.uid(), 'pass'),
-  ('10000000-0000-0000-0000-000000000003', :'r2', auth.uid(), 'yes');
+  ('10000000-0000-0000-0000-000000000003', :'r1', auth.uid(), 'yes');
+select pg_temp.check((select status = 'open' from decks where id = '10000000-0000-0000-0000-000000000003'),
+                     'deck for one: a yes does not end it');
+insert into swipes (deck_id, recipe_id, user_id, verdict) values
+  ('10000000-0000-0000-0000-000000000003', :'r2', auth.uid(), 'must'),
+  ('10000000-0000-0000-0000-000000000003', :'r3', auth.uid(), 'pass');
+select pg_temp.check((select d.status = 'open' and m.finished_at is not null from decks d
+                      join deck_members m on m.deck_id = d.id and m.user_id = auth.uid()
+                      where d.id = '10000000-0000-0000-0000-000000000003'), 'deck for one: done, the choice is still to make');
+select pg_temp.check((select count(*) = 0 from meals where deck_id = '10000000-0000-0000-0000-000000000003'), 'no dinner before the choice');
+do $$ begin
+  perform pick_dinner('10000000-0000-0000-0000-000000000003',
+    (select recipe_id from swipes where deck_id = '10000000-0000-0000-0000-000000000003' and verdict = 'pass'));
+  raise exception 'should have failed';
+exception when others then if sqlerrm <> 'not_a_pick' then raise; end if;
+end $$;
+-- Nobody else picks for them.
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000b');
+select set_config('test.r1', :'r1', false);
+do $$ begin
+  perform pick_dinner('10000000-0000-0000-0000-000000000003', current_setting('test.r1')::uuid);
+  raise exception 'should have failed';
+exception when others then if sqlerrm <> 'not_allowed' then raise; end if;
+end $$;
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
+select pick_dinner('10000000-0000-0000-0000-000000000003', :'r1');
+select pg_temp.check((select d.status = 'matched' and d.matched_recipe_id = :'r1' and m.recipe_id = :'r1' and m.for_date = d.for_date
+                      from decks d join meals m on m.deck_id = d.id
+                      where d.id = '10000000-0000-0000-0000-000000000003'), 'the pick is dinner');
+select pick_dinner('10000000-0000-0000-0000-000000000003', :'r1');
+do $$ begin
+  perform pick_dinner('10000000-0000-0000-0000-000000000003',
+    (select recipe_id from swipes where deck_id = '10000000-0000-0000-0000-000000000003' and verdict = 'must'));
+  raise exception 'should have failed';
+exception when others then if sqlerrm <> 'not_allowed' then raise; end if;
+end $$;
+
+-- One like after the last card is dinner; none is a no-match.
+insert into swipes (deck_id, recipe_id, user_id, verdict) values
+  ('10000000-0000-0000-0000-000000000004', :'r1', auth.uid(), 'pass'),
+  ('10000000-0000-0000-0000-000000000004', :'r2', auth.uid(), 'yes'),
+  ('10000000-0000-0000-0000-000000000004', :'r3', auth.uid(), 'pass'),
+  ('10000000-0000-0000-0000-000000000005', :'r1', auth.uid(), 'pass'),
+  ('10000000-0000-0000-0000-000000000005', :'r2', auth.uid(), 'pass'),
+  ('10000000-0000-0000-0000-000000000005', :'r3', auth.uid(), 'pass');
 select pg_temp.check((select status = 'matched' and matched_recipe_id = :'r2' from decks
-                      where id = '10000000-0000-0000-0000-000000000003'), 'solo deck: first yes wins');
+                      where id = '10000000-0000-0000-0000-000000000004'), 'deck for one: a single like is dinner');
+select pg_temp.check((select status = 'no_match' from decks where id = '10000000-0000-0000-0000-000000000005'),
+                     'deck for one: no like, deal again');
+
+-- Picked before the last card.
+insert into swipes (deck_id, recipe_id, user_id, verdict) values
+  ('10000000-0000-0000-0000-000000000006', :'r1', auth.uid(), 'yes');
+select pick_dinner('10000000-0000-0000-0000-000000000006', :'r1');
+select pg_temp.check((select status = 'matched' from decks where id = '10000000-0000-0000-0000-000000000006'),
+                     'deck for one: a pick ends it early');
+reset role;
+select pg_temp.check((select count(*) from push_outbox) = (select n from pushes_before), 'deck for one: nobody is notified');
+drop table pushes_before;
 
 -- Partner sees A's numbers and fit booleans.
 reset role;

@@ -11,7 +11,7 @@ import { Modal, Platform, StyleSheet, View, type ViewStyle } from 'react-native'
 import { Image } from 'expo-image';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
-  Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming, type SharedValue,
+  Easing, FadeIn, useAnimatedStyle, useSharedValue, withDelay, withTiming, type SharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useIsFocused } from 'expo-router';
@@ -418,13 +418,20 @@ function Away({ away, style, children }: { away: SharedValue<number>; style?: Vi
   return <Animated.View style={[style, anim]} pointerEvents="box-none">{children}</Animated.View>;
 }
 
-export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Promise<void> }) {
+export function SwipeView({ data, onDone, onPicks, covered = false }: {
+  data: DeckData;
+  onDone: () => Promise<void>;
+  /** A deck for one: opens what was liked so far ("My picks · 4", in the avatar's place). */
+  onPicks?: () => void;
+  /** The picks are over it. */
+  covered?: boolean;
+}) {
   const { t } = useI18n();
   const { userId, household, partners, memberPerson } = useSession();
   const eveningName = useEveningName();
   const details = useCardDetails(data);
   const pull = useSharedValue(0);
-  const { remaining, stack, top, total, done, leaving, returning, expanded, setExpanded, decide: send, undo, canUndo } = useSwipeDeck(data, {
+  const { remaining, stack, top, total, done, leaving, returning, expanded, setExpanded, decide: send, undo, canUndo, likes, saved } = useSwipeDeck(data, {
     onDone,
     onError: () => toast(t('app.error')),
     onDecide: (verdict) => {
@@ -487,10 +494,10 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
   const riseFor = dealt && visit === 0 ? (still ? DEAL.calmFade : DEAL.rise) : ENTER.rise;
 
   // Ce soir in the tab bar: back into the card first, the rest fading, then Ce soir comes in around it.
-  const leaveState = useRef({ still, expanded, areaAt, top });
+  const leaveState = useRef({ still, expanded: expanded || covered, areaAt, top });
   const later = useTimeouts();
   useEffect(() => {
-    leaveState.current = { still, expanded, areaAt, top };
+    leaveState.current = { still, expanded: expanded || covered, areaAt, top };
   });
   useEffect(() => setDeckLeaver((go) => {
     const card = cardOf(deckId);
@@ -542,6 +549,17 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
   const people = [userId!, ...partners.map((p) => p.user_id)].filter((id) => data.deck.who_eating.includes(id))
     .map(memberPerson);
 
+  // The picks list reads the saved choices: those under way first.
+  const [opening, setOpening] = useState(false);
+  const openPicks = async () => {
+    if (opening || !onPicks) return;
+    setOpening(true);
+    await saved();
+    await onDone();
+    setOpening(false);
+    onPicks();
+  };
+
   // Drawn back to front: the one peeking, the top one, the one leaving over them.
   const shown: [DeckCard, Role][] = [
     ...stack.slice(0, 2).map((x, k): [DeckCard, Role] => [x, k === 0 ? 'top' : 'peek']),
@@ -557,7 +575,8 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
       <Away away={away} style={{ marginBottom: -space(5) }}>
         <DealIn key={`head-${visit}`} mode={growing ? 'rise' : null} delay={riseAt} duration={riseFor}>
           <TabHeader overline={hero ? <DealOverline progress={progress} /> : progress}
-            title={eveningName(data.deck.for_date, todayIn(household!.timezone))} right={<AvatarPair people={people} />} />
+            title={eveningName(data.deck.for_date, todayIn(household!.timezone))} right={onPicks && likes > 0
+              ? <PicksButton n={likes} onPress={() => void openPicks()} /> : <AvatarPair people={people} />} />
         </DealIn>
       </Away>
       <Away away={away}>
@@ -605,6 +624,21 @@ export function SwipeView({ data, onDone }: { data: DeckData; onDone: () => Prom
           actions={<Actions onDecide={(v) => closeThen(() => decide(v))} onUndo={() => closeThen(() => void undo())} canUndo={canUndo} />} />
       )}
     </Screen>
+  );
+}
+
+/** "My picks · 4": a soft pill that comes in with the first like. */
+function PicksButton({ n, onPress }: { n: number; onPress: () => void }) {
+  const { t } = useI18n();
+  const { c } = useTheme();
+  return (
+    <Animated.View entering={FadeIn.duration(200)}>
+      <Press onPress={onPress} hitSlop={4}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: space(2), height: 40, paddingHorizontal: space(5), borderRadius: radius.full, backgroundColor: c['accent-soft'] }}>
+        <Icon name="heart" size={17} filled color={c.accent} />
+        <T v="callout" color="accent-strong" weight="600">{t('picks.mine', { n })}</T>
+      </Press>
+    </Animated.View>
   );
 }
 
