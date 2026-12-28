@@ -18,6 +18,15 @@ export function clearPendingInvite() {
   removeLocal(KEY);
 }
 
+const SENT_KEY = 'dineamite.invite-sent';
+
+/** This household's code was shared or copied: someone is expected (the "Who eats at home?" step counts them). */
+export function markInviteSent(householdId: string) {
+  writeLocal(SENT_KEY, householdId);
+}
+
+export const inviteSent = (householdId: string | undefined): boolean => !!householdId && readLocal(SENT_KEY) === householdId;
+
 /**
  * An invite code: ten characters from the 31 that can't be read alike (no I,
  * L, O, 0 or 1), as random_invite_code() makes them (about 50 bits), shown and

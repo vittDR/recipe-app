@@ -63,7 +63,7 @@ There is **no legend**; it was removed on purpose.
 - **Ratings stay inside the household.** They are never written to the seed or catalogue recipe database. Don't aggregate them across households and don't use them for any global score. They can be used for this household's own deck ranking.
 - **Store** one rating per (household, recipe): `stars` 1–5, `rated_by` (the member who set it), `rated_at`. Also store a household `favorite` boolean per recipe.
 - **Favorite** is household-wide too. The heart in the rate sheet and the heart on the recipe screen are the same value.
-- **Star labels** (suggested, shown under the stars; the mock-up shows 4 = "Really good"): 1 "Not for us", 2 "Meh", 3 "Fine", 4 "Really good", 5 "A favourite". Stars use the star-yellow token only.
+- **Star labels** (suggested, shown under the stars; the mock-up shows 4 = "Really good"): 1 "Didn’t like it", 2 "Meh", 3 "Fine", 4 "Really good", 5 "A favourite". Stars use the star-yellow token only.
 - **Fix in the mock-up:** screen 04 shows "Lisa gave it 5 stars". That line comes from an earlier per-person idea and **should not be built**. When the dish is already rated, show "Rated by Lisa" with her avatar instead, and prefill the stars.
 - A past day with nothing logged needs a "No dinner logged" state with a way to add what you ate. It isn't designed yet.
 

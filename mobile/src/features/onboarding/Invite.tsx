@@ -11,7 +11,7 @@ import { APP_HOST } from '@shared/lib/setup.ts';
 import { Avatar, Button, Card, T, toast } from '@/components/ui.tsx';
 import { space } from '@/theme/index.tsx';
 import { CodeBoxes } from './CodeBoxes.tsx';
-import { formatCode } from './invite.ts';
+import { formatCode, markInviteSent } from './invite.ts';
 import { useStepProgress } from './setup.ts';
 import { ErrorText, Step } from './Step.tsx';
 
@@ -44,11 +44,14 @@ export function InviteScreen({ editing }: { editing?: boolean }) {
   const link = invite ? `${ORIGIN}/join/${invite.code}` : '';
   const share = async () => {
     if (!invite) return;
-    await Share.share({ title: t('app.name'), message: t('invite.shareText', { link, code: formatCode(invite.code) }) }).catch(() => undefined);
+    // Closed without sharing: iOS says so, a browser rejects, Android can't tell.
+    const sent = await Share.share({ title: t('app.name'), message: t('invite.shareText', { link, code: formatCode(invite.code) }) }).then((r) => r?.action !== Share.dismissedAction, () => false);
+    if (household && sent) markInviteSent(household.id);
   };
   const copy = async () => {
     if (!invite) return;
     await Clipboard.setStringAsync(formatCode(invite.code)).catch(() => undefined);
+    if (household) markInviteSent(household.id);
     toast(t('invite.copied'));
   };
 
@@ -56,7 +59,8 @@ export function InviteScreen({ editing }: { editing?: boolean }) {
   const code = invite?.code ?? '';
 
   return (
-    <Step back={editing ? true : '/onboarding/household/name'} progress={editing ? undefined : progress} overline={household?.name} title={t('invite.title')} subtitle={t('invite.subtitle')}
+    <Step back={editing ? true : '/onboarding/household/name'} progress={editing ? undefined : progress} overline={household?.name} title={editing ? t('settings.invite') : t('invite.title')}
+      subtitle={editing ? t('invite.subtitle') : `${t('invite.subtitle')} ${t('invite.justYou')}`}
       action={{ label: editing ? t('app.done') : undefined, onPress: () => (editing ? router.back() : router.push('/onboarding/eaters')) }}>
       <View style={{ gap: space(5) }}>
         <View accessible accessibilityLabel={code.split('').join(' ')} accessibilityLiveRegion="polite" style={{ gap: space(3), alignItems: 'center' }}>

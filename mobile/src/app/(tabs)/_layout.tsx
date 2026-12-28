@@ -1,4 +1,4 @@
-// The four tabs, in a floating bar: Ce soir, Recipes, Groceries, Us.
+// The four tabs, in a floating bar: Ce soir, Recipes, Groceries, Us (Me for a household of one).
 // On iOS 26+ the bar is Liquid Glass, so it follows the user's glass settings
 // (Clear / Tinted, Reduce Transparency); elsewhere it's the cards' glass.
 // Swiping a deck keeps the bar (deck/[id] lives here).
@@ -13,6 +13,7 @@ import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useI18n } from '@platform/i18n';
 import Reanimated from 'react-native-reanimated';
+import { useSolo } from '@shared/lib/eaters.ts';
 import { GLASS, TAB_BAR } from '@/components/Frosted.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { useSlidingThumb } from '@/components/ui.tsx';
@@ -38,6 +39,7 @@ function TabBar({ state, navigateToTab, navRef }: BottomTabBarProps & { navRef: 
   });
   const { c, shadow, scheme } = useTheme();
   const { t } = useI18n();
+  const solo = useSolo();
   const insets = useSafeAreaInsets();
   const current = state.routes[state.index]?.name;
   // A deck belongs to Ce soir.
@@ -62,8 +64,8 @@ function TabBar({ state, navigateToTab, navRef }: BottomTabBarProps & { navRef: 
               else navigateToTab(route.key);
             }}
             style={({ pressed }) => ({ flex: 1, height: 50, borderRadius: 999, alignItems: 'center', justifyContent: 'center', gap: 3, backgroundColor: pressed && !on ? c.sunken : undefined, opacity: pressed && on ? 0.7 : 1 })}>
-            <Icon name={tab.icon} color={color} />
-            <Text style={[type.tab, { color }]}>{t(tab.label)}</Text>
+            <Icon name={solo && tab.name === 'us' ? 'person' : tab.icon} color={color} />
+            <Text style={[type.tab, { color }]}>{t(solo && tab.name === 'us' ? 'tabs.me' : tab.label)}</Text>
           </Pressable>
         );
       })}

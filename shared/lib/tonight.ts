@@ -531,6 +531,7 @@ export function useTonight(requested: string | null | undefined, actions: Tonigh
     listOpen, setListOpen, weekOpen, setWeekOpen, rateOpen, setRateOpen, pickOpen, setPickOpen, moveOpen, setMoveOpen, moving, moveMeals,
     moveAction, moveNote,
     // Actions
+    reload,
     toggleDay, logMeal, changeMeal, moveMeal, removeMeal, nudge, nudged, resetDeck, cook, openRecipe,
   };
 }

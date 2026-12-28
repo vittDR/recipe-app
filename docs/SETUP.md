@@ -538,7 +538,7 @@ each time a deck is dealt.
 | `leave_household()`, `remove_member(user)` | Leaving, and the owner removing someone |
 | `my_portion(recipe, eaters)` | The caller's plate and whether it fits their goals. No longer called: the app sizes plates itself (`shared/lib/portion.ts` `tableFor()`); kept, unchanged, for app versions released before, until it's dropped |
 | `member_fits(deck)` | Per card, whether each person fits, without revealing their numbers |
-| `deck_matches(deck)`, `tiebreak_options(deck)`, `close_deck(deck)`, `nudge(deck)` | The Tonight flow |
+| `deck_matches(deck)`, `pick_dinner(deck, recipe)`, `tiebreak_options(deck)`, `close_deck(deck)`, `nudge(deck)` | The Tonight flow |
 | `put_grocery_item(id, item)`, `create_household_product(id, name, aisle, unit, store)` | The list, with ids made on the phone so a retried save lands once. Items are `{product_id}` or `{name}` (any language or alias; unknown names become a household item). Every list change goes through the app's queue (`shared/lib/listQueue.ts`); adding a recipe adds to a line of the same item and unit (`mergeTarget()`). |
 | `set_product_section(product, aisle, store)`, `add_store(name)` | Where a product goes for the household (remembered), a new store. |
 | `is_catalog_admin()` | Whether the caller is in `app_admins`. |

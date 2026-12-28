@@ -1,0 +1,111 @@
+// A deck for one ("just me", or a household of one): nobody to match with, so
+// the cards liked in it are the person's picks and they choose dinner among
+// them (pick_dinner()). The picks left over can be planned on other days, from
+// that evening only: they are never suggested again later. Platform-free.
+import { useState } from 'react';
+import { todayIn, useLive, useSave } from '@platform/hooks';
+import { useI18n } from '@platform/i18n';
+import { useSession } from '@platform/session';
+import { must, supabase } from '@platform/supabase';
+import { dateFormats, monthStart } from './dates.ts';
+import { isLike, orderPicks, putOnDay } from './picksLogic.ts';
+import { loadDinnersFrom, type PlannedDay } from './planDay.ts';
+import type { DeckData } from './deckData.ts';
+import type { Deck, DeckCard, Recipe, Verdict } from './types.ts';
+
+/** This person's own deck: they are the only one choosing. */
+export const isMyDeck = (deck: Pick<Deck, 'who_eating'>, userId: string | null | undefined) =>
+  deck.who_eating.length === 1 && deck.who_eating[0] === userId;
+
+export type PickedCard = DeckCard & { verdict: Verdict };
+
+/** The cards liked in a deck: must-haves first, then the best fit. */
+export function picksOf(data: Pick<DeckData, 'cards' | 'mySwipes'>): PickedCard[] {
+  const verdicts = new Map(data.mySwipes.map((s) => [s.recipe_id, s.verdict]));
+  return orderPicks(data.cards.flatMap((card) => {
+    const verdict = verdicts.get(card.recipe_id);
+    return verdict && isLike(verdict) ? [{ ...card, verdict }] : [];
+  }));
+}
+
+export type OtherPick = {
+  recipe_id: string; verdict: Verdict; score: number; position: number;
+  recipe: Pick<Recipe, 'id' | 'title' | 'language' | 'translations' | 'image_path' | 'tags' | 'total_min' | 'difficulty'>;
+};
+
+/** The picks of a decided deck that aren't dinner, nor planned already, today or later. Null deck: nothing to load. */
+export function useOtherPicks(deck: Pick<Deck, 'id' | 'household_id' | 'matched_recipe_id'> | null) {
+  const { userId, household } = useSession();
+  const today = todayIn(household!.timezone);
+  const { data, reload } = useLive<{ deckId: string; picks: OtherPick[] }>(deck ? `other-picks:${deck.id}:${deck.matched_recipe_id}` : null, async () => {
+    const [swipes, cards] = await Promise.all([
+      supabase.from('swipes').select('recipe_id, verdict').eq('deck_id', deck!.id).eq('user_id', userId!).neq('verdict', 'pass'),
+      supabase.from('deck_cards')
+        .select('recipe_id, score, position, recipe:recipes(id, title, language, translations, image_path, tags, total_min, difficulty)').eq('deck_id', deck!.id),
+    ]);
+    const verdicts = new Map((must(swipes) as { recipe_id: string; verdict: Verdict }[]).map((s) => [s.recipe_id, s.verdict]));
+    const liked = (must(cards) as unknown as (Omit<OtherPick, 'verdict' | 'recipe'> & { recipe: OtherPick['recipe'] | null })[]).flatMap((card) => {
+      const verdict = verdicts.get(card.recipe_id);
+      return verdict && card.recipe && card.recipe_id !== deck!.matched_recipe_id ? [{ ...card, recipe: card.recipe, verdict }] : [];
+    });
+    if (!liked.length) return { deckId: deck!.id, picks: [] };
+    const planned = must(await supabase.from('meals').select('recipe_id').eq('household_id', deck!.household_id)
+      .in('recipe_id', liked.map((x) => x.recipe_id)).gte('for_date', today).neq('status', 'skipped')) as { recipe_id: string }[];
+    const taken = new Set(planned.map((m) => m.recipe_id));
+    return { deckId: deck!.id, picks: orderPicks(liked.filter((x) => !taken.has(x.recipe_id))) };
+  }, deck ? [{ table: 'meals', filter: `household_id=eq.${deck.household_id}` }] : []);
+  return { picks: deck && data?.deckId === deck.id ? data.picks : [], reload };
+}
+
+/**
+ * Planning those picks: a day chosen for each, nothing saved until `save`.
+ * One dinner a day: a day given to a second pick is taken back from the first.
+ */
+export function usePlanPicks(open: boolean, done: (message: string) => void) {
+  const { tn, t, locale } = useI18n();
+  const { household } = useSession();
+  const write = useSave();
+  const today = todayIn(household!.timezone);
+  const from = monthStart(today);
+  const [days, setDays] = useState<Map<string, string>>(() => new Map());
+  const [saving, setSaving] = useState(false);
+  const { data: meals } = useLive<Map<string, PlannedDay>>(open ? `plan-days:${household!.id}:${from}:${locale}` : null,
+    () => loadDinnersFrom(household!.id, from, locale), [{ table: 'meals', filter: `household_id=eq.${household!.id}` }]);
+  const { dayNum } = dateFormats(locale);
+
+  /** Saves the days chosen, one after another. True once all are saved; the ones saved before a failure stay saved. */
+  const save = async (): Promise<boolean> => {
+    if (saving) return false;
+    setSaving(true);
+    let left = days;
+    const planned = tn('picks.planned', days.size);
+    for (const [recipeId, date] of days) {
+      if (!(await write(supabase.rpc('plan_meal', { p_recipe: recipeId, p_date: date })))) break;
+      left = new Map([...left].filter(([id]) => id !== recipeId));
+    }
+    setDays(left);
+    setSaving(false);
+    if (left.size) return false;
+    done(planned);
+    return true;
+  };
+
+  return {
+    today,
+    meals: meals ?? null,
+    days,
+    setDay: (recipeId: string, date: string) => setDays((d) => putOnDay(d, recipeId, date)),
+    noDay: (recipeId: string) => setDays((d) => new Map([...d].filter(([id]) => id !== recipeId))),
+    clear: () => setDays(new Map()),
+    saving,
+    save,
+    /** "Wednesday 30", mid-sentence. */
+    dayNum,
+    /** Under the grid: the dinner this day already has. */
+    replaces: (date: string) => {
+      const there = meals?.get(date);
+      return there ? t('picks.replaces', { title: there.title }) : null;
+    },
+    planLabel: days.size ? tn('picks.plan', days.size) : t('picks.planNone'),
+  };
+}

@@ -7,6 +7,7 @@ import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { useEaters, usePortionTotal } from '@shared/lib/eaters.ts';
 import { Avatar, Icon, List, ListRow, T } from '@/components/ui.tsx';
+import { inviteSent } from '@/features/onboarding/invite.ts';
 import { useStepProgress } from '@/features/onboarding/setup.ts';
 import { Step, StepGroup } from '@/features/onboarding/Step.tsx';
 import { EaterList } from '@/features/us/EaterList.tsx';
@@ -21,8 +22,8 @@ export default function EatersStep() {
   const { data: eaters } = useEaters();
   const portions = usePortionTotal();
 
-  // Someone was just invited: they'll choose too, so they count before they join.
-  const pending = members.length < 2;
+  // An invitation was sent: they'll choose too, so they count before they join. Not sent: just this person.
+  const pending = members.length < 2 && inviteSent(household?.id);
   const total = members.length + (pending ? 1 : 0) + (eaters ?? []).reduce((s, e) => s + e.portion, 0);
 
   return (

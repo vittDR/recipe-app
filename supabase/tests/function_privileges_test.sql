@@ -38,6 +38,7 @@ insert into allowed values
   ('my_portion(uuid,uuid[],uuid[],jsonb,integer)'),
   ('nudge(uuid)'),
   ('partner_musts(uuid)'),
+  ('pick_dinner(uuid,uuid)'),
   ('plan_meal(uuid,date)'),
   ('put_grocery_item(uuid,jsonb)'),
   ('record_list_choices(uuid[],uuid[])'),
