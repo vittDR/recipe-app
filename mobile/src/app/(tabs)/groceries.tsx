@@ -140,19 +140,28 @@ export default function GroceriesScreen() {
   // What the list costs (ticked or not), only where the household's market
   // has prices: nothing at all otherwise (shared/lib/prices.ts). The
   // household's own prices replace the reference; the pill shows as soon as
-  // a line counts or has a price of the household's (a shampoo), with an amber "!" when some have no price at all.
+  // a line has a price or can be given one, with an amber "!" when the total
+  // leaves some out.
   const prices = usePrices();
   const own = useHouseholdPrices(!!prices);
   const ingredients = useCatalog();
   const cost = prices && items.length ? groceryListCost(items, productOf, ingredients, prices, own.byProduct) : null;
-  const costShown = !!prices && !!cost && cost.costed + cost.missing > 0;
+  const costShown = !!prices && !!cost && (cost.costed > 0 || items.some((i) => !!productOf(i.product_id)));
   // Sheets open one after the other, never on top of each other: what opens
   // once the one showing is gone (Sheet's onClosed).
   const next = useRef<(() => void) | null>(null);
+  // An item opened from the Estimated prices sheet goes back to it once closed.
+  const backToPrices = useRef(false);
   const afterClose = () => {
     const go = next.current;
     next.current = null;
-    go?.();
+    if (go) {
+      go();
+      return;
+    }
+    // Not once nothing on the list has prices any more (its last item removed).
+    if (backToPrices.current && costShown) setPricesOpen(true);
+    backToPrices.current = false;
   };
   // Back from a price check: that item's sheet again, with what was sent.
   const reopen = useRef<string | null>(null);
@@ -374,7 +383,7 @@ export default function GroceriesScreen() {
         {costShown && sections.length > 0 && (
           <Reanimated.View entering={ITEM.entering} exiting={ITEM.exiting} pointerEvents="box-none"
             style={{ position: 'absolute', left: 0, right: 0, bottom: pillBottom, alignItems: 'center' }}>
-            <PricePill total={cost!.costed > 0 ? cost!.total : null} missing={cost!.missing} prices={prices!} onPress={() => setPricesOpen(true)} />
+            <PricePill total={cost!.costed > 0 ? cost!.total : null} left={cost!.left} prices={prices!} onPress={() => setPricesOpen(true)} />
           </Reanimated.View>
         )}
       </LayoutAnimationConfig>
@@ -386,6 +395,7 @@ export default function GroceriesScreen() {
       <ItemSheet item={openItem} catalog={catalog} onClose={() => setOpenId(null)} onClosed={afterClose} onChange={change} onRemove={remove}
         onMoved={() => void reloadAll()} prices={prices} own={own} sightingVersion={sightingVersion}
         onSighting={(item, product) => {
+          backToPrices.current = false;
           next.current = () => void (async () => {
             // Where the photo can't be checked (the web), and past the day's
             // checks, the Open Prices app takes the price instead.
@@ -408,7 +418,10 @@ export default function GroceriesScreen() {
           amountOf={(key) => { const i = items.find((x) => x.id === key); return i ? amount(i.quantity, i.unit) : ''; }}
           canPrice={(key) => !!productOf(items.find((x) => x.id === key)?.product_id ?? null)}
           onOpenItem={(key) => {
-            next.current = () => setOpenId(key);
+            next.current = () => {
+              backToPrices.current = true;
+              setOpenId(key);
+            };
             setPricesOpen(false);
           }} />
       )}

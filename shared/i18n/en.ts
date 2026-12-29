@@ -1147,8 +1147,9 @@ export const en = {
     sourceName: 'Open Food Facts',
     /** The swipe card's tier (€€ + €€), read aloud. */
     tier: 'Price: {n} of 4',
-    /** The pill read aloud when some lines have no price. */
-    openMissing: 'Estimated price {range}, {count} items without a price, see prices',
+    /** The pill read aloud when some items aren't in the total. */
+    openIncomplete_one: 'Estimated price {range}, incomplete: {count} item not in the total, see prices',
+    openIncomplete_other: 'Estimated price {range}, incomplete: {count} items not in the total, see prices',
     addPrice: 'Add a price',
     origin: { catalog: 'Catalogue item', household: 'Household item' },
     onList: 'On the list',

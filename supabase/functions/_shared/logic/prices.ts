@@ -200,10 +200,10 @@ export interface ListCost {
   /** Lines that count, with and without a cost. */
   priced: number;
   unpriced: number;
-  /** Lines that count with no price at all, neither a reference nor the household's ("1 without price"). */
-  missing: number;
   /** Lines with a cost, counting or not (a shampoo the household priced): what the total adds up. */
   costed: number;
+  /** Lines without a cost, counting or not: over 0, the total is incomplete (the pill's "!"). */
+  left: number;
   /** Whether the total is shown: enough lines that count have a cost (LIST_COVERAGE). */
   shown: boolean;
 }
@@ -214,7 +214,6 @@ export function listCost(inputs: CostInput[]): ListCost {
   let total: PriceRange = { low: 0, high: 0 };
   let priced = 0;
   let unpriced = 0;
-  let missing = 0;
   let costed = 0;
   for (const l of lines) {
     if (l.cost) {
@@ -224,10 +223,9 @@ export function listCost(inputs: CostInput[]): ListCost {
     if (!l.counts) continue;
     if (l.cost) priced++;
     else unpriced++;
-    if (!l.price) missing++;
   }
   const shown = priced > 0 && priced / (priced + unpriced) >= LIST_COVERAGE;
-  return { lines, total, priced, unpriced, missing, costed, shown };
+  return { lines, total, priced, unpriced, costed, left: lines.length - costed, shown };
 }
 
 export interface RecipeCost {

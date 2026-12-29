@@ -160,30 +160,32 @@ test('the household\'s price replaces the reference, exact, keeping the pack', (
   assert.deepEqual(cost.lines[0].cost, { low: 1.5, high: 1.5 });
 });
 
-test('a list counts the lines with no price at all', () => {
+test('a list counts the lines left out of its total', () => {
   const inputs: CostInput[] = [
     { key: 'a', name: 'A', amount: { quantity: 1, unit: 'kg' }, price: price(), counts: true },
     { key: 'b', name: 'B', amount: { quantity: 1, unit: 'kg' }, price: null, counts: true },
-    // A price, but no amount to cost: not "without a price".
+    // A price, but no amount to cost: left out too.
     { key: 'c', name: 'C', amount: { quantity: null, unit: null }, price: price(), counts: true },
     { key: 'd', name: 'Soap', amount: { quantity: 1, unit: 'piece' }, price: null, counts: false },
   ];
   const cost = listCost(inputs);
-  assert.equal(cost.missing, 1);
+  assert.equal(cost.costed, 1);
+  assert.equal(cost.left, 3);
   assert.equal(cost.unpriced, 2);
 });
 
-test('a shampoo the household priced adds to the total, and never counts as missing or towards coverage', () => {
+test('a shampoo the household priced adds to the total, never towards coverage; without a price it leaves the total incomplete', () => {
   const own = householdPrice(null, { product_id: 'shampoo', unit: 'piece', price: 3.5, nudge_dismissed: false });
   const shampoo: CostInput = { key: 's', name: 'Shampoo', amount: { quantity: 2, unit: 'bottle' }, price: own, counts: false };
   const cost = listCost([shampoo]);
   assert.deepEqual(cost.total, { low: 7, high: 7 });
   assert.equal(cost.costed, 1);
   assert.equal(cost.priced, 0);
-  assert.equal(cost.missing, 0);
+  assert.equal(cost.left, 0);
   const without = listCost([{ ...shampoo, price: null }]);
   assert.equal(without.costed, 0);
-  assert.equal(without.missing, 0);
+  assert.equal(without.left, 1);
+  assert.equal(without.unpriced, 0);
 });
 
 test('your price differs when it is outside the range shown', () => {
