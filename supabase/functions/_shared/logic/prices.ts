@@ -20,13 +20,17 @@ import { gramsPerCup } from './density.ts';
 import { type Amount, gramsPerOne, normUnit, unitDef, UNITS } from './units.ts';
 
 export type PriceUnit = 'kg' | 'l' | 'piece';
+/** What a household's own price can also be per: a container the shop sells (household_prices.unit). */
+export type ContainerUnit = 'pack' | 'jar' | 'bottle' | 'can' | 'bunch' | 'bag' | 'stalk';
+export type OwnPriceUnit = PriceUnit | ContainerUnit;
 
 /** A row of public.product_prices. */
 export interface ProductPrice {
   product_id: string;
   market: string;
-  unit: PriceUnit;
-  /** Per kg, litre or piece, in the market's currency. */
+  /** A container only for the household's own price. */
+  unit: OwnPriceUnit;
+  /** Per `unit`, in the market's currency. */
   median: number;
   /** The usual pack, in `unit` (0.2 for 200 g). Null: bought loose. */
   pack_size: number | null;
@@ -126,7 +130,8 @@ function costingGrams(unit: string, item: PricedItem): number | undefined {
  * what water does. A can, a jar or a pack is one of the price's packs when it
  * has one. Null rather than a guess: no amount, a piece with no known weight,
  * a volume of a solid of unknown density (a litre of eggs), or a unit typed
- * on the list.
+ * on the list. A price per container (the household's, per bottle) only fits
+ * an amount in that container.
  */
 export function quantityIn(amount: Amount, price: Pick<ProductPrice, 'unit' | 'pack_size'>, item: PricedItem = {}): number | null {
   const q = amount.quantity;
@@ -134,6 +139,7 @@ export function quantityIn(amount: Amount, price: Pick<ProductPrice, 'unit' | 'p
   const u = normUnit(amount.unit) ?? 'piece';
   const def = unitDef(u);
   if (!def) return null;
+  if (unitDef(price.unit)?.kind === 'container') return u === price.unit ? q : null;
   if (def.kind === 'container' && price.pack_size) return q * price.pack_size;
   if (price.unit === 'piece') {
     if (u === 'piece' || def.kind === 'container') return q;
@@ -166,8 +172,8 @@ export interface CostInput {
   /** The product's usable price (from priceIndex), if any. */
   price?: ProductPrice | null;
   /**
-   * Whether the line counts towards coverage: false for what's never priced
-   * (hygiene, household, a staple or seasoning in a recipe, an optional
+   * Whether the line counts towards coverage: false for what has no reference
+   * price (hygiene, household, a staple or seasoning in a recipe, an optional
    * ingredient). A line that doesn't count is still costed when it has a price.
    */
   counts: boolean;
@@ -200,8 +206,10 @@ export interface ListCost {
   /** Lines that count, with and without a cost. */
   priced: number;
   unpriced: number;
-  /** Lines that count with no price at all, neither a reference nor the household's ("1 without price"). */
-  missing: number;
+  /** Lines with a cost, counting or not (a shampoo the household priced): what the total adds up. */
+  costed: number;
+  /** Lines without a cost, counting or not: over 0, the total is incomplete (the pill's "!"). */
+  left: number;
   /** Whether the total is shown: enough lines that count have a cost (LIST_COVERAGE). */
   shown: boolean;
 }
@@ -212,16 +220,18 @@ export function listCost(inputs: CostInput[]): ListCost {
   let total: PriceRange = { low: 0, high: 0 };
   let priced = 0;
   let unpriced = 0;
-  let missing = 0;
+  let costed = 0;
   for (const l of lines) {
-    if (l.cost) total = addRanges(total, l.cost);
+    if (l.cost) {
+      total = addRanges(total, l.cost);
+      costed++;
+    }
     if (!l.counts) continue;
     if (l.cost) priced++;
     else unpriced++;
-    if (!l.price) missing++;
   }
   const shown = priced > 0 && priced / (priced + unpriced) >= LIST_COVERAGE;
-  return { lines, total, priced, unpriced, missing, shown };
+  return { lines, total, priced, unpriced, costed, left: lines.length - costed, shown };
 }
 
 export interface RecipeCost {
@@ -259,10 +269,10 @@ export function priceTier(perServing: PriceRange | null | undefined): 1 | 2 | 3 
   return (below === -1 ? 4 : below + 1) as 1 | 2 | 3 | 4;
 }
 
-/** A row of public.household_prices: what a household pays, per kg, litre or piece. */
+/** A row of public.household_prices: what a household pays, per kg, litre, piece or container. */
 export interface HouseholdPrice {
   product_id: string;
-  unit: PriceUnit;
+  unit: OwnPriceUnit;
   price: number;
   nudge_dismissed: boolean;
 }
@@ -270,19 +280,26 @@ export interface HouseholdPrice {
 /**
  * The price a household's estimates use for a product: its own when it set
  * one (exact, no range), else the reference. The reference's pack size still
- * rounds a list line up to what the shop sells.
+ * rounds a list line up to what the shop sells. A price per container is
+ * brought to the reference's unit when its pack size is known (2 € a pack of
+ * 500 g: 4 €/kg), so it costs an amount in grams too.
  */
 export function householdPrice(
   reference: ProductPrice | null | undefined,
   own: HouseholdPrice | null | undefined,
 ): ProductPrice | null {
   if (!own) return reference ?? null;
+  const container = unitDef(own.unit)?.kind === 'container';
+  if (container && reference?.pack_size) {
+    return { ...reference, median: own.price / reference.pack_size, sample_size: 1, source: 'household' };
+  }
   return {
     product_id: own.product_id,
     market: reference?.market ?? '',
     unit: own.unit,
     median: own.price,
-    pack_size: reference && reference.unit === own.unit ? reference.pack_size : null,
+    // Containers are bought whole.
+    pack_size: container ? 1 : reference && reference.unit === own.unit ? reference.pack_size : null,
     sample_size: 1,
     observed_to: reference?.observed_to ?? '',
     source: 'household',
@@ -290,14 +307,47 @@ export function householdPrice(
 }
 
 /**
+ * The price for one line: the household's, unless it can't cost the amount as
+ * written (a price per bottle, 200 ml on the list) and the reference can.
+ */
+export function linePrice(
+  amount: Amount,
+  item: PricedItem,
+  reference: ProductPrice | null | undefined,
+  own: HouseholdPrice | null | undefined,
+): ProductPrice | null {
+  const mine = householdPrice(reference, own);
+  if (!own || !mine || !reference) return mine;
+  return quantityIn(amount, mine, item) === null && quantityIn(amount, reference, item) !== null ? reference : mine;
+}
+
+/** Whether an amount can be costed at all, given a price in its unit: it has a quantity, in a unit the app knows. */
+export const isMeasured = (a: Amount): boolean => a.quantity !== null && a.quantity > 0 && (!normUnit(a.unit) || !!unitDef(a.unit));
+
+/**
+ * What the household's price for an item is per: the unit it's on the list
+ * in (1 bottle: per bottle; 200 g: per kg; 50 cl: per litre). With none, or
+ * one typed by someone, what the product is priced by (priceUnitOf).
+ */
+export function ownPriceUnit(listUnit: string | null | undefined, productUnit: PriceUnit): OwnPriceUnit {
+  const def = unitDef(listUnit);
+  if (def?.kind === 'container') return normUnit(listUnit) as ContainerUnit;
+  if (def?.kind === 'mass') return 'kg';
+  if (def?.kind === 'volume') return 'l';
+  return def?.kind === 'count' ? 'piece' : productUnit;
+}
+
+/**
  * Whether the household's price is far enough from the reference to ask for
  * a price check: outside the range the app shows around it (PRICE_SPREAD).
- * Prices in different units are never compared.
+ * Prices in different units are never compared, unless a container's size
+ * brings them to the same one (householdPrice).
  */
-export function differsFromReference(own: Pick<HouseholdPrice, 'unit' | 'price'>, reference: Pick<ProductPrice, 'unit' | 'median'>): boolean {
-  if (own.unit !== reference.unit) return false;
+export function differsFromReference(own: HouseholdPrice, reference: ProductPrice): boolean {
+  const mine = householdPrice(reference, own)!;
+  if (mine.unit !== reference.unit) return false;
   const r = rangeOf(reference.median);
-  return own.price < r.low - 1e-9 || own.price > r.high + 1e-9;
+  return mine.median < r.low - 1e-9 || mine.median > r.high + 1e-9;
 }
 
 /**

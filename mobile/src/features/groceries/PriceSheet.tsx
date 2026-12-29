@@ -1,20 +1,20 @@
-// Estimated prices: every line on the list (ticked or not, priced or not),
-// the dearest first, each with what's needed and its range; the lines without
-// a price last, with a dash. The packs the total is worked out from stay
-// behind the scenes. Then where the prices come from, the source a link
-// (ODbL credit). Opened from the pill on the Groceries tab, which shows
-// whenever the household's market has prices (shared/lib/prices.ts). Lines
-// with no price at all are counted at the top ("1 without price"), tinted
-// amber, and offer "Add a price", which opens the item's sheet.
+// Estimated prices: the lines on the list (ticked or not) that make up the
+// total, the dearest first, each with what's needed and its range. Then the
+// ones left out of it, under their own heading, each offering "Add a price".
+// The packs the total is worked out from stay behind the scenes. Then where
+// the prices come from, the source a link (ODbL credit). Opened from the pill
+// on the Groceries tab, which shows whenever the household's market has
+// prices (shared/lib/prices.ts). Tapping any line opens its item sheet, where
+// its price is set or changed: once it has one, it moves up with the others.
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
-import type { CostLine, ListCost, PriceRange } from '@logic/prices.ts';
+import { isMeasured, type CostLine, type ListCost, type PriceRange } from '@logic/prices.ts';
 import { useI18n } from '@platform/i18n';
 import { PRICES_SOURCE_URL, type Prices } from '@shared/lib/prices.ts';
 import { Frosted } from '@/components/Frosted.tsx';
-import { Button, Icon, Press, Sheet, SheetHeader, T } from '@/components/ui.tsx';
-import { radius, space, type, useTheme } from '@/theme/index.tsx';
+import { Icon, Press, Section, Sheet, SheetHeader, T } from '@/components/ui.tsx';
+import { space, type, useTheme } from '@/theme/index.tsx';
 
 /** "€25 to 30": a range as a screen reader says it. */
 export function useSpokenRange() {
@@ -25,7 +25,7 @@ export function useSpokenRange() {
 /** The pill's height: it floats this tall above the tab bar (the list leaves room for it). */
 export const PILL_H = 46;
 
-/** The amber "!" that says a price is missing: status only, never on an action. */
+/** The amber "!" that says the total is incomplete: status only, never on an action. */
 export function MissingMark({ size }: { size: number }) {
   const { c } = useTheme();
   return (
@@ -37,23 +37,23 @@ export function MissingMark({ size }: { size: number }) {
 
 /**
  * "Estimated €25–30", floating over the list above the tab bar: opens the
- * prices. With lines that have no price, an amber "!" after the amount, and
- * the total is what the priced lines cost.
+ * prices. With lines left out of the total (no price, whatever the aisle), an
+ * amber "!" after the amount: the estimate is incomplete.
  */
-export function PricePill({ total, missing, prices, onPress }: { total: PriceRange | null; missing: number; prices: Prices; onPress: () => void }) {
-  const { t } = useI18n();
+export function PricePill({ total, left, prices, onPress }: { total: PriceRange | null; left: number; prices: Prices; onPress: () => void }) {
+  const { t, tn } = useI18n();
   const { c } = useTheme();
   const spoken = useSpokenRange();
   const range = total ? spoken(prices, total) : '—';
   return (
-    <Press onPress={onPress} accessibilityLabel={missing > 0 ? t('prices.openMissing', { range, count: missing }) : t('prices.open', { range })}>
-      <Frosted radius={PILL_H / 2} style={{ height: PILL_H, flexDirection: 'row', alignItems: 'center', gap: space(3), paddingLeft: 6, paddingRight: missing > 0 ? space(4) : space(6) }}>
+    <Press onPress={onPress} accessibilityLabel={left > 0 ? tn('prices.openIncomplete', left, { range }) : t('prices.open', { range })}>
+      <Frosted radius={PILL_H / 2} style={{ height: PILL_H, flexDirection: 'row', alignItems: 'center', gap: space(3), paddingLeft: 6, paddingRight: left > 0 ? space(4) : space(6) }}>
         <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c['sage-soft'], alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="tag" size={17} color={c.sage} />
         </View>
         <T v="callout" color="muted">{t('prices.estimated')}</T>
         <T weight="700" style={[styles.num, { fontSize: 15.5 }]}>{total ? prices.format(total) : '—'}</T>
-        {missing > 0 && <MissingMark size={17} />}
+        {left > 0 && <MissingMark size={17} />}
       </Frosted>
     </Press>
   );
@@ -62,25 +62,47 @@ export function PricePill({ total, missing, prices, onPress }: { total: PriceRan
 /** Wide enough for "2,40–2,90 €", so the prices line up. */
 const PRICE_W = 96;
 
-export function PriceSheet({ open, onClose, onClosed, cost, prices, amountOf, onAddPrice }: {
+export function PriceSheet({ open, onClose, onClosed, cost, prices, amountOf, canPrice, onOpenItem }: {
   open: boolean;
   onClose: () => void;
-  /** Once it's all the way gone (Sheet's onClosed): where "Add a price" opens the item's sheet. */
+  /** Once it's all the way gone (Sheet's onClosed): where a tapped line opens the item's sheet. */
   onClosed?: () => void;
   cost: ListCost | null;
   prices: Prices | null;
   /** A line's amount as the list shows it ("340 g"), by its key. */
   amountOf: (key: string) => string;
-  /** "Add a price" on a line with none: its key. */
-  onAddPrice: (key: string) => void;
+  /** Whether a line can take the household's price (a line typed freely can't), by its key. */
+  canPrice: (key: string) => boolean;
+  /** A line was tapped: its key. */
+  onOpenItem: (key: string) => void;
 }) {
   const { t, tn } = useI18n();
   const { c } = useTheme();
-  // The dearest first, the lines without a price last (in the list's order).
-  const lines = [...(cost?.lines ?? [])].sort((a, b) => (b.cost?.high ?? -1) - (a.cost?.high ?? -1));
-  const priceText = (l: CostLine) => (l.cost && prices ? prices.format(l.cost) : '—');
-  // No price at all, neither the reference nor the household's: amber, with "Add a price".
-  const isMissing = (l: CostLine) => l.counts && !l.price;
+  const lines = cost?.lines ?? [];
+  // In the total, the dearest first; the others in the list's order.
+  const costed = lines.filter((l) => l.cost).sort((a, b) => b.cost!.high - a.cost!.high);
+  const leftOut = lines.filter((l) => !l.cost);
+
+  const row = (l: CostLine, first: boolean) => {
+    const amount = amountOf(l.key);
+    // Left out for want of a price, or of one that fits its unit; not for an
+    // amount no price can cost (no quantity, a unit typed by someone).
+    const addable = !l.cost && canPrice(l.key) && (!l.price || isMeasured(l.amount));
+    const price = l.cost && prices ? prices.format(l.cost) : '—';
+    const spoken = l.cost ? price : addable ? t('prices.addPrice') : t('prices.notInTotal');
+    return (
+      <Press key={l.key} onPress={() => onOpenItem(l.key)} accessibilityLabel={[l.name, amount, spoken].filter(Boolean).join(', ')}
+        style={[styles.row, styles.line, !first && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line }]}>
+        <T style={{ flex: 1 }} numberOfLines={2}>{l.name}</T>
+        {!!amount && <T v="callout" color="muted" style={styles.num}>{amount}</T>}
+        <T weight="600" color={l.cost ? 'ink' : addable ? 'accent-text' : 'muted'}
+          style={[styles.num, { minWidth: PRICE_W, textAlign: 'right', fontSize: 15 }]}>
+          {addable ? t('prices.addPrice') : price}
+        </T>
+        <View style={{ marginLeft: -space(2) }}><Icon name="chevron" size={16} color={c.faint} /></View>
+      </Press>
+    );
+  };
 
   return (
     <Sheet open={open} onClose={onClose} onClosed={onClosed} label={t('prices.title')}>
@@ -88,42 +110,23 @@ export function PriceSheet({ open, onClose, onClosed, cost, prices, amountOf, on
       {cost && prices && (
         <>
           <View style={[styles.row, { minHeight: 0, paddingBottom: space(4) }]}>
-            <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space(2), flexWrap: 'wrap' }}>
-              <T color="muted" style={{ fontSize: 15 }}>{tn('prices.items', lines.length)}</T>
-              {cost.missing > 0 && (
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(1) }}>
-                  <MissingMark size={15} />
-                  <Text style={[type.callout, { color: c['amber-text'], fontWeight: '600' }]}>{tn('prices.missing', cost.missing)}</Text>
-                </View>
-              )}
-            </View>
-            <T v="title-s" style={styles.num}>{cost.priced > 0 ? prices.format(cost.total) : '—'}</T>
+            <T color="muted" style={{ flex: 1, fontSize: 15 }}>
+              {leftOut.length ? tn('prices.itemsOf', costed.length, { total: lines.length }) : tn('prices.items', lines.length)}
+            </T>
+            <T v="title-s" style={styles.num}>{costed.length ? prices.format(cost.total) : '—'}</T>
           </View>
-          {lines.map((l) => {
-            const amount = amountOf(l.key);
-            const missing = isMissing(l);
-            return (
-              <View key={l.key} style={[styles.row, { borderTopColor: c.line }, styles.line,
-                missing && { backgroundColor: c['amber-soft'], marginHorizontal: -space(3), paddingHorizontal: space(3), borderRadius: radius.sm, borderTopColor: 'transparent' }]}>
-                <View accessible style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space(4) }}
-                  accessibilityLabel={[l.name, amount, l.cost ? priceText(l) : t('prices.noPrice')].filter(Boolean).join(', ')}>
-                  <T style={{ flex: 1 }} numberOfLines={2}>{l.name}</T>
-                  {!!amount && <T v="callout" color="muted" style={styles.num}>{amount}</T>}
-                  {!missing && (
-                    <T weight="600" color={l.cost ? 'ink' : 'muted'} style={[styles.num, { width: PRICE_W, textAlign: 'right', fontSize: 15 }]}>
-                      {priceText(l)}
-                    </T>
-                  )}
-                </View>
-                {missing && (
-                  <Button small variant="text" onPress={() => onAddPrice(l.key)} accessibilityLabel={t('prices.addPriceFor', { name: l.name })}
-                    style={{ paddingHorizontal: 0, minHeight: 36 }}>
-                    {`${t('prices.addPrice')} ›`}
-                  </Button>
-                )}
-              </View>
-            );
-          })}
+          {costed.length > 0 && (
+            <View style={{ borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line }}>
+              {costed.map((l, i) => row(l, i === 0))}
+            </View>
+          )}
+          {leftOut.length > 0 && (
+            <Section label={t('prices.notInTotal')} flush={!costed.length}
+              // The pill's "!", where it's explained.
+              action={<MissingMark size={15} />}>
+              {leftOut.map((l, i) => row(l, i === 0))}
+            </Section>
+          )}
           <Note prices={prices} />
         </>
       )}
@@ -158,6 +161,6 @@ function Note({ prices }: { prices: Prices }) {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space(4), minHeight: 44 },
-  line: { borderTopWidth: StyleSheet.hairlineWidth, paddingVertical: space(2) },
+  line: { paddingVertical: space(2) },
   num: { fontVariant: ['tabular-nums'] },
 });

@@ -65,6 +65,15 @@ select pg_temp.check((select count(*) = 0 from household_prices), 'another house
 insert into household_prices (household_id, product_id, unit, price) values (:'h2', :'own2', 'piece', 4.5);
 select pg_temp.check((select count(*) = 1 from household_prices), 'a household prices its own product');
 
+update household_prices set unit = 'bottle' where product_id = :'own2';
+select pg_temp.check((select unit = 'bottle' from household_prices where product_id = :'own2'), 'per container too');
+do $$ begin
+  update household_prices set unit = 'dozen';
+  raise exception 'should have failed';
+exception when check_violation then null;
+end $$;
+select pg_temp.check(true, 'not per any unit');
+
 -- 2. Sightings: the function writes them, the household reads its own.
 select pg_temp.act_as(null);
 insert into price_sightings (household_id, product_id, user_id, kind, price, price_per, currency, unit_price, unit,

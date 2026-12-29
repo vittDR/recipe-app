@@ -9,7 +9,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { gramsOf, type Catalog } from '@logic/ingredients.ts';
 import {
-  currencySign, formatPriceRange, householdPrice, listCost, priceIndex, pricesShown, priceTier, recipeCost,
+  currencySign, formatPriceRange, linePrice, listCost, priceIndex, pricesShown, priceTier, recipeCost,
   type CostInput, type HouseholdPrice, type ListCost, type PriceRange, type ProductPrice, type RecipeCost,
 } from '@logic/prices.ts';
 import { isLiquid, type Product } from '@logic/products.ts';
@@ -118,14 +118,20 @@ export function usePrices(): Prices | null {
   }, [code, loaded, locale]);
 }
 
-/** Aisles never priced: they don't count towards a list's coverage, and get no price lines. */
+/**
+ * Aisles with no reference price, on purpose: Open Prices has some of these
+ * (shampoo, toothpaste) but too few of the rest to price the aisle. They don't
+ * count towards a list's coverage, and take no price checks. The household can
+ * still set its own price, which adds to the total.
+ */
 export const UNPRICED_AISLES: ReadonlySet<Aisle> = new Set<Aisle>(['hygiene', 'household']);
 
 /**
  * The cost of the lines on the list (ticked or not, not cleared), each rounded
  * up to the packs the shop sells. Lines with no catalogue item, or in hygiene
  * and household, don't count towards coverage. The household's own price
- * ("Your price", `own`) replaces the reference where it has one.
+ * ("Your price", `own`) replaces the reference where it has one that fits the
+ * amount (linePrice).
  */
 export function groceryListCost(
   items: (Pick<GroceryRow, 'id' | 'product_id' | 'name' | 'quantity' | 'unit' | 'aisle'> & { display: string })[],
@@ -137,12 +143,14 @@ export function groceryListCost(
   const inputs: CostInput[] = items.map((i) => {
     const product = productOf(i.product_id);
     const entry = ingredients?.find(product?.ingredient ?? i.name);
+    const amount = { quantity: i.quantity, unit: i.unit };
+    const item = { name: entry?.name ?? null, liquid: isLiquid(entry, product?.default_unit ?? i.unit), gramsPerUnit: entry?.grams_per_unit };
     return {
       key: i.id,
       name: i.display,
-      amount: { quantity: i.quantity, unit: i.unit },
-      item: { name: entry?.name ?? null, liquid: isLiquid(entry, product?.default_unit ?? i.unit), gramsPerUnit: entry?.grams_per_unit },
-      price: i.product_id ? householdPrice(prices.index.get(i.product_id), own?.get(i.product_id)) : null,
+      amount,
+      item,
+      price: i.product_id ? linePrice(amount, item, prices.index.get(i.product_id), own?.get(i.product_id)) : null,
       counts: !!i.product_id && !UNPRICED_AISLES.has(i.aisle),
     };
   });
