@@ -1,26 +1,26 @@
 // Us > Household settings: the members, who else eats, the kitchen (equipment,
-// always at home), the groceries' aisle order, the usual week, the household's
-// name and time zone, and leaving.
+// always at home), the groceries' aisle order, the usual week, and leaving. The
+// title is the household's name, changed in place. Its time zone and region
+// come from the owner's device (@shared/lib/region.ts).
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { APPLIANCES } from '@logic/facets.ts';
 import { storeKey } from '@logic/groceries.ts';
 import { productName, type Product } from '@logic/products.ts';
-import { REGIONS, type Region } from '@logic/region.ts';
 import { useLive, useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
-import { APPLIANCE_LABEL } from '@shared/lib/equipment.ts';
 import { searchProducts, useGroceryCatalog } from '@shared/lib/products.ts';
 import type { Aisle, Store } from '@shared/lib/types.ts';
 import {
-  Button, Chip, ChipRow, confirmSheet, Field, Icon, IconButton, Input, List, ListRow, ReorderButtons, Screen, SearchField, Section, Segmented, Sheet, SheetHeader, Spinner, T,
+  Button, Chip, ChipRow, confirmSheet, Icon, IconButton, Input, List, ListRow, ReorderButtons, Screen, SearchField, Section, Sheet, SheetHeader, Spinner, T,
 } from '@/components/ui.tsx';
+import { HouseholdName } from '@/features/us/HouseholdName.tsx';
 import { EaterList } from '@/features/us/EaterList.tsx';
 import { MemberList } from '@/features/us/Members.tsx';
-import { space, useTheme } from '@/theme/index.tsx';
+import { space } from '@/theme/index.tsx';
 import { PickResults } from '@/features/us/PickResults.tsx';
 
 /** A row of the "Aisles and stores" order: an aisle or a store. */
@@ -32,29 +32,15 @@ interface SettingsData {
   staples: string[];
 }
 
-/** Every time zone the phone knows, when it can list them. */
-function timeZones(current: string): string[] {
-  const intl = Intl as unknown as { supportedValuesOf?: (key: string) => string[] };
-  try {
-    const all = typeof intl.supportedValuesOf === 'function' ? intl.supportedValuesOf('timeZone') : [];
-    return all.includes(current) ? all : [current, ...all];
-  } catch {
-    return [current];
-  }
-}
-
 export default function UsHousehold() {
   const { t, tn, locale } = useI18n();
-  const { c } = useTheme();
   const { household, refresh } = useSession();
   const router = useRouter();
   const save = useSave();
   const hid = household!.id;
-  const [name, setName] = useState(household!.name);
   const [newStore, setNewStore] = useState('');
   const [stapleQuery, setStapleQuery] = useState('');
-  const [zoneQuery, setZoneQuery] = useState('');
-  const [open, setOpen] = useState<'staples' | 'aisles' | 'timezone' | null>(null);
+  const [open, setOpen] = useState<'staples' | 'aisles' | null>(null);
   const { data: catalog } = useGroceryCatalog(hid);
 
   const { data, reload } = useLive<SettingsData>(`settings:${hid}`, async () => {
@@ -73,8 +59,8 @@ export default function UsHousehold() {
   });
   const sections = data?.sections ?? [];
 
-  const update = async (fields: Record<string, string>) => {
-    if (await save(supabase.from('households').update(fields).eq('id', hid), t('app.saved'))) await refresh();
+  const rename = async (name: string) => {
+    if (await save(supabase.from('households').update({ name }).eq('id', hid), t('app.saved'))) await refresh();
   };
 
   const move = async (i: number, dir: -1 | 1) => {
@@ -136,25 +122,13 @@ export default function UsHousehold() {
     router.replace('/onboarding/household');
   };
 
-  const saveName = () => {
-    const v = name.trim();
-    if (v && v !== household!.name) void update({ name: v });
-  };
-
-  const equipmentMeta = household?.equipment
-    ? (household.equipment.length
-      ? APPLIANCES.filter((a) => household.equipment!.includes(a)).map((a) => t(`ob.equipment.items.${APPLIANCE_LABEL[a]}`)).join(', ')
-      : t('us.equipmentNone'))
-    : t('us.equipmentAll');
-
-  const zones = open === 'timezone'
-    ? timeZones(household!.timezone).filter((z) => z.toLowerCase().includes(zoneQuery.trim().toLowerCase().replace(/ /g, '_'))).slice(0, 60)
-    : [];
+  // Null equipment: never asked, so nothing is left out of the decks.
+  const owned = household?.equipment ? APPLIANCES.filter((a) => household.equipment!.includes(a)).length : APPLIANCES.length;
 
   return (
     <Screen back="/us">
       <T v="label" color="muted" style={{ marginTop: space(4) }}>{t('settings.overline')}</T>
-      <T v="title-m" accessibilityRole="header" style={{ marginTop: space(1) }}>{household!.name}</T>
+      <HouseholdName name={household!.name} onRename={rename} />
 
       <Section label={t('settings.members')}>
         <MemberList />
@@ -168,7 +142,7 @@ export default function UsHousehold() {
       <Section label={t('settings.kitchen')}>
         <List>
           <ListRow key="equipment" href="/us/equipment" tile="sage" icon="pot"
-            title={t('us.equipment')} meta={equipmentMeta} />
+            title={t('us.equipment')} meta={t('us.equipmentOwned', { n: owned, total: APPLIANCES.length })} />
           <ListRow key="staples" tile="sage" icon="home" title={t('settings.staplesRow')}
             value={tn('settings.items', staples.length)} chevron onPress={() => setOpen('staples')} />
         </List>
@@ -185,26 +159,6 @@ export default function UsHousehold() {
         <List>
           <ListRow key="plan" href="/us/plan" tile="accent" icon="calendar" title={t('plan.title')} />
         </List>
-      </Section>
-
-      <Section label={t('settings.household')}>
-        <View style={{ gap: space(5) }}>
-          <Field label={t('settings.name')}>
-            <Input value={name} maxLength={60} onChangeText={setName} accessibilityLabel={t('settings.name')}
-              returnKeyType="done" onEndEditing={saveName} />
-          </Field>
-          <Field label={t('settings.timezone')}>
-            <List>
-              <ListRow key="tz" title={household!.timezone.replace(/_/g, ' ')} chevron onPress={() => { setZoneQuery(''); setOpen('timezone'); }} />
-            </List>
-          </Field>
-          {/* Measures (cups and °F in the US), allergens first, pack sizes: logic/region.ts. */}
-          <Field label={t('settings.region')} hint={t('settings.regionHint')}>
-            <Segmented<Region> label={t('settings.region')} value={household!.region ?? 'eu'}
-              onChange={(r) => { if (r !== (household!.region ?? 'eu')) void update({ region: r }); }}
-              options={REGIONS.map((r) => ({ value: r, label: t(`settings.regions.${r}`) }))} />
-          </Field>
-        </View>
       </Section>
 
       <Button block variant="danger" onPress={() => void leave()} style={{ marginTop: space(9) }}>{t('settings.leave')}</Button>
@@ -256,20 +210,6 @@ export default function UsHousehold() {
           <Button small variant="secondary" disabled={!newStore.trim()} onPress={() => void addStore()} style={{ minHeight: 50 }}>
             {t('settings.addStore')}
           </Button>
-        </View>
-      </Sheet>
-
-      <Sheet open={open === 'timezone'} onClose={() => setOpen(null)} label={t('settings.timezone')} full>
-        <SheetHeader title={t('settings.timezone')} onDone={() => setOpen(null)} />
-        <View style={{ gap: space(4) }}>
-          <SearchField value={zoneQuery} onChange={setZoneQuery} placeholder={t('settings.timezone')} label={t('settings.timezone')} />
-          <List>
-            {zones.map((z) => (
-              <ListRow key={z} title={z.replace(/_/g, ' ')}
-                trailing={z === household!.timezone ? <Icon name="check" size={18} color={c.accent} /> : undefined}
-                onPress={() => { setOpen(null); if (z !== household!.timezone) void update({ timezone: z }); }} />
-            ))}
-          </List>
         </View>
       </Sheet>
     </Screen>

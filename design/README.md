@@ -33,6 +33,8 @@ The system font (SF Pro). Titles bold with tight tracking (`title-l` 32, `title-
 - 390pt frame, `space-7` (20px) side gutter, blocks separated by `space-5` (14px).
 - Tab screens: overline + `title-l` header, content, then the floating glass tab bar 26px from the bottom. Four tabs: Ce soir (steaming bowl), Recettes (book), Courses (basket), Nous (people).
 - Detail pages: full-bleed photo (300px) with glass round buttons; the content sheet overlaps it by 28px with `radius-2xl` corners. One vertical scroll, no tabs: ingredients, then steps.
+- A tab screen's main action floats just above the tab bar, the content fading out under it (`Screen`'s `floating`), rather than sitting at the end of a list.
+- Back is always top left, above the title: on a screen and on a sheet's inner step alike.
 - Choices and options live in bottom sheets: grabber, `title-s`, optional one-line callout, content, one primary button at the bottom.
 
 ## Content
@@ -54,10 +56,15 @@ Every interaction answers the touch. Nothing changes on screen without a visible
 - **Every change of screen or state is animated:** screens slide in and out, sheets rise, items appear and leave. No hard cuts.
   - Steps of one flow (onboarding up to the taste quiz) slide in from the right and back out to the right.
   - A new flow (the taste quiz, the end of onboarding) and landing screens (welcome, the app after onboarding) fade.
+  - Signing out (or deleting the account) shows a loader in its button, then goes back to welcome: the screen slides out to the right.
   - Back always looks like back: the screen leaves to the right, even when the step before wasn't in the history.
   - The app's own screens slide in from the right, on phones and on the web alike.
   - A running deck grows out of its card on Ce soir: Ce soir fades to paper around the card, which grows into the top card while the rest of the deck rises in. Ce soir in the tab bar puts it back: the card shrinks into its place and Ce soir fades in around it. A deck just dealt opens with the deal loader's reveal instead.
+  - The steps of a sheet (a list, then the calendar for one of its rows) slide like screens, in from the right and back out to the right, while the sheet's height follows (`SheetSteps`). Content never swaps in place.
+  - Opening a deck's picks from Ce soir, and closing them, pushes the two screens sideways; the tab bar stays.
+  - The calendar's month comes in from the side of the arrow; a day's selection fades in.
   - A selection moves or fades, never jumps: the tab bar's pill and a segmented control's thumb slide to the new choice, a chip's soft fill fades in, a checkbox fills from the middle (`useOn`, `useSlidingThumb`).
+  - A screen that is ready doesn't wait for the server: a deck for one shows its picks as the last card leaves, and saves behind.
   - An item added to a list or a row of chips fades in while the others make room; a removed one fades out while they close up (`List` does it for its rows, `ChipRow` for chips). Not when the screen first opens.
 - **When the right animation isn't obvious, ask** before picking one (slide, fade, rise from the bottom, none).
 

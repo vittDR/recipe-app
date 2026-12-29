@@ -2,7 +2,7 @@
 // sheet that plans the ones left over (@shared/lib/picks.ts).
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, useAnimatedStyle } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import { todayIn, useBusy, useSave } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
@@ -15,10 +15,14 @@ import { type OtherPick, picksOf, usePlanPicks } from '@shared/lib/picks.ts';
 import { recipeTitle } from '@shared/lib/recipeText.ts';
 import { cap } from '@shared/lib/text.ts';
 import type { Recipe } from '@shared/lib/types.ts';
-import { DayPicker, useWeekdayNames } from '@/components/Choice.tsx';
-import { Button, Chip, Icon, IconButton, List, Press, Screen, Sheet, SheetHeader, Spinner, T, Tag, toast, useOn } from '@/components/ui.tsx';
+import { type DayMeal, DayPicker, useWeekdayNames } from '@/components/Choice.tsx';
+import { Button, Chip, Icon, IconButton, List, Press, Screen, Sheet, SheetHeader, SheetSteps, T, Tag, toast, useOn } from '@/components/ui.tsx';
 import { space, useTheme } from '@/theme/index.tsx';
 import { RowThumb } from './PickRecipeSheet.tsx';
+import { ExpandedRecipe } from './Swipe.tsx';
+
+/** The calendar before its dinners have loaded. */
+const NO_MEALS = new Map<string, DayMeal>();
 
 /** "20 min · Easy". */
 function useFactsLine() {
@@ -83,8 +87,10 @@ function PickRow({ recipe, must, on, onSelect, onOpen }: {
  * card (`onKeep`), it can be folded away to keep swiping; after it, closing
  * leaves the choice for later (Ce soir says the picks are ready).
  */
-export function PicksView({ data, onKeep, onClose, onPicked }: {
+export function PicksView({ data, saved, onKeep, onClose, onPicked }: {
   data: DeckData;
+  /** Resolves once the swipes under way are saved: dinner is chosen among saved likes. */
+  saved: () => Promise<void>;
   onKeep?: () => void;
   onClose: () => void;
   /** Dinner is chosen and saved: the deck is decided once reloaded. */
@@ -107,31 +113,36 @@ export function PicksView({ data, onKeep, onClose, onPicked }: {
 
   const pick = () => run(async () => {
     if (!selected) return;
+    await saved();
     if (await save(supabase.rpc('pick_dinner', { p_deck: data.deck.id, p_recipe: selected.recipe_id }))) await onPicked();
   });
 
   return (
     <Screen tabs right={<IconButton name="x" filled label={t('app.close')} onPress={onClose} />}
-      title={tn('picks.title', picks.length)} subtitle={question}>
-      <View style={{ gap: space(5), marginTop: space(6) }}>
-        <View accessibilityRole="radiogroup" accessibilityLabel={question}>
-          <List>
-            {picks.map((x) => (
-              <PickRow key={x.recipe_id} recipe={x.recipe} must={x.verdict === 'must'} on={x.recipe_id === selected?.recipe_id}
-                onSelect={() => setChosen(x.recipe_id)} onOpen={() => router.push(`/recipes/${x.recipe_id}`)} />
-            ))}
-          </List>
-        </View>
+      title={tn('picks.title', picks.length)} subtitle={question}
+      floating={(
         <View style={{ gap: space(2) }}>
           <Button block disabled={busy || !selected} onPress={() => void pick()}>{have}</Button>
           {onKeep && <Button block variant="text" disabled={busy} onPress={onKeep}>{t('picks.keep')}</Button>}
         </View>
+      )}>
+      <View accessibilityRole="radiogroup" accessibilityLabel={question} style={{ marginTop: space(6) }}>
+        <List>
+          {picks.map((x) => (
+            <PickRow key={x.recipe_id} recipe={x.recipe} must={x.verdict === 'must'} on={x.recipe_id === selected?.recipe_id}
+              onSelect={() => setChosen(x.recipe_id)} onOpen={() => router.push(`/recipes/${x.recipe_id}`)} />
+          ))}
+        </List>
       </View>
     </Screen>
   );
 }
 
-/** "Plan your other picks": a day for each one wanted, saved together. The day grid takes the list's place in the same sheet. */
+/**
+ * "Plan your other picks": a day for each one wanted, saved together. The day
+ * grid is the sheet's second step. A dish opens its recipe over the sheet, so
+ * the days chosen so far are still there after reading it.
+ */
 export function PlanPicksSheet({ open, onClose, picks, onPlanned }: {
   open: boolean; onClose: () => void; picks: OtherPick[]; onPlanned: () => Promise<void>;
 }) {
@@ -139,11 +150,15 @@ export function PlanPicksSheet({ open, onClose, picks, onPlanned }: {
   const facts = useFactsLine();
   const plan = usePlanPicks(open, toast);
   const [dayFor, setDayFor] = useState<OtherPick | null>(null);
+  // The recipe being read, kept while its page slides away.
+  const [recipe, setRecipe] = useState<OtherPick | null>(null);
+  const [reading, setReading] = useState(false);
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) {
       setDayFor(null);
+      setReading(false);
       plan.clear();
     }
   }
@@ -157,27 +172,25 @@ export function PlanPicksSheet({ open, onClose, picks, onPlanned }: {
   };
   return (
     <Sheet open={open} onClose={onClose} label={title}>
+      <SheetSteps step={dayFor ? 'day' : 'list'} depth={dayFor ? 1 : 0}>
       {dayFor ? (
-        <Animated.View key="day" entering={FadeIn.duration(200)}>
-          <SheetHeader title={t('picks.chooseDay')} subtitle={recipeTitle(dayFor.recipe, locale)}
-            action={<IconButton name="back" filled label={t('app.back')} onPress={() => setDayFor(null)} />} />
-          {plan.meals ? (
-            <DayPicker today={plan.today} meals={plan.meals} initial={plan.days.get(dayFor.recipe_id)} note={plan.replaces}
-              action={(d) => (d ? t('recipe.planOn', { day: plan.dayNum(d) }) : t('picks.chooseDay'))}
-              onPick={(d) => {
-                plan.setDay(dayFor.recipe_id, d);
-                setDayFor(null);
-              }} />
-          ) : <Spinner />}
+        <>
+          <SheetHeader title={t('picks.chooseDay')} subtitle={recipeTitle(dayFor.recipe, locale)} onBack={() => setDayFor(null)} />
+          <DayPicker today={plan.today} meals={plan.meals ?? NO_MEALS} busy={!plan.meals} initial={plan.days.get(dayFor.recipe_id)} note={plan.replaces}
+            action={(d) => (d ? t('recipe.planOn', { day: plan.dayNum(d) }) : t('picks.chooseDay'))}
+            onPick={(d) => {
+              plan.setDay(dayFor.recipe_id, d);
+              setDayFor(null);
+            }} />
           {plan.days.has(dayFor.recipe_id) && (
             <Button block variant="text" onPress={() => {
               plan.noDay(dayFor.recipe_id);
               setDayFor(null);
             }}>{t('picks.noDay')}</Button>
           )}
-        </Animated.View>
+        </>
       ) : (
-        <Animated.View key="list" entering={FadeIn.duration(200)} style={{ gap: space(5) }}>
+        <View style={{ gap: space(5) }}>
           <SheetHeader title={title} subtitle={t('picks.planHint')} />
           <List>
             {picks.map((x) => {
@@ -185,19 +198,28 @@ export function PlanPicksSheet({ open, onClose, picks, onPlanned }: {
               const name = recipeTitle(x.recipe, locale);
               return (
                 <View key={x.recipe_id} style={{ flexDirection: 'row', alignItems: 'center', gap: space(4), padding: space(5) }}>
-                  <RowThumb recipe={x.recipe} size={56} />
-                  <View style={{ flex: 1 }}>
-                    <T v="headline" numberOfLines={2}>{name}</T>
-                    <T v="callout" color="muted">{facts(x.recipe)}</T>
-                  </View>
+                  <Press accessibilityRole="link" accessibilityLabel={`${t('match.viewRecipe')}, ${name}`}
+                    onPress={() => {
+                      setRecipe(x);
+                      setReading(true);
+                    }}
+                    style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space(4) }}>
+                    <RowThumb recipe={x.recipe} size={56} />
+                    <View style={{ flex: 1 }}>
+                      <T v="headline" numberOfLines={2}>{name}</T>
+                      <T v="callout" color="muted">{facts(x.recipe)}</T>
+                    </View>
+                  </Press>
                   <Chip variant={day ? 'suggested' : 'dashed'} onPress={() => setDayFor(x)}>{day ? short(day) : t('picks.addDay')}</Chip>
                 </View>
               );
             })}
           </List>
           <Button block disabled={!plan.days.size || plan.saving} onPress={() => void save()}>{plan.planLabel}</Button>
-        </Animated.View>
+        </View>
       )}
+      </SheetSteps>
+      {recipe && <ExpandedRecipe open={reading} onClose={() => setReading(false)} id={recipe.recipe_id} preview={recipe.recipe} />}
     </Sheet>
   );
 }

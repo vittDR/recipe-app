@@ -65,22 +65,37 @@ export function backToTonight(go: () => void) {
   else go();
 }
 
-let fading = false;
-let fadeTimer: ReturnType<typeof setTimeout> | undefined;
+let switching: 'fade' | 'slide' | null = null;
+let switchTimer: ReturnType<typeof setTimeout> | undefined;
 
 /**
  * For the switch back: Ce soir and the deck crossfade instead of the tabs'
  * shift, so the card stays where it is while Ce soir comes in around it.
  */
 export function crossfadeNext() {
-  fading = true;
-  // One timer at a time: a second switch restarts it rather than ending its fade early.
-  clearTimeout(fadeTimer);
-  fadeTimer = setTimeout(() => {
-    fading = false;
+  switchNext('fade');
+}
+
+/**
+ * For the next switch between Ce soir and a deck's picks: they push each other
+ * sideways like the app's other screens (in from the right, back out to the
+ * right), the tab bar staying put. Reduced motion (`still`): a crossfade.
+ */
+export function slideNext(still: boolean) {
+  switchNext(still ? 'fade' : 'slide');
+}
+
+function switchNext(how: 'fade' | 'slide') {
+  switching = how;
+  // One timer at a time: a second switch restarts it rather than ending its animation early.
+  clearTimeout(switchTimer);
+  switchTimer = setTimeout(() => {
+    switching = null;
   }, 600);
 }
-export const crossfading = () => fading;
+
+/** How the tabs draw the switch under way, when it isn't their usual one. */
+export const tabSwitch = () => switching;
 
 /** The picture, at its place on screen: rounded, with the fan's shadow. */
 export function ZoomArt({ card }: { card: ZoomCard }) {

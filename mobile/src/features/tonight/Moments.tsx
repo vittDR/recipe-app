@@ -117,7 +117,11 @@ function Moment({ visible, onClose, entering = false, leaving = false, onLeft, c
  * The match moment. × goes to the decided home: nothing forces cooking now.
  * The main action sends what isn't at home to the list.
  */
-export function MatchView({ data, visible }: { data: DeckData; visible: boolean }) {
+export function MatchView({ data, visible, settling = false }: {
+  data: DeckData; visible: boolean;
+  /** Decided here, on its way to the server: the dinner isn't in the plan yet. */
+  settling?: boolean;
+}) {
   const { t, tn, locale } = useI18n();
   const { c, shadow } = useTheme();
   const { userId, household, members, memberPerson } = useSession();
@@ -127,7 +131,7 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
   const card = data.cards.find((x) => x.recipe_id === recipeId);
   const [sheet, setSheet] = useState(false);
   // A deck for one: what else was liked can be planned from here.
-  const others = useOtherPicks(isMyDeck(data.deck, userId) ? data.deck : null);
+  const others = useOtherPicks(!settling && isMyDeck(data.deck, userId) ? data.deck : null);
   const [planning, setPlanning] = useState(false);
   const key = `${data.deck.id}:${recipeId}`;
   const [enter] = useState(() => !entered.has(key));
@@ -146,7 +150,7 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
   }, [play, key]);
   const { data: match, error: matchError } = useLive<{
     recipe: Recipe; ingredients: RecipeIngredient[]; portion: Portion | null; matches: string[]; missing: number; mutual: boolean; mealId: string | null;
-  }>(`match:${data.deck.id}:${recipeId}`, async () => {
+  }>(settling ? null : `match:${data.deck.id}:${recipeId}`, async () => {
     const [r, ings, m, meal] = await Promise.all([
       card ? Promise.resolve({ data: card.recipe, error: null }) : supabase.from('recipes').select('*').eq('id', recipeId).single(),
       loadRecipeLines(recipeId),
@@ -252,7 +256,11 @@ export function MatchView({ data, visible }: { data: DeckData; visible: boolean 
  * settings. The server leaves this deck's cards out and leans towards what
  * anyone liked in it.
  */
-export function NoMatchView({ data, visible }: { data: DeckData; visible: boolean }) {
+export function NoMatchView({ data, visible, saved }: {
+  data: DeckData; visible: boolean;
+  /** Resolves once the last swipes are saved: the server closes this deck with them. */
+  saved: () => Promise<void>;
+}) {
   const { t } = useI18n();
   const { household, userId } = useSession();
   const router = useRouter();
@@ -265,6 +273,7 @@ export function NoMatchView({ data, visible }: { data: DeckData; visible: boolea
   const deal = async () => {
     setDealing(true);
     try {
+      await saved();
       const id = await dealDeck(settingsOfDeck(deck), deck.for_date);
       setDealing(false);
       router.setParams({ id });

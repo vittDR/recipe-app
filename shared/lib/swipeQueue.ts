@@ -100,9 +100,13 @@ export interface SwipeDeckOptions {
   onDecide?: (verdict: Verdict) => void;
   /** Undo was pressed. */
   onUndo?: () => void;
+  /** A card is swiped (it has left), or, null, back in the deck (undone, or its save failed). */
+  onSwiped?: (recipeId: string, verdict: Verdict | null) => void;
+  /** The queue the saves go through, for a screen that outlives this one; its own by default. */
+  serial?: ReturnType<typeof useSerial>;
 }
 
-export function useSwipeDeck(data: DeckData, { onDone, onError, onDecide, onUndo }: SwipeDeckOptions) {
+export function useSwipeDeck(data: DeckData, { onDone, onError, onDecide, onUndo, onSwiped, serial: shared }: SwipeDeckOptions) {
   const { userId } = useSession();
   const [swiped, setSwiped] = useState<Set<string>>(() => new Set(data.mySwipes.map((s) => s.recipe_id)));
   // Choices made on this screen, newest last: what undo takes back (and which way it comes back from).
@@ -128,7 +132,8 @@ export function useSwipeDeck(data: DeckData, { onDone, onError, onDecide, onUndo
 
   // Saves (and undos) run one at a time, in order: the server counts each member's
   // swipes to tell when they are done, and parallel inserts could each miss the other.
-  const serial = useSerial();
+  const own = useSerial();
+  const serial = shared ?? own;
 
   /** Saves a verdict in the background; on failure the card comes back. */
   const save = (recipeId: string, verdict: Verdict): Promise<void> => serial.run(async () => {
@@ -146,6 +151,7 @@ export function useSwipeDeck(data: DeckData, { onDone, onError, onDecide, onUndo
       failed.current.add(recipeId);
       setSwiped((s) => toggled(s, recipeId, false));
       setHistory((h) => h.filter((x) => x.id !== recipeId));
+      onSwiped?.(recipeId, null);
       onError();
     }
   });
@@ -167,6 +173,8 @@ export function useSwipeDeck(data: DeckData, { onDone, onError, onDecide, onUndo
     send({ id, verdict }, () => {
       setSwiped((s) => toggled(s, id, true));
       setHistory((h) => [...h, { id, verdict }]);
+      // Unless its save has failed already, while it was leaving.
+      if (!failed.current.has(id)) onSwiped?.(id, verdict);
       if (last) void saved.then(onDone);
     });
     return true;
@@ -181,6 +189,7 @@ export function useSwipeDeck(data: DeckData, { onDone, onError, onDecide, onUndo
     setHistory((h) => h.slice(0, -1));
     setSwiped((s) => toggled(s, last.id, false));
     setReturning(last);
+    onSwiped?.(last.id, null);
     onUndo?.();
     const { back, error } = await serial.run(async (): Promise<{ back: unknown; error: unknown }> => {
       if (failed.current.has(last.id)) return { back: last.id, error: null };
@@ -192,6 +201,7 @@ export function useSwipeDeck(data: DeckData, { onDone, onError, onDecide, onUndo
       setSwiped((s) => toggled(s, last.id, true));
       setHistory((h) => [...h, last]);
       setReturning(null);
+      onSwiped?.(last.id, last.verdict);
       onError();
       return;
     }
@@ -200,6 +210,8 @@ export function useSwipeDeck(data: DeckData, { onDone, onError, onDecide, onUndo
       setSwiped((s) => toggled(toggled(s, last.id, true), back as string, false));
       setHistory((h) => [...h.filter((x) => x.id !== back), last]);
       setReturning(null);
+      onSwiped?.(last.id, last.verdict);
+      onSwiped?.(back as string, null);
       setPinned(back as string);
     }
   };
@@ -213,5 +225,5 @@ export function useSwipeDeck(data: DeckData, { onDone, onError, onDecide, onUndo
 
   const canUndo = history.length > 0 && !undoing && !leaving;
 
-  return { remaining, stack, top, total, done, leaving, returning, landed, expanded, setExpanded, decide, undo, canUndo, likes, saved: serial.idle };
+  return { remaining, stack, top, total, done, leaving, returning, landed, expanded, setExpanded, decide, undo, canUndo, likes };
 }

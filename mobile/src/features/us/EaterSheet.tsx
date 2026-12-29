@@ -17,7 +17,7 @@ import { groupLabel, productLabel, searchProducts, useGroceryCatalog, useIngredi
 import { useRegion } from '@shared/lib/region.ts';
 import { allergensFor } from '@shared/lib/tasteLists.ts';
 import { toggledIn } from '@shared/lib/sets.ts';
-import { Button, Chip, ChipRow, confirmSheet, InlineStepper, Input, List, ListRow, Press, SearchField, Sheet, T, toast } from '@/components/ui.tsx';
+import { Button, Chip, ChipRow, confirmSheet, InlineStepper, Input, List, ListRow, Press, SearchField, Sheet, SheetHeader, SheetSteps, T, toast } from '@/components/ui.tsx';
 import { StepGroup } from '@/features/onboarding/Step.tsx';
 import { radius, space, type, selectable, useTheme } from '@/theme/index.tsx';
 import { useAllergies } from './Allergies.tsx';
@@ -28,7 +28,7 @@ type Draft = { name: string; age_band: AgeBand; portion: number; allergens: stri
 
 const blank: Draft = { name: '', age_band: '4-8', portion: DEFAULT_PORTION['4-8'], allergens: [], never_products: [], allergy_groups: [] };
 
-/** Cancel / Back on the left, the title centred. */
+/** Cancel on the left, the title centred. */
 function SheetHead({ left, onLeft, title }: { left: string; onLeft: () => void; title: string }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: space(5), minHeight: 44 }}>
@@ -91,13 +91,13 @@ export function EaterSheet({ open, eater, onClose }: {
     else onClose();
   };
 
-  if (view === 'exclusions') {
+  const exclusions = () => {
     const results = searchProducts(catalog, query, { limit: 6 }).results.filter((p) => !draft.never_products.includes(p.id));
     // Groups first ("Cheese (all)"): an allergy, so their optional lines count too.
     const groupResults = searchGroups(groups ?? [], query).filter((g) => !draft.allergy_groups.includes(g.key));
     return (
-      <Sheet open={open} onClose={onClose} label={t('eaters.noEat')} full>
-        <SheetHead left={t('app.back')} onLeft={() => setView('main')}
+      <>
+        <SheetHeader onBack={() => setView('main')}
           title={t('eaters.noEatOf', { name: draft.name.trim() || t('eaters.thisPerson') })} />
         <View style={{ gap: space(5) }}>
           <SearchField value={query} onChange={setQuery} placeholder={t('ob.noEat.search')} label={t('ob.noEat.search')} />
@@ -131,12 +131,12 @@ export function EaterSheet({ open, eater, onClose }: {
           )}
           <Button block onPress={() => setView('main')}>{t('app.done')}</Button>
         </View>
-      </Sheet>
+      </>
     );
-  }
+  };
 
-  return (
-    <Sheet open={open} onClose={onClose} label={eater ? t('eaters.edit') : t('eaters.add')}>
+  const main = () => (
+    <>
       <SheetHead left={t('app.cancel')} onLeft={onClose} title={eater ? t('eaters.edit') : t('eaters.add')} />
       <View style={{ gap: space(5) }}>
         <Input value={draft.name} maxLength={40} autoComplete="off" accessibilityLabel={t('eaters.name')} style={type['title-s']}
@@ -175,6 +175,14 @@ export function EaterSheet({ open, eater, onClose }: {
         </Button>
         {eater && <Button block variant="danger" onPress={() => void remove()}>{t('eaters.remove')}</Button>}
       </View>
+    </>
+  );
+
+  return (
+    <Sheet open={open} onClose={onClose} label={eater ? t('eaters.edit') : t('eaters.add')}>
+      <SheetSteps step={view} depth={view === 'main' ? 0 : 1} full={view === 'exclusions'}>
+        {view === 'main' ? main() : exclusions()}
+      </SheetSteps>
     </Sheet>
   );
 }
