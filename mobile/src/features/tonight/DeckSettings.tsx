@@ -19,7 +19,7 @@ import type { Diet } from '@shared/lib/types.ts';
 import { toggledIn } from '@shared/lib/sets.ts';
 import { AnyIcon, DeckFields, TimeIcon } from '@/components/Choice.tsx';
 import {
-  Avatar, AvatarPair, Button, Chip, ChipRow, Icon, type IconName, List, ListRow, InlineStepper, NumberField, Press, Section, Sheet, SheetHeader, T,
+  Avatar, AvatarPair, Button, Chip, ChipRow, Icon, type IconName, List, ListRow, InlineStepper, NumberField, Press, Section, Sheet, SheetHeader, SheetSteps, T,
 } from '@/components/ui.tsx';
 import { radius, space, touch, selectable, useTheme } from '@/theme/index.tsx';
 import { useDraft } from '@/lib/draft.ts';
@@ -176,13 +176,13 @@ export function DeckSettingsSheet({ open, onClose, title, settings, onApply, tab
   const guests = current.guests;
   const setGuests = (n: number) => onChange({ ...current, guests: Math.max(0, Math.min(MAX_GUESTS, n)) });
 
-  if (view === 'filters') {
-    // A list that only selects: "Done" in the title row takes you back to the
-    // deck, or applies and closes the sheet when it opened straight here.
+  const filters = () => {
+    // Opened from the deck settings, it goes back to them; opened straight
+    // here, "Done" in the title row applies and closes the sheet.
+    const direct = startOn === 'filters' && !moved;
     return (
-      <Sheet open={open} onClose={close} label={t('tonight.filters.heading')}>
-        <SheetHeader title={t('tonight.filters.heading')}
-          onDone={() => (startOn === 'filters' && !moved ? apply() : setView('main'))} />
+      <>
+        <SheetHeader title={t('tonight.filters.heading')} onBack={direct ? undefined : () => setView('main')} onDone={direct ? apply : undefined} />
         <Section label={t('tonight.filters.protein')} flush>
           <ChipRow gap={3}>
             {proteinsForDiet(diet).map((p) => (
@@ -230,9 +230,9 @@ export function DeckSettingsSheet({ open, onClose, title, settings, onApply, tab
         {count > 0 && (
           <Button style={{ marginTop: space(6) }} variant="text" onPress={() => setFilters({})}>{t('tonight.filters.clearAll')}</Button>
         )}
-      </Sheet>
+      </>
     );
-  }
+  };
 
   const whoCard = (key: string, on: boolean, name: string, color: string, onPress: (() => void) | undefined) => (
     <Press key={key} onPress={onPress} disabled={!onPress} accessibilityRole="checkbox" accessibilityLabel={name} accessibilityState={{ checked: on }}
@@ -267,8 +267,8 @@ export function DeckSettingsSheet({ open, onClose, title, settings, onApply, tab
     }),
   ];
 
-  return (
-    <Sheet open={open} onClose={close} label={title}>
+  const main = () => (
+    <>
       <SheetHeader title={title} action={<T color="muted" style={{ marginTop: 6, fontVariant: ['tabular-nums'] }}>{portions(tablePortions(current, table))}</T>} />
       <Section label={t('tonight.whoEating')} flush>
         <View style={{ gap: space(3) }}>
@@ -304,6 +304,14 @@ export function DeckSettingsSheet({ open, onClose, title, settings, onApply, tab
       </Press>
       {error && <Notice style={{ marginTop: space(5) }}>{error}</Notice>}
       <Button block style={{ marginTop: space(6) }} onPress={apply}>{t('tonight.apply')}</Button>
+    </>
+  );
+
+  return (
+    <Sheet open={open} onClose={close} label={view === 'main' ? title : t('tonight.filters.heading')}>
+      <SheetSteps step={view} depth={view === 'main' ? 0 : 1}>
+        {view === 'main' ? main() : filters()}
+      </SheetSteps>
     </Sheet>
   );
 }

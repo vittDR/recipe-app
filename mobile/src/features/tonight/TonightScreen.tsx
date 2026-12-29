@@ -10,8 +10,10 @@ import { useCallback, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useLive } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
+import { type DeckData, loadDeck } from '@shared/lib/deckData.ts';
 import { isMyDeck, useOtherPicks } from '@shared/lib/picks.ts';
 import { recipeTitle } from '@shared/lib/recipeText.ts';
 import { fanPoses, useDealCopy, useDealPace, type FanPose } from '@shared/lib/dealLoader.ts';
@@ -28,7 +30,7 @@ import { RateSheet, Stars } from '@/features/recipes/Rating.tsx';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
 import { DealLoader, preloadPhoto } from './DealLoader.tsx';
 import { DealArt, JoinArt, joinFront } from './DeckArt.tsx';
-import { DeckOpening, openFromCard, ZOOM, type ZoomCard } from './DeckZoom.tsx';
+import { DeckOpening, openFromCard, slideNext, ZOOM, type ZoomCard } from './DeckZoom.tsx';
 import { DeckSettingsBar, DeckSettingsSheet, Notice } from './DeckSettings.tsx';
 import { GlassBadge, PersonProgress, PillDivider, PillGroup, UndoLink } from './parts.tsx';
 import { PickRecipeSheet, RowThumb } from './PickRecipeSheet.tsx';
@@ -140,6 +142,9 @@ export function TonightScreen() {
   // A deck for one, decided: what else was liked in it can be planned, on its evening only.
   const others = useOtherPicks(deck?.status === 'matched' && !isPast && dayMeal?.deck_id === deck.id && isMyDeck(deck, userId) ? deck : null);
   const [planning, setPlanning] = useState(false);
+  // My own deck, all swiped: its picks are read ahead, to slide in whole rather than behind a spinner.
+  const picksDeck = deck && open && !iSwipe && isMyDeck(deck, userId) ? deck.id : null;
+  useLive<DeckData>(picksDeck ? `deck:${picksDeck}` : null, () => loadDeck(picksDeck!, userId!));
   if ((loading && !data) || !diet) return <Screen tabs>{header}<Spinner /></Screen>;
 
   const gap = { gap: space(5) };
@@ -337,7 +342,10 @@ export function TonightScreen() {
                 <T color="muted">{deckSummary ?? ''}</T>
               </View>
             </View>
-            <Button block onPress={() => router.push(`/deck/${deck.id}`)}>{t('picks.see')}</Button>
+            <Button block onPress={() => {
+              slideNext(still);
+              router.push(`/deck/${deck.id}`);
+            }}>{t('picks.see')}</Button>
           </View>
         </Card>
         <Button block variant="text" icon="reset" onPress={() => void resetDeck(deck.id)}>{t('waiting.reset')}</Button>

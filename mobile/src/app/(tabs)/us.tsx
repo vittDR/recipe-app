@@ -1,7 +1,7 @@
 // The Us tab (Me for a household of one): your card first, which opens your account, then the settings
-// behind: the household (where the other members are), Preferences
+// behind: the household (where the other members are, and inviting one), Preferences
 // (us/preferences: allergies, tastes, goals), notifications, app settings and,
-// for catalogue admins, the catalogue; last, alone in the household, the invitation.
+// for catalogue admins, the catalogue.
 import { useCallback, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
@@ -11,7 +11,7 @@ import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
 import { useEaters, useSolo } from '@shared/lib/eaters.ts';
 import { usePeople } from '@shared/lib/people.ts';
-import { Icon, List, ListRow, Press, Screen, TabHeader, T } from '@/components/ui.tsx';
+import { List, ListRow, Press, Screen, TabHeader, T } from '@/components/ui.tsx';
 import { PUSH_BLOCKED, pushProblem, pushState, type PushState } from '@/lib/push';
 import { PushFix } from '@/features/us/PushFix';
 import { YouCard } from '@/features/us/People.tsx';
@@ -72,12 +72,6 @@ export default function Us() {
               meta={t('admin.entryHint')} />
           )}
         </List>
-
-        {members.length < 2 && (
-          <List>
-            <ListRow href="/us/invite" accent chevron={false} icon={<Icon name="plus" color={c['accent-text']} />} title={t('settings.invite')} />
-          </List>
-        )}
       </View>
     </Screen>
   );

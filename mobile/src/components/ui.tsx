@@ -1,18 +1,19 @@
 // Household Warm components for React Native. Colours and sizes come from the tokens only.
 
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import {
   ActivityIndicator, Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput,
-  View, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle,
+  useWindowDimensions, View, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle,
 } from 'react-native';
 import { Image } from 'expo-image';
 import { scheduleOnRN } from 'react-native-worklets';
-import Reanimated, { Easing, FadeIn, FadeOut, interpolateColor, LayoutAnimationConfig, LinearTransition, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
+import Reanimated, { Easing, FadeIn, FadeOut, interpolateColor, LayoutAnimationConfig, LinearTransition, SlideInLeft, SlideInRight, SlideOutLeft, SlideOutRight, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useRouter, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as WebBrowser from 'expo-web-browser';
 import { useI18n } from '@platform/i18n';
 import { radius, selectable, space, touch, type, useTheme, type Colors, type TypeName } from '@/theme/index.tsx';
+import { TAB_BAR } from './Frosted.tsx';
 import { Icon, type IconName } from './Icon.tsx';
 import { useConfirmHost } from './toast.tsx';
 import { recipeEmoji } from '@shared/lib/recipeText.ts';
@@ -418,7 +419,7 @@ export function IconTile({ name, tone = 'accent', size = 40, iconSize = size >= 
 export function ListRow({ icon, title, badge, meta, href, onPress, trailing, chevron = !!href, accent, value, tile, checked, numberOfLines }: {
   /** A node, or with `tile` an icon name. */
   icon?: ReactNode | IconName;
-  /** Pass a string: the row then styles it (bold when there is a meta line). */
+  /** Pass a string: the row then styles it (bold with a tile or a meta line). */
   title: ReactNode;
   /** A tag after the title ("Le plus rapide"); keeps the title's card-heading weight. */
   badge?: ReactNode;
@@ -437,7 +438,7 @@ export function ListRow({ icon, title, badge, meta, href, onPress, trailing, che
   checked?: boolean;
   numberOfLines?: number;
 }) {
-  // A row with a meta line is a card heading: its title is bold, the meta muted under it.
+  // A settings row (a tile) and a row with a meta line are card headings: their title is bold, the meta muted under it.
   const { c } = useTheme();
   const router = useRouter();
   const body = (
@@ -450,7 +451,7 @@ export function ListRow({ icon, title, badge, meta, href, onPress, trailing, che
       <View style={{ flex: 1, minWidth: 0 }}>
         {(() => {
           const text = typeof title === 'string'
-            ? <T numberOfLines={numberOfLines} color={accent ? 'accent-text' : checked ? 'muted' : 'ink'} weight={accent || meta != null ? '600' : undefined}
+            ? <T numberOfLines={numberOfLines} color={accent ? 'accent-text' : checked ? 'muted' : 'ink'} weight={accent || tile || meta != null ? '600' : undefined}
                 style={checked ? { textDecorationLine: 'line-through' } : null}>{title}</T>
             : title;
           return badge
@@ -648,15 +649,18 @@ export function useBack(fallback: Href = '/') {
 /**
  * A scrolling screen on paper: an optional bar (back on the left, `right`),
  * a large title and subtitle, then the content. `back` can name where to go
- * when there's no history. `footer` stays pinned under the scroll (a primary button).
+ * when there's no history. `footer` stays pinned under the scroll (a primary button);
+ * on a tab screen, `floating` floats over it just above the tab bar.
  */
-export function Screen({ title, subtitle, back, right, children, footer, scroll = true, tabs, refreshControl, contentStyle }: {
+export function Screen({ title, subtitle, back, right, children, footer, floating, scroll = true, tabs, refreshControl, contentStyle }: {
   title?: string;
   subtitle?: string;
   back?: boolean | Href;
   right?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
+  /** With `tabs`: the main action, over the content, which fades out under it. */
+  floating?: ReactNode;
   scroll?: boolean;
   /** Leaves room for the floating tab bar. */
   tabs?: boolean;
@@ -667,6 +671,7 @@ export function Screen({ title, subtitle, back, right, children, footer, scroll 
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
   const goBack = useBack(typeof back === 'string' || typeof back === 'object' ? back : '/');
+  const [floatingH, setFloatingH] = useState(0);
   const head = (
     <>
       {(back || right) && (
@@ -682,7 +687,7 @@ export function Screen({ title, subtitle, back, right, children, footer, scroll 
   const padding: ViewStyle = {
     paddingTop: insets.top + space(4),
     paddingHorizontal: space(7),
-    paddingBottom: (footer ? space(7) : insets.bottom + space(7)) + (tabs ? 110 : 0),
+    paddingBottom: floating ? floatingH + space(5) : (footer ? space(7) : insets.bottom + space(7)) + (tabs ? 110 : 0),
   };
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.paper }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -695,6 +700,16 @@ export function Screen({ title, subtitle, back, right, children, footer, scroll 
         <View style={[{ flex: 1 }, padding, contentStyle]}>
           {head}
           {children}
+        </View>
+      )}
+      {floating && (
+        <View pointerEvents="box-none" onLayout={(e) => setFloatingH(e.nativeEvent.layout.height)}
+          style={{
+            position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: space(7), paddingTop: space(9),
+            paddingBottom: insets.bottom + TAB_BAR.bottom + TAB_BAR.height + space(4),
+            backgroundImage: `linear-gradient(to top, ${c.paper} 0%, ${c.paper} 70%, ${c.paper}00 100%)`,
+          }}>
+          {floating}
         </View>
       )}
       {footer && <View style={{ paddingHorizontal: space(7), paddingTop: space(4), paddingBottom: insets.bottom + space(5), gap: space(3) }}>{footer}</View>}
@@ -942,6 +957,63 @@ export function Stepper({ value, onChange, step, min, max, unit, label, format }
   );
 }
 
+/** Scrolls the sheet around back to its top (a new step starts there). */
+const SheetTop = createContext<() => void>(() => undefined);
+
+/** A step of a sheet sliding in, as long as the app's screens take. */
+const STEP_MS = 280;
+
+/**
+ * The steps of one sheet (a list, then the calendar for one of its rows): a
+ * deeper step slides in from the right and back out to the right, the one
+ * before it leaving to the left, while the sheet grows or shrinks to the new
+ * step's height. Never swap a sheet's content without it.
+ */
+export function SheetSteps({ step, depth, full, children }: {
+  /** Which step is showing. */
+  step: string;
+  /** How deep it is: 0 for the first, 1 for one opened from it. */
+  depth: number;
+  /** At least a full sheet's height: a step with a search, whose results come and go. */
+  full?: boolean;
+  children: ReactNode;
+}) {
+  const { height: screen } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  // Sheet's own 90 %, less its grabber and the safe area.
+  const minHeight = full ? screen * 0.9 - (space(3) + 5 + space(4)) - insets.bottom : undefined;
+  const toTop = useContext(SheetTop);
+  // The height shown; -1 (its own) until the first step is measured.
+  const h = useSharedValue(-1);
+  const style = useAnimatedStyle(() => ({ height: h.get() < 0 ? 'auto' : h.get() }));
+  const first = useRef(step);
+  useEffect(() => {
+    if (first.current === step) return;
+    first.current = step;
+    toTop();
+  }, [step, toTop]);
+  // A step always comes from, and leaves to, its own side: no direction to
+  // remember, which a leaving view would read too late.
+  const [enter, exit] = depth > 0 ? [SlideInRight, SlideOutRight] : [SlideInLeft, SlideOutLeft];
+  const ease = Easing.out(Easing.cubic);
+  return (
+    // Out to the sheet's edges, so a step slides past them rather than being cut at the padding.
+    <Reanimated.View style={[{ marginHorizontal: -space(7), marginBottom: -space(7), overflow: 'hidden' }, style]}>
+      <LayoutAnimationConfig skipEntering>
+        <Reanimated.View key={step} entering={enter.duration(STEP_MS).easing(ease)} exiting={exit.duration(STEP_MS).easing(ease)}
+          onLayout={(e) => {
+            const { height } = e.nativeEvent.layout;
+            h.set(h.get() < 0 ? height : withTiming(height, { duration: STEP_MS, easing: ease }));
+          }}
+          // The room under it is for the last card's or button's shadow, which the clipping would cut.
+          style={{ minHeight, paddingHorizontal: space(7), paddingBottom: space(8) }}>
+          {children}
+        </Reanimated.View>
+      </LayoutAnimationConfig>
+    </Reanimated.View>
+  );
+}
+
 /**
  * A sheet that slides up from the bottom over a scrim. Tap the scrim, drag
  * the grabber down or use the system back to close it.
@@ -964,6 +1036,8 @@ export function Sheet({ open, onClose, onClosed, children, label, full }: {
   /** The native modal up: false once the slide down ends, then unmounted when iOS says it's dismissed. */
   const [presented, setPresented] = useState(open);
   const shownChildren = useRef(children);
+  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [toTop] = useState(() => () => scroller.current?.scrollTo({ y: 0, animated: false }));
   if (open) shownChildren.current = children;
   const y = useRef(new Animated.Value(1)).current;
   const openRef = useRef(open);
@@ -1034,8 +1108,8 @@ export function Sheet({ open, onClose, onClosed, children, label, full }: {
             style={{ alignItems: 'center', paddingTop: space(3), paddingBottom: space(4) }}>
             <View style={{ width: 36, height: 5, borderRadius: 3, backgroundColor: c['line-strong'] }} />
           </View>
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: space(7), paddingBottom: insets.bottom + space(7) }}>
-            {open ? children : shownChildren.current}
+          <ScrollView ref={scroller} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: space(7), paddingBottom: insets.bottom + space(7) }}>
+            <SheetTop.Provider value={toTop}>{open ? children : shownChildren.current}</SheetTop.Provider>
           </ScrollView>
         </Animated.View>
       </KeyboardAvoidingView>
@@ -1043,9 +1117,11 @@ export function Sheet({ open, onClose, onClosed, children, label, full }: {
   );
 }
 
-/** The title of a sheet and an optional line under it. */
-export function SheetHeader({ title, subtitle, action, onDone, onClose }: {
+/** The title of a sheet and an optional line under it; for a step inside the sheet, back above it on the left. */
+export function SheetHeader({ title, subtitle, action, onBack, onDone, onClose }: {
   title: ReactNode; subtitle?: ReactNode; action?: ReactNode;
+  /** Back to the sheet's step before: top left, over the title, as on a screen. */
+  onBack?: () => void;
   /** A "Done" text button on the right, in place of `action`. */
   onDone?: () => void;
   /** A round ✕ on the right, for a sheet with nothing to confirm (read-only), in place of `action`. */
@@ -1053,7 +1129,7 @@ export function SheetHeader({ title, subtitle, action, onDone, onClose }: {
 }) {
   const { t } = useI18n();
   const { c } = useTheme();
-  return (
+  const head = (
     <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: space(4), marginBottom: space(5) }}>
       <View style={{ flex: 1 }}>
         {typeof title === 'string' ? <T v="title-s" accessibilityRole="header">{title}</T> : title}
@@ -1066,6 +1142,15 @@ export function SheetHeader({ title, subtitle, action, onDone, onClose }: {
             <Icon name="x" size={15} strokeWidth={2.4} color={c['ink-2']} />
           </Press>
         ) : action}
+    </View>
+  );
+  if (!onBack) return head;
+  return (
+    <View>
+      <View style={{ alignItems: 'flex-start', marginLeft: -space(2), marginBottom: space(3) }}>
+        <IconButton name="back" filled label={t('app.back')} onPress={onBack} />
+      </View>
+      {head}
     </View>
   );
 }

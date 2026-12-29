@@ -6,9 +6,9 @@
 
 import { useEffect, useRef, type RefObject } from 'react';
 import { usePathname } from 'expo-router';
-import { Tabs, type BottomTabBarProps } from 'expo-router/tabs';
+import { Tabs, type BottomTabBarProps, type BottomTabNavigationOptions } from 'expo-router/tabs';
 import { GlassView } from 'expo-glass-effect';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Dimensions, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useI18n } from '@platform/i18n';
@@ -17,7 +17,7 @@ import { useSolo } from '@shared/lib/eaters.ts';
 import { GLASS, TAB_BAR } from '@/components/Frosted.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { useSlidingThumb } from '@/components/ui.tsx';
-import { backToTonight, crossfading } from '@/features/tonight/DeckZoom.tsx';
+import { backToTonight, tabSwitch } from '@/features/tonight/DeckZoom.tsx';
 import { space, type, useTheme } from '@/theme/index.tsx';
 
 /** A render error in a tab: a retry screen in its place. */
@@ -115,6 +115,26 @@ function TabSwipe({ navRef, children }: { navRef: RefObject<TabNav | null>; chil
   );
 }
 
+/**
+ * Ce soir and a deck's picks push each other sideways, a full screen's width.
+ * Both move: the tabs draw the screen that is leaving under the other one, so
+ * it couldn't slide away over it.
+ */
+const SLIDE: BottomTabNavigationOptions = {
+  animation: 'shift',
+  transitionSpec: { animation: 'timing', config: { duration: 280, easing: Easing.out(Easing.cubic) } },
+  sceneStyleInterpolator: ({ current }) => {
+    const { width } = Dimensions.get('window');
+    return { sceneStyle: { transform: [{ translateX: current.progress.interpolate({ inputRange: [-1, 0, 1], outputRange: [-width, 0, width] }) }] } };
+  },
+};
+
+/** The switch under way (DeckZoom.tsx), else `usual`. */
+const switchOptions = (usual: BottomTabNavigationOptions): BottomTabNavigationOptions => {
+  const how = tabSwitch();
+  return how === 'slide' ? SLIDE : how === 'fade' ? { animation: 'fade' } : usual;
+};
+
 export default function TabsLayout() {
   const { c } = useTheme();
   const navRef = useRef<TabNav>(null);
@@ -122,11 +142,11 @@ export default function TabsLayout() {
     <TabSwipe navRef={navRef}>
       <Tabs tabBar={(props) => <TabBar {...props} navRef={navRef} />}
         screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: c.paper }, animation: 'shift' }}>
-        {/* Back from a deck that went into its card: Ce soir fades in around it rather than shifting. */}
-        {TABS.map((tab) => <Tabs.Screen key={tab.name} name={tab.name} options={() => (crossfading() ? { animation: 'fade' } : {})} />)}
+        {/* Back from a deck that went into its card, Ce soir fades in around it; to and from its picks, they slide. */}
+        {TABS.map((tab) => <Tabs.Screen key={tab.name} name={tab.name} options={() => switchOptions({})} />)}
         {/* Not href: null. Expo Router redirects away from a focused hidden tab,
             which bounced every deck straight back to Ce soir. TabBar only draws TABS. */}
-        <Tabs.Screen name="deck/[id]" options={() => ({ animation: crossfading() ? 'fade' : 'none' })} />
+        <Tabs.Screen name="deck/[id]" options={() => switchOptions({ animation: 'none' })} />
       </Tabs>
     </TabSwipe>
   );

@@ -20,6 +20,7 @@ import { refreshPushToken, watchPushToken } from '@/lib/push';
 import { registerServiceWorker } from '@/lib/serviceWorker';
 import '@/lib/webStyles';
 import { useSharedRecipe } from '@/lib/share.ts';
+import { useDevicePlace } from '@shared/lib/region.ts';
 import { appPath } from '@shared/lib/text.ts';
 import { space, ThemeProvider, useTheme } from '@/theme/index.tsx';
 
@@ -157,6 +158,9 @@ function Gate() {
     void refreshPushToken().catch(() => undefined);
     return watchPushToken();
   }, [signedIn]);
+
+  // The household's time zone and region follow its owner's device.
+  useDevicePlace();
 
   // A link or text shared from another app opens the new-recipe screen.
   useSharedRecipe(onboarded);
