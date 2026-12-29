@@ -93,7 +93,9 @@ function Gate() {
   const [bannerHeight, setBannerHeight] = useState(0);
   const pathname = usePathname();
   const router = useRouter();
-  const target = gateTarget(session, pathname);
+  // Signing out from the app: back to the landing page while the screen left
+  // still has its data. The protected screens close (and go blank) only after.
+  const target = session.leaving ? '/welcome' : gateTarget(session, pathname);
 
   // While the session loads, the protected screens are closed and Expo Router
   // shows another one: once it's known, go where the app was opened at (a
@@ -195,9 +197,16 @@ function Gate() {
       <Stack screenOptions={WEB
         ? { headerShown: false, animation: 'none', cardStyle: { flex: 1, backgroundColor: c.paper } } as object
         : { headerShown: false, contentStyle: { backgroundColor: c.paper } }}>
-        <Stack.Screen name="welcome" options={FADE} />
-        <Stack.Screen name="install" options={SLIDE} />
-        <Stack.Screen name="signin" options={SLIDE} />
+        {/*
+          Closed once onboarded, so none stays in the history under the app
+          (going back from welcome after signing out would open sign-in).
+          Welcome takes over as a pop: the screen left slides out to the right.
+        */}
+        <Stack.Protected guard={!onboarded || session.leaving}>
+          <Stack.Screen name="welcome" options={{ ...FADE, animationTypeForReplace: 'pop' }} />
+          <Stack.Screen name="install" options={SLIDE} />
+          <Stack.Screen name="signin" options={SLIDE} />
+        </Stack.Protected>
         <Stack.Screen name="join/index" options={SLIDE} />
         <Stack.Screen name="join/[code]" options={SLIDE} />
         <Stack.Protected guard={signedIn}>
@@ -214,7 +223,8 @@ function Gate() {
           <Stack.Screen name="sighting" options={WEB ? SLIDE : { presentation: 'modal' }} />
         </Stack.Protected>
       </Stack>
-      {(!booted || session.loading || (target && target !== pathname)) && (
+      {/* Not when signing out: it would hide the slide back to welcome. */}
+      {(!booted || session.loading || (!session.leaving && target && target !== pathname)) && (
         <View style={StyleSheet.absoluteFill}><Spinner full /></View>
       )}
       {unavailable && (

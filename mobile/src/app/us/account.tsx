@@ -14,6 +14,16 @@ export default function UsAccount() {
   const { session, members, signOut } = useSession();
   const [open, setOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+
+  const leave = async () => {
+    setSigningOut(true);
+    // The loader runs until the landing page has slid back in.
+    if (await signOut({ slide: true }).catch(() => false)) return;
+    // Still signed in (offline): say so.
+    toast(t('app.error'));
+    setSigningOut(false);
+  };
 
   const remove = async () => {
     const alone = members.length <= 1;
@@ -24,7 +34,7 @@ export default function UsAccount() {
     try {
       await deleteAccount();
       // The account is gone: drop the session here too; the gate goes back to the start.
-      await signOut().catch(() => {});
+      if (!(await signOut({ slide: true }).catch(() => false))) setDeleting(false);
     } catch {
       toast(t('app.error'));
       setDeleting(false);
@@ -32,19 +42,21 @@ export default function UsAccount() {
   };
 
   return (
-    <Screen back="/us" title={t('us.account')}>
+    // Deleting the account stays quiet at the bottom of the screen, away from signing out (it asks first).
+    <Screen back="/us" title={t('us.account')} footer={(
+      <Button block variant="text" loading={deleting} disabled={signingOut} accessibilityLabel={t('us.deleteAccount')} onPress={() => void remove()}>
+        <T v="callout" color="muted" weight="500">{t('us.deleteAccount')}</T>
+      </Button>
+    )}>
       <List style={{ marginTop: space(6) }}>
         <ListRow key="email" tile="plain" icon="mail" title={t('us.email')} meta={session?.user.email} />
         <ListRow key="password" tile="plain" icon="key" title={t('us.changePassword')}
           chevron onPress={() => setOpen(true)} />
       </List>
-      {/* Signing out is a tertiary action (terracotta text); deleting the account stays quiet under it (it asks first). */}
-      <View style={{ gap: space(3), marginTop: space(7) }}>
-        <Button block variant="text" onPress={() => void signOut()}>{t('us.signOut')}</Button>
-        <Button variant="text" disabled={deleting} onPress={() => void remove()}>
-          <T v="callout" color="muted" weight="500">{t('us.deleteAccount')}</T>
-        </Button>
-      </View>
+      {/* Signing out is a tertiary action (terracotta text). */}
+      <Button block variant="text" loading={signingOut} disabled={deleting} onPress={() => void leave()} style={{ marginTop: space(7) }}>
+        {t('us.signOut')}
+      </Button>
       <PasswordSheet open={open} onClose={() => setOpen(false)} />
     </Screen>
   );

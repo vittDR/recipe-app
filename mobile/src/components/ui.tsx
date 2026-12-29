@@ -74,7 +74,7 @@ export function Press({ onPress, disabled, style, children, accessibilityLabel, 
   children: ReactNode;
   accessibilityLabel?: string;
   accessibilityRole?: 'button' | 'link' | 'checkbox' | 'switch' | 'tab' | 'radio' | 'menuitem';
-  accessibilityState?: { checked?: boolean; selected?: boolean; disabled?: boolean };
+  accessibilityState?: { checked?: boolean; selected?: boolean; disabled?: boolean; busy?: boolean };
   hitSlop?: number;
 }) {
   return (
@@ -95,11 +95,13 @@ export function Press({ onPress, disabled, style, children, accessibilityLabel, 
 /** `inCard`: the secondary on a white card, where a white button would vanish. */
 export type ButtonVariant = 'primary' | 'dark' | 'secondary' | 'inCard' | 'iris' | 'sage' | 'text' | 'danger';
 
-export function Button({ variant = 'primary', block, small, disabled, onPress, icon, strokeWidth, children, accessibilityLabel, style }: {
+export function Button({ variant = 'primary', block, small, disabled, loading, onPress, icon, strokeWidth, children, accessibilityLabel, style }: {
   variant?: ButtonVariant;
   block?: boolean;
   small?: boolean;
   disabled?: boolean;
+  /** The action is running: a spinner takes the label's place and taps do nothing. */
+  loading?: boolean;
   onPress?: () => void;
   icon?: IconName;
   /** The icon's stroke, where a page draws heavier (the recipe page: 2.5). */
@@ -122,7 +124,8 @@ export function Button({ variant = 'primary', block, small, disabled, onPress, i
   const l: { bg?: string; fg: string; shadow?: string; border?: string } = disabled && variant !== 'text' && variant !== 'danger' ? { bg: c.line, fg: c.faint } : look[variant];
   const plain = variant === 'text' || variant === 'danger';
   return (
-    <Press onPress={onPress} disabled={disabled} accessibilityLabel={accessibilityLabel}
+    <Press onPress={onPress} disabled={disabled || loading} accessibilityState={loading ? { busy: true, disabled: true } : undefined}
+      accessibilityLabel={accessibilityLabel ?? (loading && typeof children === 'string' ? children : undefined)}
       style={[{
         flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space(3),
         minHeight: small ? 36 : plain ? touch : 52,
@@ -133,8 +136,8 @@ export function Button({ variant = 'primary', block, small, disabled, onPress, i
         borderWidth: l.border ? StyleSheet.hairlineWidth * 2 : 0, borderColor: l.border,
         alignSelf: block ? 'stretch' : 'auto',
       }, style]}>
-      {icon && <Icon name={icon} size={20} color={l.fg} strokeWidth={strokeWidth} />}
-      {typeof children === 'string' ? (
+      {icon && !loading && <Icon name={icon} size={20} color={l.fg} strokeWidth={strokeWidth} />}
+      {loading ? <ActivityIndicator color={l.fg} /> : typeof children === 'string' ? (
         <Text style={[small || plain ? type.callout : type.body, { color: l.fg, fontWeight: small ? '700' : plain ? '500' : '600' },
           plain ? { fontSize: 15 } : null]}>{children}</Text>
       ) : children}
