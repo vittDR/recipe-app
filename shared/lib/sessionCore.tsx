@@ -73,6 +73,8 @@ export interface SessionOptions {
 }
 
 const SIGN_OUT_GRACE_MS = 4000;
+/** Long enough for the slide back to the landing page (iOS and the web's stack take about half a second). */
+const LEAVE_MS = 700;
 
 export function SessionCoreProvider({ options, children }: { options: SessionOptions; children: ReactNode }) {
   const { devSignIn, beforeSignOut } = options;
@@ -81,6 +83,10 @@ export function SessionCoreProvider({ options, children }: { options: SessionOpt
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<SessionData>(EMPTY);
   const [error, setError] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState(false);
+  // While signOut({ slide: true }) runs: what the session holds stays on
+  // screen until the slide is over, and `out` says the sign-out went through.
+  const hold = useRef<{ out: boolean } | null>(null);
   // Loads overlap (start, sign-in/out events, realtime, refresh): only the latest one started lands.
   const seq = useRef(0);
   // Whose data `data` is, so a failed load never keeps another account's.
@@ -137,6 +143,10 @@ export function SessionCoreProvider({ options, children }: { options: SessionOpt
       await load(current?.user.id ?? null);
     });
     const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      if (event === 'SIGNED_OUT' && hold.current) {
+        hold.current.out = true;
+        return;
+      }
       setSession(s);
       if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') void load(s?.user.id ?? null);
     });
@@ -174,24 +184,43 @@ export function SessionCoreProvider({ options, children }: { options: SessionOpt
     };
     return {
       loading,
+      leaving,
       session,
       userId,
       ...data,
       error,
       partners: members.filter((m) => m.user_id !== userId),
       refresh: () => load(userId),
-      signOut: async () => {
+      signOut: async ({ slide = false } = {}) => {
         // Bounded: offline, it must not keep the person signed in.
         if (beforeSignOut) await Promise.race([beforeSignOut().catch(() => undefined), wait(SIGN_OUT_GRACE_MS)]);
-        try {
-          await supabase.auth.signOut();
-        } finally {
-          // This device's copies of the household, and grocery changes not
-          // sent yet: the next account here must not see or send them.
+        // This device's copies of the household, and grocery changes not
+        // sent yet: the next account here must not see or send them.
+        const clear = () => {
           clearListQueues();
           clearHouseholdCache();
           clearLiveMemory();
+        };
+        const held = slide ? { out: false } : null;
+        hold.current = held;
+        let done = false;
+        try {
+          const { error: err } = await supabase.auth.signOut();
+          done = !err;
+        } finally {
+          clear();
+          if (held?.out) {
+            setLeaving(true);
+            await wait(LEAVE_MS);
+            // Again: the screens were still up during the slide and may have saved something.
+            clear();
+            setSession(null);
+            void load(null);
+            setLeaving(false);
+          }
+          hold.current = null;
         }
+        return held ? held.out : done;
       },
       saveLocale: async (locale: Locale) => {
         if (!userId) return;
@@ -202,7 +231,7 @@ export function SessionCoreProvider({ options, children }: { options: SessionOpt
       memberColor,
       memberPerson: (id) => ({ id, name: memberName(id), color: memberColor(id) }),
     };
-  }, [loading, session, userId, data, error, load, beforeSignOut, muted, me, partner]);
+  }, [loading, leaving, session, userId, data, error, load, beforeSignOut, muted, me, partner]);
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

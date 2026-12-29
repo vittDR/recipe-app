@@ -24,7 +24,14 @@ export interface SessionState {
   /** Other members of the household. */
   partners: Member[];
   refresh: () => Promise<void>;
-  signOut: () => Promise<void>;
+  /**
+   * Signs out; resolves to false when it didn't go through (offline). `slide`:
+   * from inside the app, the gate first slides back to the landing page
+   * (`leaving`), and what the session holds is dropped once it's there.
+   */
+  signOut: (options?: { slide?: boolean }) => Promise<boolean>;
+  /** Signed out, with the slide back to the landing page still running. */
+  leaving: boolean;
   /**
    * Saves the language the person picked in settings on their profile (pushes
    * are written in it). Only then: each device keeps its own language, and two

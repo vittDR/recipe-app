@@ -54,6 +54,7 @@ Every interaction answers the touch. Nothing changes on screen without a visible
 - **Every change of screen or state is animated:** screens slide in and out, sheets rise, items appear and leave. No hard cuts.
   - Steps of one flow (onboarding up to the taste quiz) slide in from the right and back out to the right.
   - A new flow (the taste quiz, the end of onboarding) and landing screens (welcome, the app after onboarding) fade.
+  - Signing out (or deleting the account) shows a loader in its button, then goes back to welcome: the screen slides out to the right.
   - Back always looks like back: the screen leaves to the right, even when the step before wasn't in the history.
   - The app's own screens slide in from the right, on phones and on the web alike.
   - A running deck grows out of its card on Ce soir: Ce soir fades to paper around the card, which grows into the top card while the rest of the deck rises in. Ce soir in the tab bar puts it back: the card shrinks into its place and Ce soir fades in around it. A deck just dealt opens with the deal loader's reveal instead.
