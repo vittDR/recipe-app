@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import {
   ActivityIndicator, Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput,
-  View, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle,
+  useWindowDimensions, View, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle,
 } from 'react-native';
 import { Image } from 'expo-image';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -966,13 +966,19 @@ const STEP_MS = 280;
  * before it leaving to the left, while the sheet grows or shrinks to the new
  * step's height. Never swap a sheet's content without it.
  */
-export function SheetSteps({ step, depth, children }: {
+export function SheetSteps({ step, depth, full, children }: {
   /** Which step is showing. */
   step: string;
   /** How deep it is: 0 for the first, 1 for one opened from it. */
   depth: number;
+  /** At least a full sheet's height: a step with a search, whose results come and go. */
+  full?: boolean;
   children: ReactNode;
 }) {
+  const { height: screen } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  // Sheet's own 90 %, less its grabber and the safe area.
+  const minHeight = full ? screen * 0.9 - (space(3) + 5 + space(4)) - insets.bottom : undefined;
   const toTop = useContext(SheetTop);
   // The height shown; -1 (its own) until the first step is measured.
   const h = useSharedValue(-1);
@@ -997,7 +1003,7 @@ export function SheetSteps({ step, depth, children }: {
             h.set(h.get() < 0 ? height : withTiming(height, { duration: STEP_MS, easing: ease }));
           }}
           // The room under it is for the last card's or button's shadow, which the clipping would cut.
-          style={{ paddingHorizontal: space(7), paddingBottom: space(8) }}>
+          style={{ minHeight, paddingHorizontal: space(7), paddingBottom: space(8) }}>
           {children}
         </Reanimated.View>
       </LayoutAnimationConfig>
