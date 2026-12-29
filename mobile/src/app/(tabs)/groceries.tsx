@@ -392,7 +392,7 @@ export default function GroceriesScreen() {
         onListByProduct={onListByProduct} onAdd={add} onChange={change} onRemove={remove} />
       <CreateItemSheet name={creating} catalog={catalog} isAdmin={isAdmin} onClose={() => setCreating(null)} onCreate={create}
         onUseExisting={(p) => { setCreating(null); setQuery(productName(p, locale)); if (!onListByProduct.has(p.id)) add(p, typedFor(p)); }} />
-      <ItemSheet item={openItem} catalog={catalog} onClose={() => setOpenId(null)} onClosed={afterClose} onChange={change} onRemove={remove}
+      <ItemSheet item={openItem} line={cost?.lines.find((l) => l.key === openId)} catalog={catalog} onClose={() => setOpenId(null)} onClosed={afterClose} onChange={change} onRemove={remove}
         onMoved={() => void reloadAll()} prices={prices} own={own} sightingVersion={sightingVersion}
         onSighting={(item, product) => {
           backToPrices.current = false;

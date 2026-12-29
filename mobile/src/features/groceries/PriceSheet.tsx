@@ -9,7 +9,7 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
-import type { CostLine, ListCost, PriceRange } from '@logic/prices.ts';
+import { isMeasured, type CostLine, type ListCost, type PriceRange } from '@logic/prices.ts';
 import { useI18n } from '@platform/i18n';
 import { PRICES_SOURCE_URL, type Prices } from '@shared/lib/prices.ts';
 import { Frosted } from '@/components/Frosted.tsx';
@@ -85,8 +85,9 @@ export function PriceSheet({ open, onClose, onClosed, cost, prices, amountOf, ca
 
   const row = (l: CostLine, first: boolean) => {
     const amount = amountOf(l.key);
-    // Left out for want of a price, rather than for an amount its price can't cost.
-    const addable = !l.price && canPrice(l.key);
+    // Left out for want of a price, or of one that fits its unit; not for an
+    // amount no price can cost (no quantity, a unit typed by someone).
+    const addable = !l.cost && canPrice(l.key) && (!l.price || isMeasured(l.amount));
     const price = l.cost && prices ? prices.format(l.cost) : '—';
     const spoken = l.cost ? price : addable ? t('prices.addPrice') : t('prices.notInTotal');
     return (

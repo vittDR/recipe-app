@@ -6,7 +6,7 @@
 // Like every price feature, hidden unless usePrices() returns something (the
 // household's market has prices: France today, not the US).
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { HouseholdPrice, PriceUnit } from '@logic/prices.ts';
+import type { HouseholdPrice, OwnPriceUnit, PriceUnit } from '@logic/prices.ts';
 import { overpassQuery, storesFromNominatim, storesFromOverpass, type ScannedProduct, type Store } from '@logic/sightings.ts';
 import { useSession } from '@platform/session';
 import { supabase } from '@platform/supabase';
@@ -20,7 +20,7 @@ export interface HouseholdPrices {
   /** By product id. */
   byProduct: Map<string, HouseholdPrice>;
   /** Sets the household's price for a product, or removes it (null). */
-  set: (productId: string, unit: PriceUnit, price: number | null) => Promise<boolean>;
+  set: (productId: string, unit: OwnPriceUnit, price: number | null) => Promise<boolean>;
   /** Hides the "send a price check" card for a product, for good. */
   dismissNudge: (productId: string) => Promise<void>;
   reload: () => void;
@@ -52,7 +52,7 @@ export function useHouseholdPrices(enabled: boolean): HouseholdPrices {
     if (hid) writeCache(cacheKey(hid), next);
   }, [hid]);
 
-  const set = useCallback(async (productId: string, unit: PriceUnit, price: number | null) => {
+  const set = useCallback(async (productId: string, unit: OwnPriceUnit, price: number | null) => {
     if (!hid) return false;
     const before = rows;
     const old = rows.find((r) => r.product_id === productId);

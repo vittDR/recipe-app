@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  differsFromReference, householdPrice, perUnitOfPack, priceFromText, priceUnitOf,
+  differsFromReference, householdPrice, linePrice, ownPriceUnit, perUnitOfPack, priceFromText, priceUnitOf,
   formatPriceRange, isUsable, priceTier, listCost, packsFor, priceIndex, pricesShown, quantityIn, recipeCost,
   type CostInput, type ProductPrice,
 } from '../prices.ts';
@@ -188,11 +188,49 @@ test('a shampoo the household priced adds to the total, never towards coverage; 
   assert.equal(without.unpriced, 0);
 });
 
+test('a new price is per the unit on the list', () => {
+  assert.equal(ownPriceUnit('bottle', 'piece'), 'bottle');
+  assert.equal(ownPriceUnit('pack', 'kg'), 'pack');
+  assert.equal(ownPriceUnit('g', 'piece'), 'kg');
+  assert.equal(ownPriceUnit('cl', 'kg'), 'l');
+  assert.equal(ownPriceUnit('piece', 'kg'), 'piece');
+  // None, or one typed by someone: the product's.
+  assert.equal(ownPriceUnit(null, 'kg'), 'kg');
+  assert.equal(ownPriceUnit('dozen', 'l'), 'l');
+});
+
+test('a price per container costs that container, whole, or by its size when known', () => {
+  const own = { product_id: 'p', unit: 'bottle' as const, price: 3.5, nudge_dismissed: false };
+  const alone = linePrice({ quantity: 2, unit: 'bottle' }, {}, null, own);
+  const cost = (amount: CostInput['amount'], p: ProductPrice | null) => listCost([{ key: 'a', name: 'A', amount, price: p, counts: true }]).lines[0].cost;
+  assert.deepEqual(cost({ quantity: 2, unit: 'bottle' }, alone), { low: 7, high: 7 });
+  assert.deepEqual(cost({ quantity: 1.5, unit: 'bottle' }, alone), { low: 7, high: 7 });
+  // Another container, or a volume: no guess.
+  assert.equal(cost({ quantity: 1, unit: 'pack' }, alone), null);
+  assert.equal(cost({ quantity: 200, unit: 'ml' }, alone), null);
+  // 2 € a pack of 500 g: also costs 400 g.
+  const ref = price({ unit: 'kg', median: 3, pack_size: 0.5 });
+  const pack = { ...own, unit: 'pack' as const, price: 2 };
+  for (const amount of [{ quantity: 1, unit: 'pack' }, { quantity: 400, unit: 'g' }]) {
+    const p = linePrice(amount, {}, ref, pack)!;
+    assert.equal(p.source, 'household');
+    assert.deepEqual(cost(amount, p), { low: 2, high: 2 });
+  }
+  // Loose, no size: the reference where the household's price doesn't fit.
+  const loose = price({ unit: 'kg', median: 3, pack_size: null });
+  assert.equal(linePrice({ quantity: 400, unit: 'g' }, {}, loose, pack), loose);
+  assert.equal(linePrice({ quantity: 1, unit: 'pack' }, {}, loose, pack)!.source, 'household');
+});
+
 test('your price differs when it is outside the range shown', () => {
-  assert.ok(!differsFromReference({ unit: 'kg', price: 2.15 }, { unit: 'kg', median: 2 }));
-  assert.ok(differsFromReference({ unit: 'kg', price: 2.5 }, { unit: 'kg', median: 2 }));
-  assert.ok(differsFromReference({ unit: 'kg', price: 1.5 }, { unit: 'kg', median: 2 }));
-  assert.ok(!differsFromReference({ unit: 'piece', price: 9 }, { unit: 'kg', median: 2 }));
+  const mine = (unit: 'kg' | 'piece' | 'pack', p: number) => ({ product_id: 'p', unit, price: p, nudge_dismissed: false });
+  assert.ok(!differsFromReference(mine('kg', 2.15), price({ unit: 'kg', median: 2 })));
+  assert.ok(differsFromReference(mine('kg', 2.5), price({ unit: 'kg', median: 2 })));
+  assert.ok(differsFromReference(mine('kg', 1.5), price({ unit: 'kg', median: 2 })));
+  assert.ok(!differsFromReference(mine('piece', 9), price({ unit: 'kg', median: 2 })));
+  // A pack of a known size compares too: 500 g at 1 € is 2 €/kg.
+  assert.ok(!differsFromReference(mine('pack', 1), price({ unit: 'kg', median: 2, pack_size: 0.5 })));
+  assert.ok(differsFromReference(mine('pack', 2), price({ unit: 'kg', median: 2, pack_size: 0.5 })));
 });
 
 test('what a household item is priced by', () => {

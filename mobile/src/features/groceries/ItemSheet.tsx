@@ -10,7 +10,10 @@
 //   Once the household sent a check for it, "Check sent" until the import
 //   brings a reference.
 // - Your price: typed in the line itself; while set, it's what the pill and
-//   the Estimated prices sheet use, and the reference dims.
+//   the Estimated prices sheet use, and the reference dims. It's per the unit
+//   the item is on the list in (ownPriceUnit: 1 bottle, per bottle), and kept
+//   with that unit for the household. One that can't cost the amount as it's
+//   now written gives way to the reference, or to a new price.
 // - Under the card, once a price is saved and there's no reference or the two
 //   clearly differ (logic/prices.ts, differsFromReference), a card asking for
 //   a price check, until it's closed for that item.
@@ -19,7 +22,7 @@ import { StyleSheet, TextInput, View } from 'react-native';
 import Reanimated from 'react-native-reanimated';
 import { isSupported as canCheckPrices } from 'expo-text-extractor';
 import { parseSectionKey, storeKey } from '@logic/groceries.ts';
-import { differsFromReference, priceUnitOf, type PriceUnit } from '@logic/prices.ts';
+import { differsFromReference, isMeasured, ownPriceUnit, priceUnitOf, type CostLine, type OwnPriceUnit } from '@logic/prices.ts';
 import { unitsFor, type Product } from '@logic/products.ts';
 import { useI18n } from '@platform/i18n';
 import { supabase } from '@platform/supabase';
@@ -27,15 +30,18 @@ import { useLastSighting, type HouseholdPrices } from '@shared/lib/householdPric
 import { UNPRICED_AISLES, type Prices } from '@shared/lib/prices.ts';
 import type { GroceryCatalog } from '@shared/lib/products.ts';
 import { useRegion } from '@shared/lib/region.ts';
+import { useAmount } from '@shared/lib/units.ts';
 import { Button, Chip, ChipRow, Icon, IconTile, ITEM, Press, Section, Sheet, T, Tag, type IconName } from '@/components/ui.tsx';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
 import { AmountControl, type Amount } from './GroceryControls.tsx';
 import { sectionKeyOf, useSectionTitle, type ListItem } from './GrocerySheets.tsx';
 
 export function ItemSheet({
-  item, catalog, onClose, onClosed, onChange, onRemove, onMoved, prices, own, sightingVersion, onSighting,
+  item, line, catalog, onClose, onClosed, onChange, onRemove, onMoved, prices, own, sightingVersion, onSighting,
 }: {
   item: ListItem | null;
+  /** The item's line in the list's cost. */
+  line: CostLine | undefined;
   catalog: GroceryCatalog | null;
   onClose: () => void;
   onClosed?: () => void;
@@ -78,7 +84,7 @@ export function ItemSheet({
             </View>
           </Section>
 
-          <Details key={item.id} item={item} product={product} catalog={catalog} onMoved={onMoved} prices={priced ? prices : null}
+          <Details key={item.id} item={item} line={line} product={product} catalog={catalog} onMoved={onMoved} prices={priced ? prices : null}
             own={own} sent={sent} onSighting={() => product && onSighting(item, product)} />
         </>
       )}
@@ -86,8 +92,9 @@ export function ItemSheet({
   );
 }
 
-function Details({ item, product, catalog, onMoved, prices, own, sent, onSighting }: {
+function Details({ item, line, product, catalog, onMoved, prices, own, sent, onSighting }: {
   item: ListItem;
+  line: CostLine | undefined;
   product: Product | undefined;
   catalog: GroceryCatalog | null;
   onMoved: () => void;
@@ -97,6 +104,7 @@ function Details({ item, product, catalog, onMoved, prices, own, sent, onSightin
   onSighting: () => void;
 }) {
   const { t, locale } = useI18n();
+  const { unitLabel } = useAmount();
   const { c } = useTheme();
   const title = useSectionTitle(catalog);
   // The section just picked shows at once, until the item reloads in its new place.
@@ -121,18 +129,27 @@ function Details({ item, product, catalog, onMoved, prices, own, sent, onSightin
     onMoved();
   };
 
-  const unit: PriceUnit | null = product ? priceUnitOf(product.price_unit, product.default_unit) : null;
   const reference = prices && product ? prices.index.get(product.id) ?? null : null;
-  const mine = product ? own.byProduct.get(product.id) ?? null : null;
+  const stored = product ? own.byProduct.get(product.id) ?? null : null;
+  // Only a price that costs the item as it's on the list (any, where no price could).
+  const mine = stored && (!isMeasured(item) || (line?.price?.source === 'household' && line.cost)) ? stored : null;
+  // A new price is per the list's unit; the one set shows in its own.
+  const listUnit = product ? ownPriceUnit(item.unit, priceUnitOf(product.price_unit, product.default_unit)) : null;
+  const unit = mine && !editing ? mine.unit : listUnit;
+  const per = (u: OwnPriceUnit) => (u === 'kg' || u === 'l' || u === 'piece' ? t(`prices.per.${u}`) : unitLabel(u, 1));
+  const unitName = (u: OwnPriceUnit) => {
+    const name = u === 'kg' || u === 'l' || u === 'piece' ? t(`prices.units.${u}`) : unitLabel(u, 1);
+    return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
+  };
   // Hygiene and household have no reference price and take no price checks: only "Your price".
   const shareable = !!product?.price_category && !product.household_id && !UNPRICED_AISLES.has(item.aisle);
-  const perUnit = (v: number, u: PriceUnit) => `${prices!.formatOne(v)} / ${t(`prices.per.${u}`)}`;
+  const perUnit = (v: number, u: OwnPriceUnit) => `${prices!.formatOne(v)} / ${per(u)}`;
   const pendingCheck = !reference && !!sent;
   const nudge = canCheckPrices && !!prices && !!mine && !mine.nudge_dismissed && shareable && !sent
     && (!reference || differsFromReference(mine, reference));
 
   const startEditing = () => {
-    setDraft(mine ? String(mine.price).replace('.', locale === 'fr' ? ',' : '.') : '');
+    setDraft(mine && mine.unit === listUnit ? String(mine.price).replace('.', locale === 'fr' ? ',' : '.') : '');
     setEditing(true);
   };
   const commit = async () => {
@@ -166,7 +183,7 @@ function Details({ item, product, catalog, onMoved, prices, own, sent, onSightin
 
           {prices && unit && (
             <>
-              <Line label={t('prices.baseUnit')} value={<T weight="600" style={styles.value}>{t(`prices.units.${unit}`)}</T>} />
+              <Line label={t('prices.baseUnit')} value={<T weight="600" style={styles.value}>{unitName(unit)}</T>} />
 
               {shareable && (
                 <Line label={t('prices.reference')}
@@ -196,9 +213,9 @@ function Details({ item, product, catalog, onMoved, prices, own, sent, onSightin
                 value={editing ? (
                   <View style={[styles.field, { borderColor: c['accent-border'], backgroundColor: c.surface }]}>
                     <TextInput autoFocus value={draft} onChangeText={setDraft} keyboardType="decimal-pad" returnKeyType="done"
-                      onSubmitEditing={() => void commit()} accessibilityLabel={t('prices.priceLabel', { unit: t(`prices.per.${unit}`) })}
-                      style={[type.body, { color: c.ink, fontWeight: '600', minWidth: 44, textAlign: 'right', padding: 0 }]} />
-                    <T v="callout" color="muted">{`${prices.symbol} / ${t(`prices.per.${unit}`)}`}</T>
+                      onSubmitEditing={() => void commit()} accessibilityLabel={t('prices.priceLabel', { unit: per(unit) })}
+                      style={[type.body, { color: c.ink, fontWeight: '600', width: 60, textAlign: 'right', padding: 0 }]} />
+                    <T v="callout" color="muted">{`${prices.symbol} / ${per(unit)}`}</T>
                   </View>
                 ) : mine ? (
                   <Press onPress={startEditing} accessibilityLabel={`${t('prices.mine')}, ${perUnit(mine.price, mine.unit)}`}
@@ -250,11 +267,12 @@ function Line({ label, sub, value, first, onPress, chevron }: {
   const { c } = useTheme();
   const body = (
     <View style={[styles.line, !first && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line }]}>
-      <View style={{ flexShrink: 1, gap: 2 }}>
+      {/* The label wraps, so the value keeps its width ("3,50 € / bouteille"). */}
+      <View style={{ flex: 1, minWidth: 76, gap: 2 }}>
         <T>{label}</T>
         {sub && <T v="footnote" color="muted">{sub}</T>}
       </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2), flexShrink: 1, marginLeft: 'auto' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2), flexShrink: 1 }}>
         {value}
         {chevron && <Icon name={chevron} size={16} color={c.faint} />}
       </View>
