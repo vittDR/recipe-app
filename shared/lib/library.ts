@@ -7,8 +7,10 @@ import { loadCatalog, useLive } from '@platform/hooks';
 import { must, supabase } from '@platform/supabase';
 import { LOCALES } from '../i18n/core.ts';
 import { selectAll } from './api.ts';
+import { bigCacheWriter, readBigCache } from './cache.ts';
 import type { TagCatalog } from '@logic/tags.ts';
 import { facetsOf } from './facets.ts';
+import { loadInSteps } from './libraryLoad.ts';
 import { allTitles } from './recipeText.ts';
 import type { Recipe, RecipeCollection } from './types.ts';
 import { fnv1a } from '@logic/random.ts';
@@ -55,20 +57,14 @@ const LIBRARY_SELECT = 'id, household_id, title, source_type, collection, langua
   + ', recipe_ingredients(name, quantity, unit, optional, is_staple, guessed)';
 
 type LoadedRow = Omit<LibraryRow, 'translations'> & Partial<Record<`title_${string}`, string | null>>;
-/** Ids per request for the rows that need their text: short enough for a URL. */
-const TEXT_BATCH = 150;
+/** Pages asked for together: the library is past one page (1,339 recipes in December 2026). */
+const PAGES_AT_ONCE = 2;
 
-/**
- * Every recipe the household can see (the shared library and its own), newest
- * first, page by page past the API's row limit.
- */
-export async function loadLibrary(): Promise<LibraryRow[]> {
-  const [loaded, catalog] = await Promise.all([
-    selectAll<LoadedRow>((from, to) => supabase.from('library_recipes').select(LIBRARY_SELECT)
-      .order('created_at', { ascending: false }).order('id').range(from, to)),
-    loadCatalog().catch(() => null),
-  ]);
-  const rows: LibraryRow[] = loaded.map((r) => {
+/** Every row, without the recipes' text: newest first, page by page past the API's row limit. */
+async function loadRows(): Promise<LibraryRow[]> {
+  const loaded = await selectAll<LoadedRow>((from, to) => supabase.from('library_recipes').select(LIBRARY_SELECT)
+    .order('created_at', { ascending: false }).order('id').range(from, to), PAGES_AT_ONCE);
+  return loaded.map((r) => {
     const translations: LibraryRow['translations'] = {};
     for (const l of LOCALES) {
       const title = r[`title_${l}`];
@@ -77,15 +73,33 @@ export async function loadLibrary(): Promise<LibraryRow[]> {
     }
     return { ...r, translations } as LibraryRow;
   });
-  // Rows classified with an older catalogue (or never) are classified here, which reads their steps.
-  const stale = catalog ? rows.filter((r) => !storedClassification(r, catalog)) : [];
-  const byId = new Map(stale.map((r) => [r.id, r]));
-  for (let i = 0; i < stale.length; i += TEXT_BATCH) {
-    const ids = stale.slice(i, i + TEXT_BATCH).map((r) => r.id);
-    const texts = must(await supabase.from('library_recipes').select(`id, ${TEXT_COLUMNS}`).in('id', ids)) as Pick<Recipe, 'id' | 'steps' | 'translations'>[];
-    for (const t of texts) Object.assign(byId.get(t.id) ?? {}, { steps: t.steps, translations: t.translations });
-  }
-  return rows;
+}
+
+/** The device's copy. `select`: what its rows were loaded with, so an update that reads other columns doesn't use it. */
+interface StoredLibrary { select: string; rows: LibraryRow[] }
+
+/**
+ * Every recipe the household can see (the shared library and its own). The
+ * copy kept on the device shows at once and the server's replaces it.
+ */
+function loadLibrary(householdId: string, show: ((rows: LibraryRow[]) => void) | null): Promise<LibraryRow[]> {
+  const key = `library:${householdId}`;
+  const write = bigCacheWriter();
+  return loadInSteps<LibraryRow>({
+    stored: async () => {
+      const copy = await readBigCache<StoredLibrary>(key);
+      return copy?.select === LIBRARY_SELECT ? copy.rows : null;
+    },
+    rows: loadRows,
+    store: (rows) => write(key, { select: LIBRARY_SELECT, rows } satisfies StoredLibrary),
+    // Rows classified with an older catalogue (or never) are classified here, which reads their steps.
+    needText: async (rows) => {
+      const catalog = await loadCatalog().catch(() => null);
+      return catalog ? rows.filter((r) => !storedClassification(r, catalog)) : [];
+    },
+    text: async (ids) => must(await supabase.from('library_recipes').select(`id, ${TEXT_COLUMNS}`).in('id', ids)) as
+      Pick<LibraryRow, 'id' | 'steps' | 'translations'>[],
+  }, show);
 }
 
 /**
@@ -93,7 +107,8 @@ export async function loadLibrary(): Promise<LibraryRow[]> {
  * Recipes tab, "What did you eat?"), again when the household's recipes change.
  */
 export function useLibrary(householdId: string) {
-  return useLive<LibraryRow[]>(`library:${householdId}`, loadLibrary, [{ table: 'recipes', filter: `household_id=eq.${householdId}` }]);
+  return useLive<LibraryRow[]>(`library:${householdId}`, (show) => loadLibrary(householdId, show),
+    [{ table: 'recipes', filter: `household_id=eq.${householdId}` }]);
 }
 
 const FRESH_MS = 2 * DAY_MS;
@@ -127,6 +142,8 @@ export function searchLibrary<T extends LibraryRow>(rows: T[], { query, filter, 
   const words = foldKey(query).split(' ').filter(Boolean);
   return rows.filter((r) => {
     if (filter === 'social' ? !fromSocial(r) : filter !== 'all' && r.collection !== filter) return false;
+    // Nothing to match: the rows aren't read, so the full list opens without classifying any.
+    if (!facets.size && !words.length) return true;
     const read = readRow(r, catalog, tags);
     if (facets.size && !matchesFilters(read.facets, facets)) return false;
     return words.every((w) => read.hay.includes(w));

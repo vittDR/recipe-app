@@ -4,6 +4,7 @@
 // when they changed. Everything here is a convenience: storage can be empty
 // or unavailable and the app still works.
 
+import { deviceStore } from '@platform/env';
 import { supabase } from '@platform/supabase';
 import { readLocalJson, removeLocalPrefix, writeLocalJson } from './storage.ts';
 
@@ -21,6 +22,47 @@ export function writeCache(key: string, value: unknown): void {
 /** Drops the household's copies, e.g. on sign-out; shared catalogues stay. */
 export function clearHouseholdCache(): void {
   removeLocalPrefix(`${PREFIX}household:`);
+  bigEra++;
+  void inTurn(() => deviceStore.clear()).catch(() => undefined);
+}
+
+// Copies too big for writeCache (the recipe library), all of them the
+// household's. One operation at a time, so a write can't land after the clear
+// that follows it.
+let bigEra = 0;
+let bigQueue: Promise<unknown> = Promise.resolve();
+
+function inTurn<T>(work: () => Promise<T>): Promise<T> {
+  const run = bigQueue.then(work);
+  bigQueue = run.catch(() => undefined);
+  return run;
+}
+
+/** A big copy kept on the device; null when there is none or it can't be read. */
+export async function readBigCache<T>(key: string): Promise<T | null> {
+  const era = bigEra;
+  try {
+    const raw = await inTurn(() => deviceStore.get(PREFIX + key));
+    return raw === null || era !== bigEra ? null : JSON.parse(raw) as T;
+  } catch {
+    return null;
+  }
+}
+
+/** How long a big write waits: turning it into text blocks the screen for a moment, so what just loaded is drawn first. */
+const BIG_WRITE_MS = 1000;
+
+/**
+ * A writer for big copies. Get it before loading what it will store: once the
+ * copies are cleared (sign-out), it stores nothing.
+ */
+export function bigCacheWriter(): (key: string, value: unknown) => void {
+  const era = bigEra;
+  return (key, value) => void setTimeout(() => {
+    void inTurn(async () => {
+      if (era === bigEra) await deviceStore.set(PREFIX + key, JSON.stringify(value));
+    }).catch(() => undefined); // Full or unavailable: the next load downloads again.
+  }, BIG_WRITE_MS);
 }
 
 type Catalogue = 'products' | 'ingredients' | 'tags';
