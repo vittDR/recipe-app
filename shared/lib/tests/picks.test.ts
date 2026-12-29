@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { isLike, orderPicks, putOnDay } from '../picksLogic.ts';
+import { isLike, mergeSwipes, orderPicks, ownDeckEnd, putOnDay } from '../picksLogic.ts';
 
 test('a like is a yes or a must-have', () => {
   assert.deepEqual((['yes', 'must', 'pass'] as const).map(isLike), [true, true, false]);
@@ -19,4 +19,20 @@ test('one dinner a day: the second dish takes the day', () => {
   assert.deepEqual([...days], [['saag', '2026-12-31'], ['gnocchi', '2027-01-01']]);
   days = putOnDay(days, 'thai', '2026-12-31');
   assert.deepEqual([...days], [['gnocchi', '2027-01-01'], ['thai', '2026-12-31']]);
+});
+
+const swipe = (recipe_id: string, verdict: 'yes' | 'must' | 'pass') => ({ recipe_id, verdict });
+
+test('this screen\'s swipes go over the server\'s, and one taken back is gone', () => {
+  const merged = mergeSwipes([swipe('a', 'yes'), swipe('b', 'pass')], new Map([['b', null], ['c', 'must' as const]]), swipe);
+  assert.deepEqual(merged, [swipe('a', 'yes'), swipe('c', 'must')]);
+  // The server has caught up: not counted twice.
+  assert.deepEqual(mergeSwipes([swipe('c', 'must')], new Map([['c', 'must' as const]]), swipe), [swipe('c', 'must')]);
+});
+
+test('a deck for one ends as on_swipe() ends it', () => {
+  assert.equal(ownDeckEnd(3, [swipe('a', 'yes'), swipe('b', 'yes')]), null);
+  assert.deepEqual(ownDeckEnd(2, [swipe('a', 'pass'), swipe('b', 'pass')]), { status: 'no_match', dinner: null });
+  assert.deepEqual(ownDeckEnd(2, [swipe('a', 'pass'), swipe('b', 'must')]), { status: 'matched', dinner: 'b' });
+  assert.deepEqual(ownDeckEnd(2, [swipe('a', 'yes'), swipe('b', 'must')]), { status: 'open', dinner: null });
 });

@@ -24,7 +24,7 @@ import { useEveningName } from '@shared/lib/plan.ts';
 import { recipeTier, usePrices } from '@shared/lib/prices.ts';
 import { groupIngredients } from '@shared/lib/products.ts';
 import { recipeTitle } from '@shared/lib/recipeText.ts';
-import { type Leaving, SWIPE_UP, SWIPE_X, useSwipeDeck } from '@shared/lib/swipeQueue.ts';
+import { type Leaving, SWIPE_UP, SWIPE_X, type SwipeDeckOptions, useSwipeDeck } from '@shared/lib/swipeQueue.ts';
 import type { DeckCard, Verdict } from '@shared/lib/types.ts';
 import { useTimeouts } from '@shared/lib/useTimeouts.ts';
 import { AvatarPair, Icon, Press, RecipePhoto, Screen, T, TabHeader, photoUrl, toast, type IconName } from '@/components/ui.tsx';
@@ -36,7 +36,7 @@ import { impact, success, tick } from '@/lib/haptics.ts';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 import { bezier, CardBack, DealRest, growEase } from './DealLoader.tsx';
 import { GlassBadge, PriceTier } from './parts.tsx';
-import { cardOf, crossfadeNext, pendingOpening, setDeckLeaver, takeOpening, ZOOM, type ZoomCard } from './DeckZoom.tsx';
+import { cardOf, crossfadeNext, pendingOpening, setDeckLeaver, slideNext, takeOpening, ZOOM, type ZoomCard } from './DeckZoom.tsx';
 import { useSwipeCard } from './useSwipeCard.ts';
 
 /** The action row's height, kept clear under the expanded recipe (the buttons and the padding around them). */
@@ -230,21 +230,22 @@ export function ExpandedRecipe({ open, onClose, onDismiss, id, preview, table, b
   preview: Parameters<typeof RecipeView>[0]['preview'] & Parameters<typeof recipeTitle>[0];
   table?: Parameters<typeof RecipeView>[0]['table'];
   badge?: ReactNode;
-  actions: ReactNode;
+  /** Pinned under it: the deck's buttons. None: the recipe is just to read. */
+  actions?: ReactNode;
 }) {
   const { t, locale } = useI18n();
   const { c } = useTheme();
   return (
     <Modal visible={open} animationType="slide" onRequestClose={onClose} onDismiss={onDismiss} statusBarTranslucent navigationBarTranslucent>
       <View style={{ flex: 1, backgroundColor: c.paper }} accessibilityLabel={recipeTitle(preview, locale)}>
-        <RecipeView id={id} preview={preview} table={table} bottomInset={ACTIONS_H} badge={badge}
+        <RecipeView id={id} preview={preview} table={table} bottomInset={actions ? ACTIONS_H : 0} badge={badge}
           leading={(
             <Press onPress={onClose} accessibilityLabel={t('swipe.collapse')}
               style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: c.glass, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name="caret" color={c.ink} />
             </Press>
           )} />
-        <SheetActions>{actions}</SheetActions>
+        {actions && <SheetActions>{actions}</SheetActions>}
       </View>
     </Modal>
   );
@@ -418,9 +419,12 @@ function Away({ away, style, children }: { away: SharedValue<number>; style?: Vi
   return <Animated.View style={[style, anim]} pointerEvents="box-none">{children}</Animated.View>;
 }
 
-export function SwipeView({ data, onDone, onPicks, covered = false }: {
+export function SwipeView({ data, onDone, onPicks, onSwiped, serial, covered = false }: {
   data: DeckData;
   onDone: () => Promise<void>;
+  /** Each card swiped or brought back, and the queue saving them (useSwipeDeck). */
+  onSwiped?: SwipeDeckOptions['onSwiped'];
+  serial?: SwipeDeckOptions['serial'];
   /** A deck for one: opens what was liked so far ("My picks · 4", in the avatar's place). */
   onPicks?: () => void;
   /** The picks are over it. */
@@ -431,8 +435,10 @@ export function SwipeView({ data, onDone, onPicks, covered = false }: {
   const eveningName = useEveningName();
   const details = useCardDetails(data);
   const pull = useSharedValue(0);
-  const { remaining, stack, top, total, done, leaving, returning, expanded, setExpanded, decide: send, undo, canUndo, likes, saved } = useSwipeDeck(data, {
+  const { remaining, stack, top, total, done, leaving, returning, expanded, setExpanded, decide: send, undo, canUndo, likes } = useSwipeDeck(data, {
     onDone,
+    onSwiped,
+    serial,
     onError: () => toast(t('app.error')),
     onDecide: (verdict) => {
       if (verdict === 'must') success();
@@ -494,14 +500,19 @@ export function SwipeView({ data, onDone, onPicks, covered = false }: {
   const riseFor = dealt && visit === 0 ? (still ? DEAL.calmFade : DEAL.rise) : ENTER.rise;
 
   // Ce soir in the tab bar: back into the card first, the rest fading, then Ce soir comes in around it.
-  const leaveState = useRef({ still, expanded: expanded || covered, areaAt, top });
+  const leaveState = useRef({ still, expanded, covered, areaAt, top });
   const later = useTimeouts();
   useEffect(() => {
-    leaveState.current = { still, expanded: expanded || covered, areaAt, top };
+    leaveState.current = { still, expanded, covered, areaAt, top };
   });
   useEffect(() => setDeckLeaver((go) => {
     const card = cardOf(deckId);
     const now = leaveState.current;
+    // From the picks over it: they leave to the right, uncovering Ce soir.
+    if (now.covered) {
+      slideNext(now.still);
+      return go();
+    }
     if (now.still || now.expanded || !card || !now.areaAt || !now.top) return go();
     setZoom({ card, dir: 'shrink' });
     away.set(withTiming(1, { duration: ZOOM.away }));
@@ -549,17 +560,6 @@ export function SwipeView({ data, onDone, onPicks, covered = false }: {
   const people = [userId!, ...partners.map((p) => p.user_id)].filter((id) => data.deck.who_eating.includes(id))
     .map(memberPerson);
 
-  // The picks list reads the saved choices: those under way first.
-  const [opening, setOpening] = useState(false);
-  const openPicks = async () => {
-    if (opening || !onPicks) return;
-    setOpening(true);
-    await saved();
-    await onDone();
-    setOpening(false);
-    onPicks();
-  };
-
   // Drawn back to front: the one peeking, the top one, the one leaving over them.
   const shown: [DeckCard, Role][] = [
     ...stack.slice(0, 2).map((x, k): [DeckCard, Role] => [x, k === 0 ? 'top' : 'peek']),
@@ -576,7 +576,7 @@ export function SwipeView({ data, onDone, onPicks, covered = false }: {
         <DealIn key={`head-${visit}`} mode={growing ? 'rise' : null} delay={riseAt} duration={riseFor}>
           <TabHeader overline={hero ? <DealOverline progress={progress} /> : progress}
             title={eveningName(data.deck.for_date, todayIn(household!.timezone))} right={onPicks && likes > 0
-              ? <PicksButton n={likes} onPress={() => void openPicks()} /> : <AvatarPair people={people} />} />
+              ? <PicksButton n={likes} onPress={onPicks} /> : <AvatarPair people={people} />} />
         </DealIn>
       </Away>
       <Away away={away}>

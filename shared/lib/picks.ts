@@ -8,7 +8,7 @@ import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
 import { dateFormats, monthStart } from './dates.ts';
-import { isLike, orderPicks, putOnDay } from './picksLogic.ts';
+import { isLike, type LocalSwipes, mergeSwipes, orderPicks, ownDeckEnd, putOnDay } from './picksLogic.ts';
 import { loadDinnersFrom, type PlannedDay } from './planDay.ts';
 import type { DeckData } from './deckData.ts';
 import type { Deck, DeckCard, Recipe, Verdict } from './types.ts';
@@ -16,6 +16,22 @@ import type { Deck, DeckCard, Recipe, Verdict } from './types.ts';
 /** This person's own deck: they are the only one choosing. */
 export const isMyDeck = (deck: Pick<Deck, 'who_eating'>, userId: string | null | undefined) =>
   deck.who_eating.length === 1 && deck.who_eating[0] === userId;
+
+/**
+ * A deck for one as this screen knows it, without waiting for the server:
+ * nobody else decides, so the last card's swipe already says how it ends. The
+ * saves land behind it (a failed one takes its swipe back, and the card returns).
+ */
+export function ownDeckNow(data: DeckData, userId: string, local: LocalSwipes): DeckData {
+  if (!local.size || data.deck.status !== 'open' || !isMyDeck(data.deck, userId)) return data;
+  const mySwipes = mergeSwipes(data.mySwipes, local, (recipe_id, verdict) => (
+    { deck_id: data.deck.id, recipe_id, user_id: userId, verdict, created_at: new Date().toISOString() }));
+  const end = ownDeckEnd(data.cards.length, mySwipes);
+  return {
+    ...data, mySwipes,
+    deck: end && end.status !== 'open' ? { ...data.deck, status: end.status, matched_recipe_id: end.dinner } : data.deck,
+  };
+}
 
 export type PickedCard = DeckCard & { verdict: Verdict };
 

@@ -4,6 +4,7 @@
 // and the DateSheet.
 import { useMemo, useState, type ComponentProps, type ReactNode } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
+import Reanimated, { FadeIn, FadeInLeft, FadeInRight, FadeOut, LayoutAnimationConfig } from 'react-native-reanimated';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { Image } from 'expo-image';
 import type { FilterEffort } from '@logic/deckFilters.ts';
@@ -15,7 +16,7 @@ import {
 } from '@shared/lib/deckOptions.ts';
 import { cap } from '@shared/lib/text.ts';
 import type { Mood } from '@shared/lib/types.ts';
-import { space, selectable, useTheme, type Colors } from '@/theme/index.tsx';
+import { space, selectable, type, useTheme, type Colors } from '@/theme/index.tsx';
 import { Icon } from './Icon.tsx';
 import { Button, PhotoDim, Press, Sheet, SheetHeader, T, thumbUrl } from './ui.tsx';
 
@@ -219,15 +220,15 @@ export function DayCell({ date, meal, size = 40, today, past, selected, open, ch
   children?: ReactNode;
 }) {
   const { c } = useTheme();
-  const src = meal && !selected ? thumbUrl(meal.image_path) : null;
+  const src = meal ? thumbUrl(meal.image_path) : null;
   const ringed = !!src && !meal?.cooked;
+  const edge = today || ringed ? 2 : 0;
   const box: ViewStyle = {
     width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: selected ? c.accent : undefined,
-    borderWidth: today && !selected ? 2 : ringed ? 2 : 0,
-    borderColor: today && !selected ? c.ink : c.sage,
+    borderWidth: edge, borderColor: selected ? 'transparent' : today ? c.ink : c.sage,
   };
-  const color = selected ? c['on-accent'] : past ? c.muted : open ? c['accent-strong'] : c.ink;
+  const day = String(Number(date.slice(8)));
+  const color = past ? c.muted : open ? c['accent-strong'] : c.ink;
   return (
     <View style={box} accessible={false}>
       {src ? (
@@ -236,7 +237,7 @@ export function DayCell({ date, meal, size = 40, today, past, selected, open, ch
           <PhotoDim />
         </View>
       ) : (
-        <T v="headline" style={{ color, fontSize: 16, fontVariant: ['tabular-nums'] }}>{String(Number(date.slice(8)))}</T>
+        <T v="headline" style={{ color, fontSize: 16, fontVariant: ['tabular-nums'] }}>{day}</T>
       )}
       {open && !selected && !meal && (
         <Svg width={size} height={size} viewBox="0 0 34 34" style={{ position: 'absolute' }}>
@@ -244,6 +245,15 @@ export function DayCell({ date, meal, size = 40, today, past, selected, open, ch
             strokeDasharray={`0 ${(2 * Math.PI * 16) / 18}`} />
         </Svg>
       )}
+      {/* The selection fades in over the day, and out; there already when the day first shows. */}
+      <LayoutAnimationConfig skipEntering>
+        {selected && (
+          <Reanimated.View pointerEvents="none" entering={FadeIn.duration(180)} exiting={FadeOut.duration(150)}
+            style={{ position: 'absolute', top: -edge, left: -edge, width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: c.accent }}>
+            <T v="headline" style={{ color: c['on-accent'], fontSize: 16, fontVariant: ['tabular-nums'] }}>{day}</T>
+          </Reanimated.View>
+        )}
+      </LayoutAnimationConfig>
       {children}
     </View>
   );
@@ -258,11 +268,16 @@ export function useWeekdayNames(): string[] {
   }, [locale]);
 }
 
+/** A day's square on the month grid, and the most weeks a month touches (a 31-day one starting on a Saturday). */
+const DAY = 48;
+const MONTH_ROWS = 6;
+
 /**
  * A month grid to pick a day on. Days with a dinner show its photo; today has
  * an ink ring; past days are muted and can't be picked; the selected day is
  * filled with accent. The primary button names the result (`action`), with an
- * optional note above it.
+ * optional note above it. Always as tall as a six-week month, its note's line
+ * kept, so nothing under a finger moves from one month or day to the next.
  */
 export function DayPicker({ today, meals, initial, action, note, onPick, busy }: {
   today: string;
@@ -277,6 +292,12 @@ export function DayPicker({ today, meals, initial, action, note, onPick, busy }:
   const { c } = useTheme();
   const [picked, setPicked] = useState<string | null>(initial ?? null);
   const [month, setMonth] = useState(() => monthStart(initial ?? today));
+  // Which way the next month comes in: 1 from the right, -1 from the left.
+  const [turn, setTurn] = useState(1);
+  const go = (by: 1 | -1) => {
+    setTurn(by);
+    setMonth(monthStart(month, by));
+  };
   const names = useWeekdayNames();
   const days = monthDays(month);
   const { long, month: monthLabel } = dateFormats(locale);
@@ -291,11 +312,11 @@ export function DayPicker({ today, meals, initial, action, note, onPick, busy }:
     <View style={{ gap: space(4) }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space(2) }}>
         <T v="headline" style={{ flex: 1 }} accessibilityRole="header">{cap(monthName)}</T>
-        <Press onPress={() => setMonth(monthStart(month, -1))} disabled={!canBack} accessibilityLabel={t('dateSheet.previous')}
+        <Press onPress={() => go(-1)} disabled={!canBack} accessibilityLabel={t('dateSheet.previous')}
           style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', opacity: canBack ? 1 : 0.35 }}>
           <Icon name="back" size={20} color={c.ink} />
         </Press>
-        <Press onPress={() => setMonth(monthStart(month, 1))} accessibilityLabel={t('dateSheet.next')}
+        <Press onPress={() => go(1)} accessibilityLabel={t('dateSheet.next')}
           style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="chevron" size={20} color={c.ink} />
         </Press>
@@ -303,7 +324,9 @@ export function DayPicker({ today, meals, initial, action, note, onPick, busy }:
       <View style={{ flexDirection: 'row' }} accessible={false}>
         {names.map((n) => <T key={n} v="footnote" color="muted" center style={{ flex: 1 }}>{n}</T>)}
       </View>
-      <View style={{ gap: space(3) }}>
+      <LayoutAnimationConfig skipEntering>
+      <Reanimated.View key={month} entering={(turn > 0 ? FadeInRight : FadeInLeft).duration(220)}
+        style={{ gap: space(3), height: MONTH_ROWS * DAY + (MONTH_ROWS - 1) * space(3) }}>
         {rows.map((row, r) => (
           <View key={r} style={{ flexDirection: 'row' }}>
             {Array.from({ length: 7 }, (_, i) => {
@@ -315,7 +338,7 @@ export function DayPicker({ today, meals, initial, action, note, onPick, busy }:
                 <View key={date} style={{ flex: 1, alignItems: 'center' }}>
                   <Press onPress={() => setPicked(date)} disabled={past} accessibilityState={{ selected: picked === date, disabled: past }}
                     accessibilityLabel={[long.format(noonUTC(date)), meal?.title].filter(Boolean).join(', ')}
-                    style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
+                    style={{ width: DAY, height: DAY, alignItems: 'center', justifyContent: 'center' }}>
                     <DayCell date={date} meal={meal} today={date === today} past={past} selected={picked === date} />
                   </Press>
                 </View>
@@ -323,8 +346,17 @@ export function DayPicker({ today, meals, initial, action, note, onPick, busy }:
             })}
           </View>
         ))}
-      </View>
-      {message ? <T v="callout" color="ink-2">{message}</T> : null}
+      </Reanimated.View>
+      </LayoutAnimationConfig>
+      {note && (
+        <View style={{ height: type.callout.lineHeight }}>
+          {message && (
+            <Reanimated.View key={message} entering={FadeIn.duration(180)}>
+              <T v="callout" color="ink-2" numberOfLines={1}>{message}</T>
+            </Reanimated.View>
+          )}
+        </View>
+      )}
       <Button block disabled={!picked || busy} onPress={() => picked && onPick(picked)}>{action(picked)}</Button>
     </View>
   );
