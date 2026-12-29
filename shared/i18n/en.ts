@@ -1137,19 +1137,19 @@ export const en = {
     title: 'Estimated prices',
     items_one: '{count} item',
     items_other: '{count} items',
-    /** Read aloud for a line without a price ("—" on screen). */
+    /** The items in the total, of all those on the list. */
+    itemsOf_one: '{count} of {total} items',
+    itemsOf_other: '{count} of {total} items',
+    /** Over the items left out of the total: they have no price. */
+    notInTotal: 'Not in the total',
     noPrice: 'No price',
     note: 'Typical supermarket prices in {market} from {source}, updated every week. Your receipt may differ.',
     sourceName: 'Open Food Facts',
     /** The swipe card's tier (€€ + €€), read aloud. */
     tier: 'Price: {n} of 4',
-    /** Lines on the list with no price at all: "1 without price". */
-    missing_one: '{count} without price',
-    missing_other: '{count} without price',
     /** The pill read aloud when some lines have no price. */
     openMissing: 'Estimated price {range}, {count} items without a price, see prices',
     addPrice: 'Add a price',
-    addPriceFor: 'Add a price for {name}',
     origin: { catalog: 'Catalogue item', household: 'Household item' },
     onList: 'On the list',
     details: 'Details',

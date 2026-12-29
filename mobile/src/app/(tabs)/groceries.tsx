@@ -407,7 +407,7 @@ export default function GroceriesScreen() {
         <PriceSheet open={pricesOpen && costShown} onClose={() => setPricesOpen(false)} onClosed={afterClose} cost={cost} prices={prices}
           amountOf={(key) => { const i = items.find((x) => x.id === key); return i ? amount(i.quantity, i.unit) : ''; }}
           canPrice={(key) => !!productOf(items.find((x) => x.id === key)?.product_id ?? null)}
-          onAddPrice={(key) => {
+          onOpenItem={(key) => {
             next.current = () => setOpenId(key);
             setPricesOpen(false);
           }} />

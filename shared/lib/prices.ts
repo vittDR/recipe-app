@@ -119,7 +119,8 @@ export function usePrices(): Prices | null {
 }
 
 /**
- * Aisles with no reference price (Open Prices is used for food): they don't
+ * Aisles with no reference price, on purpose: Open Prices has some of these
+ * (shampoo, toothpaste) but too few of the rest to price the aisle. They don't
  * count towards a list's coverage or its missing prices, and take no price
  * checks. The household can still set its own price, which adds to the total.
  */
