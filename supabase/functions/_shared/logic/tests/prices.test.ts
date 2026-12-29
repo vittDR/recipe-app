@@ -173,6 +173,19 @@ test('a list counts the lines with no price at all', () => {
   assert.equal(cost.unpriced, 2);
 });
 
+test('a shampoo the household priced adds to the total, and never counts as missing or towards coverage', () => {
+  const own = householdPrice(null, { product_id: 'shampoo', unit: 'piece', price: 3.5, nudge_dismissed: false });
+  const shampoo: CostInput = { key: 's', name: 'Shampoo', amount: { quantity: 2, unit: 'bottle' }, price: own, counts: false };
+  const cost = listCost([shampoo]);
+  assert.deepEqual(cost.total, { low: 7, high: 7 });
+  assert.equal(cost.costed, 1);
+  assert.equal(cost.priced, 0);
+  assert.equal(cost.missing, 0);
+  const without = listCost([{ ...shampoo, price: null }]);
+  assert.equal(without.costed, 0);
+  assert.equal(without.missing, 0);
+});
+
 test('your price differs when it is outside the range shown', () => {
   assert.ok(!differsFromReference({ unit: 'kg', price: 2.15 }, { unit: 'kg', median: 2 }));
   assert.ok(differsFromReference({ unit: 'kg', price: 2.5 }, { unit: 'kg', median: 2 }));

@@ -166,8 +166,8 @@ export interface CostInput {
   /** The product's usable price (from priceIndex), if any. */
   price?: ProductPrice | null;
   /**
-   * Whether the line counts towards coverage: false for what's never priced
-   * (hygiene, household, a staple or seasoning in a recipe, an optional
+   * Whether the line counts towards coverage: false for what has no reference
+   * price (hygiene, household, a staple or seasoning in a recipe, an optional
    * ingredient). A line that doesn't count is still costed when it has a price.
    */
   counts: boolean;
@@ -202,6 +202,8 @@ export interface ListCost {
   unpriced: number;
   /** Lines that count with no price at all, neither a reference nor the household's ("1 without price"). */
   missing: number;
+  /** Lines with a cost, counting or not (a shampoo the household priced): what the total adds up. */
+  costed: number;
   /** Whether the total is shown: enough lines that count have a cost (LIST_COVERAGE). */
   shown: boolean;
 }
@@ -213,15 +215,19 @@ export function listCost(inputs: CostInput[]): ListCost {
   let priced = 0;
   let unpriced = 0;
   let missing = 0;
+  let costed = 0;
   for (const l of lines) {
-    if (l.cost) total = addRanges(total, l.cost);
+    if (l.cost) {
+      total = addRanges(total, l.cost);
+      costed++;
+    }
     if (!l.counts) continue;
     if (l.cost) priced++;
     else unpriced++;
     if (!l.price) missing++;
   }
   const shown = priced > 0 && priced / (priced + unpriced) >= LIST_COVERAGE;
-  return { lines, total, priced, unpriced, missing, shown };
+  return { lines, total, priced, unpriced, missing, costed, shown };
 }
 
 export interface RecipeCost {

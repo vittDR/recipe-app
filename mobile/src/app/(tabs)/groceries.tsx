@@ -140,12 +140,12 @@ export default function GroceriesScreen() {
   // What the list costs (ticked or not), only where the household's market
   // has prices: nothing at all otherwise (shared/lib/prices.ts). The
   // household's own prices replace the reference; the pill shows as soon as
-  // a line counts, with an amber "!" when some have no price at all.
+  // a line counts or has a price of the household's (a shampoo), with an amber "!" when some have no price at all.
   const prices = usePrices();
   const own = useHouseholdPrices(!!prices);
   const ingredients = useCatalog();
   const cost = prices && items.length ? groceryListCost(items, productOf, ingredients, prices, own.byProduct) : null;
-  const costShown = !!prices && !!cost && cost.priced + cost.missing > 0;
+  const costShown = !!prices && !!cost && cost.costed + cost.missing > 0;
   // Sheets open one after the other, never on top of each other: what opens
   // once the one showing is gone (Sheet's onClosed).
   const next = useRef<(() => void) | null>(null);
@@ -374,7 +374,7 @@ export default function GroceriesScreen() {
         {costShown && sections.length > 0 && (
           <Reanimated.View entering={ITEM.entering} exiting={ITEM.exiting} pointerEvents="box-none"
             style={{ position: 'absolute', left: 0, right: 0, bottom: pillBottom, alignItems: 'center' }}>
-            <PricePill total={cost!.priced > 0 ? cost!.total : null} missing={cost!.missing} prices={prices!} onPress={() => setPricesOpen(true)} />
+            <PricePill total={cost!.costed > 0 ? cost!.total : null} missing={cost!.missing} prices={prices!} onPress={() => setPricesOpen(true)} />
           </Reanimated.View>
         )}
       </LayoutAnimationConfig>
@@ -406,6 +406,7 @@ export default function GroceriesScreen() {
       {prices && (
         <PriceSheet open={pricesOpen && costShown} onClose={() => setPricesOpen(false)} onClosed={afterClose} cost={cost} prices={prices}
           amountOf={(key) => { const i = items.find((x) => x.id === key); return i ? amount(i.quantity, i.unit) : ''; }}
+          canPrice={(key) => !!productOf(items.find((x) => x.id === key)?.product_id ?? null)}
           onAddPrice={(key) => {
             next.current = () => setOpenId(key);
             setPricesOpen(false);

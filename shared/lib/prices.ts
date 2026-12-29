@@ -118,7 +118,11 @@ export function usePrices(): Prices | null {
   }, [code, loaded, locale]);
 }
 
-/** Aisles never priced: they don't count towards a list's coverage, and get no price lines. */
+/**
+ * Aisles with no reference price (Open Prices is used for food): they don't
+ * count towards a list's coverage or its missing prices, and take no price
+ * checks. The household can still set its own price, which adds to the total.
+ */
 export const UNPRICED_AISLES: ReadonlySet<Aisle> = new Set<Aisle>(['hygiene', 'household']);
 
 /**

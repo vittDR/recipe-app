@@ -5,7 +5,9 @@
 // (ODbL credit). Opened from the pill on the Groceries tab, which shows
 // whenever the household's market has prices (shared/lib/prices.ts). Lines
 // with no price at all are counted at the top ("1 without price"), tinted
-// amber, and offer "Add a price", which opens the item's sheet.
+// amber, and offer "Add a price", which opens the item's sheet. Hygiene and
+// household lines offer it too, without the count or the tint: they have no
+// reference price, so nothing is missing.
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
@@ -62,7 +64,7 @@ export function PricePill({ total, missing, prices, onPress }: { total: PriceRan
 /** Wide enough for "2,40–2,90 €", so the prices line up. */
 const PRICE_W = 96;
 
-export function PriceSheet({ open, onClose, onClosed, cost, prices, amountOf, onAddPrice }: {
+export function PriceSheet({ open, onClose, onClosed, cost, prices, amountOf, canPrice, onAddPrice }: {
   open: boolean;
   onClose: () => void;
   /** Once it's all the way gone (Sheet's onClosed): where "Add a price" opens the item's sheet. */
@@ -71,6 +73,8 @@ export function PriceSheet({ open, onClose, onClosed, cost, prices, amountOf, on
   prices: Prices | null;
   /** A line's amount as the list shows it ("340 g"), by its key. */
   amountOf: (key: string) => string;
+  /** Whether a line can take the household's price (a line typed freely can't), by its key. */
+  canPrice: (key: string) => boolean;
   /** "Add a price" on a line with none: its key. */
   onAddPrice: (key: string) => void;
 }) {
@@ -79,7 +83,7 @@ export function PriceSheet({ open, onClose, onClosed, cost, prices, amountOf, on
   // The dearest first, the lines without a price last (in the list's order).
   const lines = [...(cost?.lines ?? [])].sort((a, b) => (b.cost?.high ?? -1) - (a.cost?.high ?? -1));
   const priceText = (l: CostLine) => (l.cost && prices ? prices.format(l.cost) : '—');
-  // No price at all, neither the reference nor the household's: amber, with "Add a price".
+  // No price at all, neither the reference nor the household's: amber.
   const isMissing = (l: CostLine) => l.counts && !l.price;
 
   return (
@@ -97,11 +101,12 @@ export function PriceSheet({ open, onClose, onClosed, cost, prices, amountOf, on
                 </View>
               )}
             </View>
-            <T v="title-s" style={styles.num}>{cost.priced > 0 ? prices.format(cost.total) : '—'}</T>
+            <T v="title-s" style={styles.num}>{cost.costed > 0 ? prices.format(cost.total) : '—'}</T>
           </View>
           {lines.map((l) => {
             const amount = amountOf(l.key);
             const missing = isMissing(l);
+            const addable = !l.price && canPrice(l.key);
             return (
               <View key={l.key} style={[styles.row, { borderTopColor: c.line }, styles.line,
                 missing && { backgroundColor: c['amber-soft'], marginHorizontal: -space(3), paddingHorizontal: space(3), borderRadius: radius.sm, borderTopColor: 'transparent' }]}>
@@ -109,13 +114,13 @@ export function PriceSheet({ open, onClose, onClosed, cost, prices, amountOf, on
                   accessibilityLabel={[l.name, amount, l.cost ? priceText(l) : t('prices.noPrice')].filter(Boolean).join(', ')}>
                   <T style={{ flex: 1 }} numberOfLines={2}>{l.name}</T>
                   {!!amount && <T v="callout" color="muted" style={styles.num}>{amount}</T>}
-                  {!missing && (
+                  {!addable && (
                     <T weight="600" color={l.cost ? 'ink' : 'muted'} style={[styles.num, { width: PRICE_W, textAlign: 'right', fontSize: 15 }]}>
                       {priceText(l)}
                     </T>
                   )}
                 </View>
-                {missing && (
+                {addable && (
                   <Button small variant="text" onPress={() => onAddPrice(l.key)} accessibilityLabel={t('prices.addPriceFor', { name: l.name })}
                     style={{ paddingHorizontal: 0, minHeight: 36 }}>
                     {`${t('prices.addPrice')} ›`}

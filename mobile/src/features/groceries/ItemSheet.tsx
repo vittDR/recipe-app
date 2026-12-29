@@ -54,7 +54,7 @@ export function ItemSheet({
   const { t } = useI18n();
   const { c } = useTheme();
   const product = item?.product_id ? catalog?.index.get(item.product_id) : undefined;
-  const priced = !!prices && !!product && !!item && !UNPRICED_AISLES.has(item.aisle);
+  const priced = !!prices && !!product;
   const sent = useLastSighting(priced ? product!.id : null, priced, sightingVersion);
 
   return (
@@ -124,7 +124,8 @@ function Details({ item, product, catalog, onMoved, prices, own, sent, onSightin
   const unit: PriceUnit | null = product ? priceUnitOf(product.price_unit, product.default_unit) : null;
   const reference = prices && product ? prices.index.get(product.id) ?? null : null;
   const mine = product ? own.byProduct.get(product.id) ?? null : null;
-  const shareable = !!product?.price_category && !product.household_id;
+  // Hygiene and household have no reference price and take no price checks: only "Your price".
+  const shareable = !!product?.price_category && !product.household_id && !UNPRICED_AISLES.has(item.aisle);
   const perUnit = (v: number, u: PriceUnit) => `${prices!.formatOne(v)} / ${t(`prices.per.${u}`)}`;
   const pendingCheck = !reference && !!sent;
   const nudge = canCheckPrices && !!prices && !!mine && !mine.nudge_dismissed && shareable && !sent
