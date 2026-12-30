@@ -40,3 +40,22 @@ test('without a first name: the household, then someone in the household', () =>
   assert.equal(pushMessage('nudge', 'en', { deck_id: 'd' })?.title, 'Someone in your household is waiting');
   assert.equal(pushMessage('deck_dealt', 'fr', { deck_id: 'd', name: '  ' })?.title, 'Quelqu’un du foyer a lancé le deck du soir');
 });
+
+test('a suggested dinner names both dishes and opens its evening', () => {
+  const p = { ...meal, instead_en: 'Seared salmon bowl', instead_fr: 'Bowl au saumon', date: today, today };
+  assert.deepEqual(pushMessage('dinner_suggested', 'en', p), {
+    title: 'Lisa suggests another dish', body: 'Passatelli in broth instead of Seared salmon bowl. Tap to answer.', url: `/?date=${today}`,
+  });
+  assert.equal(pushMessage('dinner_countered', 'fr', { ...p, date: '2026-12-12' })?.body,
+    'Passatelli en bouillon à la place de Bowl au saumon, samedi. Touchez pour répondre.');
+});
+
+test('the answer to a suggestion says what dinner is', () => {
+  const p = { ...meal, date: today, today };
+  assert.deepEqual(pushMessage('dinner_switched', 'en', p), {
+    title: 'Lisa said yes', body: 'Tonight’s dinner is now Passatelli in broth.', url: `/?date=${today}`,
+  });
+  assert.equal(pushMessage('dinner_switched', 'en', { ...p, date: '2026-12-12' })?.body, 'Saturday’s dinner is now Passatelli in broth.');
+  assert.equal(pushMessage('dinner_kept', 'en', p)?.body, 'It’s still Passatelli in broth tonight.');
+  assert.equal(pushMessage('dinner_kept', 'fr', p)?.title, 'Lisa préfère garder le dîner prévu');
+});

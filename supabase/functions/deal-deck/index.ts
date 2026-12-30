@@ -490,7 +490,7 @@ serve(async (req) => {
 
   const inserts = await Promise.all([
     admin.from('deck_cards').insert(cards.map((c) => ({
-      deck_id: deck.id, recipe_id: c.recipeId, position: c.position, score: c.score,
+      deck_id: deck.id, recipe_id: c.recipeId, position: c.position, score: c.score, match_score: c.matchScore,
       fit_score: c.fitScore, fits_all: c.fitsAll, reason: c.reason,
     }))),
     admin.from('member_portions').insert(cards.flatMap((c) => (c.split?.plates ?? []).map((p) => ({

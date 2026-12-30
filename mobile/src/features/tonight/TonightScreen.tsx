@@ -2,7 +2,7 @@
 // default, another from the week strip or the calendar (?date=). No deck: deal
 // one, with its settings a bar away. A deck running: start
 // or continue swiping. Done swiping: who's still swiping, my yeses, the
-// nudge (my own deck: my picks, to choose from). Decided: the dish, with Change, Move and Remove; what's coming up,
+// nudge (my own deck: my picks, to choose from). Decided: the dish, with Move and Remove; what's coming up,
 // and one groceries card for the planned meals not yet sent to the list. A
 // past evening: what was eaten and its rating, or a way to log it. The logic is
 // shared (@shared/lib/tonight.ts); this screen draws it.
@@ -15,15 +15,17 @@ import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
 import { type DeckData, loadDeck } from '@shared/lib/deckData.ts';
 import { isMyDeck, useOtherPicks } from '@shared/lib/picks.ts';
+import { pickAction } from '@shared/lib/picksLogic.ts';
 import { recipeTitle } from '@shared/lib/recipeText.ts';
 import { fanPoses, useDealCopy, useDealPace, type FanPose } from '@shared/lib/dealLoader.ts';
+import { useSuggestions } from '@shared/lib/suggestions.ts';
 import { type MealRecipe, useTonight } from '@shared/lib/tonight.ts';
 import { listFormat } from '@shared/lib/text.ts';
 import type { Mood } from '@shared/lib/types.ts';
 import { useTimeouts } from '@shared/lib/useTimeouts.ts';
 import { DateSheet, DayCell, StatPills, useWeekdayNames } from '@/components/Choice.tsx';
 import {
-  Avatar, AvatarPair, Button, Card, confirmSheet, Icon, IconTile, List, ListRow, Press, RecipePhoto, Screen, Section, Spinner, T, TabHeader, Tag, thumbUrl,
+  Avatar, AvatarPair, Button, Card, confirmSheet, Icon, IconTile, Items, List, ListRow, Press, RecipePhoto, Screen, Section, Spinner, T, TabHeader, Tag, thumbUrl,
 } from '@/components/ui.tsx';
 import { AddToListSheet } from '@/features/groceries/AddToListSheet.tsx';
 import { RateSheet, Stars } from '@/features/recipes/Rating.tsx';
@@ -35,6 +37,7 @@ import { DeckSettingsBar, DeckSettingsSheet, Notice } from './DeckSettings.tsx';
 import { GlassBadge, PersonProgress, PillDivider, PillGroup, UndoLink } from './parts.tsx';
 import { PickRecipeSheet, RowThumb } from './PickRecipeSheet.tsx';
 import { PlanPicksSheet } from './Picks.tsx';
+import { SuggestionCard } from './Suggestion.tsx';
 import { WeekSheet, WeekStrip } from './WeekStrip.tsx';
 import { useStill } from '@/lib/motion.ts';
 
@@ -56,7 +59,7 @@ export function TonightScreen() {
     stripDay, weekDays, weekLoading, turnSheetWeek, sheetThisWeek, calendarFrom, groceries, groceriesLine, showGroceries, canAddGroceries,
     table, settings, pick, settingsOpen, setSettingsOpen, settingsView, openSettings, dealing, error, deal,
     listOpen, setListOpen, weekOpen, setWeekOpen, rateOpen, setRateOpen, pickOpen, setPickOpen, moveOpen, setMoveOpen, moving, moveMeals,
-    moveAction, moveNote, toggleDay, logMeal, changeMeal, removeMeal, moveMeal, nudge, nudged, resetDeck, cook, openRecipe, reload,
+    moveAction, moveNote, toggleDay, logMeal, removeMeal, moveMeal, nudge, nudged, resetDeck, cook, openRecipe, reload,
   } = useTonight(day, {
     navigate: (path) => router.push(path as never),
     setDate: (date) => router.setParams({ date: date ?? undefined, day: undefined }),
@@ -139,11 +142,16 @@ export function TonightScreen() {
   // A deal that fails fades the loader out (its exiting animation), back to Ce soir underneath.
   const loader = loaderUp && <DealLoader title={titleOf(selected)} people={dealPeople} lines={dealLines} onBegin={pace.begin} from={dealFrom} stopAt={pace.stopAt}
     firstDeck={!data?.lastDeck} />;
-  // A deck for one, decided: what else was liked in it can be planned, on its evening only.
-  const others = useOtherPicks(deck?.status === 'matched' && !isPast && dayMeal?.deck_id === deck.id && isMyDeck(deck, userId) ? deck : null);
+  // Decided: what else was liked in the deck can be planned, on its evening only. A shared deck's
+  // other matches can also be suggested for the evening itself, which the others answer here.
+  const decided = deck?.status === 'matched' && !isPast && dayMeal?.deck_id === deck.id && deck.who_eating.includes(userId!) ? deck : null;
+  const others = useOtherPicks(decided);
+  const suggestions = useSuggestions(decided);
+  const alone = !!decided && isMyDeck(decided, userId);
   const [planning, setPlanning] = useState(false);
   // My own deck, all swiped: its picks are read ahead, to slide in whole rather than behind a spinner.
-  const picksDeck = deck && open && !iSwipe && isMyDeck(deck, userId) ? deck.id : null;
+  // So is a decided deck, for its other matches.
+  const picksDeck = deck && ((open && !iSwipe && isMyDeck(deck, userId)) || (decided && !alone && others.picks.length > 0)) ? deck.id : null;
   useLive<DeckData>(picksDeck ? `deck:${picksDeck}` : null, () => loadDeck(picksDeck!, userId!));
   if ((loading && !data) || !diet) return <Screen tabs>{header}<Spinner /></Screen>;
 
@@ -182,10 +190,19 @@ export function TonightScreen() {
     </Card>
   );
 
-  const othersCard = others.picks.length > 0 && (
+  // Pushed sideways, both ways: my picks, or a shared deck's matches.
+  const openPicks = (path: string) => {
+    slideNext(still);
+    router.push(path as never);
+  };
+  const openMatches = () => openPicks(`/deck/${decided!.id}?matches=tonight`);
+  const suggested = suggestions.open;
+  // One suggestion at a time: the row is back once it is answered.
+  const othersCard = others.picks.length > 0 && suggestions.ready && !suggested && (
     <List>
-      <ListRow onPress={() => setPlanning(true)} chevron tile="accent" icon="heart"
-        title={tn('picks.others', others.picks.length)} meta={t('picks.othersHint')} />
+      <ListRow onPress={suggestions.switchable ? openMatches : () => setPlanning(true)} chevron tile="accent" icon="heart"
+        title={tn(alone ? 'picks.others' : 'matches.others', others.picks.length)}
+        meta={t(!suggestions.switchable ? 'picks.othersHint' : isToday ? 'matches.othersHint' : 'matches.othersHintOther')} />
     </List>
   );
 
@@ -256,9 +273,17 @@ export function TonightScreen() {
     // Decided: this evening first, then what's coming, then one groceries card for all.
     const r = dayMeal.recipe!;
     const cooked = dayMeal.status === 'cooked';
+    const somethingElse = others.picks.some((x) => pickAction(x.recipe_id, { dinner: r.id, open: suggested, refused: suggestions.refused }) === 'suggest');
     main = (
       <View style={gap}>
-        <Card flush>
+        {/* A suggestion comes and goes as an item does; a new dish takes the old one's place. */}
+        <Items>
+        {[
+        suggested && (
+          <SuggestionCard key={`suggestion-${suggested.suggestion.id}`} suggestions={{ ...suggestions, open: suggested }}
+            onOpenRecipe={openRecipe} onOther={somethingElse ? openMatches : undefined} />
+        ),
+        <Card key={`dish-${r.id}`} flush>
           {bigPhoto(r, (
             <GlassBadge icon="check">
               {cooked ? t('tonight.cookedBadge') : isToday ? t('tonight.decidedBadge') : t('tonight.decidedOn', { day: eveningName(selected, today) })}
@@ -277,9 +302,9 @@ export function TonightScreen() {
                 : <Button block onPress={() => openRecipe(r.id)}>{t('match.viewRecipe')}</Button>}
             </View>
             {!cooked && (
-              // Change, move or remove: a quiet row under the one big action, a hairline above, no containers.
+              // Move or remove (then deal again): a quiet row under the one big action, a hairline above, no containers.
               <View style={{ flexDirection: 'row', marginTop: space(2), paddingTop: space(2), borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line }}>
-                {([['swap', t('tonight.change'), () => void changeMeal(dayMeal)], ['calendar', t('tonight.move'), () => setMoveOpen(true)],
+                {([['calendar', t('tonight.move'), () => setMoveOpen(true)],
                   ['x', t('tonight.remove'), () => void removeMeal(dayMeal)]] as const).map(([icon, label, onPress]) => (
                   <Press key={icon} onPress={onPress} accessibilityRole="button"
                     style={{ flex: 1, height: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space(2), borderRadius: radius.md }}>
@@ -290,10 +315,12 @@ export function TonightScreen() {
               </View>
             )}
           </View>
-        </Card>
-        {othersCard}
-        {upcomingSection}
-        {groceriesCard}
+        </Card>,
+        othersCard && <View key="others">{othersCard}</View>,
+        upcomingSection && <View key="upcoming">{upcomingSection}</View>,
+        groceriesCard && <View key="groceries">{groceriesCard}</View>,
+        ]}
+        </Items>
       </View>
     );
   } else if (deck && open && iSwipe) {
@@ -342,10 +369,7 @@ export function TonightScreen() {
                 <T color="muted">{deckSummary ?? ''}</T>
               </View>
             </View>
-            <Button block onPress={() => {
-              slideNext(still);
-              router.push(`/deck/${deck.id}`);
-            }}>{t('picks.see')}</Button>
+            <Button block onPress={() => openPicks(`/deck/${deck.id}`)}>{t('picks.see')}</Button>
           </View>
         </Card>
         <Button block variant="text" icon="reset" onPress={() => void resetDeck(deck.id)}>{t('waiting.reset')}</Button>
@@ -456,7 +480,8 @@ export function TonightScreen() {
       {groceries && (
         <AddToListSheet open={listOpen} onClose={() => setListOpen(false)} meals={groceries.meals} />
       )}
-      <PlanPicksSheet open={planning} onClose={() => setPlanning(false)} picks={others.picks} onPlanned={others.reload} />
+      <PlanPicksSheet open={planning} onClose={() => setPlanning(false)} picks={others.picks} onPlanned={others.reload}
+        title={alone ? undefined : tn('matches.planOthers', others.picks.length)} />
       {loader}
       {opening && <DeckOpening card={opening} />}
     </>

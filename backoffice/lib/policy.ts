@@ -132,6 +132,10 @@ export const RULES: Record<string, TableRule> = {
     about: 'What is planned or cooked each evening (one per household and date).',
     update: true, columns: ['status', 'listed_at'], delete: true,
   },
+  dinner_suggestions: {
+    group: 'Tonight',
+    about: 'Another match of a shared deck suggested for a decided evening, and its answer.',
+  },
   plan_days: {
     group: 'Tonight',
     about: 'The usual week: cook at home or not, per weekday (1 = Monday).',

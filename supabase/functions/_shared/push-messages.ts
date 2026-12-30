@@ -45,6 +45,25 @@ const deFr = (p: Payload, key: 'date' | 'to_date') => ((d) => (d.weekday ? `de $
 const aFr = (p: Payload, key: 'date' | 'to_date') => ((d) => (d.weekday ? `à ${d.text}` : `au ${d.text}`))(day(p, key, 'fr'));
 const calendarUrl = (p: Payload, key: 'date' | 'to_date') => `/calendar?date=${encodeURIComponent(String(p[key] ?? ''))}`;
 
+/** The dish a suggestion would replace, in the reader's language. */
+const instead = (p: Payload, l: Locale) => recipe({ recipe_en: p.instead_en, recipe_fr: p.instead_fr }, l);
+const isTonight = (p: Payload) => !p.date || p.date === p.today;
+/** Ce soir, on the evening a suggestion is about. */
+const eveningUrl = (p: Payload) => (p.date ? `/?date=${encodeURIComponent(String(p.date))}` : '/');
+/** Someone suggests another match: "X instead of Y (on Saturday). Tap to answer." */
+const suggestion = (en: string, fr: string): Record<Locale, (p: Payload) => Message> => ({
+  en: (p) => ({
+    title: `${who(p, 'en')} ${en}`,
+    body: `${recipe(p, 'en')} instead of ${instead(p, 'en')}${isTonight(p) ? '' : ` on ${day(p, 'date', 'en').text}`}. Tap to answer.`,
+    url: eveningUrl(p),
+  }),
+  fr: (p) => ({
+    title: `${who(p, 'fr')} ${fr}`,
+    body: `${recipe(p, 'fr')} à la place de ${instead(p, 'fr')}${isTonight(p) ? '' : `, ${day(p, 'date', 'fr').text}`}. Touchez pour répondre.`,
+    url: eveningUrl(p),
+  }),
+});
+
 const count = (p: Payload) => Number(p.count ?? 0);
 const item = (p: Payload, key: 'item_fr' | 'item_en') => String(p[key] ?? '').trim().toLocaleLowerCase();
 
@@ -116,6 +135,29 @@ const MESSAGES: Record<string, Record<Locale, (p: Payload) => Message>> = {
   meal_removed: {
     en: (p) => ({ title: `${who(p, 'en')} cleared ${day(p, 'date', 'en').text}’s dinner`, body: 'Nothing planned for now.', url: '/' }),
     fr: (p) => ({ title: `${who(p, 'fr')} a retiré le dîner ${deFr(p, 'date')}`, body: 'Rien de prévu pour l’instant.', url: '/' }),
+  },
+  // A shared deck's other matches: one suggested, answered with another, accepted, declined.
+  dinner_suggested: suggestion('suggests another dish', 'propose un autre plat'),
+  dinner_countered: suggestion('suggests something else', 'propose autre chose'),
+  dinner_switched: {
+    en: (p) => ({
+      title: `${who(p, 'en')} said yes`,
+      body: `${isTonight(p) ? 'Tonight' : day(p, 'date', 'en').text}’s dinner is now ${recipe(p, 'en')}.`, url: eveningUrl(p),
+    }),
+    fr: (p) => ({
+      title: `${who(p, 'fr')} a dit oui`,
+      body: `Au dîner ${isTonight(p) ? 'ce soir' : deFr(p, 'date')} : ${recipe(p, 'fr')}.`, url: eveningUrl(p),
+    }),
+  },
+  dinner_kept: {
+    en: (p) => ({
+      title: `${who(p, 'en')} prefers to keep dinner`,
+      body: `It’s still ${recipe(p, 'en')} ${isTonight(p) ? 'tonight' : `on ${day(p, 'date', 'en').text}`}.`, url: eveningUrl(p),
+    }),
+    fr: (p) => ({
+      title: `${who(p, 'fr')} préfère garder le dîner prévu`,
+      body: `Au dîner ${isTonight(p) ? 'ce soir' : deFr(p, 'date')}, toujours : ${recipe(p, 'fr')}.`, url: eveningUrl(p),
+    }),
   },
 };
 

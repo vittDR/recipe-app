@@ -373,12 +373,6 @@ export function useTonight(requested: string | null | undefined, actions: Tonigh
   /** "Tonight", "Tomorrow" or "On Saturday" versions of a sentence about the selected evening. */
   const forEvening = (tonight: string, tomorrow: string, on: (day: string) => string) =>
     isToday ? tonight : selected === coming[1] ? tomorrow : on(weekday(selected));
-  const changeMeal = async (meal: PlannedMeal) => {
-    const detail = forEvening(t('tonight.changeDetailTonight'), t('tonight.changeDetailTomorrow'), (day) => t('tonight.changeDetailOn', { day }));
-    if (!(await confirm(t('tonight.changeQuestion'), { confirmLabel: t('tonight.changeConfirm'), detail }))) return;
-    // Dropped without telling the others (the new match will), then straight to a new deck for the evening.
-    if (await save(supabase.rpc('change_meal', { p_meal: meal.id }))) await deal();
-  };
   // The dinners to come, by date, for the Move sheet's month grid.
   const { data: moveMeals } = useLive<Map<string, MoveMeal>>(moveOpen ? `move-meals:${household!.id}:${today}:${locale}` : null,
     () => loadDinnersFrom(household!.id, today, locale), [{ table: 'meals', filter: `household_id=eq.${household!.id}` }]);
@@ -532,6 +526,6 @@ export function useTonight(requested: string | null | undefined, actions: Tonigh
     moveAction, moveNote,
     // Actions
     reload,
-    toggleDay, logMeal, changeMeal, moveMeal, removeMeal, nudge, nudged, resetDeck, cook, openRecipe,
+    toggleDay, logMeal, moveMeal, removeMeal, nudge, nudged, resetDeck, cook, openRecipe,
   };
 }
