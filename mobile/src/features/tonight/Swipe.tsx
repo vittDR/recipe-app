@@ -394,7 +394,11 @@ function ZoomHero({ card, data, details, from, area, dir }: {
     };
   });
   // The picture gives way to the card in the middle of the move.
-  const turn = (v: number) => Math.max(0, Math.min(1, (v - 0.25) / 0.45));
+  // Called from the animated styles, so a worklet: without it, iOS and Android crash as the deck opens (the web doesn't).
+  const turn = (v: number) => {
+    'worklet';
+    return Math.max(0, Math.min(1, (v - 0.25) / 0.45));
+  };
   const art = useAnimatedStyle(() => ({ opacity: 1 - turn(g.get()) }));
   const face = useAnimatedStyle(() => ({ opacity: turn(g.get()) }));
   const wanted = data.partnerMusts.has(card.recipe_id);
