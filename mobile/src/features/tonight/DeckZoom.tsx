@@ -16,7 +16,7 @@ export const ZOOM = {
   grow: 440,
   /** When the header, the progress bar and the buttons rise in, during the grow. */
   riseAt: 220,
-  /** When the card behind tucks in. */
+  /** When the stack's edge tucks in behind. */
   tuckAt: 260,
   /** The card going back into its place. */
   shrink: 320,
