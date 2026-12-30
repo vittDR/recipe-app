@@ -240,6 +240,8 @@ export interface PotSplit {
   fitsAll: boolean;
   /** 0..1, how well the recipe suits everyone eating (1 = spot on). */
   fitScore: number;
+  /** The same for each eater, in their order. */
+  fitScores: number[];
   /** Share of the recipe's fat the pot keeps (TABLE_FAT): 1 as written. */
   fat: number;
 }
@@ -391,10 +393,11 @@ export function splitPot(recipe: RecipeMacros, eaters: EaterTargets[]): PotSplit
   }
   const { plates, fat } = best;
   // The deck's score: going over carbs or fat costs less there (CEILING_MIN_SCORE).
-  const fitScore = plates.reduce((sum, p) => sum + plateScore(p, CEILING_MIN_SCORE), 0) / plates.length;
+  const fitScores = plates.map((p) => plateScore(p, CEILING_MIN_SCORE));
+  const fitScore = fitScores.reduce((sum, x) => sum + x, 0) / plates.length;
   const potServings = plates.reduce((sum, p) => sum + p.servings, 0);
   const potFactors = Object.fromEntries(PLATE_PARTS.map((p) => [p, plates.reduce((sum, x) => sum + x.factors[p], 0)])) as PartFactors;
-  return { potServings, potFactors, plates, fitsAll: plates.every((p) => p.fits), fitScore, fat };
+  return { potServings, potFactors, plates, fitsAll: plates.every((p) => p.fits), fitScore, fitScores, fat };
 }
 
 /** A plate that isn't fitted to goals (an extra eater, the guests): `portion` of every part, the fat as cut for the pot. */

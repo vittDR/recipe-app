@@ -15,6 +15,7 @@ import type { DeckData } from '@shared/lib/deckData.ts';
 import { dealDeck, settingsOfDeck } from '@shared/lib/deckOptions.ts';
 import { useEveningHome } from '@shared/lib/plan.ts';
 import { isMyDeck, useOtherPicks } from '@shared/lib/picks.ts';
+import { useSuggestions } from '@shared/lib/suggestions.ts';
 import { deckTable, fetchPortion, type Portion } from '@shared/lib/portion.ts';
 import { loadRecipeLines } from '@shared/lib/products.ts';
 import { recipeTitle } from '@shared/lib/recipeText.ts';
@@ -117,10 +118,12 @@ function Moment({ visible, onClose, entering = false, leaving = false, onLeft, c
  * The match moment. × goes to the decided home: nothing forces cooking now.
  * The main action sends what isn't at home to the list.
  */
-export function MatchView({ data, visible, settling = false }: {
+export function MatchView({ data, visible, settling = false, onMatches }: {
   data: DeckData; visible: boolean;
   /** Decided here, on its way to the server: the dinner isn't in the plan yet. */
   settling?: boolean;
+  /** A shared deck: opens its matches, to suggest another or plan the others. */
+  onMatches: () => void;
 }) {
   const { t, tn, locale } = useI18n();
   const { c, shadow } = useTheme();
@@ -130,8 +133,11 @@ export function MatchView({ data, visible, settling = false }: {
   const home = useEveningHome(data.deck.for_date);
   const card = data.cards.find((x) => x.recipe_id === recipeId);
   const [sheet, setSheet] = useState(false);
-  // A deck for one: what else was liked can be planned from here.
-  const others = useOtherPicks(!settling && isMyDeck(data.deck, userId) ? data.deck : null);
+  // What else was liked: in a deck for one, planned from here; in a shared one, seen on the
+  // matches screen (not while a suggestion waits for its answer, which is on Ce soir).
+  const alone = isMyDeck(data.deck, userId);
+  const others = useOtherPicks(!settling && data.deck.who_eating.includes(userId!) ? data.deck : null);
+  const { ready, open: suggested } = useSuggestions(settling ? null : data.deck);
   const [planning, setPlanning] = useState(false);
   const key = `${data.deck.id}:${recipeId}`;
   const [enter] = useState(() => !entered.has(key));
@@ -237,9 +243,11 @@ export function MatchView({ data, visible, settling = false }: {
         <Enter play={play} at={AT.actions + AT.step} style={{ alignSelf: 'stretch' }}>
           <Button block variant="secondary" onPress={() => router.push(`/recipes/${recipe.id}`)}>{t('match.viewRecipe')}</Button>
         </Enter>
-        {others.picks.length > 0 && (
+        {others.picks.length > 0 && ready && !suggested && (
           <Enter play={play} at={AT.actions + 2 * AT.step} style={{ alignSelf: 'stretch' }}>
-            <Button block variant="text" onPress={() => setPlanning(true)}>{tn('picks.planOthers', others.picks.length)}</Button>
+            <Button block variant="text" onPress={alone ? () => setPlanning(true) : onMatches}>
+              {tn(alone ? 'picks.planOthers' : 'matches.see', others.picks.length)}
+            </Button>
           </Enter>
         )}
       </View>

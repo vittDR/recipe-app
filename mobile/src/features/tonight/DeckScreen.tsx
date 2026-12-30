@@ -19,7 +19,7 @@ import { useTheme } from '@/theme/index.tsx';
 import { Notice } from './DeckSettings.tsx';
 import { slideNext } from './DeckZoom.tsx';
 import { MatchView, NoMatchView } from './Moments.tsx';
-import { PicksView } from './Picks.tsx';
+import { MatchesView, PicksView } from './Picks.tsx';
 import { SwipeView } from './Swipe.tsx';
 import { useStill } from '@/lib/motion.ts';
 
@@ -47,7 +47,7 @@ function SwipeOut({ leaving, onGone, children }: { leaving: boolean; onGone: () 
 }
 
 export function DeckScreen() {
-  const params = useLocalSearchParams<{ id: string }>();
+  const params = useLocalSearchParams<{ id: string; matches?: string }>();
   const id = typeof params.id === 'string' ? params.id : null;
   const { userId, household } = useSession();
   const { t } = useI18n();
@@ -93,6 +93,12 @@ export function DeckScreen() {
   const [picksFor, setPicksFor] = useState<string | null>(null);
   const [chosenIn, setChosenIn] = useState<string | null>(null);
   const mineAlone = !!deck && isMyDeck(deck, userId);
+  // A shared deck, decided: its matches, over the match (?matches=match, opened from there) or straight from Ce soir (?matches=tonight).
+  const matches = deck && !mineAlone && deck.who_eating.includes(userId!) ? params.matches : undefined;
+  const toTonight = () => {
+    slideNext(still);
+    router.navigate(home);
+  };
   const toChoose = mineAlone && deck!.status === 'open' && !swiping && picksOf(data!).length > 0;
   const picking = mineAlone && (toChoose
     || (picksFor === id && (deck!.status === 'open' || swipedIntoMatch))
@@ -113,7 +119,18 @@ export function DeckScreen() {
     if (loading || !error) return <Screen back="/" tabs><Spinner /></Screen>;
     return <Screen back="/" tabs><Notice>{t('app.error')}</Notice></Screen>;
   }
-  if (deck!.status === 'matched' && !swipedIntoMatch) return <><View style={{ flex: 1, backgroundColor: c.paper }} /><MatchView data={data} visible={focused} settling={settling} /></>;
+  if (deck!.status === 'matched' && !swipedIntoMatch) {
+    return (
+      <>
+        {/* The match is a modal over this screen: it fades away to the matches, and back in when they close. */}
+        {matches
+          ? <MatchesView key={deck!.id} data={data} onDone={toTonight}
+              onClose={matches === 'match' ? () => router.setParams({ matches: undefined }) : toTonight} />
+          : <View style={{ flex: 1, backgroundColor: c.paper }} />}
+        <MatchView data={data} visible={focused && !matches} settling={settling} onMatches={() => router.setParams({ matches: 'match' })} />
+      </>
+    );
+  }
   if (deck!.status === 'no_match') return <><View style={{ flex: 1, backgroundColor: c.paper }} /><NoMatchView data={data} visible={focused} saved={serial.idle} /></>;
   if (!swiping && !swipedIntoMatch && !toChoose) return <View style={{ flex: 1, backgroundColor: c.paper }} />;
   return (
@@ -133,8 +150,7 @@ export function DeckScreen() {
                 setPicksFor(null);
                 return;
               }
-              slideNext(still);
-              router.navigate(home);
+              toTonight();
             }}
             onPicked={async () => {
               setChosenIn(deck!.id);

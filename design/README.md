@@ -61,7 +61,7 @@ Every interaction answers the touch. Nothing changes on screen without a visible
   - The app's own screens slide in from the right, on phones and on the web alike.
   - A running deck grows out of its card on Ce soir: Ce soir fades to paper around the card, which grows into the top card while the rest of the deck rises in. Ce soir in the tab bar puts it back: the card shrinks into its place and Ce soir fades in around it. A deck just dealt opens with the deal loader's reveal instead.
   - The steps of a sheet (a list, then the calendar for one of its rows) slide like screens, in from the right and back out to the right, while the sheet's height follows (`SheetSteps`). Content never swaps in place.
-  - Opening a deck's picks from Ce soir, and closing them, pushes the two screens sideways; the tab bar stays.
+  - Opening a deck's picks (or a shared deck's matches) from Ce soir, and closing them, pushes the two screens sideways; the tab bar stays.
   - The calendar's month comes in from the side of the arrow; a day's selection fades in.
   - A selection moves or fades, never jumps: the tab bar's pill and a segmented control's thumb slide to the new choice, a chip's soft fill fades in, a checkbox fills from the middle (`useOn`, `useSlidingThumb`).
   - A screen that is ready doesn't wait for the server: a deck for one shows its picks as the last card leaves, and saves behind.

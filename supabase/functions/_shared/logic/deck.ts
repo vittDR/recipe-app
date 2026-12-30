@@ -185,6 +185,8 @@ export interface DeckCard {
   recipeId: string;
   position: number;
   score: number;
+  /** How well it suits everyone eating (matchScore): the best of the dishes they all liked is dinner. */
+  matchScore: number;
   fitScore: number;
   fitsAll: boolean;
   split: PotSplit | null;
@@ -384,6 +386,21 @@ function pantrySet(pantry: string[] | undefined): Set<string> {
   return set;
 }
 
+/** How much of a dish's match score is the least suited eater's; the rest is the table's average. */
+export const MATCH_MIN_SHARE = 0.75;
+/**
+ * How well a dish suits everyone eating, from what it is worth to each (their
+ * taste for it and how it meets their goals). Mostly the least suited eater's:
+ * a dish both like well beats one person's favourite. Unlike a card's score,
+ * nothing else counts (mood, pantry, season, novelty, tier): it picks dinner
+ * among the dishes everyone said yes to.
+ */
+export function matchScore(suits: number[]): number {
+  if (!suits.length) return 0;
+  const mean = suits.reduce((sum, x) => sum + x, 0) / suits.length;
+  return MATCH_MIN_SHARE * Math.min(...suits) + (1 - MATCH_MIN_SHARE) * mean;
+}
+
 export function scoreRecipe(
   recipe: CandidateRecipe,
   members: DeckMember[],
@@ -403,6 +420,8 @@ export function scoreRecipe(
   explore: number;
   /** What `base` lost for having been dealt lately (ROTATION_PENALTY). */
   rotation: number;
+  /** How well it suits everyone eating, taste and goals only (matchScore). */
+  match: number;
 } {
   const split = splitPot(recipe, members);
   const fit = split?.fitScore ?? 0.5; // unknown macros: neutral
@@ -414,8 +433,9 @@ export function scoreRecipe(
   let fitW = 0;
   const tastes: number[] = [];
   const frequencies: (number | null)[] = [];
+  const suits: number[] = [];
   let adjustable = false;
-  for (const m of members) {
+  for (const [j, m] of members.entries()) {
     let taste: number;
     let fitFactor = 1;
     let frequency: number | null = null;
@@ -443,8 +463,11 @@ export function scoreRecipe(
     frequencies.push(frequency);
     tastes.push(taste);
     pref += taste;
-    fitW += fitWeight(m.adherence ?? 0.5) * fitFactor;
-    if (usesProduct(recipe.productIds, m.loves)) love += 1;
+    const goals = fitWeight(m.adherence ?? 0.5) * fitFactor;
+    fitW += goals;
+    const loves = usesProduct(recipe.productIds, m.loves) ? 1 : 0;
+    love += loves;
+    suits.push(CLOSE_TASTE_WEIGHT * taste + loves + goals * (split?.fitScores[j] ?? 0.5));
   }
   const count = members.length || 1;
   pref /= count;
@@ -476,7 +499,7 @@ export function scoreRecipe(
   const score = base + 1.5 * pref + EXPLORE_WEIGHT * explore;
 
   const reason = pantryHits.length > 0 ? `pantry:${pantryHits[0]}` : favorite ? 'favorite' : love > 0 ? 'love' : null;
-  return { score: Math.round(score * 1000) / 1000, split, reason, taste: pref, tastes, frequencies, adjustable, base, explore, rotation };
+  return { score: Math.round(score * 1000) / 1000, split, reason, taste: pref, tastes, frequencies, adjustable, base, explore, rotation, match: matchScore(suits) };
 }
 
 /** A dish someone likes "but not often" waits this long after one of its kind was eaten. */
@@ -741,6 +764,7 @@ export function buildDeck(
     recipeId: s.r.id,
     position: i + 1,
     score: Math.round(s.value * 1000) / 1000,
+    matchScore: Math.round(s.match * 1000) / 1000,
     fitScore: s.split?.fitScore ?? 0,
     fitsAll: s.split?.fitsAll ?? false,
     split: s.split,

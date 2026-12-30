@@ -502,11 +502,12 @@ each time a deck is dealt.
 | Table | What it holds |
 | --- | --- |
 | `decks` | One deal: `for_date`, `started_by`, `who_eating[]`, `max_minutes`, `mood`, `status`, `matched_recipe_id`. Written by `deal-deck`. |
-| `deck_cards` | The 15 cards in order, with `score`, `fit_score` (0..1), `fits_all` and an optional `reason`. |
+| `deck_cards` | The 15 cards in order, with `score`, `match_score` (how well it suits everyone eating, taste and goals only: the best of the dishes everyone liked is dinner), `fit_score` (0..1), `fits_all` and an optional `reason`. |
 | `member_portions` | Each person's plate for each card: `kcal`, `protein_g`, `servings`, `fits`. Only that person can read their row. |
 | `deck_members` | Progress the household can see: `swiped_count`, `finished_at`, `nudged_at`. Counts only, no verdicts. |
 | `swipes` | `verdict` per person per card. Hidden from the partner until you've finished the deck too. A trigger (`on_swipe`) resolves the deck when everyone's done. |
 | `meals` | What's planned or cooked per day (one per household per date). `listed_at`: when its ingredients went to the list; cleared when the dish changes. |
+| `dinner_suggestions` | Another match someone eating suggests for a decided evening: `recipe_id`, `suggested_by`, `status`, `agreed[]`. One open per deck. Dinner changes once everyone else eating says yes; cooking, moving or removing the dinner cancels it. The grocery list isn't touched. |
 | `taste_signals` | One person's choices beyond deck swipes, private to them: `starter` (taste quiz answer: yes / must / pass), `reason` (why a deck card was passed on: not tonight, too long, had recently, not for me) and `rating` (after a meal: loved / fine / not again / not eaten). One per recipe, deck card or meal (`key`); saving again replaces it. Read by `logic/profile.ts`. |
 | `plan_days` | The usual week, per weekday (1 = Monday): `cook_at_home`, plus an optional pre-picked recipe. |
 | `plan_dates` | This week: `cook_at_home` for one date, switched in This week (the calendar button on Ce soir). Wins over `plan_days`; `is_cook_day()` combines the two and drives the 17:30 prompt. |
@@ -538,7 +539,7 @@ each time a deck is dealt.
 | `leave_household()`, `remove_member(user)` | Leaving, and the owner removing someone |
 | `my_portion(recipe, eaters)` | The caller's plate and whether it fits their goals. No longer called: the app sizes plates itself (`shared/lib/portion.ts` `tableFor()`); kept, unchanged, for app versions released before, until it's dropped |
 | `member_fits(deck)` | Per card, whether each person fits, without revealing their numbers |
-| `deck_matches(deck)`, `pick_dinner(deck, recipe)`, `tiebreak_options(deck)`, `close_deck(deck)`, `nudge(deck)` | The Tonight flow |
+| `deck_matches(deck)`, `pick_dinner(deck, recipe)`, `suggest_dinner(deck, recipe, replaces)`, `answer_dinner(suggestion, yes)`, `cancel_suggestion(suggestion)`, `tiebreak_options(deck)`, `close_deck(deck)`, `nudge(deck)` | The Tonight flow |
 | `put_grocery_item(id, item)`, `create_household_product(id, name, aisle, unit, store)` | The list, with ids made on the phone so a retried save lands once. Items are `{product_id}` or `{name}` (any language or alias; unknown names become a household item). Every list change goes through the app's queue (`shared/lib/listQueue.ts`); adding a recipe adds to a line of the same item and unit (`mergeTarget()`). |
 | `set_product_section(product, aisle, store)`, `add_store(name)` | Where a product goes for the household (remembered), a new store. |
 | `is_catalog_admin()` | Whether the caller is in `app_admins`. |
@@ -549,7 +550,7 @@ each time a deck is dealt.
 
 - **Row-level security** is on for every table. The rule of thumb: household data is readable by its members (policies compare with `my_household_id()`), personal data only by its owner, the catalogue and seed library by everyone signed in, the shared catalogue is written only by `app_admins`, and server tables by nobody but the functions.
 - **On the phone**, the app keeps a copy of the shared catalogues (`ingredient_catalog`, shared `products` and shared tags) and of the household's grocery setup (own items, stores, aisle order, frequents) in local storage. Each launch it asks `catalog_version()` for a fingerprint of the shared catalogues and downloads one again only when it changed, e.g. after a `seed.sql` run. The household's copy is shown while the live one loads and is cleared on sign-out.
-- **Realtime** is enabled for `grocery_items`, `household_products`, `household_stores`, `products`, `tag_catalog`, `decks`, `deck_members`, `tiebreak_picks` and `meals`, so both phones update live.
+- **Realtime** is enabled for `grocery_items`, `household_products`, `household_stores`, `products`, `tag_catalog`, `decks`, `deck_members`, `tiebreak_picks`, `dinner_suggestions` and `meals`, so both phones update live.
 - **Photos** live in a Cloudflare R2 bucket. `recipes.image_path` stores a key (`seed/…` for the catalogue, `u/<household>/…` for uploads), and the apps add the bucket's address (`shared/lib/photoUrl.ts`). Uploads go through the `photo-upload` function; deleting the last account of a household removes its photos.
 - **pg_cron jobs**: `dineamite-prompts` (every 5 minutes, queues the evening prompt and reminder), `dineamite-grocery-pushes` (every minute, "<name> added N items"), `dineamite-push-dispatch` (every minute, only does anything when `push_outbox` has unsent rows), `dineamite-purge-invites` (nightly), `dineamite-purge-list-history` (weekly).
 
