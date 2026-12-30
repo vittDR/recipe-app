@@ -1,4 +1,4 @@
-// 04c Invite (creator): a 10-character code, valid 48 h, single use, shared with
+// 04c Invite (creator): a 6-character code, valid 48 h, single use, shared with
 // the share sheet or copied. Also Us > Invite someone (`editing`).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Share, View } from 'react-native';
@@ -11,7 +11,7 @@ import { APP_HOST } from '@shared/lib/setup.ts';
 import { Avatar, Button, Card, T, toast } from '@/components/ui.tsx';
 import { space } from '@/theme/index.tsx';
 import { CodeBoxes } from './CodeBoxes.tsx';
-import { formatCode, markInviteSent } from './invite.ts';
+import { markInviteSent } from './invite.ts';
 import { useStepProgress } from './setup.ts';
 import { ErrorText, Step } from './Step.tsx';
 
@@ -45,12 +45,12 @@ export function InviteScreen({ editing }: { editing?: boolean }) {
   const share = async () => {
     if (!invite) return;
     // Closed without sharing: iOS says so, a browser rejects, Android can't tell.
-    const sent = await Share.share({ title: t('app.name'), message: t('invite.shareText', { link, code: formatCode(invite.code) }) }).then((r) => r?.action !== Share.dismissedAction, () => false);
+    const sent = await Share.share({ title: t('app.name'), message: t('invite.shareText', { link, code: invite.code }) }).then((r) => r?.action !== Share.dismissedAction, () => false);
     if (household && sent) markInviteSent(household.id);
   };
   const copy = async () => {
     if (!invite) return;
-    await Clipboard.setStringAsync(formatCode(invite.code)).catch(() => undefined);
+    await Clipboard.setStringAsync(invite.code).catch(() => undefined);
     if (household) markInviteSent(household.id);
     toast(t('invite.copied'));
   };

@@ -79,7 +79,7 @@ export const fr: Dictionary = {
   },
   join: {
     title: 'Entrez votre code',
-    subtitle: 'Le code à 10 caractères reçu d’un membre du foyer.',
+    subtitle: 'Le code à 6 caractères reçu d’un membre du foyer.',
     code: 'Code d’invitation',
     members_one: '{count} membre',
     members_other: '{count} membres',

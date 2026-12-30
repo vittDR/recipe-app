@@ -81,7 +81,7 @@ export const en = {
   },
   join: {
     title: 'Enter your code',
-    subtitle: 'The 10-character code from someone in your household.',
+    subtitle: 'The 6-character code from someone in your household.',
     code: 'Invite code',
     members_one: '{count} member',
     members_other: '{count} members',
