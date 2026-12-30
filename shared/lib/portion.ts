@@ -4,7 +4,7 @@
 // classification never decides a plate. (public.my_portion() in SQL is the
 // same sizing for app versions released before this moved here; nothing
 // calls it any more.)
-import { classifyRow, linePart, type Nutrition, plateParts, starchIsDish, traitsOf, type PartMacros, type PlatePart, type PlateParts } from '@logic/classify.ts';
+import { classifyRow, LEAD_PARTS, linePart, type Nutrition, plateParts, servedParts, starchIsDish, traitsOf, type PartMacros, type PlatePart, type PlateParts } from '@logic/classify.ts';
 import { scaleQuantity } from '@logic/groceries.ts';
 import { gramsOf, type Catalog } from '@logic/ingredients.ts';
 import { macrosOf as recipeMacros, partsWeighted, plainPlate, plateFor, plateServings, splitPot, tableGuests, tablePot, targetsOf, uniformFactors, type PartFactors } from '@logic/portions.ts';
@@ -54,26 +54,48 @@ type PlateRecipe = Pick<Recipe, 'title' | 'servings' | 'tags'> & Partial<Recipe>
 export function recipeParts(recipe: PlateRecipe, ingredients: RecipeIngredient[], catalog: Catalog): PlateParts {
   const families = classifyRow({ ...recipe, recipe_ingredients: ingredients }, catalog).dish_families;
   return plateParts(
-    ingredients.map((i) => ({ quantity: i.quantity, unit: i.unit, catalog: catalog.find(i.name), role: i.role ?? null })),
+    ingredients.map((i) => ({ quantity: i.quantity, unit: i.unit, catalog: catalog.find(i.name), role: i.role ?? null, component: i.component ?? null })),
     recipe.servings,
     starchIsDish(families),
     !!recipe.whole,
   );
 }
 
-/** The part of the plate a line belongs to: its role's, else the catalogue's guess. */
+/** The part of the plate a line belongs to on its own: its role's, else the catalogue's guess. */
 function partOf(i: Pick<RecipeIngredient, 'name' | 'role'>, catalog: Catalog | null): PlatePart {
   return linePart(catalog?.find(i.name), i.role);
 }
 
+type ServedLine = Pick<RecipeIngredient, 'name' | 'quantity' | 'role'> & { id?: string; unit?: string | null; component?: number | null };
+const servedCache = new WeakMap<object, { catalog: Catalog | null; parts: Map<string, PlatePart> }>();
+
+/**
+ * The part of the plate a line is sized with, among its recipe's lines: its
+ * own, except a flavour line follows the lead of its part of the dish
+ * (classify.ts servedParts): the cumin the chicken, a stew's sauce its beef.
+ * Without the recipe's lines (or an id to find it by), its own.
+ */
+function servedPartOf(i: ServedLine, lines: readonly ServedLine[] | null | undefined, catalog: Catalog | null): PlatePart {
+  if (!lines || !i.id) return partOf(i, catalog);
+  let cached = servedCache.get(lines);
+  if (!cached || cached.catalog !== catalog) {
+    const served = servedParts(lines.map((l) => ({ quantity: l.quantity, unit: l.unit ?? null, catalog: catalog?.find(l.name), role: l.role ?? null, component: l.component ?? null })));
+    cached = { catalog, parts: new Map(lines.flatMap((l, n) => (l.id ? [[l.id, served[n].part] as const] : []))) };
+    servedCache.set(lines, cached);
+  }
+  return cached.parts.get(i.id) ?? partOf(i, catalog);
+}
+
 /** A line's quantity for the pot: its part's share of everyone's plates. */
 export function potQuantity(
-  i: Pick<RecipeIngredient, 'name' | 'quantity' | 'role'> & { unit?: string | null },
+  i: ServedLine,
   recipeServings: number,
   pot: { factors?: PartFactors | null; servings?: number | null } | null | undefined,
   catalog: Catalog | null,
+  /** The recipe's lines, for a flavour line to follow its part of the dish (servedPartOf). */
+  lines?: readonly ServedLine[] | null,
 ): number | null {
-  const part = partOf(i, catalog);
+  const part = servedPartOf(i, lines, catalog);
   // Factors from before fat was its own part: it was in the rest.
   const factor = pot?.factors?.[part] ?? (part === 'fat' ? pot?.factors?.rest : undefined) ?? pot?.servings ?? recipeServings;
   return scaleQuantity(i.quantity, recipeServings, factor, i.unit);
@@ -90,7 +112,7 @@ export function scaleLines(
   pot: { factors?: PartFactors | null; servings?: number | null } | null | undefined,
   catalog: Catalog | null,
 ): RecipeIngredient[] {
-  return ingredients.map((i) => ({ ...i, quantity: potQuantity(i, recipeServings, pot, catalog) }));
+  return ingredients.map((i) => ({ ...i, quantity: potQuantity(i, recipeServings, pot, catalog, ingredients) }));
 }
 
 /** The kcal and protein on one person's plate. */
@@ -229,7 +251,7 @@ export function tableFor(recipe: SizedRecipe, ingredients: RecipeIngredient[], d
   const guests = tableGuests(table?.guests);
   if (guests > 0) others.push({ ...plain('guests', '', guests), guests: true });
   const pot = tablePot({ plates }, others);
-  const mine = split?.plates.find((p) => p.userId === d.userId) ?? plateFor(macros, targets(d.userId), fat);
+  const mine = split?.plates.find((p) => p.userId === d.userId) ?? plateFor(macros, targets(d.userId), fat, split?.yieldProtein);
   return {
     plates: [...plates, ...others],
     portion: {
@@ -273,56 +295,68 @@ export function coreLines(ingredients: RecipeIngredient[], recipeServings: numbe
   });
 }
 
-/** One person's share of one part of the dish. */
-export interface PartShare {
-  /** Index into Recipe.components. */
+/** A part of the dish shared out: one bar per group of its lines sized alike. */
+export interface PartSplit {
+  /** Its index in recipe.components. */
   index: number;
-  /** 0..1 of the part. */
-  share: number;
+  /**
+   * Its lead first (the chicken, with the spices that follow it), then each
+   * other part of the plate in it whose split differs (the peppers and onion,
+   * more on the lighter plate): served apart, though cooked together. One
+   * group when they all go alike, or the part has no lead (a dressing).
+   */
+  groups: SplitGroup[];
 }
 
-/** The lines that lead a part of the dish, in this order: its main, else its starch, else its vegetables. */
-const LEADS: PlatePart[] = ['protein', 'starch', 'veg'];
+export interface SplitGroup {
+  /** The part of the plate its lines are sized with. */
+  part: PlatePart;
+  /** Its lines as written (the lead's own, without what follows it), to name it by. */
+  lines: RecipeIngredient[];
+  /** Each plate's share, 0..1, in the plates' order. */
+  shares: number[];
+}
+
+/** Groups whose shares are this close to the lead's go in its bar: a difference nobody would serve. */
+const SAME_SPLIT = 0.05;
 
 /**
- * Each person's share of each part of the dish as served, as its leading
- * lines say: the chicken in "chicken and peppers", the couscous in "couscous
- * with raisins", by weight as bought, sized to each plate as the pot is. A
- * plate with more peppers and less chicken has less of the dish, however much
- * it weighs. A part with none of those (a dressing) goes by all its lines.
- * Parts nobody's lines can be weighed in go by servings. Null when the recipe
- * has no parts.
+ * How each part of the dish as served is shared between the plates, by
+ * weight as bought of each group of its lines, sized to each plate as the pot
+ * is: the chicken in "chicken and peppers" (its spices follow it), the
+ * peppers apart when the lighter plate gets more of them. A plate with less
+ * chicken has less of the chicken, however much its peppers weigh. Groups
+ * nobody's lines can be weighed in go by servings. Null when the recipe has
+ * no parts.
  */
 export function componentShares(
   recipe: Pick<Recipe, 'servings' | 'components'>,
   ingredients: RecipeIngredient[],
   plates: TablePlate[],
   catalog: Catalog | null,
-): Map<string, PartShare[]> | null {
+): PartSplit[] | null {
   const parts = recipe.components ?? [];
   if (!parts.length || !ingredients.some((i) => i.component != null && i.component < parts.length)) return null;
-  const grams = (i: RecipeIngredient, p: TablePlate) =>
-    gramsOf({ quantity: potQuantity(i, recipe.servings, { factors: p.factors, servings: p.servings }, catalog), unit: i.unit }, catalog?.find(i.name));
-  // Each part's leading lines: the first of LEADS it has lines of that can be weighed, else all its lines.
-  const leads = parts.map((_, k) => {
-    const lines = ingredients.filter((i) => i.component === k);
-    const weighed = lines.filter((i) => plates.some((p) => (grams(i, p) ?? 0) > 0));
-    const lead = LEADS.find((part) => weighed.some((i) => partOf(i, catalog) === part));
-    return lead ? weighed.filter((i) => partOf(i, catalog) === lead) : lines;
-  });
-  // Grams as bought of each part's leading lines, per plate.
-  const weigh = (p: TablePlate, k: number) => leads[k].reduce((sum, i) => sum + (grams(i, p) ?? 0), 0);
   const totalServings = plates.reduce((n, p) => n + p.servings, 0) || 1;
-  const weights = plates.map((p) => parts.map((_, k) => weigh(p, k)));
-  const result = new Map<string, PartShare[]>();
-  plates.forEach((p, n) => {
-    result.set(p.id, parts.map((_, k) => {
-      const total = weights.reduce((sum, w) => sum + w[k], 0);
-      if (total <= 0) return { index: k, share: p.servings / totalServings };
-      return { index: k, share: weights[n][k] / total };
-    }));
+  const grams = (i: RecipeIngredient, p: TablePlate) =>
+    gramsOf({ quantity: potQuantity(i, recipe.servings, { factors: p.factors, servings: p.servings }, catalog, ingredients), unit: i.unit }, catalog?.find(i.name)) ?? 0;
+  const sharesOf = (lines: RecipeIngredient[]) => {
+    const weights = plates.map((p) => lines.reduce((sum, i) => sum + grams(i, p), 0));
+    const total = weights.reduce((a, b) => a + b, 0);
+    return total > 0 ? weights.map((w) => w / total) : plates.map((p) => p.servings / totalServings);
+  };
+  return parts.map((_, k) => {
+    const lines = ingredients.filter((i) => i.component === k);
+    const weighed = lines.filter((i) => plates.some((p) => grams(i, p) > 0));
+    const groups: SplitGroup[] = LEAD_PARTS
+      .map((part) => weighed.filter((i) => partOf(i, catalog) === part))
+      .filter((ls) => ls.length > 0)
+      .map((ls) => ({ part: partOf(ls[0], catalog), lines: ls, shares: sharesOf(ls) }));
+    if (!groups.length) return { index: k, groups: [{ part: 'rest' as PlatePart, lines, shares: sharesOf(weighed) }] };
+    const [lead, ...others] = groups;
+    const apart = others.filter((g) => g.shares.some((sh, n) => Math.abs(sh - lead.shares[n]) > SAME_SPLIT));
+    return { index: k, groups: [lead, ...apart] };
   });
-  return result;
 }
 
 const FRACTIONS: [number, string][] = [

@@ -19,7 +19,7 @@ import { type Flavour, flavoursOf, type IngredientFamily } from './flavours.ts';
 import type { Role } from './roles.ts';
 import { foldKey } from './text.ts';
 
-export const CLASSIFICATION_VERSION = 16;
+export const CLASSIFICATION_VERSION = 17;
 
 export const PROTEIN_GROUPS = [
   'poultry', 'beef', 'pork', 'lamb', 'veal', 'game', 'offal', 'fish', 'shellfish', 'eggs', 'legumes', 'soy', 'dairy',
@@ -139,13 +139,50 @@ export function linePart(e: CatalogEntry | null | undefined, role?: Role | null)
   return role ? ROLE_PART[role] : platePartOf(e);
 }
 
+/** The parts that can lead a part of the dish, in this order: its main, else its starch, else its vegetables. */
+export const LEAD_PARTS: readonly PlatePart[] = ['protein', 'starch', 'veg'];
+
+/** A recipe line as servedParts reads it. */
+export interface ServedLine {
+  quantity: number | null;
+  unit: string | null;
+  catalog?: CatalogEntry | null;
+  role?: Role | null;
+  /** Which part of the dish as served it's in (recipe_ingredients.component); null for salt and pepper. */
+  component?: number | null;
+}
+
+/**
+ * Each line's part of the plate as it's served: its own (linePart), except
+ * that flavour lines (sauce, spices, raisins, a stew's tomatoes) follow the
+ * part of the dish they're in: they take the part of its lead, the first of
+ * LEAD_PARTS with a line that can be weighed. The cumin goes with the chicken,
+ * the raisins with the couscous, a stew's sauce with its beef. Flavour lines
+ * in a part with no lead (a dressing) and lines in no part stay in the rest;
+ * cooking fat stays fat (cut for the whole pot). `lead` is the part a line
+ * follows, when it follows one.
+ */
+export function servedParts(lines: ServedLine[]): { part: PlatePart; follows: boolean }[] {
+  const own = lines.map((l) => linePart(l.catalog, l.role));
+  const weighed = lines.map((l) => !!l.catalog && (gramsOf(l, l.catalog) ?? 0) > 0);
+  const leads = new Map<number, PlatePart>();
+  for (const k of new Set(lines.map((l) => l.component).filter((c): c is number => c != null))) {
+    const lead = LEAD_PARTS.find((p) => lines.some((l, i) => l.component === k && own[i] === p && weighed[i]));
+    if (lead) leads.set(k, lead);
+  }
+  return lines.map((l, i) => {
+    const lead = own[i] === 'rest' && l.component != null ? leads.get(l.component) : undefined;
+    return lead ? { part: lead, follows: true } : { part: own[i], follows: false };
+  });
+}
+
 /**
  * Macros and weight per serving by part of the plate; lines that can't be
  * weighed or have no nutrition count nowhere. `dish`: whether the starch is
  * the dish (starchIsDish of its families).
  */
 export function plateParts(
-  lines: { quantity: number | null; unit: string | null; catalog?: CatalogEntry | null; role?: Role | null }[],
+  lines: ServedLine[],
   servings: number,
   dish = true,
   whole = false,
@@ -155,15 +192,26 @@ export function plateParts(
   const parts = { ...Object.fromEntries(PLATE_PARTS.map((p) => [p, zero()])), starch_is_dish: dish } as Record<PlatePart, PartMacros> & PlateParts;
   parts.protein.dairy_g = 0;
   if (whole) parts.whole = true;
-  for (const i of lines) {
+  const served = servedParts(lines);
+  // The protein's own lines, without what follows it: what portions.ts reads the lean share on.
+  const own = { kcal: 0, protein_g: 0 };
+  let followed = false;
+  lines.forEach((i, n) => {
     const e = i.catalog;
     const g = e ? gramsOf(i, e) : null;
-    if (!e || g === null || e.kcal_100g == null) continue;
-    const partName = linePart(e, i.role);
+    if (!e || g === null || e.kcal_100g == null) return;
+    const { part: partName, follows } = served[n];
     const part = parts[partName];
     const per = g / s / 100;
-    if (partName === 'protein' && traitsOf(e).some((t) => t.kind === 'protein' && t.value === 'dairy')) {
+    if (partName === 'protein' && !follows && traitsOf(e).some((t) => t.kind === 'protein' && t.value === 'dairy')) {
       part.dairy_g = (part.dairy_g ?? 0) + g / s;
+    }
+    if (partName === 'protein') {
+      if (follows) followed = true;
+      else {
+        own.kcal += e.kcal_100g * per;
+        own.protein_g += (e.protein_100g ?? 0) * per;
+      }
     }
     part.kcal += e.kcal_100g * per;
     part.protein_g += (e.protein_100g ?? 0) * per;
@@ -171,9 +219,13 @@ export function plateParts(
     part.fat_g += (e.fat_100g ?? 0) * per;
     part.fiber_g += (e.fiber_100g ?? 0) * per;
     part.grams = (part.grams ?? 0) + g / s;
-  }
+  });
   for (const p of PLATE_PARTS) {
     for (const k of Object.keys(parts[p]) as (keyof PartMacros)[]) parts[p][k] = Math.round((parts[p][k] ?? 0) * 10) / 10;
+  }
+  if (followed) {
+    const r1 = (x: number) => Math.round(x * 10) / 10;
+    parts.protein_own = { kcal: r1(own.kcal), protein_g: r1(own.protein_g) };
   }
   return parts;
 }
@@ -247,6 +299,8 @@ export interface ClassifyIngredient {
   catalog?: CatalogEntry;
   /** What the line does in the dish (roles.ts), when stored: decides its part of the plate. */
   role?: Role | null;
+  /** Which part of the dish as served it's in (recipe_ingredients.component): flavour lines follow its lead. */
+  component?: number | null;
 }
 
 export interface ClassifyInput {
@@ -302,6 +356,12 @@ export interface PartMacros {
 }
 /** Any part can be absent: none of its lines, or parts worked out before it was kept (fat was once in the rest). */
 export type PlateParts = Partial<Record<PlatePart, PartMacros>> & {
+  /**
+   * When flavour lines follow the protein (a stew's sauce, the spices on a
+   * chicken: servedParts), its own lines alone, per serving: they say how lean
+   * the protein is (portions.ts).
+   */
+  protein_own?: { kcal: number; protein_g: number };
   /**
    * The starch is the dish (pasta, noodles, a risotto, a wrap…) rather than
    * served with it (rice with a curry, potatoes with a roast): portions.ts
@@ -777,7 +837,7 @@ export interface ClassifiableRow {
   whole?: boolean | null;
   recipe_ingredients: {
     name: string; quantity?: number | null; unit?: string | null; optional?: boolean | null;
-    is_staple?: boolean | null; guessed?: boolean | null; role?: Role | null;
+    is_staple?: boolean | null; guessed?: boolean | null; role?: Role | null; component?: number | null;
   }[];
 }
 
@@ -786,7 +846,7 @@ export interface ClassifiableRow {
  * added to the recipe_ingredients embed: `recipes.select(\`id, ${classifyColumns('product_id')}\`)`.
  */
 export function classifyColumns(extraIngredientColumns = '', { text = true }: { text?: boolean } = {}): string {
-  const lines = ['name', 'quantity', 'unit', 'optional', 'is_staple', 'guessed', 'role', ...extraIngredientColumns.split(',').map((c) => c.trim())]
+  const lines = ['name', 'quantity', 'unit', 'optional', 'is_staple', 'guessed', 'role', 'component', ...extraIngredientColumns.split(',').map((c) => c.trim())]
     .filter((c, i, all) => c && all.indexOf(c) === i);
   // text: false leaves out the steps and translations, the bulk of a row, for
   // rows whose stored classification is enough (TEXT_COLUMNS fetches them later).
@@ -850,6 +910,7 @@ export function classifyRow(row: ClassifiableRow, catalog: Catalog): RecipeClass
     ingredients: row.recipe_ingredients.map((i) => ({
       name: i.name, quantity: i.quantity ?? null, unit: i.unit ?? null, optional: !!i.optional,
       is_staple: !!i.is_staple, guessed: !!i.guessed, catalog: catalog.find(i.name), role: i.role ?? null,
+      component: i.component ?? null,
     })),
   });
 }

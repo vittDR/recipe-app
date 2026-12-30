@@ -23,8 +23,9 @@ import { PLATE_PARTS, type PartMacros, type PlatePart, type PlateParts } from '.
 //   proposed;
 // - vegetables never under a full serving; up to their fibre, and up by as
 //   much starch as was taken off, so a lighter plate stays a full one;
-// - the rest (the sauce or condiment, aromatics, stock) is one serving each:
-//   it's in the pot, not served separately;
+// - the rest (the sauce or condiment, aromatics, stock) goes with the lead of
+//   its part of the dish (the stew's sauce with its meat: classify.ts
+//   servedParts); where its part has none (a dressing), one serving each;
 // - the fat (oils, butter) can't be cut for one plate either: when it helps
 //   the table, it's cut in the pot for everyone (splitPot, TABLE_FAT).
 // Without parts, a plate is the recipe's per-serving macros times their
@@ -103,6 +104,13 @@ export const PROTEIN_MAX_G = 400;
  * their servings; its fat is in it, so the pot's can't be cut.
  */
 export const WHOLE_LIMITS: [number, number] = [0.5, 2];
+
+/**
+ * How far over its calories a plate may go to keep the protein at its target
+ * (planPlate step 4): as far as it still fits. Beyond, the protein gives way
+ * down to it: such a plate wouldn't fit either way.
+ */
+export const PROTEIN_KCAL_ROOM = KCAL_TOLERANCE;
 
 /** How much of the recipe's fat the pot may keep, tried from the top: cut only when it helps the table fit. */
 export const TABLE_FAT = [1, 0.75, 0.5] as const;
@@ -242,6 +250,8 @@ export interface PotSplit {
   fitScore: number;
   /** Share of the recipe's fat the pot keeps (TABLE_FAT): 1 as written. */
   fat: number;
+  /** Whether the plates' protein gives way to their calories (planPlate's yieldProtein): when that fits the table better. */
+  yieldProtein?: boolean;
 }
 
 const gap = (value: number, target: number | null) => (target && target > 0 ? (value - target) / target : 0);
@@ -267,7 +277,7 @@ function plateValue(perServing: number, parts: PlateParts | null | undefined, f:
  * How much of each part goes on this eater's plate (see the top of the file),
  * with the pot's fat at `fat` (1 = as written, TABLE_FAT).
  */
-export function planPlate(recipe: RecipeMacros, e: EaterTargets, fat = 1): PartFactors {
+export function planPlate(recipe: RecipeMacros, e: EaterTargets, fat = 1, yieldProtein = false): PartFactors {
   const s = plateServings(e);
   // No goal: a standard dinner for their servings.
   const kcalTarget = e.dinnerKcal && e.dinnerKcal > 0 ? e.dinnerKcal : DEFAULT_DINNER.kcal * s;
@@ -280,11 +290,14 @@ export function planPlate(recipe: RecipeMacros, e: EaterTargets, fat = 1): PartF
   }
   if (!parts) return { ...uniformFactors(s), fat: s * fat };
   const m = (p: PlatePart, key: keyof PartMacros) => parts[p]?.[key] ?? 0;
+  // The protein's own lines, without the sauce or spices that follow it (classify.ts servedParts): how lean it is.
+  const own = (key: 'kcal' | 'protein_g') => parts.protein_own?.[key] ?? m('protein', key);
   const f: PartFactors = { protein: s, starch: s, veg: Math.max(s, 1), fat: s * fat, rest: s };
   const lim = (p: PlatePart): [number, number] => {
     const [lo, hi] = PART_LIMITS[p].map((x) => x * (p === 'veg' ? Math.max(s, 1) : s));
     if (p === 'starch' && parts.starch_is_dish === false) return [STARCH_SIDE_MIN * s, hi];
-    const grams = parts.protein?.grams ?? 0;
+    // With what follows it: a curry's chickpeas don't grow past 2 servings with all their sauce.
+    const grams = m('protein', 'grams');
     if (p === 'protein' && grams > 0 && !(parts.protein?.dairy_g && parts.protein.dairy_g > 0)) {
       return [lo, Math.max(hi, PROTEIN_MAX_G / grams)];
     }
@@ -295,7 +308,7 @@ export function planPlate(recipe: RecipeMacros, e: EaterTargets, fat = 1): PartF
   const solve = (p: PlatePart, key: keyof PartMacros, target: number) => f[p] + (target - total(key)) / m(p, key);
 
   // 1. Protein up to its target (never down here: the starch goes first), if it's lean; vegetables to the fibre target.
-  const lean = m('protein', 'kcal') > 0 && (4 * m('protein', 'protein_g')) / m('protein', 'kcal') >= LEAN_PROTEIN_SHARE;
+  const lean = own('kcal') > 0 && (4 * own('protein_g')) / own('kcal') >= LEAN_PROTEIN_SHARE;
   if (lean) f.protein = clamp(Math.max(s, solve('protein', 'protein_g', proteinTarget)), ...lim('protein'));
   if (e.dinnerFibreG && m('veg', 'fiber_g') > 0) f.veg = clamp(solve('veg', 'fiber_g', e.dinnerFibreG), ...lim('veg'));
   const starchToTarget = () => {
@@ -319,11 +332,18 @@ export function planPlate(recipe: RecipeMacros, e: EaterTargets, fat = 1): PartF
       starchToTarget();
     }
   }
-  // 4. Still over at the least starch: less protein, but never under the protein target.
+  // 4. Still over at the least starch: less protein, but never under the protein target. With
+  // yieldProtein (splitPot's last resort, after the fat), not when reaching it would take the
+  // plate past what fits (beans in their sauce can't make 60 g of protein in 900 kcal): then as
+  // much protein as PROTEIN_KCAL_ROOM over the calories allows.
   if (m('protein', 'kcal') > 0 && total('kcal') > kcalTarget + KNIFE_EDGE) {
     // Rounded up to a step, so rounding never takes it under the target.
-    const floor = ceilStep(Math.max(lim('protein')[0], m('protein', 'protein_g') > 0
+    let floor = ceilStep(Math.max(lim('protein')[0], m('protein', 'protein_g') > 0
       ? f.protein + (proteinTarget - total('protein_g')) / m('protein', 'protein_g') : 0));
+    const room = kcalTarget * (1 + PROTEIN_KCAL_ROOM);
+    if (yieldProtein && total('kcal') + (Math.min(floor, f.protein) - f.protein) * m('protein', 'kcal') > room) {
+      floor = Math.max(lim('protein')[0], Math.floor(solve('protein', 'kcal', room) / FACTOR_STEP) * FACTOR_STEP);
+    }
     if (floor < f.protein) f.protein = ceilStep(clamp(solve('protein', 'kcal', kcalTarget), floor, f.protein));
   }
   // 5. Still short at the most starch: more protein, then more vegetables.
@@ -335,9 +355,9 @@ export function planPlate(recipe: RecipeMacros, e: EaterTargets, fat = 1): PartF
   return f;
 }
 
-/** One eater's plate, with its gaps to their goals, the pot's fat at `fat` (splitPot's). */
-export function plateFor(recipe: RecipeMacros, e: EaterTargets, fat: number): Plate {
-  const factors = planPlate(recipe, e, fat);
+/** One eater's plate, with its gaps to their goals, the pot's fat at `fat` (splitPot's), the protein yielding as splitPot's does. */
+export function plateFor(recipe: RecipeMacros, e: EaterTargets, fat: number, yieldProtein = false): Plate {
+  const factors = planPlate(recipe, e, fat, yieldProtein);
   // A share of a whole dish is that many servings of all of it.
   const servings = !recipe.parts && recipe.whole ? factors.rest : plateServings(e);
   const value = (perServing: number, key: keyof PartMacros) => plateValue(perServing, recipe.parts, factors, servings, key);
@@ -378,23 +398,29 @@ export function splitPot(recipe: RecipeMacros, eaters: EaterTargets[]): PotSplit
   const kcalPerServing = recipe.kcalPerServing ?? 0;
   if (kcalPerServing <= 0 || eaters.length === 0) return null;
 
-  const at = (fat: number) => {
-    const plates = eaters.map((e) => plateFor(recipe, e, fat));
-    return { fat, plates, fitScore: plates.reduce((sum, p) => sum + plateScore(p), 0) / plates.length };
+  const at = (fat: number, yieldProtein = false) => {
+    const plates = eaters.map((e) => plateFor(recipe, e, fat, yieldProtein));
+    return { fat, yieldProtein, plates, fitScore: plates.reduce((sum, p) => sum + plateScore(p), 0) / plates.length };
   };
   let best = at(1);
-  if (recipe.parts && (recipe.parts.fat?.kcal ?? 0) > 0) {
-    for (const fat of TABLE_FAT.slice(1)) {
-      const t = at(fat);
+  const fats = recipe.parts && (recipe.parts.fat?.kcal ?? 0) > 0 ? TABLE_FAT : [1];
+  for (const fat of fats.slice(1)) {
+    const t = at(fat);
+    if (t.fitScore > best.fitScore + TABLE_FAT_GAIN) best = t;
+  }
+  // Last, the protein giving way to the calories, where the target can't be had on a plate that fits.
+  if (recipe.parts && !best.plates.every((p) => p.fits)) {
+    for (const fat of fats) {
+      const t = at(fat, true);
       if (t.fitScore > best.fitScore + TABLE_FAT_GAIN) best = t;
     }
   }
-  const { plates, fat } = best;
+  const { plates, fat, yieldProtein } = best;
   // The deck's score: going over carbs or fat costs less there (CEILING_MIN_SCORE).
   const fitScore = plates.reduce((sum, p) => sum + plateScore(p, CEILING_MIN_SCORE), 0) / plates.length;
   const potServings = plates.reduce((sum, p) => sum + p.servings, 0);
   const potFactors = Object.fromEntries(PLATE_PARTS.map((p) => [p, plates.reduce((sum, x) => sum + x.factors[p], 0)])) as PartFactors;
-  return { potServings, potFactors, plates, fitsAll: plates.every((p) => p.fits), fitScore, fat };
+  return { potServings, potFactors, plates, fitsAll: plates.every((p) => p.fits), fitScore, fat, ...(yieldProtein ? { yieldProtein } : {}) };
 }
 
 /** A plate that isn't fitted to goals (an extra eater, the guests): `portion` of every part, the fat as cut for the pot. */

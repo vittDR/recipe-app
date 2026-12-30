@@ -20,8 +20,9 @@ import { isVegetable, traitsOf } from './classify.ts';
 // against the steps (role_source 'confirmed'). Stored on recipe_ingredients.role
 // and recipes.whole. The plate sizer reads them: each line is in its role's
 // part of the plate (classify.ts ROLE_PART, linePart), and a whole dish is
-// shared out in one piece (portions.ts WHOLE_LIMITS). Flavour lines stay one
-// serving each, like the rest, for now.
+// shared out in one piece (portions.ts WHOLE_LIMITS). A flavour line goes
+// with the lead of its part of the dish (recipe_ingredients.component, classify.ts
+// servedParts): the sauce with the meat it's cooked with.
 //
 // Safe fallback: rules can't read a recipe the way a cook does, so a rule that
 // is unsure picks the role that moves the plate least (SCALES_LEAST_FIRST) and
