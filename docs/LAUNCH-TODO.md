@@ -138,7 +138,7 @@ The server sends through **Expo's push service** (`supabase/functions/push-dispa
 
 - [ ] 🟠 **Multi-household: finish it or take it out.** The schema supports several households per person (`current_household_id`, `set_current_household`), but nothing in the app switches, and creating or joining a second one is refused. Either build the switcher, or restore one household per person with its unique index.
 - [ ] 🟡 Tonight in one request (`tonight_view(date)` RPC, and a batched `my_portions`) instead of ~5 rounds of queries.
-- [ ] 🟡 Keep the recipe library on the device, versioned like the catalogues, and fetch only what changed (it already loads a slim row, once per session, shared by every screen).
+- [ ] 🟡 Fetch only what changed of the recipe library. It is kept on the device and shows at once (`shared/lib/library.ts`), but every refresh still downloads all of it (about 530 KB compressed): this needs a version or an `updated_at` on the server.
 - [ ] 🟡 Meals and grocery lines can still be written directly (RLS allows it) rather than only through `plan_meal` / `put_grocery_item`; route every write through the RPCs, then narrow the policies.
 - [ ] 🟡 `settings`: any member, not only the owner, can change the household's region, market, time zone and deck defaults. Decide whether that's the rule.
 

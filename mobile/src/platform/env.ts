@@ -1,8 +1,12 @@
-// What shared code (shared/lib/listQueue.ts) asks of the device, natively:
-// whether it is online, and a call when it is back online or in the foreground.
+// What shared code (shared/lib/listQueue.ts, cache.ts) asks of the device:
+// whether it is online, a call when it is back online or in the foreground,
+// and somewhere to keep big copies.
 
 import * as Network from 'expo-network';
 import { AppState } from 'react-native';
+
+// Without its extension: the web build takes deviceStore.web.ts.
+export { deviceStore } from './deviceStore';
 
 let online = true;
 const onlineListeners = new Set<() => void>();
