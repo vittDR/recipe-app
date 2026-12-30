@@ -45,32 +45,3 @@ update households set deck_defaults = '{}' where id = :'hid';
 select pg_temp.act_as(null);
 select pg_temp.check((select deck_defaults ->> 'mood' = 'comfort' from households where id = :'hid'), 'an outsider cannot change them');
 
--- Carbs, fat and fibre in "fits" (migrations/20261204000001_goal_macros_fit.sql).
-select pg_temp.act_as('00000000-0000-0000-0000-00000000aa01');
-insert into recipes (household_id, title, source_type) values (:'hid', 'Dal', 'typed') returning id as rid \gset
-select pg_temp.act_as(null);
--- As deal-deck stores it: per-serving nutrition in the classification.
-update recipes set kcal_per_serving = 700, protein_g_per_serving = 40,
-  classification = '{"nutrition": {"carbs_g": 90, "fat_g": 25, "fiber_g": 6}}' where id = :'rid';
-select pg_temp.act_as('00000000-0000-0000-0000-00000000aa01');
-update member_goals set dinner_kcal = 700, dinner_protein_g = 40, dinner_carbs_g = null, dinner_fat_g = null, dinner_fibre_g = null
-where user_id = auth.uid();
-select pg_temp.check((select fits from my_portion(:'rid')), 'fits with no carbs, fat or fibre target');
--- Within 10% (migrations/20261220000001_macro_tolerance.sql).
-update member_goals set dinner_carbs_g = 85 where user_id = auth.uid();
-select pg_temp.check((select fits from my_portion(:'rid')), '90 g carbs is within 10% over 85');
-update member_goals set dinner_carbs_g = 80 where user_id = auth.uid();
-select pg_temp.check((select not fits from my_portion(:'rid')), '90 g carbs is more than 10% over 80');
-update member_goals set dinner_carbs_g = null, dinner_fat_g = 22 where user_id = auth.uid();
-select pg_temp.check((select not fits from my_portion(:'rid')), '25 g fat is more than 10% over 22');
-update member_goals set dinner_fat_g = 23 where user_id = auth.uid();
-select pg_temp.check((select fits from my_portion(:'rid')), '25 g fat is within 10% over 23');
-update member_goals set dinner_fat_g = null, dinner_fibre_g = 7 where user_id = auth.uid();
-select pg_temp.check((select not fits from my_portion(:'rid')), '6 g fibre is more than 10% short of 7');
-update member_goals set dinner_fibre_g = 6 where user_id = auth.uid();
-select pg_temp.check((select fits from my_portion(:'rid')), '6 g fibre meets 6');
-select pg_temp.act_as(null);
-update recipes set classification = null where id = :'rid';
-select pg_temp.act_as('00000000-0000-0000-0000-00000000aa01');
-update member_goals set dinner_fibre_g = 30 where user_id = auth.uid();
-select pg_temp.check((select fits from my_portion(:'rid')), 'an unclassified recipe is not held to fibre');

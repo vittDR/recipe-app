@@ -77,23 +77,6 @@ select pg_temp.check((select quantity = 100 and aisle = 'produce' from grocery_i
                      'a name lands on its catalogue product, French name and aisle');
 select pg_temp.check((select count(*) = 2 from grocery_items), 'two distinct items');
 
--- Portions: A eats 1.5 servings, B the default 1; the pot is both plates.
--- (A one-part recipe: each plate is servings times a serving.)
-select id as rid, kcal_per_serving as rkcal, protein_g_per_serving as rprot
-from recipes where title = 'Air-fryer Cajun cod tacos with lime slaw' and household_id is null \gset
-update member_goals set servings = 1.5 where user_id = auth.uid();
--- A's calorie goal sizes the plate: their servings don't count while it's on.
-select pg_temp.check((select abs(kcal - :rkcal) < 0.01 and servings = 1 and pot_servings = 2
-                      from my_portion(:'rid')), 'with a calorie goal, a plate starts from one serving');
--- A's target is 800 kcal / 50 g: fits needs 640-960 kcal and at least 42.5 g protein.
-select pg_temp.check((select fits = (abs(:rkcal - 800) <= 160 and :rprot >= 42.5)
-                      from my_portion(:'rid')), 'fits: calories within 20%, enough protein');
-update member_goals set dinner_kcal = null where user_id = auth.uid();
-select pg_temp.check((select abs(kcal - 1.5 * :rkcal) < 0.01 and abs(protein_g - 1.5 * :rprot) < 0.01
-                             and servings = 1.5 and pot_servings = 2.5
-                      from my_portion(:'rid')), 'without one, plate is own servings, pot is everyone''s');
-update member_goals set servings = 1, dinner_kcal = 800 where user_id = auth.uid();
-
 -- Deal a deck the way the deal-deck function does (service role).
 reset role;
 insert into decks (id, household_id, for_date, started_by, who_eating)

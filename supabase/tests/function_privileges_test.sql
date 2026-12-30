@@ -37,7 +37,6 @@ insert into allowed values
   ('member_fits(uuid)'),
   ('move_meal(uuid,date)'),
   ('my_household_id()'),
-  ('my_portion(uuid,uuid[],uuid[],jsonb,integer)'),
   ('nudge(uuid)'),
   ('partner_musts(uuid)'),
   ('pick_dinner(uuid,uuid)'),
