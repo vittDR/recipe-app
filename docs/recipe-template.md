@@ -283,6 +283,10 @@ Translations use the same words: "(ou selon le paquet)" / "(o secondo la confezi
 
 Leave out the packet when it says nothing useful: vegetables, meat, fish, sauces, lentils already cooked "until tender", risotto and paella, and steps that only point back to the starch ("when the pasta has 2 min left", "while the rice cooks").
 
+## Air fryer steps
+
+An air fryer doesn't need preheating, so don't write a step for it. Give the temperature in the step that cooks: "air-fry the salmon at 200 °C for 8-9 min", not "heat the air fryer to 200 °C". The oven still gets its preheating step.
+
 ## Checklist per recipe
 
 - [ ] title, language, servings, prep_min, cook_min (total_min only if there's marinating, rising or resting)
@@ -292,6 +296,7 @@ Leave out the packet when it says nothing useful: vegetables, meat, fish, sauces
 - [ ] any missing catalogue ingredient added, with its `diet_class`
 - [ ] steps in order, one action each
 - [ ] pasta, noodle, grain and rice times defer to the packet or a doneness cue ([Cooking times that depend on the packet](#cooking-times-that-depend-on-the-packet))
+- [ ] no air fryer preheating; its temperature is in the step that cooks ([Air fryer steps](#air-fryer-steps))
 - [ ] title and steps translated into the other two of en, fr, it, step for step
 - [ ] garnishes and toppings the dish works without marked `optional`
 - [ ] AI-written: `ai_generated_recipe: true`, no `source_url`

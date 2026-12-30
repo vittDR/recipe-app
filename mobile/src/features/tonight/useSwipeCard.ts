@@ -1,18 +1,21 @@
 // How a swipe card moves (the deck's cards, features/tonight/Swipe.tsx, and
 // the taste quiz's, features/onboarding/TasteQuiz.tsx): it follows the finger
 // (a pan; a tap opens it), is thrown off the way it went (a must-have lifts,
-// straightens, glows and flies up), springs back when let go short of a
-// verdict, and flies back in from where it went on undo. The thresholds are
+// straightens, glows and flies up), goes straight back to its place when let
+// go short of a verdict, and flies back in from where it went on undo. The thresholds are
 // shared (@shared/lib/swipeQueue.ts).
 import { useEffect } from 'react';
 import { useWindowDimensions } from 'react-native';
 import { Gesture } from 'react-native-gesture-handler';
 import {
-  Easing, interpolate, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming, type SharedValue,
+  Easing, useAnimatedStyle, useSharedValue, withSequence, withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { SWIPE_UP, SWIPE_X } from '@shared/lib/swipeQueue.ts';
 import type { Verdict } from '@shared/lib/types.ts';
+
+/** Back to its place, from a short drag or an undo: slows into it and stops there, never past it. */
+const HOME = { duration: 280, easing: Easing.bezier(0.2, 0.8, 0.2, 1) };
 
 /** Where a card went for a verdict, for undo to bring it back from. */
 export function offFor(verdict: Verdict, width: number, height: number) {
@@ -21,7 +24,7 @@ export function offFor(verdict: Verdict, width: number, height: number) {
   return { x: sign * (width * 1.15 + 120), y: -40 };
 }
 
-export function useSwipeCard({ enabled, leaving, returnFrom, onVerdict, onOpen, pull, risen }: {
+export function useSwipeCard({ enabled, leaving, returnFrom, onVerdict, onOpen }: {
   /** Follows the finger and opens on a tap (the top card, not leaving). */
   enabled: boolean;
   /** The verdict it is leaving with. */
@@ -30,10 +33,6 @@ export function useSwipeCard({ enabled, leaving, returnFrom, onVerdict, onOpen, 
   returnFrom: Verdict | null | undefined;
   onVerdict: (v: Verdict) => void;
   onOpen: () => void;
-  /** How far the drag is towards a verdict, 0..1, for the card behind to rise with it. */
-  pull?: SharedValue<number>;
-  /** 0 peeking behind, 1 on top (the deck's cards); on top when not given. */
-  risen?: SharedValue<number>;
 }) {
   const { width, height } = useWindowDimensions();
   const from = returnFrom ? offFor(returnFrom, width, height) : null;
@@ -44,16 +43,12 @@ export function useSwipeCard({ enabled, leaving, returnFrom, onVerdict, onOpen, 
   const lift = useSharedValue(1);
   // Held: a little smaller, like any button (Press), until the finger lifts or drags.
   const held = useSharedValue(1);
-  const ownPull = useSharedValue(0);
-  const onTop = useSharedValue(1);
-  const drag = pull ?? ownPull;
-  const rise = risen ?? onTop;
 
-  // Undo: flies back in from where it went, settling with a little give.
+  // Undo: flies back in from where it went, straight into place.
   useEffect(() => {
     if (!returnFrom) return;
-    x.set(withSpring(0, { damping: 14, stiffness: 140 }));
-    y.set(withSpring(0, { damping: 14, stiffness: 140 }));
+    x.set(withTiming(0, HOME));
+    y.set(withTiming(0, HOME));
   }, [returnFrom, x, y]);
 
   // Leaving: thrown off the way it was dragged, or straight out when a button sent it.
@@ -86,19 +81,17 @@ export function useSwipeCard({ enabled, leaving, returnFrom, onVerdict, onOpen, 
     .onUpdate((e) => {
       x.set(e.translationX);
       y.set(e.translationY);
-      drag.set(Math.min(1, Math.max(Math.abs(e.translationX) / SWIPE_X, -e.translationY / SWIPE_UP, 0)));
     })
     .onEnd((e) => {
-      drag.set(withTiming(0, { duration: 200 }));
       const dx = e.translationX;
       const dy = e.translationY;
       if (dy < -SWIPE_UP && Math.abs(dx) < 60) scheduleOnRN(onVerdict, 'must');
       else if (dx > SWIPE_X) scheduleOnRN(onVerdict, 'yes');
       else if (dx < -SWIPE_X) scheduleOnRN(onVerdict, 'pass');
       else {
-        // Let go short of a verdict: springs back with a touch of overshoot.
-        x.set(withSpring(0, { damping: 14, stiffness: 160 }));
-        y.set(withSpring(0, { damping: 14, stiffness: 160 }));
+        // Let go short of a verdict: straight back into place.
+        x.set(withTiming(0, HOME));
+        y.set(withTiming(0, HOME));
       }
     });
   const tap = Gesture.Tap().enabled(enabled)
@@ -107,21 +100,14 @@ export function useSwipeCard({ enabled, leaving, returnFrom, onVerdict, onOpen, 
     .onEnd(() => scheduleOnRN(onOpen));
   const gesture = Gesture.Exclusive(pan, tap);
 
-  const style = useAnimatedStyle(() => {
-    const r = rise.get();
-    const p = drag.get();
-    // Peeking: lower and smaller, rising as the top card is dragged.
-    const peekY = 10 - 6 * p;
-    const peekScale = 0.95 + 0.03 * p;
-    return {
-      transform: [
-        { translateX: x.get() },
-        { translateY: y.get() + interpolate(r, [0, 1], [peekY, 0]) },
-        { rotate: `${(x.get() / 20) * tilt.get()}deg` },
-        { scale: interpolate(r, [0, 1], [peekScale, 1]) * lift.get() * held.get() },
-      ],
-    };
-  });
+  const style = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: x.get() },
+      { translateY: y.get() },
+      { rotate: `${(x.get() / 20) * tilt.get()}deg` },
+      { scale: lift.get() * held.get() },
+    ],
+  }));
 
   return { x, y, gesture, style };
 }

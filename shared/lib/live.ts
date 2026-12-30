@@ -23,6 +23,12 @@ export interface Loaded<T> {
   set: (update: (data: T | null) => T | null) => void;
 }
 
+/**
+ * Loads a query's data. `show` puts something on screen before the load is
+ * done (a copy on the device, a first part); null when something already is.
+ */
+export type Fetcher<T> = (show: ((data: T) => void) | null) => Promise<T>;
+
 /** What one query (one key) holds, shared by every mounted useLive with that key. */
 interface Snapshot {
   data: unknown;
@@ -37,7 +43,7 @@ interface Entry {
   key: string;
   snap: Snapshot;
   /** The fetcher of the instance that rendered last (instances with one key fetch the same thing). */
-  fetcher: () => Promise<unknown>;
+  fetcher: Fetcher<unknown>;
   /** Only the latest load started is applied. */
   seq: number;
   inflight: Promise<void> | null;
@@ -117,7 +123,10 @@ function load(e: Entry, force: boolean): Promise<void> {
   const current = () => mine === e.seq && !e.forgotten;
   const run: Promise<void> = (async () => {
     try {
-      const fresh = await e.fetcher();
+      const fresh = await e.fetcher(e.snap.data !== null ? null : (early) => {
+        // Only while there is nothing to show: never over a later load's data.
+        if (current() && e.snap.data === null) publish(e, { ...e.snap, data: early });
+      });
       if (!current()) return;
       e.loadedAt = Date.now();
       publish(e, { data: fresh, loaded: true, failure: null });
@@ -208,13 +217,13 @@ export interface LiveTable {
  */
 export function useLive<T>(
   key: string | null,
-  fetcher: () => Promise<T>,
+  fetcher: Fetcher<T>,
   tables: LiveTable[] = [],
   initial?: () => T | null,
 ): Loaded<T> {
   const entry = key ? entryFor(key) : null;
   if (entry) {
-    entry.fetcher = fetcher;
+    entry.fetcher = fetcher as Fetcher<unknown>;
     if (!entry.seeded && initial) {
       entry.seeded = true;
       // Stored data, shown (to every instance) until the first load lands.

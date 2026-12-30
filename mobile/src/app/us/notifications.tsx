@@ -26,7 +26,7 @@ const KINDS: { key: 'deck' | 'waiting' | 'result' | 'plans' | 'joined' | 'grocer
   { key: 'deck', kinds: ['deck_dealt'] },
   { key: 'waiting', kinds: ['partner_finished', 'nudge'] },
   { key: 'result', kinds: ['match', 'no_match'] },
-  { key: 'plans', kinds: ['meal_planned', 'meal_moved', 'meal_removed'] },
+  { key: 'plans', kinds: ['meal_planned', 'meal_moved', 'meal_removed', 'dinner_suggested', 'dinner_countered', 'dinner_switched', 'dinner_kept'] },
   { key: 'joined', kinds: ['partner_joined'] },
   { key: 'groceries', kinds: ['groceries_added'] },
 ];

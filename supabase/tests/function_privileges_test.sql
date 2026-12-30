@@ -20,6 +20,8 @@ where p.pronamespace = 'public'::regnamespace and p.prosecdef;
 create temp table allowed (fn text primary key);
 insert into allowed values
   ('add_store(text)'),
+  ('answer_dinner(uuid,boolean)'),
+  ('cancel_suggestion(uuid)'),
   ('change_meal(uuid)'),
   ('claim_push_device(text,text)'),
   ('close_deck(uuid)'),
@@ -47,6 +49,7 @@ insert into allowed values
   ('remove_member(uuid)'),
   ('set_current_household(uuid)'),
   ('set_product_section(uuid,aisle,uuid)'),
+  ('suggest_dinner(uuid,uuid,uuid)'),
   ('undo_swipe(uuid)');
 
 do $$

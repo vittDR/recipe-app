@@ -4,12 +4,18 @@ import { useLive } from '@platform/hooks';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
 import type { IconName } from '../iconPaths.ts';
+import { readCache, writeCache } from './cache.ts';
 import { oneOf } from './sets.ts';
 import { DIETS, type Diet } from './types.ts';
 
+/** This person's diet as last loaded or saved, on the device (dropped on sign-out). */
+const storedKey = (userId: string) => `household:diet:${userId}`;
+
 export async function loadDiet(userId: string): Promise<Diet> {
   const row = must(await supabase.from('taste_rules').select('value').eq('user_id', userId).eq('kind', 'diet').maybeSingle()) as { value: string } | null;
-  return oneOf(DIETS, row?.value, 'everything');
+  const diet = oneOf(DIETS, row?.value, 'everything');
+  writeCache(storedKey(userId), diet);
+  return diet;
 }
 
 /** The diet among someone's taste rules; `fallback` (everything) when there is none or it isn't one. */
@@ -17,10 +23,13 @@ export function dietOf<F = 'everything'>(rules: readonly { kind: string; value: 
   return oneOf(DIETS, rules.find((r) => r.kind === 'diet')?.value, fallback);
 }
 
-/** Null until loaded; reloaded each time a screen using it opens, so a change in Us > Tastes shows on return. */
+/** The one kept on the device until loaded, null without one; reloaded each time a screen using it opens, so a change in Us > Tastes shows on return. */
 export function useDiet(): Diet | null {
   const { userId } = useSession();
-  return useLive<Diet>(userId ? `diet:${userId}` : null, () => loadDiet(userId!)).data;
+  return useLive<Diet>(userId ? `diet:${userId}` : null, () => loadDiet(userId!), [], () => {
+    const stored = readCache<string>(storedKey(userId!));
+    return stored === null ? null : oneOf(DIETS, stored, 'everything');
+  }).data;
 }
 
 /**
@@ -29,6 +38,12 @@ export function useDiet(): Diet | null {
  * Resolves with the write's error, for `useSave()`.
  */
 export async function saveDiet(userId: string, d: Diet): Promise<{ error: { message: string } | null }> {
+  const res = await writeDiet(userId, d);
+  if (!res.error) writeCache(storedKey(userId), d);
+  return res;
+}
+
+async function writeDiet(userId: string, d: Diet): Promise<{ error: { message: string } | null }> {
   if (d === 'everything') {
     const { error } = await supabase.from('taste_rules').delete().eq('user_id', userId).eq('kind', 'diet');
     return { error };

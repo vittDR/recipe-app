@@ -46,13 +46,17 @@ type PageResult = PromiseLike<{ data: unknown[] | null; error: { message: string
  * Every row of a select, past the API's row limit, a page at a time. `page`
  * builds the query for rows `from`–`to` (`.range(from, to)`), ordered on a
  * unique key so pages neither overlap nor skip rows when they're read.
+ * `atOnce` pages are asked for together: for a table known to need several.
  */
-export async function selectAll<T>(page: (from: number, to: number) => PageResult): Promise<T[]> {
+export async function selectAll<T>(page: (from: number, to: number) => PageResult, atOnce = 1): Promise<T[]> {
   const rows: T[] = [];
-  for (let from = 0; ; from += PAGE_ROWS) {
-    const { data, error } = await page(from, from + PAGE_ROWS - 1);
-    if (error) throw new Error(error.message);
-    rows.push(...((data ?? []) as T[]));
-    if (!data || data.length < PAGE_ROWS) return rows;
+  for (let from = 0; ; from += atOnce * PAGE_ROWS) {
+    const pages = await Promise.all(Array.from({ length: atOnce }, (_, i) =>
+      page(from + i * PAGE_ROWS, from + (i + 1) * PAGE_ROWS - 1)));
+    for (const { data, error } of pages) {
+      if (error) throw new Error(error.message);
+      rows.push(...((data ?? []) as T[]));
+      if (!data || data.length < PAGE_ROWS) return rows;
+    }
   }
 }

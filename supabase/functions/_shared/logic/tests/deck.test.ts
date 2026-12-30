@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  buildDeck, concentration, type DeckMember, deckShape, FREQUENCY_OUT, FREQUENCY_REGULAR, nowAndThenShare,
+  buildDeck, concentration, type DeckMember, deckShape, FREQUENCY_OUT, FREQUENCY_REGULAR, matchScore, nowAndThenShare,
   type RecipeHistory, scoreRecipe, softmin, STYLE_FIT_FACTOR, tableVariety, VARIETY_MITIGATION, VARIETY_NARROW, varietyOf,
 } from '../deck.ts';
 import type { Plate } from '../plate.ts';
@@ -437,4 +437,25 @@ test('variety: fewer wildcards and alike dishes side by side for a routine', () 
   const count = (variety: number) => buildDeck(recipes, [member({ weights: w })], new Map(), { random: fixed, size: 12, variety })
     .filter((c) => c.recipeId.startsWith('chicken')).length;
   assert.ok(count(0) > count(1), `${count(0)} vs ${count(1)}`);
+});
+
+test('the match score: a dish both like beats one person\'s favourite', () => {
+  assert.ok(matchScore([2, 2]) > matchScore([5, 1]));
+  // The same for the least suited: the other one counts.
+  assert.ok(matchScore([3, 1]) > matchScore([1, 1]));
+  const members = [
+    member({ userId: 'a', weights: new Map([['shared', 1.5], ['mine', 3]]) }),
+    member({ userId: 'b', weights: new Map([['shared', 1.5], ['mine', -1]]) }),
+  ];
+  const [shared, mine] = ['shared', 'mine'].map((tag) => scoreRecipe(recipe(tag, { tags: [tag] }), members, undefined, { random: fixed }).match);
+  assert.ok(shared > mine);
+});
+
+test('the match score counts everyone\'s goals, and nothing but taste and goals', () => {
+  const members = [member({ userId: 'a' }), member({ userId: 'b', dinnerKcal: 500 })];
+  const of = (r: ReturnType<typeof recipe>, opts = {}) => scoreRecipe(r, members, undefined, { random: fixed, ...opts }).match;
+  assert.ok(of(recipe('fits')) > of(recipe('no protein', { proteinGPerServing: 5 })));
+  // Mood, pantry, favourites and chance are the deck's business.
+  const plain = recipe('dal', { ingredientNames: ['lentils'], tags: ['comfort'] });
+  assert.equal(of(plain), of(plain, { mood: 'comfort', pantry: ['lentils'], favorites: new Set(['dal']), random: () => 1 }));
 });
