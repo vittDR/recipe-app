@@ -281,11 +281,17 @@ export interface PartShare {
   share: number;
 }
 
+/** The lines that lead a part of the dish, in this order: its main, else its starch, else its vegetables. */
+const LEADS: PlatePart[] = ['protein', 'starch', 'veg'];
+
 /**
- * Each person's share of each part of the dish as served: their lines of the
- * part (sized to their plate, as the pot is) over everyone's, by weight as
- * bought. Parts nobody's lines can be weighed in go by servings. Null when the recipe has
- * no parts.
+ * Each person's share of each part of the dish as served, as its leading
+ * lines say: the chicken in "chicken and peppers", the couscous in "couscous
+ * with raisins", by weight as bought, sized to each plate as the pot is. A
+ * plate with more peppers and less chicken has less of the dish, however much
+ * it weighs. A part with none of those (a dressing) goes by all its lines.
+ * Parts nobody's lines can be weighed in go by servings. Null when the recipe
+ * has no parts.
  */
 export function componentShares(
   recipe: Pick<Recipe, 'servings' | 'components'>,
@@ -295,16 +301,17 @@ export function componentShares(
 ): Map<string, PartShare[]> | null {
   const parts = recipe.components ?? [];
   if (!parts.length || !ingredients.some((i) => i.component != null && i.component < parts.length)) return null;
-  // Grams as bought, per plate and part.
-  const weigh = (p: TablePlate, k: number) => {
-    let grams = 0;
-    for (const i of ingredients) {
-      if (i.component !== k) continue;
-      const g = gramsOf({ quantity: potQuantity(i, recipe.servings, { factors: p.factors, servings: p.servings }, catalog), unit: i.unit }, catalog?.find(i.name));
-      if (g !== null) grams += g;
-    }
-    return grams;
-  };
+  const grams = (i: RecipeIngredient, p: TablePlate) =>
+    gramsOf({ quantity: potQuantity(i, recipe.servings, { factors: p.factors, servings: p.servings }, catalog), unit: i.unit }, catalog?.find(i.name));
+  // Each part's leading lines: the first of LEADS it has lines of that can be weighed, else all its lines.
+  const leads = parts.map((_, k) => {
+    const lines = ingredients.filter((i) => i.component === k);
+    const weighed = lines.filter((i) => plates.some((p) => (grams(i, p) ?? 0) > 0));
+    const lead = LEADS.find((part) => weighed.some((i) => partOf(i, catalog) === part));
+    return lead ? weighed.filter((i) => partOf(i, catalog) === lead) : lines;
+  });
+  // Grams as bought of each part's leading lines, per plate.
+  const weigh = (p: TablePlate, k: number) => leads[k].reduce((sum, i) => sum + (grams(i, p) ?? 0), 0);
   const totalServings = plates.reduce((n, p) => n + p.servings, 0) || 1;
   const weights = plates.map((p) => parts.map((_, k) => weigh(p, k)));
   const result = new Map<string, PartShare[]>();
