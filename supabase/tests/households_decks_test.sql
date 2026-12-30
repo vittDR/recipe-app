@@ -33,7 +33,7 @@ select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
 select create_household('Chez nous', 'Europe/Paris') as hid \gset
 select pg_temp.check((select count(*) = 7 from plan_days), 'plan days created');
 select code from create_invite() \gset
-select pg_temp.check(:'code' ~ '^[A-HJKMNP-Z2-9]{10}$', 'invite code: ten characters of the unambiguous alphabet');
+select pg_temp.check(:'code' ~ '^[A-HJKMNP-Z2-9]{6}$', 'invite code: six characters of the unambiguous alphabet');
 insert into member_goals (user_id, goal, dinner_kcal, dinner_protein_g)
 values (auth.uid(), 'build', 800, 50);
 

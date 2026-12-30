@@ -31,7 +31,7 @@ All tables have row-level security, no security-definer function is callable by 
 
 - [x] Security-definer functions revoked from `anon` / `public`; a guard test with an allowlist (adding an app RPC means adding it to that list).
 - [x] Isolation test for every RPC.
-- [x] Invite codes: 10 characters, 10 wrong tries an hour per person.
+- [x] Invite codes: 6 characters, 10 wrong tries an hour per person.
 - [ ] 🔴 **`test_accounts` and `app_admins` in production.** A test account's household is wiped on every sign-in. Carry no dev rows over. `app_admins` gets nobody on a new database: add your real production user by hand.
 - [ ] 🟠 Vault secrets `cron_secret` and `push_dispatch_url` set in production; `cron_secret` long and random.
 - [ ] 🟠 **Retention for swipes and taste signals** (the learning history). Sent pushes, AI cache, deck cards and portions, cron history and failed invite tries are purged already. Decide how long to keep swipes, or roll them up per person and recipe.
@@ -100,7 +100,7 @@ The server sends through **Expo's push service** (`supabase/functions/push-dispa
 
 - [ ] 🔴 `mobile/eas.json` production profile with `"environment": "production"` and production Supabase variables; check end to end that a production build talks to the production project (§1).
 - [ ] 🔴 **New native builds before the next OTA update.** `expo-secure-store` (the phone session now lives in the Keychain / Keystore) is a native module, so older binaries can't take this JavaScript. Check on a signed-in phone that the update keeps you signed in.
-- [ ] 🔴 **Invite codes went from 6 to 10 characters**: ship the database migration and the app together. An older app can't type a new code for the two days old codes live.
+- [ ] 🔴 **Invite codes are back to 6 characters** (`20270120000001`): ship the database migration and the app together. The migration cuts live 10-character codes to their first six; an older app still sends all ten, so those invites need the new app or a new code.
 - [ ] 🔴 **Account deletion:** `delete-account` exists. Google Play also needs a **web URL** where people can ask for deletion.
 - [ ] 🔴 **Privacy disclosures:** privacy policy URL, App Store privacy labels, Play Data Safety form, iOS privacy manifest (`PrivacyInfo.xcprivacy` and the required-reason APIs the SDKs use; Expo covers most, but check).
 - [ ] 🔴 **App Review demo account** in production (a test account that resets on sign-in fits well).

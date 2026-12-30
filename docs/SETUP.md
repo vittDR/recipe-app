@@ -360,7 +360,7 @@ Each person does this.
    1. Tap **Get started** (or **I already have an account** if you made one in Step 4) and enter an email and password.
    2. Enter a first name and choose a colour and language.
    3. Create the household, for example "Chez nous".
-   4. On the invite screen, tap **Share invite** and send it to your partner, or read them the 10-character code (shown as ABCDE-FGHJK). It's valid for 48 hours.
+   4. On the invite screen, tap **Share invite** and send it to your partner, or read them the 6-character code. It's valid for 48 hours.
 3. **Second person:**
    1. Install the app first, as in item 1.
    2. Open it, tap **I have an invite code**, and create an account.
@@ -466,7 +466,7 @@ households. Each person belongs to one household.
 | `appliances` | `key` | The twelve kitchen appliances onboarding asks about (`name_fr`, `name_en`, `position`), as `logic/facets.ts` lists them. A recipe needing one a household lacks (its oven, or one of `equipment.special`) is never dealt; today recipes only need the oven, air fryer and blender. |
 | `household_members` | `(household_id, user_id)` | Who belongs where. The schema allows several households per user (`profiles.current_household_id`, read by `my_household_id()`), but `create_household` and `redeem_invite` still allow one, under a per-user lock; switching households isn't built. |
 | `app_admins` | `user_id` | Who edits the shared catalogue (Us > Edit the catalog, shown only to them). No policies: add someone in the SQL editor with `insert into public.app_admins (user_id) values ('<profile id>');`. |
-| `invites` | `code` | 10-character codes (no `I`, `L`, `O`, `0`, `1`), valid 48 hours, single use. Expired ones are purged nightly. `invite_attempts` counts wrong codes: 10 an hour per person, then `too_many_attempts`. |
+| `invites` | `code` | 6-character codes (no `I`, `L`, `O`, `0`, `1`), valid 48 hours, single use. Expired ones are purged nightly. `invite_attempts` counts wrong codes: 10 an hour per person, then `too_many_attempts`. |
 
 ### Per-person data
 
