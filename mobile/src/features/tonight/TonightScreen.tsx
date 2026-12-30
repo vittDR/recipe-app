@@ -44,7 +44,7 @@ import { useStill } from '@/lib/motion.ts';
 export function TonightScreen() {
   const { t, tn, locale } = useI18n();
   const { c, scheme } = useTheme();
-  const { userId, partners, members, memberName, memberColor, memberPerson } = useSession();
+  const { userId, members, memberName, memberColor, memberPerson } = useSession();
   const router = useRouter();
   const weekdayNames = useWeekdayNames();
   // Deal the deck: a deck shuffles while deal-deck works, then turns into the first Swipe card.
@@ -143,10 +143,8 @@ export function TonightScreen() {
     setWasUp(loaderUp);
     if (!loaderUp) setDealFrom(null);
   }
-  const dealPeople = [userId!, ...partners.map((p) => p.user_id)].filter((id) => settings.members.includes(id))
-    .map(memberPerson);
   // A deal that fails fades the loader out (its exiting animation), back to Ce soir underneath.
-  const loader = loaderUp && <DealLoader title={titleOf(selected)} people={dealPeople} lines={dealLines} onBegin={pace.begin} from={dealFrom} stopAt={pace.stopAt}
+  const loader = loaderUp && <DealLoader title={titleOf(selected)} lines={dealLines} onBegin={pace.begin} from={dealFrom} stopAt={pace.stopAt}
     firstDeck={!data?.lastDeck} />;
   // Decided: what else was liked in the deck can be planned, on its evening only. A shared deck's
   // other matches can also be suggested for the evening itself, which the others answer here.

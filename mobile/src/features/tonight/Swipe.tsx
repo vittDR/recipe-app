@@ -27,7 +27,7 @@ import { recipeTitle } from '@shared/lib/recipeText.ts';
 import { type Leaving, SWIPE_UP, SWIPE_X, type SwipeDeckOptions, useSwipeDeck } from '@shared/lib/swipeQueue.ts';
 import type { DeckCard, Verdict } from '@shared/lib/types.ts';
 import { useTimeouts } from '@shared/lib/useTimeouts.ts';
-import { AvatarPair, Icon, IconButton, Press, RecipePhoto, Screen, T, TabHeader, toast, type IconName } from '@/components/ui.tsx';
+import { Icon, IconButton, Press, RecipePhoto, Screen, T, TabHeader, toast, type IconName } from '@/components/ui.tsx';
 import { AnimateIn } from '@/components/AnimateIn.tsx';
 import { useStill } from '@/lib/motion.ts';
 import { RecipeFacts } from '@/features/recipes/RecipeBody.tsx';
@@ -420,12 +420,12 @@ export function SwipeView({ data, onDone, onClose, onPicks, onSwiped, serial }: 
   /** Each card swiped or brought back, and the queue saving them (useSwipeDeck). */
   onSwiped?: SwipeDeckOptions['onSwiped'];
   serial?: SwipeDeckOptions['serial'];
-  /** A deck for one: opens what was liked so far ("My picks · 4", in the avatar's place). */
+  /** A deck for one: opens what was liked so far ("My picks · 4", beside the ×). */
   onPicks?: () => void;
 }) {
   const { t } = useI18n();
   const { c, shadow } = useTheme();
-  const { userId, household, partners, memberPerson } = useSession();
+  const { household } = useSession();
   const eveningName = useEveningName();
   const details = useCardDetails(data);
   const { remaining, stack, top, total, done, leaving, returning, expanded, setExpanded, decide, undo, canUndo, likes } = useSwipeDeck(data, {
@@ -539,9 +539,6 @@ export function SwipeView({ data, onDone, onClose, onPicks, onSwiped, serial }: 
     if (closeTimer.current) clearTimeout(closeTimer.current);
   }, []);
 
-  const people = [userId!, ...partners.map((p) => p.user_id)].filter((id) => data.deck.who_eating.includes(id))
-    .map(memberPerson);
-
   // Drawn back to front, all of them: the last card at the bottom, the top one, the one leaving over them.
   const shown: [DeckCard, Role][] = [
     ...stack.map((x, k): [DeckCard, Role] => [x, k === 0 ? 'top' : 'under']).reverse(),
@@ -555,11 +552,12 @@ export function SwipeView({ data, onDone, onClose, onPicks, onSwiped, serial }: 
       <Away away={away} style={{ marginBottom: -space(5) }}>
         <DealIn key={`head-${visit}`} mode={growing ? 'rise' : null} delay={riseAt} duration={riseFor}>
           <TabHeader overline={hero ? <DealOverline progress={progress} /> : progress}
-            title={eveningName(data.deck.for_date, todayIn(household!.timezone))} right={onPicks && likes > 0
-              ? <PicksButton n={likes} onPress={onPicks} /> : <AvatarPair people={people} />} />
+            title={eveningName(data.deck.for_date, todayIn(household!.timezone))} />
         </DealIn>
-        {/* In the room above the title, where the picks have theirs: the header stays the deal loader's. */}
-        <DealIn key={`close-${visit}`} mode={rise} delay={riseAt} duration={riseFor} style={{ position: 'absolute', top: 0, right: -space(2) }}>
+        {/* In the room above the title, where the picks have their ×: the header stays the deal loader's. */}
+        <DealIn key={`close-${visit}`} mode={rise} delay={riseAt} duration={riseFor}
+          style={{ position: 'absolute', top: 0, right: -space(2), flexDirection: 'row', alignItems: 'center', gap: space(3) }}>
+          {onPicks && likes > 0 && <PicksButton n={likes} onPress={onPicks} />}
           <IconButton name="x" filled label={t('app.close')} onPress={close} />
         </DealIn>
       </Away>

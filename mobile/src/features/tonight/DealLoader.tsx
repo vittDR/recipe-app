@@ -21,7 +21,7 @@ import {
   pickLoader, type DealtCard, type FanPose, type LoaderKind,
 } from '@shared/lib/dealLoader.ts';
 import { TRICK_DISH } from '@shared/lib/deckArt.ts';
-import { AvatarPair, Icon, T, TabHeader, photoUrl } from '@/components/ui.tsx';
+import { Icon, T, TabHeader, photoUrl } from '@/components/ui.tsx';
 import { useStill } from '@/lib/motion.ts';
 import { space, useTheme } from '@/theme/index.tsx';
 
@@ -220,10 +220,9 @@ function Dot({ index, clock }: { index: number; clock: SharedValue<number> }) {
   return <Animated.View style={[{ width: 6, height: 6, borderRadius: 3 }, style]} />;
 }
 
-export function DealLoader({ title, people, lines, onBegin, from, stopAt, firstDeck = false }: {
+export function DealLoader({ title, lines, onBegin, from, stopAt, firstDeck = false }: {
   /** The evening, as the Swipe screen titles it. */
   title: string;
-  people: { id: string; name: string; color: string }[];
   /** "Shuffling tonight's deck", "Dealing 15 dishes for the two of you", "Still shuffling…". */
   lines: string[];
   /** On screen, playing `kind`: the loader's clock counts from now. */
@@ -300,7 +299,7 @@ export function DealLoader({ title, people, lines, onBegin, from, stopAt, firstD
   const fade = still ? undefined : FadeIn.duration(GATHER.backdrop);
 
   // Over Ce soir, laid out like the Swipe screen (Screen, not scrolling). The title
-  // shows at once, right over Ce soir's; its overline, the avatars and the paper fade in.
+  // shows at once, right over Ce soir's; its overline and the paper fade in.
   return (
     <Animated.View exiting={FadeOut.duration(GATHER.out)} style={StyleSheet.absoluteFill}>
       <Animated.View entering={fade} style={{ ...StyleSheet.absoluteFill, backgroundColor: c.paper }} />
@@ -309,8 +308,7 @@ export function DealLoader({ title, people, lines, onBegin, from, stopAt, firstD
       }}>
       <View style={{ marginBottom: -space(5) }}>
         <TabHeader title={title}
-          overline={<Animated.View entering={fade}><T v="callout" color="muted" weight="500" style={{ fontSize: 15 }}>{t('tonight.dealing')}</T></Animated.View>}
-          right={<Animated.View entering={fade}><AvatarPair people={people} /></Animated.View>} />
+          overline={<Animated.View entering={fade}><T v="callout" color="muted" weight="500" style={{ fontSize: 15 }}>{t('tonight.dealing')}</T></Animated.View>} />
       </View>
       <View style={{ height: 4 }} />
       <View style={{ flex: 1, minHeight: 300 }}>
