@@ -1,12 +1,12 @@
-// Swiping a deck: one card on top, the next
-// peeking behind. Drag right for yes, left to pass, up for a must-have, or
+// Swiping a deck: every card left is drawn at once, stacked in place under the
+// top one, so swiping only uncovers the next (it neither loads nor moves). Drag right for yes, left to pass, up for a must-have, or
 // use the buttons; undo takes back the last choice (undo_swipe()). Tapping a
 // card opens the full recipe, with the same buttons. Each choice saves in the
 // background, one at a time and in order; a failed save brings its card back.
 // The order, the save/undo queue, the card details and badges are shared
 // (@shared/lib/swipeQueue.ts, @shared/lib/deckData.ts); the card's
 // physics are useSwipeCard.ts (also the taste quiz's).
-import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { memo, useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Modal, Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
 import { GestureDetector } from 'react-native-gesture-handler';
@@ -27,7 +27,7 @@ import { recipeTitle } from '@shared/lib/recipeText.ts';
 import { type Leaving, SWIPE_UP, SWIPE_X, type SwipeDeckOptions, useSwipeDeck } from '@shared/lib/swipeQueue.ts';
 import type { DeckCard, Verdict } from '@shared/lib/types.ts';
 import { useTimeouts } from '@shared/lib/useTimeouts.ts';
-import { AvatarPair, Icon, Press, RecipePhoto, Screen, T, TabHeader, photoUrl, toast, type IconName } from '@/components/ui.tsx';
+import { AvatarPair, Icon, Press, RecipePhoto, Screen, T, TabHeader, toast, type IconName } from '@/components/ui.tsx';
 import { AnimateIn } from '@/components/AnimateIn.tsx';
 import { useStill } from '@/lib/motion.ts';
 import { RecipeFacts } from '@/features/recipes/RecipeBody.tsx';
@@ -86,7 +86,8 @@ export function Stamps({ x, y }: { x: SharedValue<number>; y: SharedValue<number
   );
 }
 
-function CardFace({ card, data, details, bodyStyle }: {
+/** Memoized: the whole deck is drawn, and a swipe changes none of the faces. */
+const CardFace = memo(function CardFace({ card, data, details, bodyStyle }: {
   card: DeckCard; data: DeckData; details: CardDetails | null;
   /** The reveal: the title and facts rise in once the card has turned over. */
   bodyStyle?: ReturnType<typeof useAnimatedStyle>;
@@ -124,56 +125,46 @@ function CardFace({ card, data, details, bodyStyle }: {
       </Animated.View>
     </>
   );
-}
+});
 
-type Role = 'top' | 'peek' | 'leaving';
+type Role = 'top' | 'under' | 'leaving';
+
+/** Dragged this far (px), a card's own shadow is fully in. */
+const SHADOW_IN = 24;
 
 /**
  * One card of the stack. On top it follows the finger (a pan; a tap opens
  * it); leaving, it is thrown off the way it went (a must-have lifts, glows
- * gold and flies up); peeking, it rises as the top card is dragged.
+ * gold and flies up); under the top one, it just lies there, ready.
  */
-function SwipeCard({ card, role, leaving, returnFrom, pull, data, details, onVerdict, onOpen }: {
+function SwipeCard({ card, role, leaving, returnFrom, data, details, onVerdict, onOpen }: {
   card: DeckCard;
   role: Role;
   leaving: Leaving | null;
   /** Undo brought it back: it flies in from where this verdict sent it. */
   returnFrom: Verdict | null;
-  /** How far the top card is towards a verdict, 0..1 (the card behind rises with it). */
-  pull: SharedValue<number>;
   data: DeckData;
   details: CardDetails | null;
   onVerdict: (v: Verdict) => void;
   onOpen: () => void;
 }) {
   const { c, shadow } = useTheme();
-  // Peeking: 0, on top: 1.
-  const risen = useSharedValue(role === 'peek' ? 0 : 1);
-  const wanted = data.partnerMusts.has(card.recipe_id);
-  useEffect(() => {
-    if (role === 'peek') risen.set(0);
-    else risen.set(withTiming(1, { duration: 300, easing: Easing.bezier(0.2, 0.8, 0.3, 1) }));
-  }, [role, risen]);
-
   const verdict = role === 'leaving' ? leaving?.verdict : undefined;
   const isTop = role === 'top';
-  const { x, y, gesture, style } = useSwipeCard({ enabled: isTop, leaving: verdict, returnFrom, onVerdict, onOpen, pull, risen });
-  const face = useAnimatedStyle(() => ({ opacity: risen.get() }));
-
-  const glow = wanted || verdict === 'must'
-    ? shadow.must
-    : role === 'peek' ? undefined : shadow.raised;
+  const { x, y, gesture, style } = useSwipeCard({ enabled: isTop, leaving: verdict, returnFrom, onVerdict, onOpen });
+  const glows = role !== 'under' && (data.partnerMusts.has(card.recipe_id) || verdict === 'must');
+  // At rest the stack casts one shadow for all its cards (SwipeView); a card's own comes in as it moves off them.
+  const cast = useAnimatedStyle(() => ({ opacity: glows ? 1 : Math.min(1, Math.hypot(x.get(), y.get()) / SHADOW_IN) }));
   return (
     <GestureDetector gesture={gesture}>
       <Animated.View accessibilityElementsHidden={!isTop} importantForAccessibility={isTop ? 'auto' : 'no-hide-descendants'}
-        style={[{
-          ...StyleSheet.absoluteFill, borderRadius: radius['2xl'],
-          backgroundColor: role === 'peek' ? c.stack : c.surface, boxShadow: glow,
-        }, style]}>
-        <Animated.View style={[{ flex: 1, borderRadius: radius['2xl'], overflow: 'hidden' }, face]}>
+        style={[StyleSheet.absoluteFill, style]}>
+        <Animated.View pointerEvents="none"
+          style={[StyleSheet.absoluteFill, { borderRadius: radius['2xl'], boxShadow: glows ? shadow.must : shadow.raised }, cast]} />
+        <View style={{ flex: 1, borderRadius: radius['2xl'], overflow: 'hidden', backgroundColor: c.surface }}>
           <CardFace card={card} data={data} details={details} />
           <Stamps x={x} y={y} />
-        </Animated.View>
+        </View>
       </Animated.View>
     </GestureDetector>
   );
@@ -278,22 +269,20 @@ const SHEET_CLOSE_MS = Platform.OS === 'ios' ? 800 : 360;
 /**
  * Something that comes in with the deal's reveal: `rise` lifts 10 pt and
  * fades in at `delay`; `fade` (reduced motion) just fades in; `tuck` (the
- * card behind the revealed one) grows from 0.6. Static when `mode` is null.
+ * stack's edge behind the revealed card) grows from 0.6. Static when `mode` is null.
  */
-function DealIn({ mode, delay = 0, duration, hidden = false, style, pointerEvents, children }: {
+function DealIn({ mode, delay = 0, duration, style, children }: {
   mode: 'rise' | 'fade' | 'tuck' | 'enter' | null;
-  /** Kept invisible (the revealed card, under the hero). */
-  hidden?: boolean;
   delay?: number;
   duration: number;
   style?: ViewStyle;
-  pointerEvents?: 'box-none';
   children: ReactNode;
 }) {
-  // The mode a card or row came in with: it plays once.
+  // The mode (and delay) a part came in with: it plays once.
   const [kind] = useState(mode);
+  const [after] = useState(delay);
   return (
-    <AnimateIn pose={kind ?? 'fade'} play={!!kind} delay={delay} hidden={hidden} style={style} pointerEvents={pointerEvents}
+    <AnimateIn pose={kind ?? 'fade'} play={!!kind} delay={after} style={style}
       run={() => withTiming(1, { duration, easing: kind === 'enter' ? enterEase : Easing.out(Easing.quad) })}>
       {children}
     </AnimateIn>
@@ -435,11 +424,11 @@ export function SwipeView({ data, onDone, onPicks, onSwiped, serial, covered = f
   covered?: boolean;
 }) {
   const { t } = useI18n();
+  const { c, shadow } = useTheme();
   const { userId, household, partners, memberPerson } = useSession();
   const eveningName = useEveningName();
   const details = useCardDetails(data);
-  const pull = useSharedValue(0);
-  const { remaining, stack, top, total, done, leaving, returning, expanded, setExpanded, decide: send, undo, canUndo, likes } = useSwipeDeck(data, {
+  const { remaining, stack, top, total, done, leaving, returning, expanded, setExpanded, decide, undo, canUndo, likes } = useSwipeDeck(data, {
     onDone,
     onSwiped,
     serial,
@@ -450,9 +439,6 @@ export function SwipeView({ data, onDone, onPicks, onSwiped, serial, covered = f
     },
     onUndo: tick,
   });
-  const decide = (verdict: Verdict) => {
-    if (send(verdict)) pull.set(0);
-  };
 
   // Just dealt on Ce soir: the screen opens on the deal loader's reveal (DealLoader.tsx).
   const still = useStill();
@@ -483,7 +469,6 @@ export function SwipeView({ data, onDone, onPicks, onSwiped, serial, covered = f
     const timer = setTimeout(() => setZoom(null), ZOOM.grow);
     return () => clearTimeout(timer);
   }, [growing, visit, deckId]);
-  const [tuckId] = useState(() => ((dealt || zoom) && !still ? stack[1]?.recipe_id ?? null : null));
   const [area, setArea] = useState<{ width: number; height: number } | null>(null);
   // The card area's place in the window, against which the card on Ce soir was measured.
   const areaRef = useRef<ComponentRef<typeof View>>(null);
@@ -555,22 +540,14 @@ export function SwipeView({ data, onDone, onPicks, onSwiped, serial, covered = f
     if (closeTimer.current) clearTimeout(closeTimer.current);
   }, []);
 
-  // Fetch every card's photo up front, so each card shows at once when it comes to the top.
-  useEffect(() => {
-    const urls = data.cards.map((x) => photoUrl(x.recipe.image_path)).filter((u): u is string => !!u);
-    if (urls.length) void Image.prefetch(urls, 'disk').catch(() => undefined);
-  }, [data.cards]);
-
   const people = [userId!, ...partners.map((p) => p.user_id)].filter((id) => data.deck.who_eating.includes(id))
     .map(memberPerson);
 
-  // Drawn back to front: the one peeking, the top one, the one leaving over them.
+  // Drawn back to front, all of them: the last card at the bottom, the top one, the one leaving over them.
   const shown: [DeckCard, Role][] = [
-    ...stack.slice(0, 2).map((x, k): [DeckCard, Role] => [x, k === 0 ? 'top' : 'peek']),
+    ...stack.map((x, k): [DeckCard, Role] => [x, k === 0 ? 'top' : 'under']).reverse(),
     ...(leaving ? remaining.filter((x) => x.recipe_id === leaving.id).map((x): [DeckCard, Role] => [x, 'leaving']) : []),
   ];
-  const order: Role[] = ['peek', 'top', 'leaving'];
-  shown.sort((a, b) => order.indexOf(a[1]) - order.indexOf(b[1]));
 
   const progress = t('swipe.progress', { n: Math.min(done + 1, total), total });
 
@@ -595,18 +572,22 @@ export function SwipeView({ data, onDone, onPicks, onSwiped, serial, covered = f
           areaRef.current?.measureInWindow((x, y) => setAreaAt({ x, y }));
         }}>
           <Away away={away} style={StyleSheet.absoluteFill}>
-            {shown.map(([card, role]) => (
-              // The revealed card stays hidden under the hero until it has turned over; the one behind tucks in.
-              <DealIn key={role === 'peek' ? `${card.recipe_id}-${visit}` : card.recipe_id}
-                mode={card.recipe_id === tuckId || (growing && role === 'peek') ? 'tuck' : null}
-                delay={growing ? ZOOM.tuckAt : DEAL.tuckDelay} duration={DEAL.tuck}
-                pointerEvents="box-none" hidden={hero?.recipe_id === card.recipe_id || zoomHero?.recipe_id === card.recipe_id}
-                style={StyleSheet.absoluteFill}>
-                <SwipeCard card={card} role={role} leaving={role === 'leaving' ? leaving : null}
-                  returnFrom={role === 'top' && returning?.id === card.recipe_id ? returning.verdict : null}
-                  pull={pull} data={data} details={details} onVerdict={decide} onOpen={() => !afterClose.current && setExpanded(true)} />
+            {/* The edge of the cards under the top one; it tucks in behind the revealed card. */}
+            {stack.length > 1 && (
+              <DealIn key={`edge-${visit}`} mode={growing || (dealt && !still && visit === 0) ? 'tuck' : null}
+                delay={growing ? ZOOM.tuckAt : DEAL.tuckDelay} duration={DEAL.tuck} style={StyleSheet.absoluteFill}>
+                <View style={{ position: 'absolute', top: 10, left: space(3), right: space(3), bottom: -8, borderRadius: radius['2xl'], backgroundColor: c.stack, borderWidth: 1, borderColor: c.line }} />
               </DealIn>
-            ))}
+            )}
+            {/* Kept invisible (but loading) under the hero until it has landed. */}
+            <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, { opacity: hero || zoomHero ? 0 : 1 }]}>
+              {top && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: radius['2xl'], boxShadow: shadow.raised }]} />}
+              {shown.map(([card, role]) => (
+                <SwipeCard key={card.recipe_id} card={card} role={role} leaving={role === 'leaving' ? leaving : null}
+                  returnFrom={role === 'top' && returning?.id === card.recipe_id ? returning.verdict : null}
+                  data={data} details={details} onVerdict={decide} onOpen={() => !afterClose.current && setExpanded(true)} />
+              ))}
+            </View>
           </Away>
           {hero && area && <DealHero card={hero} data={data} details={details} area={area} />}
           {zoomHero && zoomFrom && area && (
