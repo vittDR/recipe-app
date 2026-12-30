@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  canonicalFeature, CLASSIFY_COLUMNS, classificationFeatures, classifyColumns, classifyRecipe, classifyRow, effortLevelOf, isHealthy, isVegetable, linePart, parseTrait, plateParts, platePartOf, starchIsDish, type ClassifyInput,
+  canonicalFeature, CLASSIFY_COLUMNS, classificationFeatures, classifyColumns, classifyRecipe, classifyRow, effortLevelOf, isHealthy, isVegetable, linePart, servedParts, parseTrait, plateParts, platePartOf, starchIsDish, type ClassifyInput,
 } from '../classify.ts';
 import { Catalog, type CatalogEntry } from '../ingredients.ts';
 
@@ -343,6 +343,39 @@ test('plate parts follow the roles: the tomato in a stew is flavour, the beans b
   assert.equal(plateParts(lines, 2, true, true).whole, true);
 });
 
+test('flavour lines follow the lead of their part of the dish: the stew sauce its beef, the raisins the couscous', () => {
+  const entry = (name: string, kcal: number, protein: number, traits: string[], aisle = 'other') =>
+    ({ name, kcal_100g: kcal, protein_100g: protein, carbs_100g: 0, fat_100g: 0, fiber_100g: 0, traits, default_aisle: aisle }) as unknown as CatalogEntry;
+  const beef = entry('beef steak', 165, 21.5, ['protein:beef']);
+  const tomato = entry('tomato', 18, 0.9, [], 'produce');
+  const couscous = entry('couscous', 360, 12, ['starch:couscous'], 'pantry');
+  const raisins = entry('raisins', 300, 3, [], 'pantry');
+  const lemon = entry('lemon', 30, 1, [], 'produce');
+  const pepper = entry('bell pepper', 30, 1, [], 'produce');
+  const oil = entry('olive oil', 900, 0, ['fat:oil']);
+  const lines = [
+    { quantity: 300, unit: 'g', catalog: beef, role: 'main' as const, component: 0 },
+    { quantity: 240, unit: 'g', catalog: tomato, role: 'flavour' as const, component: 0 },
+    { quantity: 200, unit: 'g', catalog: pepper, role: 'veg' as const, component: 0 },
+    { quantity: 10, unit: 'ml', catalog: oil, role: 'fat' as const, component: 0 },
+    { quantity: 120, unit: 'g', catalog: couscous, role: 'starch' as const, component: 1 },
+    { quantity: 20, unit: 'g', catalog: raisins, role: 'flavour' as const, component: 1 },
+    { quantity: 50, unit: 'g', catalog: lemon, role: 'flavour' as const, component: 2 },
+    { quantity: 30, unit: 'g', catalog: tomato, role: 'flavour' as const, component: null },
+  ];
+  assert.deepEqual(servedParts(lines).map((x) => x.part), ['protein', 'protein', 'veg', 'fat', 'starch', 'starch', 'rest', 'rest']);
+  assert.deepEqual(servedParts(lines).map((x) => x.follows), [false, true, false, false, false, true, false, false]);
+  const p = plateParts(lines, 2);
+  assert.equal(p.protein.grams, 270, 'the beef with its sauce');
+  assert.equal(p.starch.grams, 70, 'the couscous with its raisins');
+  assert.equal(p.rest.grams, 40, 'the dressing, and the tomato in no part');
+  // How lean the protein is goes by the beef alone.
+  assert.deepEqual(p.protein_own, { kcal: 247.5, protein_g: 32.3 });
+  // Without parts of the dish (component), as before.
+  assert.equal(plateParts(lines.map((l) => ({ ...l, component: null })), 2).protein.grams, 150);
+  assert.equal(plateParts(lines.map((l) => ({ ...l, component: null })), 2).protein_own, undefined);
+});
+
 test('plateParts: the protein part says how much of it is dairy, for the protein cap', () => {
   const entry = (name: string, kcal: number, protein: number, traits: string[]) =>
     ({ name, kcal_100g: kcal, protein_100g: protein, carbs_100g: 0, fat_100g: 0, fiber_100g: 0, traits, default_aisle: 'dairy_eggs' }) as unknown as CatalogEntry;
@@ -378,7 +411,7 @@ test('effort level: hands-on work from active time, lines, steps and pots', () =
 });
 
 test('classifyColumns adds ingredient columns inside the embed, once', () => {
-  assert.match(classifyColumns('product_id'), /recipe_ingredients\(name, quantity, unit, optional, is_staple, guessed, role, product_id\)$/);
+  assert.match(classifyColumns('product_id'), /recipe_ingredients\(name, quantity, unit, optional, is_staple, guessed, role, component, product_id\)$/);
   assert.equal(classifyColumns('name, guessed'), CLASSIFY_COLUMNS);
-  assert.ok(CLASSIFY_COLUMNS.endsWith('recipe_ingredients(name, quantity, unit, optional, is_staple, guessed, role)'));
+  assert.ok(CLASSIFY_COLUMNS.endsWith('recipe_ingredients(name, quantity, unit, optional, is_staple, guessed, role, component)'));
 });

@@ -1,6 +1,8 @@
 // The split, read-only. How to serve: one row per part of the dish as served
 // (the turkey in its sauce, the purée, the broccoli) and a bar shared out
 // between the plates, each person's segment in their colour with their share;
+// a part whose lines go out differently (more chicken here, more peppers
+// there) gets a bar for each, named by its ingredients;
 // for a recipe without parts, its core lines (protein, starch, vegetables)
 // with the pot's amount. Then on each
 // plate: kcal, protein, carbs, fat and fibre, two plates to a row.
@@ -16,12 +18,13 @@ import { useAmount } from '@shared/lib/units.ts';
 import { Avatar, Section, Sheet, SheetHeader, T } from '@/components/ui.tsx';
 import { space, useTheme } from '@/theme/index.tsx';
 
-/** A row of How to serve: what it is, how much, and each plate's share (0..1, the plates' order). */
+/** A row of How to serve: what it is, how much, and its bars: each plate's share (0..1, the plates' order). */
 interface ServeRow {
   key: string;
   name: string;
   amount: string;
-  shares: number[];
+  /** One bar, or one per group of its lines served apart, named by them. */
+  bars: { key: string; label: string | null; shares: number[] }[];
 }
 
 /** Below this share a segment has room for its fraction only, not the initial too. */
@@ -49,18 +52,20 @@ export function PortionSplit({ open, onClose, plates, recipe, ingredients }: {
   const shares = componentShares(recipe, ingredients, plates, catalog);
   const rows: ServeRow[] = shares
     ? (recipe.components ?? []).map((names, k) => {
-      const parts = plates.map((p) => shares.get(p.id)![k]);
+      const { groups } = shares[k];
+      // Named by its ingredients when there's more than one bar: "Poulet", then "Poivrons, oignon rouge".
+      const label = (ls: RecipeIngredient[]) => [...new Set(ls.map((l) => ingredientName(l, locale)))].join(', ');
       return {
         key: `part:${k}`,
         name: names[locale] ?? names.en ?? Object.values(names)[0] ?? '',
         amount: '',
-        shares: parts.map((part) => part.share),
+        bars: groups.map((g) => ({ key: g.part, label: groups.length > 1 ? label(g.lines) : null, shares: g.shares })),
       };
     })
     : groupIngredients(coreLines(ingredients, recipeServings, catalog)).map((g) => {
       const entry = catalog?.find(g[0].name);
       // Each plate's quantity of the line, then the pot's (the plates' sum).
-      const per = plates.map((p) => g.map((l) => potQuantity(l, recipeServings, { factors: p.factors, servings: p.servings }, catalog) ?? 0));
+      const per = plates.map((p) => g.map((l) => potQuantity(l, recipeServings, { factors: p.factors, servings: p.servings }, catalog, ingredients) ?? 0));
       const byPlate = per.map((qs) => qs.reduce((a, b) => a + b, 0));
       const all = byPlate.reduce((a, b) => a + b, 0);
       const servings = plates.reduce((n, p) => n + p.servings, 0) || 1;
@@ -69,7 +74,7 @@ export function PortionSplit({ open, onClose, plates, recipe, ingredients }: {
         name: ingredientName(g[0], locale),
         amount: linesAmount(g.map((l, i) => ({ ...l, quantity: per.reduce((sum, qs) => sum + qs[i], 0) || null })), entry),
         // No amount to go by: shared by servings.
-        shares: all > 0 ? byPlate.map((q) => q / all) : plates.map((p) => p.servings / servings),
+        bars: [{ key: 'all', label: null, shares: all > 0 ? byPlate.map((q) => q / all) : plates.map((p) => p.servings / servings) }],
       };
     });
 
@@ -81,13 +86,19 @@ export function PortionSplit({ open, onClose, plates, recipe, ingredients }: {
           <View style={{ backgroundColor: c.surface, borderRadius: 18, overflow: 'hidden' }}>
             {rows.map((r, n) => (
               <View key={r.key} accessible
-                accessibilityLabel={[r.name, r.amount, ...plates.map((p, i) => t('recipe.splitShare', { name: nameOf(p), share: shareFraction(r.shares[i]) }))].filter(Boolean).join(', ')}
+                accessibilityLabel={[r.name, r.amount, ...r.bars.flatMap((b) => [b.label,
+                  ...plates.map((p, i) => t('recipe.splitShare', { name: nameOf(p), share: shareFraction(b.shares[i]) }))])].filter(Boolean).join(', ')}
                 style={[styles.serve, n > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line }]}>
                 <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space(3) }}>
                   <T style={{ flex: 1 }}>{r.name}</T>
                   {!!r.amount && <T v="callout" color="muted" style={styles.num}>{r.amount}</T>}
                 </View>
-                <ShareBar shares={r.shares} plates={plates} nameOf={nameOf} colorOf={colorOf} />
+                {r.bars.map((b) => (
+                  <View key={b.key}>
+                    {b.label && <T v="footnote" color="muted" numberOfLines={1} style={{ marginTop: space(3) }}>{b.label}</T>}
+                    <ShareBar shares={b.shares} plates={plates} nameOf={nameOf} colorOf={colorOf} compact={!!b.label} />
+                  </View>
+                ))}
               </View>
             ))}
           </View>
@@ -149,13 +160,15 @@ function Macro({ label, value }: { label: string; value: string }) {
  * plate's colour, with the initial on the outer side and the fraction inside
  * ("V ⅗ | ⅖ L"). A plate with none of it has no segment.
  */
-function ShareBar({ shares, plates, nameOf, colorOf }: {
+function ShareBar({ shares, plates, nameOf, colorOf, compact }: {
   shares: number[]; plates: TablePlate[]; nameOf: (p: TablePlate) => string; colorOf: (p: TablePlate) => string;
+  /** Under its own label: closer to it. */
+  compact?: boolean;
 }) {
   const { c } = useTheme();
   const segments = plates.map((p, i) => ({ p, share: shares[i] ?? 0 })).filter((s) => s.share >= 0.01);
   return (
-    <View style={{ flexDirection: 'row', gap: 3, height: 30, marginTop: space(3) }}>
+    <View style={{ flexDirection: 'row', gap: 3, height: 30, marginTop: compact ? space(2) : space(3) }}>
       {segments.map(({ p, share }, i) => {
         const first = i === 0;
         const last = i === segments.length - 1;

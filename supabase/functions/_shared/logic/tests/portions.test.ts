@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CEILING_MIN_SCORE, macrosOf, plateServings, PROTEIN_MAX_G, splitPot, STARCH_SIDE_MIN, targetsOf, WHOLE_LIMITS, type RecipeMacros } from '../portions.ts';
+import { CEILING_MIN_SCORE, macrosOf, plateServings, PROTEIN_KCAL_ROOM, PROTEIN_MAX_G, splitPot, STARCH_SIDE_MIN, targetsOf, WHOLE_LIMITS, type RecipeMacros } from '../portions.ts';
 
 test('without parts, plates are servings times the per-serving macros', () => {
   const s = splitPot({ kcalPerServing: 500, proteinGPerServing: 40 }, [
@@ -127,11 +127,17 @@ test('parts: each part stays within its limits, so a plate can still miss', () =
   assert.equal(g.factors.protein, 2);
 });
 
-test('parts: over the calories, protein is trimmed only down to its target', () => {
-  const p = splitPot(byParts, [{ userId: 'a', dinnerKcal: 420, dinnerProteinG: 30 }])!.plates[0];
+test('parts: over the calories, protein is trimmed only down to its target, while the plate still fits', () => {
+  const p = splitPot(byParts, [{ userId: 'a', dinnerKcal: 500, dinnerProteinG: 30 }])!.plates[0];
   assert.equal(p.factors.starch, 0.75);
   assert.ok(p.factors.protein < 1);
   assert.ok(p.proteinG >= 30, `${p.proteinG} g`);
+  assert.ok(p.fits);
+  // At 420 kcal the target would put the plate 37% over: the protein gives way, down to its least.
+  const q = splitPot(byParts, [{ userId: 'a', dinnerKcal: 420, dinnerProteinG: 30 }])!;
+  assert.ok(q.yieldProtein);
+  assert.equal(q.plates[0].factors.protein, 0.6);
+  assert.ok(q.plates[0].proteinG < 30 && q.plates[0].kcal < 575, `${q.plates[0].proteinG} g, ${q.plates[0].kcal} kcal`);
 });
 
 test('parts: short of calories at the most starch, more protein', () => {
@@ -366,4 +372,47 @@ test('the vegetables that fill a lighter plate stop at the carbs once the starch
   assert.ok(p.carbsG! <= 60 + 1e-6, `carbs ${p.carbsG}`);
   assert.ok(p.factors.veg >= 1, 'never under a full serving of vegetables');
   assert.ok(p.fits);
+});
+
+test('a protein that cannot reach its target within the calories gives way: beans in their sauce', () => {
+  // Chickpeas with their curry sauce (it follows them), rice alongside: 15 g of protein for 320 kcal.
+  const curry: RecipeMacros = {
+    parts: {
+      protein: { kcal: 322, protein_g: 15, carbs_g: 56, fat_g: 6, fiber_g: 16, grams: 450 },
+      starch: { kcal: 270, protein_g: 5, carbs_g: 59, fat_g: 0.5, fiber_g: 1, grams: 75 },
+      veg: { kcal: 0, protein_g: 0, carbs_g: 0, fat_g: 0, fiber_g: 0, grams: 0 },
+      fat: { kcal: 0, protein_g: 0, carbs_g: 0, fat_g: 0, fiber_g: 0, grams: 0 },
+      rest: { kcal: 0, protein_g: 0, carbs_g: 0, fat_g: 0, fiber_g: 0, grams: 0 },
+      starch_is_dish: false,
+      protein_own: { kcal: 167, protein_g: 8.4 },
+    },
+    kcalPerServing: 592, proteinGPerServing: 20,
+  };
+  // 34 g of protein takes 2 servings of curry, 710 kcal for a 550 kcal goal: 29% over. Less
+  // curry, within the calories, scores better.
+  const s = splitPot(curry, [{ userId: 'l', dinnerKcal: 550, dinnerProteinG: 34 }])!;
+  const [p] = s.plates;
+  assert.ok(s.yieldProtein);
+  assert.ok(p.kcal <= 550 * (1 + PROTEIN_KCAL_ROOM) + 1e-6 && p.kcal > 600, `${p.kcal} kcal: as much protein as the room allows`);
+  // At 40 g the protein misses either way: the protein stays (the better score).
+  assert.ok(!splitPot(curry, [{ userId: 'l', dinnerKcal: 550, dinnerProteinG: 40 }])!.yieldProtein);
+  // Where the target is in reach, it still holds.
+  const [q] = splitPot(curry, [{ userId: 'l', dinnerKcal: 550, dinnerProteinG: 20 }])!.plates;
+  assert.ok(q.fits, `${q.proteinG} g, ${q.kcal} kcal`);
+});
+
+test('the protein grows by its weight with what follows it: chickpeas stop at 2 servings with their sauce', () => {
+  const lifter = { userId: 'b', dinnerKcal: 1400, dinnerProteinG: 120 };
+  const stew: RecipeMacros = {
+    parts: {
+      protein: { kcal: 320, protein_g: 30, carbs_g: 10, fat_g: 15, fiber_g: 3, grams: 350 },
+      starch: { kcal: 0, protein_g: 0, carbs_g: 0, fat_g: 0, fiber_g: 0, grams: 0 },
+      veg: { kcal: 0, protein_g: 0, carbs_g: 0, fat_g: 0, fiber_g: 0, grams: 0 },
+      fat: { kcal: 0, protein_g: 0, carbs_g: 0, fat_g: 0, fiber_g: 0, grams: 0 },
+      rest: { kcal: 0, protein_g: 0, carbs_g: 0, fat_g: 0, fiber_g: 0, grams: 0 },
+      protein_own: { kcal: 250, protein_g: 29 },
+    },
+    kcalPerServing: 320, proteinGPerServing: 30,
+  };
+  assert.equal(splitPot(stew, [lifter])!.plates[0].factors.protein, 2);
 });
