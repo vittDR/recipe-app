@@ -6,7 +6,7 @@
 // and one groceries card for the planned meals not yet sent to the list. A
 // past evening: what was eaten and its rating, or a way to log it. The logic is
 // shared (@shared/lib/tonight.ts); this screen draws it.
-import { useCallback, useRef, useState, type ComponentRef } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -32,7 +32,7 @@ import { RateSheet, Stars } from '@/features/recipes/Rating.tsx';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
 import { DealLoader, preloadPhoto } from './DealLoader.tsx';
 import { DealArt, JoinArt, joinFront } from './DeckArt.tsx';
-import { DeckOpening, openFromCard, slideNext, ZOOM, type ZoomCard } from './DeckZoom.tsx';
+import { coverBar, DeckOpening, openFromCard, slideNext, ZOOM, type ZoomCard } from './DeckZoom.tsx';
 import { DeckSettingsBar, DeckSettingsSheet, Notice } from './DeckSettings.tsx';
 import { GlassBadge, PersonProgress, PillDivider, PillGroup, UndoLink } from './parts.tsx';
 import { PickRecipeSheet, RowThumb } from './PickRecipeSheet.tsx';
@@ -44,7 +44,7 @@ import { useStill } from '@/lib/motion.ts';
 export function TonightScreen() {
   const { t, tn, locale } = useI18n();
   const { c, scheme } = useTheme();
-  const { userId, partners, members, memberName, memberColor, memberPerson } = useSession();
+  const { userId, members, memberName, memberColor, memberPerson } = useSession();
   const router = useRouter();
   const weekdayNames = useWeekdayNames();
   // Deal the deck: a deck shuffles while deal-deck works, then turns into the first Swipe card.
@@ -131,16 +131,20 @@ export function TonightScreen() {
     });
   };
   const loaderUp = dealing || pace.holding;
+  // Both open in front of the tab bar, as the deck they lead to does.
+  const covering = loaderUp || !!opening;
+  useEffect(() => {
+    coverBar(covering);
+    return () => coverBar(false);
+  }, [covering]);
   // Not carried over to a deal from elsewhere (changing a dinner): that deck rises in.
   const [wasUp, setWasUp] = useState(false);
   if (loaderUp !== wasUp) {
     setWasUp(loaderUp);
     if (!loaderUp) setDealFrom(null);
   }
-  const dealPeople = [userId!, ...partners.map((p) => p.user_id)].filter((id) => settings.members.includes(id))
-    .map(memberPerson);
   // A deal that fails fades the loader out (its exiting animation), back to Ce soir underneath.
-  const loader = loaderUp && <DealLoader title={titleOf(selected)} people={dealPeople} lines={dealLines} onBegin={pace.begin} from={dealFrom} stopAt={pace.stopAt}
+  const loader = loaderUp && <DealLoader title={titleOf(selected)} lines={dealLines} onBegin={pace.begin} from={dealFrom} stopAt={pace.stopAt}
     firstDeck={!data?.lastDeck} />;
   // Decided: what else was liked in the deck can be planned, on its evening only. A shared deck's
   // other matches can also be suggested for the evening itself, which the others answer here.

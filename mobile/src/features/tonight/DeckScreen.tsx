@@ -1,6 +1,6 @@
 // One route for the whole deck: shows
-// whichever step the deck is at. It lives among the tabs, so the tab bar
-// stays while swiping; the match and no-match moments cover it.
+// whichever step the deck is at. It lives among the tabs but opens in front of
+// their bar: each step has its own way back to Ce soir.
 import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, FadeIn, FadeOut, LayoutAnimationConfig, SlideInRight, SlideOutRight, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -116,8 +116,8 @@ export function DeckScreen() {
   };
 
   if (!data) {
-    if (loading || !error) return <Screen back="/" tabs><Spinner /></Screen>;
-    return <Screen back="/" tabs><Notice>{t('app.error')}</Notice></Screen>;
+    if (loading || !error) return <Screen back="/"><Spinner /></Screen>;
+    return <Screen back="/"><Notice>{t('app.error')}</Notice></Screen>;
   }
   if (deck!.status === 'matched' && !swipedIntoMatch) {
     return (
@@ -136,7 +136,7 @@ export function DeckScreen() {
   return (
     <SwipeOut leaving={swipedIntoMatch} onGone={showMatch}>
       <View style={{ flex: 1 }} accessibilityElementsHidden={picking} importantForAccessibility={picking ? 'no-hide-descendants' : 'auto'}>
-        <SwipeView key={deck!.id} data={data} onDone={swipesSaved} covered={picking} onSwiped={swiped} serial={serial}
+        <SwipeView key={deck!.id} data={data} onDone={swipesSaved} onClose={() => router.navigate(home)} onSwiped={swiped} serial={serial}
           onPicks={mineAlone ? () => setPicksFor(deck!.id) : undefined} />
       </View>
       {/* Opened on the picks (from Ce soir): they are there as the screen slides in. */}

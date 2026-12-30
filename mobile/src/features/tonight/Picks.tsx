@@ -114,7 +114,7 @@ function PicksScreen({ title, question, picks, selected, onSelect, noteOf, onClo
   const { t } = useI18n();
   const router = useRouter();
   return (
-    <Screen tabs right={<IconButton name="x" filled label={t('app.close')} onPress={onClose} />} title={title} subtitle={question}
+    <Screen right={<IconButton name="x" filled label={t('app.close')} onPress={onClose} />} title={title} subtitle={question}
       floating={<View style={{ gap: space(2) }}>{children}</View>}>
       <View accessibilityRole="radiogroup" accessibilityLabel={question} style={{ marginTop: space(6) }}>
         <List>
@@ -187,7 +187,7 @@ export function MatchesView({ data, onClose, onDone }: {
   const s = useSuggestions(deck);
   const [chosen, setChosen] = useState<string | null>(null);
   const [planning, setPlanning] = useState(false);
-  if (!all || !s.ready) return <Screen tabs right={<IconButton name="x" filled label={t('app.close')} onPress={onClose} />}><Spinner /></Screen>;
+  if (!all || !s.ready) return <Screen right={<IconButton name="x" filled label={t('app.close')} onPress={onClose} />}><Spinner /></Screen>;
 
   const actionOf = (recipeId: string) => pickAction(recipeId, { dinner, open: s.open, refused: s.refused });
   // The next best is selected: the first that can be suggested, else the suggestion there is.
