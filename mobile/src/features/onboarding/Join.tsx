@@ -1,7 +1,7 @@
 // 04d Join (joiner): six boxes, typing moves on by itself;
 // "Rejoindre" once all six are in. A link /join/CODE fills them. Signed out, the
 // code is kept for after the account. redeem_invite() answers null for a code
-// that is wrong, expired or used (the failed try is counted: 10 an hour, then
+// that is wrong, expired or used (the failed try is counted: 5 an hour, then
 // 'too_many_attempts').
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';

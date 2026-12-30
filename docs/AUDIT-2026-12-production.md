@@ -15,7 +15,7 @@ Checks after the fixes: `test:sql` passes, `test:logic` gives 396 pass, `deno ch
 | Finding | Status |
 | --- | --- |
 | 1.1 Row cap | **Fixed.** `selectAll()` in the app, `readAll` in deal-deck; stable ordering. `config.toml` pins Max Rows at 1000. |
-| 1.2 Invites | **Fixed.** 10-character codes without modulo bias; 10 wrong tries an hour; `preview_invite` dropped; per-user lock. Old 6-character codes work until they expire. *Later: back to 6 characters by choice (`20270120000001`); the other protections stay.* |
+| 1.2 Invites | **Fixed.** 10-character codes without modulo bias; 10 wrong tries an hour; `preview_invite` dropped; per-user lock. Old 6-character codes work until they expire. *Later: back to 6 characters by choice (`20270120000001`), with 5 wrong tries an hour (`20270120000002`); the other protections stay.* |
 | 1.3 AI import | **Fixed and switched off.** Off unless `AI_IMPORT_ENABLED=true`. When on: Haiku-class model, 4000 tokens, 20 a person a day, cache keyed by post, "no recipe" cached. |
 | 1.4 Realtime | **Fixed.** Removing a list line is a soft delete; allergy channels are filtered to the household. |
 | 1.5 Allergies | **Fixed.** Matching by name, catalogue reading and product ingredient, across languages, accents, plurals and aliases; tests added. |

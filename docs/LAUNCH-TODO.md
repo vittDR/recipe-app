@@ -31,7 +31,7 @@ All tables have row-level security, no security-definer function is callable by 
 
 - [x] Security-definer functions revoked from `anon` / `public`; a guard test with an allowlist (adding an app RPC means adding it to that list).
 - [x] Isolation test for every RPC.
-- [x] Invite codes: 6 characters, 10 wrong tries an hour per person.
+- [x] Invite codes: 6 characters, 5 wrong tries an hour per person.
 - [ ] 🔴 **`test_accounts` and `app_admins` in production.** A test account's household is wiped on every sign-in. Carry no dev rows over. `app_admins` gets nobody on a new database: add your real production user by hand.
 - [ ] 🟠 Vault secrets `cron_secret` and `push_dispatch_url` set in production; `cron_secret` long and random.
 - [ ] 🟠 **Retention for swipes and taste signals** (the learning history). Sent pushes, AI cache, deck cards and portions, cron history and failed invite tries are purged already. Decide how long to keep swipes, or roll them up per person and recipe.

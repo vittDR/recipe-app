@@ -1,7 +1,7 @@
 -- Invite codes back to six characters (ten since 20270112000001), easier to
 -- read out and type. 31^6, about 887 million codes: what keeps them from being
--- guessed is the rest of 20270112000001, unchanged: ten failed tries an hour
--- per person, every character as likely, 48 hours, single use.
+-- guessed is the rest of 20270112000001: a limit on failed tries an hour per
+-- person (five since 20270120000002), every character as likely, 48 hours, single use.
 
 -- Codes already sent keep their first six characters: the app drops anything
 -- typed or linked past six (shared/lib/invite.ts), so they still work.

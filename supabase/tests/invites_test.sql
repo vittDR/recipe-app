@@ -1,6 +1,6 @@
 -- Invite codes (migrations/20270112000001_security_hardening.sql, six
 -- characters since 20270120000001_six_character_invites.sql): a wrong code
--- answers null and is counted, ten failed tries an hour, then
+-- answers null and is counted, five failed tries an hour, then
 -- too_many_attempts; members can't try codes.
 \set ON_ERROR_STOP on
 
@@ -60,11 +60,11 @@ select pg_temp.check((select count(*) = 2 from invite_attempts where user_id = '
   'each failed try is kept');
 select pg_temp.act_as('00000000-0000-0000-0000-0000000c0d02');
 select pg_temp.refused('select count(*) from invite_attempts', 'permission denied for table invite_attempts', 'the app cannot read the tries');
-select redeem_invite('BBBBB' || n) from generate_series(2, 9) n;
--- Ten failed: even the right code is refused for the hour.
-select pg_temp.refused(format('select redeem_invite(%L)', :'code'), 'too_many_attempts', 'past ten failed tries an hour, no more');
+select redeem_invite('BBBBB' || n) from generate_series(2, 4) n;
+-- Five failed: even the right code is refused for the hour.
+select pg_temp.refused(format('select redeem_invite(%L)', :'code'), 'too_many_attempts', 'past five failed tries an hour, no more');
 select pg_temp.act_as(null);
-select pg_temp.check((select count(*) = 10 from invite_attempts where user_id = '00000000-0000-0000-0000-0000000c0d02'),
+select pg_temp.check((select count(*) = 5 from invite_attempts where user_id = '00000000-0000-0000-0000-0000000c0d02'),
   'a refused try past the limit is not counted');
 -- An hour later.
 update invite_attempts set attempted_at = now() - interval '61 minutes' where user_id = '00000000-0000-0000-0000-0000000c0d02';
