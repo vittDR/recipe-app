@@ -63,16 +63,6 @@ do $$ begin
 exception when check_violation then raise notice 'ok - no 0-3 age band';
 end $$;
 
--- The pot: 1 serving for the member, plus the extra eaters at the table.
-insert into recipes (household_id, title, source_type) values (:'hid', 'Gratin', 'typed') returning id as rid \gset
-select pg_temp.act_as(null);
-update recipes set kcal_per_serving = 600, protein_g_per_serving = 30 where id = :'rid';
-select pg_temp.act_as('00000000-0000-0000-0000-00000000dd01');
-select pg_temp.check((select pot_servings = 2.5 from my_portion(:'rid')), 'no deck: everyone, 1 + 0.5 + 1');
-select pg_temp.check((select pot_servings = 1.5 from my_portion(:'rid', null, array[:'lea'::uuid])), 'tonight with Léa: 1 + 0.5');
-select pg_temp.check((select pot_servings = 1 from my_portion(:'rid', null, '{}')), 'tonight alone: 1');
-select pg_temp.check((select servings = 1 from my_portion(:'rid', null, array[:'lea'::uuid])), 'my own plate stays mine');
-
 -- Another household sees none of them and can't add to this one.
 select pg_temp.act_as('00000000-0000-0000-0000-00000000dd02');
 select create_household('Ailleurs', 'Europe/Paris');

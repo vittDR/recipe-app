@@ -95,7 +95,6 @@ select pg_temp.check((select count(*) = :n_staples from household_staples),
 select pg_temp.check((select count(*) = 0 from decks) and (select count(*) = 0 from deck_cards)
                      and (select count(*) = 0 from deck_members), 'decks are private');
 select pg_temp.check((select count(*) = 0 from taste_rules), 'taste rules are private');
-select pg_temp.check((select count(*) = 0 from my_portion(:'recipe_a')), 'no plate for another household''s recipe');
 select pg_temp.check((select count(*) = 0 from member_fits(:'deck_a')), 'no fits for another household''s deck');
 select pg_temp.check(not is_catalog_admin(), 'a household creator is not a catalogue admin');
 

@@ -36,10 +36,8 @@ import { PLATE_PARTS, type PartMacros, type PlatePart, type PlateParts } from '.
 // carries enough protein and fibre (more is fine) and stays under their carbs
 // and fat (less is fine). Each target is optional: switched off (null), it
 // doesn't count. A recipe whose carbs, fat or fibre aren't known isn't held
-// to those targets. Mirrors public.my_portion() in the SQL migrations
-// (plate_factors, plate_eval, table_fat, table_pot): both are held to the
-// same cases by supabase/tests/fixtures/portions.json (tests/portionParity.test.ts
-// and supabase/tests/portion_parity_test.sql).
+// to those targets. Held to the cases in supabase/tests/fixtures/portions.json
+// (tests/portionParity.test.ts).
 
 /** Plate calories may be this far from target, either way. */
 export const KCAL_TOLERANCE = 0.2;
@@ -112,7 +110,7 @@ export const TABLE_FAT = [1, 0.75, 0.5] as const;
  * lean mince, tofu, eggs are; guanciale, sausage, a carbonara's yolks are not.
  */
 export const LEAN_PROTEIN_SHARE = 0.2;
-/** Most guests at a table (decks.guests check; my_portion() clamps to it too). */
+/** Most guests at a table (decks.guests check). */
 export const MAX_GUESTS = 20;
 /** Guests as a table counts them: a whole number from 0 to MAX_GUESTS. */
 export const tableGuests = (n: number | null | undefined) =>
@@ -120,9 +118,8 @@ export const tableGuests = (n: number | null | undefined) =>
 /** A cut in the fat must raise the table's fit score by more than this. */
 export const TABLE_FAT_GAIN = 0.02;
 /**
- * Over or under a target means by more than this. A plate exactly on target
- * then reads the same here (floating point) and in plate_factors() (numeric),
- * whose last digits differ.
+ * Over or under a target means by more than this, so a plate exactly on
+ * target isn't tipped over by floating-point noise.
  */
 const KNIFE_EDGE = 1e-6;
 /** Part factors are rounded to this. */
@@ -251,7 +248,7 @@ const gap = (value: number, target: number | null) => (target && target > 0 ? (v
 const within = (miss: number, tolerance: number) =>
   miss <= tolerance ? 1 : Math.max(0, 1 - (miss - tolerance) / (2 * tolerance));
 
-// Halves round up, as exact arithmetic does (plate_factors() in SQL works in numeric): 1.525 is 1.55,
+// Halves round up, as exact arithmetic does: 1.525 is 1.55,
 // though 1.525 / 0.05 comes out a hair under 30.5 in floating point.
 const round = (x: number) => Math.round(Math.round(x / FACTOR_STEP + 1e-9) * FACTOR_STEP * 100) / 100;
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
@@ -428,7 +425,7 @@ export function plainPlate(recipe: RecipeMacros, portion: number, fat = 1): Plai
 
 /**
  * The whole pot: the members' plates (splitPot) plus the plain plates of the
- * extra eaters and guests, part by part (my_portion() pot_servings, pot_factors).
+ * extra eaters and guests, part by part.
  */
 export function tablePot(split: { plates: Pick<Plate, 'servings' | 'factors'>[] }, others: Pick<PlainPlate, 'servings' | 'factors'>[]): { potServings: number; potFactors: PartFactors } {
   const all = [...split.plates, ...others];

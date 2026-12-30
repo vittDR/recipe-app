@@ -1,9 +1,7 @@
 // Your plate and the pot, part by part (logic/portions.ts planPlate), worked
 // out on the device: tableFor is the one place the app sizes plates. The
 // parts are worked out here from the recipe's lines, so a stale stored
-// classification never decides a plate. (public.my_portion() in SQL is the
-// same sizing for app versions released before this moved here; nothing
-// calls it any more.)
+// classification never decides a plate.
 import { classifyRow, linePart, type Nutrition, plateParts, starchIsDish, traitsOf, type PartMacros, type PlatePart, type PlateParts } from '@logic/classify.ts';
 import { scaleQuantity } from '@logic/groceries.ts';
 import { gramsOf, type Catalog } from '@logic/ingredients.ts';
