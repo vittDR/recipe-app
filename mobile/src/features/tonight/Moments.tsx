@@ -1,4 +1,4 @@
-// The deck's two endings, full screen over the tab bar:
+// The deck's two endings, full screen:
 // "It's decided!" with the dish, and "No match"
 // with a new deck. They show in a Modal while the deck route is focused, so
 // opening the recipe or going back to Ce soir takes them away.
@@ -66,7 +66,7 @@ function Enter({ play, at, kind = 'rise', style, children }: {
 const LEAVE_MS = 320;
 
 /**
- * A full-screen moment on paper, over the tab bar. `entering`: its content
+ * A full-screen moment on paper. `entering`: its content
  * brings itself in, no fade. `leaving`: it stays up and slides away to the
  * right, like a swipe back, uncovering the screen already navigated to under
  * it (the modal is transparent), then `onLeft`. Reduced motion: it fades.

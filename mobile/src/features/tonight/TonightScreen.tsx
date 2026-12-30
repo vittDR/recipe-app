@@ -6,7 +6,7 @@
 // and one groceries card for the planned meals not yet sent to the list. A
 // past evening: what was eaten and its rating, or a way to log it. The logic is
 // shared (@shared/lib/tonight.ts); this screen draws it.
-import { useCallback, useRef, useState, type ComponentRef } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -32,7 +32,7 @@ import { RateSheet, Stars } from '@/features/recipes/Rating.tsx';
 import { radius, space, type, useTheme } from '@/theme/index.tsx';
 import { DealLoader, preloadPhoto } from './DealLoader.tsx';
 import { DealArt, JoinArt, joinFront } from './DeckArt.tsx';
-import { DeckOpening, openFromCard, slideNext, ZOOM, type ZoomCard } from './DeckZoom.tsx';
+import { coverBar, DeckOpening, openFromCard, slideNext, ZOOM, type ZoomCard } from './DeckZoom.tsx';
 import { DeckSettingsBar, DeckSettingsSheet, Notice } from './DeckSettings.tsx';
 import { GlassBadge, PersonProgress, PillDivider, PillGroup, UndoLink } from './parts.tsx';
 import { PickRecipeSheet, RowThumb } from './PickRecipeSheet.tsx';
@@ -131,6 +131,12 @@ export function TonightScreen() {
     });
   };
   const loaderUp = dealing || pace.holding;
+  // Both open in front of the tab bar, as the deck they lead to does.
+  const covering = loaderUp || !!opening;
+  useEffect(() => {
+    coverBar(covering);
+    return () => coverBar(false);
+  }, [covering]);
   // Not carried over to a deal from elsewhere (changing a dinner): that deck rises in.
   const [wasUp, setWasUp] = useState(false);
   if (loaderUp !== wasUp) {

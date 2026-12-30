@@ -27,7 +27,7 @@ import { recipeTitle } from '@shared/lib/recipeText.ts';
 import { type Leaving, SWIPE_UP, SWIPE_X, type SwipeDeckOptions, useSwipeDeck } from '@shared/lib/swipeQueue.ts';
 import type { DeckCard, Verdict } from '@shared/lib/types.ts';
 import { useTimeouts } from '@shared/lib/useTimeouts.ts';
-import { AvatarPair, Icon, Press, RecipePhoto, Screen, T, TabHeader, toast, type IconName } from '@/components/ui.tsx';
+import { AvatarPair, Icon, IconButton, Press, RecipePhoto, Screen, T, TabHeader, toast, type IconName } from '@/components/ui.tsx';
 import { AnimateIn } from '@/components/AnimateIn.tsx';
 import { useStill } from '@/lib/motion.ts';
 import { RecipeFacts } from '@/features/recipes/RecipeBody.tsx';
@@ -36,7 +36,7 @@ import { impact, success, tick } from '@/lib/haptics.ts';
 import { radius, space, useTheme } from '@/theme/index.tsx';
 import { bezier, CardBack, DealRest, growEase } from './DealLoader.tsx';
 import { GlassBadge, PriceTier } from './parts.tsx';
-import { cardOf, crossfadeNext, pendingOpening, setDeckLeaver, slideNext, takeOpening, ZOOM, type ZoomCard } from './DeckZoom.tsx';
+import { cardOf, crossfadeNext, pendingOpening, slideNext, takeOpening, ZOOM, type ZoomCard } from './DeckZoom.tsx';
 import { useSwipeCard } from './useSwipeCard.ts';
 
 /** The action row's height, kept clear under the expanded recipe (the buttons and the padding around them). */
@@ -412,16 +412,16 @@ function Away({ away, style, children }: { away: SharedValue<number>; style?: Vi
   return <Animated.View style={[style, anim]} pointerEvents="box-none">{children}</Animated.View>;
 }
 
-export function SwipeView({ data, onDone, onPicks, onSwiped, serial, covered = false }: {
+export function SwipeView({ data, onDone, onClose, onPicks, onSwiped, serial }: {
   data: DeckData;
   onDone: () => Promise<void>;
+  /** ×: Ce soir, the deck left as it is to continue later. */
+  onClose: () => void;
   /** Each card swiped or brought back, and the queue saving them (useSwipeDeck). */
   onSwiped?: SwipeDeckOptions['onSwiped'];
   serial?: SwipeDeckOptions['serial'];
   /** A deck for one: opens what was liked so far ("My picks · 4", in the avatar's place). */
   onPicks?: () => void;
-  /** The picks are over it. */
-  covered?: boolean;
 }) {
   const { t } = useI18n();
   const { c, shadow } = useTheme();
@@ -488,33 +488,32 @@ export function SwipeView({ data, onDone, onPicks, onSwiped, serial, covered = f
   const riseAt = dealt && visit === 0 ? (still ? 0 : DEAL.riseAt) : growing ? ZOOM.riseAt : ENTER.riseAt;
   const riseFor = dealt && visit === 0 ? (still ? DEAL.calmFade : DEAL.rise) : ENTER.rise;
 
-  // Ce soir in the tab bar: back into the card first, the rest fading, then Ce soir comes in around it.
-  const leaveState = useRef({ still, expanded, covered, areaAt, top });
+  // ×: back into the card first, the rest fading, then Ce soir comes in around it.
+  // Nothing to go back into (just dealt, from a notification): it leaves to the right.
   const later = useTimeouts();
-  useEffect(() => {
-    leaveState.current = { still, expanded, covered, areaAt, top };
-  });
-  useEffect(() => setDeckLeaver((go) => {
+  const closing = useRef(false);
+  const close = () => {
+    if (closing.current) return;
     const card = cardOf(deckId);
-    const now = leaveState.current;
-    // From the picks over it: they leave to the right, uncovering Ce soir.
-    if (now.covered) {
-      slideNext(now.still);
-      return go();
+    if (still || !card || !areaAt || !top) {
+      slideNext(still);
+      onClose();
+      return;
     }
-    if (now.still || now.expanded || !card || !now.areaAt || !now.top) return go();
+    closing.current = true;
     setZoom({ card, dir: 'shrink' });
     away.set(withTiming(1, { duration: ZOOM.away }));
     later(() => {
       crossfadeNext();
-      go();
+      onClose();
       // Hidden by now: as it was, for next time.
       later(() => {
+        closing.current = false;
         setZoom(null);
         away.set(0);
       }, 400);
     }, ZOOM.shrink);
-  }), [deckId, away, later]);
+  };
   const zoomFrom = zoom && areaAt
     ? { ...zoom.card, x: zoom.card.x - areaAt.x, y: zoom.card.y - areaAt.y }
     : null;
@@ -552,12 +551,16 @@ export function SwipeView({ data, onDone, onPicks, onSwiped, serial, covered = f
   const progress = t('swipe.progress', { n: Math.min(done + 1, total), total });
 
   return (
-    <Screen tabs scroll={false} contentStyle={{ gap: space(5) }}>
+    <Screen scroll={false} contentStyle={{ gap: space(5) }}>
       <Away away={away} style={{ marginBottom: -space(5) }}>
         <DealIn key={`head-${visit}`} mode={growing ? 'rise' : null} delay={riseAt} duration={riseFor}>
           <TabHeader overline={hero ? <DealOverline progress={progress} /> : progress}
             title={eveningName(data.deck.for_date, todayIn(household!.timezone))} right={onPicks && likes > 0
               ? <PicksButton n={likes} onPress={onPicks} /> : <AvatarPair people={people} />} />
+        </DealIn>
+        {/* In the room above the title, where the picks have theirs: the header stays the deal loader's. */}
+        <DealIn key={`close-${visit}`} mode={rise} delay={riseAt} duration={riseFor} style={{ position: 'absolute', top: 0, right: -space(2) }}>
+          <IconButton name="x" filled label={t('app.close')} onPress={close} />
         </DealIn>
       </Away>
       <Away away={away}>

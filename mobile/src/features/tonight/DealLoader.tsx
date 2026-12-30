@@ -299,13 +299,13 @@ export function DealLoader({ title, people, lines, onBegin, from, stopAt, firstD
 
   const fade = still ? undefined : FadeIn.duration(GATHER.backdrop);
 
-  // Over Ce soir, laid out like the Swipe screen (Screen with tabs, not scrolling). The title
+  // Over Ce soir, laid out like the Swipe screen (Screen, not scrolling). The title
   // shows at once, right over Ce soir's; its overline, the avatars and the paper fade in.
   return (
     <Animated.View exiting={FadeOut.duration(GATHER.out)} style={StyleSheet.absoluteFill}>
       <Animated.View entering={fade} style={{ ...StyleSheet.absoluteFill, backgroundColor: c.paper }} />
       <View style={{
-        flex: 1, gap: space(5), paddingTop: insets.top + space(4), paddingHorizontal: space(7), paddingBottom: insets.bottom + space(7) + 110,
+        flex: 1, gap: space(5), paddingTop: insets.top + space(4), paddingHorizontal: space(7), paddingBottom: insets.bottom + space(7),
       }}>
       <View style={{ marginBottom: -space(5) }}>
         <TabHeader title={title}

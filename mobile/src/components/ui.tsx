@@ -650,7 +650,7 @@ export function useBack(fallback: Href = '/') {
  * A scrolling screen on paper: an optional bar (back on the left, `right`),
  * a large title and subtitle, then the content. `back` can name where to go
  * when there's no history. `footer` stays pinned under the scroll (a primary button);
- * on a tab screen, `floating` floats over it just above the tab bar.
+ * `floating` floats over it at the bottom, just above the tab bar on a tab screen.
  */
 export function Screen({ title, subtitle, back, right, children, footer, floating, scroll = true, tabs, refreshControl, contentStyle }: {
   title?: string;
@@ -659,7 +659,7 @@ export function Screen({ title, subtitle, back, right, children, footer, floatin
   right?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
-  /** With `tabs`: the main action, over the content, which fades out under it. */
+  /** The main action, over the content, which fades out under it. */
   floating?: ReactNode;
   scroll?: boolean;
   /** Leaves room for the floating tab bar. */
@@ -706,7 +706,7 @@ export function Screen({ title, subtitle, back, right, children, footer, floatin
         <View pointerEvents="box-none" onLayout={(e) => setFloatingH(e.nativeEvent.layout.height)}
           style={{
             position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: space(7), paddingTop: space(9),
-            paddingBottom: insets.bottom + TAB_BAR.bottom + TAB_BAR.height + space(4),
+            paddingBottom: insets.bottom + (tabs ? TAB_BAR.bottom + TAB_BAR.height + space(4) : space(5)),
             backgroundImage: `linear-gradient(to top, ${c.paper} 0%, ${c.paper} 70%, ${c.paper}00 100%)`,
           }}>
           {floating}

@@ -2,8 +2,9 @@
 // Tapping "Start / Continue swiping" fades Ce soir to paper around the deck
 // card's front picture (DeckOpening, over Ce soir), then the deck opens with
 // that picture in the same place and grows it into the top card (ZoomHero in
-// Swipe.tsx). Ce soir in the tab bar runs it backwards: the card shrinks back
+// Swipe.tsx). Closing the deck runs it backwards: the card shrinks back
 // into its place, then Ce soir fades in around it. Reduced motion: neither.
+import { useSyncExternalStore } from 'react';
 import { View } from 'react-native';
 import { Image } from 'expo-image';
 import Animated, { FadeIn } from 'react-native-reanimated';
@@ -49,21 +50,22 @@ export function cardOf(deckId: string): ZoomCard | null {
   return cards.get(deckId) ?? null;
 }
 
-let leaver: ((go: () => void) => void) | null = null;
+let covered = false;
+const watchers = new Set<() => void>();
 
-/** The open deck takes over going back to Ce soir (to shrink first). Returns the cleanup. */
-export function setDeckLeaver(fn: (go: () => void) => void) {
-  leaver = fn;
+/** Ce soir: something opens in front of it (the deal's loader, a deck growing out of its card), and of the tab bar. */
+export function coverBar(on: boolean) {
+  if (covered === on) return;
+  covered = on;
+  watchers.forEach((w) => w());
+}
+const watchBar = (w: () => void) => {
+  watchers.add(w);
   return () => {
-    if (leaver === fn) leaver = null;
+    watchers.delete(w);
   };
-}
-
-/** Ce soir in the tab bar, from a deck: `go` once the deck has gone back into its card. */
-export function backToTonight(go: () => void) {
-  if (leaver) leaver(go);
-  else go();
-}
+};
+export const useBarCovered = () => useSyncExternalStore(watchBar, () => covered, () => false);
 
 let switching: 'fade' | 'slide' | null = null;
 let switchTimer: ReturnType<typeof setTimeout> | undefined;
@@ -77,9 +79,9 @@ export function crossfadeNext() {
 }
 
 /**
- * For the next switch between Ce soir and a deck's picks: they push each other
+ * For the next switch between Ce soir and a deck (its picks, or one with no card to go back into): they push each other
  * sideways like the app's other screens (in from the right, back out to the
- * right), the tab bar staying put. Reduced motion (`still`): a crossfade.
+ * right), the tab bar leaving and coming back with Ce soir. Reduced motion (`still`): a crossfade.
  */
 export function slideNext(still: boolean) {
   switchNext(still ? 'fade' : 'slide');
