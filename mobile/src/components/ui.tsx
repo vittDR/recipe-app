@@ -7,12 +7,13 @@ import {
 } from 'react-native';
 import { Image } from 'expo-image';
 import { scheduleOnRN } from 'react-native-worklets';
-import Reanimated, { Easing, FadeIn, FadeOut, interpolateColor, LayoutAnimationConfig, LinearTransition, SlideInLeft, SlideInRight, SlideOutLeft, SlideOutRight, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
+import Reanimated, { cancelAnimation, Easing, FadeIn, FadeOut, interpolateColor, LayoutAnimationConfig, LinearTransition, SlideInLeft, SlideInRight, SlideOutLeft, SlideOutRight, useAnimatedStyle, useSharedValue, withRepeat, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useRouter, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as WebBrowser from 'expo-web-browser';
 import { useI18n } from '@platform/i18n';
 import { radius, selectable, space, touch, type, useTheme, type Colors, type TypeName } from '@/theme/index.tsx';
+import { useStill } from '@/lib/motion.ts';
 import { TAB_BAR } from './Frosted.tsx';
 import { Icon, type IconName } from './Icon.tsx';
 import { useConfirmHost } from './toast.tsx';
@@ -1184,6 +1185,35 @@ export function Spinner({ full }: { full?: boolean }) {
   return (
     <View style={full ? { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: c.paper } : { padding: space(8), alignItems: 'center' }}>
       <ActivityIndicator color={c.accent} accessibilityLabel={t('app.loading')} />
+    </View>
+  );
+}
+
+/**
+ * A block standing in for content on its way, a soft light sweeping across it
+ * (none with Reduce Motion). Size and corners come from `style`. Silent to
+ * screen readers: whatever holds the blocks says it is loading.
+ */
+export function Shimmer({ style }: { style?: StyleProp<ViewStyle> }) {
+  const { c } = useTheme();
+  const still = useStill();
+  const [width, setWidth] = useState(0);
+  const sweep = useSharedValue(0);
+  useEffect(() => {
+    if (still) return;
+    sweep.set(0);
+    sweep.set(withRepeat(withTiming(1, { duration: 1300, easing: Easing.inOut(Easing.ease) }), -1));
+    return () => cancelAnimation(sweep);
+  }, [still, sweep]);
+  const light = useAnimatedStyle(() => ({ transform: [{ translateX: (sweep.get() * 2 - 1) * width }] }));
+  return (
+    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      style={[{ backgroundColor: c.sunken, borderRadius: radius.md, overflow: 'hidden' }, style]}>
+      {!still && width > 0 && (
+        <Reanimated.View style={[StyleSheet.absoluteFill, {
+          backgroundImage: `linear-gradient(to right, ${c.surface}00, ${c.surface}99, ${c.surface}00)`,
+        }, light]} />
+      )}
     </View>
   );
 }

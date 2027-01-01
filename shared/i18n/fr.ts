@@ -171,6 +171,10 @@ export const fr: Dictionary = {
     dietMeta: { everything: 'Viande, poisson, tout', flexitarian: 'Un peu de viande, souvent végétal', pescatarian: 'Poisson, pas de viande', vegetarian: 'Ni viande ni poisson', vegan: 'Aucun produit animal' },
   },
   tonight: {
+    loadFailed: 'Impossible de charger cette soirée',
+    loadFailedHint: 'Vérifiez votre connexion, puis réessayez.',
+    loadSlow: 'Le chargement est plus long que prévu',
+    loadSlowHint: 'Nous essayons toujours. Votre connexion est peut-être faible.',
     ask: 'On mange quoi ce soir ?',
     settingsTitle: 'Le deck de ce soir',
     settingsTitleTomorrow: 'Le deck de demain',

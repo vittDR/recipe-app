@@ -14,7 +14,7 @@ import { must, supabase } from '@platform/supabase';
 import { addDays, dateFormats, daysBetween, isDate, isoWeekday, noonUTC, todayIn, weekOf } from './dates.ts';
 import { dealDeck, everyone, MOODS, settingsOfDeck, type DeckSettings, type Table, useDeckLabels } from './deckOptions.ts';
 import { householdDefaults, loadLastSettings, saveLastSettings, type LastSettings } from './deckSettings.ts';
-import { useDiet } from './diet.ts';
+import { useDietLoad } from './diet.ts';
 import { useEaters } from './eaters.ts';
 import { loadHouseholdRecipes } from './library.ts';
 import { loadProposalsMany, type MealForList } from './listProposals.ts';
@@ -29,6 +29,7 @@ import type {
 } from './types.ts';
 import { eveningBadge, type SheetDay, type StripDay } from './weekStrip.ts';
 import { groupBy, oneOf } from './sets.ts';
+import { within } from './within.ts';
 
 export type MealRecipe = Pick<Recipe, 'id' | 'title' | 'language' | 'translations' | 'image_path' | 'tags' | 'total_min' | 'difficulty'
   | 'kcal_per_serving' | 'protein_g_per_serving' | 'servings'>;
@@ -58,6 +59,11 @@ export interface TonightData {
   /** Who ate at the household's last deck (anyone's): tonight starts from them. */
   lastWho: { members: string[]; eaters: string[] } | null;
 }
+
+/** An evening not loaded after this long: the screen says so, while the load goes on. */
+const SLOW_MS = 10_000;
+/** And after this long the load is given up on, so the next one starts afresh. */
+const LOAD_MS = 30_000;
 
 const MEAL_RECIPE = 'id, title, language, translations, image_path, tags, total_min, difficulty, kcal_per_serving, protein_g_per_serving, servings';
 
@@ -226,10 +232,10 @@ export function useTonight(requested: string | null | undefined, actions: Tonigh
   const backToTonight = () => selectDay(today);
 
   // The art, the protein choices and the deck follow this person's diet.
-  const diet = useDiet();
-  const { data, loading, set, reload } = useLive<TonightData>(
+  const { data: diet, error: dietError, reload: reloadDiet } = useDietLoad();
+  const { data, error: loadError, set, reload } = useLive<TonightData>(
     `tonight:${household!.id}:${today}:${selected}`,
-    () => loadTonight(household!.id, userId!, selected, week, coming),
+    () => within(LOAD_MS, loadTonight(household!.id, userId!, selected, week, coming)),
     [
       { table: 'decks', filter: `household_id=eq.${household!.id}` },
       { table: 'meals', filter: `household_id=eq.${household!.id}` },
@@ -460,6 +466,34 @@ export function useTonight(requested: string | null | undefined, actions: Tonigh
   const deck = dayLoading ? null : data?.deck ?? null;
   const open = deck?.status === 'open';
   const dayMeal = mealOn(selected);
+
+  // What the evening's card waits for: its data, and the diet where a deck's art shows
+  // (not for a past evening or a decided dinner).
+  const waiting = dayLoading || (!diet && !isPast && (open || !dayMeal));
+  const [attempt, setAttempt] = useState(0);
+  const [retrying, setRetrying] = useState(false);
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setTimeout(() => setSlow(true), SLOW_MS);
+    return () => {
+      clearTimeout(timer);
+      setSlow(false);
+    };
+  }, [waiting, selected, attempt]);
+  /** Why the evening isn't there: its load failed, or is taking long (it shows if it lands after all). */
+  const trouble: 'failed' | 'slow' | null = !waiting ? null
+    : !retrying && ((dayLoading && loadError) || (!diet && dietError)) ? 'failed'
+      : slow ? 'slow' : null;
+  const tries = useRef(0);
+  const retry = async () => {
+    const mine = ++tries.current;
+    setAttempt(mine);
+    setRetrying(true);
+    await Promise.all([dayLoading && reload(), !diet && reloadDiet()]);
+    // Tried again meanwhile: that one decides.
+    if (mine === tries.current) setRetrying(false);
+  };
   // Everything else still to cook this week, today included when looking at another evening.
   const upcoming = planned.filter((m) => m.for_date !== selected);
   const myProgress = deck ? data?.progress.find((p) => p.user_id === userId) : undefined;
@@ -472,6 +506,8 @@ export function useTonight(requested: string | null | undefined, actions: Tonigh
   // Each evening of the strip, as Ce soir would show it: a running deck first, then the dish.
   // Also the weeks either side while the strip is dragged (their dishes come with that week's data).
   const stripDay = (date: string): StripDay => {
+    // Nothing known yet: plain dates, rather than rings that may go once the plan is in.
+    if (!data) return { date, state: 'out' };
     const meal = mealOn(date);
     const badge = eveningBadge(date, today, { running: runningOn.get(date), meal, mark: meal && markOf(meal.recipe_id) });
     if (badge?.state === 'deck') {
@@ -517,7 +553,7 @@ export function useTonight(requested: string | null | undefined, actions: Tonigh
     // The evening
     today, coming, selected, week, isToday, isPast, titleOf, eveningName, selectDay, moveWeek, backToTonight, longDate, dayLabel, weekday, dayNum, forEvening,
     // Data
-    diet, data, loading, dayLoading, deck, open, dayMeal, upcoming, myProgress, iSwipe, total, deckSummary, progressOf, markOf, plateOf,
+    diet, data, waiting, trouble, retry, deck, open, dayMeal, upcoming, myProgress, iSwipe, total, deckSummary, progressOf, markOf, plateOf,
     stripDay, weekDays, weekLoading, turnSheetWeek, sheetThisWeek, calendarFrom, groceries, groceriesLine, showGroceries, canAddGroceries,
     // Deck settings
     table, settings, pick, settingsOpen, setSettingsOpen, settingsView, openSettings, dealing, error, deal,
