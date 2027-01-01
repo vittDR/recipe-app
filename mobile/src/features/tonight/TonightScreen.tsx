@@ -13,8 +13,9 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useLive } from '@platform/hooks';
 import { useI18n } from '@platform/i18n';
 import { useSession } from '@platform/session';
+import { addDays } from '@shared/lib/dates.ts';
 import { type DeckData, loadDeck } from '@shared/lib/deckData.ts';
-import { isMyDeck, useOtherPicks } from '@shared/lib/picks.ts';
+import { isMyDeck, PICKS_KEPT_DAYS, useOtherPicks } from '@shared/lib/picks.ts';
 import { pickAction } from '@shared/lib/picksLogic.ts';
 import { recipeTitle } from '@shared/lib/recipeText.ts';
 import { fanPoses, useDealCopy, useDealPace, type FanPose } from '@shared/lib/dealLoader.ts';
@@ -146,16 +147,16 @@ export function TonightScreen() {
   // A deal that fails fades the loader out (its exiting animation), back to Ce soir underneath.
   const loader = loaderUp && <DealLoader title={titleOf(selected)} lines={dealLines} onBegin={pace.begin} from={dealFrom} stopAt={pace.stopAt}
     firstDeck={!data?.lastDeck} />;
-  // Decided: what else was liked in the deck can be planned, on its evening only. A shared deck's
-  // other matches can also be suggested for the evening itself, which the others answer here.
-  const decided = deck?.status === 'matched' && !isPast && dayMeal?.deck_id === deck.id && deck.who_eating.includes(userId!) ? deck : null;
+  // Decided: what else was liked in the deck can be planned, up to a week after its evening. A shared deck's
+  // other matches can also be suggested for the evening itself, until it's cooked or over; the others answer here.
+  const decided = deck?.status === 'matched' && selected >= addDays(today, -PICKS_KEPT_DAYS) && dayMeal?.deck_id === deck.id && deck.who_eating.includes(userId!) ? deck : null;
   const others = useOtherPicks(decided);
   const suggestions = useSuggestions(decided);
   const alone = !!decided && isMyDeck(decided, userId);
   const [planning, setPlanning] = useState(false);
   // My own deck, all swiped: its picks are read ahead, to slide in whole rather than behind a spinner.
-  // So is a decided deck, for its other matches.
-  const picksDeck = deck && ((open && !iSwipe && isMyDeck(deck, userId)) || (decided && !alone && others.picks.length > 0)) ? deck.id : null;
+  // So is a decided deck whose dinner can still change, for its other matches.
+  const picksDeck = deck && ((open && !iSwipe && isMyDeck(deck, userId)) || (decided && suggestions.switchable && others.picks.length > 0)) ? deck.id : null;
   useLive<DeckData>(picksDeck ? `deck:${picksDeck}` : null, () => loadDeck(picksDeck!, userId!));
   if ((loading && !data) || !diet) return <Screen tabs>{header}<Spinner /></Screen>;
 
