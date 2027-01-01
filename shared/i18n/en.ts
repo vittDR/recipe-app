@@ -173,6 +173,10 @@ export const en = {
     dietMeta: { everything: 'Meat, fish, everything', flexitarian: 'A little meat, mostly plants', pescatarian: 'Fish, no meat', vegetarian: 'No meat or fish', vegan: 'No animal products' },
   },
   tonight: {
+    loadFailed: 'Couldn’t load this evening',
+    loadFailedHint: 'Check your connection, then try again.',
+    loadSlow: 'This is taking a while',
+    loadSlowHint: 'We’re still trying. Your connection may be weak.',
     ask: 'What’s for dinner tonight?',
     settingsTitle: 'Tonight’s deck',
     settingsTitleTomorrow: 'Tomorrow’s deck',

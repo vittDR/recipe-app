@@ -1,12 +1,13 @@
 // This person's diet (the 'diet' taste rule; none means "everything"): what
 // the deck art, the deck's protein choices and the recipe list follow.
-import { useLive } from '@platform/hooks';
+import { useLive, type Loaded } from '@platform/hooks';
 import { useSession } from '@platform/session';
 import { must, supabase } from '@platform/supabase';
 import type { IconName } from '../iconPaths.ts';
 import { readCache, writeCache } from './cache.ts';
 import { oneOf } from './sets.ts';
 import { DIETS, type Diet } from './types.ts';
+import { within } from './within.ts';
 
 /** This person's diet as last loaded or saved, on the device (dropped on sign-out). */
 const storedKey = (userId: string) => `household:diet:${userId}`;
@@ -23,13 +24,21 @@ export function dietOf<F = 'everything'>(rules: readonly { kind: string; value: 
   return oneOf(DIETS, rules.find((r) => r.kind === 'diet')?.value, fallback);
 }
 
+/** How long the diet may take before its load counts as failed. */
+const LOAD_MS = 30_000;
+
 /** The one kept on the device until loaded, null without one; reloaded each time a screen using it opens, so a change in Us > Tastes shows on return. */
 export function useDiet(): Diet | null {
+  return useDietLoad().data;
+}
+
+/** The same with its load, for a screen that says when it failed. */
+export function useDietLoad(): Loaded<Diet> {
   const { userId } = useSession();
-  return useLive<Diet>(userId ? `diet:${userId}` : null, () => loadDiet(userId!), [], () => {
+  return useLive<Diet>(userId ? `diet:${userId}` : null, () => within(LOAD_MS, loadDiet(userId!)), [], () => {
     const stored = readCache<string>(storedKey(userId!));
     return stored === null ? null : oneOf(DIETS, stored, 'everything');
-  }).data;
+  });
 }
 
 /**

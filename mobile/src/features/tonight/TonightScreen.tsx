@@ -5,7 +5,9 @@
 // nudge (my own deck: my picks, to choose from). Decided: the dish, with Move and Remove; what's coming up,
 // and one groceries card for the planned meals not yet sent to the list. A
 // past evening: what was eaten and its rating, or a way to log it. The logic is
-// shared (@shared/lib/tonight.ts); this screen draws it.
+// shared (@shared/lib/tonight.ts); this screen draws it. The title and the week
+// are there at once; only the evening's card waits for its data (EveningLoading),
+// and says so when it can't be loaded (EveningTrouble).
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
@@ -25,7 +27,7 @@ import type { Mood } from '@shared/lib/types.ts';
 import { useTimeouts } from '@shared/lib/useTimeouts.ts';
 import { DateSheet, DayCell, StatPills, useWeekdayNames } from '@/components/Choice.tsx';
 import {
-  Avatar, AvatarPair, Button, Card, confirmSheet, Icon, IconTile, Items, List, ListRow, Press, RecipePhoto, Screen, Section, Spinner, T, TabHeader, Tag, thumbUrl,
+  Avatar, AvatarPair, Button, Card, confirmSheet, Icon, IconTile, Items, List, ListRow, Press, RecipePhoto, Screen, Section, Shimmer, T, TabHeader, Tag, thumbUrl,
 } from '@/components/ui.tsx';
 import { AddToListSheet } from '@/features/groceries/AddToListSheet.tsx';
 import { RateSheet, Stars } from '@/features/recipes/Rating.tsx';
@@ -39,7 +41,41 @@ import { PickRecipeSheet, RowThumb } from './PickRecipeSheet.tsx';
 import { PlanPicksSheet } from './Picks.tsx';
 import { SuggestionCard } from './Suggestion.tsx';
 import { WeekSheet, WeekStrip } from './WeekStrip.tsx';
+import { useServerDown } from '@/components/ServerBanner.tsx';
 import { useStill } from '@/lib/motion.ts';
+
+/** The evening's card on its way: a picture, a title, a line and a button, as most evenings have. */
+function EveningLoading() {
+  const { t } = useI18n();
+  return (
+    <View accessible accessibilityRole="progressbar" accessibilityLabel={t('app.loading')}>
+      <Card flush>
+        <Shimmer style={{ height: 200, borderRadius: 0 }} />
+        <View style={{ gap: space(4), padding: space(6) }}>
+          <Shimmer style={{ height: 22, width: '75%' }} />
+          <Shimmer style={{ height: 16, width: '45%' }} />
+          <Shimmer style={{ height: 48, marginTop: space(3), borderRadius: 999 }} />
+        </View>
+      </Card>
+    </View>
+  );
+}
+
+/** The evening couldn't be loaded, or is taking long: why, as far as we know, and a way to try again. */
+function EveningTrouble({ kind, onRetry }: { kind: 'failed' | 'slow'; onRetry: () => void }) {
+  const { t } = useI18n();
+  const serverDown = useServerDown();
+  return (
+    <View accessibilityLiveRegion="polite">
+      <Card style={{ alignItems: 'center', gap: space(4), padding: space(7) }}>
+        <IconTile name="alert" />
+        <T v="title-s" center>{t(kind === 'slow' ? 'tonight.loadSlow' : 'tonight.loadFailed')}</T>
+        <T color="muted" center>{t(serverDown ? 'app.serverDownStart' : kind === 'slow' ? 'tonight.loadSlowHint' : 'tonight.loadFailedHint')}</T>
+        <Button block variant="inCard" icon="reset" onPress={onRetry}>{t('app.retry')}</Button>
+      </Card>
+    </View>
+  );
+}
 
 export function TonightScreen() {
   const { t, tn, locale } = useI18n();
@@ -55,7 +91,7 @@ export function TonightScreen() {
   const day = typeof params.date === 'string' ? params.date : typeof params.day === 'string' ? params.day : null;
   const {
     coming, weekday, today, selected, week, isToday, isPast, titleOf, eveningName, selectDay, moveWeek, backToTonight, longDate, dayLabel, forEvening,
-    diet, data, loading, dayLoading, deck, open, dayMeal, upcoming, myProgress, iSwipe, total, deckSummary, progressOf, markOf, plateOf,
+    diet: loadedDiet, data, waiting, trouble, retry, deck, open, dayMeal, upcoming, myProgress, iSwipe, total, deckSummary, progressOf, markOf, plateOf,
     stripDay, weekDays, weekLoading, turnSheetWeek, sheetThisWeek, calendarFrom, groceries, groceriesLine, showGroceries, canAddGroceries,
     table, settings, pick, settingsOpen, setSettingsOpen, settingsView, openSettings, dealing, error, deal,
     listOpen, setListOpen, weekOpen, setWeekOpen, rateOpen, setRateOpen, pickOpen, setPickOpen, moveOpen, setMoveOpen, moving, moveMeals,
@@ -68,6 +104,9 @@ export function TonightScreen() {
     debug: __DEV__,
     dealt: pace.settle,
   });
+
+  // Whatever draws a deck's art waits for the diet (`waiting`), so the fallback is never seen.
+  const diet = loadedDiet ?? 'everything';
 
   // Back from a deck: how far I got in it isn't in what Ce soir listens to (decks, meals), so it's read again.
   const shownBefore = useRef(false);
@@ -118,7 +157,7 @@ export function TonightScreen() {
   const later = useTimeouts();
   const openDeck = (id: string, mood: Mood | null) => {
     const go = () => router.push(`/deck/${id}`);
-    if (still || !joinArt.current || !diet) return go();
+    if (still || !joinArt.current) return go();
     joinArt.current.measureInWindow((x, y, width, height) => {
       const card = { ...joinFront(id, mood, diet, { x, y, width, height }) };
       setOpening(card);
@@ -157,7 +196,6 @@ export function TonightScreen() {
   // So is a decided deck, for its other matches.
   const picksDeck = deck && ((open && !iSwipe && isMyDeck(deck, userId)) || (decided && !alone && others.picks.length > 0)) ? deck.id : null;
   useLive<DeckData>(picksDeck ? `deck:${picksDeck}` : null, () => loadDeck(picksDeck!, userId!));
-  if ((loading && !data) || !diet) return <Screen tabs>{header}<Spinner /></Screen>;
 
   const gap = { gap: space(5) };
   const upcomingSection = upcoming.length > 0 && (
@@ -220,8 +258,10 @@ export function TonightScreen() {
   );
 
   let main: React.ReactNode;
-  if (dayLoading) {
-    main = <Spinner />;
+  if (trouble) {
+    main = <EveningTrouble kind={trouble} onRetry={() => void retry()} />;
+  } else if (waiting) {
+    main = <EveningLoading />;
   } else if (dayMeal && !open && (isPast || dayMeal.status === 'cooked')) {
     // Eaten (a past evening, or tonight once cooked): what we ate, who ate, and the household's
     // rating, with Rate right in the card. The picture opens the recipe.
