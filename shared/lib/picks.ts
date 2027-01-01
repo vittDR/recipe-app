@@ -1,7 +1,7 @@
 // A deck for one ("just me", or a household of one): nobody to match with, so
 // the cards liked in it are the person's picks and they choose dinner among
 // them (pick_dinner()). The picks left over can be planned on other days, from
-// that evening only: they are never suggested again later. A shared deck's other
+// that evening's page, even once it's past: they aren't brought up anywhere else. A shared deck's other
 // matches (everyone's yes) are picks left over just the same; choosing one for
 // the evening itself takes the others' yes (suggestions.ts). Platform-free.
 import { useState } from 'react';
@@ -52,14 +52,15 @@ export type OtherPick = {
 };
 
 /**
- * The picks of a decided deck that aren't dinner, nor planned already, today or
- * later: what I liked in my own deck; what everyone liked in a shared one, the
+ * The picks of a decided deck that aren't dinner, nor planned already (today or
+ * later) or eaten since its evening: what I liked in my own deck; what everyone liked in a shared one, the
  * best for everyone first (deck_matches()). `all` has dinner too, in its place.
  * Null deck: nothing to load.
  */
-export function useOtherPicks(deck: Pick<Deck, 'id' | 'household_id' | 'matched_recipe_id' | 'who_eating'> | null) {
+export function useOtherPicks(deck: Pick<Deck, 'id' | 'household_id' | 'for_date' | 'matched_recipe_id' | 'who_eating'> | null) {
   const { userId, household } = useSession();
   const today = todayIn(household!.timezone);
+  const since = deck && deck.for_date < today ? deck.for_date : today;
   const { data, reload } = useLive<{ deckId: string; all: OtherPick[] }>(deck ? `other-picks:${deck.id}:${deck.matched_recipe_id}` : null, async () => {
     const alone = isMyDeck(deck!, userId);
     const [swipes, cards, matches] = await Promise.all([
@@ -77,7 +78,7 @@ export function useOtherPicks(deck: Pick<Deck, 'id' | 'household_id' | 'matched_
     const ordered = matches ? ((must(matches) ?? []) as { recipe_id: string }[]).flatMap((m) => byId.get(m.recipe_id) ?? []) : orderPicks(liked);
     if (!ordered.length) return { deckId: deck!.id, all: [] };
     const planned = must(await supabase.from('meals').select('recipe_id').eq('household_id', deck!.household_id)
-      .in('recipe_id', ordered.map((x) => x.recipe_id)).gte('for_date', today).neq('status', 'skipped')) as { recipe_id: string }[];
+      .in('recipe_id', ordered.map((x) => x.recipe_id)).gte('for_date', since).neq('status', 'skipped')) as { recipe_id: string }[];
     const taken = new Set(planned.map((m) => m.recipe_id));
     return { deckId: deck!.id, all: ordered.filter((x) => x.recipe_id === deck!.matched_recipe_id || !taken.has(x.recipe_id)) };
   }, deck ? [{ table: 'meals', filter: `household_id=eq.${deck.household_id}` }] : []);
