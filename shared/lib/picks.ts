@@ -1,7 +1,7 @@
 // A deck for one ("just me", or a household of one): nobody to match with, so
 // the cards liked in it are the person's picks and they choose dinner among
 // them (pick_dinner()). The picks left over can be planned on other days, from
-// that evening's page, even once it's past: they aren't brought up anywhere else. A shared deck's other
+// that evening's page, for a week after it: they aren't brought up anywhere else. A shared deck's other
 // matches (everyone's yes) are picks left over just the same; choosing one for
 // the evening itself takes the others' yes (suggestions.ts). Platform-free.
 import { useState } from 'react';
@@ -14,6 +14,9 @@ import { isLike, type LocalSwipes, mergeSwipes, orderPicks, ownDeckEnd, putOnDay
 import { loadDinnersFrom, type PlannedDay } from './planDay.ts';
 import type { DeckData } from './deckData.ts';
 import type { Deck, DeckCard, Recipe, Verdict } from './types.ts';
+
+/** How long after its evening a deck's other picks can still be planned. */
+export const PICKS_KEPT_DAYS = 7;
 
 /** This person's own deck: they are the only one choosing. */
 export const isMyDeck = (deck: Pick<Deck, 'who_eating'>, userId: string | null | undefined) =>
